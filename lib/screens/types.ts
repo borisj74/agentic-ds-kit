@@ -27,8 +27,8 @@ export interface ScreenContract {
   snippet: string;
 }
 
-/** The built-in page states a screen's docs preview can switch between (contract states.page). */
-export type ScreenState = "default" | "loading" | "empty";
+/** The page states a screen's docs preview can switch between (contract states.page): default, loading and empty on every screen, plus live where a screen lists it. */
+export type ScreenState = "default" | "loading" | "empty" | "live";
 
 /** One screen's docs page: its contract plus the page lead and a usage example. */
 export interface ScreenDoc {

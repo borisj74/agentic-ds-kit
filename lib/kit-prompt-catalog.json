@@ -11544,6 +11544,71 @@
       }
     },
     {
+      "id": "runlanes",
+      "group": "component",
+      "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff, an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. Scrolls sideways when the run is wider than the space.",
+      "useWhen": [
+        "show who handed what to whom across one whole run, in order",
+        "a run with a person in the loop: an approval gate before the last steps",
+        "open one step's detail, or approve or reject the gate, from the diagram"
+      ],
+      "doNotUseWhen": [
+        "where every agent is right now, on a time axis — AgentOverview with view=\"timeline\"",
+        "one agent's step log and tool calls — RunDetail",
+        "who started whom as a tree — AgentTree",
+        "where time and money went — TraceWaterfall"
+      ],
+      "doNot": [
+        "Do not rebuild the lanes by hand or make a local Gantt or flow diagram; use RunLanes",
+        "Do not show status by colour alone",
+        "Do not colour lanes per agent; agents are told apart by name, role and icon",
+        "Do not add a second solid primary; gate Approve is outline primary",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "agents": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, name, role?, icon?, person?: { src?, initials? } }[]. One lane each, top to bottom. role is the line under the name (\"Splits the work\"). person shows a kit Avatar (You) instead of the icon tile."
+        },
+        "tasks": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, agentId, title, kind?: \"task\" | \"gate\" | \"start\" | \"end\", status: \"done\" | \"running\" | \"failed\" | \"pending\" | \"waiting\", description?, duration?, next?: string[] }[]. next draws one connector per target; a task's column is one more than its latest incoming task. pending is planned work (dashed). A gate is a diamond with its title under it; title it \"Approve <thing>\" so Approve and Reject read \"Approve <thing>\"."
+        },
+        "selectedTaskId": {
+          "type": "string",
+          "required": false,
+          "note": "Controlled open task (its popover); null for none. Uncontrolled when left out."
+        },
+        "onSelectTask": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId | null) => void. A card or gate opens its popover; Escape, a click outside or the same card closes it."
+        },
+        "onApprove": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId) => void. Approve in a waiting task's or gate's popover (outline primary: the page keeps its one solid primary)."
+        },
+        "onReject": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId) => void. Reject in a waiting task's or gate's popover."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Lane headers and one card per lane as Skeletons; the section is aria-busy and says Loading run lanes once."
+        },
+        "title": {
+          "type": "string",
+          "default": "Run lanes",
+          "note": "Names the section: a visually hidden h2."
+        }
+      }
+    },
+    {
       "id": "usagemeter",
       "group": "component",
       "intent": "Plan usage or AI credits against a limit: total, usage by category, daily bars toned against the cap, and a warning near the limit. Composes kit Meter, UsageList, BarChart and Alert.",
@@ -15277,6 +15342,86 @@
           "type": "function",
           "required": false,
           "note": "(rank: number) => string. The rank Count's spoken name. Default \"Rank 1\"."
+        }
+      }
+    },
+    {
+      "id": "run-handoffs",
+      "group": "screen",
+      "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title, Stop run and a … menu, RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with Reject and Approve on the row that needs you. Pass the run and callbacks; loading and empty are built in.",
+      "useWhen": [
+        "one multi-agent run as its own page: who did what, who handed what to whom, and what waits on you",
+        "a run with an approval gate before deploy or publish",
+        "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
+      ],
+      "doNotUseWhen": [
+        "one agent's steps, tool calls and Ask — start from the run-detail pattern (RunDetail)",
+        "every agent at a glance — AgentOverview",
+        "only the lanes inside another page — RunLanes"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose RunLanes and Table yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; Approve on the needs-you row is the only one",
+        "Do not colour lanes per agent",
+        "Do not stop a run without the AlertDialog",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "run": {
+          "type": "object",
+          "required": false,
+          "note": "The run: PageHeader title, the status line, and the RunLanes tasks (cards, gate, start and end). Sample run when omitted."
+        },
+        "agents": {
+          "type": "array",
+          "required": false,
+          "note": "One lane each, top to bottom; also the From and To cells. person shows a kit Avatar (You). Sample agents when omitted."
+        },
+        "handoffs": {
+          "type": "array",
+          "required": false,
+          "note": "Newest first. from and to are agent ids. needs-you highlights the row and puts Reject and Approve on it; list its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
+        },
+        "onApprove": {
+          "type": "function",
+          "required": false,
+          "note": "(handoffId) => void. Approve on the needs-you row (the page's one solid primary), or in the gate's popover."
+        },
+        "onReject": {
+          "type": "function",
+          "required": false,
+          "note": "(handoffId) => void. Reject on the needs-you row, or in the gate's popover."
+        },
+        "onStop": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Stop run (outline neutral, shown while running or waiting), after a kit AlertDialog confirms it."
+        },
+        "onSelectTask": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId | null) => void. A card or gate opened or closed in the lanes, or a row's chevron."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Nav and PageHeader title stay; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "No handoffs yet: the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
         }
       }
     },

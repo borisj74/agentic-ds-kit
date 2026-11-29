@@ -99,7 +99,9 @@ test("screen contracts have the screen fields and compose only kit components", 
   const componentIds = new Set(index.filter((row) => row.group === "component").map((row) => row.id));
   for (const { file, contract } of screens) {
     for (const field of fields) assert.ok(field in contract, `${file}: missing ${field}`);
-    assert.deepEqual(contract.states.page, ["default", "loading", "empty"], `${file}: states.page`);
+    // Every screen has default, loading and empty first; "live" is the one optional extra (the docs preview toggles it).
+    assert.deepEqual(contract.states.page.slice(0, 3), ["default", "loading", "empty"], `${file}: states.page`);
+    assert.ok(contract.states.page.slice(3).every((state) => state === "live"), `${file}: states.page extras`);
     const unknown = contract.composes.filter((id) => !componentIds.has(id));
     assert.deepEqual(unknown, [], `${file}: composes ids not in contracts/index.json`);
   }

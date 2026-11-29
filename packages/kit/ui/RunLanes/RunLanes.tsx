@@ -1,0 +1,394 @@
+"use client";
+
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
+import { Bot, CircleCheck, CircleDashed, CircleX, Hand, LoaderCircle, type LucideIcon } from "lucide-react";
+import { Avatar } from "../Avatar";
+import { Badge } from "../Badge";
+import { Button } from "../Button";
+import { LucideByName } from "../Button/lucideName";
+import { Divider } from "../Divider";
+import { Popover } from "../Popover";
+import { Skeleton } from "../Skeleton";
+import type { BadgeTone } from "../Badge/Badge.types";
+import { AgentStatusIcon, toAgentStatus } from "../shared/agentStatus";
+import { cx } from "../shared/cx";
+import { nisthaAttr } from "../shared/inspect";
+import {
+  RUN_LANES_STATUS_WORD,
+  columnsOf,
+  edgeToneOf,
+  elbowPath,
+  incomingOf,
+  subjectOf,
+  type RunLanesEdgeTone,
+} from "./runLanes.logic";
+import type { RunLanesAgent, RunLanesProps, RunLanesTask, RunLanesTaskStatus } from "./RunLanes.types";
+import styles from "./RunLanes.module.css";
+
+export type {
+  RunLanesAgent,
+  RunLanesProps,
+  RunLanesTask,
+  RunLanesTaskKind,
+  RunLanesTaskStatus,
+} from "./RunLanes.types";
+
+const STATUS_BADGE: Record<RunLanesTaskStatus, { tone: BadgeTone; icon: LucideIcon }> = {
+  done: { tone: "success", icon: CircleCheck },
+  running: { tone: "info", icon: LoaderCircle },
+  failed: { tone: "danger", icon: CircleX },
+  pending: { tone: "neutral", icon: CircleDashed },
+  waiting: { tone: "warning", icon: Hand },
+};
+
+interface Edge {
+  id: string;
+  d: string;
+  tone: RunLanesEdgeTone;
+  /** Source dot and arrow tip. */
+  from: [number, number];
+  to: [number, number];
+}
+
+/** A length custom property on `node` in px (tokens are px; rem is turned into px). */
+function lengthOf(node: HTMLElement, name: string): number {
+  const raw = getComputedStyle(node).getPropertyValue(name).trim();
+  const value = parseFloat(raw);
+  if (Number.isNaN(value)) return 0;
+  if (raw.endsWith("rem")) return value * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  return value;
+}
+
+function AgentMark({ agent, size = "md" }: { agent: RunLanesAgent; size?: "sm" | "md" }) {
+  if (agent.person) {
+    return <Avatar name={agent.name} src={agent.person.src} initials={agent.person.initials} size={size === "sm" ? "xs" : "sm"} />;
+  }
+  return (
+    <span className={cx(styles.tile, size === "sm" && styles.tileSm)} aria-hidden="true">
+      <LucideByName name={agent.icon ?? Bot} size={size === "sm" ? 12 : 14} />
+    </span>
+  );
+}
+
+function People({ agents }: { agents: RunLanesAgent[] }) {
+  if (!agents.length) return <span className={styles.muted}>—</span>;
+  return (
+    <span className={styles.people}>
+      {agents.map((agent) => (
+        <span key={agent.id} className={styles.person}>
+          <AgentMark agent={agent} size="sm" />
+          {agent.name}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * One multi-agent run as swimlanes: one lane per agent, task cards in step columns, elbow
+ * connectors for every handoff, an approval gate, and a kit Popover per card.
+ */
+export function RunLanes({
+  agents,
+  tasks,
+  selectedTaskId,
+  onSelectTask,
+  onApprove,
+  onReject,
+  loading = false,
+  title = "Run lanes",
+  className,
+  ref,
+  ...rest
+}: RunLanesProps) {
+  const uid = useId();
+  const titleId = `${uid}-title`;
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState<Edge[]>([]);
+  const [size, setSize] = useState<[number, number]>([0, 0]);
+  const [uncontrolled, setUncontrolled] = useState<string | null>(null);
+  const selected = selectedTaskId !== undefined ? selectedTaskId : uncontrolled;
+
+  const select = useCallback(
+    (id: string | null) => {
+      if (selectedTaskId === undefined) setUncontrolled(id);
+      onSelectTask?.(id);
+    },
+    [selectedTaskId, onSelectTask],
+  );
+
+  const columns = columnsOf(tasks);
+  const columnCount = Math.max(1, ...[...columns.values()].map((value) => value + 1));
+  const agentById = new Map(agents.map((agent) => [agent.id, agent]));
+  const taskById = new Map(tasks.map((task) => [task.id, task]));
+
+  // Connectors follow the rendered cards: measured after layout and again on every resize.
+  const measure = useCallback(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    const box = board.getBoundingClientRect();
+    const bend = lengthOf(board, "--run-bend");
+    const radius = lengthOf(board, "--run-turn");
+    const node = (id: string) => board.querySelector<HTMLElement>(`[data-run-node="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+    const next: Edge[] = [];
+    for (const task of tasks) {
+      const a = node(task.id);
+      if (!a) continue;
+      for (const targetId of task.next ?? []) {
+        const target = taskById.get(targetId);
+        const b = node(targetId);
+        if (!target || !b) continue;
+        const x1 = a.right - box.left;
+        const y1 = a.top + a.height / 2 - box.top;
+        const x2 = b.left - box.left;
+        const y2 = b.top + b.height / 2 - box.top;
+        next.push({
+          id: `${task.id}->${targetId}`,
+          d: elbowPath(x1, y1, x2, y2, x2 - bend, radius),
+          tone: edgeToneOf(target),
+          from: [x1, y1],
+          to: [x2, y2],
+        });
+      }
+    }
+    setEdges(next);
+    setSize([board.scrollWidth, board.scrollHeight]);
+    // taskById is rebuilt from tasks on every render; tasks is the real input.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks]);
+
+  useLayoutEffect(() => {
+    if (loading) return undefined;
+    measure();
+    const board = boardRef.current;
+    if (!board || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [measure, loading, agents]);
+
+  function renderTask(task: RunLanesTask) {
+    const kind = task.kind ?? "task";
+    const word = RUN_LANES_STATUS_WORD[task.status];
+    if (kind === "start" || kind === "end") {
+      return (
+        <>
+          <span
+            data-run-node={task.id}
+            className={cx(styles.terminal, kind === "end" && styles.terminalEnd, task.status === "pending" && styles.terminalPending)}
+            aria-hidden="true"
+          />
+          <span className={styles.srOnly}>
+            {kind === "start" ? "Run start" : "Run end"}, {word}
+          </span>
+        </>
+      );
+    }
+
+    const agent = agentById.get(task.agentId);
+    const from = [...new Set(incomingOf(tasks, task.id).map((item) => item.agentId))]
+      .map((id) => agentById.get(id))
+      .filter((item): item is RunLanesAgent => Boolean(item));
+    const to = [
+      ...new Set(
+        (task.next ?? [])
+          .map((id) => taskById.get(id))
+          .filter((item): item is RunLanesTask => Boolean(item) && item?.kind !== "end")
+          .map((item) => item.agentId),
+      ),
+    ]
+      .map((id) => agentById.get(id))
+      .filter((item): item is RunLanesAgent => Boolean(item));
+    const open = selected === task.id;
+    const waiting = task.status === "waiting";
+    const subjectId = `${uid}-${task.id}-subject`;
+    const approveId = `${uid}-${task.id}-approve`;
+    const rejectId = `${uid}-${task.id}-reject`;
+    const badge = STATUS_BADGE[task.status];
+    const label = `${task.title}, ${word}${task.duration ? `, ${task.duration}` : ""}`;
+
+    const trigger =
+      kind === "gate" ? (
+        <button
+          type="button"
+          data-run-node={task.id}
+          className={cx(styles.gate, styles[task.status])}
+          aria-label={`Approval: ${label}`}
+        >
+          <span className={styles.diamond} aria-hidden="true" />
+          <span className={styles.gateLabel} aria-hidden="true">
+            {waiting ? <Hand size={12} aria-hidden="true" /> : null}
+            {task.title}
+          </span>
+        </button>
+      ) : (
+        <button type="button" data-run-node={task.id} className={cx(styles.card, styles[task.status])} aria-label={label}>
+          <AgentStatusIcon status={toAgentStatus(task.status)} size={14} />
+          <span className={styles.cardText}>{task.title}</span>
+        </button>
+      );
+
+    return (
+      <Popover
+        trigger={trigger}
+        label={task.title}
+        title={task.title}
+        open={open}
+        onOpenChange={(next) => select(next ? task.id : null)}
+        footer={
+          waiting ? (
+            <>
+              <Button
+                id={rejectId}
+                size="sm"
+                appearance="outline"
+                mode="neutral"
+                aria-labelledby={`${rejectId} ${subjectId}`}
+                onClick={() => {
+                  select(null);
+                  onReject?.(task.id);
+                }}
+              >
+                Reject
+              </Button>
+              <Button
+                id={approveId}
+                size="sm"
+                appearance="outline"
+                mode="primary"
+                aria-labelledby={`${approveId} ${subjectId}`}
+                onClick={() => {
+                  select(null);
+                  onApprove?.(task.id);
+                }}
+              >
+                Approve
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        <div className={styles.pop}>
+          <div className={styles.popBadges}>
+            <Badge size="sm" tone="neutral">
+              {kind === "gate" ? "Approval" : "Task"}
+            </Badge>
+            <Badge size="sm" tone={badge.tone} icon={badge.icon}>
+              {word}
+            </Badge>
+            {task.duration ? <span className={styles.duration}>{task.duration}</span> : null}
+          </div>
+          {agent ? (
+            <p className={styles.popAgent}>
+              <AgentMark agent={agent} size="sm" />
+              <span>
+                <span className={styles.strong}>{agent.name}</span>
+                {agent.role ? ` · ${agent.role}` : null}
+              </span>
+            </p>
+          ) : null}
+          {task.description ? <p className={styles.popText}>{task.description}</p> : null}
+          <Divider />
+          <dl className={styles.fromTo}>
+            <div className={styles.fromToRow}>
+              <dt>From</dt>
+              <dd>
+                <People agents={from} />
+              </dd>
+            </div>
+            <div className={styles.fromToRow}>
+              <dt>To</dt>
+              <dd>
+                <People agents={to} />
+              </dd>
+            </div>
+          </dl>
+          {waiting ? (
+            <span id={subjectId} className={styles.srOnly}>
+              {subjectOf(task.title)}
+            </span>
+          ) : null}
+        </div>
+      </Popover>
+    );
+  }
+
+  const lanes = loading ? (
+    <ol className={styles.lanes}>
+      {(agents.length ? agents : Array.from({ length: 5 }, (_, index) => ({ id: `loading-${index}`, name: "" }))).map((agent, index) => (
+        <li key={agent.id} className={styles.lane}>
+          <div className={styles.agent}>
+            <Skeleton shape="circle" size="sm" label="" />
+            <Skeleton width="60%" label={index === 0 ? "Loading run lanes" : ""} />
+          </div>
+          <div className={styles.cell} style={{ gridColumn: index + 2 }}>
+            <Skeleton shape="rect" height="var(--run-card-h)" label="" />
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <ol className={styles.lanes}>
+      {agents.map((agent) => {
+        const own = tasks.filter((task) => task.agentId === agent.id);
+        return (
+          <li key={agent.id} className={styles.lane}>
+            <div className={styles.agent}>
+              <AgentMark agent={agent} />
+              <span className={styles.agentText}>
+                <span className={styles.agentName}>{agent.name}</span>
+                {agent.role ? <span className={styles.agentRole}>{agent.role}</span> : null}
+              </span>
+            </div>
+            <ul className={styles.cells} role="list" aria-label={`${agent.name} tasks`}>
+              {own.length ? (
+                own.map((task) => (
+                  <li key={task.id} className={styles.cell} style={{ gridColumn: (columns.get(task.id) ?? 0) + 2 }}>
+                    {renderTask(task)}
+                  </li>
+                ))
+              ) : (
+                <li className={styles.srOnly}>No tasks yet</li>
+              )}
+            </ul>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  return (
+    <section
+      {...rest}
+      {...nisthaAttr("runlanes", rest)}
+      ref={ref}
+      className={cx(styles.root, className)}
+      aria-labelledby={titleId}
+      aria-busy={loading || undefined}
+    >
+      <h2 id={titleId} className={styles.srOnly}>
+        {title}
+      </h2>
+      {/* The board scrolls sideways when the run is wider than the space; the region takes focus so keys can scroll it. */}
+      <div className={styles.scroller} role="region" aria-label={`${title}, scrolls sideways`} tabIndex={0}>
+        <div ref={boardRef} className={styles.board} style={{ ["--run-cols" as string]: loading ? 6 : columnCount }}>
+          {loading ? null : (
+            <svg className={styles.connectors} width={size[0]} height={size[1]} aria-hidden="true" focusable="false">
+              {edges.map((edge) => (
+                <g key={edge.id} className={styles[edge.tone]}>
+                  <path className={styles.edge} d={edge.d} />
+                  <circle className={styles.edgeDot} cx={edge.from[0]} cy={edge.from[1]} r={3} />
+                  <path
+                    className={styles.edgeTip}
+                    d={`M ${edge.to[0] - 6} ${edge.to[1] - 4} L ${edge.to[0]} ${edge.to[1]} L ${edge.to[0] - 6} ${edge.to[1] + 4} Z`}
+                  />
+                </g>
+              ))}
+            </svg>
+          )}
+          {lanes}
+        </div>
+      </div>
+    </section>
+  );
+}

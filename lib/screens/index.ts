@@ -1,4 +1,5 @@
 import contracts from "agentic-ds-kit/contracts/index.json";
+import { runHandoffsDoc } from "./run-handoffs";
 import { settingsPreferencesDoc } from "./settings-preferences";
 import type { ScreenDoc } from "./types";
 
@@ -9,7 +10,7 @@ export type { ScreenContract, ScreenDoc, ScreenProp, ScreenState } from "./types
  * (contract, lead, usage), a demo in app/_components/screens/, and one line in this list and in
  * SCREEN_NAMES (scripts/sync-readme-catalog.mjs). /screens/<slug> pages and screenDoc() read it.
  */
-export const ALL_SCREEN_DOCS: ScreenDoc[] = [settingsPreferencesDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
+export const ALL_SCREEN_DOCS: ScreenDoc[] = [runHandoffsDoc, settingsPreferencesDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 const DEPRECATED_SCREEN_IDS = new Set(
   contracts.filter((entry) => "status" in entry && entry.status === "deprecated").map((entry) => entry.id),

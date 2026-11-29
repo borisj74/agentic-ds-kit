@@ -13,7 +13,8 @@ import { ExperimentCard } from "agentic-ds-kit";
 import { BillingSchedule } from "agentic-ds-kit";
 import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
-import { TraceWaterfall } from "agentic-ds-kit";
+import { RunLanes, TraceWaterfall } from "agentic-ds-kit";
+import { Code, FlaskConical } from "lucide-react";
 import { MemoryPanel } from "agentic-ds-kit";
 import { InlineDiff } from "agentic-ds-kit";
 import { MessageActions } from "agentic-ds-kit";
@@ -364,6 +365,21 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="wide">
           <MemoryPanel items={[{ id: "1", content: "Uses pnpm, not npm", source: "from repo scan", usedHere: true }]} />
+        </Stage>
+      );
+    case "runlanes":
+      return (
+        <Stage variant="wide">
+          <RunLanes
+            agents={[
+              { id: "coder", name: "Coder", icon: Code },
+              { id: "tester", name: "Tester", icon: FlaskConical },
+            ]}
+            tasks={[
+              { id: "fix", agentId: "coder", title: "Fix rounding", status: "done", next: ["test"] },
+              { id: "test", agentId: "tester", title: "Run tests", status: "running" },
+            ]}
+          />
         </Stage>
       );
     case "tracewaterfall":

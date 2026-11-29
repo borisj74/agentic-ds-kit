@@ -71,6 +71,7 @@ import { TiltCardDoc } from "./TiltCardDoc";
 import { GridBackgroundDoc } from "./GridBackgroundDoc";
 import { GradientTextDoc } from "./GradientTextDoc";
 import { ChangeSummaryDoc } from "./ChangeSummaryDoc";
+import { RunLanesDoc } from "./RunLanesDoc";
 import { TraceWaterfallDoc } from "./TraceWaterfallDoc";
 import { MemoryPanelDoc } from "./MemoryPanelDoc";
 import { InlineDiffDoc } from "./InlineDiffDoc";
@@ -184,6 +185,7 @@ const TITLES: Record<string, string> = {
   experimentcard: "ExperimentCard",
   changesummary: "ChangeSummary",
   tracewaterfall: "TraceWaterfall",
+  runlanes: "RunLanes",
   memorypanel: "MemoryPanel",
   inlinediff: "InlineDiff",
   messageactions: "MessageActions",
@@ -499,6 +501,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "gradienttext") return <GradientTextDoc />;
   if (resolved === "changesummary") return <ChangeSummaryDoc />;
   if (resolved === "tracewaterfall") return <TraceWaterfallDoc />;
+  if (resolved === "runlanes") return <RunLanesDoc />;
   if (resolved === "memorypanel") return <MemoryPanelDoc />;
   if (resolved === "inlinediff") return <InlineDiffDoc />;
   if (resolved === "messageactions") return <MessageActionsDoc />;

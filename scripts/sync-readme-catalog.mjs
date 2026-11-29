@@ -56,6 +56,7 @@ export const CATEGORIES = {
     "RedactionPreview", "RunningNow", "AgentMonitor", "AgentTree", "AgentInbox", "GuardrailLog",
     "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow",
     "CitedAnswer", "MessageActions", "InlineDiff", "MemoryPanel", "TraceWaterfall", "UsageMeter", "TaskBrief",
+    "RunLanes",
   ],
   SaaS: [
     "SetupGuide", "NotificationStack", "ChangeSummary", "ExperimentCard", "CommentThread", "CommentsPanel",
@@ -80,6 +81,7 @@ export const BLOCK_CATEGORIES = {
  */
 export const SCREEN_NAMES = {
   "settings-preferences": "SettingsPreferencesScreen",
+  "run-handoffs": "RunHandoffsScreen",
 };
 
 /** Display names for deprecated rows, which are not in a README group. Lowercase form is the id. */
