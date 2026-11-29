@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Breadcrumb } from "agentic-ds-kit";
 import { LayoutsDemo } from "../_components/LayoutsDemo";
 import { PatternPreview } from "../_components/PatternPreview";
+import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
 import { patternPrompt } from "@/lib/pattern-prompt";
@@ -95,7 +95,7 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
 }
 
 /**
- * A screen pattern's page, one per pattern: header, the preview with its state switch, then
+ * A screen pattern's page, one per pattern: header, the preview with its state tabs, then
  * install, usage and the contract's lines.
  */
 function ScreenPatternView({
@@ -110,13 +110,11 @@ function ScreenPatternView({
   initialView?: string;
 }) {
   const views = PATTERN_VIEWS[slug];
-  const [view, setView] = useState(views.some((item) => item.id === initialView) ? initialView! : views[0].id);
-  function pick(id: string) {
-    setView(id);
-    // Keep the link shareable (?view=) without a navigation.
-    const url = id === views[0].id ? window.location.pathname : `${window.location.pathname}?view=${encodeURIComponent(id)}`;
-    window.history.replaceState(null, "", url);
-  }
+  // ?state=<id> keeps the link shareable; back and forward step through the states picked.
+  const [view, pick] = usePreviewState(
+    views.map((item) => item.id),
+    initialView,
+  );
 
   const contract = CONTRACTS[slug];
   const usage = [contract.import, "", contract.snippet].filter((line) => line !== undefined).join("\n");

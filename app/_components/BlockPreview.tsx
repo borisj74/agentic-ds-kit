@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { ScaledFrame } from "./PatternPreview";
+import { PreviewStateTabs, type PreviewState } from "./PreviewStateTabs";
 import { usePatternTheme } from "./ThemeScope";
 import { useCustomizeOpen } from "./useCustomizeOpen";
 import styles from "../playground.module.css";
@@ -19,8 +20,8 @@ export function blockFrameUrl(slug: string, mode: Mode) {
 /**
  * Preview / Code for one block, like the pattern pages: light or dark, desktop (1440) or mobile
  * (390), open full screen and the Copy prompt bar, over the block in a scaled iframe. Code shows
- * the import, the usage and the contract. Screen pages reuse it with their own frame URL and an
- * extra control (the page state) before the theme tools.
+ * the import, the usage and the contract. Screen pages reuse it with their own frame URL and their
+ * page states as a row of tabs over the frame.
  */
 export function BlockPreview({
   slug,
@@ -32,7 +33,9 @@ export function BlockPreview({
   cursorPrompt,
   frameUrl = blockFrameUrl,
   frameLabel = "block",
-  tools,
+  states = [],
+  state = "",
+  onStateChange = () => {},
 }: {
   slug: string;
   title: string;
@@ -45,8 +48,11 @@ export function BlockPreview({
   frameUrl?: (slug: string, mode: Mode) => string;
   /** The word after the title in the iframe's name, e.g. "block" or "screen". */
   frameLabel?: string;
-  /** Extra preview controls, shown before light / dark. */
-  tools?: ReactNode;
+  /** Page states shown as tabs over the frame; two or more for a row. */
+  states?: readonly PreviewState[];
+  /** The state shown. */
+  state?: string;
+  onStateChange?: (id: string) => void;
 }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
@@ -75,7 +81,6 @@ export function BlockPreview({
         <div className={styles.previewTools}>
           {tab === "preview" ? (
             <>
-              {tools}
               <SegmentedControl
                 className={styles.iconSegments}
                 size="sm"
@@ -113,7 +118,9 @@ export function BlockPreview({
       </div>
 
       {tab === "preview" ? (
-        <ScaledFrame src={src} title={`${title} ${frameLabel}`} device={device} />
+        <PreviewStateTabs states={states} value={state} onChange={onStateChange}>
+          <ScaledFrame src={src} title={`${title} ${frameLabel}`} device={device} />
+        </PreviewStateTabs>
       ) : (
         <CodeSnippet
           tabs={[

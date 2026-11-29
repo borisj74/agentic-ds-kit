@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Badge, Breadcrumb, SegmentedControl, Table } from "agentic-ds-kit";
+import { Badge, Breadcrumb, Table } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
+import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { screenPrompt } from "@/lib/pattern-prompt";
 import { screenDoc, type ScreenState } from "@/lib/screens";
@@ -42,12 +42,16 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 /** A screen's page: the live screen with its page states, the contract fields, and the snippet. */
 export function ScreenView({ slug }: { slug: string }) {
-  const [state, setState] = useState<ScreenState>("default");
   const doc = screenDoc(slug);
+  // Only the page states this screen's contract lists (states.page).
+  const stateItems = STATE_ITEMS.filter((item) => doc?.contract.states.page?.includes(item.value)).map((item) => ({
+    id: item.value,
+    label: item.label,
+  }));
+  // ?state=<id> keeps the link shareable; back and forward step through the states picked.
+  const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));
   if (!doc) return null;
   const { label: title, name, contract, lead, usage } = doc;
-  // Only the page states this screen's contract lists (states.page).
-  const stateItems = STATE_ITEMS.filter((item) => contract.states.page?.includes(item.value));
   const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}`;
   const propRows = Object.entries(contract.props).map(([prop, spec]) => ({
     prop: <code>{prop}</code>,
@@ -82,15 +86,9 @@ export function ScreenView({ slug }: { slug: string }) {
             cursorPrompt={screenPrompt(name, contract, "cursor")}
             frameUrl={frameUrl}
             frameLabel="screen"
-            tools={
-              <SegmentedControl
-                size="sm"
-                ariaLabel="Page state"
-                value={state}
-                onChange={(value) => setState(stateItems.find((item) => item.value === value)?.value ?? "default")}
-                items={stateItems}
-              />
-            }
+            states={stateItems}
+            state={state}
+            onStateChange={pickState}
           />
         </div>
 
