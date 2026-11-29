@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
 
 export type PermissionAccess = "read" | "write" | "admin";
@@ -54,6 +54,11 @@ export interface PermissionRequestProps extends Omit<ComponentPropsWithoutRef<"s
   summary?: PermissionSummaryItem[];
   /** Resolved row detail, e.g. "until 17 Nov" or "14:03". */
   resolvedNote?: string;
+  /**
+   * One small control at the end of the resolved row, e.g. a ghost sm Button "Change level" that
+   * opens the same edit flow as the rest of the page. Shown only when granted, denied or expired.
+   */
+  resolvedAction?: ReactNode;
   /** Grant: the one solid primary; ⌘/Ctrl+Enter in the card. */
   onGrant?: () => void;
   /** Deny: Escape in the card. */

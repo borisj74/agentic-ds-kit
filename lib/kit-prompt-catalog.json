@@ -9891,6 +9891,11 @@
           "required": false,
           "note": "Resolved row detail, e.g. \"until 17 Nov\"."
         },
+        "resolvedAction": {
+          "type": "slot",
+          "required": false,
+          "note": "One small control at the end of the resolved row, e.g. a kit Button (ghost, sm) \"Change level\" that opens the same edit flow as the page. Granted, denied and expired only."
+        },
         "onGrant": {
           "type": "function",
           "required": false,

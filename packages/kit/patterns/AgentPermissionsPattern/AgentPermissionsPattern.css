@@ -68,7 +68,12 @@
   color: var(--status-warning-text);
 }
 
-/* The switch card is top-aligned and as tall as its content, beside the taller dial. */
+/* The switch card and the dial stack, full width, on the page's own gap. */
+.agent-permissions-pattern__controls {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .agent-permissions-pattern__switch-row {
   display: flex;
   align-items: center;

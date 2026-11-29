@@ -12,10 +12,10 @@ const REQUEST: Record<string, AgentPermissionsRequestState> = {
   error: "error",
 };
 
-/** agent-permissions as a full screen in the Northwind shell, Home current. `view` picks the request state or opens Edit. */
+/** agent-permissions as a full screen in the Northwind shell, Settings current (the shell has no Agents row). `view` picks the request state or opens Edit. */
 export function AgentPermissionsScreen({ view = "default" }: { view?: string }) {
   return (
-    <AppShellPattern {...northwindShell("home")}>
+    <AppShellPattern {...northwindShell("settings")}>
       <AgentPermissionsPattern
         key={view}
         request={REQUEST[view] ?? "pending"}
