@@ -324,4 +324,18 @@ export const DISCONNECT = {
   action: "Disconnect",
 } as const;
 
+export const REQUEST = {
+  title: "Request an integration",
+  description: "Tell us which provider you need. We’ll email you when it’s ready.",
+  nameLabel: "Provider",
+  namePlaceholder: "e.g. Chargebee",
+  nameError: "Enter the provider’s name.",
+  reasonLabel: "What would you use it for?",
+  reasonHint: "Helps us decide what to build first.",
+  cancel: "Cancel",
+  send: "Send request",
+  sentTitle: (name: string) => `Request sent for ${name}`,
+  sentBody: "We’ll email you when it’s ready. Requests from more teams move it up the list.",
+} as const;
+
 export type IntegrationsTab = "mapping" | "rules" | "activity";

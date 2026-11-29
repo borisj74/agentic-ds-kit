@@ -21,6 +21,8 @@ import { Select } from "../../ui/Select";
 import { SideNav } from "../../ui/SideNav";
 import { Table, type TableColumn } from "../../ui/Table";
 import { Tabs } from "../../ui/Tabs";
+import { Input } from "../../ui/Input";
+import { Textarea } from "../../ui/Textarea";
 import {
   ACTIVITY,
   ATTENTION_ALERT,
@@ -38,6 +40,7 @@ import {
   PAGE,
   PERMISSIONS,
   RECORDS,
+  REQUEST,
   RECORD_TARGETS,
   RULES,
   STATUSES,
@@ -69,7 +72,8 @@ export interface IntegrationsPatternProps {
   onSyncNow?: (id: string) => void;
   onPausedChange?: (id: string, paused: boolean) => void;
   onApiKeys?: () => void;
-  onRequest?: () => void;
+  /** Send request in the Request dialog (opened by Request integration and by the empty search). */
+  onRequest?: (request: { name: string; reason: string }) => void;
   /** Fill the viewport height (layout-shell--viewport). Default true; turn it off inside a framed preview. */
   viewport?: boolean;
   /**
@@ -166,6 +170,13 @@ export function IntegrationsPattern({
   const [records, setRecords] = useState<Record<string, string>>(() => Object.fromEntries(RECORDS.map((row) => [row.id, row.target])));
   const [statuses, setStatuses] = useState<Record<string, string>>(() => Object.fromEntries(STATUSES.map((row) => [row.id, row.target])));
   const [frequency, setFrequency] = useState("15m");
+
+  // Request dialog
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestName, setRequestName] = useState("");
+  const [requestReason, setRequestReason] = useState("");
+  const [requestError, setRequestError] = useState(false);
+  const [requestSent, setRequestSent] = useState<string | null>(null);
 
   // Disconnect confirm (from a tile menu or from the panel)
   const [disconnectId, setDisconnectId] = useState<string | null>(null);
@@ -269,12 +280,32 @@ export function IntegrationsPattern({
     setConfigureId(null);
   }
 
+  /** Opens the Request dialog; from the empty search, the search text fills the provider name. */
+  function openRequest(prefill = "") {
+    setRequestName(prefill);
+    setRequestReason("");
+    setRequestError(false);
+    setRequestOpen(true);
+  }
+
+  function sendRequest() {
+    const name = requestName.trim();
+    if (!name) {
+      setRequestError(true);
+      return;
+    }
+    onRequest({ name, reason: requestReason.trim() });
+    setRequestOpen(false);
+    setRequestSent(name);
+    setAnnouncement(REQUEST.sentTitle(name));
+  }
+
   const headerActions = (
     <>
       <Button appearance="outline" mode="neutral" iconStart="Lock" onClick={onApiKeys}>
         {PAGE.apiKeys}
       </Button>
-      <Button appearance="solid" mode="primary" iconStart="Plus" onClick={onRequest}>
+      <Button appearance="solid" mode="primary" iconStart="Plus" onClick={() => openRequest()}>
         {PAGE.request}
       </Button>
     </>
@@ -295,6 +326,12 @@ export function IntegrationsPattern({
         </Alert>
       ) : null}
 
+      {requestSent ? (
+        <Alert variant="success" placement="inline" title={REQUEST.sentTitle(requestSent)} onDismiss={() => setRequestSent(null)}>
+          {REQUEST.sentBody}
+        </Alert>
+      ) : null}
+
       <IntegrationPicker
         title={PAGE.title}
         hideHeader
@@ -311,7 +348,7 @@ export function IntegrationsPattern({
         onPausedChange={setPaused}
         tileMenu={tileMenu}
         onTileAction={onTileAction}
-        onRequest={onRequest}
+        onRequest={() => openRequest(query.trim())}
         loading={loading}
       />
 
@@ -435,6 +472,49 @@ export function IntegrationsPattern({
         ) : (
           <span />
         )}
+      </Modal>
+
+      <Modal
+        open={requestOpen}
+        title={REQUEST.title}
+        description={REQUEST.description}
+        size="sm"
+        onClose={() => setRequestOpen(false)}
+        footer={
+          <>
+            <Button size="sm" appearance="outline" mode="neutral" onClick={() => setRequestOpen(false)}>
+              {REQUEST.cancel}
+            </Button>
+            <Button size="sm" appearance="solid" mode="primary" iconStart="Send" onClick={sendRequest}>
+              {REQUEST.send}
+            </Button>
+          </>
+        }
+      >
+        <form
+          className="integrations-pattern__stack"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            sendRequest();
+          }}
+        >
+          <Field label={REQUEST.nameLabel} htmlFor={`${uid}-request-name`} required error={requestError ? REQUEST.nameError : undefined}>
+            <Input
+              id={`${uid}-request-name`}
+              placeholder={REQUEST.namePlaceholder}
+              value={requestName}
+              error={requestError}
+              onChange={(value) => {
+                setRequestName(value);
+                if (requestError && value.trim()) setRequestError(false);
+              }}
+            />
+          </Field>
+          <Field label={REQUEST.reasonLabel} htmlFor={`${uid}-request-reason`} hint={REQUEST.reasonHint} optional>
+            <Textarea id={`${uid}-request-reason`} rows={3} value={requestReason} onChange={setRequestReason} />
+          </Field>
+        </form>
       </Modal>
 
       <Drawer

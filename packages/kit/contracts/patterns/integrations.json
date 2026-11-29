@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add integrations",
   "import": "import { IntegrationsPattern } from \"@/components/patterns/integrations\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/integrations/) with this contract beside it. You own the copy: replace the demo providers, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "An integrations page: a PageHeader (connected and available counts, API keys, Request integration) over a kit IntegrationPicker in three columns with search and a category filter. Connected tiles carry a sync Switch and a menu (Configure, Sync now, View sync log, Pause sync, Disconnect); available tiles carry Connect, which opens a Modal (account, entity access, permissions) before handing off to the provider. Configure opens a Drawer with Mapping, Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping; it fills the screen below --grid-breakpoint-md.",
+  "intent": "An integrations page: a PageHeader (connected and available counts, API keys, Request integration) over a kit IntegrationPicker in three columns with search and a category filter. Connected tiles carry a sync Switch and a menu (Configure, Sync now, View sync log, Pause sync, Disconnect); available tiles carry Connect, which opens a Modal (account, entity access, permissions) before handing off to the provider. Configure opens a Drawer with Mapping, Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping. Request integration (and the empty search) opens a Request Modal (provider, optional reason) and confirms with a success Alert; it fills the screen below --grid-breakpoint-md.",
   "contains": [
     "appheader",
     "sidenav",
@@ -27,7 +27,9 @@
     "tabs",
     "section",
     "table",
-    "alertdialog"
+    "alertdialog",
+    "input",
+    "textarea"
   ],
   "must": [
     "Use kit components from agentic-ds-kit for anything the kit has; the catalogue is a kit IntegrationPicker, not a local grid of Cards",
@@ -50,7 +52,8 @@
     "Connect: Modal md with the account Select, entity access as a card RadioGroup with a count of selected entities, then permissions as Checkboxes, Cancel and Continue to <provider>",
     "Configure: Drawer lg with fullScreenBelow md; Tabs Mapping, Sync rules and Activity (with a count); record and status mapping as Tables with a Select per row",
     "Disconnect sits at the start of the panel footer as a ghost danger Button; Cancel and Save mapping at the end",
-    "SideNav beside the page when wide; below --grid-breakpoint-md it moves into a left Drawer from AppHeader's Menu button"
+    "SideNav beside the page when wide; below --grid-breakpoint-md it moves into a left Drawer from AppHeader's Menu button",
+    "Request integration opens a Modal sm (provider name required, an optional reason) with Cancel and Send request; the empty search's Request an integration opens it with the search text as the name; a sent request shows a dismissible success Alert above the catalogue and is announced"
   ],
-  "snippet": "<IntegrationsPattern onConnect={connect} onDisconnect={disconnect} onSaveMapping={save} onSyncNow={sync} onPausedChange={pause} onApiKeys={openKeys} onRequest={request} />"
+  "snippet": "<IntegrationsPattern onConnect={connect} onDisconnect={disconnect} onSaveMapping={save} onSyncNow={sync} onPausedChange={pause} onApiKeys={openKeys} onRequest={({ name, reason }) => request(name, reason)} />"
 }

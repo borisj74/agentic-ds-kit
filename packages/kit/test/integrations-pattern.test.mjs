@@ -155,6 +155,16 @@ async function key(target, name, init = {}) {
 
 const byName = (root, name) => [...root.querySelectorAll("button, [role=switch]")].find((b) => label(b) === name);
 const dialog = () => document.querySelector('[role="dialog"]');
+const buttonIn = (root, name) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === name);
+
+/** Types into a React-controlled input or textarea. */
+async function type(field, value) {
+  const proto = field.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(field, value);
+    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+}
 
 describe("IntegrationPicker logic", () => {
   test("attention counts as connected and reads Needs attention; paused reads Paused", () => {
@@ -264,5 +274,29 @@ describe("integrations interactions", { skip }, () => {
     assert.match(confirm.textContent, /Disconnect NetSuite\?/);
     await click([...confirm.querySelectorAll("button")].find((b) => b.textContent.trim() === "Disconnect"));
     assert.deepEqual(disconnected, ["netsuite"]);
+  });
+
+  test("Request integration: name is required, Send calls onRequest, then a success Alert", async () => {
+    const sent = [];
+    const root = await mount({ onRequest: (request) => sent.push(request) });
+    await click(buttonIn(root, "Request integration"));
+    const box = dialog();
+    assert.match(box.textContent, /Request an integration/);
+    await click(buttonIn(box, "Send request"));
+    assert.equal(sent.length, 0, "nothing sent without a name");
+    assert.match(box.textContent, /Enter the provider’s name\./);
+    await type(box.querySelector("input"), "Chargebee");
+    await type(box.querySelector("textarea"), "Subscriptions for the EU entity");
+    await click(buttonIn(box, "Send request"));
+    assert.deepEqual(sent, [{ name: "Chargebee", reason: "Subscriptions for the EU entity" }]);
+    assert.equal(dialog(), null, "dialog closed");
+    assert.match(root.textContent, /Request sent for Chargebee/);
+    assert.match(root.querySelector('[role="status"].integrations-pattern__sr-only').textContent, /Request sent for Chargebee/);
+  });
+
+  test("the empty search's Request an integration fills the name with the search text", async () => {
+    const root = await mount({ defaultQuery: "chargebee" });
+    await click(buttonIn(root, "Request an integration"));
+    assert.equal(dialog().querySelector("input").value, "chargebee");
   });
 });
