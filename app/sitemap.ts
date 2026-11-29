@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { BLOCK_ITEMS, COMPONENT_ITEMS, PATTERN_ITEMS, SCREEN_ITEMS } from "@/lib/playground-nav";
 import { SITE_URL } from "@/lib/site";
 
-const PAGES = ["/", "/start-here", "/get-started", "/mcp", "/theming", "/theme", "/contract-fit", "/studio", "/foundations", "/components", "/patterns", "/blocks", "/screens"];
+const PAGES = ["/", "/start-here", "/get-started", "/mcp", "/theming", "/theme", "/contract-fit", "/studio", "/foundations", "/components", "/patterns", "/blocks", "/screens", "/showcase/ship-the-billing-fix"];
 
 /** Every docs page: the top-level pages, each component, pattern, block and screen page. Frames are left out. */
 export default function sitemap(): MetadataRoute.Sitemap {

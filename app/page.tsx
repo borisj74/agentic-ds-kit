@@ -36,6 +36,12 @@ const AREAS = [
     description: "Whole areas of a screen, such as an agent overview or a billing summary, imported like any component.",
     href: "/blocks",
   },
+  {
+    title: "Showcase",
+    description: "Ship the billing fix: one agent workflow end to end, from plan to release, built only from kit pieces.",
+    href: "/showcase/ship-the-billing-fix",
+    linkLabel: "See the showcase",
+  },
 ];
 
 /** The docs home: what Nistha is, the kit at work, patterns to start from, then install and where to go next. */
@@ -78,7 +84,7 @@ export default function Home() {
             {AREAS.map((area) => (
               <Card key={area.href} size="sm" title={area.title} description={area.description}>
                 <Link href={area.href} linkAs={NextLink} variant="standalone">
-                  {`Browse ${area.title.toLowerCase()}`}
+                  {"linkLabel" in area ? area.linkLabel : `Browse ${area.title.toLowerCase()}`}
                 </Link>
               </Card>
             ))}
