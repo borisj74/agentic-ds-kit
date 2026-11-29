@@ -15259,6 +15259,7 @@
         "Required permissions show checked, cannot be changed and say Required in words",
         "Disconnect is a danger action and confirms with a kit AlertDialog",
         "The Connect dialog, the Configure panel and the tile menu close on Escape and return focus to what opened them",
+        "A request for a provider that is already in the catalogue is not sent: the dialog says it is already available (Connect) or connected (Configure) instead",
         "Render inside a main landmark; header and nav chrome use AppHeader / SideNav, and nav stays reachable on small screens (kit Drawer)"
       ]
     },

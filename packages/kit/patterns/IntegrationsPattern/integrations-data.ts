@@ -341,6 +341,30 @@ export const REQUEST = {
   sentBody: (name: string) => `We’ll let you know when ${name} is ready. Requests from more teams move it up the list.`,
   sentAnnouncement: (name: string, email: string) => `Request sent for ${name}. We’ll email you at ${email}.`,
   done: "Done",
+  /** A typed name that is already in the catalogue: the notice under the field, and its one action. */
+  existing: {
+    available: { title: (name: string) => `${name} is already available`, body: "Connect it now; there’s nothing to request.", action: "Connect" },
+    connected: { title: (name: string) => `${name} is already connected`, body: "Change how it syncs in its settings.", action: "Configure" },
+    comingSoon: { title: (name: string) => `${name} is coming soon`, body: "Send a request and we’ll email you when it’s ready.", action: null },
+  },
 } as const;
+
+/** Lowercase letters and digits only, so "Quick Books" and "quickbooks" match. */
+function normalize(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** The catalogue item a typed provider name already names (by name or id), if any. */
+export function findExisting(items: IntegrationItem[], typed: string): IntegrationItem | undefined {
+  const needle = normalize(typed);
+  if (!needle) return undefined;
+  return items.find((item) => normalize(item.name) === needle || normalize(item.id) === needle);
+}
+
+/** Which notice a matched item gets: connected and attention both read as connected. */
+export function existingKind(item: IntegrationItem): "available" | "connected" | "comingSoon" {
+  if (item.status === "connected" || item.status === "attention") return "connected";
+  return item.status === "comingSoon" ? "comingSoon" : "available";
+}
 
 export type IntegrationsTab = "mapping" | "rules" | "activity";

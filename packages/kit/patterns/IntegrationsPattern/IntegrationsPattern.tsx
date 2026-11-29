@@ -46,6 +46,8 @@ import {
   STATUSES,
   STATUS_TARGETS,
   accessOptions,
+  existingKind,
+  findExisting,
   tileMenu,
   withAttention,
   type IntegrationsTab,
@@ -295,7 +297,23 @@ export function IntegrationsPattern({
     if (requestOpen && requestSent) document.getElementById(`${uid}-request-done`)?.focus();
   }, [requestOpen, requestSent, uid]);
 
+  // A name that is already in the catalogue: show it there instead of a request (coming soon may still be requested).
+  const existing = findExisting(items, requestName);
+  const existingNotice = existing ? existingKind(existing) : null;
+  const blocksRequest = existingNotice === "available" || existingNotice === "connected";
+
+  /** The match notice's action: Connect opens the Connect dialog, Configure opens the panel. */
+  function openExisting() {
+    if (!existing) return;
+    const { id } = existing;
+    const connect = existingNotice === "available";
+    setRequestOpen(false);
+    // Next tick: the Request dialog hands focus back to its trigger first, so the next dialog returns it there too.
+    later(() => (connect ? openConnect(id) : openConfigure(id)), 0);
+  }
+
   function sendRequest() {
+    if (blocksRequest) return;
     const name = requestName.trim();
     if (!name) {
       setRequestError(true);
@@ -491,9 +509,12 @@ export function IntegrationsPattern({
               <Button size="sm" appearance="outline" mode="neutral" onClick={() => setRequestOpen(false)}>
                 {REQUEST.cancel}
               </Button>
-              <Button size="sm" appearance="solid" mode="primary" iconStart="Send" onClick={sendRequest}>
-                {REQUEST.send}
-              </Button>
+              {/* Already in the catalogue: the notice carries the action, so there is nothing to send. */}
+              {blocksRequest ? null : (
+                <Button size="sm" appearance="solid" mode="primary" iconStart="Send" onClick={sendRequest}>
+                  {REQUEST.send}
+                </Button>
+              )}
             </>
           )
         }
@@ -521,9 +542,25 @@ export function IntegrationsPattern({
                 }}
               />
             </Field>
-            <Field label={REQUEST.reasonLabel} htmlFor={`${uid}-request-reason`} hint={REQUEST.reasonHint} optional>
-              <Textarea id={`${uid}-request-reason`} rows={3} value={requestReason} onChange={setRequestReason} />
-            </Field>
+            {existing && existingNotice ? (
+              <Alert
+                variant="info"
+                placement="inline"
+                title={REQUEST.existing[existingNotice].title(existing.name)}
+                action={
+                  existingNotice === "comingSoon"
+                    ? undefined
+                    : { label: REQUEST.existing[existingNotice].action ?? "", onClick: openExisting }
+                }
+              >
+                {REQUEST.existing[existingNotice].body}
+              </Alert>
+            ) : null}
+            {blocksRequest ? null : (
+              <Field label={REQUEST.reasonLabel} htmlFor={`${uid}-request-reason`} hint={REQUEST.reasonHint} optional>
+                <Textarea id={`${uid}-request-reason`} rows={3} value={requestReason} onChange={setRequestReason} />
+              </Field>
+            )}
           </form>
         )}
       </Modal>
