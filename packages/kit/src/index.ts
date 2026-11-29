@@ -108,6 +108,7 @@ export * from "../ui/PermissionRequest";
 export * from "../ui/PieChart";
 export * from "../ui/ScatterChart";
 export * from "../ui/PlanReview";
+export * from "../ui/PlanReviewScreen";
 export * from "../ui/Plans";
 export * from "../ui/Popover";
 export * from "../ui/Progress";

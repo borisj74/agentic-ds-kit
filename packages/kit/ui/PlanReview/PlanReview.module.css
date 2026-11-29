@@ -66,6 +66,16 @@
   border-block-start: var(--border-width-thin) solid var(--border-divider);
 }
 
+/* stickyDecision: the decision row stays at the bottom of the scroll area while the plan
+   scrolls under it. It sits on the card surface the kit canvas uses, so steps don't show through. */
+.sticky {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block-end: var(--space-4);
+  background: var(--surface-card);
+}
+
 .subtitle {
   margin: 0;
   font-size: var(--type-size-body-sm);

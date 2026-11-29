@@ -9517,7 +9517,9 @@
       "useWhen": [
         "an agent proposes several steps and the person should accept or edit them first",
         "show which planned step runs now and which need approval",
-        "a compact plan summary in a chat"
+        "a compact plan summary in a chat",
+        "say how risky each planned step is (steps[].risk) and why the agent takes it (steps[].why)",
+        "let people change the step order by keyboard before they accept (reorderable)"
       ],
       "doNotUseWhen": [
         "what already happened in a run — AgentTrail",
@@ -9530,7 +9532,10 @@
         "Accept plan is the one solid primary; Run is outline",
         "Do not show Edit / Remove once the plan is accepted",
         "Do not use raw hex; approval uses caution tokens",
-        "Do not use AgentPlan for what already happened (AgentTrail)"
+        "Do not use AgentPlan for what already happened (AgentTrail)",
+        "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
+        "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
+        "Do not put the why into note; note is the instruction the agent follows and shows only in the step form"
       ],
       "props": {
         "title": {
@@ -9540,7 +9545,7 @@
         "steps": {
           "type": "array",
           "required": true,
-          "note": "{ id, label, tool?, target?, note?, needsApproval?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step."
+          "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
         },
         "status": {
           "type": "enum",
@@ -9583,6 +9588,11 @@
           "type": "boolean",
           "default": true,
           "note": "Draft only, and only with onChange: per-step Edit / Remove and Add step."
+        },
+        "reorderable": {
+          "type": "boolean",
+          "default": false,
+          "note": "Draft only, with editable and onChange, and two or more steps: Move up / Move down icon Buttons on each row (first row's up and last row's down are disabled). A move calls onChange with the new order, keeps focus on the arrow and announces the new position in the live region."
         },
         "onChange": {
           "type": "function",
@@ -14396,7 +14406,9 @@
       "useWhen": [
         "an agent proposes a multi-step plan and a person must approve it before anything runs",
         "set the agent's autonomy for this run at the moment of approval",
-        "send the plan back with a note instead of editing it yourself"
+        "send the plan back with a note instead of editing it yourself",
+        "let the reviewer reorder steps by keyboard before approving (reorderable)",
+        "the plan is long or the page is narrow and Approve plan must stay in reach (stickyDecision)"
       ],
       "doNotUseWhen": [
         "one action that needs an OK — ApprovalCard",
@@ -14408,7 +14420,10 @@
         "Do not rebuild PlanReview from a local plan card and buttons; import the block",
         "Only one solid primary: Approve plan. Do not pass AgentPlan its own onAccept here",
         "Do not add a Save button to the AutonomyDial; Approve hands back the chosen stop",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "Do not reorder steps with drag only; pass reorderable",
+        "Do not pin the decision row with your own CSS on the block's parts; pass stickyDecision",
+        "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area"
       ],
       "props": {
         "planTitle": {
@@ -14425,6 +14440,11 @@
           "type": "function",
           "required": false,
           "note": "(steps) => void. AgentPlan's Save step, Remove and Add step while pending. Without it the steps are read-only."
+        },
+        "reorderable": {
+          "type": "boolean",
+          "default": false,
+          "note": "AgentPlan reorderable while pending: Move up / Move down on each step. Needs onStepsChange, which gets the new order."
         },
         "agent": {
           "type": "string",
@@ -14468,6 +14488,11 @@
           "type": "array",
           "required": false,
           "note": "AutonomyDial stops; default AUTONOMY_STOPS (ask · risk · tell · run)."
+        },
+        "stickyDecision": {
+          "type": "boolean",
+          "default": false,
+          "note": "Pins the decision row (\"Your decision\", the hint and the buttons) to the bottom of the scroll area on the card surface (the kit canvas background), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
         },
         "decision": {
           "type": "enum",
@@ -15519,6 +15544,106 @@
           "type": "function",
           "required": false,
           "note": "(rank: number) => string. The rank Count's spoken name. Default \"Rank 1\"."
+        }
+      }
+    },
+    {
+      "id": "plan-review",
+      "group": "screen",
+      "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
+      "useWhen": [
+        "an agent proposes a multi-step plan and a person reviews, edits and approves it before anything runs",
+        "the reviewer should see how risky each step is, why the agent takes it, and what the run will touch and cost",
+        "you want the whole page done, with loading and empty states, and only need to pass the plan and callbacks"
+      ],
+      "doNotUseWhen": [
+        "the plan review inside your own page or panel — PlanReview",
+        "the plan while it runs — RunDetail or AgentPlan",
+        "one action that needs an OK — ApprovalCard",
+        "a run with several agents handing work on — RunHandoffsScreen"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose PlanReview yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; Approve plan is the only one",
+        "Do not show risk by colour alone or reorder by drag only",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "plan": {
+          "type": "object",
+          "required": false,
+          "note": "The plan as the agent proposed it (the saved version). title is the page h1; question is the PlanReview heading (default \"Run this plan?\"). The status line counts the working steps and shows estimate.time and estimate.cost as given; the estimate also ends What the plan changes as two neutral rows (Run time, estimated and Run cost, estimated). A step with risk \"high\" puts a warning Alert above the plan that names it and says whether it waits for your OK. decision left out: the screen keeps it, and Approve, Request changes and Reject set it with a note and the time. Sample billing-fix plan when omitted."
+        },
+        "steps": {
+          "type": "array",
+          "required": false,
+          "note": "Starting working copy of the steps when it differs from plan.steps, such as a draft kept from an earlier visit. The screen keeps edits itself; while the copy differs from plan.steps the status line says Edited and an info Alert names the changes (\"1 step removed · order changed\") with Undo changes. Default plan.steps."
+        },
+        "onEditStep": {
+          "type": "function",
+          "required": false,
+          "note": "(step) => void. Save step on an edited step, or a new step from Add step."
+        },
+        "onRemoveStep": {
+          "type": "function",
+          "required": false,
+          "note": "(stepId) => void. Remove on a step."
+        },
+        "onReorder": {
+          "type": "function",
+          "required": false,
+          "note": "(stepIds) => void. Move up or Move down on a step: every step id in the new order."
+        },
+        "onAutonomyChange": {
+          "type": "function",
+          "required": false,
+          "note": "(autonomy) => void. The AutonomyDial stop for this run."
+        },
+        "onApprove": {
+          "type": "function",
+          "required": false,
+          "note": "({ autonomy, steps }) => void. Approve plan, the page's one solid primary, or ⌘/Ctrl+Enter in the block. steps is the working copy, so approving saves the edits."
+        },
+        "onReject": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Reject (outline neutral), or Escape in the block."
+        },
+        "onRequestChanges": {
+          "type": "function",
+          "required": false,
+          "note": "(note) => void. Request changes opens \"What should change?\"; Send request sends the note and the plan shows Changes requested with it."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; \"runs\" also from All runs in the … menu)."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Nav and PageHeader title stay; Skeletons for the plan and the side column (one Loading plan label); main is aria-busy."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "Kit Empty (no-data) \"No plan yet\" in place of the block. Also shown when plan.steps is []."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
         }
       }
     },
