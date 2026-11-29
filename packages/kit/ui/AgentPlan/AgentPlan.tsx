@@ -15,11 +15,11 @@ import { Textarea } from "../Textarea";
 import { ToolCallCard } from "../ToolCallCard";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
-import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep } from "./AgentPlan.types";
+import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
 import styles from "./AgentPlan.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { AgentPlanProps, AgentPlanStatus, AgentPlanStep } from "./AgentPlan.types";
+export type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
 
 type RowState = "numbered" | "done" | "current" | "failed" | "pending";
 
@@ -30,6 +30,13 @@ const STATUS_BADGE: Record<AgentPlanStatus, { label: string; tone: "neutral" | "
   running: { label: "Running", tone: "primary" },
   complete: { label: "Complete", tone: "success" },
   failed: { label: "Failed", tone: "danger" },
+};
+
+/** Risk is named in words; the tone only backs the word up. */
+const RISK_BADGE: Record<AgentPlanStepRisk, { label: string; tone: "neutral" | "warning" | "danger" }> = {
+  low: { label: "Low risk", tone: "neutral" },
+  medium: { label: "Medium risk", tone: "warning" },
+  high: { label: "High risk", tone: "danger" },
 };
 
 function plural(count: number, word: string) {
@@ -173,6 +180,7 @@ export function AgentPlan({
   trace,
   waitingLabel = "Waiting for your OK",
   editable = true,
+  reorderable = false,
   onChange,
   onAccept,
   onRun,
@@ -191,6 +199,7 @@ export function AgentPlan({
   const titleId = useId();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  const [moveNote, setMoveNote] = useState("");
   // After the step form closes, focus goes back to the control that opened it.
   const returnFocus = useRef<string | null>(null);
   const rootRef = useRef<HTMLElement | null>(null);
@@ -206,6 +215,7 @@ export function AgentPlan({
   });
   const currentIndex = currentStepId ? steps.findIndex((step) => step.id === currentStepId) : -1;
   const canEdit = status === "draft" && editable && Boolean(onChange);
+  const canMove = canEdit && reorderable && steps.length > 1;
   const line = summary ?? defaultSummary(status, steps, currentIndex);
   const badge = STATUS_BADGE[status];
   const empty = status === "draft" && steps.length === 0 && !adding;
@@ -269,13 +279,27 @@ export function AgentPlan({
     setReturnFocus("add");
   }
 
+  function moveStep(index: number, by: -1 | 1) {
+    const to = index + by;
+    if (to < 0 || to >= steps.length) return;
+    const next = [...steps];
+    const [moved] = next.splice(index, 1);
+    next.splice(to, 0, moved);
+    onChange?.(next);
+    setMoveNote(`${moved.label} moved to step ${to + 1} of ${steps.length}`);
+    // Keep focus on the same arrow; at the top or bottom it is disabled, so take the other one.
+    const edge = to === 0 || to === steps.length - 1;
+    const dir = by === -1 ? "up" : "down";
+    setReturnFocus(`${edge ? (dir === "up" ? "down" : "up") : dir}-${moved.id}`);
+  }
+
   const current = steps[currentIndex];
 
   return (
     <section
       {...rest} {...nisthaAttr("agentplan", rest)}
       ref={mergeRefs(rootRef, ref)}
-      className={cx(styles.plan, className)}
+      className={cx(styles.plan, canMove && styles.reorderable, className)}
       aria-labelledby={titleId}
       aria-busy={status === "drafting" || undefined}
       onKeyDown={handleKeyDown}
@@ -336,6 +360,11 @@ export function AgentPlan({
                 <div className={styles.stepBody}>
                   <div className={styles.stepRow}>
                     <span className={styles.label}>{step.label}</span>
+                    {step.risk ? (
+                      <Badge tone={RISK_BADGE[step.risk].tone} size="sm" className={styles.approval}>
+                        {RISK_BADGE[step.risk].label}
+                      </Badge>
+                    ) : null}
                     {step.needsApproval && state !== "done" ? (
                       <Badge tone="warning" size="sm" className={styles.approval}>
                         Approval
@@ -354,6 +383,30 @@ export function AgentPlan({
                     ) : null}
                     {canEdit ? (
                       <span className={styles.rowActions}>
+                        {canMove ? (
+                          <>
+                            <Button
+                              size="sm"
+                              appearance="ghost"
+                              mode="neutral"
+                              iconStart="ArrowUp"
+                              data-plan-focus={`up-${step.id}`}
+                              ariaLabel={`Move step ${index + 1} up: ${step.label}`}
+                              disabled={index === 0}
+                              onClick={() => moveStep(index, -1)}
+                            />
+                            <Button
+                              size="sm"
+                              appearance="ghost"
+                              mode="neutral"
+                              iconStart="ArrowDown"
+                              data-plan-focus={`down-${step.id}`}
+                              ariaLabel={`Move step ${index + 1} down: ${step.label}`}
+                              disabled={index === steps.length - 1}
+                              onClick={() => moveStep(index, 1)}
+                            />
+                          </>
+                        ) : null}
                         <Button
                           size="sm"
                           appearance="ghost"
@@ -384,6 +437,7 @@ export function AgentPlan({
                       {step.target ? <span>{step.target}</span> : null}
                     </p>
                   ) : null}
+                  {step.why ? <p className={styles.why}>{step.why}</p> : null}
                   {waiting ? (
                     <p className={styles.waiting}>
                       <CirclePause size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
@@ -508,7 +562,7 @@ export function AgentPlan({
       ) : null}
 
       <p className={styles.srOnly} aria-live="polite">
-        {liveText(status, steps, currentIndex)}
+        {liveText(status, steps, currentIndex) || moveNote}
       </p>
 
       {status === "drafting" ? (

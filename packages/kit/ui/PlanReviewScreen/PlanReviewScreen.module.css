@@ -1,0 +1,48 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The PlanReview
+   block stacks its own columns below 64rem of its width, so the side column moves under the steps. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Alerts over the block. The block's decision row is pinned (stickyDecision), so the content
+   leaves no padding under it. */
+.body {
+  container: planreviewscreen / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.review {
+  min-width: 0;
+}
+
+.loading {
+  min-width: 0;
+}
+
+.loadingSide {
+  display: grid;
+  align-content: start;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+}
+
+/* The skeleton stacks where the block does: below 64rem of content width (--grid-breakpoint-md;
+   container queries cannot read var()). */
+@container planreviewscreen (max-width: 64rem) {
+  .body .loading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

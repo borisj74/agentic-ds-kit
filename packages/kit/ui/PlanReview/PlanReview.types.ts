@@ -23,6 +23,8 @@ export interface PlanReviewProps extends Omit<ComponentPropsWithoutRef<"section"
   steps: AgentPlanStep[];
   /** Step edits from the plan (Save step, Remove, Add step). Without it the steps are read-only. */
   onStepsChange?: (steps: AgentPlanStep[]) => void;
+  /** Move up / Move down on each step while pending (AgentPlan reorderable). Needs onStepsChange. Default false. */
+  reorderable?: boolean;
   /** Who proposed the plan, e.g. "Backend agent". Used in the lead line. */
   agent?: string;
   /** What the plan acts on, e.g. "acme/api". Shown in the lead and on the AutonomyDial. */
@@ -40,6 +42,8 @@ export interface PlanReviewProps extends Omit<ComponentPropsWithoutRef<"section"
   onAutonomyChange?: (autonomy: string) => void;
   /** AutonomyDial stops. Default the kit's AUTONOMY_STOPS (ask · risk · tell · run). */
   autonomyOptions?: AutonomyStop[];
+  /** Pin the decision row to the bottom of the scroll area, so Approve plan stays in reach on long plans and phones. Default false. */
+  stickyDecision?: boolean;
   /** Where the review stands. Default "pending". */
   decision?: PlanReviewDecision;
   /** One line under the outcome, e.g. "by you · 14:02". */

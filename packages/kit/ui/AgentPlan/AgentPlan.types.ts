@@ -3,6 +3,9 @@ import type { ToolCall } from "../ToolCallCard/ToolCallCard.types";
 
 export type AgentPlanStatus = "drafting" | "draft" | "accepted" | "running" | "complete" | "failed";
 
+/** How much harm a step can do if it goes wrong. Shown as a word Badge: Low, Medium or High risk. */
+export type AgentPlanStepRisk = "low" | "medium" | "high";
+
 export interface AgentPlanStep {
   id: string;
   label: string;
@@ -14,6 +17,10 @@ export interface AgentPlanStep {
   note?: string;
   /** The run pauses here for the person's OK. */
   needsApproval?: boolean;
+  /** How much harm the step can do. Shown as a "Low risk" / "Medium risk" / "High risk" Badge. Nothing when unset. */
+  risk?: AgentPlanStepRisk;
+  /** One short line on why the agent takes this step, under the tool line. Nothing when unset. */
+  why?: string;
   /** Failure detail for the current step when status is failed, e.g. "3 tests failed · exit code 1". */
   error?: string;
   /** Tool calls this step made, shown under it as one ToolCallCard group row. */
@@ -40,6 +47,8 @@ export interface AgentPlanProps extends Omit<ComponentPropsWithoutRef<"section">
   waitingLabel?: string;
   /** Draft only: per-step Edit and Remove, plus Add step. Needs onChange. Default true. */
   editable?: boolean;
+  /** Draft only, with onChange and editable: Move up / Move down buttons per step, so the order changes by keyboard. Default false. */
+  reorderable?: boolean;
   onChange?: (steps: AgentPlanStep[]) => void;
   /** Draft: the solid primary. ⌘/Ctrl+Enter inside the card. */
   onAccept?: () => void;

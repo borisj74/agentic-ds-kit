@@ -29,6 +29,7 @@ export function PlanReview(props: PlanReviewProps) {
     planTitle,
     steps,
     onStepsChange,
+    reorderable = false,
     agent,
     target,
     changes,
@@ -38,6 +39,7 @@ export function PlanReview(props: PlanReviewProps) {
     defaultAutonomy = "risk",
     onAutonomyChange,
     autonomyOptions = AUTONOMY_STOPS,
+    stickyDecision = false,
     decision = "pending",
     decisionNote,
     onApprove,
@@ -127,6 +129,7 @@ export function PlanReview(props: PlanReviewProps) {
           steps={steps}
           status={decision === "approved" ? "accepted" : "draft"}
           editable={pending}
+          reorderable={reorderable}
           onChange={pending ? onStepsChange : undefined}
         />
         <div className={styles.side}>
@@ -142,7 +145,7 @@ export function PlanReview(props: PlanReviewProps) {
         </div>
       </div>
 
-      <section className={styles.decision} aria-labelledby={decisionId}>
+      <section className={cx(styles.decision, stickyDecision && styles.sticky)} aria-labelledby={decisionId}>
         <h3 id={decisionId} className={styles.subtitle}>
           Your decision
         </h3>

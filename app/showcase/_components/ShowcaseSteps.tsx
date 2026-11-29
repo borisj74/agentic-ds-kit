@@ -16,14 +16,13 @@ import {
   Input,
   InvoiceDocument,
   MultiSelect,
-  PlanReview,
+  PlanReviewScreen,
   RunDetail,
   RunHandoffsScreen,
   Select,
   Table,
   Textarea,
   ProgressSteps,
-  type AgentPlanStep,
   type ChangeReviewComment,
   type ChangeReviewFile,
   type ChatMessage,
@@ -39,8 +38,7 @@ import {
   HANDOFFS,
   HANDOFF_RUN,
   INVOICE,
-  PLAN_CHANGES,
-  PLAN_STEPS,
+  PLAN,
   PR_CHECKS,
   PR_COMMENTS,
   PR_DESCRIPTION,
@@ -64,33 +62,9 @@ type StepProps = { onNext: () => void };
 
 const RUN_CRUMBS = [{ label: "Runs", href: "#" }, { label: RUN.title }];
 
-/* 1 · Plan review */
+/* 1 · Plan review: the kit screen, as is. */
 function PlanReviewStep({ onNext }: StepProps) {
-  const [steps, setSteps] = useState<AgentPlanStep[]>(PLAN_STEPS);
-  return (
-    <NorthwindShell
-      active="runs"
-      label={`Plan: ${RUN.title}`}
-      title={RUN.title}
-      subtitle={`Planner · ${RUN.repo} · waiting for your OK`}
-      breadcrumbs={RUN_CRUMBS}
-    >
-      <PlanReview
-        title={`Run this plan to fix ${INVOICE.number}?`}
-        planTitle="Round invoice totals once, not per line"
-        agent="Planner"
-        target={RUN.repo}
-        steps={steps}
-        onStepsChange={setSteps}
-        changes={PLAN_CHANGES}
-        changesPeriod="Expected after the run"
-        defaultAutonomy="risk"
-        onApprove={onNext}
-        onRequestChanges={() => undefined}
-        onReject={() => undefined}
-      />
-    </NorthwindShell>
-  );
+  return <PlanReviewScreen plan={PLAN} workspace={WORKSPACE} user={USER} onApprove={onNext} onNavigate={() => undefined} />;
 }
 
 /* 2 · Run in progress */

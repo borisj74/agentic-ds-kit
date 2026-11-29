@@ -1489,6 +1489,17 @@
     "add": "npx agentic-ds-kit add insight-stack"
   },
   {
+    "id": "plan-review",
+    "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/plan-review.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Approve an agent's plan before it runs, as a whole page: the steps with their risk and why, what the plan changes with its cost and time, the autonomy for the run, and Approve plan."
+  },
+  {
     "id": "review-queue",
     "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
     "group": "screen",

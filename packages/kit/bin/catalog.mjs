@@ -360,7 +360,10 @@ export function getComponent(name) {
   if (pattern) {
     throw new CatalogError(`"${query}" is a pattern. Use get_pattern with id "${pattern.id}".`);
   }
-  const component = data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
+  // An exact id wins: "plan-review" (the screen) and "planreview" (the block) compact to the same text.
+  const component =
+    data.components.find((item) => item.id === query) ??
+    data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
   if (!component) {
     const near = closeMatches(query, data.components, (item) => item.name);
     throw new CatalogError(`No component named "${query}". ${near}Use list_components or search_components.`);
@@ -424,7 +427,10 @@ export function listPatterns() {
 export function getPattern(id) {
   const data = load();
   const query = requireText(id, "id", "Pass a pattern id, such as dashboard or app-shell.");
-  const component = data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
+  // An exact id wins: "plan-review" (the screen) and "planreview" (the block) compact to the same text.
+  const component =
+    data.components.find((item) => item.id === query) ??
+    data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
   const pattern = data.patterns.find((item) => item.id === normalizeId(query) || compact(item.id) === compact(query));
   if (!pattern && component) {
     throw new CatalogError(`"${query}" is a component. Use get_component with name "${component.name}".`);

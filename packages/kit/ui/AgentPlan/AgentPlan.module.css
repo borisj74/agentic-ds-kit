@@ -232,7 +232,8 @@
 }
 
 .pending .label,
-.pending .detail {
+.pending .detail,
+.pending .why {
   color: var(--text-fg-muted);
 }
 
@@ -433,6 +434,28 @@
   }
 }
 
+/* reorderable adds two arrows to each row's actions. In a narrow card the label takes the first
+   line and the badges and actions share the second, so the label keeps its width. Only with
+   reorderable, so other plans keep their one-line rows. */
+.reorderable {
+  container: agentplan / inline-size;
+}
+
+@container agentplan (max-width: 30rem) {
+  .reorderable .stepRow {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .reorderable .label {
+    flex-basis: 100%;
+  }
+
+  .reorderable .rowActions {
+    margin-inline-start: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step,
   .editing,
@@ -443,4 +466,11 @@
   .expand {
     transition: none;
   }
+}
+
+.why {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }

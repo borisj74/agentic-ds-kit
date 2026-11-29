@@ -12,6 +12,7 @@ import type {
   RunHandoff,
   RunHandoffsAgent,
   RunHandoffsRun,
+  PlanReviewScreenPlan,
   ProgressStepsItem,
   TraceSpan,
 } from "agentic-ds-kit";
@@ -73,26 +74,77 @@ export const AGENTS: RunHandoffsAgent[] = [
 /* ── Step 1 · Plan review ─────────────────────────────────────────────────── */
 
 export const PLAN_STEPS: AgentPlanStep[] = [
-  { id: "p1", label: "Trace why INV-1842 is one cent high", tool: "search_files", target: "src/invoices/**" },
-  { id: "p2", label: "Round once per invoice, not per line", tool: "edit_file", target: "src/invoices/totals.ts" },
-  { id: "p3", label: `Run all ${RUN.tests} billing tests`, tool: "run_tests", target: "npm test" },
-  { id: "p4", label: "Draft the changelog entry", tool: "edit_file", target: "CHANGELOG.md" },
+  {
+    id: "p1",
+    label: "Trace why INV-1842 is one cent high",
+    tool: "search_files",
+    target: "src/invoices/**",
+    risk: "low",
+    why: "Find where the extra cent comes from before changing code",
+  },
+  {
+    id: "p2",
+    label: "Round once per invoice, not per line",
+    tool: "edit_file",
+    target: "src/invoices/totals.ts",
+    risk: "medium",
+    why: "Rounding every line adds up to a cent of drift on long invoices",
+  },
+  {
+    id: "p3",
+    label: `Run all ${RUN.tests} billing tests`,
+    tool: "run_tests",
+    target: "npm test",
+    risk: "low",
+    why: "Shows totals still match before anything is deployed",
+  },
+  {
+    id: "p4",
+    label: "Draft the changelog entry",
+    tool: "Writer",
+    target: "CHANGELOG.md",
+    risk: "low",
+    why: "Customers who saw a wrong total need to know it is fixed",
+  },
   {
     id: "p5",
-    label: "Deploy a preview and regenerate INV-1842",
+    label: `Deploy a preview and regenerate ${INVOICE.number}`,
     tool: "deploy",
     target: "Vercel preview",
+    risk: "medium",
     needsApproval: true,
-    note: "Waits for your OK before it deploys",
+    why: "Check the fixed total on a real invoice before anyone merges",
   },
-  { id: "p6", label: "Open the pull request", tool: "open_pr", target: RUN.repo, needsApproval: true },
+  {
+    id: "p6",
+    label: "Open the pull request",
+    tool: "open_pr",
+    target: RUN.repo,
+    risk: "low",
+    needsApproval: true,
+    why: "A person reviews the code before it ships",
+  },
 ];
 
 export const PLAN_CHANGES: ChangeItem[] = [
-  { id: "drift", label: "Invoices off by a cent, November", before: "1,284", after: "0", delta: "−1,284", direction: "down", sentiment: "good" },
-  { id: "inv", label: `${INVOICE.number} total`, before: INVOICE.before, after: INVOICE.after, delta: "−$0.01", direction: "down", sentiment: "good" },
-  { id: "files", label: "Files changed", before: "0", after: "3", delta: "+3", direction: "up", sentiment: "neutral" },
+  { id: "drift", label: "Invoices off by a cent, November", before: "1,284", after: "0", delta: "−1,284", direction: "down", sentiment: "good", why: "Regenerated after the deploy" },
+  { id: "inv", label: `${INVOICE.number} total`, before: INVOICE.before, after: INVOICE.after, delta: "−$0.01", direction: "down", sentiment: "good", why: "Globex Corporation" },
+  { id: "files", label: `Files in ${RUN.repo}`, before: "0", after: "3", delta: "+3", direction: "up", sentiment: "neutral", why: "totals.ts, totals.test.ts, CHANGELOG.md" },
 ];
+
+/** The plan as PlanReviewScreen takes it: the same steps and changes, with the estimate and owner. */
+export const PLAN: PlanReviewScreenPlan = {
+  title: RUN.title,
+  question: `Run this plan to fix ${INVOICE.number}?`,
+  planTitle: RUN.prTitle,
+  agent: "Planner",
+  target: RUN.repo,
+  owner: { name: USER.name },
+  proposedAt: RUN.startedAt,
+  estimate: { time: "4 min", cost: "~$0.80" },
+  steps: PLAN_STEPS,
+  changes: PLAN_CHANGES,
+};
 
 /* ── Step 2 · Run in progress ─────────────────────────────────────────────── */
 
@@ -531,8 +583,8 @@ export const STEPS: ShowcaseStep[] = [
   {
     slug: "plan-review",
     label: "Plan review",
-    lead: "The Planner proposes six steps. You set how far it may go alone and approve.",
-    builtWith: [...SHELL, block("plan-review", "PlanReview")],
+    lead: "The Planner proposes six steps with their risk and why. You set how far it may go alone and approve.",
+    builtWith: [screen("plan-review", "PlanReviewScreen")],
   },
   {
     slug: "run-in-progress",

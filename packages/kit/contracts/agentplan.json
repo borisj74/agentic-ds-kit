@@ -6,7 +6,9 @@
   "useWhen": [
     "an agent proposes several steps and the person should accept or edit them first",
     "show which planned step runs now and which need approval",
-    "a compact plan summary in a chat"
+    "a compact plan summary in a chat",
+    "say how risky each planned step is (steps[].risk) and why the agent takes it (steps[].why)",
+    "let people change the step order by keyboard before they accept (reorderable)"
   ],
   "doNotUseWhen": [
     "what already happened in a run — AgentTrail",
@@ -35,7 +37,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, tool?, target?, note?, needsApproval?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step."
+      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
     },
     "status": {
       "type": "enum",
@@ -78,6 +80,11 @@
       "type": "boolean",
       "default": true,
       "note": "Draft only, and only with onChange: per-step Edit / Remove and Add step."
+    },
+    "reorderable": {
+      "type": "boolean",
+      "default": false,
+      "note": "Draft only, with editable and onChange, and two or more steps: Move up / Move down icon Buttons on each row (first row's up and last row's down are disabled). A move calls onChange with the new order, keeps focus on the arrow and announces the new position in the live region."
     },
     "onChange": {
       "type": "function",
@@ -180,6 +187,8 @@
       "during a run each step shows its status as a visible word: Queued, Running, Needs you, Done, Failed",
       "step changes and failures are announced in one polite live region",
       "Edit and Remove are icon-only kit Buttons named with the step",
+      "with reorderable, Move up / Move down are icon-only kit Buttons named with the step and its position; focus stays on the arrow after a move and the new position is announced politely",
+      "risk is a Badge with the word (Low risk, Medium risk, High risk), never a color on its own",
       "the step form is a form named \"Edit step N\"; Escape cancels, Enter saves",
       "⌘/Ctrl+Enter accepts a draft or runs an accepted plan while focus is in the card",
       "the collapse chevron is a button with aria-expanded",
@@ -192,7 +201,10 @@
     "Accept plan is the one solid primary; Run is outline",
     "Do not show Edit / Remove once the plan is accepted",
     "Do not use raw hex; approval uses caution tokens",
-    "Do not use AgentPlan for what already happened (AgentTrail)"
+    "Do not use AgentPlan for what already happened (AgentTrail)",
+    "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
+    "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
+    "Do not put the why into note; note is the instruction the agent follows and shows only in the step form"
   ],
   "snippet": "<AgentPlan title=\"Fix invoice rounding\" status=\"draft\" steps={steps} onChange={setSteps} onAccept={accept} />"
 }
