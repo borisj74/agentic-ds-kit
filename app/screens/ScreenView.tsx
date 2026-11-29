@@ -20,6 +20,9 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "edited", label: "Edited" },
   { value: "high-risk", label: "High risk" },
   { value: "changes-requested", label: "Changes requested" },
+  { value: "drawer-open", label: "Drawer open" },
+  { value: "needs-attention", label: "Needs attention" },
+  { value: "filtered-empty", label: "Filtered empty" },
 ];
 
 function List({ items }: { items?: string[] }) {

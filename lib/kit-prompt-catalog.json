@@ -15548,6 +15548,107 @@
       }
     },
     {
+      "id": "agents-list",
+      "group": "screen",
+      "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent, a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+      "useWhen": [
+        "a workspace's agents as their own page: how each is doing, who owns it, and turning one on or off",
+        "find an agent by status, owner or name, then open it to see its runs, a plan that waits and what it may do",
+        "you want the whole page done, with loading, empty and no-match states, and only need to pass data and callbacks"
+      ],
+      "doNotUseWhen": [
+        "the agent home with what needs you and what happened since your last visit — AgentOverview",
+        "one run in detail — RunHandoffsScreen or RunDetail",
+        "one plan before it runs — PlanReviewScreen",
+        "what each agent may do, edited level by level — start from the agent-permissions pattern"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; New agent is the only one",
+        "Do not show status or a run result by colour alone",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "agents": {
+          "type": "array",
+          "required": false,
+          "note": "Every agent in the workspace. Active and Needs attention are on; Paused is off; a Draft's Switch is disabled. when is shown as given; at (epoch ms) sorts Last run. successRate is 0 to 100 over 7 days; cost is this month in US dollars. issue on a needs-attention agent puts a warning Alert above the list that names it, with Open <agent> and View runs. The screen keeps this visit's switches, duplicates and deletes on a working copy. Sample Northwind billing agents when omitted."
+        },
+        "selectedId": {
+          "type": "string",
+          "required": false,
+          "note": "The agent open in the detail Drawer. Left out, the screen keeps it; null closes the Drawer."
+        },
+        "onSelect": {
+          "type": "function",
+          "required": false,
+          "note": "(id | null) => void. A row's name, Open in its menu or a card opens the Drawer; Close, Escape or the overlay pass null."
+        },
+        "onToggle": {
+          "type": "function",
+          "required": false,
+          "note": "(id, on) => void. The row Switch (named \"<agent> on\"), the Switch in the Drawer, and Pause / Resume."
+        },
+        "onCreate": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. New agent, the page's one solid primary, in the header and the empty state."
+        },
+        "onAction": {
+          "type": "function",
+          "required": false,
+          "note": "(id, action) => void. action is \"open\" | \"runs\" | \"permissions\" | \"pause\" | \"resume\" | \"duplicate\" | \"delete\" from the row menu (Pause in the Drawer too). Delete asks first in a kit AlertDialog and fires on Delete agent."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\"), \"templates\" (Templates), or from the Drawer \"run\" ({ agentId, runId }: Run / Handoffs), \"plan\" ({ agentId, planId }: Plan review), \"permissions\" ({ agentId }: Agent permissions) and \"runs\" ({ agentId }: View runs)."
+        },
+        "filter": {
+          "type": "enum",
+          "values": [
+            "all",
+            "active",
+            "paused",
+            "needs-attention"
+          ],
+          "required": false,
+          "note": "The status filter. Active counts every agent that is on, Needs attention included; a Draft shows under All only. Left out, the screen keeps it. Search and owner stay inside the screen."
+        },
+        "onFilterChange": {
+          "type": "function",
+          "required": false,
+          "note": "(filter) => void"
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand and the table caption. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The PageHeader title and the filters stay (disabled, without counts); the Table shows Skeleton rows (a list Skeleton below --grid-breakpoint-sm); main is aria-busy."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "Kit Empty (first-use, lg) \"No agents yet\" with New agent and Templates, in place of the filters and list. Also shown when agents is []."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
+    },
+    {
       "id": "plan-review",
       "group": "screen",
       "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",

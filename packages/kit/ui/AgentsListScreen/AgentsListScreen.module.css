@@ -1,0 +1,169 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. Below
+   --grid-breakpoint-lg the Table leaves out Success and Cost and Owner shows the avatar, since the
+   nav takes room; below --grid-breakpoint-sm the Table becomes a ListView of cards and the detail
+   Drawer fills the screen. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* Status, search, owner and sort on one row that wraps. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.status {
+  flex: 0 0 auto;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-xs);
+  flex: 1 1 calc(var(--space-16) * 4);
+  max-width: calc(var(--space-16) * 6);
+  min-width: 0;
+}
+
+.search > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.owner,
+.sort {
+  flex: 0 0 calc(var(--space-16) * 3);
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-sm (container queries and media queries cannot read var()): search on its
+   own row, owner and sort share the next one. */
+@media (width < 40rem) {
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .owner,
+  .sort {
+    flex: 1 1 0;
+  }
+}
+
+/* No key hints where there is likely no keyboard: touch screens and narrow screens (the kit's rule
+   for key hints). 40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .keyHint {
+    display: none;
+  }
+}
+
+/* Table cells take --layout-metrics-min (12rem) as their least width; eight columns of that overflow
+   the page at 1440. Narrower here, so every column fits beside the nav; cells still grow to fit. */
+.table {
+  --layout-metrics-min: calc(var(--space-12) + var(--space-2));
+  min-width: 0;
+}
+
+/* The agent column: the name Button (with the agent icon) over the one-line job. */
+.agent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-gap-xs);
+  padding-block: var(--space-inset-xs);
+  min-width: 0;
+}
+
+.agentName {
+  margin-inline-start: calc(var(--space-inset-sm) * -1);
+}
+
+.job,
+.muted {
+  color: var(--text-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.job {
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+}
+
+.job {
+  overflow: hidden;
+  max-width: calc(var(--space-16) * 4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lastRun {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  white-space: nowrap;
+}
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap-xs);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.success {
+  color: var(--text-success);
+}
+
+.danger {
+  color: var(--text-danger);
+}
+
+.info {
+  color: var(--text-info);
+}
+
+/* Drawer body: the sections in reading order. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+}
+
+.detail p.muted {
+  margin: 0 0 var(--space-gap-md);
+}
+
+.stats {
+  --layout-metrics-min: calc(var(--space-16) * 2);
+}

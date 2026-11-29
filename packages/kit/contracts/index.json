@@ -1489,6 +1489,17 @@
     "add": "npx agentic-ds-kit add insight-stack"
   },
   {
+    "id": "agents-list",
+    "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent, a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/agents-list.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Every agent in the workspace on one page: status, owner, last run, success and cost, an on/off switch and a row menu, with a detail drawer that links to runs, plans and permissions."
+  },
+  {
     "id": "plan-review",
     "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
     "group": "screen",

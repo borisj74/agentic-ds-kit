@@ -82,6 +82,7 @@ export const BLOCK_CATEGORIES = {
  */
 export const SCREEN_NAMES = {
   "settings-preferences": "SettingsPreferencesScreen",
+  "agents-list": "AgentsListScreen",
   "plan-review": "PlanReviewScreen",
   "review-queue": "ReviewQueueScreen",
   "run-handoffs": "RunHandoffsScreen",

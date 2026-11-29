@@ -1,0 +1,181 @@
+{
+  "id": "agents-list",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Every agent in the workspace on one page: status, owner, last run, success and cost, an on/off switch and a row menu, with a detail drawer that links to runs, plans and permissions.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent, a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+  "import": "import { AgentsListScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "a workspace's agents as their own page: how each is doing, who owns it, and turning one on or off",
+    "find an agent by status, owner or name, then open it to see its runs, a plan that waits and what it may do",
+    "you want the whole page done, with loading, empty and no-match states, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "the agent home with what needs you and what happened since your last visit — AgentOverview",
+    "one run in detail — RunHandoffsScreen or RunDetail",
+    "one plan before it runs — PlanReviewScreen",
+    "what each agent may do, edited level by level — start from the agent-permissions pattern"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "button",
+    "alert",
+    "segmentedcontrol",
+    "input",
+    "kbd",
+    "select",
+    "table",
+    "cell",
+    "badge",
+    "switch",
+    "listview",
+    "alertdialog",
+    "section",
+    "scorecard",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "agents": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, name, job, icon?, status: \"active\" | \"paused\" | \"needs-attention\" | \"draft\", owner: { name, email?, src? }, model?, created?, lastRun?: { when, at, result: \"succeeded\" | \"failed\" | \"running\", runId? }, successRate?, cost?, stats?: { runs, avgTime }, recentRuns?: { id, title, when, result, duration? }[], pendingPlan?: { id, title, steps, proposedAt }, permissions?: { id, label, level: \"auto\" | \"ask\" | \"never\" }[], issue? }[]",
+      "note": "Every agent in the workspace. Active and Needs attention are on; Paused is off; a Draft's Switch is disabled. when is shown as given; at (epoch ms) sorts Last run. successRate is 0 to 100 over 7 days; cost is this month in US dollars. issue on a needs-attention agent puts a warning Alert above the list that names it, with Open <agent> and View runs. The screen keeps this visit's switches, duplicates and deletes on a working copy. Sample Northwind billing agents when omitted."
+    },
+    "selectedId": {
+      "type": "string",
+      "required": false,
+      "note": "The agent open in the detail Drawer. Left out, the screen keeps it; null closes the Drawer."
+    },
+    "onSelect": {
+      "type": "function",
+      "required": false,
+      "note": "(id | null) => void. A row's name, Open in its menu or a card opens the Drawer; Close, Escape or the overlay pass null."
+    },
+    "onToggle": {
+      "type": "function",
+      "required": false,
+      "note": "(id, on) => void. The row Switch (named \"<agent> on\"), the Switch in the Drawer, and Pause / Resume."
+    },
+    "onCreate": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. New agent, the page's one solid primary, in the header and the empty state."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(id, action) => void. action is \"open\" | \"runs\" | \"permissions\" | \"pause\" | \"resume\" | \"duplicate\" | \"delete\" from the row menu (Pause in the Drawer too). Delete asks first in a kit AlertDialog and fires on Delete agent."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\"), \"templates\" (Templates), or from the Drawer \"run\" ({ agentId, runId }: Run / Handoffs), \"plan\" ({ agentId, planId }: Plan review), \"permissions\" ({ agentId }: Agent permissions) and \"runs\" ({ agentId }: View runs)."
+    },
+    "filter": {
+      "type": "enum",
+      "values": [
+        "all",
+        "active",
+        "paused",
+        "needs-attention"
+      ],
+      "required": false,
+      "note": "The status filter. Active counts every agent that is on, Needs attention included; a Draft shows under All only. Left out, the screen keeps it. Search and owner stay inside the screen."
+    },
+    "onFilterChange": {
+      "type": "function",
+      "required": false,
+      "note": "(filter) => void"
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand and the table caption. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The PageHeader title and the filters stay (disabled, without counts); the Table shows Skeleton rows (a list Skeleton below --grid-breakpoint-sm); main is aria-busy."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "Kit Empty (first-use, lg) \"No agents yet\" with New agent and Templates, in place of the filters and list. Also shown when agents is []."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "drawer-open",
+      "needs-attention",
+      "filtered-empty"
+    ],
+    "agent": [
+      "active (Badge Active, success tone, CircleCheck; Switch on; menu has Pause)",
+      "needs attention (Badge Needs attention, warning tone, TriangleAlert; Switch on; with issue, the page Alert names it)",
+      "paused (Badge Paused, neutral tone, CirclePause; Switch off; menu has Resume)",
+      "draft (Badge Draft, neutral outline, CircleDashed; Switch disabled; Never run)"
+    ],
+    "list": [
+      "filtered empty (kit Empty no-results \"No agents match\" with Clear filters, in place of the Table)",
+      "drawer open (the agent's summary, stats, recent runs, pending plan, permissions and owner)"
+    ],
+    "layout": [
+      "every column (--grid-breakpoint-lg and wider)",
+      "Success and Cost columns left out and Owner as the avatar (below --grid-breakpoint-lg, where the nav leaves the Table about 46rem at a 1024 viewport)",
+      "the nav in a left Drawer (below --grid-breakpoint-md)",
+      "a drill ListView of cards with a Sort Select; the detail Drawer fills the screen (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own <main> named Agents; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the Drawer title is an h2 and its sections h3",
+      "The Table has a caption that names the workspace, the active filters and how many agents show; sortable headers (Agent, Last run, Success, Cost) are buttons and the th sets aria-sort",
+      "The agent name is a Button that opens the Drawer; each Switch is named \"<agent> on\"; the row menu is named \"Actions for <agent>\"",
+      "Status is a Badge with the word and an icon; the last run says Succeeded, Failed or Running in text, never colour alone",
+      "The row menu and the Drawer work by keyboard, close on Escape and return focus to the control that opened them",
+      "/ moves focus to search when focus is not in a text field; the input has aria-keyshortcuts=\"/\" and the Kbd hint is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
+      "Delete asks first in a kit AlertDialog with Delete agent as the danger action",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-lg and wider): SideNav on the canvas, the page on the inset panel, every column in the Table",
+    "Below --grid-breakpoint-lg: the Table leaves out Success and Cost (they stay in the Drawer) and Owner shows the avatar, named for screen readers",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer",
+    "Below --grid-breakpoint-sm: the Table becomes a drill ListView of cards (icon, name, job, status, last run with owner, and the row menu) with a Sort Select; the on/off Switch is in the Drawer, which fills the screen",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; New agent is the only one",
+    "Do not show status or a run result by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AgentsListScreen agents={agents} onSelect={setOpenId} onToggle={(id, on) => setOn(id, on)} onCreate={newAgent} onAction={(id, action) => handle(id, action)} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}
