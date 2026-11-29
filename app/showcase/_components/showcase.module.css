@@ -1,0 +1,167 @@
+/* Showcase: "Ship the billing fix". Docs page chrome and the few joins between kit pieces in the
+   steps. Semantic tokens only; layout comes from the kit layout classes. */
+
+/* ── Steps (inside the frame) ── */
+
+.narrowApp:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-stack-lg);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--grid-width-sm) / 2)), 1fr));
+  gap: var(--space-gap-md);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ── Docs page ── */
+
+.hero {
+  display: grid;
+  gap: var(--space-stack-md);
+}
+
+/* The hero's grid gap owns the rhythm; drop the docs title and lead margins inside it. */
+.hero > :where(h1, p) {
+  margin: 0;
+}
+
+.heroLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-md);
+}
+
+.flow {
+  display: grid;
+  gap: var(--space-stack-md);
+  margin-block-start: var(--space-section-md);
+}
+
+.stepBar {
+  display: grid;
+  gap: var(--space-stack-md);
+  padding: var(--space-inset-md);
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-card);
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-md);
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-size-heading-5);
+  font-weight: var(--type-weight-title);
+  line-height: var(--type-line-heading-5);
+  color: var(--text-primary);
+}
+
+.stepTitle:focus-visible {
+  outline: var(--border-width-medium) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.stepLead {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.stepActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+/* Shortcuts follow the kit rule: hidden on touch screens and below --grid-breakpoint-sm. Media
+   queries can't read custom properties, so 40rem is that token's value (as in the kit's own CSS). */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .keys {
+    display: none;
+  }
+}
+
+.builtWith {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.builtWithLabel {
+  color: var(--text-secondary);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--space-16));
+  min-height: var(--grid-width-sm);
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-page);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

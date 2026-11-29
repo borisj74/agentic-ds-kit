@@ -577,6 +577,9 @@ function patternLeaves(pathname: string): AppNavItem[] {
   })).sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
 }
 
+/** Showcase pages: whole product flows built from kit pieces (docs pages, not kit screens). */
+const SHOWCASE_PAGES = [{ href: "/showcase/ship-the-billing-fix", label: "Ship the billing fix" }] as const;
+
 /** Docs pages in reading order, for the Docs group. */
 const DOC_PAGES = [
   { href: "/start-here", label: "Start here" },
@@ -588,7 +591,7 @@ const DOC_PAGES = [
 ] as const;
 
 /**
- * The site nav as six collapsible AppNav groups: Docs, Design system, Components, Blocks, Screens and Patterns.
+ * The site nav as seven collapsible AppNav groups: Docs, Design system, Components, Blocks, Screens, Patterns and Showcase.
  * The group holding the current page opens (AppNav opens a group with an active leaf); Components
  * keeps its category subgroups, which open on their own when a component in them is active.
  */
@@ -626,6 +629,11 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
       active: pathname === `/screens/${item.slug}`,
     })),
   ];
+  const showcase: AppNavItem[] = SHOWCASE_PAGES.map((page) => ({
+    href: page.href,
+    label: page.label,
+    active: pathname === page.href,
+  }));
   return [
     // /foundations opens Design system before its hash is read (no flash of Docs); else Docs.
     { label: "Docs", items: docs, defaultOpen: pathname !== "/foundations" },
@@ -634,6 +642,7 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     { label: "Blocks", items: blocks },
     { label: "Screens", items: screens },
     { label: "Patterns", items: patterns },
+    { label: "Showcase", items: showcase },
   ];
 }
 
