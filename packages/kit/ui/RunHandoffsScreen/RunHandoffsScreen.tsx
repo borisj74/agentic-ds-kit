@@ -264,6 +264,7 @@ export function RunHandoffsScreen({
       rows={loading ? [] : rows}
       state={loading ? "loading" : undefined}
       stack
+      headerDivider="none"
       rowTone={(_, index) => (handoffs[index]?.state === "needs-you" ? "highlight" : "default")}
       rowActionsAs="icons"
       rowActions={(_, index) => {

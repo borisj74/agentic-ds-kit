@@ -5,4 +5,5 @@
 
 ### Changed
 
+- **Table: `headerDivider`.** `"default"` (unchanged) or `"none"`, which drops the line under the header row so the header sits flat with the rows. Row lines stay with `rowDividers`. RunHandoffsScreen's handoff table uses `none`.
 - **Screen docs show the page states each screen lists.** A screen contract's `states.page` may add `live` after `default`, `loading` and `empty`, and the docs preview offers it.

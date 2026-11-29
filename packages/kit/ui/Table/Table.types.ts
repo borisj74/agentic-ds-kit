@@ -12,6 +12,8 @@ export type TableRowAction = CellAction;
 export type TableRowTone = "default" | "highlight";
 /** none: rows read by spacing, for short lists inside a Card. */
 export type TableRowDividers = "default" | "none";
+/** none: no line under the header row, so the header sits flat with the rows. Row lines are rowDividers. */
+export type TableHeaderDivider = "default" | "none";
 
 export interface TableColumn {
   key: string;
@@ -61,5 +63,7 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
   rowTone?: (row: TableRow, index: number) => TableRowTone;
   /** none drops the lines between body rows (header and footer lines stay) and rounds the hover tint. */
   rowDividers?: TableRowDividers;
+  /** none drops the line under the header row; body row lines stay (rowDividers controls those). */
+  headerDivider?: TableHeaderDivider;
   ref?: Ref<HTMLDivElement>;
 }

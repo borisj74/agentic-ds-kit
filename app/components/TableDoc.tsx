@@ -247,6 +247,24 @@ export function TableDoc() {
             </section>
 
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Flat header</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <Table aria-label="Invoices, flat header" columns={INVOICE_COLUMNS.slice(0, 3)} rows={INVOICE_ROWS} headerDivider="none" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  headerDivider none drops the line under the header, so the header sits flat with the
+                  rows, as in a screen where the table follows other content. The lines between rows
+                  stay; use rowDividers to change those.
+                </p>
+              </div>
+              <CodeBlock code={`<Table columns={columns} rows={rows} headerDivider="none" />`} />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Cell values</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewFill}>
