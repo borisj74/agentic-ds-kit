@@ -7,3 +7,7 @@
 - **IntegrationPicker `tileMenu` and `onTileAction`.** An icon-only overflow DropdownMenu at the end of a tile's head, named "<name> actions".
 - **IntegrationPicker item `status: "attention"`, `meta` and `tag`.** Attention counts as connected and reads Needs attention in the warning tone; `meta` is muted text after the status word (Synced 4m ago, Used by 1.4k teams); `tag` is one neutral Badge such as Popular.
 - **Drawer `fullScreenBelow`.** Opt-in `"sm"` or `"md"`: below that grid breakpoint a left or right Drawer fills the screen instead of becoming the bottom sheet. Default off.
+
+### Fixed
+
+- **IntegrationPicker category labels wrap on narrow screens.** In a narrow picker the category track shrank to the row, so labels like "Connected 6" broke onto two lines. The track now keeps its natural width and the row scrolls sideways, as it was meant to.

@@ -53,8 +53,10 @@
   scrollbar-width: none;
 }
 
+/* The track keeps its natural width so labels like "Connected 6" stay on one line; the row scrolls instead. */
 .segments {
   flex-wrap: nowrap;
+  width: max-content;
   max-width: none;
 }
 
