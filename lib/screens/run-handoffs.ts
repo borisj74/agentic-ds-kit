@@ -24,6 +24,8 @@ export default function RunPage({ run, agents, handoffs, loading }) {
       onStop={() => stopRun(run.id)}     // after the AlertDialog
       onSelectTask={(taskId) => setOpenTask(taskId)}
       onNavigate={(to) => router.push(\`/\${to}\`)}
+      workspace={{ name: "Northwind" }}
+      user={{ name: "Alex Morgan", email: "alex@northwind.example" }}
     />
   );
 }`,

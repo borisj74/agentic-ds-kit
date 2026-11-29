@@ -149,6 +149,15 @@ describe("RunHandoffsScreen", () => {
     assert.ok(render().includes('aria-label="Show Patch v2 in the lanes"'));
   });
 
+  test("workspace and user reach the app nav brand and account row", () => {
+    const out = render({ workspace: { name: "Acme Ops" }, user: { name: "Sam Lee", email: "sam@acme.example" } });
+    assert.ok(out.includes("Acme Ops"));
+    assert.ok(out.includes("Sam Lee") && out.includes("sam@acme.example"));
+    assert.ok(!out.includes("Alex Morgan"));
+    const sample = render();
+    assert.ok(sample.includes("Northwind") && sample.includes("Alex Morgan"));
+  });
+
   test("empty: No handoffs yet, lanes keep the start mark", () => {
     const out = render({ empty: true });
     assert.ok(out.includes("No handoffs yet"));

@@ -1,4 +1,5 @@
 import type { RunLanesAgent, RunLanesTask } from "../RunLanes/RunLanes.types";
+import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../SettingsPreferencesScreen/SettingsPreferencesScreen.types";
 
 export type RunHandoffsRunStatus = "running" | "waiting" | "done" | "failed" | "stopped";
 
@@ -30,6 +31,12 @@ export interface RunHandoff {
   taskIds?: string[];
 }
 
+/** App nav brand: same shape as SettingsPreferencesScreen's workspace. */
+export type RunHandoffsWorkspace = SettingsPreferencesWorkspace;
+
+/** Account row at the foot of the app nav: same shape as SettingsPreferencesScreen's user. */
+export type RunHandoffsUser = SettingsPreferencesUser;
+
 export type RunHandoffsDestination = "overview" | "agents" | "runs" | "workflows" | "tools";
 
 export interface RunHandoffsScreenProps {
@@ -49,6 +56,10 @@ export interface RunHandoffsScreenProps {
   onSelectTask?: (taskId: string | null) => void;
   /** (destination) => void. App nav rows. */
   onNavigate?: (destination: RunHandoffsDestination) => void;
+  /** App nav brand. Example workspace when omitted. */
+  workspace?: RunHandoffsWorkspace;
+  /** Account row at the foot of the app nav. Example person when omitted. */
+  user?: RunHandoffsUser;
   /** Skeleton lanes and table rows. */
   loading?: boolean;
   /** No handoffs yet. Also shown when handoffs is []. */

@@ -15408,6 +15408,16 @@
           "required": false,
           "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
         },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
         "loading": {
           "type": "boolean",
           "default": false,

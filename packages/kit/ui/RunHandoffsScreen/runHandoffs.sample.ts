@@ -1,5 +1,5 @@
 import { Code, FlaskConical, ListTree, PenLine, Rocket, Search } from "lucide-react";
-import type { RunHandoff, RunHandoffsAgent, RunHandoffsRun } from "./RunHandoffsScreen.types";
+import type { RunHandoff, RunHandoffsAgent, RunHandoffsRun, RunHandoffsUser, RunHandoffsWorkspace } from "./RunHandoffsScreen.types";
 
 /** Example people and agents for the run, when the app passes none. */
 export const SAMPLE_RUN_AGENTS: RunHandoffsAgent[] = [
@@ -110,5 +110,5 @@ export const SAMPLE_HANDOFFS: RunHandoff[] = [
 ];
 
 /** App nav brand and the signed-in person at the foot of the nav. */
-export const SAMPLE_RUN_WORKSPACE = { name: "Northwind" };
-export const SAMPLE_RUN_USER = { name: "Alex Morgan", email: "alex@northwind.example" };
+export const SAMPLE_RUN_WORKSPACE: RunHandoffsWorkspace = { name: "Northwind" };
+export const SAMPLE_RUN_USER: RunHandoffsUser = { name: "Alex Morgan", email: "alex@northwind.example" };

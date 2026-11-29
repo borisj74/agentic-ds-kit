@@ -56,6 +56,8 @@ export type {
   RunHandoffsRun,
   RunHandoffsRunStatus,
   RunHandoffsScreenProps,
+  RunHandoffsUser,
+  RunHandoffsWorkspace,
 } from "./RunHandoffsScreen.types";
 
 /* Below a --grid-breakpoint-* value, read at runtime so the screen follows the token. */
@@ -140,6 +142,8 @@ export function RunHandoffsScreen({
   onStop,
   onSelectTask,
   onNavigate,
+  workspace = SAMPLE_RUN_WORKSPACE,
+  user = SAMPLE_RUN_USER,
   loading = false,
   empty = false,
   className,
@@ -186,7 +190,8 @@ export function RunHandoffsScreen({
   const nav = (
     <SideNav
       aria-label="App"
-      title={SAMPLE_RUN_WORKSPACE.name}
+      title={workspace.name}
+      markIcon={workspace.icon}
       radius="none"
       showHeader={!narrow}
       items={NAV.map((item) => ({
@@ -196,7 +201,7 @@ export function RunHandoffsScreen({
         active: item.id === "runs",
         onClick: () => go(item.id),
       }))}
-      account={{ name: SAMPLE_RUN_USER.name, secondary: SAMPLE_RUN_USER.email }}
+      account={{ name: user.name, secondary: user.email, src: user.src }}
     />
   );
 
@@ -369,7 +374,7 @@ export function RunHandoffsScreen({
         {page}
       </div>
       {narrow ? (
-        <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={SAMPLE_RUN_WORKSPACE.name} eyebrow="App">
+        <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={workspace.name} eyebrow="App">
           {nav}
         </Drawer>
       ) : null}

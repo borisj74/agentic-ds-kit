@@ -75,6 +75,18 @@
       "required": false,
       "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
     },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
     "loading": {
       "type": "boolean",
       "default": false,
@@ -146,5 +158,5 @@
     "Do not stop a run without the AlertDialog",
     "Do not use raw hex"
   ],
-  "snippet": "<RunHandoffsScreen run={run} agents={agents} handoffs={handoffs} onApprove={approve} onReject={reject} onStop={stop} onSelectTask={openTask} onNavigate={go} />"
+  "snippet": "<RunHandoffsScreen run={run} agents={agents} handoffs={handoffs} onApprove={approve} onReject={reject} onStop={stop} onSelectTask={openTask} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
 }

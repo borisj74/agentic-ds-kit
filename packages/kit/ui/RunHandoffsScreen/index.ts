@@ -7,4 +7,6 @@ export type {
   RunHandoffsRun,
   RunHandoffsRunStatus,
   RunHandoffsScreenProps,
+  RunHandoffsUser,
+  RunHandoffsWorkspace,
 } from "./RunHandoffsScreen.types";
