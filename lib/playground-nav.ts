@@ -404,6 +404,7 @@ export const PATTERN_ITEMS = [
   { slug: "sign-in", label: "Sign in" },
   { slug: "app-shell", label: "App shell" },
   { slug: "billing-schedule", label: "Billing schedule" },
+  { slug: "integrations", label: "Integrations" },
   { slug: "integration-settings", label: "Integration settings" },
   { slug: "settings", label: "Settings" },
   { slug: "onboarding", label: "Onboarding" },

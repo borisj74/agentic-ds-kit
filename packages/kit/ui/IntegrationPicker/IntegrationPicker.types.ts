@@ -1,7 +1,9 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
+import type { DropdownMenuGroup } from "../DropdownMenu";
 
-export type IntegrationStatus = "available" | "connected" | "comingSoon";
+/** "attention": connected, but the last sync failed or access needs a look. It counts as connected. */
+export type IntegrationStatus = "available" | "connected" | "attention" | "comingSoon";
 
 export interface IntegrationItem {
   id: string;
@@ -21,12 +23,21 @@ export interface IntegrationItem {
   permissions?: string[];
   /** connectFlow "detail": for a connected item, e.g. "Connected by Maya Chen · 3 Nov". */
   connectedNote?: string;
+  /** Short muted text after the status word, e.g. "Synced 4m ago" or "Used by 1.4k teams". */
+  meta?: string;
+  /** One neutral Badge at the end of the tile head, e.g. "Popular". Not a status. */
+  tag?: string;
+  /** With onPausedChange: sync is paused. The Switch reads off and the status word is Paused. */
+  paused?: boolean;
 }
 
 /** "direct": the tile's Connect calls onConnect. "detail": Connect and Manage open a Drawer that connects or disconnects. */
 export type IntegrationConnectFlow = "direct" | "detail";
 
 export type IntegrationTileSize = "default" | "compact";
+
+/** "auto" fills the row with tiles 224 wide or more. 3: three columns, then two under 64rem and one under 40rem of picker width (--grid-width-md / -sm). */
+export type IntegrationColumns = "auto" | 3;
 
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
 type IntegrationPickerOwnedKeys = "children" | "title" | "aria-labelledby";
@@ -52,6 +63,19 @@ export interface IntegrationPickerProps extends Omit<ComponentPropsWithoutRef<"s
   connectFlow?: IntegrationConnectFlow;
   /** "compact" puts name, description and action on one row. Default "default". */
   tileSize?: IntegrationTileSize;
+  /** Default "auto". 3 keeps three columns on a wide page, then two, then one. */
+  columns?: IntegrationColumns;
+  /** Hides the title and the connected note visually (still the section's name), for a page whose PageHeader says it. Default false. */
+  hideHeader?: boolean;
+  /**
+   * A connected tile's Switch in place of Manage: on syncs, off pauses. Named "Sync {name}".
+   * (id, paused) => void. Applies at once, so it is a Switch, not a Checkbox.
+   */
+  onPausedChange?: (id: string, paused: boolean) => void;
+  /** Overflow menu on a tile (connected or not): kit DropdownMenu groups, or undefined for none. Named "{name} actions". */
+  tileMenu?: (item: IntegrationItem) => DropdownMenuGroup[] | undefined;
+  /** (id, actionId) => void. A tileMenu item was picked. */
+  onTileAction?: (id: string, actionId: string) => void;
   /** Direct: the tile's Connect. Detail: the drawer's Connect. */
   onConnect: (id: string) => void;
   /** Direct: the tile's Manage on a connected item. Detail: Manage opens the drawer instead. */

@@ -18,6 +18,7 @@ import assistantStart from "../../packages/kit/contracts/patterns/assistant-star
 import runDetail from "../../packages/kit/contracts/patterns/run-detail.json";
 import agentActivity from "../../packages/kit/contracts/patterns/agent-activity.json";
 import agentPermissions from "../../packages/kit/contracts/patterns/agent-permissions.json";
+import integrations from "../../packages/kit/contracts/patterns/integrations.json";
 import integrationSettings from "../../packages/kit/contracts/patterns/integration-settings.json";
 import listDetail from "../../packages/kit/contracts/patterns/list-detail.json";
 import onboarding from "../../packages/kit/contracts/patterns/onboarding.json";
@@ -49,6 +50,7 @@ const CONTRACTS: Record<Exclude<PatternSlug, "layouts">, PatternContract> = {
   "sign-in": signIn,
   "app-shell": appShell,
   "billing-schedule": billingSchedule,
+  integrations,
   "integration-settings": integrationSettings,
   settings,
   onboarding,

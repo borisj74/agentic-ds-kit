@@ -7,6 +7,7 @@ import { AppShellScreen } from "./AppShellDemo";
 import { AssistantStartScreen } from "./AssistantStartScreen";
 import { DashboardScreen, EmptyFirstRunScreen, ListDetailScreen, SettingsFormScreen } from "./DashboardDemo";
 import { InsightStackScreen } from "./InsightStackDemo";
+import { IntegrationsScreen } from "./IntegrationsScreen";
 import { RunDetailScreen } from "./RunDetailScreen";
 import { BillingScheduleScreen, IntegrationSettingsScreen } from "./SaasPatternDemo";
 import { OnboardingScreen, SettingsScreen } from "./ScreensPatternDemo";
@@ -31,6 +32,8 @@ export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string 
       return <AppShellScreen view={current} />;
     case "billing-schedule":
       return <BillingScheduleScreen view={current} />;
+    case "integrations":
+      return <IntegrationsScreen view={current} />;
     case "integration-settings":
       return <IntegrationSettingsScreen view={current} />;
     case "settings":

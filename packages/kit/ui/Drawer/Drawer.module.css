@@ -216,6 +216,40 @@
   }
 }
 
+/* fullScreenBelow: a left or right Drawer fills the screen below the breakpoint. After the bottom-sheet
+   rule so it wins under 30rem too. 40rem and 64rem are --grid-breakpoint-sm / -md (media queries cannot read var()). */
+@media (max-width: 39.99rem) {
+  .fullBelowSm {
+    padding: 0;
+  }
+
+  .fullBelowSm .panel.left,
+  .fullBelowSm .panel.right {
+    align-self: stretch;
+    width: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    animation-name: enterBottom;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .fullBelowMd {
+    padding: 0;
+  }
+
+  .fullBelowMd .panel.left,
+  .fullBelowMd .panel.right {
+    align-self: stretch;
+    width: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    animation-name: enterBottom;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .panel,

@@ -5,6 +5,9 @@ export type DrawerSide = "right" | "left" | "bottom" | "top";
 
 export type DrawerSize = "sm" | "md" | "lg";
 
+/** A grid breakpoint: "sm" is --grid-breakpoint-sm (40rem), "md" is --grid-breakpoint-md (64rem). */
+export type DrawerFullScreenBelow = "sm" | "md";
+
 /** Native div attributes the kit sets itself on the dialog panel (or replaces with its own prop). */
 type DrawerOwnedKeys =
   | "children"
@@ -26,6 +29,11 @@ export interface DrawerProps extends Omit<ComponentPropsWithoutRef<"div">, Drawe
   tone?: ModalCardTone;
   side?: DrawerSide;
   size?: DrawerSize;
+  /**
+   * Opt-in: below this grid breakpoint a left or right Drawer fills the screen (no inset, no radius)
+   * instead of turning into the bottom sheet. For a dense panel such as a mapping table. Default: off.
+   */
+  fullScreenBelow?: DrawerFullScreenBelow;
   showClose?: boolean;
   onClose: () => void;
   children: ReactNode;

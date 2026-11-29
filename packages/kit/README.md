@@ -40,7 +40,7 @@ It also exports <!-- catalog:screens -->3 **screens**: SettingsPreferencesScreen
 
 <!-- catalog:deprecated -->Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirectory<!-- /catalog:deprecated -->. Deprecated components and blocks are not counted or listed above.
 
-The package exports components only. Patterns (<!-- catalog:patterns -->15: dashboard, settings-form, list-detail, empty-first-run, app-shell, sign-in, billing-schedule, integration-settings, assistant-start, run-detail, agent-activity, agent-permissions, settings, onboarding, insight-stack<!-- /catalog:patterns -->) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
+The package exports components only. Patterns (<!-- catalog:patterns -->16: dashboard, settings-form, list-detail, empty-first-run, app-shell, sign-in, billing-schedule, integrations, integration-settings, assistant-start, run-detail, agent-activity, agent-permissions, settings, onboarding, insight-stack<!-- /catalog:patterns -->) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
 
 ```bash
 npx agentic-ds-kit add --list
