@@ -33,7 +33,7 @@ export const SETTINGS_SCREENS: {
   { id: "billing-loading", label: "Billing · loading", section: "billing", billing: "loading" },
   { id: "billing-error", label: "Billing · error", section: "billing", billing: "error" },
   { id: "team", label: "Team", section: "team" },
-  { id: "team-invite", label: "Team · invite drawer", section: "team", invite: true },
+  { id: "team-invite", label: "Team · invite", section: "team", invite: true },
   { id: "team-empty", label: "Team · empty", section: "team", team: "empty" },
   { id: "integrations", label: "Integrations", section: "integrations" },
   { id: "security", label: "Security", section: "security" },
@@ -46,12 +46,12 @@ export const SETTINGS_SCREENS: {
 
 /** The Onboarding screens (Paper p-9-1, 4H05-0): each step, plus Review's error and submitting states. */
 export const ONBOARDING_SCREENS: { id: string; label: string; step: OnboardingStep; confirm?: ConfirmState }[] = [
-  { id: "business", label: "01 Business", step: "business" },
-  { id: "plan", label: "02 Plan", step: "plan" },
-  { id: "billing", label: "03 Billing", step: "billing" },
-  { id: "review", label: "04 Review", step: "review" },
-  { id: "review-error", label: "04b Review · business name missing", step: "review", confirm: "error" },
-  { id: "review-submitting", label: "04c Review · creating account", step: "review", confirm: "submitting" },
+  { id: "business", label: "Business", step: "business" },
+  { id: "plan", label: "Plan", step: "plan" },
+  { id: "billing", label: "Billing", step: "billing" },
+  { id: "review", label: "Review", step: "review" },
+  { id: "review-error", label: "Review error", step: "review", confirm: "error" },
+  { id: "review-submitting", label: "Submitting", step: "review", confirm: "submitting" },
 ];
 
 /** Pattern pages shown as a full screen in a frame. Layouts is a page of its own. */
@@ -61,10 +61,10 @@ export type ScreenSlug = Exclude<PatternSlug, "layouts">;
 export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
   dashboard: [
     { id: "overview", label: "Overview" },
-    { id: "compare", label: "Compare on" },
-    { id: "metric", label: "Different metric selected" },
-    { id: "chat", label: "Chat open" },
-    { id: "empty", label: "No data yet" },
+    { id: "compare", label: "Compare" },
+    { id: "metric", label: "Metric" },
+    { id: "chat", label: "Chat" },
+    { id: "empty", label: "Empty" },
     { id: "loading", label: "Loading" },
   ],
   "settings-form": [{ id: "default", label: "Settings form" }],
@@ -77,23 +77,23 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
   ],
   "sign-in": [
     { id: "sign-in", label: "Sign in" },
-    { id: "error", label: "Wrong password" },
-    { id: "code", label: "Code step" },
+    { id: "error", label: "Error" },
+    { id: "code", label: "Code" },
     { id: "sign-up", label: "Sign up" },
   ],
   "app-shell": [
     { id: "inset", label: "Inset" },
     { id: "flat", label: "Flat" },
-    { id: "collapsed", label: "Collapsed rail" },
-    { id: "panel", label: "Work panel" },
-    { id: "drawer", label: "Mobile drawer" },
-    { id: "custom", label: "Custom chrome" },
-    { id: "built-nav", label: "Built nav, no header" },
+    { id: "collapsed", label: "Collapsed" },
+    { id: "panel", label: "Panel" },
+    { id: "drawer", label: "Drawer" },
+    { id: "custom", label: "Custom" },
+    { id: "built-nav", label: "No header" },
   ],
   "billing-schedule": [
     { id: "history", label: "Schedule" },
-    { id: "next", label: "Next charge" },
-    { id: "failed", label: "Failed payment" },
+    { id: "next", label: "Next" },
+    { id: "failed", label: "Failed" },
     { id: "summary", label: "Summary" },
     { id: "empty", label: "Empty" },
     { id: "loading", label: "Loading" },
@@ -103,26 +103,26 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "connected", label: "Connected" },
     { id: "syncing", label: "Syncing" },
     { id: "error", label: "Error" },
-    { id: "needsReauth", label: "Needs reauth" },
+    { id: "needsReauth", label: "Reauth" },
     { id: "disconnected", label: "Not connected" },
   ],
   settings: SETTINGS_SCREENS.filter(({ section }) => section !== null).map(({ id, label }) => ({ id, label })),
   onboarding: ONBOARDING_SCREENS.map(({ id, label }) => ({ id, label })),
   "insight-stack": [
-    { id: "specimens", label: "Ranked, loading, all clear" },
-    { id: "ranked", label: "Ranked · sm, md, lg" },
-    { id: "loading", label: "Loading · sm, md, lg" },
-    { id: "all-clear", label: "All clear · sm, md, lg" },
+    { id: "specimens", label: "All" }, // Ranked, loading and all clear
+    { id: "ranked", label: "Ranked" }, // each at sm, md and lg
+    { id: "loading", label: "Loading" },
+    { id: "all-clear", label: "All clear" },
   ],
   "run-detail": [
-    { id: "failed", label: "Failed on step 2" },
+    { id: "failed", label: "Failed" },
     { id: "running", label: "Running" },
     { id: "done", label: "Done" },
   ],
   "assistant-start": [
     { id: "default", label: "Ready" },
     { id: "loading", label: "Loading" },
-    { id: "reconnect-error", label: "Reconnect failed" },
+    { id: "reconnect-error", label: "Error" },
   ],
   "agent-activity": [
     { id: "default", label: "Steps" }, // Steps with Undo
@@ -131,11 +131,11 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "undone", label: "After Undo" },
   ],
   "agent-permissions": [
-    { id: "default", label: "Request waiting" },
-    { id: "edit-drawer", label: "Edit level" },
+    { id: "default", label: "Waiting" },
+    { id: "edit-drawer", label: "Edit" },
     { id: "granted", label: "Granted" },
     { id: "denied", label: "Denied" },
-    { id: "error", label: "Not saved" },
+    { id: "error", label: "Error" },
   ],
 };
 
