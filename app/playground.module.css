@@ -329,9 +329,9 @@
   margin-inline-start: auto;
 }
 
-/* 64rem is --grid-breakpoint-md: the bar is a split button here, so it fits beside Preview / Code
-   and the view tools wrap to the next row. */
-@media (width < 64rem) {
+/* 80rem is --grid-breakpoint-lg: below it Preview / Code, the state switch and the copy bar share
+   the first row and the view tools wrap to the next, so the switch keeps room to scroll in. */
+@media (width < 80rem) {
   .previewCopy {
     order: 1;
     margin-inline-start: auto;
