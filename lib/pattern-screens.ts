@@ -125,9 +125,9 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "reconnect-error", label: "Reconnect failed" },
   ],
   "agent-activity": [
-    { id: "default", label: "Steps with Undo" },
-    { id: "empty", label: "Empty · filtered" },
-    { id: "error", label: "Couldn't load" },
+    { id: "default", label: "Steps" }, // Steps with Undo
+    { id: "empty", label: "Empty" }, // Empty with a filter on
+    { id: "error", label: "Error" }, // Couldn't load
     { id: "undone", label: "After Undo" },
   ],
   "agent-permissions": [
