@@ -26,7 +26,14 @@
   gap: var(--space-1) var(--space-3);
 }
 
-.integrations-pattern__permission > .integrations-pattern__hint {
+.integrations-pattern__permission > .integrations-pattern__body {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.integrations-pattern__hint {
   grid-column: 1;
   /* Under the label text, past the Checkbox box and its gap. */
   padding-inline-start: var(--space-6);

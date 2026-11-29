@@ -176,6 +176,7 @@ export function IntegrationsPattern({
   const [requestName, setRequestName] = useState("");
   const [requestReason, setRequestReason] = useState("");
   const [requestError, setRequestError] = useState(false);
+  /** The provider just requested: the dialog shows its sent state until Done. */
   const [requestSent, setRequestSent] = useState<string | null>(null);
 
   // Disconnect confirm (from a tile menu or from the panel)
@@ -285,8 +286,14 @@ export function IntegrationsPattern({
     setRequestName(prefill);
     setRequestReason("");
     setRequestError(false);
+    setRequestSent(null);
     setRequestOpen(true);
   }
+
+  // The sent state replaces the form and its Send button, so focus moves to Done.
+  useEffect(() => {
+    if (requestOpen && requestSent) document.getElementById(`${uid}-request-done`)?.focus();
+  }, [requestOpen, requestSent, uid]);
 
   function sendRequest() {
     const name = requestName.trim();
@@ -295,9 +302,8 @@ export function IntegrationsPattern({
       return;
     }
     onRequest({ name, reason: requestReason.trim() });
-    setRequestOpen(false);
     setRequestSent(name);
-    setAnnouncement(REQUEST.sentTitle(name));
+    setAnnouncement(REQUEST.sentAnnouncement(name, PAGE.email));
   }
 
   const headerActions = (
@@ -323,12 +329,6 @@ export function IntegrationsPattern({
           action={{ label: ATTENTION_ALERT.action, appearance: "outline", icon: "RefreshCw", onClick: () => syncNow(byId(ATTENTION_ID)!) }}
         >
           {ATTENTION_ALERT.body}
-        </Alert>
-      ) : null}
-
-      {requestSent ? (
-        <Alert variant="success" placement="inline" title={REQUEST.sentTitle(requestSent)} onDismiss={() => setRequestSent(null)}>
-          {REQUEST.sentBody}
         </Alert>
       ) : null}
 
@@ -476,45 +476,56 @@ export function IntegrationsPattern({
 
       <Modal
         open={requestOpen}
-        title={REQUEST.title}
-        description={REQUEST.description}
+        title={requestSent ? REQUEST.sentTitle : REQUEST.title}
+        description={requestSent ? REQUEST.sentDescription(PAGE.email) : REQUEST.description}
+        tone={requestSent ? "success" : "neutral"}
         size="sm"
         onClose={() => setRequestOpen(false)}
         footer={
-          <>
-            <Button size="sm" appearance="outline" mode="neutral" onClick={() => setRequestOpen(false)}>
-              {REQUEST.cancel}
+          requestSent ? (
+            <Button id={`${uid}-request-done`} size="sm" appearance="solid" mode="primary" onClick={() => setRequestOpen(false)}>
+              {REQUEST.done}
             </Button>
-            <Button size="sm" appearance="solid" mode="primary" iconStart="Send" onClick={sendRequest}>
-              {REQUEST.send}
-            </Button>
-          </>
+          ) : (
+            <>
+              <Button size="sm" appearance="outline" mode="neutral" onClick={() => setRequestOpen(false)}>
+                {REQUEST.cancel}
+              </Button>
+              <Button size="sm" appearance="solid" mode="primary" iconStart="Send" onClick={sendRequest}>
+                {REQUEST.send}
+              </Button>
+            </>
+          )
         }
       >
-        <form
-          className="integrations-pattern__stack"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            sendRequest();
-          }}
-        >
-          <Field label={REQUEST.nameLabel} htmlFor={`${uid}-request-name`} required error={requestError ? REQUEST.nameError : undefined}>
-            <Input
-              id={`${uid}-request-name`}
-              placeholder={REQUEST.namePlaceholder}
-              value={requestName}
-              error={requestError}
-              onChange={(value) => {
-                setRequestName(value);
-                if (requestError && value.trim()) setRequestError(false);
-              }}
-            />
-          </Field>
-          <Field label={REQUEST.reasonLabel} htmlFor={`${uid}-request-reason`} hint={REQUEST.reasonHint} optional>
-            <Textarea id={`${uid}-request-reason`} rows={3} value={requestReason} onChange={setRequestReason} />
-          </Field>
-        </form>
+        {requestSent ? (
+          <p className="integrations-pattern__body">{REQUEST.sentBody(requestSent)}</p>
+        ) : (
+          <form
+            className="integrations-pattern__stack"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              sendRequest();
+            }}
+          >
+            <Field label={REQUEST.nameLabel} htmlFor={`${uid}-request-name`} required error={requestError ? REQUEST.nameError : undefined}>
+              <Input
+                id={`${uid}-request-name`}
+                placeholder={REQUEST.namePlaceholder}
+                value={requestName}
+                error={requestError}
+                onChange={(value) => {
+                  setRequestName(value);
+                  if (requestError && value.trim()) setRequestError(false);
+                }}
+              />
+            </Field>
+            <Field label={REQUEST.reasonLabel} htmlFor={`${uid}-request-reason`} hint={REQUEST.reasonHint} optional>
+              <Textarea id={`${uid}-request-reason`} rows={3} value={requestReason} onChange={setRequestReason} />
+            </Field>
+          </form>
+        )}
       </Modal>
 
       <Drawer

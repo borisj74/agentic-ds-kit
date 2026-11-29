@@ -11,7 +11,9 @@ export const PAGE = {
   note: "example providers",
   apiKeys: "API keys",
   request: "Request integration",
-  account: { name: "Maya Chen", secondary: "Billing admin", initials: "MC" },
+  account: { name: "Alex Morgan", secondary: "Billing admin", initials: "AM" },
+  /** Where request replies go: the signed-in person's email. */
+  email: "alex@northwind.example",
 } as const;
 
 export const NAV: SideNavGroup[] = [
@@ -334,8 +336,11 @@ export const REQUEST = {
   reasonHint: "Helps us decide what to build first.",
   cancel: "Cancel",
   send: "Send request",
-  sentTitle: (name: string) => `Request sent for ${name}`,
-  sentBody: "We’ll email you when it’s ready. Requests from more teams move it up the list.",
+  sentTitle: "Request sent",
+  sentDescription: (email: string) => `We’ll email you at ${email}.`,
+  sentBody: (name: string) => `We’ll let you know when ${name} is ready. Requests from more teams move it up the list.`,
+  sentAnnouncement: (name: string, email: string) => `Request sent for ${name}. We’ll email you at ${email}.`,
+  done: "Done",
 } as const;
 
 export type IntegrationsTab = "mapping" | "rules" | "activity";

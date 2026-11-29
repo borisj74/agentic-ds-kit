@@ -276,7 +276,7 @@ describe("integrations interactions", { skip }, () => {
     assert.deepEqual(disconnected, ["netsuite"]);
   });
 
-  test("Request integration: name is required, Send calls onRequest, then a success Alert", async () => {
+  test("Request integration: name is required, Send calls onRequest, then the sent state with the reply email", async () => {
     const sent = [];
     const root = await mount({ onRequest: (request) => sent.push(request) });
     await click(buttonIn(root, "Request integration"));
@@ -289,9 +289,19 @@ describe("integrations interactions", { skip }, () => {
     await type(box.querySelector("textarea"), "Subscriptions for the EU entity");
     await click(buttonIn(box, "Send request"));
     assert.deepEqual(sent, [{ name: "Chargebee", reason: "Subscriptions for the EU entity" }]);
-    assert.equal(dialog(), null, "dialog closed");
-    assert.match(root.textContent, /Request sent for Chargebee/);
-    assert.match(root.querySelector('[role="status"].integrations-pattern__sr-only').textContent, /Request sent for Chargebee/);
+    // The dialog turns into its sent state: where the reply goes, and Done in place of Send.
+    const done = dialog();
+    assert.match(done.textContent, /Request sent/);
+    assert.match(done.textContent, /We’ll email you at alex@northwind\.example\./);
+    assert.match(done.textContent, /when Chargebee is ready/);
+    assert.equal(buttonIn(done, "Send request"), undefined);
+    assert.equal(document.activeElement, buttonIn(done, "Done"), "focus on Done");
+    assert.match(
+      root.querySelector('[role="status"].integrations-pattern__sr-only').textContent,
+      /Request sent for Chargebee\. We’ll email you at alex@northwind\.example\./,
+    );
+    await click(buttonIn(done, "Done"));
+    assert.equal(dialog(), null, "Done closes it");
   });
 
   test("the empty search's Request an integration fills the name with the search text", async () => {
