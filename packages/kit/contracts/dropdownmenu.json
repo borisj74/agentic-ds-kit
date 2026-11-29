@@ -249,7 +249,7 @@
       "Item with submenu has aria-haspopup=menu and ChevronRight; ArrowRight opens. In a submenu, Escape or ArrowLeft closes only the submenu and focuses its parent item; Escape again closes the menu and focuses the trigger",
       "built-in labels (searchOptions) come from KitLabelsProvider; English by default",
       "Rows follow size: sm 28px (dense tables and toolbars), md 32px (default, Select), lg 40px. Type, gaps and chips stay the same; the highlight is bg tray with a 4px radius and keyboard focus adds the focus ring",
-      "An item with a shortcut sets aria-keyshortcuts for a chord; chips are Geist Mono, one per key, and aria-hidden. A sequence such as G I is read as \"G then I\"",
+      "An item with a shortcut sets aria-keyshortcuts for a chord; chips are Geist Mono, one per key, and aria-hidden. A sequence such as G I is read as \"G then I\"; chips are hidden on touch screens and below --grid-breakpoint-sm",
       "Typeahead: typing letters moves to the next item whose label starts with them (500ms buffer); a repeated letter cycles through matches",
       "Placement: below the trigger by default, 4px away; align start, or end for row and account menus",
       "Placement: if the panel does not fit below and there is more room above, it opens above",

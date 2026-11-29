@@ -103,7 +103,7 @@
     "requirements": [
       "Input is role=combobox with aria-expanded=true, aria-controls the listbox, aria-autocomplete=list, aria-activedescendant, and aria-label from label",
       "List is role=listbox",
-      "Items are role=option with aria-selected when highlighted and aria-disabled when disabled. An item with a shortcut sets aria-keyshortcuts for a chord (e.g. Shift+Meta+P); a sequence such as G I is read as \"G then I\"",
+      "Items are role=option with aria-selected when highlighted and aria-disabled when disabled. An item with a shortcut sets aria-keyshortcuts for a chord (e.g. Shift+Meta+P); a sequence such as G I is read as \"G then I\"; key chips and the key footer are hidden on touch screens and below --grid-breakpoint-sm (the keys still work)",
       "useId for ids",
       "Search icon is aria-hidden",
       "Group headings are visible text in sentence case (no text-transform); inside a kit Modal, Command drops its own frame and the Modal card is the only one, and the search row is drawn as a field with kit Input's border, fill and focus ring, with the Esc hint at its end",

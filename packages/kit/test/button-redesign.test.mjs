@@ -92,9 +92,9 @@ describe("Button styles", () => {
 });
 
 describe("Button shortcut chip", () => {
-  test("the key chip is hidden on touch screens", () => {
+  test("the key chip is hidden on touch screens and below --grid-breakpoint-sm", () => {
     const css = read("ui/Button/Button.module.css");
-    assert.match(css, /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.shortcut \{\s*display: none;/);
+    assert.match(css, /@media \(hover: none\) and \(pointer: coarse\), \(width < 40rem\) \{\s*\.shortcut \{\s*display: none;/);
   });
 });
 

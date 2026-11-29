@@ -19,8 +19,9 @@
   color: var(--text-fg-subtle);
 }
 
-/* No keyboard on a touch screen, so no key hints. */
-@media (hover: none) and (pointer: coarse) {
+/* No key hints where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. The keys still work when a keyboard is attached. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
   .hint {
     display: none;
   }

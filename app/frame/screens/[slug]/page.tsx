@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { screenDoc, type ScreenState } from "@/lib/screens";
 import { ScreenFrame } from "../../../_components/ScreenFrame";
 
-const STATES: ScreenState[] = ["default", "loading", "empty", "live"];
+const STATES: ScreenState[] = ["default", "loading", "empty", "live", "blocked"];
 
 /** A screen on its own (no docs chrome): the screen page's iframe preview and "Open full screen". */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

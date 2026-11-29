@@ -42,3 +42,11 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* No key chips where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. The item keeps aria-keyshortcuts; the keys still work. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .keys {
+    display: none;
+  }
+}

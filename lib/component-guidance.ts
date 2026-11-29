@@ -123,6 +123,7 @@ import contract_toast from "../packages/kit/contracts/toast.json";
 import contract_toolcallcard from "../packages/kit/contracts/toolcallcard.json";
 import contract_tooltip from "../packages/kit/contracts/tooltip.json";
 import contract_runlanes from "../packages/kit/contracts/runlanes.json";
+import contract_documentpreview from "../packages/kit/contracts/documentpreview.json";
 import contract_tracewaterfall from "../packages/kit/contracts/tracewaterfall.json";
 import contract_treeview from "../packages/kit/contracts/treeview.json";
 import contract_usagelist from "../packages/kit/contracts/usagelist.json";
@@ -276,6 +277,7 @@ const contracts: Record<string, ContractNotes> = {
   "toolcallcard": contract_toolcallcard,
   "tooltip": contract_tooltip,
   "runlanes": contract_runlanes,
+  "documentpreview": contract_documentpreview,
   "tracewaterfall": contract_tracewaterfall,
   "treeview": contract_treeview,
   "usagelist": contract_usagelist,

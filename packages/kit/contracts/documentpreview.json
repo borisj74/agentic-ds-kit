@@ -1,0 +1,156 @@
+{
+  "id": "documentpreview",
+  "status": "stable",
+  "level": "organism",
+  "intent": "One page of a document with the values an agent read from it highlighted: a toolbar (file name, page of pages, zoom, download) over a scrollable page, and a button per highlighted value. The active highlight, linked to the field being edited beside it, gets a focus ring and aria-pressed. Not a PDF engine: pass an image of the page or draw the page yourself.",
+  "useWhen": [
+    "a person checks values an agent extracted from an invoice, receipt, contract or form against the page itself",
+    "link a field in a form to where its value sits on the page, both ways",
+    "show which values the agent was unsure of, on the page"
+  ],
+  "doNotUseWhen": [
+    "an invoice you issue, laid out as a document — InvoiceDocument",
+    "exactly what text leaves the product, with values masked — RedactionPreview",
+    "a list of uploaded files — FileUpload"
+  ],
+  "contains": [
+    "iconbutton",
+    "skeleton"
+  ],
+  "props": {
+    "fileName": {
+      "type": "string",
+      "required": true,
+      "note": "In the toolbar (ellipsis when long, full name in the title), in Download's name (\"Download INV-20418.pdf\") and in the page region's name."
+    },
+    "page": {
+      "type": "number",
+      "default": 1,
+      "note": "1-based page shown. \"Page 1 of 1\" in the toolbar."
+    },
+    "pageCount": {
+      "type": "number",
+      "default": 1,
+      "note": "Previous page and Next page IconButtons show when it is more than 1."
+    },
+    "onPageChange": {
+      "type": "function",
+      "required": false,
+      "note": "(page) => void. Previous page and Next page."
+    },
+    "zoom": {
+      "type": "number",
+      "required": false,
+      "note": "Controlled zoom in percent, 50 to 200 in steps of 25. Uncontrolled when left out."
+    },
+    "defaultZoom": {
+      "type": "number",
+      "default": 100,
+      "note": "Uncontrolled starting zoom."
+    },
+    "onZoomChange": {
+      "type": "function",
+      "required": false,
+      "note": "(zoom) => void. Zoom out and Zoom in (ghost IconButtons); the percent between them is a live output."
+    },
+    "onDownload": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Shows a Download IconButton at the end of the toolbar."
+    },
+    "src": {
+      "type": "string",
+      "required": false,
+      "note": "An image of the page, contained in the sheet. Leave it out and pass the page as children."
+    },
+    "alt": {
+      "type": "string",
+      "required": false,
+      "note": "With src. Defaults to fileName."
+    },
+    "children": {
+      "type": "slot",
+      "required": false,
+      "note": "The page when there is no src: content laid out in percent of the sheet (position absolute inside it) so the regions line up at every zoom."
+    },
+    "regions": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, label, box: { x, y, w, h }, page?: number, tone?: \"default\" | \"low\" | \"issue\" }[]",
+      "note": "Boxes in percent of the page (0 to 100, top-left origin). Only the current page's regions show. Each is a button named by label, so say what it is and how sure the agent is (\"Show PO number in fields, issue: PO-7782 not found, 61% · Low confidence\"). default is neutral (a thin strong line, a faint tint); low is a soft warning tint with a dashed border; issue is the full warning tone, solid and medium, for the value with a problem to fix. Tone is never the only signal: the label says low or issue too."
+    },
+    "activeId": {
+      "type": "string",
+      "required": false,
+      "note": "The region linked to the active field: the strong focus outline and ring over its tone, aria-pressed. null or left out for none."
+    },
+    "onRegionSelect": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. A region was clicked or pressed. Move focus to its field from here."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The toolbar stays; the sheet is a Skeleton that says Loading document; the section is aria-busy."
+    },
+    "title": {
+      "type": "string",
+      "default": "Document preview",
+      "note": "Names the section: a visually hidden h2."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "tokens": [
+    "bg.subtle",
+    "bg.surface",
+    "line.default",
+    "text.fg",
+    "text.fgMuted",
+    "icon.muted",
+    "line.strong",
+    "status.warningBorder",
+    "status.warningSubtle",
+    "border.focus",
+    "focus.ring",
+    "shadow.raisedSm",
+    "radius.surfaceMd",
+    "radius.sm",
+    "radius.xs",
+    "grid.width.sm",
+    "space.1",
+    "space.2",
+    "space.4",
+    "space.5",
+    "space.6",
+    "space.10",
+    "type.size.caption",
+    "type.size.bodySm",
+    "type.weight.label"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby a visually hidden h2 (title)",
+      "the page is a focusable region named \"<fileName>, page <n> of <count>\" so it scrolls with the keyboard",
+      "every highlight is a native button named by its label, with aria-pressed true on the active one",
+      "low and issue are never colour alone: low is dashed, issue is a thicker solid border, and the label says which",
+      "Zoom out, Zoom in, Previous page, Next page and Download are IconButtons with names; the zoom percent is a polite live output",
+      "an image page has alt text (alt, or the file name); a drawn page that repeats the fields beside it can be aria-hidden",
+      "loading sets aria-busy and the Skeleton says Loading document once",
+      "no motion of its own"
+    ]
+  },
+  "doNot": [
+    "Do not draw local highlight boxes over a page; use DocumentPreview regions",
+    "Do not mark low confidence or an issue by colour alone",
+    "Do not put a solid primary Button in the toolbar",
+    "Do not use raw hex"
+  ],
+  "snippet": "<DocumentPreview fileName=\"INV-20418.pdf\" src={pageImage} alt=\"Invoice INV-20418, page 1\" regions={regions} activeId={activeField} onRegionSelect={focusField} onDownload={download} />"
+}

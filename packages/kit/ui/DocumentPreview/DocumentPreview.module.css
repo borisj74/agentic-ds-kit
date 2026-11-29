@@ -1,0 +1,186 @@
+/* A toolbar over one scrollable page. The page is a fixed-ratio sheet; zoom scales it with the CSS
+   zoom property, so the percent boxes of the highlights stay on their values at every zoom. */
+.root {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--line-default);
+  background-color: var(--bg-surface);
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.fileName {
+  overflow: hidden;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.controls {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.page,
+.zoom {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.page {
+  padding-inline: var(--space-2);
+}
+
+.zoom {
+  min-width: var(--space-10);
+  text-align: center;
+}
+
+.divider {
+  width: var(--border-width-thin);
+  height: var(--space-5);
+  margin-inline: var(--space-1);
+  background-color: var(--line-default);
+}
+
+.viewport {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6);
+  overflow: auto;
+}
+
+.viewport:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(var(--border-focus-width) * -1);
+}
+
+/* One page: 8.5 × 11, laid out at the small grid width. The stage takes the scaled size (fit ×
+   percent) and the sheet scales into it with a transform, so text, percent boxes and highlights
+   scale as one piece. */
+.stage {
+  width: calc(var(--grid-width-sm) * var(--document-zoom, 1));
+  height: calc(var(--grid-width-sm) * 22 / 17 * var(--document-zoom, 1));
+  margin-inline: auto;
+}
+
+.sheet {
+  position: relative;
+  width: var(--grid-width-sm);
+  aspect-ratio: 17 / 22;
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-raised-sm);
+  transform: scale(var(--document-zoom, 1));
+  transform-origin: top left;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+}
+
+/* A value the agent read. default is neutral: a thin strong line and a faint tint. low is a soft
+   warning tint with a dashed border; issue is the full warning tone, solid and medium. The button
+   name says low or issue too, so tone is never the only signal. */
+.region {
+  position: absolute;
+  padding: 0;
+  border: var(--border-width-thin) solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background-color: color-mix(in srgb, var(--bg-subtle) 20%, transparent);
+  cursor: pointer;
+}
+
+.region:hover {
+  background-color: color-mix(in srgb, var(--bg-subtle) 50%, transparent);
+}
+
+.low {
+  border-style: dashed;
+  border-color: var(--status-warning-border);
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 25%, transparent);
+}
+
+.low:hover {
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 45%, transparent);
+}
+
+.issue {
+  border: var(--border-width-medium) solid var(--status-warning-border);
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 40%, transparent);
+}
+
+.issue:hover {
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 60%, transparent);
+}
+
+/* Linked to the field being edited: the strong outline, over whichever tone it has. */
+.active,
+.active:hover {
+  border-style: solid;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 var(--border-focus-width) var(--focus-ring);
+}
+
+.region:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--border-focus-width);
+}
+
+@media (prefers-contrast: more) {
+  .region {
+    border-width: var(--border-width-medium);
+  }
+}

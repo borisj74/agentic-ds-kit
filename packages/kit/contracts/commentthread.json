@@ -148,7 +148,7 @@
       "mentions are brand text at heading weight, inside the sentence, so they read in order",
       "with members, the composer is a combobox: @ opens a listbox above it, arrow keys move, Enter inserts, Escape closes and keeps the typed text; each option reads name and role",
       "Edit and Delete sit in a kit DropdownMenu named \"More actions on your comment\"",
-      "the composer and the edit field are labelled Textareas; the composer is described by its \"⌘ Enter to send\" hint; ⌘/Ctrl+Enter posts, Enter saves an edit, Escape cancels and focus returns to More",
+      "the composer and the edit field are labelled Textareas; the composer is described by its \"⌘ Enter to send\" hint (hidden on touch screens and below --grid-breakpoint-sm); ⌘/Ctrl+Enter posts, Enter saves an edit, Escape cancels and focus returns to More",
       "Delete confirms with a kit AlertDialog",
       "Sending is announced in a status region; aria-busy while sending or loading",
       "new comments fade and rise in on transform and opacity, off under prefers-reduced-motion"
