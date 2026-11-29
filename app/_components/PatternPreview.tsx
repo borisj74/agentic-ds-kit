@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
-import { PreviewStateTabs } from "./PreviewStateTabs";
+import { PreviewStateSwitch } from "./PreviewStateSwitch";
 import { PATTERN_VIEWS, type ScreenSlug } from "@/lib/pattern-screens";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { usePatternTheme } from "./ThemeScope";
@@ -137,9 +137,9 @@ export function ScaledFrame({
 }
 
 /**
- * Preview / Code for one pattern, like a screens catalogue: a toolbar (light or dark, desktop or
- * mobile, open full screen, copy the prompt or open it in an AI tool) over a row of state tabs and
- * the screen in a scaled iframe, or the install, usage and contract code.
+ * Preview / Code for one pattern, like a screens catalogue: a toolbar (the state switch, light or dark,
+ * desktop or mobile, open full screen, copy the prompt or open it in an AI tool) over the screen in a
+ * scaled iframe, or the install, usage and contract code.
  */
 export function PatternPreview({
   slug,
@@ -161,7 +161,7 @@ export function PatternPreview({
   cursorPrompt: string;
   usage: string;
   contract: string;
-  /** The state shown; the state tabs over the frame pick it. */
+  /** The state shown; the toolbar's state switch picks it. */
   view: string;
   onViewChange: (view: string) => void;
 }) {
@@ -179,8 +179,9 @@ export function PatternPreview({
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -190,6 +191,7 @@ export function PatternPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
+          {tab === "preview" ? <PreviewStateSwitch states={views} value={view} onChange={onViewChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (
@@ -239,9 +241,7 @@ export function PatternPreview({
       </div>
 
       {tab === "preview" ? (
-        <PreviewStateTabs states={views} value={view} onChange={onViewChange}>
-          <ScaledFrame src={src} title={`${title}: ${views.find((item) => item.id === view)?.label ?? view}`} device={device} />
-        </PreviewStateTabs>
+        <ScaledFrame src={src} title={`${title}: ${views.find((item) => item.id === view)?.label ?? view}`} device={device} />
       ) : (
         <CodeSnippet
           tabs={[

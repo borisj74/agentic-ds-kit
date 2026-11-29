@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { ScaledFrame } from "./PatternPreview";
-import { PreviewStateTabs, type PreviewState } from "./PreviewStateTabs";
+import { PreviewStateSwitch, type PreviewState } from "./PreviewStateSwitch";
 import { usePatternTheme } from "./ThemeScope";
 import { useCustomizeOpen } from "./useCustomizeOpen";
 import styles from "../playground.module.css";
@@ -21,7 +21,7 @@ export function blockFrameUrl(slug: string, mode: Mode) {
  * Preview / Code for one block, like the pattern pages: light or dark, desktop (1440) or mobile
  * (390), open full screen and the Copy prompt bar, over the block in a scaled iframe. Code shows
  * the import, the usage and the contract. Screen pages reuse it with their own frame URL and their
- * page states as a row of tabs over the frame.
+ * page states as a switch after Preview / Code.
  */
 export function BlockPreview({
   slug,
@@ -48,7 +48,7 @@ export function BlockPreview({
   frameUrl?: (slug: string, mode: Mode) => string;
   /** The word after the title in the iframe's name, e.g. "block" or "screen". */
   frameLabel?: string;
-  /** Page states shown as tabs over the frame; two or more for a row. */
+  /** Page states shown as a switch after Preview / Code; needs two or more. */
   states?: readonly PreviewState[];
   /** The state shown. */
   state?: string;
@@ -66,8 +66,9 @@ export function BlockPreview({
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -77,6 +78,7 @@ export function BlockPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
+          {tab === "preview" ? <PreviewStateSwitch states={states} value={state} onChange={onStateChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (
@@ -118,9 +120,7 @@ export function BlockPreview({
       </div>
 
       {tab === "preview" ? (
-        <PreviewStateTabs states={states} value={state} onChange={onStateChange}>
-          <ScaledFrame src={src} title={`${title} ${frameLabel}`} device={device} />
-        </PreviewStateTabs>
+        <ScaledFrame src={src} title={`${title} ${frameLabel}`} device={device} />
       ) : (
         <CodeSnippet
           tabs={[
