@@ -283,6 +283,30 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  /* As wide as the fade, so a segment scrolled into view or snapped to clears it. */
+  scroll-padding-inline: var(--space-inset-xl);
+}
+
+/* Fade the last 24px on the side that still has more to scroll (data-overflow, set from the
+   scroll position). The mask sits on this area, so the track keeps its own background and radius
+   and its cut-off end reads as faded. */
+.stateScroll[data-overflow="end"] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-inset-xl)), transparent);
+}
+
+.stateScroll[data-overflow="start"] {
+  mask-image: linear-gradient(to left, black calc(100% - var(--space-inset-xl)), transparent);
+}
+
+.stateScroll[data-overflow="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--space-inset-xl),
+    black calc(100% - var(--space-inset-xl)),
+    transparent
+  );
 }
 
 .stateScroll::-webkit-scrollbar {
@@ -296,6 +320,7 @@
 
 .stateScroll [role="radio"] {
   white-space: nowrap;
+  scroll-snap-align: start;
 }
 
 /* Pattern toolbar: Show tools, view tools, then the copy-prompt bar. The view tools take the
