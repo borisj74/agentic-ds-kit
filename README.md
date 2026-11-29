@@ -51,9 +51,9 @@ Check the running page: start the app with `NEXT_PUBLIC_NISTHA_INSPECT=1` and `n
 Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/contracts/index.json). Browse blocks on the docs site at `/blocks`.
 
 <!-- catalog:counts -->
-- 143 components
+- 144 components
 - 12 blocks
-- 2 screens
+- 3 screens
 - 15 patterns
 
 Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirectory
@@ -73,7 +73,7 @@ Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirec
 - **Overlays** — Modal, ModalCard, Drawer, AlertDialog, Command, HelpPopover, Popover, ContextMenu
 - **Navigation & chrome** — AppHeader, AppNav, SideNav, AnchorNav, Link, NavigationMenu, Breadcrumb, Tabs, Pagination, PageHeader, Section
 - **Structure** — Card, Divider, Accordion, Collapsible, Resizable, Carousel, Conveyor, Avatar, AvatarGroup, Chat, Timeline, CodeSnippet
-- **Agent** — ApprovalCard, AssumptionLog, AgentTrail, AgentPlan, ToolCallCard, PermissionRequest, RedactionPreview, RunningNow, AgentMonitor, AgentTree, AgentInbox, GuardrailLog, DecisionCard, DoneCheck, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter, TaskBrief, RunLanes
+- **Agent** — ApprovalCard, AssumptionLog, AgentTrail, AgentPlan, ToolCallCard, PermissionRequest, RedactionPreview, RunningNow, AgentMonitor, AgentTree, AgentInbox, GuardrailLog, DecisionCard, DoneCheck, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter, TaskBrief, RunLanes, DocumentPreview
 - **SaaS** — SetupGuide, NotificationStack, ChangeSummary, ExperimentCard, CommentThread, CommentsPanel, IntegrationPicker, PricingPlans, InvoiceDocument, BillingSchedule, TaskBoard
 - **Motion** — BlurCrossfade, TextReveal, TiltCard, GridBackground, GradientText
 <!-- /catalog:components -->
@@ -98,7 +98,7 @@ Deprecated blocks are still exported but not listed here; the deprecated line ab
 A screen is a whole page exported from the kit (`"group": "screen"`, contracts in `packages/kit/contracts/screens/`). Import it once, pass your data and callbacks; it brings its own nav and `<main>`, and its loading and empty states are built in. Don't wrap it in another `<main>`. `npx agentic-ds-kit add <screen>` copies nothing and prints the import. See them on the docs site at `/screens`.
 
 <!-- catalog:screens -->
-SettingsPreferencesScreen, RunHandoffsScreen
+SettingsPreferencesScreen, ReviewQueueScreen, RunHandoffsScreen
 <!-- /catalog:screens -->
 
 ### Patterns

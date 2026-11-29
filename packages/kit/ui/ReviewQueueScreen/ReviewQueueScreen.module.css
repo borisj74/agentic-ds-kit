@@ -1,0 +1,304 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The three
+   columns (queue, document, item) sit on the 12-column grid and each scrolls on its own. The
+   screen switches columns from JS (useBelow reads the --grid-breakpoint-* tokens), so there are
+   no raw widths in media queries here. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* layout-content fills the canvas row; the columns scroll, not the page. */
+.body:global(.layout-content) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gutter-md);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Wide: queue 3, document 5, item 4 of the 12 columns. */
+.three > :nth-child(1) {
+  grid-column: span 3;
+}
+
+.three > :nth-child(2) {
+  grid-column: span 5;
+}
+
+.three > :nth-child(3) {
+  grid-column: span 4;
+}
+
+/* Below --grid-breakpoint-lg: queue 5, item 7; the document is a toggle in the item. */
+.two > :nth-child(1) {
+  grid-column: span 5;
+}
+
+.two > :nth-child(2) {
+  grid-column: span 7;
+}
+
+/* Below --grid-breakpoint-sm: one column at a time, queue then item. */
+.one > * {
+  grid-column: 1 / -1;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+/* ---------- Queue ---------- */
+
+.queue {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.queueList {
+  min-height: 0;
+  overflow: auto;
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--bg-surface);
+}
+
+/* ---------- Document ---------- */
+
+.preview {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* In the item (the Fields / Document toggle), the page gets a fixed height instead of the column's. */
+.itemScroll > .preview {
+  flex: none;
+  height: calc(var(--space-16) * 8);
+}
+
+/* The drawn page when there is no image: values at their regions, labels just above. */
+.paper {
+  position: absolute;
+  inset: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.paperTitle {
+  position: absolute;
+  top: 6%;
+  left: 8%;
+  color: var(--text-fg);
+  font-family: var(--font-heading);
+  font-size: var(--type-size-heading-4);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-4);
+}
+
+.paperLines {
+  position: absolute;
+  top: 42%;
+  left: 8%;
+  right: 8%;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.paperLines > span {
+  height: var(--space-1);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-track);
+}
+
+.paperLines > span:nth-child(even) {
+  width: 70%;
+}
+
+.paperValue {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-1);
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.paperLabel {
+  position: absolute;
+  bottom: 100%;
+  left: var(--space-1);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+/* ---------- Item ---------- */
+
+.item {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.itemScroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+.back {
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-fg);
+  font-family: var(--font-heading);
+  font-size: var(--type-size-title-section);
+  font-weight: var(--type-weight-title-section);
+  line-height: var(--type-line-title-section);
+  letter-spacing: var(--type-tracking-title-section);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The field linked to the active highlight: a primary edge on its start side. */
+.field {
+  position: relative;
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--border-width-medium) solid transparent;
+}
+
+.fieldActive {
+  border-inline-start-color: var(--border-focus);
+}
+
+/* Low confidence: a warning Badge on the label line. The hint says the same in words. */
+.confidence {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width-thin) solid var(--line-default);
+  background-color: var(--bg-surface);
+}
+
+.footerStart,
+.footerEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footerEnd {
+  margin-inline-start: auto;
+}
+
+.blocked {
+  color: var(--text-warning);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.picker {
+  min-width: min(100%, var(--layout-drawer-sm));
+}
+
+/* ---------- Shortcuts ---------- */
+
+.shortcuts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.keys {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.what {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}

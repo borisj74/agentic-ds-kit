@@ -1,0 +1,189 @@
+{
+  "id": "review-queue",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Check what an agent read from a document before it posts: the queue, the page with every value highlighted, and the fields with their confidence, the issue and its fix, and Approve & post.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+  "import": "import { ReviewQueueScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "a person reviews what an agent extracted from invoices, receipts or forms before it is posted",
+    "a queue with deadlines, where some items need a fix before they can go",
+    "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "one agent's plan before it runs — PlanReview",
+    "file-by-file code changes — ChangeReview",
+    "one approval inside another page — ApprovalCard",
+    "only the page with highlights inside your own layout — DocumentPreview"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "button",
+    "segmentedcontrol",
+    "listview",
+    "documentpreview",
+    "badge",
+    "card",
+    "field",
+    "input",
+    "alert",
+    "textarea",
+    "popover",
+    "command",
+    "avatar",
+    "modal",
+    "kbd",
+    "alertdialog",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "items": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, title, workflow, reason, priority: \"high\" | \"medium\" | \"low\", timeLeft, due: \"overdue\" | \"soon\" | \"ok\", assignedToMe?, runId, receivedAt, document: { fileName, pageCount?, src?, alt? }, fields: { id, label, value, confidence, region?: { x, y, w, h, page? } }[], issue?: { title, body?, fieldId?, fix?: { label, fieldId, value }, link?: { label, href } }, context?: { id, kind: \"history\" | \"ai\", text }[] }[]",
+      "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. Without document.src the screen draws each value at its region. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
+    },
+    "selectedId": {
+      "type": "string",
+      "required": false,
+      "note": "Controlled open item. Uncontrolled (the first item of the filter) when left out."
+    },
+    "onSelect": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. A queue row was opened, J / K moved to it, or the next item opened after a decision."
+    },
+    "onApprove": {
+      "type": "function",
+      "required": false,
+      "note": "(id, { comment }) => void. Approve & post (the page's one solid primary), or A. Named \"Approve & post <title>\". Disabled while an issue is open, with \"Resolve 1 issue to approve\" beside it."
+    },
+    "onReject": {
+      "type": "function",
+      "required": false,
+      "note": "(id, { comment }) => void. Reject (outline danger), or R, after a kit AlertDialog."
+    },
+    "onReassign": {
+      "type": "function",
+      "required": false,
+      "note": "(id, personId) => void. personId is \"auto\" for Auto-assign. Reassign opens a kit Popover with a Command: Auto-assign, then the team with Avatar presence, open count and availability."
+    },
+    "onApproveBulk": {
+      "type": "function",
+      "required": false,
+      "note": "(ids) => void. Approve N high-confidence (outline neutral in the header) after a kit AlertDialog that lists them. High-confidence: no issue and every field at 90 or more."
+    },
+    "onFieldChange": {
+      "type": "function",
+      "required": false,
+      "note": "(itemId, fieldId, value) => void. A field edit, or the issue's suggested fix."
+    },
+    "people": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, name, src?, initials?, open: number, availability: \"online\" | \"away\" | \"offline\" }[]",
+      "note": "Reassign's team. Sample team when omitted."
+    },
+    "medianHandleTime": {
+      "type": "string",
+      "required": false,
+      "note": "In the summary line after pending and urgent, like \"1m 42s\". Left out of the line when omitted (the sample line has it)."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"review\" | \"workflows\" | \"tools\" (app nav rows)."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Nav and PageHeader title stay; Skeletons in all three columns (one Loading review queue label); main is aria-busy. No bulk approve."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "Kit Empty (no-data) \"Queue is clear\" in place of the three columns. Also shown when items is [] or every item is done."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "blocked"
+    ],
+    "item": [
+      "ready (Approve & post on)",
+      "blocked (an issue Alert with a fix; Approve & post off with the reason beside it)",
+      "resolved (a success Alert says what changed)"
+    ],
+    "field": [
+      "confident (70 and up: the hint says \"96% confidence\")",
+      "low (under 70: a warning Low confidence Badge on the label line, the hint says \"61% · Low confidence. Check this against the document.\", a dashed highlight)",
+      "edited (Field shows Edited)",
+      "active (linked to its highlight)"
+    ],
+    "layout": [
+      "three columns (wide)",
+      "queue and item, document as a Fields / Document toggle (below --grid-breakpoint-lg)",
+      "one column, queue then item with a Queue back button (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own <main> named Review queue; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the queue, document and item are sections with h2s",
+      "The queue is a kit ListView listbox: Up / Down / Home / End move, Enter or Space opens the row; the priority word and the time left are in each row's name",
+      "J / K open the next and previous item, A approves, R rejects, while focus is in the screen and not in a text field or a dialog; the buttons carry aria-keyshortcuts; Shortcuts opens a kit Modal listing them with Kbd",
+      "Every field names its confidence in text (\"61% · Low confidence\"), never colour alone; low ones also get a hint",
+      "Each highlight is a button named \"Show <field> in fields, <confidence>\"; it moves focus to the field. Focusing a field marks its highlight active (aria-pressed)",
+      "Approve & post and Reject are named by what they act on (\"Approve & post Globex · INV-7731\"); when blocked, Approve is disabled and described by \"Resolve 1 issue to approve\"",
+      "Reassign is a kit Popover with a kit Command: type to filter, arrows to move, Enter to pick, Esc closes it back to the trigger. Availability is a word in each row, not only the Avatar mark",
+      "Reject and bulk approve confirm in a kit AlertDialog",
+      "Decisions are announced in a polite status line (\"Approved and posted …\")",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "loading sets aria-busy on main and the Skeletons say Loading review queue once",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide: SideNav on the canvas, the page on the inset panel; queue, document and item on 3, 5 and 4 of the 12 grid columns, each scrolling on its own",
+    "Below --grid-breakpoint-lg: queue and item (5 and 7 columns); the document becomes a Fields / Document SegmentedControl in the item, and a highlight switches back to Fields and focuses its field",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer",
+    "Below --grid-breakpoint-sm: one column at a time; rows drill into the item, and a ghost Queue button goes back",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose DocumentPreview, ListView and Field yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Approve & post is the only one, and bulk approve is outline",
+    "Do not show confidence or priority by colour alone",
+    "Do not let Approve & post through while an issue is open",
+    "Do not use raw hex"
+  ],
+  "snippet": "<ReviewQueueScreen items={items} selectedId={openId} onSelect={setOpenId} onApprove={approve} onReject={reject} onReassign={reassign} onApproveBulk={approveAll} onFieldChange={saveField} people={team} medianHandleTime=\"1m 42s\" onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

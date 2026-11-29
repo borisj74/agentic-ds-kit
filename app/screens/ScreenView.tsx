@@ -16,6 +16,7 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "loading", label: "Loading" },
   { value: "empty", label: "Empty" },
   { value: "live", label: "Live" },
+  { value: "blocked", label: "Blocked" },
 ];
 
 function List({ items }: { items?: string[] }) {

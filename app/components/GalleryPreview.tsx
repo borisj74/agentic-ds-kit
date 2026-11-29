@@ -13,7 +13,7 @@ import { ExperimentCard } from "agentic-ds-kit";
 import { BillingSchedule } from "agentic-ds-kit";
 import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
-import { RunLanes, TraceWaterfall } from "agentic-ds-kit";
+import { DocumentPreview, RunLanes, TraceWaterfall } from "agentic-ds-kit";
 import { Code, FlaskConical } from "lucide-react";
 import { MemoryPanel } from "agentic-ds-kit";
 import { InlineDiff } from "agentic-ds-kit";
@@ -365,6 +365,19 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="wide">
           <MemoryPanel items={[{ id: "1", content: "Uses pnpm, not npm", source: "from repo scan", usedHere: true }]} />
+        </Stage>
+      );
+    case "documentpreview":
+      return (
+        <Stage variant="wide">
+          <DocumentPreview
+            fileName="INV-7731.pdf"
+            activeId="total"
+            regions={[
+              { id: "po", label: "PO number, 61% confidence (low)", box: { x: 8, y: 30, w: 32, h: 4 }, tone: "low" },
+              { id: "total", label: "Invoice total, 97% confidence", box: { x: 60, y: 85, w: 32, h: 5 } },
+            ]}
+          />
         </Stage>
       );
     case "runlanes":

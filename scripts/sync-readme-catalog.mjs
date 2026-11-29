@@ -57,6 +57,7 @@ export const CATEGORIES = {
     "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow",
     "CitedAnswer", "MessageActions", "InlineDiff", "MemoryPanel", "TraceWaterfall", "UsageMeter", "TaskBrief",
     "RunLanes",
+    "DocumentPreview",
   ],
   SaaS: [
     "SetupGuide", "NotificationStack", "ChangeSummary", "ExperimentCard", "CommentThread", "CommentsPanel",
@@ -81,6 +82,7 @@ export const BLOCK_CATEGORIES = {
  */
 export const SCREEN_NAMES = {
   "settings-preferences": "SettingsPreferencesScreen",
+  "review-queue": "ReviewQueueScreen",
   "run-handoffs": "RunHandoffsScreen",
 };
 

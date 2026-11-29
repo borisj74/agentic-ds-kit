@@ -1023,6 +1023,14 @@
     "level": "organism"
   },
   {
+    "id": "documentpreview",
+    "intent": "One page of a document with the values an agent read from it highlighted: a toolbar (file name, page of pages, zoom, download) over a scrollable page, and a button per highlighted value. The active highlight, linked to the field being edited beside it, gets a focus ring and aria-pressed. Not a PDF engine: pass an image of the page or draw the page yourself.",
+    "group": "component",
+    "path": "contracts/documentpreview.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "usagemeter",
     "intent": "Plan usage or AI credits against a limit: total, usage by category, daily bars toned against the cap, and a warning near the limit. Composes kit Meter, UsageList, BarChart and Alert.",
     "group": "component",
@@ -1469,6 +1477,17 @@
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add insight-stack"
+  },
+  {
+    "id": "review-queue",
+    "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/review-queue.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Check what an agent read from a document before it posts: the queue, the page with every value highlighted, and the fields with their confidence, the issue and its fix, and Approve & post."
   },
   {
     "id": "run-handoffs",
