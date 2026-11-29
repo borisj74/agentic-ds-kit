@@ -8,13 +8,14 @@
  * - Foundations: one entry for the foundations docs page, not one line per token.
  * - Components: index rows in the "component" group that are not blocks.
  * - Blocks: rows with "kind": "block". Docs slugs come from lib/blocks (BLOCK_DOCS), e.g. evalsuite -> eval-suite.
+ * - Screens: rows in the "screen" group (contracts/screens/*.json); the docs slug is the id, /screens/<id>.
  * - Patterns: rows in the "pattern" group (contracts/patterns/*.json), the same set the /patterns pages show.
  * Rows with status "deprecated" are left out. Each line is the name, the contract intent and the docs URL.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BLOCK_CATEGORIES, CATEGORIES } from "./sync-readme-catalog.mjs";
+import { BLOCK_CATEGORIES, CATEGORIES, SCREEN_NAMES } from "./sync-readme-catalog.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const indexPath = join(repoRoot, "packages/kit/contracts/index.json");
@@ -50,10 +51,12 @@ export function buildLlmsTxt(index = JSON.parse(readFileSync(indexPath, "utf8"))
   const names = new Map(
     [...Object.values(CATEGORIES), ...Object.values(BLOCK_CATEGORIES)].flat().map((name) => [name.toLowerCase(), name]),
   );
+  for (const [id, name] of Object.entries(SCREEN_NAMES)) names.set(id, name);
   const nameOf = (row) => names.get(row.id) ?? row.id;
 
   const components = index.filter((row) => row.group === "component" && row.kind !== "block" && live(row));
   const blocks = index.filter((row) => row.group === "component" && row.kind === "block" && live(row));
+  const screens = index.filter((row) => row.group === "screen" && live(row));
   const patterns = index.filter((row) => row.group === "pattern" && live(row));
 
   const missing = blocks.filter((row) => !blockSlugs.has(row.id)).map((row) => row.id);
@@ -62,7 +65,7 @@ export function buildLlmsTxt(index = JSON.parse(readFileSync(indexPath, "utf8"))
   const out = [
     "# agentic-ds-kit",
     "",
-    "> React design system for SaaS and agent UIs. Every component, block and pattern has a JSON contract; import components from agentic-ds-kit, style with its semantic tokens, and start screens from patterns (npx agentic-ds-kit add <id>).",
+    "> React design system for SaaS and agent UIs. Every component, block, screen and pattern has a JSON contract; import components and whole-page screens from agentic-ds-kit, style with its semantic tokens, and start screens from patterns (npx agentic-ds-kit add <id>).",
     "",
     "## Foundations",
     "",
@@ -79,6 +82,10 @@ export function buildLlmsTxt(index = JSON.parse(readFileSync(indexPath, "utf8"))
     "## Blocks",
     "",
     ...blocks.map((row) => line(nameOf(row), row.intent, `${SITE}/blocks/${blockSlugs.get(row.id)}`)),
+    "",
+    "## Screens",
+    "",
+    ...screens.map((row) => line(nameOf(row), row.intent, `${SITE}/screens/${row.id}`)),
     "",
     "## Patterns",
     "",

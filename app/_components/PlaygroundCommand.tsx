@@ -13,6 +13,7 @@ const SECTION_ICONS = {
   Foundations: "Layers",
   Components: "Package",
   Blocks: "PanelsTopLeft",
+  Screens: "Monitor",
   Patterns: "LayoutDashboard",
 } as const;
 

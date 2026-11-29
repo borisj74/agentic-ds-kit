@@ -28,7 +28,8 @@ To let a model pick which kit view to render, generate the option list with `npx
 
 ## Build order
 
-Start from the biggest piece that fits, and only go smaller when nothing bigger fits: pattern (`template`), then `block`, `organism`, `molecule`, `atom`.
+Start from the biggest piece that fits, and only go smaller when nothing bigger fits: screen (`"kind": "screen"`, a whole page you import), then pattern (`template`, copied in), `block`, `organism`, `molecule`, `atom`.
+A screen renders its own nav and `<main>`: don't wrap it in another `<main>`. Its contract is in `contracts/screens/`; pass data and callbacks through its props, and if it doesn't fit, start from a pattern instead of copying its parts.
 Check `level` in `packages/kit/contracts/index.json` to see where a piece sits.
 Never rebuild a block or organism by hand from atoms when the kit has it. If nothing fits, stop and ask.
 

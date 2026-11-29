@@ -1461,5 +1461,16 @@
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add insight-stack"
+  },
+  {
+    "id": "settings-preferences",
+    "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language, appearance, chat tools, custom instructions), a Memory card with Forget per row, and a SaveBar. Pass preferences and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/settings-preferences.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Settings",
+    "summary": "One person's chat preferences as a whole page: default model with Auto, language, appearance, chat tools, custom instructions and saved memories."
   }
 ]
