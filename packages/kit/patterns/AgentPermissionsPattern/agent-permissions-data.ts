@@ -100,6 +100,10 @@ export const REQUEST = {
   requestedNote: "$500 asked",
   /** When the request was granted or denied, on the right of the one-line result. */
   resolvedAt: "09:52",
+  /** The denied row: which agent asked and what for, then when. */
+  deniedNote: "Collections agent · above the $250 limit · 09:52",
+  /** Opens the Edit Drawer for the action the request was about. */
+  changeLevel: "Change level",
   errorMessage: "Stripe didn't answer. The limit is still $250.",
 };
 

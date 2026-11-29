@@ -107,6 +107,23 @@
   color: var(--text-fg-subtle);
 }
 
+/* A small control after the meta. The negative block margin trims a sm Button to the line height,
+   so the row is as tall with it as without it. */
+.resolvedAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-block: calc((var(--type-line-ui-sm) - var(--control-height-sm)) / 2);
+}
+
+.resolvedMeta + .resolvedAction {
+  margin-inline-start: var(--space-1);
+}
+
+.resolvedText + .resolvedAction,
+.resolvedLabel + .resolvedAction {
+  margin-inline-start: auto;
+}
+
 @keyframes resolved-in {
   from {
     opacity: 0;

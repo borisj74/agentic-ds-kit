@@ -258,7 +258,17 @@ export function AgentPermissionsPattern({
           requestedAt={narrow ? REQUEST.requestedAtShort : REQUEST.requestedAt}
           status={request}
           errorMessage={REQUEST.errorMessage}
-          resolvedNote={request === "granted" || request === "denied" ? REQUEST.resolvedAt : undefined}
+          // Below 640 the denied row has room only for the scope and Change level, so the note is left out.
+          resolvedNote={
+            request === "denied" ? (narrow ? undefined : REQUEST.deniedNote) : request === "granted" ? REQUEST.resolvedAt : undefined
+          }
+          resolvedAction={
+            request === "denied" ? (
+              <Button size="sm" appearance="ghost" mode="neutral" onClick={() => openEdit(REQUEST.actionId)}>
+                {REQUEST.changeLevel}
+              </Button>
+            ) : undefined
+          }
           onGrant={grant}
           onDeny={deny}
           onRetry={grant}
@@ -328,8 +338,9 @@ export function AgentPermissionsPattern({
           </Card>
         )}
 
-        {/* Below 640 the switch stands alone; the default for new actions is a wide-screen setting. */}
-        <div className={narrow ? "agent-permissions-pattern__controls" : "layout-split--secondary agent-permissions-pattern__controls"}>
+        {/* The switch, then the default for new actions, each full width: side by side the short switch
+            card left a gap under it. Below 640 the switch stands alone; the default is a wide-screen setting. */}
+        <div className="agent-permissions-pattern__controls">
           <Card size="sm">
             <div className="agent-permissions-pattern__switch-row">
               <h2 id={switchTitleId} className="agent-permissions-pattern__strong">

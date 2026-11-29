@@ -55,6 +55,7 @@ export function PermissionRequest({
   badge,
   summary,
   resolvedNote,
+  resolvedAction,
   onGrant,
   onDeny,
   onRetry,
@@ -80,6 +81,7 @@ export function PermissionRequest({
         label={label}
         text={<span className={styles.resolvedText}>{text}</span>}
         meta={resolvedNote}
+        action={resolvedAction}
         aria-label={`${label}: ${title}`}
       />
     );

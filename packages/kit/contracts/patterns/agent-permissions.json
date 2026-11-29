@@ -47,7 +47,8 @@
     "Demo is Northwind's billing agents: Collections agent asks to refund up to $500 without asking (now $250, until 22 Dec), and 4 actions across 2 agents",
     "The request maps onto one scope (Refunds, write, $500 per refund, 30 days until 22 Dec), names the agent in requestedAt, and the one-line result shows the time",
     "Granting raises the refunds row to Up to $500; while it waits the row shows \"$500 requested\"",
-    "The switch card sits beside the dial, top-aligned and as tall as its content",
+    "The switch card and the Default for new actions dial stack full width, the switch first",
+    "The denied row names the agent and what it asked for (\"Collections agent · above the $250 limit\") and ends in a ghost Button \"Change level\" that opens the same Edit Drawer as the table row",
     "Below 640 Last used drops, the list shows the level word as the row value, and the Default for new actions dial is left out"
   ],
   "snippet": "<AgentPermissionsPattern request=\"pending\" />"

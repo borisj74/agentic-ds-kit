@@ -18,6 +18,8 @@ interface ResolvedRowProps extends Omit<ComponentPropsWithoutRef<"section">, "ch
   text?: ReactNode;
   /** Who and when, e.g. "you · 08:50". */
   meta?: string;
+  /** One small control at the end of the line, e.g. a ghost Button "Change level". */
+  action?: ReactNode;
   ref?: Ref<HTMLElement>;
 }
 
@@ -25,7 +27,7 @@ interface ResolvedRowProps extends Omit<ComponentPropsWithoutRef<"section">, "ch
  * The one-line row a review card (ApprovalCard, PermissionRequest, DecisionCard, InlineDiff)
  * collapses to once decided: a circle icon, the verb, the thing, then who and when. Internal.
  */
-export function ResolvedRow({ as: Tag = "section", outcome, label, text, meta, className, ref, ...rest }: ResolvedRowProps) {
+export function ResolvedRow({ as: Tag = "section", outcome, label, text, meta, action, className, ref, ...rest }: ResolvedRowProps) {
   const Icon = ICON[outcome];
   return (
     <Tag {...rest} ref={ref as Ref<HTMLElement & HTMLElement>} tabIndex={-1} className={cx(styles.resolved, styles[outcome], className)}>
@@ -33,6 +35,7 @@ export function ResolvedRow({ as: Tag = "section", outcome, label, text, meta, c
       <span className={styles.resolvedLabel}>{label}</span>
       {text ? <span className={styles.resolvedText}>{text}</span> : null}
       {meta ? <span className={styles.resolvedMeta}>{meta}</span> : null}
+      {action ? <span className={styles.resolvedAction}>{action}</span> : null}
     </Tag>
   );
 }
