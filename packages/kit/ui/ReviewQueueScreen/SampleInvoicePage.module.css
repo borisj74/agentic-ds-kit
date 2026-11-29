@@ -1,0 +1,107 @@
+/* The sample invoice: every block is placed in percent of the page so DocumentPreview's zoom
+   scales it as one piece and the highlights stay on their values. */
+.page {
+  position: absolute;
+  inset: 0;
+  color: var(--text-fg);
+  font-family: var(--font-body);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+
+.logo {
+  position: absolute;
+}
+
+.vendor {
+  font-family: var(--font-heading);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body-sm);
+}
+
+.address {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--text-fg-muted);
+  white-space: normal;
+}
+
+.caption {
+  color: var(--text-fg-subtle);
+  font-weight: var(--type-weight-label);
+}
+
+.strong {
+  color: var(--text-fg);
+  font-weight: var(--type-weight-label);
+}
+
+.heading {
+  justify-content: flex-end;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-heading-3);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-3);
+  letter-spacing: var(--type-tracking-heading-3);
+}
+
+.label {
+  color: var(--text-fg-muted);
+}
+
+.value {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.end {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.th {
+  color: var(--text-fg-muted);
+  font-weight: var(--type-weight-label);
+}
+
+.cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.rule,
+.hairline {
+  position: absolute;
+  height: var(--border-width-thin);
+  background-color: var(--line-strong);
+}
+
+.hairline {
+  background-color: var(--line-default);
+}
+
+.totalLabel {
+  font-weight: var(--type-weight-label);
+}
+
+.total {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  justify-content: center;
+  color: var(--text-fg-subtle);
+}

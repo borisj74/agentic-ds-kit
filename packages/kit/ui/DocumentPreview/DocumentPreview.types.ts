@@ -8,8 +8,11 @@ export interface DocumentPreviewBox {
   h: number;
 }
 
-/** default is a value the agent read; low marks one it was unsure of (dashed, warning). */
-export type DocumentPreviewRegionTone = "default" | "low";
+/**
+ * default: a value the agent read (neutral). low: one it was unsure of (soft warning tint, dashed).
+ * issue: the value with a problem to fix (full warning tone, solid). Say low or issue in the label too.
+ */
+export type DocumentPreviewRegionTone = "default" | "low" | "issue";
 
 /** One highlighted value on the page, like an extracted invoice total. */
 export interface DocumentPreviewRegion {

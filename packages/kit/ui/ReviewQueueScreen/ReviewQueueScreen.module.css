@@ -113,36 +113,6 @@
   line-height: var(--type-line-body-xs);
 }
 
-.paperTitle {
-  position: absolute;
-  top: 6%;
-  left: 8%;
-  color: var(--text-fg);
-  font-family: var(--font-heading);
-  font-size: var(--type-size-heading-4);
-  font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-heading-4);
-}
-
-.paperLines {
-  position: absolute;
-  top: 42%;
-  left: 8%;
-  right: 8%;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.paperLines > span {
-  height: var(--space-1);
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-track);
-}
-
-.paperLines > span:nth-child(even) {
-  width: 70%;
-}
-
 .paperValue {
   position: absolute;
   display: flex;
@@ -165,13 +135,21 @@
 
 .item {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-surface-md);
   background-color: var(--bg-surface);
   overflow: hidden;
+}
+
+/* Pinned at the top of the item: back (narrow), title, badges, meta and the Fields / Document toggle. */
+.itemHead {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--line-default);
 }
 
 .itemScroll {
@@ -242,10 +220,10 @@
   right: 0;
 }
 
+/* One row: Reject and Reassign on the start side, Approve & post on the end with its hint above it. */
 .footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -253,20 +231,36 @@
   background-color: var(--bg-surface);
 }
 
-.footerStart,
-.footerEnd {
+/* Phone width: tighter gaps, and the hint wraps above Approve so the row still fits. */
+.footerCompact {
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.footerCompact .blocked {
+  white-space: normal;
+}
+
+.footerStart {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
 }
 
 .footerEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
   margin-inline-start: auto;
 }
 
 .blocked {
   color: var(--text-warning);
+  text-align: end;
+  white-space: nowrap;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body-xs);
 }
@@ -301,4 +295,11 @@
   color: var(--text-fg);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
+}
+
+/* No keyboard on a touch screen, so no key hints (the kit's rule for Button shortcut chips). */
+@media (hover: none) and (pointer: coarse) {
+  .keyHints {
+    display: none;
+  }
 }

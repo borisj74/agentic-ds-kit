@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Download, FileText, ZoomIn, ZoomOut } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileText,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { IconButton } from "../IconButton";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
@@ -20,7 +27,11 @@ const ZOOM_MIN = 50;
 const ZOOM_MAX = 200;
 const ZOOM_STEP = 25;
 
-const clampZoom = (value: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value / ZOOM_STEP) * ZOOM_STEP));
+const clampZoom = (value: number) =>
+  Math.min(
+    ZOOM_MAX,
+    Math.max(ZOOM_MIN, Math.round(value / ZOOM_STEP) * ZOOM_STEP),
+  );
 
 /**
  * One page of a document with the values an agent read from it highlighted: a toolbar (file name,
@@ -50,7 +61,9 @@ export function DocumentPreview({
 }: DocumentPreviewProps) {
   const uid = useId();
   const titleId = `${uid}-title`;
-  const [uncontrolledZoom, setUncontrolledZoom] = useState(clampZoom(defaultZoom));
+  const [uncontrolledZoom, setUncontrolledZoom] = useState(
+    clampZoom(defaultZoom),
+  );
   const current = clampZoom(zoom ?? uncontrolledZoom);
   const viewportRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -58,17 +71,25 @@ export function DocumentPreview({
   // one layout width, and CSS zoom scales it, so text and regions scale together.
   const [fit, setFit] = useState(1);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const sheet = sheetRef.current;
     if (!viewport || !sheet || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const style = getComputedStyle(viewport);
-      const room = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const room =
+        viewport.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight);
       // The sheet's layout width (--grid-width-sm), read from the token, not the zoomed box.
-      const token = getComputedStyle(sheet).getPropertyValue("--grid-width-sm").trim();
-      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const base = token.endsWith("rem") ? parseFloat(token) * rootSize : parseFloat(token) || sheet.offsetWidth;
+      const token = getComputedStyle(sheet)
+        .getPropertyValue("--grid-width-sm")
+        .trim();
+      const rootSize =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const base = token.endsWith("rem")
+        ? parseFloat(token) * rootSize
+        : parseFloat(token) || sheet.offsetWidth;
       if (base > 0 && room > 0) setFit(Math.min(1, room / base));
     };
     measure();
@@ -84,7 +105,9 @@ export function DocumentPreview({
   }
 
   const onPage = regions.filter((region) => (region.page ?? 1) === page);
-  const pageStyle = { "--document-zoom": (fit * current) / 100 } as CSSProperties;
+  const pageStyle = {
+    "--document-zoom": (fit * current) / 100,
+  } as CSSProperties;
 
   return (
     <section
@@ -141,7 +164,11 @@ export function DocumentPreview({
             disabled={current <= ZOOM_MIN}
             onClick={() => setZoom(current - ZOOM_STEP)}
           />
-          <output className={styles.zoom} aria-live="polite" aria-label={`Zoom ${current}%`}>
+          <output
+            className={styles.zoom}
+            aria-live="polite"
+            aria-label={`Zoom ${current}%`}
+          >
             {current}%
           </output>
           <IconButton
@@ -165,35 +192,59 @@ export function DocumentPreview({
           ) : null}
         </span>
       </div>
-      <div ref={viewportRef} className={styles.viewport} role="region" aria-label={`${fileName}, page ${page} of ${pageCount}`} tabIndex={0}>
+      <div
+        ref={viewportRef}
+        className={styles.viewport}
+        role="region"
+        aria-label={`${fileName}, page ${page} of ${pageCount}`}
+        tabIndex={0}
+      >
         {loading ? (
-          <div ref={sheetRef} className={styles.sheet} style={pageStyle}>
-            <Skeleton shape="rect" width="100%" height="100%" label="Loading document" />
+          <div className={styles.stage} style={pageStyle}>
+            <div ref={sheetRef} className={styles.sheet}>
+              <Skeleton
+                shape="rect"
+                width="100%"
+                height="100%"
+                label="Loading document"
+              />
+            </div>
           </div>
         ) : (
-          <div ref={sheetRef} className={styles.sheet} style={pageStyle}>
-            {src ? <img className={styles.image} src={src} alt={alt ?? fileName} /> : <div className={styles.content}>{children}</div>}
-            {onPage.map((region) => {
-              const active = region.id === activeId;
-              const boxStyle = {
-                left: `${region.box.x}%`,
-                top: `${region.box.y}%`,
-                width: `${region.box.w}%`,
-                height: `${region.box.h}%`,
-              } as CSSProperties;
-              return (
-                <button
-                  key={region.id}
-                  type="button"
-                  className={cx(styles.region, region.tone === "low" && styles.low, active && styles.active)}
-                  style={boxStyle}
-                  aria-label={region.label}
-                  aria-pressed={active}
-                  data-region={region.id}
-                  onClick={() => onRegionSelect?.(region.id)}
-                />
-              );
-            })}
+          <div className={styles.stage} style={pageStyle}>
+            <div ref={sheetRef} className={styles.sheet}>
+              {src ? (
+                <img className={styles.image} src={src} alt={alt ?? fileName} />
+              ) : (
+                <div className={styles.content}>{children}</div>
+              )}
+              {onPage.map((region) => {
+                const active = region.id === activeId;
+                const boxStyle = {
+                  left: `${region.box.x}%`,
+                  top: `${region.box.y}%`,
+                  width: `${region.box.w}%`,
+                  height: `${region.box.h}%`,
+                } as CSSProperties;
+                return (
+                  <button
+                    key={region.id}
+                    type="button"
+                    className={cx(
+                      styles.region,
+                      region.tone === "low" && styles.low,
+                      region.tone === "issue" && styles.issue,
+                      active && styles.active,
+                    )}
+                    style={boxStyle}
+                    aria-label={region.label}
+                    aria-pressed={active}
+                    data-region={region.id}
+                    onClick={() => onRegionSelect?.(region.id)}
+                  />
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

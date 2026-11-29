@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DocumentPreviewBox } from "../DocumentPreview/DocumentPreview.types";
 import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../SettingsPreferencesScreen/SettingsPreferencesScreen.types";
 
@@ -47,9 +48,15 @@ export interface ReviewQueueDocument {
   /** Like "INV-20418.pdf". */
   fileName: string;
   pageCount?: number;
-  /** An image of the page. Without it the screen draws each field at its region. */
+  /** An image of the page. */
   src?: string;
   alt?: string;
+  /**
+   * The page drawn as React when there is no src, laid out in percent of the page (position
+   * absolute) so the field regions land on its values. The sample items pass a printed invoice.
+   * With neither src nor page, the screen draws each field at its region.
+   */
+  page?: ReactNode;
 }
 
 export interface ReviewQueueItem {

@@ -14,6 +14,14 @@ import { BillingSchedule } from "agentic-ds-kit";
 import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
 import { DocumentPreview, RunLanes, TraceWaterfall } from "agentic-ds-kit";
+import { SampleInvoicePage } from "../../packages/kit/ui/ReviewQueueScreen/SampleInvoicePage";
+import { INVOICE_BOX } from "../../packages/kit/ui/ReviewQueueScreen/sampleInvoice.layout";
+import {
+  SAMPLE_GLOBEX_LINES,
+  SAMPLE_GLOBEX_SENDER,
+  SAMPLE_GLOBEX_VALUES,
+  sampleInvoice,
+} from "../../packages/kit/ui/ReviewQueueScreen/reviewQueue.sample";
 import { Code, FlaskConical } from "lucide-react";
 import { MemoryPanel } from "agentic-ds-kit";
 import { InlineDiff } from "agentic-ds-kit";
@@ -371,13 +379,16 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="wide">
           <DocumentPreview
-            fileName="INV-7731.pdf"
+            fileName="Globex-INV-7731.pdf"
             activeId="total"
             regions={[
-              { id: "po", label: "PO number, 61% confidence (low)", box: { x: 8, y: 30, w: 32, h: 4 }, tone: "low" },
-              { id: "total", label: "Invoice total, 97% confidence", box: { x: 60, y: 85, w: 32, h: 5 } },
+              { id: "po", label: "PO number, issue: PO-7782 not found", box: INVOICE_BOX.po, tone: "issue" },
+              { id: "tax", label: "Tax, 66% · Low confidence", box: INVOICE_BOX.tax, tone: "low" },
+              { id: "total", label: "Invoice total, 96% confidence", box: INVOICE_BOX.total },
             ]}
-          />
+          >
+            <SampleInvoicePage invoice={sampleInvoice(SAMPLE_GLOBEX_VALUES, SAMPLE_GLOBEX_SENDER, SAMPLE_GLOBEX_LINES)} />
+          </DocumentPreview>
         </Stage>
       );
     case "runlanes":

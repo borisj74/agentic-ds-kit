@@ -56,6 +56,12 @@ describe("DocumentPreview", () => {
     assert.ok(!out.includes("On page 2"), "other pages' regions stay hidden");
   });
 
+  test("issue is its own tone, beside low and default", () => {
+    const source = readFileSync(new URL("../ui/DocumentPreview/DocumentPreview.tsx", import.meta.url), "utf8");
+    assert.match(source, /region\.tone === "issue" && styles\.issue/);
+    assert.match(source, /region\.tone === "low" && styles\.low/);
+  });
+
   test("toolbar: page of pages, zoom with a live percent, Download named by the file", () => {
     const out = render({ onDownload: () => {} });
     assert.ok(out.includes("Page 1 of 1"));
@@ -111,7 +117,8 @@ describe("ReviewQueueScreen", () => {
     assert.ok(out.includes("96% confidence"));
     assert.ok(out.includes("61% · Low confidence. Check this against the document."));
     assert.ok(out.includes(">Low confidence<"));
-    assert.ok(out.includes('aria-label="Show PO number in fields, 61% · Low confidence"'));
+    assert.ok(out.includes('aria-label="Show PO number in fields, issue: PO-7782 not found, 61% · Low confidence"'));
+    assert.ok(out.includes('aria-label="Show Tax in fields, 66% · Low confidence"'));
   });
 
   test("blocked: the issue, its fix, and Approve off with the reason", () => {
@@ -140,6 +147,33 @@ describe("ReviewQueueScreen", () => {
     assert.ok(out.includes("Approve 2 high-confidence"));
     assert.ok(out.includes("2 pending · 0 urgent"));
     assert.ok(!out.includes("median handle time"), "no median unless passed");
+  });
+
+  test("sample items draw a printed invoice whose lines add up to the subtotal", () => {
+    const out = render({ selectedId: "inv-7731" });
+    for (const text of ["Bill to", "Northwind Traders", "Unit price", "Payment terms", "Tax (8%)", "Total due"]) {
+      assert.ok(out.includes(text), text);
+    }
+    const money = (value) => Math.round(Number(value.replace(/[^0-9.]/g, "")) * 100);
+    for (const item of SAMPLE) {
+      const page = renderToStaticMarkup(item.document.page);
+      const amounts = [...page.matchAll(/\$[0-9,]+\.[0-9]{2}/g)].map((m) => money(m[0]));
+      const subtotal = money(item.fields.find((f) => f.id === "subtotal").value);
+      const tax = money(item.fields.find((f) => f.id === "tax").value);
+      const total = money(item.fields.find((f) => f.id === "total").value);
+      // Three lines: unit and amount on each, so the amounts are every second figure from the second.
+      const lineAmounts = [amounts[1], amounts[3], amounts[5]];
+      assert.equal(lineAmounts.reduce((a, b) => a + b, 0), subtotal, item.id);
+      assert.equal(subtotal + tax, total, item.id);
+    }
+  });
+
+  test("the item header and footer sit outside the scrolling part", () => {
+    const out = render({ selectedId: "inv-7731" });
+    const head = out.indexOf("itemHead");
+    const scroll = out.indexOf("itemScroll");
+    assert.ok(head === -1 || head < scroll, "head before scroll");
+    assert.ok(out.lastIndexOf("PO-7782 not found") > out.indexOf("Received Today 09:14"));
   });
 
   test("workspace and user reach the app nav", () => {

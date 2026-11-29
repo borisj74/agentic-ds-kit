@@ -408,23 +408,26 @@ export function ReviewQueueScreen({
       onRegionSelect={pickRegion}
       regions={entry.fields
         .filter((field) => field.region)
-        .map((field) => ({
-          id: field.id,
-          label: `Show ${field.label} in fields, ${confidenceWord(field.confidence)}`,
-          box: field.region!,
-          page: field.region!.page,
-          tone: field.confidence < LOW && !isEdited(entry, field) ? "low" : "default",
-        }))}
+        .map((field) => {
+          // The field with the open issue is the warning; other unedited low ones a softer tint.
+          const issue = isBlocked(entry) && entry.issue?.fieldId === field.id;
+          const low = field.confidence < LOW && !isEdited(entry, field);
+          return {
+            id: field.id,
+            label: `Show ${field.label} in fields, ${issue ? `issue: ${entry.issue!.title}, ` : ""}${confidenceWord(field.confidence)}`,
+            box: field.region!,
+            page: field.region!.page,
+            tone: issue ? ("issue" as const) : low ? ("low" as const) : ("default" as const),
+          };
+        })}
     >
-      {/* No image: draw each value at its region on a plain page. The fields carry the text. */}
+      {entry.document.src ? null : (entry.document.page ?? fallbackPage(entry))}
+    </DocumentPreview>
+  );
+
+  /** No image and no page: draw each value at its region on a plain page. The fields carry the text. */
+  const fallbackPage = (entry: ReviewQueueItem) => (
       <div className={styles.paper} aria-hidden="true">
-        <span className={styles.paperTitle}>Invoice</span>
-        <span className={styles.paperLines}>
-          <span />
-          <span />
-          <span />
-          <span />
-        </span>
         {entry.fields
           .filter((field) => field.region)
           .map((field) => (
@@ -443,7 +446,6 @@ export function ReviewQueueScreen({
             </span>
           ))}
       </div>
-    </DocumentPreview>
   );
 
   /* ---------- Item ---------- */
@@ -460,7 +462,7 @@ export function ReviewQueueScreen({
 
     return (
       <section className={styles.item} aria-labelledby={`${uid}-${entry.id}-title`}>
-        <div className={styles.itemScroll}>
+        <div className={styles.itemHead}>
           {oneColumn ? (
             <div className={styles.back}>
               <Button size="sm" appearance="ghost" mode="neutral" iconStart={ChevronLeft} onClick={() => setPhoneView("queue")}>
@@ -501,7 +503,9 @@ export function ReviewQueueScreen({
               ]}
             />
           ) : null}
+        </div>
 
+        <div className={styles.itemScroll}>
           {noPreviewColumn && pane === "document" ? (
             preview(entry)
           ) : (
@@ -593,7 +597,7 @@ export function ReviewQueueScreen({
           )}
         </div>
 
-        <div className={styles.footer}>
+        <div className={cx(styles.footer, oneColumn && styles.footerCompact)}>
           <div className={styles.footerStart}>
             <Button
               id={rejectId}
@@ -614,7 +618,7 @@ export function ReviewQueueScreen({
               onOpenChange={setReassignOpen}
               placement="top"
               trigger={
-                <Button size="sm" appearance="outline" mode="neutral" iconStart={UserRoundPlus}>
+                <Button size="sm" appearance="outline" mode="neutral" iconStart={oneColumn ? undefined : UserRoundPlus}>
                   Reassign
                 </Button>
               }
@@ -660,7 +664,7 @@ export function ReviewQueueScreen({
             <Button
               id={approveId}
               size="sm"
-              iconStart={Check}
+              iconStart={oneColumn ? undefined : Check}
               disabled={blocked}
               aria-labelledby={`${approveId} ${subjectId}`}
               aria-describedby={blocked ? blockedId : undefined}
@@ -740,9 +744,19 @@ export function ReviewQueueScreen({
                   onClick={() => setNavOpen(true)}
                 />
               ) : null}
-              <Button size="sm" appearance="outline" mode="neutral" iconStart={Keyboard} onClick={() => setShortcutsOpen(true)}>
-                Shortcuts
-              </Button>
+              {/* Key hints only where there is likely a keyboard: not on narrow or touch screens. */}
+              {oneColumn ? null : (
+                <Button
+                  size="sm"
+                  appearance="outline"
+                  mode="neutral"
+                  iconStart={Keyboard}
+                  className={styles.keyHints}
+                  onClick={() => setShortcutsOpen(true)}
+                >
+                  Shortcuts
+                </Button>
+              )}
               {!loading && !clear && highConfidence.length > 0 ? (
                 <Button size="sm" appearance="outline" mode="neutral" iconStart={CheckCheck} onClick={() => setConfirm("bulk")}>
                   {`Approve ${highConfidence.length} high-confidence`}

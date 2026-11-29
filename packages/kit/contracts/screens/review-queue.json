@@ -46,8 +46,8 @@
     "items": {
       "type": "array",
       "required": false,
-      "shape": "{ id, title, workflow, reason, priority: \"high\" | \"medium\" | \"low\", timeLeft, due: \"overdue\" | \"soon\" | \"ok\", assignedToMe?, runId, receivedAt, document: { fileName, pageCount?, src?, alt? }, fields: { id, label, value, confidence, region?: { x, y, w, h, page? } }[], issue?: { title, body?, fieldId?, fix?: { label, fieldId, value }, link?: { label, href } }, context?: { id, kind: \"history\" | \"ai\", text }[] }[]",
-      "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. Without document.src the screen draws each value at its region. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
+      "shape": "{ id, title, workflow, reason, priority: \"high\" | \"medium\" | \"low\", timeLeft, due: \"overdue\" | \"soon\" | \"ok\", assignedToMe?, runId, receivedAt, document: { fileName, pageCount?, src?, alt?, page?: ReactNode }, fields: { id, label, value, confidence, region?: { x, y, w, h, page? } }[], issue?: { title, body?, fieldId?, fix?: { label, fieldId, value }, link?: { label, href } }, context?: { id, kind: \"history\" | \"ai\", text }[] }[]",
+      "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
     },
     "selectedId": {
       "type": "string",
@@ -158,7 +158,7 @@
       "Renders its own <main> named Review queue; the app SideNav is an aside named App. Don't wrap the screen in another main",
       "PageHeader title is the page h1; the queue, document and item are sections with h2s",
       "The queue is a kit ListView listbox: Up / Down / Home / End move, Enter or Space opens the row; the priority word and the time left are in each row's name",
-      "J / K open the next and previous item, A approves, R rejects, while focus is in the screen and not in a text field or a dialog; the buttons carry aria-keyshortcuts; Shortcuts opens a kit Modal listing them with Kbd",
+      "J / K open the next and previous item, A approves, R rejects, while focus is in the screen and not in a text field or a dialog; the buttons carry aria-keyshortcuts. Shortcuts opens a kit Modal listing them with Kbd. On touch screens ((hover: none) and (pointer: coarse)) and below --grid-breakpoint-sm the Shortcuts button is hidden; the keys still work with a keyboard",
       "Every field names its confidence in text (\"61% · Low confidence\"), never colour alone; low ones also get a hint",
       "Each highlight is a button named \"Show <field> in fields, <confidence>\"; it moves focus to the field. Focusing a field marks its highlight active (aria-pressed)",
       "Approve & post and Reject are named by what they act on (\"Approve & post Globex · INV-7731\"); when blocked, Approve is disabled and described by \"Resolve 1 issue to approve\"",
@@ -172,6 +172,7 @@
   },
   "responsive": [
     "Wide: SideNav on the canvas, the page on the inset panel; queue, document and item on 3, 5 and 4 of the 12 grid columns, each scrolling on its own",
+    "The item header (title, badges, workflow, run id, received, and the Fields / Document toggle) stays pinned at the top of the item; the issue Alert, fields and comment scroll under it. Reject, Reassign and Approve & post share one footer row, with \"Resolve 1 issue to approve\" just above Approve; below --grid-breakpoint-sm the footer buttons drop their icons to fit",
     "Below --grid-breakpoint-lg: queue and item (5 and 7 columns); the document becomes a Fields / Document SegmentedControl in the item, and a highlight switches back to Fields and focuses its field",
     "Below --grid-breakpoint-md: the nav moves into a left kit Drawer",
     "Below --grid-breakpoint-sm: one column at a time; rows drill into the item, and a ghost Queue button goes back",

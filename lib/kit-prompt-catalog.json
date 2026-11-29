@@ -11640,7 +11640,7 @@
       ],
       "doNot": [
         "Do not draw local highlight boxes over a page; use DocumentPreview regions",
-        "Do not mark low confidence by colour alone",
+        "Do not mark low confidence or an issue by colour alone",
         "Do not put a solid primary Button in the toolbar",
         "Do not use raw hex"
       ],
@@ -11703,12 +11703,12 @@
         "regions": {
           "type": "array",
           "required": false,
-          "note": "Boxes in percent of the page (0 to 100, top-left origin). Only the current page's regions show. Each is a button named by label, so say what it is and how sure the agent is (\"Show PO number in fields, 61% · Low confidence\"). low is dashed with a warning tint, never colour alone."
+          "note": "Boxes in percent of the page (0 to 100, top-left origin). Only the current page's regions show. Each is a button named by label, so say what it is and how sure the agent is (\"Show PO number in fields, issue: PO-7782 not found, 61% · Low confidence\"). default is neutral (a thin strong line, a faint tint); low is a soft warning tint with a dashed border; issue is the full warning tone, solid and medium, for the value with a problem to fix. Tone is never the only signal: the label says low or issue too."
         },
         "activeId": {
           "type": "string",
           "required": false,
-          "note": "The region linked to the active field: primary tint, focus ring, aria-pressed. null or left out for none."
+          "note": "The region linked to the active field: the strong focus outline and ring over its tone, aria-pressed. null or left out for none."
         },
         "onRegionSelect": {
           "type": "function",
@@ -15491,7 +15491,7 @@
         "items": {
           "type": "array",
           "required": false,
-          "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. Without document.src the screen draws each value at its region. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
+          "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
         },
         "selectedId": {
           "type": "string",

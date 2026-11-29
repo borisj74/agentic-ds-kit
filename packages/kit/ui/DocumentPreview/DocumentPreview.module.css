@@ -98,17 +98,25 @@
   outline-offset: calc(var(--border-focus-width) * -1);
 }
 
-/* One page: 8.5 × 11, laid out at the small grid width; zoom (fit × percent) scales it. */
+/* One page: 8.5 × 11, laid out at the small grid width. The stage takes the scaled size (fit ×
+   percent) and the sheet scales into it with a transform, so text, percent boxes and highlights
+   scale as one piece. */
+.stage {
+  width: calc(var(--grid-width-sm) * var(--document-zoom, 1));
+  height: calc(var(--grid-width-sm) * 22 / 17 * var(--document-zoom, 1));
+  margin-inline: auto;
+}
+
 .sheet {
   position: relative;
   width: var(--grid-width-sm);
   aspect-ratio: 17 / 22;
-  margin-inline: auto;
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
   box-shadow: var(--shadow-raised-sm);
-  zoom: var(--document-zoom, 1);
+  transform: scale(var(--document-zoom, 1));
+  transform-origin: top left;
 }
 
 .image {
@@ -123,37 +131,46 @@
   inset: 0;
 }
 
-/* A value the agent read: a marker fill and line. Low confidence adds a dashed warning border, so
-   it is not told apart by colour alone; the button name says it too. */
+/* A value the agent read. default is neutral: a thin strong line and a faint tint. low is a soft
+   warning tint with a dashed border; issue is the full warning tone, solid and medium. The button
+   name says low or issue too, so tone is never the only signal. */
 .region {
   position: absolute;
   padding: 0;
-  border: var(--border-width-thin) solid var(--highlight-line);
+  border: var(--border-width-thin) solid var(--line-strong);
   border-radius: var(--radius-xs);
-  background-color: color-mix(in srgb, var(--highlight-subtle) 35%, transparent);
+  background-color: color-mix(in srgb, var(--bg-subtle) 20%, transparent);
   cursor: pointer;
 }
 
 .region:hover {
-  background-color: var(--highlight-subtle);
+  background-color: color-mix(in srgb, var(--bg-subtle) 50%, transparent);
 }
 
 .low {
   border-style: dashed;
   border-color: var(--status-warning-border);
-  background-color: color-mix(in srgb, var(--status-warning-subtle) 35%, transparent);
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 25%, transparent);
 }
 
 .low:hover {
-  background-color: var(--status-warning-subtle);
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 45%, transparent);
 }
 
-/* Linked to the field being edited: a primary tint and a focus ring. */
+.issue {
+  border: var(--border-width-medium) solid var(--status-warning-border);
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 40%, transparent);
+}
+
+.issue:hover {
+  background-color: color-mix(in srgb, var(--status-warning-subtle) 60%, transparent);
+}
+
+/* Linked to the field being edited: the strong outline, over whichever tone it has. */
 .active,
 .active:hover {
   border-style: solid;
   border-color: var(--border-focus);
-  background-color: color-mix(in srgb, var(--primary-subtle) 35%, transparent);
   box-shadow: 0 0 0 var(--border-focus-width) var(--focus-ring);
 }
 
