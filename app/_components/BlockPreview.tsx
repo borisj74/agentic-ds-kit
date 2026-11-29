@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { ScaledFrame } from "./PatternPreview";
+import { PreviewStateSwitch, type PreviewState } from "./PreviewStateSwitch";
 import { usePatternTheme } from "./ThemeScope";
 import { useCustomizeOpen } from "./useCustomizeOpen";
 import styles from "../playground.module.css";
@@ -19,8 +20,8 @@ export function blockFrameUrl(slug: string, mode: Mode) {
 /**
  * Preview / Code for one block, like the pattern pages: light or dark, desktop (1440) or mobile
  * (390), open full screen and the Copy prompt bar, over the block in a scaled iframe. Code shows
- * the import, the usage and the contract. Screen pages reuse it with their own frame URL and an
- * extra control (the page state) before the theme tools.
+ * the import, the usage and the contract. Screen pages reuse it with their own frame URL and their
+ * page states as a switch after Preview / Code.
  */
 export function BlockPreview({
   slug,
@@ -32,7 +33,9 @@ export function BlockPreview({
   cursorPrompt,
   frameUrl = blockFrameUrl,
   frameLabel = "block",
-  tools,
+  states = [],
+  state = "",
+  onStateChange = () => {},
 }: {
   slug: string;
   title: string;
@@ -45,8 +48,11 @@ export function BlockPreview({
   frameUrl?: (slug: string, mode: Mode) => string;
   /** The word after the title in the iframe's name, e.g. "block" or "screen". */
   frameLabel?: string;
-  /** Extra preview controls, shown before light / dark. */
-  tools?: ReactNode;
+  /** Page states shown as a switch after Preview / Code; needs two or more. */
+  states?: readonly PreviewState[];
+  /** The state shown. */
+  state?: string;
+  onStateChange?: (id: string) => void;
 }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
@@ -60,8 +66,9 @@ export function BlockPreview({
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -71,11 +78,11 @@ export function BlockPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
+          {tab === "preview" ? <PreviewStateSwitch states={states} value={state} onChange={onStateChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (
             <>
-              {tools}
               <SegmentedControl
                 className={styles.iconSegments}
                 size="sm"

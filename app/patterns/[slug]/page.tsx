@@ -23,11 +23,13 @@ export default async function PatternPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ view?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; view?: string | string[] }>;
 }) {
   const { slug } = await params;
   if (!isPatternSlug(slug)) notFound();
   const query = await searchParams;
-  const view = Array.isArray(query.view) ? query.view[0] : query.view;
+  // ?state=<id>; older links used ?view=<id>.
+  const pick = query.state ?? query.view;
+  const view = Array.isArray(pick) ? pick[0] : pick;
   return <PatternsView slug={slug} view={view} />;
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Button, CodeSnippet, SegmentedControl, Select } from "agentic-ds-kit";
+import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
+import { PreviewStateSwitch } from "./PreviewStateSwitch";
 import { PATTERN_VIEWS, type ScreenSlug } from "@/lib/pattern-screens";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { usePatternTheme } from "./ThemeScope";
@@ -118,7 +119,10 @@ export function ScaledFrame({
         style={{ width: size.width * scale, height: size.height * scale, visibility: scale ? "visible" : "hidden" }}
       >
         {visible ? (
+          // Keyed by src: a new frame per state or mode, so a src change adds no history entry
+          // and back / forward step through the page's ?state= instead of the frame's loads.
           <iframe
+            key={src}
             src={src}
             title={title}
             loading="lazy"
@@ -133,9 +137,9 @@ export function ScaledFrame({
 }
 
 /**
- * Preview / Code for one pattern, like a screens catalogue: a toolbar (the state switch, light or
- * dark, desktop or mobile, open full screen, copy the prompt or open it in an AI tool) over the
- * screen in a scaled iframe, or the install, usage and contract code.
+ * Preview / Code for one pattern, like a screens catalogue: a toolbar (the state switch, light or dark,
+ * desktop or mobile, open full screen, copy the prompt or open it in an AI tool) over the screen in a
+ * scaled iframe, or the install, usage and contract code.
  */
 export function PatternPreview({
   slug,
@@ -175,8 +179,9 @@ export function PatternPreview({
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -186,21 +191,11 @@ export function PatternPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
+          {tab === "preview" ? <PreviewStateSwitch states={views} value={view} onChange={onViewChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (
             <>
-              {views.length > 1 ? (
-                <Select
-                  className={styles.stateSelect}
-                  id={`${slug}-state`}
-                  size="sm"
-                  ariaLabel="State"
-                  value={view}
-                  onChange={(value) => onViewChange(Array.isArray(value) ? value[0] : value)}
-                  options={views.map((item) => ({ value: item.id, label: item.label }))}
-                />
-              ) : null}
               <SegmentedControl
                 className={styles.iconSegments}
                 size="sm"

@@ -263,15 +263,75 @@
   gap: var(--space-2);
 }
 
+/* Preview / Code, then the state switch. Basis 0 so the switch never wraps the row: the group
+   takes the space left and the switch scrolls sideways inside it. */
+.previewMain {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+.previewShow {
+  flex: none;
+}
+
+/* The state switch's own scroll area: one line, no scrollbar; touch, trackpad and arrow keys
+   scroll it. The kit focus ring sits inside each segment, so the edge doesn't clip it. */
+.stateScroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  /* As wide as the fade, so a segment scrolled into view or snapped to clears it. */
+  scroll-padding-inline: var(--space-inset-xl);
+}
+
+/* Fade the last 24px on the side that still has more to scroll (data-overflow, set from the
+   scroll position). The mask sits on this area, so the track keeps its own background and radius
+   and its cut-off end reads as faded. */
+.stateScroll[data-overflow="end"] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-inset-xl)), transparent);
+}
+
+.stateScroll[data-overflow="start"] {
+  mask-image: linear-gradient(to left, black calc(100% - var(--space-inset-xl)), transparent);
+}
+
+.stateScroll[data-overflow="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--space-inset-xl),
+    black calc(100% - var(--space-inset-xl)),
+    transparent
+  );
+}
+
+.stateScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.stateScroll [role="radiogroup"] {
+  flex-wrap: nowrap;
+  max-inline-size: none;
+}
+
+.stateScroll [role="radio"] {
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
 /* Pattern toolbar: Show tools, view tools, then the copy-prompt bar. The view tools take the
    free space so the bar stays at the end of the row. */
 .previewToolbar > .previewTools:nth-child(2) {
   margin-inline-start: auto;
 }
 
-/* 64rem is --grid-breakpoint-md: the bar is a split button here, so it fits beside Preview / Code
-   and the view tools wrap to the next row. */
-@media (width < 64rem) {
+/* 80rem is --grid-breakpoint-lg: below it Preview / Code, the state switch and the copy bar share
+   the first row and the view tools wrap to the next, so the switch keeps room to scroll in. */
+@media (width < 80rem) {
   .previewCopy {
     order: 1;
     margin-inline-start: auto;
@@ -286,12 +346,6 @@
 
 /* Icon-only segments (Light / Dark, Desktop / Mobile): each label stays in the DOM as the
    segment's accessible name, visually hidden. */
-/* The state switch in the preview toolbar: as wide as its label, not the field-width default. */
-.previewTools .stateSelect {
-  inline-size: auto;
-  flex: none;
-}
-
 .iconSegments [role="radio"] {
   justify-content: center;
   min-inline-size: var(--space-8);
