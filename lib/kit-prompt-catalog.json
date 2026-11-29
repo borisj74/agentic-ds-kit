@@ -15279,6 +15279,76 @@
           "note": "(rank: number) => string. The rank Count's spoken name. Default \"Rank 1\"."
         }
       }
+    },
+    {
+      "id": "settings-preferences",
+      "group": "screen",
+      "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language, appearance, chat tools, custom instructions), a Memory card with Forget per row, and a SaveBar. Pass preferences and callbacks; loading and empty are built in.",
+      "useWhen": [
+        "a person's own preferences page in a chat or assistant product",
+        "you want the whole page done, with loading and empty states, and only need to pass data and callbacks",
+        "a settings area where Preferences is one section of a settings nav"
+      ],
+      "doNotUseWhen": [
+        "workspace settings with billing, team and security — start from the settings pattern",
+        "a company or billing details form you will change — start from the settings-form pattern",
+        "only the memory list inside another page — MemoryPanel",
+        "only a model choice in a composer — ModelPicker"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or start from the settings pattern",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; Save changes is the only one",
+        "Do not forget a memory without the AlertDialog",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "preferences": {
+          "type": "object",
+          "required": false,
+          "note": "The saved preferences. Sample data (and sample options) when omitted. A new object replaces the draft. Put { id: \"auto\", name: \"Auto\" } first in options.models to offer Auto."
+        },
+        "onSave": {
+          "type": "function",
+          "required": false,
+          "note": "(preferences: { model, language, appearance, tools, instructions }) => void | Promise<void>. From the SaveBar's Save changes or Enter in the form. A promise shows the saving state; a rejection shows Not saved and keeps the draft."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination) => void. destination is \"general\" | \"preferences\" | \"notifications\" | \"privacy\" | \"billing\" | \"connectors\" (settings nav rows), \"app\" (Back to app) or \"chat\" (Start a chat on the empty memories state)."
+        },
+        "onForgetMemory": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog; the screen drops the row at once. Not part of Save."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "Settings nav brand. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the settings nav. Example person when omitted."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Nav and PageHeader stay; each FieldSet keeps its legend with Skeleton shapes where its controls go; MemoryPanel shows its loading rows; no SaveBar."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "No saved memories: the Memory card shows kit Empty (first-use) \"No memories yet\" with Start a chat. Also shown when memories is []."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
     }
   ]
 }

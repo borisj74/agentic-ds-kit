@@ -220,26 +220,31 @@ function load(root = packageRoot) {
   }
   const rules = readFileSync(rulesFile, "utf8");
 
-  const listed = index.filter((entry) => entry.group === "component" || entry.group === "pattern");
+  const listed = index.filter((entry) => entry.group === "component" || entry.group === "pattern" || entry.group === "screen");
   const contracts = new Map(listed.map((entry) => [entry.id, readJson(join(root, entry.path), `contract ${entry.id}`)]));
 
+  // Screens (group "screen", kind "screen") list with components: they are imported the same way.
   const components = listed
-    .filter((entry) => entry.group === "component")
+    .filter((entry) => entry.group === "component" || entry.group === "screen")
     .map((entry) => {
       const contract = contracts.get(entry.id);
       const name = labelFor(entry, contract);
       const purpose = oneLine(contract.intent || entry.intent);
+      const isScreen = entry.group === "screen";
       return {
         id: entry.id,
         name,
         category: entry.group,
-        kind: contract.kind === "block" || entry.kind === "block" ? "block" : "component",
+        kind: isScreen ? "screen" : contract.kind === "block" || entry.kind === "block" ? "block" : "component",
         level: contract.level ?? entry.level ?? null,
         status: contract.status ?? entry.status ?? "stable",
         block:
           contract.kind === "block" || entry.kind === "block"
             ? { category: contract.category ?? entry.category ?? "", summary: oneLine(contract.summary ?? entry.summary) }
             : undefined,
+        screen: isScreen
+          ? { category: contract.category ?? entry.category ?? "", summary: oneLine(contract.summary ?? entry.summary) }
+          : undefined,
         purpose,
         props: contract.props ?? {},
         variants: variantsOf(contract.props),
@@ -249,7 +254,8 @@ function load(root = packageRoot) {
         import: `import { ${name} } from "agentic-ds-kit";`,
         example: typeof contract.snippet === "string" ? contract.snippet : "",
         keywords: keywordText(contract),
-        contains: lines(contract.contains),
+        contains: lines(isScreen ? contract.composes : contract.contains),
+        ...(isScreen ? { states: contract.states ?? {}, a11y: contract.a11y ?? {}, responsive: lines(contract.responsive) } : {}),
       };
     });
 
@@ -294,6 +300,7 @@ function summary(component) {
     kind: component.kind,
     level: component.level,
     ...(component.block ? { block: component.block } : {}),
+    ...(component.screen ? { screen: component.screen } : {}),
     purpose: component.purpose,
   };
 }
@@ -368,6 +375,7 @@ export function getComponent(name) {
       level: component.level,
       status: component.status,
       ...(component.block ? { block: component.block } : {}),
+      ...(component.screen ? { screen: component.screen } : {}),
       purpose: component.purpose,
       props: component.props,
       variants: component.variants,
@@ -376,6 +384,9 @@ export function getComponent(name) {
       tokens: component.tokens,
       import: component.import,
       example: component.example,
+      ...(component.kind === "screen"
+        ? { composes: component.contains, states: component.states, a11y: component.a11y, responsive: component.responsive }
+        : {}),
     },
   };
 }

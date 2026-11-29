@@ -21,9 +21,9 @@ const live = (row: Row) => row.status !== "deprecated";
 const entryFor = (url: string) => lines.find((line) => line.startsWith("- [") && line.includes(`](${url}):`));
 
 describe("llms.txt", () => {
-  test("sections in order: Foundations, Components, Blocks, Patterns", () => {
+  test("sections in order: Foundations, Components, Blocks, Screens, Patterns", () => {
     const headings = lines.filter((line) => line.startsWith("## "));
-    assert.deepEqual(headings, ["## Foundations", "## Components", "## Blocks", "## Patterns"]);
+    assert.deepEqual(headings, ["## Foundations", "## Components", "## Blocks", "## Screens", "## Patterns"]);
   });
 
   test("one Foundations entry pointing at the foundations page", () => {
@@ -47,6 +47,16 @@ describe("llms.txt", () => {
       assert.ok(entryFor(`${SITE}/blocks/${slug}`), `missing block ${row.id} at /blocks/${slug}`);
     }
     assert.ok(entryFor(`${SITE}/blocks/eval-suite`));
+  });
+
+  test("every non-deprecated screen links to /screens/{id}, and screens are not components", () => {
+    const screens = rows.filter((row) => row.group === "screen" && live(row));
+    assert.ok(screens.length > 0);
+    for (const row of screens) {
+      assert.ok(entryFor(`${SITE}/screens/${row.id}`), `missing screen ${row.id}`);
+      assert.ok(!entryFor(`${SITE}/components/${row.id}`), `screen ${row.id} listed as a component`);
+    }
+    assert.ok(text.includes("[SettingsPreferencesScreen]"));
   });
 
   test("every pattern page is listed at /patterns/{id}, and nothing else", () => {

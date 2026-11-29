@@ -74,6 +74,14 @@ export const BLOCK_CATEGORIES = {
   "Social proof": ["LogoStrip"],
 };
 
+/**
+ * Screens (`"group": "screen"`): whole pages exported from the kit, counted apart from components
+ * and blocks. Id to code name, in README order; every live screen needs a line here.
+ */
+export const SCREEN_NAMES = {
+  "settings-preferences": "SettingsPreferencesScreen",
+};
+
 /** Display names for deprecated rows, which are not in a README group. Lowercase form is the id. */
 export const DEPRECATED_NAMES = ["AgentFleet", "AgentLanes", "LiveSession", "AppDirectory"];
 
@@ -83,6 +91,7 @@ export function loadCatalog(index = JSON.parse(readFileSync(indexPath, "utf8")))
   const components = index.filter((row) => row.group === "component");
   const blocks = components.filter((row) => row.kind === "block");
   const patterns = index.filter((row) => row.group === "pattern");
+  const screens = index.filter((row) => row.group === "screen");
   const live = (row) => row.status !== "deprecated";
 
   const byId = new Map(components.map((row) => [row.id, row]));
@@ -134,12 +143,28 @@ export function loadCatalog(index = JSON.parse(readFileSync(indexPath, "utf8")))
     }
   }
 
+  for (const id of Object.keys(SCREEN_NAMES)) {
+    const row = screens.find((item) => item.id === id);
+    if (!row) errors.push(`${SCREEN_NAMES[id]} (SCREEN_NAMES) is not a screen in contracts/index.json.`);
+    else if (!live(row)) errors.push(`${SCREEN_NAMES[id]} is deprecated; remove it from SCREEN_NAMES.`);
+  }
+  for (const row of screens) {
+    if (live(row) && !(row.id in SCREEN_NAMES)) {
+      errors.push(`${row.id} is a screen in contracts/index.json but not in SCREEN_NAMES in scripts/sync-readme-catalog.mjs.`);
+    }
+  }
+  const screenNames = Object.entries(SCREEN_NAMES)
+    .filter(([id]) => screens.some((row) => row.id === id && live(row)))
+    .map(([, name]) => name);
+
   return {
     errors,
     catalog: {
       componentCount: components.filter((row) => row.kind !== "block" && live(row)).length,
       blockCount: blocks.filter(live).length,
       patternCount: patterns.filter(live).length,
+      screenCount: screenNames.length,
+      screenNames,
       deprecatedCount: index.filter((row) => row.group !== "foundation" && !live(row)).length,
       deprecatedNames,
       componentGroups,
@@ -161,14 +186,16 @@ const bullets = (groups) =>
 export const RENDERERS = {
   "README.md": {
     counts: (c) =>
-      `\n- ${c.componentCount} components\n- ${c.blockCount} blocks\n- ${c.patternCount} patterns\n\n${deprecatedLine(c)}\n`,
+      `\n- ${c.componentCount} components\n- ${c.blockCount} blocks\n- ${c.screenCount} ${c.screenCount === 1 ? "screen" : "screens"}\n- ${c.patternCount} patterns\n\n${deprecatedLine(c)}\n`,
     components: (c) => `\n${bullets(c.componentGroups)}\n`,
     blocks: (c) => `\n${bullets(c.blockGroups)}\n`,
+    screens: (c) => `\n${c.screenNames.join(", ")}\n`,
     patterns: (c) => `\n${c.patternIds.map((id) => `\`${id}\``).join(", ")}\n`,
   },
   "packages/kit/README.md": {
     counts: (c) => `${c.componentCount} components and ${c.blockCount} **blocks**`,
     blocks: (c) => c.blockGroups.flatMap((group) => group.names).join(", "),
+    screens: (c) => `${c.screenCount} **${c.screenCount === 1 ? "screen" : "screens"}**: ${c.screenNames.join(", ")}`,
     deprecated: (c) => deprecatedLine(c),
     patterns: (c) => `${c.patternCount}: ${c.patternIds.join(", ")}`,
   },

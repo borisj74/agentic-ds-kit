@@ -1,0 +1,27 @@
+import contracts from "agentic-ds-kit/contracts/index.json";
+import { settingsPreferencesDoc } from "./settings-preferences";
+import type { ScreenDoc } from "./types";
+
+export type { ScreenContract, ScreenDoc, ScreenProp, ScreenState } from "./types";
+
+/**
+ * Every screen's docs, deprecated ones included, A–Z by label. A new screen adds its own file here
+ * (contract, lead, usage), a demo in app/_components/screens/, and one line in this list and in
+ * SCREEN_NAMES (scripts/sync-readme-catalog.mjs). /screens/<slug> pages and screenDoc() read it.
+ */
+export const ALL_SCREEN_DOCS: ScreenDoc[] = [settingsPreferencesDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
+
+const DEPRECATED_SCREEN_IDS = new Set(
+  contracts.filter((entry) => "status" in entry && entry.status === "deprecated").map((entry) => entry.id),
+);
+
+/** The default screen list (the /screens index, nav, command palette, sitemap): deprecated screens left out. */
+export const SCREEN_DOCS: ScreenDoc[] = ALL_SCREEN_DOCS.filter((doc) => !DEPRECATED_SCREEN_IDS.has(doc.contract.id));
+
+export function screenDoc(slug: string): ScreenDoc | undefined {
+  return ALL_SCREEN_DOCS.find((doc) => doc.slug === slug);
+}
+
+export function isScreenDocSlug(slug: string): boolean {
+  return screenDoc(slug) !== undefined;
+}

@@ -23,8 +23,11 @@ const resolvePrimitive = (ref) =>
     : ref;
 const agents = readFileSync(join(kitRoot, "AGENTS.md"), "utf8");
 const { version } = JSON.parse(readFileSync(join(kitRoot, "package.json"), "utf8"));
-// list_components skips deprecated components by default.
-const componentIds = index.filter((entry) => entry.group === "component" && entry.status !== "deprecated").map((entry) => entry.id);
+// list_components skips deprecated components by default. Screens (group "screen") list with them.
+const componentIds = index
+  .filter((entry) => (entry.group === "component" || entry.group === "screen") && entry.status !== "deprecated")
+  .map((entry) => entry.id);
+const screenIds = index.filter((entry) => entry.group === "screen").map((entry) => entry.id);
 const patternIds = index.filter((entry) => entry.group === "pattern").map((entry) => entry.id);
 
 const TOOLS = [
@@ -65,8 +68,14 @@ function assertSummary(item) {
   assert.equal(typeof item.id, "string");
   assert.equal(typeof item.name, "string");
   assert.ok(item.name.length > 0);
-  assert.equal(item.category, "component");
-  assert.ok(COMPONENT_LEVELS.includes(item.level), `${item.id} level ${item.level}`);
+  if (screenIds.includes(item.id)) {
+    // A screen is a whole page: category "screen", level "template", like the patterns it sits beside.
+    assert.equal(item.category, "screen");
+    assert.equal(item.level, "template");
+  } else {
+    assert.equal(item.category, "component");
+    assert.ok(COMPONENT_LEVELS.includes(item.level), `${item.id} level ${item.level}`);
+  }
   assert.equal(typeof item.purpose, "string");
   assert.equal(item.purpose.includes("\n"), false);
   assert.ok(item.purpose.length > 0);
@@ -281,8 +290,13 @@ describe("mcp server", { timeout: 20_000 }, () => {
     }
     const blocks = await call("list_components", { kind: "block" });
     assert.ok(blocks.components.length > 0 && blocks.components.every((row) => row.kind === "block"));
+    const screens = await call("list_components", { kind: "screen" });
+    assert.deepEqual(screens.components.map((row) => row.id), screenIds);
+    assert.ok(screens.components.every((row) => row.kind === "screen" && row.name.endsWith("Screen")));
     const full = await call("list_components", { detail: "full" });
-    for (const row of full.components) assert.ok(COMPONENT_LEVELS.includes(row.level), row.id);
+    for (const row of full.components) {
+      assert.ok(row.kind === "screen" ? row.level === "template" : COMPONENT_LEVELS.includes(row.level), row.id);
+    }
     const first = await call("list_components", { limit: 10 });
     assert.equal(first.components.length, 10);
     assert.equal(first.page.next, 10);

@@ -27,7 +27,7 @@ to whatever decision model or LLM your app uses; keep thresholds and wording in 
 Options:
   --only <id,...>         Only these contract ids (components or patterns); replaces
                           the overlay's "only" list. Composites are always kept.
-  --group <group>         Only one group: component or pattern
+  --group <group>         Only one group: component, pattern or screen
   --overlay <file.json>   App-owned overlay: allowlist, composites, extra sentences,
                           renamed labels, replacement descriptions, dropped options
                           (see docs/questions.md)
@@ -79,6 +79,10 @@ const clause = (text) => {
 /** Code-point order, not locale order, so output never depends on the machine. */
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const byLabel = (a, b) => byText(a.label.toLowerCase(), b.label.toLowerCase()) || byText(a.label, b.label);
+
+/** What a pattern or screen renders besides itself (its contains / composes); none for a component. */
+const partsOf = (entry, contract) =>
+  entry.group === "pattern" ? (contract.contains ?? []) : entry.group === "screen" ? (contract.composes ?? []) : [];
 
 /** The component name as written in code: the PascalCase tag in the snippet that spells the id. */
 export function labelFor(entry, contract) {
@@ -180,7 +184,7 @@ const slug = (label) =>
  * @param {object} [opts]
  * @param {string} [opts.root] kit package root (default: this package)
  * @param {string[]} [opts.only] contract ids to keep (replaces overlay.only)
- * @param {"component"|"pattern"} [opts.group]
+ * @param {"component"|"pattern"|"screen"} [opts.group]
  * @param {object} [opts.overlay] parsed overlay JSON
  * @param {boolean} [opts.none] add a "None of these" option
  * @param {number} [opts.useWhen] useWhen lines per description (default 2)
@@ -202,15 +206,15 @@ export function buildQuestions({
   for (const [flag, n] of [["use-when", useWhen], ["not-when", notWhen]]) {
     if (!Number.isInteger(n) || n < 0) fail(`--${flag} must be a whole number of 0 or more.`);
   }
-  if (group !== undefined && group !== "component" && group !== "pattern") {
-    fail(`--group must be component or pattern, not "${group}".`);
+  if (group !== undefined && group !== "component" && group !== "pattern" && group !== "screen") {
+    fail(`--group must be component, pattern or screen, not "${group}".`);
   }
   if (!ASK_STYLES.includes(askStyle)) fail(`--ask-style must be part or strict, not "${askStyle}".`);
   if (!ENUM_MODES.includes(enumMode)) fail(`--enums must be own, all or none, not "${enumMode}".`);
   const indexFile = join(root, "contracts/index.json");
   if (!existsSync(indexFile)) fail(`contracts are missing from this install (${indexFile}). Reinstall agentic-ds-kit.`);
   const { version } = readJson(join(root, "package.json"), "package.json");
-  const index = readJson(indexFile, "contracts/index.json").filter((e) => e.group === "component" || e.group === "pattern");
+  const index = readJson(indexFile, "contracts/index.json").filter((e) => e.group === "component" || e.group === "pattern" || e.group === "screen");
   const known = new Map(index.map((e) => [e.id, e]));
   const contracts = new Map(index.map((e) => [e.id, readJson(join(root, e.path), `contract ${e.id}`)]));
   const labels = new Map(index.map((e) => [e.id, labelFor(e, contracts.get(e.id))]));
@@ -224,7 +228,7 @@ export function buildQuestions({
 
   // Contracts the option set renders, and the code names that point at them ("use PieChart").
   const rendered = new Set([
-    ...kept.flatMap((e) => (e.group === "pattern" ? [e.id, ...(contracts.get(e.id).contains ?? [])] : [e.id])),
+    ...kept.flatMap((e) => [e.id, ...partsOf(e, contracts.get(e.id))]),
     ...layer.composites.flatMap((c) => c.contracts),
   ]);
   const byName = new Map(index.map((e) => [labels.get(e.id), e.id]));
@@ -245,7 +249,7 @@ export function buildQuestions({
       id: e.id,
       label,
       description,
-      contracts: e.group === "pattern" ? [e.id, ...(contract.contains ?? [])] : [e.id],
+      contracts: [e.id, ...partsOf(e, contract)],
       kind: e.group,
       ask: ask(askStyle, label, o.sentence ?? o.description ?? contract.intent),
       own: [e.id],

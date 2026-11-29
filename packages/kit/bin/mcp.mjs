@@ -108,10 +108,10 @@ function createServer() {
     {
       title: "List components",
       description:
-        "List every UI component in this install, blocks included. Deprecated components are left out (get_component still returns them, with status). Default summary rows: id, code name, kind (component, or block for a larger composition such as AgentOverview), level (atom, molecule, organism or block) and the first sentence of its purpose. detail full adds the category and the whole purpose line. Filter with kind and/or level; page with limit and offset (page.next). Reuse the biggest level that fits before building from smaller ones. Use get_component for props and rules.",
+        "List every UI component in this install, blocks and screens included. Deprecated components are left out (get_component still returns them, with status). Default summary rows: id, code name, kind (component; block for a larger composition such as AgentOverview; screen for a whole page with its own nav and main, such as SettingsPreferencesScreen), level (atom, molecule, organism or block) and the first sentence of its purpose. detail full adds the category and the whole purpose line. Filter with kind and/or level; page with limit and offset (page.next). Reuse the biggest level that fits before building from smaller ones. Use get_component for props and rules.",
       inputSchema: objectSchema({
         detail: detail("summary"),
-        kind: { type: "string", enum: ["component", "block"], description: "Only components or only blocks." },
+        kind: { type: "string", enum: ["component", "block", "screen"], description: "Only components, only blocks or only screens." },
         level: {
           type: "string",
           enum: [...COMPONENT_LEVELS],

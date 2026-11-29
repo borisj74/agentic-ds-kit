@@ -55,6 +55,7 @@
     "./contracts/index.json": "./contracts/index.json",
     "./contracts/*.json": "./contracts/*.json",
     "./contracts/patterns/*.json": "./contracts/patterns/*.json",
+    "./contracts/screens/*.json": "./contracts/screens/*.json",
     "./tokens/tokens.json": "./tokens/tokens.json",
     "./tokens/usage.json": "./tokens/usage.json",
     "./color-ramp": {

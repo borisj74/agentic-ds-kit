@@ -92,6 +92,26 @@ export function normalize(name) {
     .replace(/-?pattern$/, "");
 }
 
+/**
+ * Screens from contracts/index.json (group "screen"): whole pages exported from agentic-ds-kit, not
+ * copied. `add <screen>` says so, and `add --list` shows them in their own section.
+ * @returns {Promise<{ id: string, intent: string, status?: string, import: string }[]>}
+ */
+export async function screenEntries() {
+  try {
+    const index = JSON.parse(await readFile(join(pkgRoot, "contracts/index.json"), "utf8"));
+    const screens = index.filter((entry) => entry.group === "screen");
+    return await Promise.all(
+      screens.map(async (entry) => {
+        const contract = JSON.parse(await readFile(join(pkgRoot, entry.path), "utf8"));
+        return { id: entry.id, intent: entry.intent, status: entry.status, import: contract.import ?? "" };
+      }),
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Manifests from before recipes have no `kind`: every entry is a pattern. */
 export const kindOf = (entry) => entry.kind ?? "pattern";
 
@@ -105,6 +125,12 @@ export async function addPattern({ cwd, name, dir, force = false, log = console.
   const id = normalize(name);
   const pattern = manifest.find((p) => p.id === id);
   if (!pattern) {
+    const screen = (await screenEntries()).find((entry) => entry.id === id);
+    if (screen) {
+      throw new Error(
+        `"${screen.id}" is a screen: it ships in agentic-ds-kit, so there is nothing to copy. Import it:\n  ${screen.import}`,
+      );
+    }
     throw new Error(
       `unknown pattern or recipe "${name}". Available: ${manifest.map((p) => p.id).join(", ")}\nRun: npx agentic-ds-kit add --list`,
     );

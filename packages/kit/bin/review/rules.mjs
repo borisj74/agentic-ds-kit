@@ -491,10 +491,12 @@ export function shareMatch(kit, contains, usedIds, { allowSmall = false } = {}) 
   return ok ? { usedAll, share: usedDistinctive.length / distinctive.length } : null;
 }
 
-/** Organisms and blocks the rebuild test can ever fire for (at least two distinctive parts). */
+/** Organisms, blocks and screens the rebuild test can ever fire for (at least two distinctive parts). */
 export function rebuildCandidates(kit) {
   return kit.components.filter(
-    (c) => (c.level === "organism" || c.level === "block") && c.contains.filter((id) => !kit.common.has(id)).length >= 2,
+    (c) =>
+      (c.level === "organism" || c.level === "block" || c.kind === "screen") &&
+      c.contains.filter((id) => !kit.common.has(id)).length >= 2,
   );
 }
 

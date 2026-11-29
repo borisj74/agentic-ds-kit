@@ -1,5 +1,6 @@
 import type { AppNavGroup, AppNavItem } from "agentic-ds-kit";
 import { BLOCK_DOCS, blockDoc } from "./blocks";
+import { SCREEN_DOCS, screenDoc } from "./screens";
 
 export const COMPONENT_ITEMS = [
   "accordion",
@@ -417,6 +418,13 @@ export const BLOCK_ITEMS = BLOCK_DOCS.map(({ slug, label, contract }) => ({ slug
 
 export type BlockSlug = string;
 
+/** Screens: whole pages exported from the kit (contracts/screens/, "group": "screen"). A–Z. */
+export const SCREEN_ITEMS = SCREEN_DOCS.map(({ slug, label, contract }) => ({ slug, label, id: contract.id, category: contract.category }));
+
+export function isScreenPageSlug(value: string): boolean {
+  return screenDoc(value) !== undefined;
+}
+
 export function isBlockSlug(value: string): value is BlockSlug {
   return blockDoc(value) !== undefined;
 }
@@ -459,11 +467,11 @@ export interface PlaygroundCommandLink {
 }
 
 export interface PlaygroundCommandSection {
-  heading: "Foundations" | "Components" | "Blocks" | "Patterns";
+  heading: "Foundations" | "Components" | "Blocks" | "Screens" | "Patterns";
   items: PlaygroundCommandLink[];
 }
 
-/** Pages the command palette can open: foundations, every component, every block, every pattern. */
+/** Pages the command palette can open: foundations, every component, block, screen and pattern. */
 export function playgroundCommandSections(): PlaygroundCommandSection[] {
   return [
     {
@@ -488,6 +496,14 @@ export function playgroundCommandSections(): PlaygroundCommandSection[] {
         id: `block:${item.slug}`,
         label: item.label,
         href: `/blocks/${item.slug}`,
+      })),
+    },
+    {
+      heading: "Screens",
+      items: SCREEN_ITEMS.map((item) => ({
+        id: `screen:${item.slug}`,
+        label: item.label,
+        href: `/screens/${item.slug}`,
       })),
     },
     {
@@ -567,7 +583,7 @@ const DOC_PAGES = [
 ] as const;
 
 /**
- * The site nav as five collapsible AppNav groups: Docs, Design system, Components, Blocks and Patterns.
+ * The site nav as six collapsible AppNav groups: Docs, Design system, Components, Blocks, Screens and Patterns.
  * The group holding the current page opens (AppNav opens a group with an active leaf); Components
  * keeps its category subgroups, which open on their own when a component in them is active.
  */
@@ -597,12 +613,21 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
       active: pathname === `/blocks/${item.slug}`,
     })),
   ];
+  const screens: AppNavItem[] = [
+    { href: "/screens", label: "Overview", active: pathname === "/screens" },
+    ...SCREEN_ITEMS.map((item) => ({
+      href: `/screens/${item.slug}`,
+      label: item.label,
+      active: pathname === `/screens/${item.slug}`,
+    })),
+  ];
   return [
     // /foundations opens Design system before its hash is read (no flash of Docs); else Docs.
     { label: "Docs", items: docs, defaultOpen: pathname !== "/foundations" },
     { label: "Design system", items: foundationLeaves(pathname, hash), defaultOpen: pathname === "/foundations" },
     { label: "Components", items: components },
     { label: "Blocks", items: blocks },
+    { label: "Screens", items: screens },
     { label: "Patterns", items: patterns },
   ];
 }

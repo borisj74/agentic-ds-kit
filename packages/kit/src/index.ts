@@ -2,6 +2,8 @@
  * Public kit API: components only. Blocks (AgentOverview, …) are components too: larger
  * compositions of kit components, imported the same way. Patterns (app-shell, sign-in, dashboard,
  * list-detail, …) are copy-in examples: `npx agentic-ds-kit add <id>` (source in patterns/, not in dist).
+ * Screens (SettingsPreferencesScreen, …) are whole pages with their own chrome and <main>, imported
+ * the same way; contracts in contracts/screens/.
  */
 
 import "./tokens";
@@ -119,6 +121,7 @@ export * from "../ui/Scorecard";
 export * from "../ui/Section";
 export * from "../ui/SegmentedControl";
 export * from "../ui/Select";
+export * from "../ui/SettingsPreferencesScreen";
 export * from "../ui/ShimmerText";
 export * from "../ui/SideNav";
 export * from "../ui/Skeleton";

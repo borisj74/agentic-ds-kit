@@ -1,0 +1,46 @@
+/* The screen is a whole page: the settings SideNav on the canvas and the page on the inset panel
+   when wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. */
+.shell {
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-md the nav is in a Drawer, so the page is layout-app's only column. */
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Rows: header, body (grows so the SaveBar sits at the bottom of a short page), SaveBar.
+   The canvas scrolls, so it keeps a focused field clear of the 64px SaveBar plus a 16px breath. */
+.page {
+  grid-template-rows: max-content minmax(max-content, 1fr) max-content;
+  scroll-padding-block-end: calc(var(--space-16) + var(--space-4));
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.form {
+  display: contents;
+}
+
+/* Controls in one FieldSet, top to bottom. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* Loading tiles: the same auto-fit grid TileGroup uses, so the shapes sit where the tiles land. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-auto-min)), 1fr));
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}

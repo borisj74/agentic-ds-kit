@@ -1,0 +1,44 @@
+/** A screen contract's fields the docs use (packages/kit/contracts/screens/<id>.json, "kind": "screen"). */
+export interface ScreenProp {
+  type: string;
+  required?: boolean;
+  default?: unknown;
+  shape?: string;
+  note?: string;
+}
+
+export interface ScreenContract {
+  id: string;
+  kind: string;
+  /** Always "template" for a screen contract. */
+  level: string;
+  category: string;
+  summary: string;
+  intent: string;
+  import: string;
+  useWhen: string[];
+  doNotUseWhen: string[];
+  composes: string[];
+  props: Record<string, ScreenProp>;
+  states: Record<string, string[]>;
+  a11y: { element: string; requirements: string[] };
+  responsive: string[];
+  doNot: string[];
+  snippet: string;
+}
+
+/** The built-in page states a screen's docs preview can switch between (contract states.page). */
+export type ScreenState = "default" | "loading" | "empty";
+
+/** One screen's docs page: its contract plus the page lead and a usage example. */
+export interface ScreenDoc {
+  /** URL slug: /screens/<slug>. The contract id. */
+  slug: string;
+  /** Nav and page title, e.g. "Settings / Preferences". */
+  label: string;
+  /** Code name, e.g. "SettingsPreferencesScreen". */
+  name: string;
+  contract: ScreenContract;
+  lead: string;
+  usage: string;
+}

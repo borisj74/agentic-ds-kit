@@ -14,6 +14,7 @@ const componentIds = index.filter((e) => e.group === "component").map((e) => e.i
 // Blocks ("kind": "block") are components too; the pinned 129 counts the rest.
 const blockIds = index.filter((e) => e.kind === "block").map((e) => e.id);
 const patternIds = index.filter((e) => e.group === "pattern").map((e) => e.id);
+const screenIds = index.filter((e) => e.group === "screen").map((e) => e.id);
 const { version } = JSON.parse(readFileSync(join(kitRoot, "package.json"), "utf8"));
 
 const tmp = mkdtempSync(join(tmpdir(), "kit-questions-"));
@@ -57,7 +58,7 @@ describe("questions: schema", () => {
       assert.deepEqual(Object.keys(o), ["id", "label", "description", "contracts", "kind", "ask"]);
       assert.ok(o.label && o.description, o.id);
       assert.match(o.ask, /^Would .+ show part of what the request asks to see\?$/);
-      assert.ok(["component", "pattern"].includes(o.kind));
+      assert.ok(["component", "pattern", "screen"].includes(o.kind));
       assert.ok(o.contracts.length >= 1);
     }
   });
@@ -68,6 +69,16 @@ describe("questions: schema", () => {
     assert.ok(blockIds.includes("agentoverview"));
     assert.deepEqual(options.filter((o) => o.kind === "component").map((o) => o.id).sort(), [...componentIds].sort());
     assert.deepEqual(options.filter((o) => o.kind === "pattern").map((o) => o.id).sort(), [...patternIds].sort());
+    assert.deepEqual(options.filter((o) => o.kind === "screen").map((o) => o.id).sort(), [...screenIds].sort());
+  });
+
+  test("a screen option renders itself and the pieces it composes", () => {
+    const { options } = buildQuestions({ group: "screen" });
+    assert.deepEqual(options.map((o) => o.id), screenIds);
+    const screen = options.find((o) => o.id === "settings-preferences");
+    assert.equal(screen.label, "SettingsPreferencesScreen");
+    assert.equal(screen.contracts[0], "settings-preferences");
+    assert.ok(screen.contracts.includes("memorypanel") && screen.contracts.includes("tilegroup"));
   });
 
   test("labels are code names; descriptions use intent, useWhen, doNotUseWhen", () => {
@@ -234,7 +245,7 @@ describe("questions: overlay", () => {
     assert.match(bar.description, /horizontal bars\. Shown as monthly totals\. Use when:/);
     assert.equal(bar.ask, "Would Bar chart (shown as monthly totals) show part of what the request asks to see?");
     assert.ok(!options.some((o) => o.id === "spinner"));
-    assert.equal(options.length, componentIds.length + patternIds.length);
+    assert.equal(options.length, componentIds.length + patternIds.length + screenIds.length);
   });
 
   test("only allowlist keeps composites; --only wins over it", () => {
@@ -293,7 +304,7 @@ describe("questions: errors exit non-zero", () => {
   }
 
   test("more than 255 options", () => {
-    const base = componentIds.length + patternIds.length;
+    const base = componentIds.length + patternIds.length + screenIds.length;
     const composites = Array.from({ length: MAX_OPTIONS - base + 1 }, (_, i) => ({
       label: `Composite ${String(i).padStart(3, "0")}`,
       contracts: ["card"],
@@ -311,7 +322,7 @@ describe("questions: errors exit non-zero", () => {
     assert.match(run("--overlay", "missing.json").stderr, /could not read overlay/);
     const group = run("--group", "foundation");
     assert.equal(group.status, 1);
-    assert.match(group.stderr, /--group must be component or pattern/);
+    assert.match(group.stderr, /--group must be component, pattern or screen/);
     assert.match(run("--only", "card,nope").stderr, /--only: unknown contract id "nope"/);
     assert.match(run("--use-when", "x").stderr, /--use-when must be a whole number/);
     assert.match(run("--ask-style", "loose").stderr, /--ask-style must be part or strict/);
