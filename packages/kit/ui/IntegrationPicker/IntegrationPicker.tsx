@@ -11,7 +11,7 @@ import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { LoadError } from "../LoadError";
 import { cx } from "../shared/cx";
-import { CONNECTED_CATEGORY, connectedCount, drawerState, filterItems, tileState } from "./integrationPicker.logic";
+import { CONNECTED_CATEGORY, connectedCount, drawerState, filterItems, isConnected, tileState } from "./integrationPicker.logic";
 import { IntegrationTile } from "./IntegrationTile";
 import type { IntegrationPickerProps } from "./IntegrationPicker.types";
 import styles from "./IntegrationPicker.module.css";
@@ -23,11 +23,13 @@ export type {
   IntegrationStatus,
   IntegrationConnectFlow,
   IntegrationTileSize,
+  IntegrationColumns,
 } from "./IntegrationPicker.types";
 
 /**
  * A filterable catalogue of integrations: search, a category filter (with an optional Connected segment)
- * and one tile per provider. Every tile ends in a status word and at most one action: Connect or Manage.
+ * and one tile per provider. Every tile ends in a status word and at most one action: Connect, Manage or
+ * the sync Switch, with an optional overflow menu in the tile head.
  * connectFlow "detail" opens a Drawer with the item's detail, what it can access, and Connect or Disconnect.
  * Built on kit Input, SegmentedControl, Button, Badge, Drawer and Empty.
  */
@@ -43,6 +45,11 @@ export function IntegrationPicker({
   showConnected = false,
   connectFlow = "direct",
   tileSize = "default",
+  columns = "auto",
+  hideHeader = false,
+  onPausedChange,
+  tileMenu,
+  onTileAction,
   onConnect,
   onManage,
   onDisconnect,
@@ -96,7 +103,7 @@ export function IntegrationPicker({
 
   return (
     <section {...rest} {...nisthaAttr("integrationpicker", rest)} ref={ref} className={cx(styles.card, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
-      <header className={styles.header}>
+      <header className={cx(styles.header, hideHeader && styles.srOnly)}>
         <h3 id={titleId} className={styles.title}>
           {title}
         </h3>
@@ -124,8 +131,8 @@ export function IntegrationPicker({
       </div>
 
       {loading ? (
-        <div className={styles.grid}>
-          {[0, 1, 2].map((tile) => (
+        <div className={cx(styles.grid, columns === 3 && styles.gridThree)}>
+          {(columns === 3 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2]).map((tile) => (
             <Skeleton key={tile} shape="rect" width="100%" height="calc(var(--space-16) * 2)" />
           ))}
         </div>
@@ -152,7 +159,7 @@ export function IntegrationPicker({
           }
         />
       ) : (
-        <ul key={`${category}|${needle}`} className={cx(styles.grid, tileSize === "compact" && styles.gridCompact)} aria-label={`${title}: ${shown.length} shown`}>
+        <ul key={`${category}|${needle}`} className={cx(styles.grid, tileSize === "compact" && styles.gridCompact, columns === 3 && styles.gridThree)} aria-label={`${title}: ${shown.length} shown`}>
           {shown.map((item) => (
             <IntegrationTile
               key={item.id}
@@ -162,6 +169,9 @@ export function IntegrationPicker({
               size={tileSize}
               onConnect={detail ? select : onConnect}
               onManage={detail ? select : onManage}
+              onPausedChange={onPausedChange}
+              menu={tileMenu?.(item)}
+              onMenuSelect={onTileAction}
             />
           ))}
         </ul>
@@ -209,10 +219,10 @@ export function IntegrationPicker({
                 </Badge>
               </div>
               <p className={styles.about}>{selected.about ?? selected.description}</p>
-              {selected.connectedNote && selected.status === "connected" ? <p className={styles.meta}>{selected.connectedNote}</p> : null}
+              {selected.connectedNote && isConnected(selected) ? <p className={styles.meta}>{selected.connectedNote}</p> : null}
               {selected.permissions?.length ? (
                 <div className={styles.permissions}>
-                  <h4 className={styles.subtitle}>{selected.status === "connected" ? "It can" : "Once connected, it can"}</h4>
+                  <h4 className={styles.subtitle}>{isConnected(selected) ? "It can" : "Once connected, it can"}</h4>
                   <ul className={styles.permissionList}>
                     {selected.permissions.map((permission) => (
                       <li key={permission}>{permission}</li>

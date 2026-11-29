@@ -21,6 +21,11 @@ const SIZE_CLASS = {
   lg: styles.sizeLg,
 } as const;
 
+const FULL_CLASS = {
+  sm: styles.fullBelowSm,
+  md: styles.fullBelowMd,
+} as const;
+
 export function Drawer({
   open,
   title,
@@ -29,6 +34,7 @@ export function Drawer({
   tone,
   side = "right",
   size = "md",
+  fullScreenBelow,
   showClose = true,
   onClose,
   children,
@@ -111,7 +117,7 @@ export function Drawer({
   return createPortal(
     <div
       ref={overlayRef}
-      className={[styles.overlay, scope.fontClassName].filter(Boolean).join(" ")}
+      className={cx(styles.overlay, fullScreenBelow && FULL_CLASS[fullScreenBelow], scope.fontClassName)}
       data-theme-scope={scope.id}
       data-theme={scope.mode === "dark" ? "dark" : undefined}
       role="presentation"

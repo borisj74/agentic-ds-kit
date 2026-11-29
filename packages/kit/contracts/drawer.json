@@ -68,6 +68,15 @@
       "default": "md",
       "note": "Width for left/right/bottom sheets (layout-drawer-*). Use lg when the body has DatePicker or other overlays that must fit without horizontal scroll. Top stays full width."
     },
+    "fullScreenBelow": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "required": false,
+      "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer fills the screen (no inset, radius or border) instead of becoming the bottom sheet. For a dense panel such as a mapping table. Default: off."
+    },
     "showClose": {
       "type": "boolean",
       "default": true

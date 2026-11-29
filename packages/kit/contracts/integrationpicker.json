@@ -2,12 +2,13 @@
   "id": "integrationpicker",
   "status": "stable",
   "level": "organism",
-  "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Connecting…, Coming soon) and at most one action (Connect or Manage). connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Badge, Drawer and Empty.",
+  "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
   "useWhen": [
     "let people find and connect integrations in settings or onboarding",
     "show which integrations are connected",
     "list providers that are coming soon",
-    "an Integrations or Apps area where people read what an app can access before connecting (connectFlow \"detail\")"
+    "an Integrations or Apps area where people read what an app can access before connecting (connectFlow \"detail\")",
+    "a full integrations page with sync on/off and a menu per tile — the integrations pattern composes it"
   ],
   "doNotUseWhen": [
     "settings for one connected integration — the integration-settings pattern",
@@ -18,16 +19,18 @@
     "badge",
     "button",
     "drawer",
+    "dropdownmenu",
     "empty",
     "input",
     "segmentedcontrol",
-    "skeleton"
+    "skeleton",
+    "switch"
   ],
   "props": {
     "items": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, description, category?, status: 'available'|'connected'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote? }[]. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer."
+      "note": "{ id, name, description, category?, status: 'available'|'connected'|'attention'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote?, meta?, tag?, paused? }[]. attention: connected but needs a look (counts as connected, warning word). meta: muted text after the status word, e.g. \"Synced 4m ago\". tag: one neutral Badge in the tile head, e.g. \"Popular\". paused: with onPausedChange, the Switch reads off and the word is Paused. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer."
     },
     "title": {
       "type": "string",
@@ -82,6 +85,20 @@
       "default": "default",
       "note": "compact: name, description and the word or action on one row."
     },
+    "columns": {
+      "type": "enum",
+      "values": [
+        "auto",
+        3
+      ],
+      "default": "auto",
+      "note": "auto fills the row with tiles 224 wide or more. 3: three columns, two under 64rem (--grid-width-md) and one under 40rem (--grid-width-sm) of picker width (container query)."
+    },
+    "hideHeader": {
+      "type": "boolean",
+      "default": false,
+      "note": "Hides the title and connected note visually; the title still names the section. For a page whose PageHeader already says it."
+    },
     "onConnect": {
       "type": "function",
       "required": true,
@@ -96,6 +113,21 @@
       "type": "function",
       "required": false,
       "note": "(id) => void. Detail: Disconnect in a connected item's drawer."
+    },
+    "onPausedChange": {
+      "type": "function",
+      "required": false,
+      "note": "(id, paused) => void. Connected and attention tiles show a kit Switch (sm) named \"Sync <name>\" in place of Manage: on syncs, off pauses. Applies at once."
+    },
+    "tileMenu": {
+      "type": "function",
+      "required": false,
+      "note": "(item) => DropdownMenuGroup[] | undefined. An icon-only ghost kit DropdownMenu (Ellipsis) at the end of the tile head, named \"<name> actions\". Return undefined for no menu."
+    },
+    "onTileAction": {
+      "type": "function",
+      "required": false,
+      "note": "(id, actionId) => void. A tileMenu item was picked."
     },
     "selectedId": {
       "type": "string",
@@ -160,7 +192,9 @@
     "status.successText",
     "grid.gutter.sm",
     "motion.duration200",
-    "type.size.bodyMd"
+    "type.size.bodyMd",
+    "status.warningText",
+    "icon.warning"
   ],
   "a11y": {
     "element": "section",
@@ -168,16 +202,18 @@
       "section aria-labelledby the h3 title",
       "search is a labelled kit Input; the category filter is a kit SegmentedControl radio group, and Connected is a radio in it with its count in the name",
       "each tile action is described by the provider name",
-      "every tile ends in a status word, not colour alone; Connecting and Coming soon have no button, so nothing disabled sits in the tab order",
+      "every tile ends in a status word, not colour alone (Needs attention and Paused too); Connecting and Coming soon have no button, so nothing disabled sits in the tab order",
       "Connecting is announced in a status region",
       "the detail drawer is a kit Drawer (dialog, focus trap, Escape, focus returns to the tile action)",
-      "tiles fade and rise in when the filter changes, off under prefers-reduced-motion"
+      "tiles fade and rise in when the filter changes, off under prefers-reduced-motion",
+      "the sync Switch is named \"Sync <name>\" and the tile menu \"<name> actions\"; the menu is a kit DropdownMenu (arrow keys, Escape, focus back to its trigger)",
+      "hideHeader keeps the title in the accessibility tree as the section's name"
     ]
   },
   "doNot": [
     "Do not invent a local IntegrationGrid or AppDirectory",
     "Do not use a real provider's logo or name without labelling it an example",
-    "Do not put more than one action on a tile",
+    "Do not put more than one action on a tile; extra actions go in tileMenu",
     "Do not put a disabled Connect on a coming-soon or connecting tile; the status word says it",
     "Do not use raw hex"
   ],

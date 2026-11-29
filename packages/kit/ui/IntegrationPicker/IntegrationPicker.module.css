@@ -53,8 +53,10 @@
   scrollbar-width: none;
 }
 
+/* The track keeps its natural width so labels like "Connected 6" stay on one line; the row scrolls instead. */
 .segments {
   flex-wrap: nowrap;
+  width: max-content;
   max-width: none;
 }
 
@@ -157,6 +159,58 @@
 
 .statusConnecting svg {
   animation: integrationSpin 1s linear infinite;
+}
+
+.statusAttention {
+  color: var(--status-warning-text);
+}
+
+.statusAttention svg {
+  color: var(--icon-warning);
+}
+
+/* Status word, then muted meta such as "Synced 4m ago"; wraps under the word in a narrow tile. */
+.statusLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.tileMeta {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tag and menu sit at the end of the head; the first of them takes the free space. */
+.tileHead > .tileTitle + * {
+  margin-inline-start: auto;
+}
+
+.tag,
+.menu {
+  flex-shrink: 0;
+}
+
+/* columns 3: three on a wide page, two under 64rem and one under 40rem of picker width
+   (--grid-width-md / -sm; container queries cannot read var()). */
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container integrationpicker (max-width: 63.99rem) {
+  .gridThree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container integrationpicker (max-width: 39.99rem) {
+  .gridThree {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The action sits at the end even when there is no status word before it. */

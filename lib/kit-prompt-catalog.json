@@ -6804,6 +6804,15 @@
           "default": "md",
           "note": "Width for left/right/bottom sheets (layout-drawer-*). Use lg when the body has DatePicker or other overlays that must fit without horizontal scroll. Top stays full width."
         },
+        "fullScreenBelow": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md"
+          ],
+          "required": false,
+          "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer fills the screen (no inset, radius or border) instead of becoming the bottom sheet. For a dense panel such as a mapping table. Default: off."
+        },
         "showClose": {
           "type": "boolean",
           "default": true
@@ -12437,12 +12446,13 @@
     {
       "id": "integrationpicker",
       "group": "component",
-      "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Connecting…, Coming soon) and at most one action (Connect or Manage). connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Badge, Drawer and Empty.",
+      "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
       "useWhen": [
         "let people find and connect integrations in settings or onboarding",
         "show which integrations are connected",
         "list providers that are coming soon",
-        "an Integrations or Apps area where people read what an app can access before connecting (connectFlow \"detail\")"
+        "an Integrations or Apps area where people read what an app can access before connecting (connectFlow \"detail\")",
+        "a full integrations page with sync on/off and a menu per tile — the integrations pattern composes it"
       ],
       "doNotUseWhen": [
         "settings for one connected integration — the integration-settings pattern",
@@ -12452,7 +12462,7 @@
       "doNot": [
         "Do not invent a local IntegrationGrid or AppDirectory",
         "Do not use a real provider's logo or name without labelling it an example",
-        "Do not put more than one action on a tile",
+        "Do not put more than one action on a tile; extra actions go in tileMenu",
         "Do not put a disabled Connect on a coming-soon or connecting tile; the status word says it",
         "Do not use raw hex"
       ],
@@ -12460,7 +12470,7 @@
         "items": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, description, category?, status: 'available'|'connected'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote? }[]. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer."
+          "note": "{ id, name, description, category?, status: 'available'|'connected'|'attention'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote?, meta?, tag?, paused? }[]. attention: connected but needs a look (counts as connected, warning word). meta: muted text after the status word, e.g. \"Synced 4m ago\". tag: one neutral Badge in the tile head, e.g. \"Popular\". paused: with onPausedChange, the Switch reads off and the word is Paused. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer."
         },
         "title": {
           "type": "string",
@@ -12515,6 +12525,20 @@
           "default": "default",
           "note": "compact: name, description and the word or action on one row."
         },
+        "columns": {
+          "type": "enum",
+          "values": [
+            "auto",
+            3
+          ],
+          "default": "auto",
+          "note": "auto fills the row with tiles 224 wide or more. 3: three columns, two under 64rem (--grid-width-md) and one under 40rem (--grid-width-sm) of picker width (container query)."
+        },
+        "hideHeader": {
+          "type": "boolean",
+          "default": false,
+          "note": "Hides the title and connected note visually; the title still names the section. For a page whose PageHeader already says it."
+        },
         "onConnect": {
           "type": "function",
           "required": true,
@@ -12529,6 +12553,21 @@
           "type": "function",
           "required": false,
           "note": "(id) => void. Detail: Disconnect in a connected item's drawer."
+        },
+        "onPausedChange": {
+          "type": "function",
+          "required": false,
+          "note": "(id, paused) => void. Connected and attention tiles show a kit Switch (sm) named \"Sync <name>\" in place of Manage: on syncs, off pauses. Applies at once."
+        },
+        "tileMenu": {
+          "type": "function",
+          "required": false,
+          "note": "(item) => DropdownMenuGroup[] | undefined. An icon-only ghost kit DropdownMenu (Ellipsis) at the end of the tile head, named \"<name> actions\". Return undefined for no menu."
+        },
+        "onTileAction": {
+          "type": "function",
+          "required": false,
+          "note": "(id, actionId) => void. A tileMenu item was picked."
         },
         "selectedId": {
           "type": "string",
@@ -15203,6 +15242,25 @@
         "Every date reads 01 Dec 2026",
         "Money arrives pre-formatted from your app; label example data as example",
         "Render inside a main landmark (wrap the pattern, or your page content, in <main>); header and nav chrome, if any, use AppHeader / SideNav (or other header / nav landmarks) and nav stays reachable on small screens"
+      ]
+    },
+    {
+      "id": "integrations",
+      "group": "pattern",
+      "intent": "An integrations page: a PageHeader (connected and available counts, API keys, Request integration) over a kit IntegrationPicker in three columns with search and a category filter. Connected tiles carry a sync Switch and a menu (Configure, Sync now, View sync log, Pause sync, Disconnect); available tiles carry Connect, which opens a Modal (account, entity access, permissions) before handing off to the provider. Configure opens a Drawer with Mapping, Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping. Request integration (and the empty search) opens a Request Modal (provider, optional reason) that turns into a sent state naming the email the reply goes to; it fills the screen below --grid-breakpoint-md.",
+      "must": [
+        "Use kit components from agentic-ds-kit for anything the kit has; the catalogue is a kit IntegrationPicker, not a local grid of Cards",
+        "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+        "At most one appearance=\"solid\" mode=\"primary\" Button per view",
+        "Do not restyle kit components; change them through their props, slots, and tokens",
+        "Label real provider names as examples",
+        "Every tile ends in a status word (Connected, Needs attention, Paused, Not connected, Connecting…, Coming soon), never colour alone",
+        "The tile Switch applies at once and is named for its integration (Sync <name>); choices that wait for Continue or Save are Checkboxes, Selects and RadioGroups",
+        "Required permissions show checked, cannot be changed and say Required in words",
+        "Disconnect is a danger action and confirms with a kit AlertDialog",
+        "The Connect dialog, the Configure panel and the tile menu close on Escape and return focus to what opened them",
+        "A request for a provider that is already in the catalogue is not sent: the dialog says it is already available (Connect) or connected (Configure) instead",
+        "Render inside a main landmark; header and nav chrome use AppHeader / SideNav, and nav stays reachable on small screens (kit Drawer)"
       ]
     },
     {

@@ -1088,7 +1088,7 @@
   },
   {
     "id": "integrationpicker",
-    "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Connecting…, Coming soon) and at most one action (Connect or Manage). connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Badge, Drawer and Empty.",
+    "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
     "group": "component",
     "path": "contracts/integrationpicker.json",
     "status": "stable",
@@ -1397,6 +1397,16 @@
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add billing-schedule"
+  },
+  {
+    "id": "integrations",
+    "intent": "An integrations page: a PageHeader (connected and available counts, API keys, Request integration) over a kit IntegrationPicker in three columns with search and a category filter. Connected tiles carry a sync Switch and a menu (Configure, Sync now, View sync log, Pause sync, Disconnect); available tiles carry Connect, which opens a Modal (account, entity access, permissions) before handing off to the provider. Configure opens a Drawer with Mapping, Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping. Request integration (and the empty search) opens a Request Modal (provider, optional reason) that turns into a sent state naming the email the reply goes to; it fills the screen below --grid-breakpoint-md.",
+    "group": "pattern",
+    "path": "contracts/patterns/integrations.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add integrations"
   },
   {
     "id": "integration-settings",
