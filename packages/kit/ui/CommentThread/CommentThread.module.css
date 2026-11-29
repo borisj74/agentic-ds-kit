@@ -295,3 +295,11 @@
     animation: none;
   }
 }
+
+/* Hide the ⌘ Enter line under the composer where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .hint {
+    display: none;
+  }
+}

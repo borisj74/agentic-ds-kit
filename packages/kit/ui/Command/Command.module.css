@@ -254,3 +254,11 @@
   padding-top: 0;
   border-top: 0;
 }
+
+/* Hide the key footer (how to move, open and close) where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .footer {
+    display: none;
+  }
+}

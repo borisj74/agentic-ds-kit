@@ -6,3 +6,4 @@
 ### Changed
 
 - **Screen docs: a Blocked state.** A screen contract's `states.page` may list `blocked` after `default`, `loading` and `empty`, and the docs preview offers it.
+- **Key hints hide on touch and narrow screens.** Button `shortcut` chips, the review cards' key hint lines (ApprovalCard, PlanReview, ChangeReview, DecisionCard, InlineDiff), Command and DropdownMenu key chips and Command's key footer, and CommentThread's "⌘ Enter to send" line are hidden on touch screens (`(hover: none) and (pointer: coarse)`) and below `--grid-breakpoint-sm`. Before, only the Button chip and the review hint lines hid, and only on touch. The keys and `aria-keyshortcuts` still work when a keyboard is attached.

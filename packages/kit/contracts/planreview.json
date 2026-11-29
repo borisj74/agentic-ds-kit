@@ -154,7 +154,7 @@
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
       "the decision is a section labelled by its h3 \"Your decision\"; Approve plan is described by the line that says how many stops wait for your OK at the chosen autonomy",
-      "⌘/Ctrl+Enter approves and Escape rejects while focus is in the block; text fields keep both keys; Approve plan and Reject carry aria-keyshortcuts; the key hint line is aria-hidden and hidden on touch screens",
+      "⌘/Ctrl+Enter approves and Escape rejects while focus is in the block; text fields keep both keys; Approve plan and Reject carry aria-keyshortcuts; the key hint line is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "the note is a kit Field + Textarea labelled \"What should change?\"; it takes focus when opened, Escape cancels and returns focus to Request changes, ⌘/Ctrl+Enter sends",
       "the outcome is a kit Alert (status, or alert when rejected)",
       "the steps, their Edit / Remove buttons and the autonomy radio group are AgentPlan's and AutonomyDial's own controls",

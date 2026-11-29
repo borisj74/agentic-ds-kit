@@ -297,8 +297,9 @@
   line-height: var(--type-line-body-sm);
 }
 
-/* No keyboard on a touch screen, so no key hints (the kit's rule for Button shortcut chips). */
-@media (hover: none) and (pointer: coarse) {
+/* No key hints where there is likely no keyboard: touch screens and narrow screens (the kit's rule
+   for key hints). 40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
   .keyHints {
     display: none;
   }

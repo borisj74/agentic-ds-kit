@@ -203,3 +203,25 @@ describe("ReviewQueueScreen", () => {
     }
   });
 });
+
+describe("key hints on touch and narrow screens", () => {
+  test("every key hint hides under (hover: none) and (pointer: coarse) and below --grid-breakpoint-sm", () => {
+    const rule = "@media (hover: none) and (pointer: coarse), (width < 40rem)";
+    const places = {
+      "../ui/Button/Button.module.css": ".shortcut",
+      "../ui/shared/review.module.css": ".hint",
+      "../ui/shared/shortcut.module.css": ".keys",
+      "../ui/Command/Command.module.css": ".footer",
+      "../ui/CommentThread/CommentThread.module.css": ".hint",
+      "../ui/ReviewQueueScreen/ReviewQueueScreen.module.css": ".keyHints",
+    };
+    for (const [file, selector] of Object.entries(places)) {
+      const css = readFileSync(new URL(file, import.meta.url), "utf8");
+      const at = css.indexOf(rule);
+      assert.ok(at >= 0, `${file}: has the rule`);
+      const block = css.slice(at, css.indexOf("}\n}", at) + 3);
+      assert.ok(block.includes(selector) && block.includes("display: none"), `${file}: hides ${selector}`);
+      assert.ok(css.slice(Math.max(0, at - 200), at).includes("--grid-breakpoint-sm"), `${file}: names the token`);
+    }
+  });
+});

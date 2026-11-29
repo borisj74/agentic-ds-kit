@@ -85,7 +85,7 @@
     "onAccept": {
       "type": "function",
       "required": false,
-      "note": "Accept, the one solid primary, with a ⌘⏎ key chip (hidden on touch screens). ⌘/Ctrl+Enter in the card."
+      "note": "Accept, the one solid primary, with a ⌘⏎ key chip (hidden on touch screens and below --grid-breakpoint-sm). ⌘/Ctrl+Enter in the card."
     },
     "onReject": {
       "type": "function",
@@ -141,7 +141,7 @@
       "section aria-labelledby the h3 title",
       "added and removed lines carry + / − marks and say Added / Removed to screen readers; the file header shows \"+2 −2\" and says the counts in words to screen readers, e.g. \"2 added, 2 removed\"",
       "inline edits use del and ins",
-      "Escape rejects (not on another control) and ⌘/Ctrl+Enter accepts while focus is in the card; buttons carry aria-keyshortcuts; the Esc and ⌘⏎ key chips are aria-hidden and hidden on touch screens",
+      "Escape rejects (not on another control) and ⌘/Ctrl+Enter accepts while focus is in the card; buttons carry aria-keyshortcuts; the Esc and ⌘⏎ key chips are aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "stale disables the actions and says why",
       "once resolved, focus moves to the one-line row"
     ]

@@ -153,7 +153,7 @@
       "section aria-labelledby the h2 title and aria-describedby the keys line in the footer; place it inside the page's <main>",
       "the files are a kit ListView listbox named \"Changed files, N · M reviewed\"; each row's name carries the folder, +/− counts and its state (Not reviewed, Reviewed, Accepted, Rejected)",
       "the selected file is a section labelled by its h3 file name, with \"File i of N\"",
-      "J / K select the next / previous file and R toggles Reviewed while focus is in the block and not in a text field; ⌘/Ctrl+Enter accepts all outside text fields; the buttons and checkbox carry aria-keyshortcuts; the keys line is hidden on touch screens",
+      "J / K select the next / previous file and R toggles Reviewed while focus is in the block and not in a text field; ⌘/Ctrl+Enter accepts all outside text fields; the buttons and checkbox carry aria-keyshortcuts; the keys line is hidden on touch screens and below --grid-breakpoint-sm and below --grid-breakpoint-sm",
       "Accept file / Reject file are toggle buttons (aria-pressed)",
       "Previous / Next file are icon buttons named with the file they go to",
       "the diff is InlineDiff (+ / − marks, Added / Removed for screen readers); comments are CommentThread with a labelled Comment on Select",

@@ -155,7 +155,7 @@
       "title is h3, article aria-labelledby it",
       "facts are a dl, so each label is read as a term",
       "⌘/Ctrl+Enter approves and Escape denies while focus is in the card (Escape not on another control); plain Enter never approves; buttons carry aria-keyshortcuts",
-      "the key hint line is aria-hidden and hidden on touch screens",
+      "the key hint line is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "diff lines announce Added / Removed",
       "countdown is role=timer with aria-live off; at 10 seconds left a polite status says \"Denies in 10 seconds\" once; the bar is a kit Progress with an accessible name",
       "resolved row is an article named \"Approved: <title>\" and takes focus if the card had it",

@@ -703,7 +703,7 @@
         "shortcut": {
           "type": "string",
           "required": false,
-          "note": "Visual key hint after the label, e.g. \"⏎\", \"Esc\", \"⌘⏎\". aria-hidden: wire the key yourself and set aria-keyshortcuts. Hidden on touch screens. Ignored when icon-only."
+          "note": "Visual key hint after the label, e.g. \"⏎\", \"Esc\", \"⌘⏎\". aria-hidden: wire the key yourself and set aria-keyshortcuts. Hidden on touch screens and below --grid-breakpoint-sm. Ignored when icon-only."
         },
         "ariaLabel": {
           "type": "string",
@@ -11370,7 +11370,7 @@
         "onAccept": {
           "type": "function",
           "required": false,
-          "note": "Accept, the one solid primary, with a ⌘⏎ key chip (hidden on touch screens). ⌘/Ctrl+Enter in the card."
+          "note": "Accept, the one solid primary, with a ⌘⏎ key chip (hidden on touch screens and below --grid-breakpoint-sm). ⌘/Ctrl+Enter in the card."
         },
         "onReject": {
           "type": "function",

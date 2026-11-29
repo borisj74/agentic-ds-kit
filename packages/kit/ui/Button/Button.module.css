@@ -233,8 +233,9 @@
   white-space: nowrap;
 }
 
-/* No keyboard on a touch screen, so no key chip (as the review cards' hint line). */
-@media (hover: none) and (pointer: coarse) {
+/* No key chip where there is likely no keyboard: touch screens and narrow screens (as the review
+   cards' hint line). 40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
   .shortcut {
     display: none;
   }
