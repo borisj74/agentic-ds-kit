@@ -1,0 +1,81 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Lanes over the handoffs table. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
+  color: var(--icon-muted);
+}
+
+/* The row that needs you: what changed hands, then Reject and Approve at the end of the cell. */
+.ask {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.askText {
+  min-width: 0;
+}
+
+.askActions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+.at {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

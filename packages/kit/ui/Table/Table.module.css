@@ -69,6 +69,11 @@
   background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
 }
 
+/* headerDivider none: no line under the header row; the header sits flat with the rows. */
+.flatHeader .thead .th {
+  border-bottom: none;
+}
+
 /* rowDividers none: no lines between body rows; rows read by spacing. Header and footer lines stay. */
 .noDividers .tbody .td {
   border-bottom: none;

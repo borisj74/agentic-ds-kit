@@ -1015,6 +1015,14 @@
     "level": "organism"
   },
   {
+    "id": "runlanes",
+    "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff, an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. Scrolls sideways when the run is wider than the space.",
+    "group": "component",
+    "path": "contracts/runlanes.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "usagemeter",
     "intent": "Plan usage or AI credits against a limit: total, usage by category, daily bars toned against the cap, and a warning near the limit. Composes kit Meter, UsageList, BarChart and Alert.",
     "group": "component",
@@ -1461,6 +1469,17 @@
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add insight-stack"
+  },
+  {
+    "id": "run-handoffs",
+    "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title, Stop run and a … menu, RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with Reject and Approve on the row that needs you. Pass the run and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/run-handoffs.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "One multi-agent run as a whole page: a lane per agent with task cards and an approval gate, and every handoff in a table with Approve on the one that needs you."
   },
   {
     "id": "settings-preferences",

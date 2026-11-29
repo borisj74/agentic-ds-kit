@@ -1,0 +1,162 @@
+{
+  "id": "run-handoffs",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "One multi-agent run as a whole page: a lane per agent with task cards and an approval gate, and every handoff in a table with Approve on the one that needs you.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title, Stop run and a … menu, RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with Reject and Approve on the row that needs you. Pass the run and callbacks; loading and empty are built in.",
+  "import": "import { RunHandoffsScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "one multi-agent run as its own page: who did what, who handed what to whom, and what waits on you",
+    "a run with an approval gate before deploy or publish",
+    "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "one agent's steps, tool calls and Ask — start from the run-detail pattern (RunDetail)",
+    "every agent at a glance — AgentOverview",
+    "only the lanes inside another page — RunLanes"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "button",
+    "alertdialog",
+    "runlanes",
+    "table",
+    "badge",
+    "avatar",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "run": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title: string, status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"stopped\", tasks: RunLanesTask[] }",
+      "note": "The run: PageHeader title, the status line, and the RunLanes tasks (cards, gate, start and end). Sample run when omitted."
+    },
+    "agents": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, name, role?, icon?, person?: { src?, initials? } }[]",
+      "note": "One lane each, top to bottom; also the From and To cells. person shows a kit Avatar (You). Sample agents when omitted."
+    },
+    "handoffs": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, from, to, what, state: \"needs-you\" | \"waiting\" | \"handed-over\" | \"in-progress\" | \"failed\", at, taskIds?: string[] }[]",
+      "note": "Newest first. from and to are agent ids. needs-you highlights the row and puts Reject and Approve on it; list its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
+    },
+    "onApprove": {
+      "type": "function",
+      "required": false,
+      "note": "(handoffId) => void. Approve on the needs-you row (the page's one solid primary), or in the gate's popover."
+    },
+    "onReject": {
+      "type": "function",
+      "required": false,
+      "note": "(handoffId) => void. Reject on the needs-you row, or in the gate's popover."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Stop run (outline neutral, shown while running or waiting), after a kit AlertDialog confirms it."
+    },
+    "onSelectTask": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId | null) => void. A card or gate opened or closed in the lanes, or a row's chevron."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Nav and PageHeader title stay; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "No handoffs yet: the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "live"
+    ],
+    "run": [
+      "waiting (a gate needs you: highlighted row with Reject and Approve)",
+      "running (live: a running card, planned cards dashed, an In progress row)",
+      "done, failed or stopped (no Stop run)"
+    ],
+    "task": [
+      "done",
+      "running",
+      "failed",
+      "waiting",
+      "pending (planned)"
+    ],
+    "nav": [
+      "SideNav (wide)",
+      "Drawer (below --grid-breakpoint-md)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own <main> (named Run: <title>); the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the lanes are a section with a visually hidden h2",
+      "The lanes have a text equivalent: an ordered list of lanes, each a list of that agent's tasks named with title, status word and duration",
+      "Each card opens a kit Popover (a named dialog that takes focus and closes on Escape back to the card)",
+      "Approve and Reject are named by what they approve (\"Approve deploy\", \"Reject deploy\") on the row and in the gate's popover",
+      "State is never colour alone: status icons and words on cards, a word and icon in every State Badge, dashed planned cards",
+      "Each chevron is named \"Show <what> in the lanes\"; it scrolls the card into view and opens its popover",
+      "Stop run confirms in a kit AlertDialog",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer; picking a row closes it",
+      "loading sets aria-busy on main and the Skeletons say Loading run lanes once",
+      "No motion of its own; the chevron scroll is instant and the running icon stops under prefers-reduced-motion"
+    ]
+  },
+  "responsive": [
+    "Wide: SideNav on the canvas, the page on the inset panel (layout-shell--inset)",
+    "Below --grid-breakpoint-md: the page alone; the nav moves into a left kit Drawer",
+    "When the run is wider than the page (below about 900px for the sample), the lanes scroll sideways with the lane headers pinned",
+    "Below 480px of table width each handoff row stacks into two lines (Table stack); Reject and Approve wrap under the text",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose RunLanes and Table yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Approve on the needs-you row is the only one",
+    "Do not colour lanes per agent",
+    "Do not stop a run without the AlertDialog",
+    "Do not use raw hex"
+  ],
+  "snippet": "<RunHandoffsScreen run={run} agents={agents} handoffs={handoffs} onApprove={approve} onReject={reject} onStop={stop} onSelectTask={openTask} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

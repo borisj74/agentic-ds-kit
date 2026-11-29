@@ -1,0 +1,133 @@
+{
+  "id": "runlanes",
+  "status": "stable",
+  "level": "organism",
+  "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff, an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. Scrolls sideways when the run is wider than the space.",
+  "useWhen": [
+    "show who handed what to whom across one whole run, in order",
+    "a run with a person in the loop: an approval gate before the last steps",
+    "open one step's detail, or approve or reject the gate, from the diagram"
+  ],
+  "doNotUseWhen": [
+    "where every agent is right now, on a time axis — AgentOverview with view=\"timeline\"",
+    "one agent's step log and tool calls — RunDetail",
+    "who started whom as a tree — AgentTree",
+    "where time and money went — TraceWaterfall"
+  ],
+  "contains": [
+    "avatar",
+    "badge",
+    "button",
+    "divider",
+    "popover",
+    "skeleton"
+  ],
+  "props": {
+    "agents": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, name, role?, icon?, person?: { src?, initials? } }[]. One lane each, top to bottom. role is the line under the name (\"Splits the work\"). person shows a kit Avatar (You) instead of the icon tile."
+    },
+    "tasks": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, agentId, title, kind?: \"task\" | \"gate\" | \"start\" | \"end\", status: \"done\" | \"running\" | \"failed\" | \"pending\" | \"waiting\", description?, duration?, next?: string[] }[]. next draws one connector per target; a task's column is one more than its latest incoming task. pending is planned work (dashed). A gate is a diamond with its title under it; title it \"Approve <thing>\" so Approve and Reject read \"Approve <thing>\"."
+    },
+    "selectedTaskId": {
+      "type": "string",
+      "required": false,
+      "note": "Controlled open task (its popover); null for none. Uncontrolled when left out."
+    },
+    "onSelectTask": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId | null) => void. A card or gate opens its popover; Escape, a click outside or the same card closes it."
+    },
+    "onApprove": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId) => void. Approve in a waiting task's or gate's popover (outline primary: the page keeps its one solid primary)."
+    },
+    "onReject": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId) => void. Reject in a waiting task's or gate's popover."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Lane headers and one card per lane as Skeletons; the section is aria-busy and says Loading run lanes once."
+    },
+    "title": {
+      "type": "string",
+      "default": "Run lanes",
+      "note": "Names the section: a visually hidden h2."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "tokens": [
+    "bg.surface",
+    "bg.subtle",
+    "line.default",
+    "line.strong",
+    "text.fg",
+    "text.fgMuted",
+    "text.fgSubtle",
+    "icon.muted",
+    "icon.brand",
+    "icon.warning",
+    "primary.base",
+    "primary.subtle",
+    "primary.fg",
+    "status.successBorder",
+    "status.successSubtle",
+    "status.warningBorder",
+    "status.warningSubtle",
+    "status.warningText",
+    "status.dangerBorder",
+    "status.dangerSubtle",
+    "status.dangerText",
+    "radius.controlMd",
+    "radius.surfaceMd",
+    "radius.sm",
+    "radius.md",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "space.10",
+    "space.12",
+    "space.16",
+    "type.size.caption",
+    "type.size.bodySm",
+    "type.weight.label",
+    "type.family.mono"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby a visually hidden h2 (title)",
+      "the lanes are an ordered list; each lane names its agent and holds a list named \"<agent> tasks\", so the diagram reads as a list of tasks per agent with their states",
+      "each card and gate is a button named with its title, status word and duration (\"Run the test suite, Failed, 41s\"); the start and end marks are read as text",
+      "status is never colour alone: every card has a status icon (check, cross, spinner, hand, dashed ring), planned cards are dashed, and the word is in the name and the popover badge",
+      "the popover is a kit Popover: a named dialog that takes focus, keeps Tab inside, and closes on Escape back to its card",
+      "Approve and Reject are named by what they approve (\"Approve deploy\", \"Reject deploy\")",
+      "connectors are aria-hidden; From and To in the popover say the same in words",
+      "the board is a focusable region that scrolls sideways; lane headers stay in view",
+      "no motion of its own; the running icon stops under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not rebuild the lanes by hand or make a local Gantt or flow diagram; use RunLanes",
+    "Do not show status by colour alone",
+    "Do not colour lanes per agent; agents are told apart by name, role and icon",
+    "Do not add a second solid primary; gate Approve is outline primary",
+    "Do not use raw hex"
+  ],
+  "snippet": "<RunLanes agents={agents} tasks={tasks} selectedTaskId={openId} onSelectTask={setOpenId} onApprove={approve} onReject={reject} />"
+}

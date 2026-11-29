@@ -15,6 +15,7 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "default", label: "Default" },
   { value: "loading", label: "Loading" },
   { value: "empty", label: "Empty" },
+  { value: "live", label: "Live" },
 ];
 
 function List({ items }: { items?: string[] }) {
@@ -45,6 +46,8 @@ export function ScreenView({ slug }: { slug: string }) {
   const doc = screenDoc(slug);
   if (!doc) return null;
   const { label: title, name, contract, lead, usage } = doc;
+  // Only the page states this screen's contract lists (states.page).
+  const stateItems = STATE_ITEMS.filter((item) => contract.states.page?.includes(item.value));
   const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}`;
   const propRows = Object.entries(contract.props).map(([prop, spec]) => ({
     prop: <code>{prop}</code>,
@@ -84,8 +87,8 @@ export function ScreenView({ slug }: { slug: string }) {
                 size="sm"
                 ariaLabel="Page state"
                 value={state}
-                onChange={(value) => setState(STATE_ITEMS.find((item) => item.value === value)?.value ?? "default")}
-                items={STATE_ITEMS}
+                onChange={(value) => setState(stateItems.find((item) => item.value === value)?.value ?? "default")}
+                items={stateItems}
               />
             }
           />

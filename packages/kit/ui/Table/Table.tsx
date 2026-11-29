@@ -23,6 +23,7 @@ export type {
   TableRowAction,
   TableRowTone,
   TableRowDividers,
+  TableHeaderDivider,
   TableSortValue,
 } from "./Table.types";
 
@@ -84,6 +85,7 @@ export function Table({
   rowHref,
   rowTone,
   rowDividers = "default",
+  headerDivider = "default",
   className,
   ref,
   "aria-label": ariaLabel,
@@ -239,6 +241,7 @@ export function Table({
         stickyHeader && styles.sticky,
         stack && styles.stack,
         rowDividers === "none" && styles.noDividers,
+        headerDivider === "none" && styles.flatHeader,
         className,
       )}
       tabIndex={0}

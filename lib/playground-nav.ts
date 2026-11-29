@@ -104,6 +104,7 @@ export const COMPONENT_ITEMS = [
   "progresssteps",
   "radiogroup",
   "resizable",
+  "runlanes",
   "runningnow",
   "savebar",
   "scorecard",
@@ -157,6 +158,7 @@ export function componentLabel(id: string): string {
   if (id === "permissionrequest") return "PermissionRequest";
   if (id === "redactionpreview") return "RedactionPreview";
   if (id === "runningnow") return "RunningNow";
+  if (id === "runlanes") return "RunLanes";
   if (id === "toolcallcard") return "ToolCallCard";
   if (id === "agenttree") return "AgentTree";
   if (id === "agentlanes") return "AgentLanes";
@@ -260,7 +262,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "donecheck", "guardraillog", "inlinediff", "insightcard", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runningnow", "shimmertext", "taskbrief", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
+    ids: ["agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "donecheck", "guardraillog", "inlinediff", "insightcard", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runlanes", "runningnow", "shimmertext", "taskbrief", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",

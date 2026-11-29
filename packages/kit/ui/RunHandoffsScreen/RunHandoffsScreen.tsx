@@ -1,0 +1,384 @@
+"use client";
+
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  ArrowRightLeft,
+  Bot,
+  ChevronRight,
+  CircleStop,
+  CircleX,
+  Clock,
+  Hand,
+  LayoutGrid,
+  Link as LinkIcon,
+  List,
+  LoaderCircle,
+  Menu,
+  Play,
+  Workflow,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import { AlertDialog } from "../AlertDialog";
+import { Avatar } from "../Avatar";
+import { Badge } from "../Badge";
+import { Button } from "../Button";
+import { LucideByName } from "../Button/lucideName";
+import { Drawer } from "../Drawer";
+import { Empty } from "../Empty";
+import { IconButton } from "../IconButton";
+import { PageHeader } from "../PageHeader";
+import { RunLanes } from "../RunLanes";
+import { subjectOf } from "../RunLanes/runLanes.logic";
+import { SideNav } from "../SideNav";
+import { Table } from "../Table";
+import type { BadgeTone } from "../Badge/Badge.types";
+import type { SideNavItemData } from "../SideNav/SideNav.types";
+import type { TableColumn, TableRow } from "../Table/Table.types";
+import { cx } from "../shared/cx";
+import { nisthaAttr } from "../shared/inspect";
+import { SAMPLE_HANDOFFS, SAMPLE_RUN, SAMPLE_RUN_AGENTS, SAMPLE_RUN_USER, SAMPLE_RUN_WORKSPACE } from "./runHandoffs.sample";
+import type {
+  RunHandoff,
+  RunHandoffState,
+  RunHandoffsAgent,
+  RunHandoffsDestination,
+  RunHandoffsRunStatus,
+  RunHandoffsScreenProps,
+} from "./RunHandoffsScreen.types";
+import styles from "./RunHandoffsScreen.module.css";
+
+export type {
+  RunHandoff,
+  RunHandoffState,
+  RunHandoffsAgent,
+  RunHandoffsDestination,
+  RunHandoffsRun,
+  RunHandoffsRunStatus,
+  RunHandoffsScreenProps,
+  RunHandoffsUser,
+  RunHandoffsWorkspace,
+} from "./RunHandoffsScreen.types";
+
+/* Below a --grid-breakpoint-* value, read at runtime so the screen follows the token. */
+function belowQuery(token: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return `(width < ${value || fallback})`;
+}
+
+function useBelow(token: string, fallback: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(belowQuery(token, fallback));
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(belowQuery(token, fallback)).matches,
+    () => false,
+  );
+}
+
+const NAV: { id: RunHandoffsDestination; label: string; icon: SideNavItemData["icon"] }[] = [
+  { id: "overview", label: "Overview", icon: LayoutGrid },
+  { id: "agents", label: "Agents", icon: Bot },
+  { id: "runs", label: "Runs", icon: Play },
+  { id: "workflows", label: "Workflows", icon: Workflow },
+  { id: "tools", label: "Tools", icon: Wrench },
+];
+
+const STATE: Record<RunHandoffState, { word: string; tone: BadgeTone; icon: LucideIcon }> = {
+  "needs-you": { word: "Needs you", tone: "warning", icon: Hand },
+  waiting: { word: "Waiting for you", tone: "warning", icon: Clock },
+  "handed-over": { word: "Handed over", tone: "neutral", icon: ArrowRightLeft },
+  "in-progress": { word: "In progress", tone: "info", icon: LoaderCircle },
+  failed: { word: "Failed", tone: "danger", icon: CircleX },
+};
+
+const RUN_WORD: Record<RunHandoffsRunStatus, string> = {
+  running: "Running",
+  waiting: "Waiting for you",
+  done: "Done",
+  failed: "Failed",
+  stopped: "Stopped",
+};
+
+const COLUMNS: TableColumn[] = [
+  { key: "from", header: "From" },
+  { key: "to", header: "To" },
+  { key: "what", header: "What changed hands", emphasis: true },
+  { key: "state", header: "State" },
+  { key: "at", header: "At", numeric: true },
+];
+
+function Who({ agent, arrow = false }: { agent?: RunHandoffsAgent; arrow?: boolean }) {
+  if (!agent) return null;
+  return (
+    <span className={styles.who}>
+      {arrow ? <ChevronRight className={styles.arrow} size={14} aria-hidden="true" /> : null}
+      {agent.person ? (
+        <Avatar name={agent.name} src={agent.person.src} initials={agent.person.initials} size="xs" />
+      ) : (
+        <span className={styles.tile} aria-hidden="true">
+          <LucideByName name={agent.icon ?? Bot} size={12} />
+        </span>
+      )}
+      {agent.name}
+    </span>
+  );
+}
+
+/**
+ * Screen: one multi-agent run as a whole page. An app SideNav (in a Drawer below
+ * --grid-breakpoint-md), a PageHeader with Stop run and a … menu, RunLanes (one lane per agent,
+ * task cards, an approval gate) and a Table of handoffs with Reject and Approve on the row that
+ * needs you. Renders its own `<main>`; loading and empty are built in.
+ */
+export function RunHandoffsScreen({
+  run = SAMPLE_RUN,
+  agents = SAMPLE_RUN_AGENTS,
+  handoffs = SAMPLE_HANDOFFS,
+  onApprove,
+  onReject,
+  onStop,
+  onSelectTask,
+  onNavigate,
+  workspace = SAMPLE_RUN_WORKSPACE,
+  user = SAMPLE_RUN_USER,
+  loading = false,
+  empty = false,
+  className,
+}: RunHandoffsScreenProps) {
+  const uid = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useBelow("--grid-breakpoint-md", "64rem");
+  const [navOpen, setNavOpen] = useState(false);
+  const [confirmStop, setConfirmStop] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const noHandoffs = empty || handoffs.length === 0;
+  const agentById = new Map(agents.map((agent) => [agent.id, agent]));
+  // Empty: the lanes keep their agents and the start mark; nothing has been handed on yet.
+  const tasks = noHandoffs ? run.tasks.filter((task) => task.kind === "start").map((task) => ({ ...task, next: [] })) : run.tasks;
+  const steps = run.tasks.filter((task) => (task.kind ?? "task") === "task");
+  const doneSteps = steps.filter((task) => task.status === "done").length;
+  const live = run.status === "running" || run.status === "waiting";
+
+  function go(destination: RunHandoffsDestination) {
+    setNavOpen(false);
+    onNavigate?.(destination);
+  }
+
+  function select(taskId: string | null) {
+    setSelected(taskId);
+    onSelectTask?.(taskId);
+  }
+
+  /** The gate's handoff: the one that lists the task, needs-you first. */
+  function handoffFor(taskId: string): RunHandoff | undefined {
+    const listing = handoffs.filter((item) => item.taskIds?.includes(taskId));
+    return listing.find((item) => item.state === "needs-you") ?? listing[0];
+  }
+
+  /** The chevron: bring the task into view in the lanes and open its popover. */
+  function showInLanes(taskId: string) {
+    const node = rootRef.current?.querySelector<HTMLElement>(`[data-run-node="${CSS.escape(taskId)}"]`);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node?.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
+    select(taskId);
+  }
+
+  const nav = (
+    <SideNav
+      aria-label="App"
+      title={workspace.name}
+      markIcon={workspace.icon}
+      radius="none"
+      showHeader={!narrow}
+      items={NAV.map((item) => ({
+        id: item.id,
+        label: item.label,
+        icon: item.icon,
+        active: item.id === "runs",
+        onClick: () => go(item.id),
+      }))}
+      account={{ name: user.name, secondary: user.email, src: user.src }}
+    />
+  );
+
+  const rows: TableRow[] = handoffs.map((handoff) => {
+    const state = STATE[handoff.state];
+    let what: ReactNode = handoff.what;
+    if (handoff.state === "needs-you") {
+      const subjectId = `${uid}-${handoff.id}-subject`;
+      const rejectId = `${uid}-${handoff.id}-reject`;
+      const approveId = `${uid}-${handoff.id}-approve`;
+      what = (
+        <span className={styles.ask}>
+          <span className={styles.askText}>{handoff.what}</span>
+          <span id={subjectId} className={styles.srOnly}>
+            {subjectOf(handoff.what)}
+          </span>
+          <span className={styles.askActions}>
+            <Button
+              id={rejectId}
+              size="sm"
+              appearance="outline"
+              mode="neutral"
+              aria-labelledby={`${rejectId} ${subjectId}`}
+              onClick={() => onReject?.(handoff.id)}
+            >
+              Reject
+            </Button>
+            <Button id={approveId} size="sm" aria-labelledby={`${approveId} ${subjectId}`} onClick={() => onApprove?.(handoff.id)}>
+              Approve
+            </Button>
+          </span>
+        </span>
+      );
+    }
+    return {
+      from: <Who agent={agentById.get(handoff.from)} />,
+      to: <Who agent={agentById.get(handoff.to)} arrow />,
+      what,
+      state: (
+        <Badge size="sm" tone={state.tone} icon={state.icon}>
+          {state.word}
+        </Badge>
+      ),
+      at: <span className={styles.at}>{handoff.at}</span>,
+    };
+  });
+
+  const table = noHandoffs && !loading ? (
+    <Empty
+      kind="no-data"
+      icon={ArrowRightLeft}
+      title="No handoffs yet"
+      description="Each time an agent passes work on, it shows here."
+      outlined
+    />
+  ) : (
+    <Table
+      aria-label="Handoffs"
+      columns={COLUMNS}
+      rows={loading ? [] : rows}
+      state={loading ? "loading" : undefined}
+      stack
+      headerDivider="none"
+      rowTone={(_, index) => (handoffs[index]?.state === "needs-you" ? "highlight" : "default")}
+      rowActionsAs="icons"
+      rowActions={(_, index) => {
+        const handoff = handoffs[index];
+        const taskId = handoff?.taskIds?.[handoff.taskIds.length - 1];
+        if (!handoff || !taskId) return [];
+        return [
+          {
+            icon: ChevronRight,
+            ariaLabel: `Show ${handoff.what} in the lanes`,
+            appearance: "ghost",
+            mode: "neutral",
+            onClick: () => showInLanes(taskId),
+          },
+        ];
+      }}
+    />
+  );
+
+  const page = (
+    <main
+      className={cx("layout-canvas layout-canvas--sticky-header", styles.page)}
+      aria-label={`Run: ${run.title}`}
+      aria-busy={loading || undefined}
+    >
+      <div className="layout-header">
+        <PageHeader
+          title={run.title}
+          subtitle={
+            loading
+              ? undefined
+              : noHandoffs
+                ? `${RUN_WORD[run.status]} · Nothing handed on yet`
+                : `${RUN_WORD[run.status]} · ${doneSteps} of ${steps.length} steps done`
+          }
+          actions={
+            <>
+              {narrow ? (
+                <IconButton
+                  icon={Menu}
+                  ariaLabel="Menu"
+                  appearance="ghost"
+                  mode="neutral"
+                  aria-expanded={navOpen}
+                  onClick={() => setNavOpen(true)}
+                />
+              ) : null}
+              {live && !loading ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart={CircleStop} onClick={() => setConfirmStop(true)}>
+                  Stop run
+                </Button>
+              ) : null}
+            </>
+          }
+          overflowActions={[
+            {
+              id: "copy",
+              label: "Copy run link",
+              icon: LinkIcon,
+              onSelect: () => void navigator.clipboard?.writeText(window.location.href),
+            },
+            { id: "runs", label: "All runs", icon: List, onSelect: () => go("runs") },
+          ]}
+        />
+      </div>
+      <div className={cx("layout-content", styles.body)}>
+        <RunLanes
+          title={`${run.title}: lanes`}
+          agents={agents}
+          tasks={tasks}
+          loading={loading}
+          selectedTaskId={selected}
+          onSelectTask={select}
+          onApprove={(taskId) => {
+            const handoff = handoffFor(taskId);
+            if (handoff) onApprove?.(handoff.id);
+          }}
+          onReject={(taskId) => {
+            const handoff = handoffFor(taskId);
+            if (handoff) onReject?.(handoff.id);
+          }}
+        />
+        {table}
+      </div>
+      <AlertDialog
+        open={confirmStop}
+        title="Stop this run?"
+        description="Every agent stops where it is. Finished work stays; planned steps don't run."
+        actionLabel="Stop run"
+        actionVariant="danger"
+        onCancel={() => setConfirmStop(false)}
+        onAction={() => {
+          setConfirmStop(false);
+          onStop?.();
+        }}
+      />
+    </main>
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      {...nisthaAttr("run-handoffs")}
+      className={cx("layout-shell layout-shell--inset layout-shell--viewport", styles.shell, className)}
+    >
+      <div className={cx("layout-app", narrow && styles.appNarrow)}>
+        {narrow ? null : nav}
+        {page}
+      </div>
+      {narrow ? (
+        <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={workspace.name} eyebrow="App">
+          {nav}
+        </Drawer>
+      ) : null}
+    </div>
+  );
+}

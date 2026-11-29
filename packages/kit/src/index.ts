@@ -115,6 +115,8 @@ export * from "../ui/RadioGroup";
 export * from "../ui/RedactionPreview";
 export * from "../ui/Resizable";
 export * from "../ui/RunDetail";
+export * from "../ui/RunHandoffsScreen";
+export * from "../ui/RunLanes";
 export * from "../ui/RunningNow";
 export * from "../ui/Scoreboard";
 export * from "../ui/Scorecard";

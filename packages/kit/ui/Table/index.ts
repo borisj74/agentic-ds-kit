@@ -10,5 +10,6 @@ export type {
   TableRowAction,
   TableRowTone,
   TableRowDividers,
+  TableHeaderDivider,
   TableSortValue,
 } from "./Table.types";
