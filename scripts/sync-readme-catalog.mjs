@@ -84,6 +84,7 @@ export const SCREEN_NAMES = {
   "settings-preferences": "SettingsPreferencesScreen",
   "agents-list": "AgentsListScreen",
   "customer-detail": "CustomerDetailScreen",
+  "notifications-inbox": "NotificationsInboxScreen",
   "plan-review": "PlanReviewScreen",
   "review-queue": "ReviewQueueScreen",
   "run-handoffs": "RunHandoffsScreen",

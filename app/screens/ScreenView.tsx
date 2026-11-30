@@ -13,6 +13,7 @@ import playground from "../playground.module.css";
 
 const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "default", label: "Default" },
+  { value: "detail-open", label: "Detail open" },
   { value: "loading", label: "Loading" },
   { value: "empty", label: "Empty" },
   { value: "live", label: "Live" },

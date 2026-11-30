@@ -1511,6 +1511,17 @@
     "summary": "One customer on one page: plan and status, MRR, balance, lifetime value and health, then contacts, invoices, subscriptions, activity and the agents that work on the account, beside an account rail."
   },
   {
+    "id": "notifications-inbox",
+    "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (12 unread · 3 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a search Input and an Unread only Switch) and a ListView grouped by day (Today, Yesterday, Earlier): an icon or the person's Avatar, the title, a one-line preview, the time, Unread and Needs you in words, a kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System) and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The open notification sits beside the list and acts by kind: an ApprovalCard with Approve and Deny, a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box. Below --grid-breakpoint-md a row opens it as the page with Back. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/notifications-inbox.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Every notification on one page: approvals, failed runs, plans, mentions, failed payments and system notes, grouped by day beside the open one, which you act on in place."
+  },
+  {
     "id": "plan-review",
     "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
     "group": "screen",

@@ -1,0 +1,164 @@
+{
+  "id": "notifications-inbox",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Every notification on one page: approvals, failed runs, plans, mentions, failed payments and system notes, grouped by day beside the open one, which you act on in place.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (12 unread · 3 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a search Input and an Unread only Switch) and a ListView grouped by day (Today, Yesterday, Earlier): an icon or the person's Avatar, the title, a one-line preview, the time, Unread and Needs you in words, a kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System) and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The open notification sits beside the list and acts by kind: an ApprovalCard with Approve and Deny, a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box. Below --grid-breakpoint-md a row opens it as the page with Back. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
+  "import": "import { NotificationsInboxScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "one inbox for everything that needs a person: agent approvals, failed runs, plans to review, mentions and failed payments",
+    "the user should act on a notification in place (approve, reply, open the run) and keep their place in the list",
+    "you want the whole page done, with loading, all caught up and filtered empty, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "a bell with a short list in the app header — NotificationStack",
+    "only the agents' approvals and questions inside a page — AgentInbox",
+    "feedback right after an action — Toast",
+    "one approval inline — ApprovalCard"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "button",
+    "segmentedcontrol",
+    "input",
+    "switch",
+    "card",
+    "listview",
+    "badge",
+    "avatar",
+    "dropdownmenu",
+    "approvalcard",
+    "alert",
+    "commentthread",
+    "toast",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "notifications": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, kind: \"approval\" | \"failed-run\" | \"plan\" | \"mention\" | \"payment\" | \"system\", title, preview, day: \"today\" | \"yesterday\" | \"earlier\", time, read?, needsYou?, billing?, agent?: { id, name, icon? }, actor?: { id, name, src?, tone? }, body?, approval?: { title, description?, risk?, action, facts?, status? }, run?: { runId, step?, error }, plan?: { planId, summary, steps, risk? }, payment?: { customerId, customer, invoice, amount, reason }, thread?: { id, author, body, when, parentId? }[] }[]",
+      "note": "Newest first. day picks the group; time is shown as given. kind picks the icon, the kind Badge and the detail. needsYou counts in Needs you (an approval stops needing you once you decide); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard; thread renders a kit CommentThread with a reply box. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 12 unread, 3 need you) when omitted."
+    },
+    "selectedId": {
+      "type": "string",
+      "required": false,
+      "note": "The open notification. Left out, the screen keeps it, with none open first. null closes it."
+    },
+    "onSelect": {
+      "type": "function",
+      "required": false,
+      "note": "(id | null) => void. A row, Open the newest, or null from Back. Opening an unread notification also calls onAction(\"mark-read\", id)."
+    },
+    "filter": {
+      "type": "enum",
+      "values": ["all", "needs-you", "mentions", "agents", "billing"],
+      "required": false,
+      "note": "The filter. Left out, the screen keeps it, starting on All."
+    },
+    "onFilterChange": {
+      "type": "function",
+      "required": false,
+      "note": "(filter) => void. The SegmentedControl, or Clear filters."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id?, value?) => void. action is \"mark-all-read\" from the header (no id); \"mark-read\" | \"mark-unread\" | \"snooze\" | \"mute-agent\" | \"archive\" from a row menu or the detail menu, with the notification id; \"approve\" | \"deny\" from the ApprovalCard; \"reply\" from a mention's thread, with the reply text as value. Archive and Snooze take the row out of the list; each action says what changed in a kit Toast."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"inbox\" | \"agents\" | \"runs\" | \"customers\" | \"settings\"), \"settings\" with { section: \"notifications\" } from the header IconButton and All caught up, or from a detail \"run\" ({ runId, agentId }: Run / Handoffs), \"plan\" ({ planId, agentId }: Plan review), \"customer\" ({ customerId }: Customer detail) and \"agent\" ({ agentId })."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The title stays (no count line, filters and Mark all read disabled); the list and the detail are Skeletons; main is aria-busy."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "All caught up: kit Empty with Notification settings, whatever notifications holds. Also shown when notifications is empty."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "detail-open",
+      "needs-attention",
+      "filtered-empty"
+    ],
+    "notification": [
+      "approval (Badge Approval, warning tone, ShieldQuestion; the detail is a kit ApprovalCard)",
+      "failed run (Badge Failed run, danger tone, CircleX; the detail has a danger Alert and Open run)",
+      "plan (Badge Plan, info tone, ListChecks; the detail has the steps and Review plan)",
+      "mention (Badge Mention, primary tone, the person's Avatar; the detail is a kit CommentThread with a reply box)",
+      "payment failed (Badge Payment failed, danger tone, CreditCard; the detail has a danger Alert and Open <customer>)",
+      "system (Badge System, neutral tone, Info or the agent's icon; the detail has Open <agent> when an agent sent it)",
+      "unread (Unread in words on the row)",
+      "needs you (Needs you in words on the row, warning tone, and a Needs you Badge in the detail)"
+    ],
+    "layout": [
+      "the list beside the open notification (--grid-breakpoint-md and wider, layout-split--secondary); with none open, kit Empty with Open the newest",
+      "the list on its own, rows that drill, and the open notification as the page under a Back bar (below --grid-breakpoint-md)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named Inbox; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the open notification's title is an h2 beside the list and the h1 when it is the page below --grid-breakpoint-md",
+      "The filters sit in a search landmark named Filter notifications; the SegmentedControl is a radiogroup named Show and each option says its count",
+      "The list is one kit ListView (a listbox at --grid-breakpoint-md and wider) named for the filter, with a group per day; Up and Down move between rows, Home and End jump",
+      "Unread and Needs you are words in each row's name, not a dot or a colour; the kind Badge says the kind in words beside an icon; never colour alone",
+      "Row menus are named Actions for the notification title; the detail menu is named More actions for the notification title and holds the same actions, so they work by keyboard",
+      "The menus close on Escape and return focus to the control that opened them",
+      "Mark read, Mark unread, Mark all read, Archive, Snooze, Mute, Approve, Deny and Reply sent are said in a kit Toast (role=status, polite)",
+      "Archive and Snooze open the next notification when the archived one was open; from a row menu focus moves to the next row, or to the list when it was the last",
+      "Below --grid-breakpoint-md opening a row moves focus to the notification's title, and Back (a nav named Back) returns focus to that row",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the list beside the open notification (layout-split--secondary); the open notification stays in view while the list scrolls",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer, the list fills the page, rows drill, and the open notification is the page under a Back bar",
+    "Below --grid-breakpoint-sm: the search goes on its own row; the SegmentedControl scrolls sideways when the counts don't fit",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; the open notification's one action (Approve, Open run, Review plan or Open the customer) is the only one",
+    "Do not show unread, needs you or a kind by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<NotificationsInboxScreen notifications={notifications} selectedId={openId} onSelect={setOpenId} filter={filter} onFilterChange={setFilter} onAction={(action, id, value) => handle(action, id, value)} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}
