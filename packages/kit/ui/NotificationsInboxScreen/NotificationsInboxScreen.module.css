@@ -1,0 +1,150 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide, with the list beside the open notification (layout-split--secondary). Below
+   --grid-breakpoint-md the nav moves into a kit Drawer, the list fills the page and a row opens the
+   notification as the page, under a Back bar. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* Filter, search and Unread only on one row that wraps. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm) var(--space-gap-md);
+  min-width: 0;
+}
+
+.segments {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.search {
+  flex: 1 1 calc(var(--space-16) * 4);
+  max-width: calc(var(--space-16) * 6);
+  min-width: 0;
+}
+
+.unread {
+  flex: 0 0 auto;
+}
+
+/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row. */
+@media (width < 40rem) {
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+.split {
+  min-width: 0;
+}
+
+.list {
+  min-width: 0;
+}
+
+/* The open notification stays in view while the list scrolls. */
+.pane {
+  position: sticky;
+  top: var(--space-inset-md);
+  min-width: 0;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.detailTitle {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-lg);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+  border-radius: var(--radius-control-sm);
+}
+
+.titlePage {
+  font-size: var(--type-size-heading);
+  line-height: var(--type-line-heading);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-xs) var(--space-gap-sm);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.text {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
+}
+
+/* Below md with a notification open: the Back bar in place of the page header. */
+.topbar {
+  display: flex;
+  align-items: center;
+}

@@ -15699,7 +15699,7 @@
         "customer": {
           "type": "object",
           "required": false,
-          "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email <billing contact>. The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
+          "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email plus the billing contact's name (\"Email Priya Shah\"). The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
         },
         "invoices": {
           "type": "array",
@@ -15762,6 +15762,98 @@
           "type": "boolean",
           "default": false,
           "note": "The breadcrumb and the title stay (Badges left out, actions disabled); the Scorecards, the tab and the rail are Skeletons; main is aria-busy."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
+    },
+    {
+      "id": "notifications-inbox",
+      "group": "screen",
+      "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (12 unread · 3 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a search Input and an Unread only Switch) and a ListView grouped by day (Today, Yesterday, Earlier): an icon or the person's Avatar, the title, a one-line preview, the time, Unread and Needs you in words, a kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System) and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The open notification sits beside the list and acts by kind: an ApprovalCard with Approve and Deny, a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box. Below --grid-breakpoint-md a row opens it as the page with Back. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
+      "useWhen": [
+        "one inbox for everything that needs a person: agent approvals, failed runs, plans to review, mentions and failed payments",
+        "the user should act on a notification in place (approve, reply, open the run) and keep their place in the list",
+        "you want the whole page done, with loading, all caught up and filtered empty, and only need to pass data and callbacks"
+      ],
+      "doNotUseWhen": [
+        "a bell with a short list in the app header — NotificationStack",
+        "only the agents' approvals and questions inside a page — AgentInbox",
+        "feedback right after an action — Toast",
+        "one approval inline — ApprovalCard"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; the open notification's one action (Approve, Open run, Review plan or Open the customer) is the only one",
+        "Do not show unread, needs you or a kind by colour alone",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "notifications": {
+          "type": "array",
+          "required": false,
+          "note": "Newest first. day picks the group; time is shown as given. kind picks the icon, the kind Badge and the detail. needsYou counts in Needs you (an approval stops needing you once you decide); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard; thread renders a kit CommentThread with a reply box. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 12 unread, 3 need you) when omitted."
+        },
+        "selectedId": {
+          "type": "string",
+          "required": false,
+          "note": "The open notification. Left out, the screen keeps it, with none open first. null closes it."
+        },
+        "onSelect": {
+          "type": "function",
+          "required": false,
+          "note": "(id | null) => void. A row, Open the newest, or null from Back. Opening an unread notification also calls onAction(\"mark-read\", id)."
+        },
+        "filter": {
+          "type": "enum",
+          "values": [
+            "all",
+            "needs-you",
+            "mentions",
+            "agents",
+            "billing"
+          ],
+          "required": false,
+          "note": "The filter. Left out, the screen keeps it, starting on All."
+        },
+        "onFilterChange": {
+          "type": "function",
+          "required": false,
+          "note": "(filter) => void. The SegmentedControl, or Clear filters."
+        },
+        "onAction": {
+          "type": "function",
+          "required": false,
+          "note": "(action, id?, value?) => void. action is \"mark-all-read\" from the header (no id); \"mark-read\" | \"mark-unread\" | \"snooze\" | \"mute-agent\" | \"archive\" from a row menu or the detail menu, with the notification id; \"approve\" | \"deny\" from the ApprovalCard; \"reply\" from a mention's thread, with the reply text as value. Archive and Snooze take the row out of the list; each action says what changed in a kit Toast."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"inbox\" | \"agents\" | \"runs\" | \"customers\" | \"settings\"), \"settings\" with { section: \"notifications\" } from the header IconButton and All caught up, or from a detail \"run\" ({ runId, agentId }: Run / Handoffs), \"plan\" ({ planId, agentId }: Plan review), \"customer\" ({ customerId }: Customer detail) and \"agent\" ({ agentId })."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The title stays (no count line, filters and Mark all read disabled); the list and the detail are Skeletons; main is aria-busy."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "All caught up: kit Empty with Notification settings, whatever notifications holds. Also shown when notifications is empty."
         },
         "className": {
           "type": "string",

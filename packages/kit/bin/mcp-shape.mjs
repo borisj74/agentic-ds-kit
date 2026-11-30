@@ -7,8 +7,8 @@
 /** Default and maximum page sizes. A missing `limit` returns everything (after filters). */
 export const MAX_LIMIT = 500;
 
-/** First sentence of a purpose line, capped so a summary row stays short. */
-export function shortPurpose(text, max = 100) {
+/** First sentence of a purpose line, capped at 80 characters so a summary row stays one short line; get_component has the whole purpose. */
+export function shortPurpose(text, max = 80) {
   if (typeof text !== "string") return text;
   const sentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
   if (sentence.length <= max) return sentence;

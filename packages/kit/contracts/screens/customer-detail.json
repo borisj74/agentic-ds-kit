@@ -44,7 +44,7 @@
       "type": "object",
       "required": false,
       "shape": "{ id, name, initials?, src?, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"accent\", plan, status: \"active\" | \"past-due\" | \"churn-risk\", since, mrr, mrrChange?, balanceDue, lifetimeValue, health, owner: { name, email?, src?, tone? }, tags?: string[], nextRenewal?: { date, amount }, contacts?: { id, name, role, email?, phone?, src?, tone?, billing? }[], billing?: { address?, paymentMethod?, terms?, currency?, taxId? }, notes?: { id, author: { name, email?, src?, tone? }, body, when }[] } | null",
-      "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email <billing contact>. The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
+      "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email plus the billing contact's name (\"Email Priya Shah\"). The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
     },
     "invoices": {
       "type": "array",
@@ -157,13 +157,13 @@
   "a11y": {
     "element": "div",
     "requirements": [
-      "Renders its own <main> named for the customer; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "Renders its own main landmark, named with the customer's name; the app SideNav is an aside named App. Don't wrap the screen in another main",
       "The Breadcrumb is a nav named Breadcrumb; Customers is a button that calls onNavigate(\"customers\")",
       "PageHeader title is the page h1; tab panel and rail Cards are h2",
-      "Tabs is a kit tablist named \"<customer> sections\" with its own tabpanel; arrow keys move between tabs and the Invoices tab says its count",
+      "Tabs is a kit tablist named with the customer's name and sections (\"Acme Logistics sections\") with its own tabpanel; arrow keys move between tabs and the Invoices tab says its count",
       "The account rail is an aside named Account",
       "Status is a Badge with the word and an icon everywhere (customer, invoice, subscription, agent); an overdue invoice says how late in words; the health Meter has Good, Fair or At risk beside it; never colour alone",
-      "The header row menu is named \"More actions for <customer>\"; invoice row menus are named \"Actions for <invoice>\"; Email, View run and Open agent buttons name the contact or agent",
+      "The header row menu is named More actions for and the customer's name (\"More actions for Acme Logistics\"); invoice row menus are named Actions for and the invoice number (\"Actions for INV-1048\"); Email, View run and Open agent buttons name the contact or agent",
       "The row menus work by keyboard, close on Escape and return focus to the control that opened them",
       "Delete asks first in a kit AlertDialog with Delete customer as the danger action",
       "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
