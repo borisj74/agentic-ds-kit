@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { ScreenState } from "@/lib/screens";
 import { AgentChatWorkspaceDemo } from "./AgentChatWorkspaceDemo";
 import { AgentsListDemo } from "./AgentsListDemo";
+import { BillingOpsCommandCenterDemo } from "./BillingOpsCommandCenterDemo";
 import { CustomerDetailDemo } from "./CustomerDetailDemo";
 import { AuditLogDemo } from "./AuditLogDemo";
 import { NotificationsInboxDemo } from "./NotificationsInboxDemo";
@@ -15,6 +16,7 @@ import { WorkflowBuilderDemo } from "./WorkflowBuilderDemo";
 export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>> = {
   "agent-chat-workspace": AgentChatWorkspaceDemo,
   "agents-list": AgentsListDemo,
+  "billing-ops-command-center": BillingOpsCommandCenterDemo,
   "customer-detail": CustomerDetailDemo,
   "audit-log": AuditLogDemo,
   "notifications-inbox": NotificationsInboxDemo,

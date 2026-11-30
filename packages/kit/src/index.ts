@@ -162,6 +162,7 @@ export * from "../ui/NotificationStack";
 export * from "../ui/NotificationsInboxScreen";
 export * from "../ui/AuditLogScreen";
 export * from "../ui/AgentChatWorkspaceScreen";
+export * from "../ui/BillingOpsCommandCenterScreen";
 export * from "../ui/WorkflowBuilderScreen";
 export * from "../ui/SetupGuide";
 export * from "../ui/CommentThread";
