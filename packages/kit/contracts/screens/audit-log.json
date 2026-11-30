@@ -1,0 +1,193 @@
+{
+  "id": "audit-log",
+  "kind": "screen",
+  "category": "Settings",
+  "summary": "Every action by people and agents: who did what, to which record, and when.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and a Table of events with the first column frozen: Time (sortable; relative, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with tone, icon and word: Created, Updated, Deleted, Approved, Denied, Ran, Signed in, Sign-in failed, Permission changed), Resource (a link to Customer detail, Agents, Plan review or Settings), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A row opens the event Drawer: what changed as Field / Before / After, the request, the linked run (Run / Handoffs) and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
+  "import": "import { AuditLogScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "admins need one record of what people and agents did in the workspace: sign-ins, changes, deletes, approvals, permission changes and agent runs",
+    "an agent acts for a person and the log should say both",
+    "you want the whole page done, with loading, empty and filtered empty, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "a short feed of recent activity inside a page — ActivityFeed",
+    "one record's own history, like an invoice — ActivityFeed with variant history",
+    "one agent run step by step — RunDetail",
+    "what an agent did to guardrails in one run — GuardrailLog"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "daterangepicker",
+    "button",
+    "segmentedcontrol",
+    "input",
+    "select",
+    "table",
+    "listview",
+    "badge",
+    "avatar",
+    "section",
+    "toast",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "events": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, at, when?, actor: { kind: \"person\" | \"agent\" | \"system\", id, name, src?, tone?, icon?, onBehalfOf?: { id, name } }, action: \"created\" | \"updated\" | \"deleted\" | \"approved\" | \"denied\" | \"ran\" | \"signed-in\" | \"permission-changed\", outcome?: \"success\" | \"failed\", resource?: { type: \"agent\" | \"customer\" | \"invoice\" | \"plan\" | \"setting\", id, label, customerId?, agentId? }, summary, source: { ip?, client }, changes?: { field, before?, after? }[], request?: { method, path, requestId, userAgent? }, run?: { runId, agentId } }[]",
+      "note": "The events in the range, newest first. at is an ISO 8601 time: it sorts Time and fills the time element and the exact time (UTC). when is the relative time, shown as given (like 12 min ago); left out, the exact time shows. A failed signed-in reads Sign-in failed (danger); any other failed action adds failed to its word. changes fill What changed in the Drawer (before left out reads Not set, after left out reads Removed). Sample Northwind log (20 events over 14–20 November) when omitted."
+    },
+    "selectedId": {
+      "type": "string",
+      "required": false,
+      "note": "The event open in the Drawer. Left out, the screen keeps it, with none open first. null closes it."
+    },
+    "onSelect": {
+      "type": "function",
+      "required": false,
+      "note": "(id | null) => void. The Time button, a card, View details, or null when the Drawer closes."
+    },
+    "filters": {
+      "type": "object",
+      "required": false,
+      "shape": "{ actorKind: \"all\" | \"people\" | \"agents\" | \"system\", query: string, actorId: string, action: action | \"all\", resource: resource type | \"all\" }",
+      "note": "The filters. Left out, the screen keeps them, starting on All with no search. Filtering is over the loaded events."
+    },
+    "onFiltersChange": {
+      "type": "function",
+      "required": false,
+      "note": "(filters) => void. Any filter control, Filter by the actor from a row menu, or Clear filters."
+    },
+    "range": {
+      "type": "object",
+      "required": false,
+      "shape": "{ start: string, end?: string }",
+      "note": "The date range, YYYY-MM-DD, shown in the DateRangePicker. Left out, the screen keeps it, starting on 14–20 November (the sample)."
+    },
+    "onRangeChange": {
+      "type": "function",
+      "required": false,
+      "note": "(range) => void. The DateRangePicker's Apply. Fetch the events for the new range."
+    },
+    "onExport": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Export CSV in the header. Hidden when there are no events."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id) => void. action is \"view\" | \"copy-id\" | \"filter-actor\" from a row menu, or \"copy-id\" | \"open-resource\" from the Drawer, with the event id. Copy event ID writes the id to the clipboard; Copy and Filter are said in a kit Toast."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"inbox\" | \"customers\" | \"agents\" | \"runs\" | \"settings\" | \"audit-log\"), or from a resource link or Open resource \"customer\" ({ customerId, invoiceId? }: Customer detail; an invoice opens its customer), \"agent\" ({ agentId }), \"plan\" ({ planId, agentId }: Plan review) and \"settings\" ({ section }), or \"run\" ({ runId, agentId }: Run / Handoffs) from the Drawer's linked run."
+    },
+    "hasMore": {
+      "type": "boolean",
+      "default": false,
+      "note": "More events exist past the loaded ones: shows Load more under the Table when onLoadMore is set."
+    },
+    "onLoadMore": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Load more: fetch the next page and append it to events. The button reads Loading… until events grows or hasMore turns false."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand and the subtitle's workspace. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The title, range and filters stay (disabled, no counts); the Table rows are Skeletons; main is aria-busy."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "No events yet: kit Empty, whatever events holds. Also shown when events is empty."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "drawer-open",
+      "agents-only",
+      "filtered-empty"
+    ],
+    "event": [
+      "created (Badge Created, success tone, Plus)",
+      "updated (Badge Updated, info tone, Pencil; the Drawer shows What changed)",
+      "deleted (Badge Deleted, danger tone, Trash2)",
+      "approved (Badge Approved, success tone, CircleCheck)",
+      "denied (Badge Denied, neutral tone, Ban)",
+      "ran (Badge Ran, primary tone, Play)",
+      "signed in (Badge Signed in, neutral tone, LogIn)",
+      "sign-in failed (Badge Sign-in failed, danger tone, ShieldX; the Drawer has the danger tone)",
+      "permission changed (Badge Permission changed, warning tone, KeyRound; the Drawer has the warning tone)",
+      "agent on behalf of a person (Agent, on behalf of Priya Shah under the agent's name)"
+    ],
+    "layout": [
+      "the Table with every column (--grid-breakpoint-lg and wider)",
+      "the Table without IP / source, which stays in the Drawer (below --grid-breakpoint-lg)",
+      "the Table without Details and IP / source; the Drawer title is the event summary (below --grid-breakpoint-md)",
+      "a ListView of cards: the summary, the actor and resource, then the action word and time, in danger or warning words where the Badge would be (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named Audit log; the app nav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the Drawer title is the event summary",
+      "The filters sit in a search landmark named Filter events; the SegmentedControl is a radiogroup named Show and each option says its count; the Selects are named Actor, Action type and Resource",
+      "The Table has a caption with the workspace, the range, the filters in words and how many events show",
+      "Each time is a time element with a datetime attribute and the exact time as its title; the exact time is also written out in the Drawer",
+      "The action is a word beside an icon in a Badge, and Sign-in failed, Deleted and Permission changed say so in words; never colour alone",
+      "What changed is a table with Field, Before and After headers; a missing value reads Not set or Removed, so the change reads as text, not colour",
+      "Row menus are named Actions for the actor, action and time, like Actions for Dana Whit, Approved, 8 min ago",
+      "The Drawer returns focus to the control that opened it when it closes",
+      "Copy event ID and Filter by the actor are said in a kit Toast (role=status, polite)",
+      "/ puts focus in search when focus is not in a field",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-md and wider): the app nav on the canvas, the page on the inset panel, the Table with the first column frozen when it scrolls sideways; below --grid-breakpoint-lg IP / source moves to the Drawer",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer and the Table drops Details and IP / source (the Drawer has both)",
+    "Below --grid-breakpoint-sm: the Table becomes a ListView of cards that open the Drawer, which fills the screen; search goes on its own row and the Selects share the rows under it",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a solid primary Button to the page; Open resource in the Drawer is the only one",
+    "Do not show an action or a failure by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AuditLogScreen events={events} selectedId={openId} onSelect={setOpenId} filters={filters} onFiltersChange={setFilters} range={range} onRangeChange={setRange} onExport={exportCsv} onAction={(action, id) => handle(action, id)} onNavigate={(to, detail) => go(to, detail)} hasMore={hasMore} onLoadMore={loadMore} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

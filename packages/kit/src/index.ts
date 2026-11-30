@@ -160,6 +160,7 @@ export * from "../ui/ChangeSummary";
 export * from "../ui/ExperimentCard";
 export * from "../ui/NotificationStack";
 export * from "../ui/NotificationsInboxScreen";
+export * from "../ui/AuditLogScreen";
 export * from "../ui/SetupGuide";
 export * from "../ui/CommentThread";
 export * from "../ui/CommentsPanel";
