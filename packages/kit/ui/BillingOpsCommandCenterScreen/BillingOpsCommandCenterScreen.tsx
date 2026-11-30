@@ -35,6 +35,7 @@ import type { ListViewItem } from "../ListView/ListView.types";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
 import { Scoreboard } from "../Scoreboard";
+import type { ScorecardProps } from "../Scorecard/Scorecard.types";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { Toast } from "../Toast";
@@ -315,22 +316,38 @@ export function BillingOpsCommandCenterScreen({
 
   /* ----- KPIs ----- */
 
-  const kpis = (
-    <Scoreboard
-      aria-label="Key figures"
-      items={metrics.map((metric) => ({
-        label: metric.label,
-        value: metric.value,
-        delta: metric.delta,
-        trend: metric.trend,
-        goodWhen: metric.goodWhen,
-        hint: metric.hint,
-        sparkline: metric.sparkline,
-        size: phone ? "sm" : "md",
-        ...(incident && metric.id === "failed" ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
-      }))}
-    />
-  );
+  /* Collected shows how much of what was billed came in (a Meter, from the chart's last point);
+     Overdue gets the reference sparkline with the range's dates; Failed payments says how many
+     runs are critical (or Run failed during an incident). */
+  const lastBilled = chart.billed[chart.billed.length - 1] ?? 0;
+  const lastCollected = chart.collected[chart.collected.length - 1] ?? 0;
+  const dates: [string, string] = [chart.labels[0] ?? "", chart.labels[chart.labels.length - 1] ?? ""];
+  const billedValue = metrics.find((metric) => metric.id === "billed")?.value ?? money.format(lastBilled);
+  const criticalRuns = failedRuns.filter((item) => item.severity === "critical").length;
+
+  const scorecard = (metric: (typeof metrics)[number]): ScorecardProps => {
+    const card: ScorecardProps = {
+      label: metric.label,
+      value: metric.value,
+      delta: metric.delta,
+      trend: metric.trend,
+      goodWhen: metric.goodWhen,
+      hint: metric.hint,
+      sparkline: metric.sparkline,
+      size: phone ? "sm" : "md",
+    };
+    if (metric.id === "collected" && lastBilled > 0) {
+      return { ...card, sparkline: undefined, meter: { value: lastCollected, max: lastBilled, label: `of ${billedValue} billed` } };
+    }
+    if (metric.id === "overdue" && dates[0]) {
+      return { ...card, sparklineVariant: "reference", sparklineDates: dates, highlightLast: 3 };
+    }
+    if (metric.id === "failed" && incident) return { ...card, badge: "Run failed", badgeTone: "danger" };
+    if (metric.id === "failed" && criticalRuns) return { ...card, badge: `${criticalRuns} critical`, badgeTone: "danger" };
+    return card;
+  };
+
+  const kpis = <Scoreboard aria-label="Key figures" items={metrics.map(scorecard)} />;
 
   /* ----- Needs attention ----- */
 
@@ -367,7 +384,6 @@ export function BillingOpsCommandCenterScreen({
         label="Needs attention, by severity"
         size="sm"
         interaction="drill"
-        flush
         truncate="secondary"
         groups={attentionGroups}
         items={attentionGroups.flatMap((group) =>
@@ -410,7 +426,7 @@ export function BillingOpsCommandCenterScreen({
         <ListView
           label="Agent actions waiting for your approval"
           size="sm"
-          flush
+          interaction="drill"
           truncate={phone ? "both" : "secondary"}
           items={pending.map((approval) => ({
             id: approval.id,
@@ -421,6 +437,7 @@ export function BillingOpsCommandCenterScreen({
             primaryAction: { id: "review", label: "Review", actionLabel: `Review ${approval.title}` },
           }))}
           onAction={(id) => openRow("approval", id)}
+          onOpen={(id) => openRow("approval", id)}
         />
       ) : (
         <Empty kind="no-data" size="sm" icon={CircleCheck} title="Nothing waiting on you" description="Agents ask here before they move money or email a customer." />

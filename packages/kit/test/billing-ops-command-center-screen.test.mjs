@@ -74,6 +74,15 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.ok(out.includes("42 invoices"));
   });
 
+  test("KPIs: Collected as a Meter of billed, Overdue dates, Failed payments critical count", () => {
+    const out = render();
+    assert.ok(out.includes("of $1.24M billed"));
+    assert.ok(out.includes("role=\"progressbar\""));
+    assert.ok(out.includes("Nov 3") && out.includes("Nov 30"));
+    assert.ok(out.includes(">1 critical<"));
+    assert.ok(!render({ incident: { runId: "run-2291", title: "x", affectedIds: [] } }).includes(">1 critical<"));
+  });
+
   test("range today: the KPIs and subtitle follow", () => {
     const out = render({ range: "today" });
     assert.ok(out.includes("$48.2K"));
