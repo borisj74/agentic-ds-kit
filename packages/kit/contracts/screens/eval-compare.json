@@ -1,0 +1,220 @@
+{
+  "id": "eval-compare",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Decide whether a new agent version is better before it rolls out: both versions on the same cases, the difference at a glance, each case side by side, and Promote.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts over the case table (a pass, fail or error Badge for each version, score and cost change), a case Drawer with the input, both outputs as a split InlineDiff and the grader note (the expected answer and why it passed or failed), and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+  "import": "import { EvalCompareScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "a new prompt, model or tool version ran on the same fixed cases as the live one and a person decides whether to roll it out",
+    "the decision needs the gain, the cost and the regression risk side by side, with every case one click away",
+    "you want the whole page done, with running, loading, empty and error states, and only need to pass the run and callbacks"
+  ],
+  "doNotUseWhen": [
+    "the eval inside your own page or panel — EvalSuite",
+    "a live traffic split between variants — ExperimentCard",
+    "one run's steps and metrics — RunDetail",
+    "approving an agent's plan before it runs — PlanReviewScreen"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "breadcrumb",
+    "badge",
+    "evalsuite",
+    "scoreboard",
+    "scorecard",
+    "segmentedcontrol",
+    "datatable",
+    "inlinediff",
+    "alert",
+    "approvalcard",
+    "button",
+    "toast",
+    "empty",
+    "loaderror",
+    "skeleton"
+  ],
+  "props": {
+    "run": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, agent, dataset, baseline: { label, metrics: { passRate, avgCost, p50LatencyMs } }, candidate: same, cases: EvalCase[], status?: \"running\" | \"done\", progress?, live?: \"baseline\" | \"candidate\", currency? }",
+      "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. Sample Collections agent A vs B on 50 invoices when omitted."
+    },
+    "view": {
+      "type": "enum",
+      "values": [
+        "regressions",
+        "improvements",
+        "all"
+      ],
+      "required": false,
+      "note": "Which cases the table shows. Uncontrolled when omitted: Regressions while a regression waits for review, else All."
+    },
+    "onViewChange": {
+      "type": "function",
+      "required": false,
+      "note": "(view) => void."
+    },
+    "onRunEval": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Run eval, the solid primary of the empty state (kit Empty first-use)."
+    },
+    "onRerun": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Re-run, outline, in the block footer."
+    },
+    "onAcceptExpected": {
+      "type": "function",
+      "required": false,
+      "note": "(caseId) => void. Accept as new expected in the case Drawer. The screen marks the case reviewed."
+    },
+    "onFlag": {
+      "type": "function",
+      "required": false,
+      "note": "(caseId) => void. Flag case in the case Drawer. The screen marks the case reviewed."
+    },
+    "onPromote": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Promote <candidate> on the ApprovalCard, the page's one solid primary (or ⌘/Ctrl+Enter in the card). The screen shows the live state and a Toast with Undo."
+    },
+    "onKeepCurrent": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Keep <baseline> on the ApprovalCard (outline, or Escape in the card)."
+    },
+    "onUndoPromote": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Undo on the promoted Toast. The decision goes back to pending."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Northwind when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Example person when omitted."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination) => void. destination is \"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\" (app nav rows; \"agents\" also from the breadcrumb)."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Nav and PageHeader stay; Skeletons for the strip, the table and the decision (one Loading eval label); main is aria-busy."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "Kit Empty (first-use) \"No eval runs yet\" with the solid Run eval in place of the results. Also shown when run.cases is []."
+    },
+    "error": {
+      "type": "object",
+      "required": false,
+      "shape": "{ message: string, reference?: string }",
+      "note": "The run failed to load: kit LoadError (lg) with the message, the reference and Try again in place of the results."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Try again on the LoadError."
+    },
+    "simulate": {
+      "type": "string",
+      "required": false,
+      "values": [
+        "live",
+        "default",
+        "loading",
+        "empty",
+        "running",
+        "regression",
+        "promoted",
+        "error"
+      ],
+      "note": "Demo only. \"live\" plays the sample story (the run fills in while the strip ticks, it ends with one regression and the table opens on it, the regression is reviewed and the decision docks, then B is promoted and goes live) and holds the last beat; a page state id shows that state still. The story's sample data wins over data props; callbacks still fire. With prefers-reduced-motion the last beat shows at once."
+    },
+    "simulatePaused": {
+      "type": "boolean",
+      "default": false,
+      "note": "Demo only. Holds the live story on its current beat; false plays on from there. The story also waits while the tab is hidden."
+    },
+    "onSimulateEnd": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Demo only. The live story reached its last beat (at once with reduced motion)."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "running",
+      "regression",
+      "promoted",
+      "error"
+    ],
+    "run": [
+      "running (the block's Progress, \"Running n of N cases\"; the strip shows the numbers so far; no decision yet; main is aria-busy)",
+      "results (default: done, every regression reviewed; the ApprovalCard is pending with the gain, cost and regression risk; the table on All)",
+      "regression (a case passed with the baseline and fails with the candidate and nobody reviewed it: a warning Alert in the decision's place names it, the table opens on Regressions)",
+      "promoted (the ApprovalCard's resolved row, the header Badge says <candidate> live in success, a Toast with Undo)",
+      "kept (Keep <baseline>: the ApprovalCard's resolved row, an info Toast)"
+    ],
+    "layout": [
+      "the block full width, the decision under it at most --grid-width-sm wide (the case table needs the width; it scrolls sideways in its frame when narrower)",
+      "the nav in a left Drawer (below --grid-breakpoint-md)",
+      "the strip stacks and the case Drawer's outputs stack (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named by the run title; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the EvalSuite section has its h2; the decision is an aside named Decision",
+      "Results, reviews and deltas are words (Pass / Fail / Error, To review / Accepted / Flagged, Better / Worse), and which version is live is a Badge in words, never colour alone",
+      "Promote is the ApprovalCard's Approve: ⌘/Ctrl+Enter approves and Escape keeps the baseline while focus is in the card",
+      "While a regression waits for review the decision is a warning Alert that names the case in text, so Promote is not offered",
+      "running sets aria-busy on main and the block announces progress in a status region; loading says Loading eval once",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "No motion of its own; the live story's motion comes from the kit's live motion tokens and stops with reduced motion"
+    ]
+  },
+  "responsive": [
+    "Wide: SideNav on the canvas, the page on the inset panel; the EvalSuite block takes the full width and the decision follows it, at most --grid-width-sm wide",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer behind a Menu IconButton",
+    "Below --grid-breakpoint-sm: the subtitle wraps, the strip stacks, the case table scrolls sideways in its frame and the case Drawer's outputs stack",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose EvalSuite yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Promote on the ApprovalCard is the only one (Run eval in the empty state)",
+    "Do not offer Promote while a regression is unreviewed",
+    "Do not add a Regressions tile to the strip; the view tabs carry the counts",
+    "Do not show results, deltas or the live version by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<EvalCompareScreen run={run} onRerun={rerun} onAcceptExpected={accept} onFlag={flag} onPromote={promote} onKeepCurrent={keep} onUndoPromote={undo} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

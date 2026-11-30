@@ -1,0 +1,49 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The EvalSuite block
+   takes the full width (its case table needs it) and the decision comes after it. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.header:global(.layout-header) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
+.header > .pageHeader {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.suite {
+  min-width: 0;
+}
+
+/* The decision after the cases: as wide as the ApprovalCard reads well, never wider than the page. */
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  width: 100%;
+  max-width: var(--grid-width-sm);
+  min-width: 0;
+}
