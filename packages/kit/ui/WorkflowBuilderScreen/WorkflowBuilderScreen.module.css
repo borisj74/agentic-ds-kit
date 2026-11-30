@@ -315,6 +315,17 @@
   --connector: var(--border-brand);
 }
 
+/* Junction ports where the stem meets the split bar and where the merge bar meets the line out. Two
+   paths' colours meet there, so a port marks the joint instead of a bare grey-to-brand seam.
+   Each is centred on its bar (the bar is --border-200 thick). */
+.junction {
+  inset-block-end: calc((var(--space-2) / 2 + var(--border-200) / 2) * -1);
+}
+
+.mergePort {
+  inset-block-end: calc(var(--border-200) / 2 - var(--space-2) / 2);
+}
+
 /* The paths side by side: equal columns, none narrower than --layout-sidebar, so cards keep their
    content. Narrower than two of those, the paths stack (below). Columns stretch to the same height so
    both paths rise back to the merge bar at the same line. */
@@ -499,7 +510,9 @@
 
   .cardPort,
   .tail,
-  .rise {
+  .rise,
+  .junction,
+  .mergePort {
     display: none;
   }
 
@@ -603,7 +616,9 @@
 
   .cardPort,
   .tail,
-  .rise {
+  .rise,
+  .junction,
+  .mergePort {
     display: none;
   }
 

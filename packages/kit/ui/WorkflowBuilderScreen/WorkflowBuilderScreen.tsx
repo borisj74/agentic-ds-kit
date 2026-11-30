@@ -898,6 +898,7 @@ export function WorkflowBuilderScreen({
                   <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
                     <span className={cx(styles.port, styles.portStart)} />
                     <span className={styles.stem} />
+                    <span className={cx(styles.port, styles.junction)} />
                   </div>
                   <div className={cx(styles.branches, taken.has(step.id) && styles.splitActive, merges && styles.branchesMerge)}>
                     {step.branches.map((branch, branchIndex) => {
@@ -937,6 +938,7 @@ export function WorkflowBuilderScreen({
                         </section>
                       );
                     })}
+                    {merges ? <span className={cx(styles.port, styles.mergePort)} aria-hidden="true" /> : null}
                   </div>
                 </>
               ) : null}
