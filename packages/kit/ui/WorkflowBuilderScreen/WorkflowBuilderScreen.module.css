@@ -315,9 +315,8 @@
   --connector: var(--border-brand);
 }
 
-/* Junction ports where the stem meets the split bar and where the merge bar meets the line out. Two
-   paths' colours meet there, so a port marks the joint instead of a bare grey-to-brand seam.
-   Each is centred on its bar (the bar is --border-200 thick). */
+/* Junction ports where the stem meets the split bar and where the merge bar meets the line out, so
+   the T reads as a joint, not a seam. Each is centred on its bar (the bar is --border-200 thick). */
 .junction {
   inset-block-end: calc((var(--space-2) / 2 + var(--border-200) / 2) * -1);
 }
@@ -329,8 +328,8 @@
 /* The paths side by side: equal columns, none narrower than --layout-sidebar, so cards keep their
    content. Narrower than two of those, the paths stack (below). Columns stretch to the same height so
    both paths rise back to the merge bar at the same line. */
-/* --rail: the Condition's own colour (brand once a test run took a path), for everything the paths
-   share when stacked: the rail, its elbows and the turn back into the next step. */
+/* --rail: the Condition's own colour (brand once a test run took a path), for every connector in its
+   paths: drops, bars, links, ports, the stacked rail and the merge. */
 .branches {
   --rail: var(--connector, var(--border-strong));
 
@@ -342,17 +341,15 @@
   min-width: 0;
 }
 
+/* Both paths take the Condition's colour (--rail): once a test run passes the Condition, the whole
+   split, both paths and the merge are brand, never part brand, part neutral. */
 .branch {
-  --connector: var(--border-strong);
+  --connector: var(--rail);
 
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: var(--layout-sidebar);
-}
-
-.branchActive {
-  --connector: var(--border-brand);
 }
 
 /* The label row: one line, the badge and the name inline, beside the drop (which runs down the column's
@@ -384,8 +381,7 @@
 }
 
 /* The split bar and drop, one per path: this path's half of the bar (from the middle of the gap to the
-   column's centre), a rounded elbow, and down past the label to the first card's top port. One colour
-   per path, so the halves meet end to end and never overlap. */
+   column's centre), a rounded elbow, and down past the label to the first card's top port. */
 .drop {
   position: absolute;
   inset-block-start: 0;
@@ -486,16 +482,11 @@
     padding-inline-start: var(--space-8);
   }
 
-  /* Stacked, both paths hang off one rail, so every connector in them (links, ports) takes the rail's
-     colour: brand for the whole Condition once a test run passed it, never part brand, part neutral. */
   .branch {
-    --connector: var(--rail);
-
     min-width: 0;
   }
 
-  /* The rail down the paths' left side: one stroke the paths share, so it takes the Condition's colour
-     (--rail) end to end, never one colour per stretch. */
+  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
   .branchStart .drop,
   .branchEnd .drop {
     inset-block: 0;
@@ -596,16 +587,11 @@
     padding-inline-start: var(--space-8);
   }
 
-  /* Stacked, both paths hang off one rail, so every connector in them (links, ports) takes the rail's
-     colour: brand for the whole Condition once a test run passed it, never part brand, part neutral. */
   .branch {
-    --connector: var(--rail);
-
     min-width: 0;
   }
 
-  /* The rail down the paths' left side: one stroke the paths share, so it takes the Condition's colour
-     (--rail) end to end, never one colour per stretch. */
+  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
   .branchStart .drop,
   .branchEnd .drop {
     inset-block: 0;

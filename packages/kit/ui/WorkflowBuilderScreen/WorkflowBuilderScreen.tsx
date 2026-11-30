@@ -905,12 +905,11 @@ export function WorkflowBuilderScreen({
                       const look = OUTCOME[branch.outcome];
                       const headingId = `${uid}-branch-${branch.id}`;
                       const pathLabel = `${look.label} path: ${branch.label}`;
-                      const ran = Boolean(branch.steps[0] && taken.has(branch.steps[0].id));
                       const empty = !branch.steps.length;
                       return (
                         <section
                           key={branch.id}
-                          className={cx(styles.branch, branchIndex === 0 ? styles.branchStart : styles.branchEnd, ran && styles.branchActive)}
+                          className={cx(styles.branch, branchIndex === 0 ? styles.branchStart : styles.branchEnd)}
                           aria-labelledby={headingId}
                         >
                           <span className={styles.drop} aria-hidden="true" />
