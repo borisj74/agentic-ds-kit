@@ -86,6 +86,7 @@ export const SCREEN_NAMES = {
   "agents-list": "AgentsListScreen",
   "agent-chat-workspace": "AgentChatWorkspaceScreen",
   "billing-ops-command-center": "BillingOpsCommandCenterScreen",
+  "incident-timeline": "IncidentTimelineScreen",
   "audit-log": "AuditLogScreen",
   "customer-detail": "CustomerDetailScreen",
   "notifications-inbox": "NotificationsInboxScreen",

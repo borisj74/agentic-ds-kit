@@ -580,6 +580,58 @@
   color: var(--text-fg-muted);
 }
 
+/* A marker row: the time, a dot in the marker's tone on the rail, then its Badge and a rule across
+   the row. It splits the steps into phases, like Detected, Mitigated and Resolved. */
+.markerDot {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  /* Centred on the 24px row, like the Avatar markers. */
+  margin-block: calc((var(--space-6) - var(--space-3)) / 2);
+  border-radius: var(--radius-full);
+  background: var(--line-strong);
+}
+
+.markerBody {
+  grid-area: body / body / body / end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--space-6);
+  padding-block-end: var(--space-5);
+}
+
+.agentEvent:last-child .markerBody {
+  padding-block-end: 0;
+}
+
+.markerRule {
+  flex: 1;
+  min-width: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--line-strong);
+}
+
+.agentMarker[data-tone="danger"] .markerDot {
+  background: var(--fill-danger);
+}
+
+.agentMarker[data-tone="warning"] .markerDot {
+  background: var(--fill-warning);
+}
+
+.agentMarker[data-tone="success"] .markerDot {
+  background: var(--fill-success);
+}
+
+.agentMarker[data-tone="info"] .markerDot {
+  background: var(--fill-info);
+}
+
+.agentMarker .agentTime {
+  padding-block-start: calc((var(--space-6) - var(--type-line-body-sm)) / 2);
+}
+
 /* Narrow: no time column; time leads the meta line; Undo with its deadline, or the Badge with its
    note, moves under the copy. 40rem is --grid-breakpoint-sm. */
 @container activityfeed (max-width: 40rem) {
@@ -612,6 +664,11 @@
 
   .agentEvent:last-child .agentEnd {
     padding-block-end: 0;
+  }
+
+  /* A ghost Open that leads the row lines its label up with the copy: pull it back by its own inline padding. */
+  .agentOpen:first-child {
+    margin-inline-start: calc(-1 * var(--button-pad));
   }
 
   /* An undone or final step with a note folds it into the Badge line. */

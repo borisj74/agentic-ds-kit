@@ -1,0 +1,204 @@
+{
+  "id": "incident-timeline",
+  "kind": "screen",
+  "category": "Billing",
+  "summary": "The war room for a live billing incident: what broke, who did what and when, what it costs, and what happens next.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line with the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the start time, the duration in mono (Open 44m, counting once a minute; Resolved in 3h 06m) and the owner's Avatar and name. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a Scoreboard: charges not sent, at risk, customers affected and recovered so far with a Meter. Then the timeline as the hero, beside the details rail (layout-split--primary): a Card with ActivityFeed variant agent, newest first, every system event, agent action, person's action and comment on one rail with a mono time column; the Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event has Open: a right Drawer with the reason, who, when and phase, the agent's ToolCallCard, the payload and a logs summary in CodeSnippets; the proposal event opens the kit ApprovalCard instead. The rail is a Card with Tabs: Affected (ListView of customers with charges, amount and a status Badge Not sent, Retrying, Recovered or Declined), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
+  "import": "import { IncidentTimelineScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "a live incident that costs money, like a failed payment run, where people and agents work it together",
+    "the team needs one shared record of what happened, in order, with who did it",
+    "an agent proposes a fix that a person must approve before it runs",
+    "the incident is over and the postmortem summary should lead the page"
+  ],
+  "doNotUseWhen": [
+    "the morning overview of everything at risk — BillingOpsCommandCenterScreen",
+    "the steps of one agent run — RunHandoffs or RunDetail",
+    "every action across the workspace — AuditLogScreen",
+    "a queue of approvals across the product — NotificationsInboxScreen or AgentInbox"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "breadcrumb",
+    "badge",
+    "avatar",
+    "button",
+    "alert",
+    "card",
+    "scoreboard",
+    "scorecard",
+    "activityfeed",
+    "tabs",
+    "listview",
+    "commentthread",
+    "approvalcard",
+    "toolcallcard",
+    "codesnippet",
+    "toast",
+    "empty",
+    "loaderror",
+    "skeleton"
+  ],
+  "props": {
+    "incident": {
+      "type": "object",
+      "required": false,
+      "shape": "{ id, runId, title, severity: \"sev1\" | \"sev2\" | \"sev3\", status: \"investigating\" | \"mitigated\" | \"resolved\", startedAt, mitigatedAt?, resolvedAt?, owner: { id, name, initials?, src? } }",
+      "note": "startedAt, mitigatedAt and resolvedAt (epoch ms or ISO) place the Detected, Mitigated and Resolved markers on the timeline and set the duration. Mark mitigated and Resolve incident move the screen on by themselves (stamping the missing time from the clock) and call onStatusChange. Sample PR-2291 when omitted."
+    },
+    "metrics": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, label, value, hint?, delta?, trend?, goodWhen?, meter?: { value, max, label } }[]",
+      "note": "The impact strip, formatted by you: charges not sent, at risk, customers affected, recovered so far (with a meter of recovered against at risk). Sample figures when omitted."
+    },
+    "events": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, at, actor: { id, name, kind: \"system\" | \"agent\" | \"person\", initials? }, sentence, meta, reason?, proposalId?, detail?: { facts?: { label, value }[], toolCall?: { name, summary?, status: \"done\" | \"error\", duration?, args?, result?, error?, attempt? }, payload?, logs? } }[]",
+      "note": "Everything that happened, any order; shown newest first. meta names the actor and its kind in words (\"Payments agent · Agent · Payment runs\"), since the rail Avatar is hidden from screen readers. A comment is a person's event (\"Commented: …\"). proposalId makes Open show the ApprovalCard. [] shows kit Empty \"No events yet\". Sample events when omitted."
+    },
+    "proposal": {
+      "type": "object",
+      "required": false,
+      "shape": "{ id, agent, title, description?, risk: \"low\" | \"medium\" | \"high\", action: ApprovalCardAction, facts?, status?: \"pending\" | \"approved\" | \"denied\" } | null",
+      "note": "An agent proposal that waits for a person. While pending and investigating: the warning Alert, and the header primary is Review proposal. Approve or Deny in the Drawer's ApprovalCard calls onApprove or onDeny and says so in a Toast; the event's reason then reads Approved or Denied."
+    },
+    "affected": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, customer, charges, amount, status: \"not-sent\" | \"retrying\" | \"recovered\" | \"declined\", meta? }[]",
+      "note": "The Affected tab. amount is in US dollars. Sample rows when omitted; [] shows kit Empty."
+    },
+    "affectedTotal": {
+      "type": "number",
+      "required": false,
+      "note": "How many customers in all, for the group line \"Largest 8 of 386\"."
+    },
+    "tasks": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, title, owner: { id, name, initials?, src? }, due?, done? }[]",
+      "note": "The Actions tab. Done and Reopen toggle a task, call onAction(\"complete-task\" | \"reopen-task\", id) and say so in a Toast. The tab's count is the open tasks."
+    },
+    "comments": {
+      "type": "array",
+      "required": false,
+      "shape": "CommentThread comments",
+      "note": "The Notes tab. Comment adds the note to the thread and calls onComment(body). The tab's count is the notes."
+    },
+    "members": {
+      "type": "array",
+      "required": false,
+      "note": "CommentThread members for @mentions."
+    },
+    "currentUserId": {
+      "type": "string",
+      "required": false,
+      "note": "Your notes get Edit and Delete."
+    },
+    "postmortem": {
+      "type": "object",
+      "required": false,
+      "shape": "{ summary, cause, impact, fix } | null",
+      "note": "Shown on top when the status is resolved; with none, the Postmortem Card shows kit Empty."
+    },
+    "now": {
+      "type": "number",
+      "required": false,
+      "note": "Epoch ms: the clock at first render. The duration counts on from it once a minute. Default the time of first render (the sample's own time with sample data)."
+    },
+    "onStatusChange": { "type": "function", "required": false, "note": "(status) => void, from Mark mitigated and Resolve incident." },
+    "onApprove": { "type": "function", "required": false, "note": "(proposalId) => void." },
+    "onDeny": { "type": "function", "required": false, "note": "(proposalId) => void." },
+    "onOpen": { "type": "function", "required": false, "note": "(kind: \"event\" | \"proposal\", id) => void. An event or the proposal opened in the Drawer." },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id?) => void. \"mark-mitigated\", \"resolve\" and \"share-postmortem\" from the header; \"complete-task\" and \"reopen-task\" with the task id."
+    },
+    "onComment": { "type": "function", "required": false, "note": "(body) => void." },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. An app nav row (\"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\"), \"billing-ops\" from the breadcrumb, or \"run\" ({ runId }) from Open run."
+    },
+    "workspace": { "type": "object", "required": false, "shape": "{ name: string, icon?: KitIcon }", "note": "App nav brand. Northwind when omitted." },
+    "user": { "type": "object", "required": false, "shape": "{ id?, name, email?, src? }", "note": "Account row at the foot of the app nav, and the author of new notes." },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The title stays and the primary is disabled; Skeletons for the impact strip, the timeline and the rail; main is aria-busy."
+    },
+    "error": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, reference? } | null",
+      "note": "kit LoadError in place of the page body with the reference and Try again (onRetry). The nav and title stay; the primary is disabled."
+    },
+    "onRetry": { "type": "function", "required": false, "note": "() => void. Try again on the LoadError." },
+    "className": { "type": "string", "required": false, "note": "On the root layout-shell." }
+  },
+  "states": {
+    "page": ["default", "loading", "empty", "awaiting-approval", "mitigated", "resolved", "error"],
+    "status": [
+      "investigating (default: warning Investigating Badge, Open with a live duration, the primary Mark mitigated)",
+      "awaiting approval (warning Alert with Review; the primary Review proposal opens the ApprovalCard)",
+      "mitigated (info Mitigated Badge, a Mitigated marker on the timeline, the primary Resolve incident)",
+      "resolved (success Resolved Badge, Resolved in with the fixed duration, the Postmortem Card on top, the primary Share postmortem)"
+    ],
+    "timeline": [
+      "events newest first, with Detected, Mitigated and Resolved markers",
+      "agent, person and system events told apart by the rail Avatar and by the meta words",
+      "an event opened (Drawer with who, when, phase, tool call, payload and logs)",
+      "the proposal opened (Drawer with the ApprovalCard; Approve is the Drawer's one solid primary)",
+      "empty (events [] : kit Empty \"No events yet\")"
+    ],
+    "rail": [
+      "Affected (customers with a status Badge; [] shows kit Empty)",
+      "Actions (tasks with To do or Done; Done and Reopen toggle them)",
+      "Notes (CommentThread; Comment is soft because the header has the solid primary)"
+    ],
+    "layout": [
+      "the timeline beside the rail, the rail sticky (--grid-breakpoint-lg and wider)",
+      "the rail under the timeline (below --grid-breakpoint-lg)",
+      "the nav in a left Drawer (below --grid-breakpoint-md)",
+      "the impact strip two by two, the timeline's time column folded into the meta line, the Drawer full screen (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named by the incident title; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; Card titles are h2",
+      "Severity, status, phases, affected status and task status are words in Badges, never colour alone",
+      "The impact strip is a Scoreboard named Impact",
+      "The timeline is an ordered list per day; each step reads its time, sentence, meta and reason; marker rows read their label and time; the rail Avatar is hidden, so meta names the actor and its kind",
+      "Open on each event is named Open plus the event's sentence",
+      "The rail is an aside named Incident details with kit Tabs; tab counts are part of the tab names",
+      "The Drawer returns focus on close; Toasts are role=status",
+      "loading sets aria-busy on main",
+      "The duration updates once a minute without announcing; no motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-lg and wider): SideNav on the canvas, the page on the inset panel, the timeline beside a sticky rail (layout-split--primary)",
+    "Below --grid-breakpoint-lg: the rail goes under the timeline",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer behind a Menu IconButton",
+    "Below --grid-breakpoint-sm: the subtitle line wraps, the impact strip goes two by two, the timeline drops its time column into the meta line and the Drawer fills the screen",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; the header has exactly one, the Drawer's ApprovalCard has its own, and Comment in Notes is soft",
+    "Do not show severity, status or a phase by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<IncidentTimelineScreen incident={incident} metrics={impact} events={events} proposal={proposal} affected={affected} affectedTotal={386} tasks={tasks} comments={notes} members={members} currentUserId={me.id} postmortem={postmortem} onStatusChange={setStatus} onApprove={approve} onDeny={deny} onAction={(action, id) => handle(action, id)} onComment={addNote} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ id: \"alex\", name: \"Alex Morgan\" }} />"
+}

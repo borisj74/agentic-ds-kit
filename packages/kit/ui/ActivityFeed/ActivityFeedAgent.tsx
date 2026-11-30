@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { CircleAlert, Lock, Undo2 } from "lucide-react";
+import { CircleAlert, Flag, Lock, Undo2 } from "lucide-react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -9,7 +9,7 @@ import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { agentSteps, groupByDay, plural, timeLabel, timeOf, undoLeft } from "./activityFeed.logic";
-import type { ActivityAgentEvent, ActivityFeedAgentProps } from "./ActivityFeed.types";
+import type { ActivityAgentEvent, ActivityAgentItem, ActivityAgentMarker, ActivityFeedAgentProps } from "./ActivityFeed.types";
 import styles from "./ActivityFeed.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -18,18 +18,27 @@ const FEED_ONLY = new Set([
   "filters",
   "defaultFilters",
   "onFiltersChange",
-  "onOpen",
   "onReply",
   "statusChips",
   "statusChip",
   "onStatusChipChange",
 ]);
 
+/** The Avatar marker per actor kind: agents info, people neutral, systems a neutral square. */
+const ACTOR_MARK = {
+  agent: { tone: "info", shape: "circle" },
+  person: { tone: "neutral", shape: "circle" },
+  system: { tone: "neutral", shape: "square" },
+} as const;
+
+const isMarker = (event: ActivityAgentItem): event is ActivityAgentMarker => event.kind === "marker";
+
 /**
  * variant="agent": an agent's steps on the shared history rail. Each step is a time column (wide), an
  * Avatar marker, the sentence, a meta line and a reason, with Undo and its deadline, or an Undone or
  * Final Badge, at the row end. Below 40rem of block width the time joins the meta line and the end
- * column moves under the copy. No built-in filters: the page puts a FilterBar above it.
+ * column moves under the copy. No built-in filters: the page puts a FilterBar above it. Marker rows
+ * (kind "marker") split the steps with a Badge and a rule; onOpen adds Open to each step.
  */
 export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
   const {
@@ -44,6 +53,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     description,
     error,
     onRetry,
+    onOpen,
     className,
     ref,
     ...others
@@ -63,14 +73,14 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
   const eventRefs = useRef(new Map<string, HTMLLIElement>());
 
   const shown = useMemo(() => agentSteps(events), [events]);
+  const stepCount = events.filter((event) => !isMarker(event)).length;
 
   // Undo countdown: with no now prop, the time ticks once a minute (or at the nearest deadline, if
   // sooner) while any Undo is showing, so "8 min left" counts down and Undo goes at its deadline.
   // The timer stops once no Undo is left.
   const nextDeadline = useMemo(() => {
     const ends = events
-      .filter((event) => event.undo && !event.state)
-      .map((event) => timeOf({ at: event.undo!.until }))
+      .flatMap((event) => (!isMarker(event) && event.undo && !event.state ? [timeOf({ at: event.undo.until })] : []))
       .filter((end) => end > now);
     return ends.length ? Math.min(...ends) : null;
   }, [events, now]);
@@ -104,18 +114,46 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     const id = undoing.current;
     if (!id) return;
     const event = events.find((entry) => entry.id === id);
-    if (event?.state === "undone") {
+    if (event && !isMarker(event) && event.state === "undone") {
       undoing.current = null;
       eventRefs.current.get(id)?.focus();
     }
   }, [events]);
 
-  function renderStep(event: ActivityAgentEvent, index: number, dayEvents: ActivityAgentEvent[]) {
+  function renderMarker(marker: ActivityAgentMarker, last: boolean) {
+    const time = typeof marker.at === "number" ? marker.at : Date.parse(marker.at);
+    const clock = timeLabel(time, locale, timeZone);
+    return (
+      <li key={marker.id} className={cx(styles.agentEvent, styles.agentMarker)} data-tone={marker.tone ?? "neutral"}>
+        <time className={styles.agentTime} dateTime={new Date(time).toISOString()}>
+          {clock}
+        </time>
+        <span className={styles.agentRail} aria-hidden="true">
+          <span className={styles.markerDot} />
+          {last ? null : <span className={styles.railLine} />}
+        </span>
+        <div className={styles.markerBody}>
+          <Badge size="sm" appearance="soft" tone={marker.tone ?? "neutral"} icon={Flag}>
+            {marker.label}
+          </Badge>
+          <span className={styles.agentMetaTime}>
+            <time dateTime={new Date(time).toISOString()}>{clock}</time>
+          </span>
+          <span className={styles.markerRule} aria-hidden="true" />
+        </div>
+      </li>
+    );
+  }
+
+  function renderStep(item: ActivityAgentItem, index: number, dayEvents: ActivityAgentItem[]) {
+    const last = index === dayEvents.length - 1;
+    if (isMarker(item)) return renderMarker(item, last);
+    const event: ActivityAgentEvent = item;
     const id = `${uid}-${event.id}`;
     const time = typeof event.at === "number" ? event.at : Date.parse(event.at);
     const clock = timeLabel(time, locale, timeZone);
     const iso = new Date(time).toISOString();
-    const last = index === dayEvents.length - 1;
+    const mark = event.actor.kind ? ACTOR_MARK[event.actor.kind] : undefined;
     const left = event.undo && !event.state ? undoLeft(event.undo.until, now, locale, timeZone) : null;
     const undone = event.state === "undone";
     const final = event.state === "final";
@@ -134,7 +172,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           {clock}
         </time>
         <span className={styles.agentRail} aria-hidden="true">
-          <Avatar name={event.actor.name} initials={event.actor.initials} size="sm" />
+          <Avatar name={event.actor.name} initials={event.actor.initials} size="sm" tone={mark?.tone} shape={mark?.shape} />
           {last ? null : <span className={styles.railLine} />}
         </span>
         <div className={styles.agentBody}>
@@ -149,31 +187,48 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           </p>
           {line ? <p className={styles.agentReason}>{line}</p> : null}
         </div>
-        {left ? (
+        {left || undone || final || onOpen ? (
           <div className={styles.agentEnd}>
-            <Button
-              size="sm"
-              appearance="outline"
-              mode="neutral"
-              iconStart={Undo2}
-              aria-describedby={`${id}-sentence ${id}-until`}
-              onClick={() => {
-                undoing.current = event.id;
-                event.undo?.onUndo();
-              }}
-            >
-              Undo
-            </Button>
-            <span id={`${id}-until`} className={styles.agentDeadline}>
-              {left}
-            </span>
-          </div>
-        ) : undone || final ? (
-          <div className={styles.agentEnd}>
-            <Badge size="sm" appearance="soft" tone="neutral" icon={undone ? Undo2 : Lock}>
-              {undone ? "Undone" : "Final"}
-            </Badge>
-            {event.note ? <span className={styles.agentNote}>{event.note}</span> : null}
+            {left ? (
+              <>
+                <Button
+                  size="sm"
+                  appearance="outline"
+                  mode="neutral"
+                  iconStart={Undo2}
+                  aria-describedby={`${id}-sentence ${id}-until`}
+                  onClick={() => {
+                    undoing.current = event.id;
+                    event.undo?.onUndo();
+                  }}
+                >
+                  Undo
+                </Button>
+                <span id={`${id}-until`} className={styles.agentDeadline}>
+                  {left}
+                </span>
+              </>
+            ) : undone || final ? (
+              <>
+                <Badge size="sm" appearance="soft" tone="neutral" icon={undone ? Undo2 : Lock}>
+                  {undone ? "Undone" : "Final"}
+                </Badge>
+                {event.note ? <span className={styles.agentNote}>{event.note}</span> : null}
+              </>
+            ) : null}
+            {onOpen ? (
+              <Button
+                id={`${id}-open`}
+                className={styles.agentOpen}
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                aria-labelledby={`${id}-open ${id}-sentence`}
+                onClick={() => onOpen(event.id)}
+              >
+                Open
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </li>
@@ -221,7 +276,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           <section key={day.key} className={styles.agentDay} aria-labelledby={`${uid}-day-${day.key}`}>
             <h3 id={`${uid}-day-${day.key}`} className={styles.agentDayTitle}>
               {day.label}
-              <span className={styles.srOnly}>, {plural(day.events.length, "step")}</span>
+              <span className={styles.srOnly}>, {plural(day.events.filter((event) => !isMarker(event)).length, "step")}</span>
             </h3>
             <ol className={styles.agentList}>{day.events.map(renderStep)}</ol>
           </section>
@@ -241,7 +296,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
       {/* The page's PageHeader names the screen, so the block's heading and count are for screen readers. */}
       <header className={styles.srOnly}>
         <h2 id={titleId}>{title}</h2>
-        <p id={leadId}>{description ?? (events.length ? plural(events.length, "step") : "No steps yet")}</p>
+        <p id={leadId}>{description ?? (stepCount ? plural(stepCount, "step") : "No steps yet")}</p>
       </header>
 
       {body}
