@@ -2,7 +2,7 @@
 
 import { AgentChatWorkspaceScreen, type AgentChatWorkspacePageState } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
-import type { ScreenDemoLive } from "../storyChannel";
+import type { ScreenDemoLive } from ".";
 
 /** The live Agent chat workspace with its Acme Logistics sample: a page state still, or the story playing. */
 export function AgentChatWorkspaceDemo({ state, live }: { state: ScreenState; live?: ScreenDemoLive }) {
