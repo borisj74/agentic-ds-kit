@@ -8,7 +8,7 @@ import { Button } from "../Button";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
-import { useArrivals } from "../shared/useArrivals";
+import { arrivalProps, useArrivals } from "../shared/useArrivals";
 import { agentSteps, groupByDay, plural, timeLabel, timeOf, undoLeft } from "./activityFeed.logic";
 import type { ActivityAgentEvent, ActivityAgentItem, ActivityAgentMarker, ActivityFeedAgentProps } from "./ActivityFeed.types";
 import styles from "./ActivityFeed.module.css";
@@ -132,7 +132,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
         key={marker.id}
         className={cx(styles.agentEvent, styles.agentMarker)}
         data-tone={marker.tone ?? "neutral"}
-        data-arrived={arrived.has(marker.id) || undefined}
+        {...arrivalProps(arrived, marker.id)}
       >
         <time className={styles.agentTime} dateTime={new Date(time).toISOString()}>
           {clock}
@@ -175,7 +175,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           else eventRefs.current.delete(event.id);
         }}
         className={cx(styles.agentEvent, event.state && event.note && styles.agentFolds)}
-        data-arrived={arrived.has(event.id) || undefined}
+        {...arrivalProps(arrived, event.id)}
         tabIndex={-1}
       >
         <time className={styles.agentTime} dateTime={iso}>

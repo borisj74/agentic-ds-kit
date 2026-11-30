@@ -21,7 +21,8 @@ function frame(state: IncidentTimelinePageState): Partial<IncidentTimelineScreen
 /**
  * The war room story: the run fails and the agent's events arrive while the impact counts tick, the
  * agent proposes a retry and the proposal docks, a person approves and the incident is mitigated, then
- * it resolves with the postmortem on top.
+ * it resolves with the postmortem on top. Beats sit 1.8–2.4s apart; the docked proposal holds 3.5s.
+ * The docs frame holds the resolved end 3s before it plays again.
  */
 export const INCIDENT_STORY = createStory<IncidentTimelineScreenProps, IncidentTimelinePageState>(
   [
@@ -30,11 +31,11 @@ export const INCIDENT_STORY = createStory<IncidentTimelineScreenProps, IncidentT
       after: 0,
       props: { ...investigating, metrics: declaredMetrics, events: investigating.events.slice(0, 1), comments: [] },
     },
-    { id: "first-events", after: 1200, props: { metrics: investigating.metrics, events: investigating.events.slice(0, 3) } },
-    { id: "cause-found", after: 1400, props: { events: investigating.events, comments: investigating.comments } },
-    { id: "proposal-docks", after: 1800, props: incidentSample("awaiting-approval") },
-    { id: "approved-mitigated", after: 3000, props: incidentSample("mitigated") },
-    { id: "resolved", after: 3000, props: incidentSample("resolved") },
+    { id: "first-events", after: 1800, props: { metrics: investigating.metrics, events: investigating.events.slice(0, 3) } },
+    { id: "cause-found", after: 2000, props: { events: investigating.events, comments: investigating.comments } },
+    { id: "proposal-docks", after: 2000, props: incidentSample("awaiting-approval") },
+    { id: "approved-mitigated", after: 3500, props: incidentSample("mitigated") },
+    { id: "resolved", after: 2400, props: incidentSample("resolved") },
   ],
   frame,
 );

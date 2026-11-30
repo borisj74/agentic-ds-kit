@@ -4,7 +4,7 @@ import { useId } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { AGENT_STATUS_WORD, AgentStatusIcon, type AgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
-import { useArrivals } from "../shared/useArrivals";
+import { arrivalProps, useArrivals } from "../shared/useArrivals";
 import type { AgentTrailProps, AgentTrailStep, AgentTrailStepStatus } from "./AgentTrail.types";
 import styles from "./AgentTrail.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -105,7 +105,7 @@ export function AgentTrail({
                 key={step.id}
                 className={cx(styles.listStep, styles[step.status])}
                 aria-current={step.id === currentId ? "step" : undefined}
-                data-arrived={arrived.has(step.id) || undefined}
+                {...arrivalProps(arrived, step.id)}
               >
                 {onSelectStep ? (
                   <button
@@ -134,7 +134,7 @@ export function AgentTrail({
             <li
               key={step.id}
               className={cx(styles.step, styles[step.status])}
-              data-arrived={arrived.has(step.id) || undefined}
+              {...arrivalProps(arrived, step.id)}
               aria-current={step.id === currentId ? "step" : undefined}
             >
               <div className={styles.rail} aria-hidden="true">

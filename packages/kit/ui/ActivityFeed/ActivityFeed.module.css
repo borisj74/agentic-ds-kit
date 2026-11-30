@@ -690,6 +690,8 @@
   animation:
     feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
     feed-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+  /* Rows that arrive together come in one after another. */
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-100));
 }
 
 @keyframes feed-arrive {
