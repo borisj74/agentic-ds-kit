@@ -15674,6 +15674,116 @@
       }
     },
     {
+      "id": "audit-log",
+      "group": "screen",
+      "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and a Table of events with the first column frozen: Time (sortable; relative, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with tone, icon and word: Created, Updated, Deleted, Approved, Denied, Ran, Signed in, Sign-in failed, Permission changed), Resource (a link to Customer detail, Agents, Plan review or Settings), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A row opens the event Drawer: what changed as Field / Before / After, the request, the linked run (Run / Handoffs) and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
+      "useWhen": [
+        "admins need one record of what people and agents did in the workspace: sign-ins, changes, deletes, approvals, permission changes and agent runs",
+        "an agent acts for a person and the log should say both",
+        "you want the whole page done, with loading, empty and filtered empty, and only need to pass data and callbacks"
+      ],
+      "doNotUseWhen": [
+        "a short feed of recent activity inside a page — ActivityFeed",
+        "one record's own history, like an invoice — ActivityFeed with variant history",
+        "one agent run step by step — RunDetail",
+        "what an agent did to guardrails in one run — GuardrailLog"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a solid primary Button to the page; Open resource in the Drawer is the only one",
+        "Do not show an action or a failure by colour alone",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "events": {
+          "type": "array",
+          "required": false,
+          "note": "The events in the range, newest first. at is an ISO 8601 time: it sorts Time and fills the time element and the exact time (UTC). when is the relative time, shown as given (like 12 min ago); left out, the exact time shows. A failed signed-in reads Sign-in failed (danger); any other failed action adds failed to its word. changes fill What changed in the Drawer (before left out reads Not set, after left out reads Removed). Sample Northwind log (20 events over 14–20 November) when omitted."
+        },
+        "selectedId": {
+          "type": "string",
+          "required": false,
+          "note": "The event open in the Drawer. Left out, the screen keeps it, with none open first. null closes it."
+        },
+        "onSelect": {
+          "type": "function",
+          "required": false,
+          "note": "(id | null) => void. The Time button, a card, View details, or null when the Drawer closes."
+        },
+        "filters": {
+          "type": "object",
+          "required": false,
+          "note": "The filters. Left out, the screen keeps them, starting on All with no search. Filtering is over the loaded events."
+        },
+        "onFiltersChange": {
+          "type": "function",
+          "required": false,
+          "note": "(filters) => void. Any filter control, Filter by the actor from a row menu, or Clear filters."
+        },
+        "range": {
+          "type": "object",
+          "required": false,
+          "note": "The date range, YYYY-MM-DD, shown in the DateRangePicker. Left out, the screen keeps it, starting on 14–20 November (the sample)."
+        },
+        "onRangeChange": {
+          "type": "function",
+          "required": false,
+          "note": "(range) => void. The DateRangePicker's Apply. Fetch the events for the new range."
+        },
+        "onExport": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Export CSV in the header. Hidden when there are no events."
+        },
+        "onAction": {
+          "type": "function",
+          "required": false,
+          "note": "(action, id) => void. action is \"view\" | \"copy-id\" | \"filter-actor\" from a row menu, or \"copy-id\" | \"open-resource\" from the Drawer, with the event id. Copy event ID writes the id to the clipboard; Copy and Filter are said in a kit Toast."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"inbox\" | \"customers\" | \"agents\" | \"runs\" | \"settings\" | \"audit-log\"), or from a resource link or Open resource \"customer\" ({ customerId, invoiceId? }: Customer detail; an invoice opens its customer), \"agent\" ({ agentId }), \"plan\" ({ planId, agentId }: Plan review) and \"settings\" ({ section }), or \"run\" ({ runId, agentId }: Run / Handoffs) from the Drawer's linked run."
+        },
+        "hasMore": {
+          "type": "boolean",
+          "default": false,
+          "note": "More events exist past the loaded ones: shows Load more under the Table when onLoadMore is set."
+        },
+        "onLoadMore": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Load more: fetch the next page and append it to events. The button reads Loading… until events grows or hasMore turns false."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand and the subtitle's workspace. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The title, range and filters stay (disabled, no counts); the Table rows are Skeletons; main is aria-busy."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "No events yet: kit Empty, whatever events holds. Also shown when events is empty."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
+    },
+    {
       "id": "customer-detail",
       "group": "screen",
       "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a Breadcrumb (Customers / the customer), the customer's square Avatar beside a PageHeader with the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). A warning Alert when the account is past due, four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then Tabs beside an account rail: Overview (an overdue Alert, Contacts, Billing details, Notes), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail holds the account owner, tags, the next renewal and quick actions. Pass the customer and callbacks; loading and not found are built in.",

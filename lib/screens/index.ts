@@ -1,6 +1,7 @@
 import contracts from "agentic-ds-kit/contracts/index.json";
 import { agentsListDoc } from "./agents-list";
 import { customerDetailDoc } from "./customer-detail";
+import { auditLogDoc } from "./audit-log";
 import { notificationsInboxDoc } from "./notifications-inbox";
 import { planReviewDoc } from "./plan-review";
 import { reviewQueueDoc } from "./review-queue";
@@ -15,7 +16,7 @@ export type { ScreenContract, ScreenDoc, ScreenProp, ScreenState } from "./types
  * (contract, lead, usage), a demo in app/_components/screens/, and one line in this list and in
  * SCREEN_NAMES (scripts/sync-readme-catalog.mjs). /screens/<slug> pages and screenDoc() read it.
  */
-export const ALL_SCREEN_DOCS: ScreenDoc[] = [agentsListDoc, customerDetailDoc, notificationsInboxDoc, planReviewDoc, reviewQueueDoc, runHandoffsDoc, settingsPreferencesDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
+export const ALL_SCREEN_DOCS: ScreenDoc[] = [agentsListDoc, auditLogDoc, customerDetailDoc, notificationsInboxDoc, planReviewDoc, reviewQueueDoc, runHandoffsDoc, settingsPreferencesDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 const DEPRECATED_SCREEN_IDS = new Set(
   contracts.filter((entry) => "status" in entry && entry.status === "deprecated").map((entry) => entry.id),

@@ -1,0 +1,795 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Ban,
+  Bot,
+  CircleCheck,
+  Copy,
+  Download,
+  Eye,
+  FileText,
+  Filter,
+  Inbox,
+  KeyRound,
+  LayoutGrid,
+  ListChecks,
+  LogIn,
+  Menu,
+  Pencil,
+  Play,
+  Plus,
+  ScrollText,
+  Search,
+  Server,
+  Settings,
+  ShieldX,
+  SquareArrowOutUpRight,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { Avatar } from "../Avatar";
+import { Badge } from "../Badge";
+import type { BadgeTone } from "../Badge/Badge.types";
+import { Button } from "../Button";
+import { LucideByName, type KitIcon } from "../Button/lucideName";
+import { DateRangePicker } from "../DateRangePicker";
+import { Drawer } from "../Drawer";
+import { Empty } from "../Empty";
+import { IconButton } from "../IconButton";
+import { Input } from "../Input";
+import { ListView } from "../ListView";
+import type { ListViewItem } from "../ListView/ListView.types";
+import { PageHeader } from "../PageHeader";
+import { Section } from "../Section";
+import { SegmentedControl } from "../SegmentedControl";
+import { Select } from "../Select";
+import { AppNav, type AppNavGroup } from "../shared/appNav";
+import { cx } from "../shared/cx";
+import { nisthaAttr } from "../shared/inspect";
+import { Skeleton } from "../Skeleton";
+import { Table } from "../Table";
+import type { TableColumn, TableRow, TableRowAction } from "../Table/Table.types";
+import { Toast } from "../Toast";
+import { SAMPLE_AUDIT_EVENTS, SAMPLE_AUDIT_RANGE, SAMPLE_AUDIT_USER, SAMPLE_AUDIT_WORKSPACE } from "./auditLog.sample";
+import type {
+  AuditLogAction,
+  AuditLogActionType,
+  AuditLogActor,
+  AuditLogActorFilter,
+  AuditLogDestination,
+  AuditLogEvent,
+  AuditLogFilters,
+  AuditLogNavigateDetail,
+  AuditLogRange,
+  AuditLogResource,
+  AuditLogResourceType,
+  AuditLogScreenProps,
+} from "./AuditLogScreen.types";
+import styles from "./AuditLogScreen.module.css";
+
+/* Below a --grid-breakpoint-* value, read at runtime so the screen follows the token. */
+function belowQuery(token: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return `(width < ${value || fallback})`;
+}
+
+function useBelow(token: string, fallback: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(belowQuery(token, fallback));
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(belowQuery(token, fallback)).matches,
+    () => false,
+  );
+}
+
+/* The shared Northwind app nav, with Audit log under Settings. */
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "inbox", label: "Inbox", icon: Inbox },
+    { id: "customers", label: "Customers", icon: Users },
+    { id: "agents-menu", label: "Agents", icon: Bot, items: [
+      { id: "agents", label: "All agents" },
+      { id: "runs", label: "Runs" },
+    ] },
+    { id: "settings-menu", label: "Settings", icon: Settings, items: [
+      { id: "settings", label: "Preferences" },
+      { id: "audit-log", label: "Audit log" },
+    ] },
+  ] },
+];
+
+/** Action in words with a tone and an icon: never colour alone. */
+const ACTION: Record<AuditLogActionType, { label: string; tone: BadgeTone; icon: KitIcon }> = {
+  created: { label: "Created", tone: "success", icon: Plus },
+  updated: { label: "Updated", tone: "info", icon: Pencil },
+  deleted: { label: "Deleted", tone: "danger", icon: Trash2 },
+  approved: { label: "Approved", tone: "success", icon: CircleCheck },
+  denied: { label: "Denied", tone: "neutral", icon: Ban },
+  ran: { label: "Ran", tone: "primary", icon: Play },
+  "signed-in": { label: "Signed in", tone: "neutral", icon: LogIn },
+  "permission-changed": { label: "Permission changed", tone: "warning", icon: KeyRound },
+};
+
+const SIGN_IN_FAILED = { label: "Sign-in failed", tone: "danger" as BadgeTone, icon: ShieldX };
+
+const RESOURCE: Record<AuditLogResourceType, { label: string; icon: KitIcon }> = {
+  agent: { label: "Agent", icon: Bot },
+  customer: { label: "Customer", icon: Users },
+  invoice: { label: "Invoice", icon: FileText },
+  plan: { label: "Plan", icon: ListChecks },
+  setting: { label: "Setting", icon: Settings },
+};
+
+const KIND_LABEL: Record<AuditLogActorFilter, string> = {
+  all: "All",
+  people: "People",
+  agents: "Agents",
+  system: "System",
+};
+
+const ALL = "all";
+
+const DEFAULT_FILTERS: AuditLogFilters = { actorKind: "all", query: "", actorId: ALL, action: ALL, resource: ALL };
+
+/* Exact times in UTC, so the server and the browser print the same words. */
+const exactFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  timeZone: "UTC",
+});
+
+function exact(at: string): string {
+  const date = new Date(at);
+  return Number.isNaN(date.getTime()) ? at : `${exactFormat.format(date)} UTC`;
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+function actionView(event: AuditLogEvent): { label: string; tone: BadgeTone; icon: KitIcon } {
+  if (event.action === "signed-in" && event.outcome === "failed") return SIGN_IN_FAILED;
+  const view = ACTION[event.action];
+  return event.outcome === "failed" ? { ...view, label: `${view.label}, failed`, tone: "danger" } : view;
+}
+
+function matchesKind(actor: AuditLogActor, kind: AuditLogActorFilter) {
+  if (kind === "all") return true;
+  if (kind === "people") return actor.kind === "person";
+  if (kind === "agents") return actor.kind === "agent";
+  return actor.kind === "system";
+}
+
+/** Where a resource link goes. */
+function resourceTarget(resource: AuditLogResource): [AuditLogDestination, AuditLogNavigateDetail] {
+  switch (resource.type) {
+    case "customer":
+      return ["customer", { customerId: resource.id }];
+    case "invoice":
+      return ["customer", { customerId: resource.customerId, invoiceId: resource.id }];
+    case "agent":
+      return ["agent", { agentId: resource.id }];
+    case "plan":
+      return ["plan", { planId: resource.id, agentId: resource.agentId }];
+    default:
+      return ["settings", { section: resource.id }];
+  }
+}
+
+/** The action Badge: the word, a tone and an icon. */
+function ActionBadge({ event }: { event: AuditLogEvent }) {
+  const view = actionView(event);
+  return (
+    <Badge tone={view.tone} icon={view.icon} size="sm">
+      {view.label}
+    </Badge>
+  );
+}
+
+/**
+ * The Time column: a ghost Button that opens the drawer, inside a <time> with the exact time as its
+ * title. `label` names the row for Table (row menu: Actions for …).
+ */
+function TimeCell({ event, onOpen }: { event: AuditLogEvent; label: string; onOpen: () => void }) {
+  return (
+    <time dateTime={event.at} title={exact(event.at)} className={styles.time}>
+      <Button appearance="ghost" mode="neutral" size="sm" onClick={onOpen} className={styles.timeButton}>
+        {event.when ?? exact(event.at)}
+      </Button>
+    </time>
+  );
+}
+
+/** Who acted: an Avatar for a person, the agent's icon for an agent, Server for the system. */
+function ActorCell({ actor }: { actor: AuditLogActor }) {
+  return (
+    <span className={styles.actor}>
+      {actor.kind === "person" ? (
+        <Avatar name={actor.name} src={actor.src} tone={actor.tone} size="xs" />
+      ) : (
+        <span className={styles.actorIcon} aria-hidden="true">
+          <LucideByName name={actor.kind === "agent" ? (actor.icon ?? Bot) : Server} size={16} />
+        </span>
+      )}
+      <span className={styles.actorText}>
+        <span className={styles.actorName}>{actor.name}</span>
+        <span className={styles.subtle}>
+          {actor.kind === "agent"
+            ? actor.onBehalfOf
+              ? `Agent, on behalf of ${actor.onBehalfOf.name}`
+              : "Agent"
+            : actor.kind === "system"
+              ? "System"
+              : "Person"}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** The resource: a link-style Button that calls onNavigate, with its type in words under it. */
+function ResourceCell({ resource, onOpen }: { resource?: AuditLogResource; onOpen: () => void }) {
+  if (!resource) return <span className={styles.subtle}>None</span>;
+  const view = RESOURCE[resource.type];
+  return (
+    <span className={styles.resource}>
+      <Button appearance="ghost" mode="primary" size="sm" iconStart={view.icon} onClick={onOpen} className={styles.resourceButton}>
+        {resource.label}
+      </Button>
+      <span className={styles.subtle}>{view.label}</span>
+    </span>
+  );
+}
+
+/** The live note: a kit Toast (role=status). key makes the same words announce again. */
+interface Note {
+  key: number;
+  title: string;
+}
+
+/**
+ * Screen: the workspace audit log on one page. The shared Northwind app nav (Audit log under
+ * Settings; in a Drawer below --grid-breakpoint-md), a PageHeader with a DateRangePicker and Export
+ * CSV, the filters (All / People / Agents / System with counts, search, Actor, Action type and
+ * Resource), then a Table of events (cards below --grid-breakpoint-sm) with time, actor, action,
+ * resource, details, source and a row menu. A row opens the detail Drawer: what changed as Field /
+ * Before / After, the request, the linked run and Open resource. Load more at the end. Renders its
+ * own `<main>`; loading, empty and filtered empty are built in.
+ */
+export function AuditLogScreen({
+  events = SAMPLE_AUDIT_EVENTS,
+  selectedId: selectedProp,
+  onSelect,
+  filters: filtersProp,
+  onFiltersChange,
+  range: rangeProp,
+  onRangeChange,
+  onExport,
+  onAction,
+  onNavigate,
+  hasMore = false,
+  onLoadMore,
+  workspace = SAMPLE_AUDIT_WORKSPACE,
+  user = SAMPLE_AUDIT_USER,
+  loading = false,
+  empty = false,
+  className,
+  ref,
+}: AuditLogScreenProps) {
+  const narrow = useBelow("--grid-breakpoint-md", "64rem");
+  const cards = useBelow("--grid-breakpoint-sm", "40rem");
+  /* Below --grid-breakpoint-lg the nav and six columns don't fit side by side, so IP / source moves to the drawer. */
+  const compact = useBelow("--grid-breakpoint-lg", "80rem");
+  const [navOpen, setNavOpen] = useState(false);
+  const [localSelected, setLocalSelected] = useState<string | null>(null);
+  const [localFilters, setLocalFilters] = useState<AuditLogFilters>(DEFAULT_FILTERS);
+  const [localRange, setLocalRange] = useState<AuditLogRange>(SAMPLE_AUDIT_RANGE);
+  const [note, setNote] = useState<Note | null>(null);
+  /* Load more stays Loading… until the events grow or hasMore turns false. */
+  const [pendingFrom, setPendingFrom] = useState<number | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const uid = useId();
+
+  const selectedId = selectedProp !== undefined ? selectedProp : localSelected;
+  const filters = filtersProp ?? localFilters;
+  const range = rangeProp ?? localRange;
+  const pending = pendingFrom !== null && pendingFrom === events.length && hasMore;
+  const noEvents = empty || events.length === 0;
+
+  const counts: Record<AuditLogActorFilter, number> = {
+    all: events.length,
+    people: events.filter((event) => event.actor.kind === "person").length,
+    agents: events.filter((event) => event.actor.kind === "agent").length,
+    system: events.filter((event) => event.actor.kind === "system").length,
+  };
+
+  /* The actors in the loaded events: people first, then agents, then the system, each by name. */
+  const actors = useMemo(() => {
+    const seen = new Map<string, AuditLogActor>();
+    for (const event of events) if (!seen.has(event.actor.id)) seen.set(event.actor.id, event.actor);
+    const order = { person: 0, agent: 1, system: 2 };
+    return [...seen.values()].sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name, "en"));
+  }, [events]);
+
+  const needle = filters.query.trim().toLowerCase();
+  const visible = events.filter(
+    (event) =>
+      matchesKind(event.actor, filters.actorKind) &&
+      (filters.actorId === ALL || event.actor.id === filters.actorId) &&
+      (filters.action === ALL || event.action === filters.action) &&
+      (filters.resource === ALL || event.resource?.type === filters.resource) &&
+      (!needle ||
+        [
+          event.actor.name,
+          event.actor.onBehalfOf?.name,
+          actionView(event).label,
+          event.resource?.label,
+          event.summary,
+          event.source.client,
+          event.source.ip,
+          event.id,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(needle)),
+  );
+  const selected = events.find((event) => event.id === selectedId) ?? null;
+
+  /* "/" puts focus in search, unless focus is already in a text field or a dialog. */
+  useEffect(() => {
+    if (loading || noEvents) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [loading, noEvents]);
+
+  function say(title: string) {
+    setNote((current) => ({ key: (current?.key ?? 0) + 1, title }));
+  }
+
+  function go(destination: AuditLogDestination, detail?: AuditLogNavigateDetail) {
+    setNavOpen(false);
+    onNavigate?.(destination, detail);
+  }
+
+  function select(id: string | null) {
+    setLocalSelected(id);
+    onSelect?.(id);
+  }
+
+  function changeFilters(patch: Partial<AuditLogFilters>) {
+    const next = { ...filters, ...patch };
+    setLocalFilters(next);
+    onFiltersChange?.(next);
+  }
+
+  function clearFilters() {
+    setLocalFilters(DEFAULT_FILTERS);
+    onFiltersChange?.(DEFAULT_FILTERS);
+  }
+
+  function changeRange(next: { start: string; end?: string }) {
+    setLocalRange(next);
+    onRangeChange?.(next);
+  }
+
+  function openResource(event: AuditLogEvent) {
+    if (!event.resource) return;
+    const [destination, detail] = resourceTarget(event.resource);
+    go(destination, detail);
+  }
+
+  function act(event: AuditLogEvent, action: AuditLogAction) {
+    if (action === "view") select(event.id);
+    if (action === "copy-id") {
+      navigator.clipboard?.writeText(event.id).catch(() => undefined);
+      say(`Event ID ${event.id} copied`);
+    }
+    if (action === "filter-actor") {
+      const kind: AuditLogActorFilter = matchesKind(event.actor, filters.actorKind) ? filters.actorKind : "all";
+      changeFilters({ actorId: event.actor.id, actorKind: kind });
+      say(`Showing ${event.actor.name}’s events`);
+    }
+    if (action === "open-resource") openResource(event);
+    onAction?.(action, event.id);
+  }
+
+  function loadMore() {
+    if (pending) return;
+    setPendingFrom(events.length);
+    onLoadMore?.();
+  }
+
+  function menu(event: AuditLogEvent): { id: AuditLogAction; label: string; icon: KitIcon }[] {
+    return [
+      { id: "view", label: "View details", icon: Eye },
+      { id: "copy-id", label: "Copy event ID", icon: Copy },
+      { id: "filter-actor", label: `Filter by ${event.actor.name}`, icon: Filter },
+    ];
+  }
+
+  function rowLabel(event: AuditLogEvent) {
+    return `${event.actor.name}, ${actionView(event).label}, ${event.when ?? exact(event.at)}`;
+  }
+
+  /* ----- Header ----- */
+
+  const headerActions = (
+    <>
+      {narrow ? (
+        <IconButton icon={Menu} ariaLabel="Menu" appearance="ghost" mode="neutral" aria-expanded={navOpen} onClick={() => setNavOpen(true)} />
+      ) : null}
+      <div className={styles.range}>
+        <DateRangePicker
+          id={`${uid}-range`}
+          size="sm"
+          value={range}
+          onValueChange={changeRange}
+          disabled={loading}
+          weekStart={1}
+        />
+      </div>
+      {noEvents && !loading ? null : (
+        <Button appearance="outline" mode="neutral" size="sm" iconStart={Download} onClick={() => onExport?.()} disabled={loading}>
+          Export CSV
+        </Button>
+      )}
+    </>
+  );
+
+  /* ----- Filters ----- */
+
+  const actorOptions = [
+    { value: ALL, label: "All actors" },
+    ...actors.map((actor) => ({
+      value: actor.id,
+      label: actor.kind === "agent" ? `${actor.name} · Agent` : actor.kind === "system" ? `${actor.name} · System` : actor.name,
+    })),
+  ];
+
+  const filterBar = (
+    <div className={styles.filters} role="search" aria-label="Filter events">
+      <SegmentedControl
+        size="sm"
+        ariaLabel="Show"
+        className={styles.kind}
+        value={filters.actorKind}
+        onChange={(value) => changeFilters({ actorKind: value as AuditLogActorFilter })}
+        disabled={loading}
+        items={(Object.keys(KIND_LABEL) as AuditLogActorFilter[]).map((value) => ({
+          value,
+          label: loading ? KIND_LABEL[value] : `${KIND_LABEL[value]} ${counts[value]}`,
+        }))}
+      />
+      <div className={styles.search}>
+        <Input
+          ref={searchRef}
+          id={`${uid}-search`}
+          type="search"
+          size="sm"
+          iconStart={Search}
+          ariaLabel="Search events"
+          placeholder="Search events"
+          aria-keyshortcuts="/"
+          value={filters.query}
+          onChange={(value) => changeFilters({ query: value })}
+          disabled={loading}
+        />
+      </div>
+      <Select
+        size="sm"
+        id={`${uid}-actor`}
+        ariaLabel="Actor"
+        className={styles.select}
+        value={filters.actorId}
+        onChange={(value) => changeFilters({ actorId: value as string })}
+        disabled={loading}
+        options={actorOptions}
+      />
+      <Select
+        size="sm"
+        id={`${uid}-action`}
+        ariaLabel="Action type"
+        className={styles.select}
+        value={filters.action}
+        onChange={(value) => changeFilters({ action: value as AuditLogFilters["action"] })}
+        disabled={loading}
+        options={[
+          { value: ALL, label: "All actions" },
+          ...(Object.keys(ACTION) as AuditLogActionType[]).map((value) => ({ value, label: ACTION[value].label })),
+        ]}
+      />
+      <Select
+        size="sm"
+        id={`${uid}-resource`}
+        ariaLabel="Resource"
+        className={styles.select}
+        value={filters.resource}
+        onChange={(value) => changeFilters({ resource: value as AuditLogFilters["resource"] })}
+        disabled={loading}
+        options={[
+          { value: ALL, label: "All resources" },
+          ...(Object.keys(RESOURCE) as AuditLogResourceType[]).map((value) => ({ value, label: RESOURCE[value].label })),
+        ]}
+      />
+    </div>
+  );
+
+  /* ----- List ----- */
+
+  /* Below --grid-breakpoint-lg IP / source moves to the drawer; below --grid-breakpoint-md Details does too. */
+  const columns: TableColumn[] = [
+    { key: "time", header: "Time", sortable: true, sortValue: (row) => row.__at as number },
+    { key: "actor", header: "Actor" },
+    { key: "action", header: "Action" },
+    { key: "resource", header: "Resource" },
+    ...(narrow ? [] : [{ key: "details", header: "Details" }]),
+    ...(compact ? [] : [{ key: "source", header: "IP / source" }]),
+  ];
+
+  const rows: TableRow[] = visible.map((event) => ({
+    time: <TimeCell event={event} label={rowLabel(event)} onOpen={() => select(event.id)} />,
+    actor: <ActorCell actor={event.actor} />,
+    action: <ActionBadge event={event} />,
+    resource: <ResourceCell resource={event.resource} onOpen={() => openResource(event)} />,
+    details: <span className={styles.details}>{event.summary}</span>,
+    source: (
+      <span className={styles.source}>
+        <span>{event.source.client}</span>
+        {event.source.ip ? <span className={styles.subtle}>{event.source.ip}</span> : null}
+      </span>
+    ),
+    __id: event.id,
+    __at: new Date(event.at).getTime() || 0,
+  }));
+
+  const rowActions = (row: TableRow): TableRowAction[] => {
+    const event = visible.find((item) => item.id === row.__id);
+    if (!event) return [];
+    return menu(event).map((item) => ({ label: item.label, icon: item.icon, onClick: () => act(event, item.id) }));
+  };
+
+  const cardItems: ListViewItem[] = visible.map((event) => {
+    const view = actionView(event);
+    const by = event.actor.kind === "agent" && event.actor.onBehalfOf ? ` for ${event.actor.onBehalfOf.name}` : "";
+    return {
+      id: event.id,
+      primary: event.summary,
+      secondary: `${event.actor.name}${by}${event.resource && event.resource.label !== event.actor.name ? ` · ${event.resource.label}` : ""}`,
+      ...(event.actor.kind === "person"
+        ? { name: event.actor.name, src: event.actor.src, avatarTone: event.actor.tone }
+        : { icon: event.actor.kind === "agent" ? (event.actor.icon ?? Bot) : Server }),
+      /* The action word sits in the note line: a Badge beside the summary leaves it no room on a phone. */
+      note: `${view.label} · ${event.when ?? exact(event.at)}`,
+      noteTone: view.tone === "danger" ? "danger" : view.tone === "warning" ? "warning" : "neutral",
+      actions: menu(event).map((item) => ({ id: item.id, label: item.label, icon: item.icon })),
+    };
+  });
+
+  const filterWords = [
+    filters.actorKind === "all" ? null : KIND_LABEL[filters.actorKind].toLowerCase(),
+    filters.actorId === ALL ? null : `by ${actors.find((actor) => actor.id === filters.actorId)?.name ?? filters.actorId}`,
+    filters.action === ALL ? null : ACTION[filters.action].label.toLowerCase(),
+    filters.resource === ALL ? null : `on ${RESOURCE[filters.resource].label.toLowerCase()}s`,
+    needle ? `matching “${filters.query.trim()}”` : null,
+  ].filter(Boolean);
+  const caption = `Audit log for ${workspace.name}, ${range.start}${range.end ? ` to ${range.end}` : ""}${filterWords.length ? `: ${filterWords.join(", ")}` : ""}. ${plural(visible.length, "event")} shown.`;
+
+  let list;
+  if (loading) {
+    list = cards ? (
+      <Skeleton layout="list" lines={6} label="Loading events" />
+    ) : (
+      <Table className={styles.table} columns={columns} rows={[]} state="loading" caption="Audit log" />
+    );
+  } else if (visible.length === 0) {
+    list = (
+      <Empty
+        kind="no-results"
+        size="md"
+        outlined
+        title="No events match"
+        description="Try another actor, action, resource or date range."
+        actions={
+          <Button appearance="outline" mode="neutral" size="sm" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        }
+      />
+    );
+  } else if (cards) {
+    list = (
+      <ListView
+        label={caption}
+        items={cardItems}
+        size="lg"
+        interaction="drill"
+        onOpen={(id) => select(id)}
+        onAction={(id, actionId) => {
+          const event = visible.find((item) => item.id === id);
+          if (event) act(event, actionId as AuditLogAction);
+        }}
+      />
+    );
+  } else {
+    list = <Table className={styles.table} columns={columns} rows={rows} rowActions={rowActions} caption={caption} />;
+  }
+
+  const more =
+    !loading && hasMore && onLoadMore && visible.length > 0 ? (
+      <div className={styles.more}>
+        <Button appearance="outline" mode="neutral" size="sm" loading={pending} onClick={loadMore}>
+          {pending ? "Loading…" : "Load more"}
+        </Button>
+      </div>
+    ) : null;
+
+  /* ----- Drawer ----- */
+
+  const drawerBody = selected ? (
+    <div className={styles.detail}>
+      <div className={styles.lead}>
+        <ActionBadge event={selected} />
+        <ActorCell actor={selected.actor} />
+        <time dateTime={selected.at} className={styles.subtle}>
+          {exact(selected.at)}
+        </time>
+      </div>
+      {selected.changes?.length ? (
+        <Section title="What changed" headingLevel={3} size="sm">
+          <Table
+            size="sm"
+            className={styles.changes}
+            caption={`${plural(selected.changes.length, "field")} changed. Before is the old value, After the new one.`}
+            columns={[
+              { key: "field", header: "Field" },
+              { key: "before", header: "Before" },
+              { key: "after", header: "After" },
+            ]}
+            rows={selected.changes.map((change) => ({
+              field: change.field,
+              before: change.before ?? <span className={styles.subtle}>Not set</span>,
+              after: change.after ?? <span className={styles.subtle}>Removed</span>,
+            }))}
+          />
+        </Section>
+      ) : null}
+      <Section title="Request" headingLevel={3} size="sm">
+        <ListView
+          label={`Request for event ${selected.id}`}
+          size="xs"
+          items={[
+            { id: "event", primary: "Event ID", value: selected.id },
+            ...(selected.request
+              ? [
+                  { id: "method", primary: "Request", value: `${selected.request.method} ${selected.request.path}` },
+                  { id: "request-id", primary: "Request ID", value: selected.request.requestId },
+                ]
+              : []),
+            { id: "source", primary: "Source", value: selected.source.client },
+            ...(selected.source.ip ? [{ id: "ip", primary: "IP address", value: selected.source.ip }] : []),
+            ...(selected.request?.userAgent ? [{ id: "agent", primary: "Browser", value: selected.request.userAgent }] : []),
+            ...(selected.actor.onBehalfOf ? [{ id: "behalf", primary: "On behalf of", value: selected.actor.onBehalfOf.name }] : []),
+          ]}
+        />
+      </Section>
+      {selected.run ? (
+        <Section title="Linked run" headingLevel={3} size="sm">
+          <ListView
+            label={`Run linked to event ${selected.id}`}
+            size="xs"
+            interaction="drill"
+            onOpen={() => selected.run && go("run", { runId: selected.run.runId, agentId: selected.run.agentId })}
+            items={[{ id: selected.run.runId, primary: selected.run.runId, secondary: "Open in Run / Handoffs", icon: Play }]}
+          />
+        </Section>
+      ) : null}
+    </div>
+  ) : null;
+
+  const drawerFooter = selected ? (
+    <>
+      <Button appearance="outline" mode="neutral" size="sm" iconStart={Copy} onClick={() => act(selected, "copy-id")}>
+        Copy event ID
+      </Button>
+      {selected.resource ? (
+        /* The Drawer is its own view, so Open resource is its one solid primary. */
+        <Button appearance="solid" mode="primary" size="sm" iconStart={SquareArrowOutUpRight} onClick={() => act(selected, "open-resource")}>
+          Open resource
+        </Button>
+      ) : null}
+    </>
+  ) : null;
+
+  /* ----- Page ----- */
+
+  let body;
+  if (!loading && noEvents) {
+    body = (
+      <Empty
+        kind="first-use"
+        size="lg"
+        icon={ScrollText}
+        title="No events yet"
+        description={`Sign-ins, changes, approvals and agent runs in ${workspace.name} show here as they happen.`}
+      />
+    );
+  } else {
+    body = (
+      <>
+        {filterBar}
+        {list}
+        {more}
+      </>
+    );
+  }
+
+  const nav = (inDrawer?: boolean) => (
+    <AppNav
+      label="App"
+      workspace={workspace}
+      groups={NAV}
+      active="audit-log"
+      onNavigate={(id) => go(id as AuditLogDestination)}
+      user={user}
+      inDrawer={inDrawer}
+    />
+  );
+
+  return (
+    <div
+      ref={ref}
+      {...nisthaAttr("audit-log")}
+      className={cx("layout-shell layout-shell--inset layout-shell--viewport", styles.shell, className)}
+    >
+      <div className={cx("layout-app", narrow && styles.appNarrow)}>
+        {narrow ? null : nav()}
+        <main
+          className={cx("layout-canvas layout-canvas--sticky-header", styles.page)}
+          aria-label="Audit log"
+          aria-busy={loading || undefined}
+        >
+          <div className="layout-header">
+            <PageHeader title="Audit log" subtitle={`Every action by people and agents in ${workspace.name}`} actions={headerActions} />
+          </div>
+          <div className={cx("layout-content", styles.body)}>{body}</div>
+        </main>
+      </div>
+      {narrow ? (
+        <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={workspace.name} eyebrow="App">
+          {nav(true)}
+        </Drawer>
+      ) : null}
+      <Drawer
+        open={selected !== null && !loading}
+        onClose={() => select(null)}
+        side="right"
+        size="lg"
+        fullScreenBelow="sm"
+        title={selected?.summary ?? "Event"}
+        eyebrow={selected?.resource ? `Audit log · ${RESOURCE[selected.resource.type].label} ${selected.resource.label}` : "Audit log"}
+        tone={selected && actionView(selected).tone === "danger" ? "danger" : selected?.action === "permission-changed" ? "warning" : "neutral"}
+        footer={drawerFooter}
+      >
+        {drawerBody}
+      </Drawer>
+      <Toast key={note?.key} open={note !== null} onClose={() => setNote(null)} title={note?.title ?? ""} status="success" size="sm" />
+    </div>
+  );
+}

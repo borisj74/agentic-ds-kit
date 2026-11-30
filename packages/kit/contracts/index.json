@@ -1500,6 +1500,17 @@
     "summary": "Every agent in the workspace on one page: status, owner, last run, success and cost, an on/off switch and a row menu, with a detail drawer that links to runs, plans and permissions."
   },
   {
+    "id": "audit-log",
+    "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and a Table of events with the first column frozen: Time (sortable; relative, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with tone, icon and word: Created, Updated, Deleted, Approved, Denied, Ran, Signed in, Sign-in failed, Permission changed), Resource (a link to Customer detail, Agents, Plan review or Settings), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A row opens the event Drawer: what changed as Field / Before / After, the request, the linked run (Run / Handoffs) and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/audit-log.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Settings",
+    "summary": "Every action by people and agents: who did what, to which record, and when."
+  },
+  {
     "id": "customer-detail",
     "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a Breadcrumb (Customers / the customer), the customer's square Avatar beside a PageHeader with the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). A warning Alert when the account is past due, four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then Tabs beside an account rail: Overview (an overdue Alert, Contacts, Billing details, Notes), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail holds the account owner, tags, the next renewal and quick actions. Pass the customer and callbacks; loading and not found are built in.",
     "group": "screen",

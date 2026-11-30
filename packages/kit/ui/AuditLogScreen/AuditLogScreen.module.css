@@ -1,0 +1,191 @@
+/* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide;
+   IP / source moves to the event drawer below --grid-breakpoint-lg; below --grid-breakpoint-md the
+   page is alone, with the nav in a kit Drawer and Details in the event drawer too. Below --grid-breakpoint-sm the Table becomes a ListView of cards
+   and the event drawer fills the screen. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* The DateRangePicker fills its box; this box keeps it beside Export CSV in the header. */
+.range {
+  flex: 0 1 calc(var(--space-16) * 5);
+  min-width: 0;
+}
+
+/* Kind, search and the three Selects on one row that wraps. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.kind {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 calc(var(--space-16) * 3);
+  max-width: calc(var(--space-16) * 5);
+  min-width: 0;
+}
+
+.search > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.select {
+  flex: 0 0 calc(var(--space-16) * 2 + var(--space-12));
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row, the Selects
+   share the rows under it. */
+@media (width < 40rem) {
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .select {
+    flex: 1 1 calc(var(--space-16) * 2);
+  }
+}
+
+/* Table cells take --layout-metrics-min (12rem) as their least width; narrower here so six columns
+   fit beside the nav. Cells still grow to fit. */
+.table {
+  --layout-metrics-min: calc(var(--space-12) + var(--space-2));
+  min-width: 0;
+}
+
+/* Time: the ghost Button sits flush with the column edge; the <time> title gives the exact time. */
+.time {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.timeButton {
+  margin-inline-start: calc(var(--space-inset-sm) * -1);
+}
+
+/* Actor: Avatar or icon, then the name over Person, Agent (on behalf of …) or System. */
+.actor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  padding-block: var(--space-inset-xs);
+  min-width: 0;
+}
+
+.actorIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--icon-secondary);
+}
+
+.actorText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.actorName {
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  white-space: nowrap;
+}
+
+.subtle {
+  color: var(--text-muted);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+}
+
+.resource {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: var(--space-inset-xs);
+  min-width: 0;
+}
+
+.resourceButton {
+  margin-inline-start: calc(var(--space-inset-sm) * -1);
+}
+
+.resource > .subtle {
+  padding-inline-start: var(--space-5);
+}
+
+/* Details: one line, cut with an ellipsis; the drawer title has the whole line. */
+.details {
+  display: block;
+  overflow: hidden;
+  max-width: calc(var(--space-16) * 5);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  white-space: nowrap;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+/* Drawer body: the action, who and when, then the sections in reading order. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm) var(--space-gap-md);
+}
+
+/* What changed: three short columns that fit the drawer without scrolling sideways. */
+.changes {
+  --layout-metrics-min: calc(var(--space-16) + var(--space-4));
+  min-width: 0;
+}
