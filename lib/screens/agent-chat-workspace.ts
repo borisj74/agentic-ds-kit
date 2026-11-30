@@ -1,0 +1,43 @@
+import contract from "../../packages/kit/contracts/screens/agent-chat-workspace.json";
+import type { ScreenContract, ScreenDoc } from "./types";
+
+export const agentChatWorkspaceDoc: ScreenDoc = {
+  slug: "agent-chat-workspace",
+  label: "Agent chat workspace",
+  name: "AgentChatWorkspaceScreen",
+  contract: contract as ScreenContract,
+  stateLabels: {
+    empty: "No chats yet",
+  },
+  lead:
+    "Chat with an agent that plans, acts and asks first, on one page: your chats on the left with what needs approval, the thread in the middle, and the customer, invoices and run log on the right. The agent's plan and the OK it waits for sit in a dock above the thread, which scrolls on its own so the composer stays in view. Accept plan or Approve is the one solid primary while it waits. Import it once and pass the chats, the thread, the plan, the approval and your callbacks; thinking, a failed step, loading, no chats yet and phones come with it.",
+  usage: `import { AgentChatWorkspaceScreen } from "agentic-ds-kit";
+
+export default function ChatsPage({ chats, chatId, thread, plan, approval, customer, busy, loading }) {
+  // The screen renders its own app nav and <main>: don't wrap it in another main.
+  return (
+    <AgentChatWorkspaceScreen
+      conversations={chats}                     // { id, title, agent, preview?, lastActivity, unread?, needsApproval? }[]
+      selectedConversationId={chatId}
+      onSelectConversation={(id) => openChat(id)}
+      messages={thread}                         // kit ChatMessage[]
+      plan={plan}                               // { title, steps, status, currentStepId? }: AgentPlan in the dock
+      approval={approval}                       // { title, risk, action, facts?, status? }: ApprovalCard in the dock
+      context={customer}                        // { name, customer, invoices, runLog? }
+      thinking={busy}
+      onSend={(text) => send(text)}
+      onStop={() => stop()}
+      onNewChat={() => newChat()}
+      onAcceptPlan={() => acceptPlan()}
+      onApprove={() => approve()}
+      onDeny={() => deny()}
+      onRetryStep={(id) => retry(id)}
+      onSkipStep={(id) => skip(id)}
+      onNavigate={(to) => router.push(\`/\${to}\`)}
+      loading={loading}
+      workspace={{ name: "Northwind" }}
+      user={{ name: "Alex Morgan", email: "alex@northwind.example" }}
+    />
+  );
+}`,
+};

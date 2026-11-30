@@ -1489,6 +1489,17 @@
     "add": "npx agentic-ds-kit add insight-stack"
   },
   {
+    "id": "agent-chat-workspace",
+    "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats with a count and New chat, a search Input, an All / Unread / To approve SegmentedControl with counts, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and a Needs approval or n new Badge), the thread (a decision dock over Chat embedded: a danger Alert for a failed step, the waiting or resolved ApprovalCard and the AgentPlan; the dock is capped and scrolls on its own so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The dock's Accept plan or Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer and the thread is alone. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/agent-chat-workspace.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer beside it."
+  },
+  {
     "id": "agents-list",
     "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters; a pick opens a New agent setup Drawer on a Draft), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input (the / key focuses it), an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
     "group": "screen",
