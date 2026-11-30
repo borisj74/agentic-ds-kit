@@ -31,7 +31,7 @@ export type WorkflowPermission = "ask" | "risk" | "tell" | "run";
 /** One path out of a Condition step. */
 export interface WorkflowBranch {
   id: string;
-  /** What the path means, like "Paid" or "Not paid". The Badge says Yes or No before it. */
+  /** What the path means, like "Paid" or "Unpaid". The Badge says Yes or No before it. */
   label: string;
   outcome: "yes" | "no";
   steps: WorkflowStep[];

@@ -98,7 +98,7 @@ describe("WorkflowBuilderScreen", () => {
     assert.ok(out.includes("Step 1 · Trigger"));
     assert.ok(out.includes("Step 2 · Agent"));
     assert.ok(out.includes('aria-label="Yes path: Paid, 1 step"'));
-    assert.ok(out.includes('aria-label="No path: Not paid, 3 steps"'));
+    assert.ok(out.includes('aria-label="No path: Unpaid, 3 steps"'));
     assert.ok(out.includes('aria-label="Add step after Payment failed"'));
     assert.ok(out.includes('aria-label="Add step after Paid?, after both paths"'));
     assert.ok(out.includes(">Dunning agent retries</span>"));

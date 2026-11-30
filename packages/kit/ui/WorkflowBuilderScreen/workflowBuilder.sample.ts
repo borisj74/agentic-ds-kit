@@ -63,7 +63,7 @@ export const SAMPLE_WORKFLOW: Workflow = {
         },
         {
           id: "branch_unpaid",
-          label: "Not paid",
+          label: "Unpaid",
           outcome: "no",
           steps: [
             {
@@ -129,14 +129,14 @@ export const SAMPLE_WORKFLOW_VALIDATION: WorkflowValidationIssue[] = [
   { stepId: "step_collections", message: "Collections agent: the agent is paused." },
 ];
 
-/** A test run on the Not paid path, waiting for Alex Morgan's approval. */
+/** A test run on the Unpaid path, waiting for Alex Morgan's approval. */
 export const SAMPLE_WORKFLOW_TEST_RUN: WorkflowTestRun = {
   status: "waiting",
   runId: "run_7q2k",
   steps: [
     { stepId: "step_trigger", status: "done", duration: "0.2s", detail: "Test event: INV-2041, $1,240" },
     { stepId: "step_dunning", status: "done", duration: "4.1s", detail: "3 retries, all declined" },
-    { stepId: "step_paid", status: "done", duration: "0.1s", detail: "Not paid: took the No branch" },
+    { stepId: "step_paid", status: "done", duration: "0.1s", detail: "Unpaid: took the No branch" },
     { stepId: "step_wait", status: "done", duration: "0s", detail: "Skipped in test runs" },
     { stepId: "step_approval", status: "approval", detail: "Waiting for Alex Morgan" },
     { stepId: "step_collections", status: "pending" },

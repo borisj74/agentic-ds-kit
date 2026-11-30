@@ -155,21 +155,24 @@ const GROUPS: { id: WorkflowStepType; label: string }[] = [
 
 /** The step library: every kind, its group, its default name and what it does. */
 const LIBRARY: Record<WorkflowStepKind, { type: WorkflowStepType; name: string; icon: KitIcon; description: string }> = {
-  "invoice-overdue": { type: "trigger", name: "Invoice overdue", icon: FileClock, description: "When an invoice passes its due date" },
-  "payment-failed": { type: "trigger", name: "Payment failed", icon: CreditCard, description: "When a card payment is declined" },
+  "invoice-overdue": { type: "trigger", name: "Invoice overdue", icon: FileClock, description: "An invoice is past due" },
+  "payment-failed": { type: "trigger", name: "Payment failed", icon: CreditCard, description: "A card payment is declined" },
   schedule: { type: "trigger", name: "Schedule", icon: CalendarClock, description: "On a set day and time" },
-  dunning: { type: "agent", name: "Dunning agent", icon: BellRing, description: "Retries payments and sends reminders" },
-  collections: { type: "agent", name: "Collections agent", icon: HandCoins, description: "Opens a case for unpaid balances" },
+  dunning: { type: "agent", name: "Dunning agent", icon: BellRing, description: "Retries and sends reminders" },
+  collections: { type: "agent", name: "Collections agent", icon: HandCoins, description: "Opens a case for a balance" },
   refunds: { type: "agent", name: "Refunds agent", icon: Undo2, description: "Checks and issues refunds" },
-  "send-email": { type: "action", name: "Send email", icon: Mail, description: "Email a contact from a template" },
+  "send-email": { type: "action", name: "Send email", icon: Mail, description: "Email from a template" },
   "create-task": { type: "action", name: "Create task", icon: ListTodo, description: "Assign a task to a person" },
-  "update-customer": { type: "action", name: "Update customer", icon: UserPen, description: "Change a field on the customer" },
+  "update-customer": { type: "action", name: "Update customer", icon: UserPen, description: "Change a customer field" },
   condition: { type: "logic", name: "Condition", icon: GitBranch, description: "Split into Yes and No paths" },
-  wait: { type: "logic", name: "Wait", icon: Hourglass, description: "Pause for a number of days" },
-  approval: { type: "logic", name: "Approval", icon: UserCheck, description: "A person approves before it goes on" },
+  wait: { type: "logic", name: "Wait", icon: Hourglass, description: "Pause for a few days" },
+  approval: { type: "logic", name: "Approval", icon: UserCheck, description: "A person signs off first" },
 };
 
 const KINDS = Object.keys(LIBRARY) as WorkflowStepKind[];
+
+/** What a connector meets at one end: a card (port on its border), another connector's line, or nothing. */
+type LinkEdge = "card" | "line" | "none";
 const PEOPLE = ["Alex Morgan", "Dana Whit", "Priya Shah"];
 
 /** The inspector fields per kind. Required fields left empty make a step Needs setup. */
@@ -748,7 +751,6 @@ export function WorkflowBuilderScreen({
           groups={GROUPS}
           items={libraryItems}
           interaction="drill"
-          truncate="secondary"
           onOpen={(id) => insert(id as WorkflowStepKind)}
           empty={{ title: "No steps match", description: "Try another word, like email or wait." }}
         />
@@ -766,23 +768,40 @@ export function WorkflowBuilderScreen({
   /* The path a test run took so far: its connectors take the brand colour. */
   const taken = new Set((testRun?.steps ?? []).filter((item) => item.status !== "pending").map((item) => item.stepId));
 
-  function insertPoint(slot: Slot, label: string, active = false) {
-    if (readOnly) return <div className={cx(styles.link, active && styles.linkActive)} aria-hidden="true" />;
+  /* edges: what the connector meets above (start) and below (end). "card": a port on the card's border and
+     a line to it. "line": a line to the edge, where it joins another connector (a path's label row, or the
+     split's merge). "none": that half of the line is left out. */
+  function insertPoint(slot: Slot, label: string, active = false, edges: { start: LinkEdge; end: LinkEdge } = { start: "card", end: "card" }) {
+    const className = cx(
+      styles.link,
+      active && styles.linkActive,
+      readOnly && styles.linkPlain,
+      edges.start === "line" && styles.linkLineStart,
+      edges.end === "line" && styles.linkLineEnd,
+      !readOnly && edges.start === "none" && styles.linkOpenStart,
+      !readOnly && edges.end === "none" && styles.linkOpenEnd,
+    );
+    const ports = (
+      <>
+        {edges.start === "card" ? <span className={cx(styles.port, styles.portStart)} aria-hidden="true" /> : null}
+        {edges.end === "card" ? <span className={cx(styles.port, styles.portEnd)} aria-hidden="true" /> : null}
+      </>
+    );
+    if (readOnly) return <div className={className} aria-hidden="true">{ports}</div>;
     return (
-      <div className={cx(styles.link, active && styles.linkActive)}>
-        <span className={styles.linkButton}>
-          <DropdownMenu
-            ariaLabel={label}
-            iconStart={Plus}
-            appearance="outline"
-            mode="neutral"
-            size="sm"
-            searchable
-            searchPlaceholder="Search steps"
-            groups={insertGroups}
-            onSelect={(kind) => insert(kind as WorkflowStepKind, slot)}
-          />
-        </span>
+      <div className={className}>
+        {ports}
+        <DropdownMenu
+          ariaLabel={label}
+          iconStart={Plus}
+          appearance="outline"
+          mode="neutral"
+          size="sm"
+          searchable
+          searchPlaceholder="Search steps"
+          groups={insertGroups}
+          onSelect={(kind) => insert(kind as WorkflowStepKind, slot)}
+        />
       </div>
     );
   }
@@ -796,7 +815,7 @@ export function WorkflowBuilderScreen({
     move(step, event.key === "ArrowUp" ? -1 : 1);
   }
 
-  function renderList(list: WorkflowStep[], path: { label: string } | null, label: string) {
+  function renderList(list: WorkflowStep[], path: { label: string; merges: boolean } | null, label: string) {
     return (
       <ol className={styles.flow} role="list" aria-label={label}>
         {list.map((step, index) => {
@@ -808,6 +827,8 @@ export function WorkflowBuilderScreen({
           const eyebrow = path ? `${path.label}, step ${index + 1} · ${TYPE_WORD[step.type]}` : `Step ${index + 1} · ${TYPE_WORD[step.type]}`;
           const last = index === list.length - 1;
           const next = list[index + 1];
+          /* A Condition's paths merge back into the line after it, unless nothing follows (read-only, last step). */
+          const merges = !(readOnly && last && !path?.merges);
           return (
             <li key={step.id} className={styles.item} onKeyDown={(event) => stepKeys(event, step)} aria-current={isSelected ? "step" : undefined}>
               <Card
@@ -871,48 +892,64 @@ export function WorkflowBuilderScreen({
               </Card>
               {step.branches?.length ? (
                 <>
-                  {/* Org-chart connector: a stem from the Condition card to a node, then an elbow into each path. Decorative: the lists carry the structure. */}
+                  {/* Org-chart connector: a port on the Condition card and a short stem to one bar across the paths. Each path drops from the
+                      bar past its label to its first card, then rises back to a bar that meets the line into the next step.
+                      Stacked (narrow), a rail down the paths' left side instead. Decorative: the lists carry the structure. */}
                   <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
+                    <span className={cx(styles.port, styles.portStart)} />
                     <span className={styles.stem} />
-                    <span className={styles.node} />
+                    <span className={cx(styles.port, styles.junction)} />
                   </div>
-                  <div className={styles.branches}>
+                  <div className={cx(styles.branches, taken.has(step.id) && styles.splitActive, merges && styles.branchesMerge)}>
                     {step.branches.map((branch, branchIndex) => {
                       const look = OUTCOME[branch.outcome];
                       const headingId = `${uid}-branch-${branch.id}`;
                       const pathLabel = `${look.label} path: ${branch.label}`;
-                      const ran = Boolean(branch.steps[0] && taken.has(branch.steps[0].id));
+                      const empty = !branch.steps.length;
                       return (
                         <section
                           key={branch.id}
-                          className={cx(styles.branch, branchIndex === 0 ? styles.branchStart : styles.branchEnd, ran && styles.branchActive)}
+                          className={cx(styles.branch, branchIndex === 0 ? styles.branchStart : styles.branchEnd)}
                           aria-labelledby={headingId}
                         >
                           <span className={styles.drop} aria-hidden="true" />
+                          {empty ? null : <span className={cx(styles.port, styles.cardPort)} aria-hidden="true" />}
                           <h4 id={headingId} className={styles.branchHead}>
                             <Badge tone={look.tone} icon={look.icon} size="sm">
                               {look.label}
                             </Badge>
-                            <span>{branch.label}</span>
+                            <span className={styles.branchName}>{branch.label}</span>
                           </h4>
-                          {branch.steps.length ? (
-                            renderList(branch.steps, { label: look.label }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
-                          ) : readOnly ? (
-                            <p className={styles.summary}>No steps on this path.</p>
+                          {empty ? (
+                            <div className={styles.emptyPath}>
+                              {readOnly ? null : insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`, false, { start: "line", end: "line" })}
+                              <p className={styles.emptyNote}>No steps yet</p>
+                            </div>
                           ) : (
-                            insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`)
+                            renderList(branch.steps, { label: look.label, merges }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
                           )}
+                          {merges ? (
+                            <>
+                              <span className={styles.tail} aria-hidden="true" />
+                              <span className={styles.rise} aria-hidden="true" />
+                            </>
+                          ) : null}
                         </section>
                       );
                     })}
+                    {merges ? <span className={cx(styles.port, styles.mergePort)} aria-hidden="true" /> : null}
                   </div>
                 </>
               ) : null}
-              {readOnly && last ? null : (
+              {readOnly && last && !path?.merges ? null : (
                 insertPoint(
                   { after: step.id },
                   `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`,
-                  Boolean(next && taken.has(step.id) && taken.has(next.id)),
+                  /* After a Condition, the merge line is part of whichever path the run took, so it shares that path's colour. */
+                  step.branches?.length
+                    ? taken.has(step.id) && step.branches.some((branch) => Boolean(branch.steps[0] && taken.has(branch.steps[0].id)))
+                    : Boolean(next && taken.has(step.id) && taken.has(next.id)),
+                  { start: step.branches?.length ? "line" : "card", end: last ? (path?.merges ? "line" : "none") : "card" },
                 )
               )}
             </li>
@@ -1296,7 +1333,7 @@ export function WorkflowBuilderScreen({
                     <span className={styles.frameMeta}>{loading ? "Loading" : libraryCount}</span>
                   </span>
                 </div>
-                <div className={styles.panelBody}>{library}</div>
+                <div className={cx(styles.panelBody, styles.libraryBody)}>{library}</div>
               </aside>
             ) : null}
             <section className={cx("layout-content", styles.flowColumn)} aria-labelledby={ids.flowHeading}>

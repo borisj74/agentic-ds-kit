@@ -75,6 +75,7 @@
   min-width: 0;
   min-height: 0;
   border: var(--border-width-thin) solid var(--border-faint);
+  gap: 0;
   border-radius: var(--radius-surface-md);
   background-color: var(--surface-muted);
   overflow: hidden;
@@ -147,11 +148,21 @@
   overflow: auto;
 }
 
+/* The library lists on the card surface, like ListView drill rows everywhere else, so the rows'
+   rounded --surface-muted hover and the focus ring read against it (on the tinted canvas they vanished).
+   Descriptions wrap to at most two lines at the sidebar width: the sample copy is written to fit. */
+.libraryBody {
+  padding-inline: var(--space-2);
+  background-color: var(--surface-card);
+}
+
+/* The canvas is a size container: the Condition paths stack when it is too narrow for two of them. */
 .canvas {
   min-width: 0;
   min-height: 0;
   padding: var(--space-6);
   overflow: auto;
+  container: flow / inline-size;
 }
 
 /* The main path: one centred column, as wide as a readable card. */
@@ -192,13 +203,14 @@
   outline-offset: calc(var(--border-surface) * -1);
 }
 
+/* break-word, not anywhere: a word only breaks when it cannot fit a line on its own. */
 .summary,
 .issue {
   margin: 0;
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
   color: var(--text-secondary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .issue {
@@ -215,37 +227,79 @@
   margin-block-start: var(--space-2);
 }
 
-/* Connector between steps: a line through the middle, with the + insert point on it. */
+/* Connector between steps: from card edge to card edge, with the + insert point on it. The line is
+   two segments that stop a --space-1 short of the + (32px tall, so half is --space-4): nothing sits
+   behind the Button, so no backing box shows in either theme. Where a segment meets a card, a hollow
+   port sits centred on the card's border and the segment ends under it. A "line" end runs to the edge to
+   join another connector; a "none" end is left out. Read-only links have no +, so one unbroken line.
+   A link takes its path's colour, so the path a test run took is brand end to end. */
 .link {
   position: relative;
   display: flex;
   justify-content: center;
-  min-height: var(--space-6);
-  padding-block: var(--space-2);
+  min-height: var(--space-8);
+  padding-block: var(--space-4);
+}
+
+.linkActive {
+  --connector: var(--border-brand);
+}
+
+.link::before,
+.link::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  block-size: calc(50% - var(--space-4) - var(--space-1));
+  border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
 }
 
 .link::before {
-  content: "";
+  inset-block-start: 0;
+}
+
+.link::after {
+  inset-block-end: 0;
+}
+
+.linkOpenStart::before,
+.linkOpenEnd::after {
+  content: none;
+}
+
+.linkPlain::before {
+  block-size: 100%;
+}
+
+.linkPlain::after {
+  content: none;
+}
+
+/* The hollow port: one size everywhere, canvas fill, ringed in the line's colour and weight, centred on
+   a card's border (the link's edge is the card's outer edge, so move by half the border). */
+.port {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(50% - var(--border-200) / 2);
-  border-inline-start: var(--border-200) solid var(--border-strong);
+  z-index: 1;
+  inset-inline-start: calc(50% - var(--space-2) / 2);
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  box-sizing: border-box;
+  border: var(--border-200) solid var(--connector, var(--border-strong));
+  border-radius: var(--radius-full);
+  background-color: var(--surface-muted);
 }
 
-.linkActive::before {
-  border-inline-start-color: var(--border-brand);
+.portStart {
+  inset-block-start: calc(var(--space-2) / -2 - var(--border-surface) / 2);
 }
 
-.linkButton {
-  position: relative;
-  display: inline-flex;
-  border-radius: var(--radius-control-md);
-  background: var(--surface-card);
+.portEnd {
+  inset-block-end: calc(var(--space-2) / -2 - var(--border-surface) / 2);
 }
 
-/* Org-chart connector under a Condition: a stem to a node, then from the node a line that splits
-   and drops into each path with a rounded elbow. Decorative (aria-hidden). */
+/* Under a Condition: the card's bottom port and a short stem down to the paths' bar. */
 .split {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -254,104 +308,376 @@
 .stem {
   width: var(--border-200);
   height: var(--space-4);
-  background-color: var(--border-strong);
+  background-color: var(--connector, var(--border-strong));
 }
 
-.node {
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background-color: var(--border-strong);
+.splitActive {
+  --connector: var(--border-brand);
 }
 
-.splitActive .stem,
-.splitActive .node {
-  background-color: var(--border-brand);
+/* Junction ports where the stem meets the split bar and where the merge bar meets the line out, so
+   the T reads as a joint, not a seam. Each is centred on its bar (the bar is --border-200 thick). */
+.junction {
+  inset-block-end: calc((var(--space-2) / 2 + var(--border-200) / 2) * -1);
 }
 
-/* The paths side by side: one column per path (no fixed count), --layout-gutter-md apart. */
+.mergePort {
+  inset-block-end: calc(var(--border-200) / 2 - var(--space-2) / 2);
+}
+
+/* The paths side by side: equal columns, none narrower than --layout-sidebar, so cards keep their
+   content. Narrower than two of those, the paths stack (below). Columns stretch to the same height so
+   both paths rise back to the merge bar at the same line. */
+/* --rail: the Condition's own colour (brand once a test run took a path), for every connector in its
+   paths: drops, bars, links, ports, the stacked rail and the merge. */
 .branches {
+  --rail: var(--connector, var(--border-strong));
+
+  position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(var(--layout-sidebar), 1fr);
   gap: var(--layout-gutter-md);
-  align-items: start;
   min-width: 0;
 }
 
+/* Both paths take the Condition's colour (--rail): once a test run passes the Condition, the whole
+   split, both paths and the merge are brand, never part brand, part neutral. */
 .branch {
+  --connector: var(--rail);
+
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-sm);
-  min-width: 0;
-  padding-block-start: var(--space-6);
+  min-width: var(--layout-sidebar);
 }
 
-/* Each path's half of the split: from the middle of the gap to the column's centre, then down. */
-.drop {
-  position: absolute;
-  inset-block-start: 0;
-  block-size: var(--space-5);
-  border-block-start: var(--border-200) solid var(--border-strong);
-}
-
-.branchStart .drop {
-  inset-inline-start: 50%;
-  inset-inline-end: calc(var(--layout-gutter-md) / -2);
-  border-inline-start: var(--border-200) solid var(--border-strong);
-  border-start-start-radius: var(--radius-md);
-}
-
-.branchEnd .drop {
-  inset-inline-start: calc(var(--layout-gutter-md) / -2);
-  inset-inline-end: 50%;
-  border-inline-end: var(--border-200) solid var(--border-strong);
-  border-start-end-radius: var(--radius-md);
-}
-
-.branchActive .drop {
-  border-color: var(--border-brand);
-}
-
-/* Below --grid-breakpoint-sm (media queries cannot read var()) the paths stack, and each gets a
-   straight drop from above instead of the split. */
-@media (width < 40rem) {
-  .branches {
-    grid-auto-flow: row;
-  }
-
-  /* One panel at a time here, so the bar may wrap: the name keeps its words, Step library goes under it. */
-  .frameBar {
-    flex-wrap: wrap;
-  }
-
-  .branchStart .drop,
-  .branchEnd .drop {
-    inset-inline: calc(50% - var(--border-200) / 2) auto;
-    border-block-start: 0;
-    border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--border-strong);
-    border-radius: 0;
-  }
-
-  .branchActive .drop {
-    border-inline-start-color: var(--border-brand);
-  }
-}
-
+/* The label row: one line, the badge and the name inline, beside the drop (which runs down the column's
+   centre). The name gives up width (ellipsis) before the row wraps. */
 .branchHead {
   display: flex;
-  flex-wrap: wrap;
+  min-height: var(--space-12);
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center;
   gap: var(--space-gap-sm);
+  min-width: 0;
   margin: 0;
+  padding-inline-start: calc(50% + var(--space-3));
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
   color: var(--text-primary);
+  white-space: nowrap;
 }
+
+.branchHead > :first-child {
+  flex-shrink: 0;
+}
+
+.branchName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The split bar and drop, one per path: this path's half of the bar (from the middle of the gap to the
+   column's centre), a rounded elbow, and down past the label to the first card's top port. */
+.drop {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: var(--space-12);
+  border-block-start: var(--border-200) solid var(--connector);
+}
+
+.branchStart .drop {
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  inset-inline-end: calc(var(--layout-gutter-md) / -2);
+  border-inline-start: var(--border-200) solid var(--connector);
+  border-start-start-radius: var(--radius-lg);
+}
+
+.branchEnd .drop {
+  inset-inline-start: calc(var(--layout-gutter-md) / -2);
+  inset-inline-end: calc(50% - var(--border-200) / 2);
+  border-inline-end: var(--border-200) solid var(--connector);
+  border-start-end-radius: var(--radius-lg);
+}
+
+/* The first card's top port: the label row is --space-12 tall, so the card's border starts there. */
+.cardPort {
+  inset-block-start: calc(var(--space-12) + var(--border-surface) / 2 - var(--space-2) / 2);
+}
+
+/* An empty path: the drop runs on to a +, with "No steps yet" beside the line under it. */
+.emptyPath {
+  display: flex;
+  flex-direction: column;
+}
+
+.emptyNote {
+  position: relative;
+  margin: 0;
+  padding-inline-start: calc(50% + var(--space-3));
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.branchesMerge .emptyNote::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  border-inline-start: var(--border-200) solid var(--connector);
+}
+
+/* The merge: the path's line runs on below its last + (tail), then a rounded elbow into its half of the
+   merge bar (rise). The halves meet in the middle, where the line into the next step starts. */
+.tail {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: var(--space-6);
+}
+
+.tail::before {
+  content: "";
+  position: absolute;
+  inset-block: 0 var(--space-4);
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  border-inline-start: var(--border-200) solid var(--connector);
+}
+
+.rise {
+  position: absolute;
+  inset-block-end: 0;
+  block-size: var(--space-4);
+  border-block-end: var(--border-200) solid var(--connector);
+}
+
+.branchStart .rise {
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  inset-inline-end: calc(var(--layout-gutter-md) / -2);
+  border-inline-start: var(--border-200) solid var(--connector);
+  border-end-start-radius: var(--radius-lg);
+}
+
+.branchEnd .rise {
+  inset-inline-start: calc(var(--layout-gutter-md) / -2);
+  inset-inline-end: calc(50% - var(--border-200) / 2);
+  border-inline-end: var(--border-200) solid var(--connector);
+  border-end-end-radius: var(--radius-lg);
+}
+
+/* Stacked paths: below --grid-breakpoint-sm (media queries cannot read var()), and whenever the canvas is
+   narrower than two path columns (2 × --layout-sidebar + --layout-gutter-md = 29rem). The same rules sit
+   in both blocks. No split bar: the stem turns onto a rail down the paths' left side, each label row and
+   card sits right of it, and the rail turns back to the centre into the next step. */
+@container flow (width < 29rem) {
+  .branches {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: var(--space-4);
+    padding-inline-start: var(--space-8);
+  }
+
+  .branch {
+    min-width: 0;
+  }
+
+  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
+  .branchStart .drop,
+  .branchEnd .drop {
+    inset-block: 0;
+    inset-inline: calc(var(--space-3) - var(--space-8)) auto;
+    block-size: auto;
+    border-block-start: 0;
+    border-inline-end: 0;
+    border-inline-start: var(--border-200) solid var(--rail);
+    border-radius: 0;
+  }
+
+  .branchHead,
+  .emptyNote {
+    padding-inline-start: 0;
+  }
+
+  .cardPort,
+  .tail,
+  .rise,
+  .junction,
+  .mergePort {
+    display: none;
+  }
+
+  .branchesMerge .emptyNote::before,
+  .branch .linkLineStart::before,
+  .branch .linkLineEnd::after {
+    content: none;
+  }
+
+  .emptyPath .link {
+    justify-content: flex-start;
+  }
+
+  /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
+  .stem {
+    align-self: flex-start;
+    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-lg));
+    margin-inline-start: calc(var(--space-3) + var(--radius-lg));
+    background: none;
+    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-end-end-radius: var(--radius-lg);
+  }
+
+  .branches::before,
+  .branchesMerge::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
+  }
+
+  .branches::before {
+    inset-block-start: calc(var(--border-200) * -1);
+    inline-size: var(--radius-lg);
+    block-size: calc(var(--space-4) + var(--border-200));
+    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
+    border-start-start-radius: var(--radius-lg);
+  }
+
+  /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
+  .branchesMerge::after {
+    inset-block-end: 0;
+    inset-inline-end: calc(50% + var(--radius-lg));
+    block-size: var(--space-4);
+    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  .branchesMerge + .link::before {
+    inset-block-start: calc(var(--border-200) * -1);
+    inset-inline-start: calc(50% - var(--radius-lg));
+    inline-size: calc(var(--radius-lg) + var(--border-200) / 2);
+    block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
+    border-inline-start: 0;
+    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
+    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  .branchesMerge + .linkPlain::before {
+    block-size: calc(100% + var(--border-200));
+  }
+}
+
+/* One panel at a time below --grid-breakpoint-sm, so the bar may wrap: the name keeps its words, Step library goes under it. */
+@media (width < 40rem) {
+  .frameBar {
+    flex-wrap: wrap;
+  }
+
+  .branches {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: var(--space-4);
+    padding-inline-start: var(--space-8);
+  }
+
+  .branch {
+    min-width: 0;
+  }
+
+  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
+  .branchStart .drop,
+  .branchEnd .drop {
+    inset-block: 0;
+    inset-inline: calc(var(--space-3) - var(--space-8)) auto;
+    block-size: auto;
+    border-block-start: 0;
+    border-inline-end: 0;
+    border-inline-start: var(--border-200) solid var(--rail);
+    border-radius: 0;
+  }
+
+  .branchHead,
+  .emptyNote {
+    padding-inline-start: 0;
+  }
+
+  .cardPort,
+  .tail,
+  .rise,
+  .junction,
+  .mergePort {
+    display: none;
+  }
+
+  .branchesMerge .emptyNote::before,
+  .branch .linkLineStart::before,
+  .branch .linkLineEnd::after {
+    content: none;
+  }
+
+  .emptyPath .link {
+    justify-content: flex-start;
+  }
+
+  /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
+  .stem {
+    align-self: flex-start;
+    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-lg));
+    margin-inline-start: calc(var(--space-3) + var(--radius-lg));
+    background: none;
+    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-end-end-radius: var(--radius-lg);
+  }
+
+  .branches::before,
+  .branchesMerge::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--space-3);
+    border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
+  }
+
+  .branches::before {
+    inset-block-start: calc(var(--border-200) * -1);
+    inline-size: var(--radius-lg);
+    block-size: calc(var(--space-4) + var(--border-200));
+    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
+    border-start-start-radius: var(--radius-lg);
+  }
+
+  /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
+  .branchesMerge::after {
+    inset-block-end: 0;
+    inset-inline-end: calc(50% + var(--radius-lg));
+    block-size: var(--space-4);
+    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  .branchesMerge + .link::before {
+    inset-block-start: calc(var(--border-200) * -1);
+    inset-inline-start: calc(50% - var(--radius-lg));
+    inline-size: calc(var(--radius-lg) + var(--border-200) / 2);
+    block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
+    border-inline-start: 0;
+    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
+    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  .branchesMerge + .linkPlain::before {
+    block-size: calc(100% + var(--border-200));
+  }
+}
+
 
 .triggers {
   display: flex;
