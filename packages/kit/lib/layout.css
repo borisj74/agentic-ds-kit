@@ -116,6 +116,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* --start-rail: a rail on each side of the main column, like a library or outline at the start
+   (--layout-sidebar wide) and an inspector at the end (--layout-rail wide). The middle child is the
+   main column: give it layout-content or layout-canvas. Below --grid-breakpoint-md the columns stack
+   like the plain workspace; most screens move the rails into Drawers there instead. */
+.layout-workspace--start-rail {
+  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr) var(--layout-rail);
+}
+
 /* Below --grid-breakpoint-md (media queries cannot read var()), where the
    AppShell pattern also drops its SideNav: the rail stacks under the main
    column instead of squeezing it, each row as tall as its content, and the
@@ -156,6 +164,12 @@
   align-content: start;
   padding: var(--layout-margin-md);
   overflow: auto;
+}
+
+/* --start-rail: the first child is the start rail, not the main column, so it stays flush too. */
+.layout-workspace--start-rail > :where(:first-child:not(.layout-content, .layout-canvas, .layout-workspace)) {
+  display: block;
+  padding: 0;
 }
 
 /* Parent gap owns the stack, as in layout-content. */
