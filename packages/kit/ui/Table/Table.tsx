@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useId, useMemo, useState, type ReactNode, type UIEvent } from "react";
+import { isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from "react";
 import type { TableColumn, TableProps, TableRow } from "./Table.types";
 import { Cell } from "../Cell";
 import { Empty } from "../Empty";
@@ -8,6 +8,7 @@ import { LoadError } from "../LoadError";
 import { Skeleton } from "../Skeleton";
 import { LucideByName } from "../Button/lucideName";
 import { cx } from "../shared/cx";
+import { mergeRefs } from "../shared/mergeRefs";
 import { compareSortValues, nextSort } from "../shared/sort";
 import styles from "./Table.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -93,6 +94,8 @@ export function Table({
   ...rest
 }: TableProps) {
   const [scrolledX, setScrolledX] = useState(false);
+  const regionRef = useRef<HTMLDivElement>(null);
+  const rootRef = useMemo(() => mergeRefs(ref, regionRef), [ref]);
   const [sort, setSort] = useState<{ key: string | null; dir: "asc" | "desc" }>({ key: null, dir: "asc" });
   const uid = useId();
   const captionId = caption ? `${uid}-caption` : undefined;
@@ -123,6 +126,13 @@ export function Table({
   const loading = state === "loading";
   const failed = !loading && state === "error";
   const empty = !loading && !failed && (state === "empty" || rows.length === 0);
+
+  // A sideways scroll can land before hydration (restored scroll, a fast swipe) and fire no scroll event
+  // React sees, so read the position once on mount too.
+  useEffect(() => {
+    const region = regionRef.current;
+    if (region && Math.abs(region.scrollLeft) > 0) setScrolledX(true);
+  }, []);
 
   /** The frozen first column shows its edge only while the region is scrolled sideways (RTL reads negative). */
   function handleScroll(event: UIEvent<HTMLDivElement>) {
@@ -241,7 +251,7 @@ export function Table({
   return (
     <div
       {...rest} {...nisthaAttr("table", rest)}
-      ref={ref}
+      ref={rootRef}
       onScroll={handleScroll}
       data-kit-frame=""
       data-scrolled-x={scrolledX ? "" : undefined}

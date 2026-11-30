@@ -241,6 +241,40 @@ describe("Table frozen first column", { skip: JSDOM ? false : "jsdom is not inst
   });
 });
 
+describe("Table frozen first column before hydration", { skip: JSDOM ? false : "jsdom is not installed" }, () => {
+  test("a region already scrolled sideways when React hydrates shows the edge without a new scroll", async () => {
+    const React = await import("react");
+    const { hydrateRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const element = h(kit.Table, { columns: COLUMNS, rows: ROWS });
+    container.innerHTML = render(element);
+    const region = container.querySelector('[role="region"]');
+    assert.equal(region.hasAttribute("data-scrolled-x"), false, "server markup has no edge");
+    region.scrollLeft = 40;
+
+    let root;
+    await React.act(async () => {
+      root = hydrateRoot(container, element);
+    });
+    assert.equal(region.hasAttribute("data-scrolled-x"), true);
+    await React.act(async () => root.unmount());
+  });
+
+  test("the consumer ref still receives the region", async () => {
+    const React = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const ref = React.createRef();
+    await React.act(async () => root.render(h(kit.Table, { columns: COLUMNS, rows: ROWS, ref })));
+    assert.equal(ref.current, container.querySelector('[role="region"]'));
+    await React.act(async () => root.unmount());
+    assert.equal(ref.current, null);
+  });
+});
+
 describe("Table CSS: frozen first column and header min-width", () => {
   const css = readFileSync(new URL("../dist/ui/Table/Table.kit.css", import.meta.url), "utf8");
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
