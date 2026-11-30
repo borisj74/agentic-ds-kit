@@ -286,7 +286,7 @@ describe("mcp server", { timeout: 20_000 }, () => {
     assert.equal(summary.page.next, null);
     for (const row of summary.components) {
       assert.deepEqual(Object.keys(row).sort(), ["id", "kind", "level", "name", "purpose"]);
-      assert.ok(row.purpose.length <= 100);
+      assert.ok(row.purpose.length <= 80);
     }
     const blocks = await call("list_components", { kind: "block" });
     assert.ok(blocks.components.length > 0 && blocks.components.every((row) => row.kind === "block"));
@@ -353,7 +353,8 @@ describe("mcp server", { timeout: 20_000 }, () => {
       sizes[name] = JSON.stringify(result).length;
     }
     // Summary rows carry level (about 3.5 KB for 143 rows), so the budget is 30 KB, not 25 KB.
-    // Each new row costs about 230 bytes; BillingSchedule took it past 29 KB.
+    // Each new row costs about 230 bytes; BillingSchedule took it past 29 KB and NotificationsInboxScreen past
+    // 30 KB, so summary purposes are capped at 80 characters (was 100) instead of raising the budget.
     assert.ok(sizes.list_components < 30_000, `list_components ${sizes.list_components}`);
     assert.ok(sizes.get_tokens < 30_000, `get_tokens ${sizes.get_tokens}`);
     assert.ok(sizes.questions < 15_000, `questions summary ${sizes.questions}`);

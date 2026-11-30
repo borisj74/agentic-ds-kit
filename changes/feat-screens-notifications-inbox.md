@@ -11,6 +11,7 @@
 
 ### Changed
 
+- **MCP `list_components` summary rows are shorter.** Each row's `purpose` is now the first sentence cut at 80 characters (was 100), so the default answer stays under 30 KB as the catalog grows. `get_component` still returns the whole purpose.
 - **Screen docs: Detail open state.** A screen contract's `states.page` may list `detail-open`, and the docs preview offers it.
 
 ### Fixed
