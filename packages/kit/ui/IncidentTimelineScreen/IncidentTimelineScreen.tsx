@@ -345,7 +345,7 @@ export function IncidentTimelineScreen({
       </span>
       <span className={styles.owner}>
         <span className={styles.muted}>Owner</span>
-        <Avatar name={incident.owner.name} initials={incident.owner.initials} src={incident.owner.src} size="xs" />
+        <Avatar name={incident.owner.name} initials={incident.owner.initials} src={incident.owner.src} size="sm" />
         {incident.owner.name}
       </span>
     </span>
