@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, CircleDashed, Database, TriangleAlert } from "lucide-react";
+import { AgentPlan } from "../AgentPlan";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
 import { Input } from "../Input";
@@ -141,8 +142,21 @@ function ErrorPart({ error }: { error: ChatError }) {
   );
 }
 
-function Part({ part, disabled, onFollowup }: { part: ChatPart; disabled: boolean; onFollowup: (text: string) => void }) {
+function Part({
+  part,
+  disabled,
+  onFollowup,
+  planRef,
+}: {
+  part: ChatPart;
+  disabled: boolean;
+  onFollowup: (text: string) => void;
+  planRef?: (element: HTMLElement | null) => void;
+}) {
   switch (part.type) {
+    case "plan":
+      // In the thread a plan folds after 3 steps, keeps its footer in reach and links its approvals.
+      return <AgentPlan maxVisibleSteps={3} stickyFooter approvalLinks {...part.plan} ref={planRef} className={styles.plan} />;
     case "metrics":
       return (
         <div className={styles.metrics}>
@@ -286,6 +300,54 @@ export function Chat({
     thread.scrollTop = thread.scrollHeight;
   }, [isThinking, messages.length, thinkingSteps?.length]);
 
+  // The newest plan still waiting for Accept: while its footer is out of the thread's view, a chip
+  // above the composer says so and scrolls to it.
+  const waitingPlanKey = (() => {
+    let key: string | null = null;
+    messages.forEach((message, messageIndex) => {
+      if (message.role === "user") return;
+      message.parts?.forEach((part, partIndex) => {
+        if (part.type !== "plan") return;
+        const plan = part.plan;
+        if ((plan.status ?? "draft") === "draft" && plan.onAccept && plan.steps.length > 0 && !plan.collapsed) {
+          key = `${message.id ?? messageIndex}-${partIndex}`;
+        }
+      });
+    });
+    return key;
+  })();
+  const [waitingPlan, setWaitingPlan] = useState<HTMLElement | null>(null);
+  const [planAway, setPlanAway] = useState<"up" | "down" | null>(null);
+
+  useEffect(() => {
+    const thread = threadRef.current;
+    const footer = waitingPlan?.querySelector<HTMLElement>("[data-plan-footer]");
+    if (!waitingPlanKey || !thread || !footer || typeof IntersectionObserver === "undefined") {
+      setPlanAway(null);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setPlanAway(null);
+        else setPlanAway(entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0) ? "up" : "down");
+      },
+      { root: thread, threshold: 0 },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [waitingPlan, waitingPlanKey]);
+
+  function jumpToPlan() {
+    const footer = waitingPlan?.querySelector<HTMLElement>("[data-plan-footer]");
+    const thread = threadRef.current;
+    if (!footer || !thread) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Scroll the thread only, so the page around the Chat stays put: the footer's foot meets the thread's.
+    const by = footer.getBoundingClientRect().bottom - thread.getBoundingClientRect().bottom;
+    thread.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
+    footer.querySelector<HTMLElement>("[data-plan-accept]")?.focus({ preventScroll: true });
+  }
+
   useEffect(() => {
     if (composerTop || !refocusAtFoot.current) return;
     refocusAtFoot.current = false;
@@ -381,6 +443,21 @@ export function Chat({
         sendMessage();
       }}
     >
+      {planAway && !composerTop ? (
+        <div className={styles.planJump}>
+          <Button
+            type="button"
+            appearance="soft"
+            mode="primary"
+            size="sm"
+            shape="pill"
+            iconEnd={planAway === "up" ? "ArrowUp" : "ArrowDown"}
+            onClick={jumpToPlan}
+          >
+            {labels.chatPlanWaiting}
+          </Button>
+        </div>
+      ) : null}
       {composerLabel ? (
         <label htmlFor={inputId} className={styles.composerLabel}>
     {composerLabel}
@@ -539,7 +616,13 @@ export function Chat({
                 ) : null}
                 {!isUser && message.parts
                   ? message.parts.map((part, partIndex) => (
-                      <Part key={`${part.type}-${partIndex}`} part={part} disabled={disabled || isThinking} onFollowup={sendMessage} />
+                      <Part
+                        key={`${part.type}-${partIndex}`}
+                        part={part}
+                        disabled={disabled || isThinking}
+                        onFollowup={sendMessage}
+                        planRef={waitingPlanKey === `${message.id ?? index}-${partIndex}` ? setWaitingPlan : undefined}
+                      />
                     ))
                   : null}
                 {streaming ? <Skeleton shape="rect" height={80} label="" /> : null}

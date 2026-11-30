@@ -529,3 +529,17 @@
   padding: 0;
   border-top: 0;
 }
+
+/* A plan part takes the message's full width, like the text and figures around it. */
+.plan {
+  --plan-width: 100%;
+  /* The footer sticks to the thread's edge, not inside its padding. */
+  --plan-sticky-offset: calc(var(--space-4) * -1);
+}
+
+/* The chip above the composer while a waiting plan's footer is out of view. */
+.planJump {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+}

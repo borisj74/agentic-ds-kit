@@ -4907,7 +4907,8 @@
         "An assistant start page whose data is still loading — loading",
         "An assistant start page with a few short prompts as buttons — suggestionLayout grid",
         "A start page that shows the key figures the assistant reads, in one mono line under the intro — summary",
-        "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel"
+        "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel",
+        "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft"
       ],
       "doNotUseWhen": [
         "A blocking overlay — use Modal",
@@ -4926,7 +4927,8 @@
         "Do not use loading for a thinking answer — use isThinking; loading is for the data the assistant reads, before anything can be asked",
         "Do not use suggestionLayout grid for long or many prompts, or when the hint matters — keep list (LinkList rows with hints)",
         "Do not put status, sentences or a second intro in summary — it is one line of figures; status still needs words",
-        "Do not add a separate Field or label beside Chat for the composer — pass composerLabel"
+        "Do not add a separate Field or label beside Chat for the composer — pass composerLabel",
+        "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part"
       ],
       "props": {
         "title": {
@@ -4940,7 +4942,7 @@
         "messages": {
           "type": "array",
           "required": false,
-          "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area as a sparkline (no Table toggle), sources → footer line, followups → kit Button sm outline pill that sends its text), steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details."
+          "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area as a sparkline (no Table toggle), sources → footer line, followups → kit Button sm outline pill that sends its text, plan → kit AgentPlan at the message's full width with maxVisibleSteps 3, stickyFooter and approvalLinks unless the plan says otherwise), steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details. While the newest draft plan with onAccept has its footer out of the thread's view, a kit Button sm soft primary pill above the composer (KitLabels chatPlanWaiting, \"Plan waiting for approval\", with an arrow toward the plan) scrolls the thread to the footer and focuses Accept."
         },
         "suggestions": {
           "type": "array",
@@ -9544,7 +9546,8 @@
         "show which planned step runs now and which need approval",
         "a compact plan summary in a chat",
         "say how risky each planned step is (steps[].risk) and why the agent takes it (steps[].why)",
-        "let people change the step order by keyboard before they accept (reorderable)"
+        "let people change the step order by keyboard before they accept (reorderable)",
+        "a long plan inside a chat answer: fold it (maxVisibleSteps), keep Accept in reach (stickyFooter) and link to the step that needs approval (approvalLinks)"
       ],
       "doNotUseWhen": [
         "what already happened in a run — AgentTrail",
@@ -9560,7 +9563,8 @@
         "Do not use AgentPlan for what already happened (AgentTrail)",
         "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
         "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
-        "Do not put the why into note; note is the instruction the agent follows and shows only in the step form"
+        "Do not put the why into note; note is the instruction the agent follows and shows only in the step form",
+        "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter"
       ],
       "props": {
         "title": {
@@ -9628,6 +9632,35 @@
           "type": "function",
           "required": false,
           "note": "Draft footer: Accept plan, the view's one solid primary. ⌘/Ctrl+Enter inside the card."
+        },
+        "acceptLabel": {
+          "type": "string",
+          "default": "Accept plan",
+          "note": "Draft: the solid primary's label, like Approve plan."
+        },
+        "onDeny": {
+          "type": "function",
+          "required": false,
+          "note": "Draft: an outline neutral Button before the primary (denyLabel). Shown only when set."
+        },
+        "denyLabel": {
+          "type": "string",
+          "default": "Deny"
+        },
+        "maxVisibleSteps": {
+          "type": "number",
+          "required": false,
+          "note": "Fold a long plan: the first maxVisibleSteps steps, then a ghost \"Show all N steps\" row that shows the rest and focuses the first of them. Folds only when two or more steps would hide; the current or failed step always shows; off while a step form is open. Default every step."
+        },
+        "stickyFooter": {
+          "type": "boolean",
+          "default": false,
+          "note": "The footer sticks to the bottom of the nearest scroll area while the card is in view, on the card surface, so Accept plan stays reachable on a tall plan. A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding."
+        },
+        "approvalLinks": {
+          "type": "boolean",
+          "default": false,
+          "note": "Draft, with steps that need approval and no summary prop: the count in the summary (\"1 need approval\") is a link to the first such step; it opens the fold if needed, scrolls the step into view and focuses it. With no footerNote and not editable, the footer says \"1 step needs your approval\"."
         },
         "onRun": {
           "type": "function",

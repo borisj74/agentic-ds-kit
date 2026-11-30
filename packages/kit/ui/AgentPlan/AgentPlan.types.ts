@@ -52,6 +52,26 @@ export interface AgentPlanProps extends Omit<ComponentPropsWithoutRef<"section">
   onChange?: (steps: AgentPlanStep[]) => void;
   /** Draft: the solid primary. ⌘/Ctrl+Enter inside the card. */
   onAccept?: () => void;
+  /** Draft: the solid primary's label. Default "Accept plan". */
+  acceptLabel?: string;
+  /** Draft: an outline neutral button before the primary, like Deny. Shown only when set. */
+  onDeny?: () => void;
+  /** Label for onDeny. Default "Deny". */
+  denyLabel?: string;
+  /**
+   * Fold a long plan: show the first maxVisibleSteps, then a "Show all N steps" row. Folds only when
+   * two or more steps would hide, so one step is never hidden behind a button. The current or failed
+   * step always shows. Off while a step form is open. Default: every step.
+   */
+  maxVisibleSteps?: number;
+  /** The footer sticks to the bottom of the nearest scroll area while the card is in view, so its actions stay reachable on a tall plan. Default false. */
+  stickyFooter?: boolean;
+  /**
+   * Draft: the summary's approval count ("1 need approval") is a link that opens and focuses the first
+   * step needing approval, and the footer says "1 step needs your approval" when it has no other note.
+   * Default false.
+   */
+  approvalLinks?: boolean;
   /** Accepted: starts the run. ⌘/Ctrl+Enter inside the card. */
   onRun?: () => void;
   /** Accepted: back to draft. */

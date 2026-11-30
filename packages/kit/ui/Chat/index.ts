@@ -8,6 +8,7 @@ export type {
   ChatRadius,
   ChatContext,
   ChatPart,
+  ChatPlan,
   ChatMetric,
   ChatStep,
   ChatStepStatus,
