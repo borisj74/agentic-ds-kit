@@ -74,13 +74,14 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.ok(out.includes("42 invoices"));
   });
 
-  test("KPIs: Collected as a Meter of billed, Overdue dates, Failed payments critical count", () => {
+  test("KPIs: Overdue leads as the hero with dates and the oldest account; the rest in a strip", () => {
     const out = render();
-    assert.ok(out.includes("of $1.24M billed"));
-    assert.ok(out.includes("role=\"progressbar\""));
+    assert.match(out, /role="group"[^>]*aria-label="Key figures"|aria-label="Key figures"[^>]*role="group"/);
+    assert.ok(out.includes("aria-label=\"More figures\""));
+    assert.ok(out.includes("42 invoices · oldest 41 days late"));
     assert.ok(out.includes("Nov 3") && out.includes("Nov 30"));
-    assert.ok(out.includes(">1 critical<"));
-    assert.ok(!render({ incident: { runId: "run-2291", title: "x", affectedIds: [] } }).includes(">1 critical<"));
+    assert.ok(!out.includes("role=\"progressbar\""));
+    assert.ok(!out.includes(">1 critical<"));
   });
 
   test("range today: the KPIs and subtitle follow", () => {

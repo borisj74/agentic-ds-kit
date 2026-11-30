@@ -35,6 +35,7 @@ import type { ListViewItem } from "../ListView/ListView.types";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
 import { Scoreboard } from "../Scoreboard";
+import { Scorecard } from "../Scorecard";
 import type { ScorecardProps } from "../Scorecard/Scorecard.types";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
@@ -316,38 +317,39 @@ export function BillingOpsCommandCenterScreen({
 
   /* ----- KPIs ----- */
 
-  /* Collected shows how much of what was billed came in (a Meter, from the chart's last point);
-     Overdue gets the reference sparkline with the range's dates; Failed payments says how many
-     runs are critical (or Run failed during an incident). */
-  const lastBilled = chart.billed[chart.billed.length - 1] ?? 0;
-  const lastCollected = chart.collected[chart.collected.length - 1] ?? 0;
+  /* Overdue leads as the hero card (lg, a reference sparkline with the range's dates, and how late
+     the oldest overdue account is); the other figures sit beside it as a divided strip of sm cards.
+     During an incident Failed payments carries a danger Run failed Badge. */
   const dates: [string, string] = [chart.labels[0] ?? "", chart.labels[chart.labels.length - 1] ?? ""];
-  const billedValue = metrics.find((metric) => metric.id === "billed")?.value ?? money.format(lastBilled);
-  const criticalRuns = failedRuns.filter((item) => item.severity === "critical").length;
+  const oldestLate = overdueAccounts.find((item) => item.meta)?.meta;
 
-  const scorecard = (metric: (typeof metrics)[number]): ScorecardProps => {
-    const card: ScorecardProps = {
-      label: metric.label,
-      value: metric.value,
-      delta: metric.delta,
-      trend: metric.trend,
-      goodWhen: metric.goodWhen,
-      hint: metric.hint,
-      sparkline: metric.sparkline,
-      size: phone ? "sm" : "md",
-    };
-    if (metric.id === "collected" && lastBilled > 0) {
-      return { ...card, sparkline: undefined, meter: { value: lastCollected, max: lastBilled, label: `of ${billedValue} billed` } };
-    }
-    if (metric.id === "overdue" && dates[0]) {
-      return { ...card, sparklineVariant: "reference", sparklineDates: dates, highlightLast: 3 };
-    }
-    if (metric.id === "failed" && incident) return { ...card, badge: "Run failed", badgeTone: "danger" };
-    if (metric.id === "failed" && criticalRuns) return { ...card, badge: `${criticalRuns} critical`, badgeTone: "danger" };
-    return card;
-  };
+  const scorecard = (metric: (typeof metrics)[number], size: ScorecardProps["size"]): ScorecardProps => ({
+    label: metric.label,
+    value: metric.value,
+    delta: metric.delta,
+    trend: metric.trend,
+    goodWhen: metric.goodWhen,
+    hint: metric.hint,
+    sparkline: metric.sparkline,
+    size,
+    ...(incident && metric.id === "failed" ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
+  });
 
-  const kpis = <Scoreboard aria-label="Key figures" items={metrics.map(scorecard)} />;
+  const hero = metrics.find((metric) => metric.id === "overdue");
+  const rest = metrics.filter((metric) => metric !== hero);
+  const kpis = hero ? (
+    <div className={cx("layout-split--secondary", styles.kpis)} role="group" aria-label="Key figures">
+      <Scorecard
+        fill
+        {...scorecard(hero, phone ? "md" : "lg")}
+        hint={[hero.hint, oldestLate ? `oldest ${oldestLate}` : undefined].filter(Boolean).join(" · ") || undefined}
+        {...(dates[0] ? { sparklineVariant: "reference" as const, sparklineDates: dates, highlightLast: 3 } : {})}
+      />
+      <Scoreboard aria-label="More figures" appearance="divided" items={rest.map((metric) => scorecard(metric, "sm"))} />
+    </div>
+  ) : (
+    <Scoreboard aria-label="Key figures" items={metrics.map((metric) => scorecard(metric, phone ? "sm" : "md"))} />
+  );
 
   /* ----- Needs attention ----- */
 

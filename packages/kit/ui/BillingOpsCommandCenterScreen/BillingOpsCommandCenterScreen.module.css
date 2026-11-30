@@ -77,3 +77,15 @@
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
 }
+
+/* KPIs: the Overdue hero beside the divided strip (layout-split--secondary). Below
+   --grid-breakpoint-lg the strip goes under the hero; media queries cannot read var(). */
+.kpis {
+  min-width: 0;
+}
+
+@media (width < 80rem) {
+  .kpis:global(.layout-split--secondary) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
