@@ -462,7 +462,7 @@ export function AgentChatWorkspaceScreen({
                 primary: invoice.number,
                 secondary:
                   invoice.status === "overdue" && invoice.daysOverdue !== undefined
-                    ? `Due ${invoice.due} · ${plural(invoice.daysOverdue, "day")} late`
+                    ? `${invoice.due} · ${plural(invoice.daysOverdue, "day")} late`
                     : `Due ${invoice.due}`,
                 value: invoice.amount,
                 badge: INVOICE_BADGE[invoice.status].label,
