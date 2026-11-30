@@ -666,6 +666,11 @@
     padding-block-end: 0;
   }
 
+  /* A ghost Open that leads the row lines its label up with the copy: pull it back by its own inline padding. */
+  .agentOpen:first-child {
+    margin-inline-start: calc(-1 * var(--button-pad));
+  }
+
   /* An undone or final step with a note folds it into the Badge line. */
   .agentFolds .agentReason {
     display: none;

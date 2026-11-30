@@ -219,6 +219,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
             {onOpen ? (
               <Button
                 id={`${id}-open`}
+                className={styles.agentOpen}
                 size="sm"
                 appearance="ghost"
                 mode="neutral"
