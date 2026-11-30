@@ -3,6 +3,7 @@ import type { ScreenState } from "@/lib/screens";
 import { AgentChatWorkspaceDemo } from "./AgentChatWorkspaceDemo";
 import { AgentsListDemo } from "./AgentsListDemo";
 import { BillingOpsCommandCenterDemo } from "./BillingOpsCommandCenterDemo";
+import { IncidentTimelineDemo } from "./IncidentTimelineDemo";
 import { CustomerDetailDemo } from "./CustomerDetailDemo";
 import { AuditLogDemo } from "./AuditLogDemo";
 import { NotificationsInboxDemo } from "./NotificationsInboxDemo";
@@ -17,6 +18,7 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>>
   "agent-chat-workspace": AgentChatWorkspaceDemo,
   "agents-list": AgentsListDemo,
   "billing-ops-command-center": BillingOpsCommandCenterDemo,
+  "incident-timeline": IncidentTimelineDemo,
   "customer-detail": CustomerDetailDemo,
   "audit-log": AuditLogDemo,
   "notifications-inbox": NotificationsInboxDemo,

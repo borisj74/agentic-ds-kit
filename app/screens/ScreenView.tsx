@@ -31,6 +31,8 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "error", label: "Error" },
   { value: "incident", label: "Incident" },
   { value: "approvals-cleared", label: "Approvals cleared" },
+  { value: "mitigated", label: "Mitigated" },
+  { value: "resolved", label: "Resolved" },
   { value: "filtered-empty", label: "Filtered empty" },
   { value: "create-agent", label: "Create agent" },
   { value: "new-agent-setup", label: "New agent setup" },

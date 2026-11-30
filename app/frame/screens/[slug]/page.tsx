@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { screenDoc, type ScreenState } from "@/lib/screens";
 import { ScreenFrame } from "../../../_components/ScreenFrame";
 
-const STATES: ScreenState[] = ["default", "loading", "empty", "live", "blocked", "edited", "high-risk", "changes-requested", "drawer-open", "needs-attention", "filtered-empty", "create-agent", "new-agent-setup", "past-due", "invoices-tab", "activity-tab", "detail-open", "agents-only", "test-run", "thinking", "awaiting-approval", "approved", "error", "incident", "approvals-cleared"];
+const STATES: ScreenState[] = ["default", "loading", "empty", "live", "blocked", "edited", "high-risk", "changes-requested", "drawer-open", "needs-attention", "filtered-empty", "create-agent", "new-agent-setup", "past-due", "invoices-tab", "activity-tab", "detail-open", "agents-only", "test-run", "thinking", "awaiting-approval", "approved", "error", "incident", "approvals-cleared", "mitigated", "resolved"];
 
 /** A screen on its own (no docs chrome): the screen page's iframe preview and "Open full screen". */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

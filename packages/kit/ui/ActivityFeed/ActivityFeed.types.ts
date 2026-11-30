@@ -42,10 +42,16 @@ export interface ActivityFeedFilters {
 /** One step an agent took, for variant="agent". The row is a sentence, a meta line and a reason. */
 export interface ActivityAgentEvent {
   id: string;
+  /** A step. Leave it out; it tells a step from a marker row. */
+  kind?: "step";
   /** When, as epoch ms or an ISO string. */
   at: number | string;
-  /** The agent. Shows as the Avatar marker on the rail. */
-  actor: { id: string; name: string; initials?: string };
+  /**
+   * Who took the step. Shows as the Avatar marker on the rail. kind sets the marker: agent an info
+   * circle, person a neutral circle, system a neutral square. Left out, the tint comes from the name.
+   * The Avatar is hidden from screen readers, so meta says who it was in words.
+   */
+  actor: { id: string; name: string; initials?: string; kind?: "agent" | "person" | "system" };
   /** The step as one sentence: "Sent reminder for INV-1842 to Northwind". Text, or inline nodes (a mono id). */
   sentence: ReactNode;
   /** agent · app · task · who allowed it: "Collections agent · Gmail · Overdue follow-up · On its own". */
@@ -59,6 +65,24 @@ export interface ActivityAgentEvent {
   /** With state: who undid it and what that changed, or what to do instead of undoing. */
   note?: string;
 }
+
+/**
+ * A marker row for variant="agent": a point in time that splits the steps, like a phase (Detected,
+ * Mitigated, Resolved). Shows its time, a Flag Badge with the label in its tone and a rule across
+ * the row. Sorted by time with the steps; not counted as a step and never gets Open.
+ */
+export interface ActivityAgentMarker {
+  id: string;
+  kind: "marker";
+  /** When, as epoch ms or an ISO string. */
+  at: number | string;
+  /** One or two words, like Mitigated. */
+  label: string;
+  tone?: "neutral" | "info" | "success" | "warning" | "danger";
+}
+
+/** One row of variant="agent": a step, or a marker. */
+export type ActivityAgentItem = ActivityAgentEvent | ActivityAgentMarker;
 
 /** feed: workspace activity with Avatars, Type and Person filters, Open and Reply. history: one record's
  *  events on a rail with a time column and a status word, like an invoice's history. agent: an agent's
@@ -113,11 +137,13 @@ export interface ActivityFeedEventProps extends ActivityFeedBaseProps {
   events: ActivityEvent[];
 }
 
-/** agent: an agent's steps. Filters, status chips, Open and Reply don't apply; the page supplies a FilterBar. */
+/** agent: an agent's steps. Filters, status chips and Reply don't apply; the page supplies a FilterBar. */
 export interface ActivityFeedAgentProps extends ActivityFeedBaseProps {
   variant: "agent";
-  /** Loaded steps, any order; shown newest first, grouped by day. */
-  events: ActivityAgentEvent[];
+  /** Loaded steps and markers, any order; shown newest first, grouped by day. */
+  events: ActivityAgentItem[];
+  /** Each step gets an sm ghost Open at the row end, named Open + the sentence. Markers don't. */
+  onOpen?: (eventId: string) => void;
 }
 
 export type ActivityFeedProps = ActivityFeedEventProps | ActivityFeedAgentProps;

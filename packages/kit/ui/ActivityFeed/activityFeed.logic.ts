@@ -1,4 +1,4 @@
-import type { ActivityActor, ActivityAgentEvent, ActivityEvent, ActivityEventType, ActivityFeedFilters } from "./ActivityFeed.types";
+import type { ActivityActor, ActivityAgentItem, ActivityEvent, ActivityEventType, ActivityFeedFilters } from "./ActivityFeed.types";
 
 export const ACTIVITY_TYPES: ActivityEventType[] = ["comment", "change", "run", "member", "billing"];
 
@@ -163,7 +163,7 @@ export function loadedMessage(added: number, addedShown: number, filtered: boole
 }
 
 /** variant="agent": steps newest first. Ties keep their given order. */
-export function agentSteps(events: ActivityAgentEvent[]): ActivityAgentEvent[] {
+export function agentSteps<T extends ActivityAgentItem>(events: T[]): T[] {
   return events
     .map((event, index) => ({ event, index }))
     .sort((a, b) => timeOf(b.event) - timeOf(a.event) || a.index - b.index)

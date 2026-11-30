@@ -35,7 +35,7 @@
     "events": {
       "type": "array",
       "required": true,
-      "note": "{ id, type: \"comment\" | \"change\" | \"run\" | \"member\" | \"billing\", actor: { id, name, kind?: \"person\" | \"agent\", src?, initials? }, verb, object, at: epoch ms | ISO string, detail?, status?: { label, tone? }, canReply? }[]. Any order; shown newest first in day groups. verb is lower case (\"commented on\") so the line reads actor + verb + object. variant=\"agent\" takes { id, at: epoch ms | ISO string, actor: { id, name, initials? }, sentence: string | inline nodes, meta: string (agent · app · task · who allowed it), reason?: string, undo?: { until: epoch ms | ISO string, onUndo }, state?: \"undone\" | \"final\", note?: string }[] instead."
+      "note": "{ id, type: \"comment\" | \"change\" | \"run\" | \"member\" | \"billing\", actor: { id, name, kind?: \"person\" | \"agent\", src?, initials? }, verb, object, at: epoch ms | ISO string, detail?, status?: { label, tone? }, canReply? }[]. Any order; shown newest first in day groups. verb is lower case (\"commented on\") so the line reads actor + verb + object. variant=\"agent\" takes { id, at: epoch ms | ISO string, actor: { id, name, initials?, kind?: \"agent\" | \"person\" | \"system\" }, sentence: string | inline nodes, meta: string (agent · app · task · who allowed it), reason?: string, undo?: { until: epoch ms | ISO string, onUndo }, state?: \"undone\" | \"final\", note?: string }[] instead. actor.kind sets the rail Avatar: agent an info circle, person a neutral circle, system a neutral square; left out, the tint comes from the name. The marker is hidden from screen readers, so meta says who it was in words. A row may instead be a marker { id, kind: \"marker\", at, label, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" }: a point in time that splits the steps, like a phase (Detected, Mitigated, Resolved). It sorts with the steps by time and is not counted as a step."
     },
     "filters": {
       "type": "object",
@@ -55,7 +55,7 @@
     "onOpen": {
       "type": "function",
       "required": false,
-      "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set."
+      "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set. variant=\"agent\": each step (not a marker) gets an sm ghost Open at the row end, after Undo or the Badge, named Open + the sentence."
     },
     "onReply": {
       "type": "function",
@@ -108,7 +108,7 @@
         "agent"
       ],
       "default": "feed",
-      "note": "feed: Avatars, Type and Person filters, Open and Reply. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. filters, defaultFilters, onFiltersChange, onOpen, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left."
+      "note": "feed: Avatars, Type and Person filters, Open and Reply. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a line-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left."
     },
     "statusChips": {
       "type": "array",
@@ -181,7 +181,12 @@
     "space.1",
     "space.2",
     "space.6",
-    "space.10"
+    "space.10",
+    "fill.danger",
+    "fill.warning",
+    "fill.success",
+    "fill.info",
+    "radius.full"
   ],
   "a11y": {
     "element": "section",
@@ -200,6 +205,8 @@
       "the error state is a kit Empty with a real Retry button",
       "agent: each step is a list item read in order (time, sentence, meta, reason, then Undo or the Badge); the Avatar marker is hidden since the meta names the agent",
       "agent: Undo is a real button described by the step's sentence and its deadline; after the page marks the step undone, focus moves to that step",
+      "agent: a marker row reads its label and time; its dot and rule are hidden, and the label is a word in a Badge, never colour alone",
+      "agent: Open is a real button named Open plus the step's sentence",
       "agent: Undone and Final are words in a Badge, and the strike only backs up Undone, so state is never shown by colour or line alone"
     ]
   },

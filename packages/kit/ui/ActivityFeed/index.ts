@@ -2,6 +2,8 @@ export { ActivityFeed } from "./ActivityFeed";
 export type {
   ActivityActor,
   ActivityAgentEvent,
+  ActivityAgentItem,
+  ActivityAgentMarker,
   ActivityEvent,
   ActivityEventType,
   ActivityFeedFilters,
