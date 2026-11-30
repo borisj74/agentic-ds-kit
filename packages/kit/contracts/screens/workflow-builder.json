@@ -1,0 +1,192 @@
+{
+  "id": "workflow-builder",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Build a workflow step by step, with Yes and No paths and a test run.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow (an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert lists the steps that need setup and jumps to them. Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
+  "import": "import { WorkflowBuilderScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "people build or edit an automation that mixes a trigger, agents, actions, conditions, waits and approvals",
+    "the flow is a list from top to bottom with Yes and No paths, not a free-form canvas",
+    "you want the whole page done, with test run, needs setup, empty, loading and read-only, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "one agent run step by step after it ran — RunDetail or RunHandoffsScreen",
+    "an agent's plan for one task, to approve or change — PlanReviewScreen",
+    "a list of every workflow — compose a Table or ListView in a page",
+    "a free-form graph with loops and many joins — this screen only draws a list with Condition paths"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "badge",
+    "button",
+    "dropdownmenu",
+    "input",
+    "listview",
+    "card",
+    "alert",
+    "alertdialog",
+    "field",
+    "select",
+    "numberinput",
+    "switch",
+    "textarea",
+    "autonomydial",
+    "agenttrail",
+    "empty",
+    "skeleton",
+    "toast"
+  ],
+  "props": {
+    "workflow": {
+      "type": "object",
+      "required": false,
+      "shape": "{ id, name, status: \"draft\" | \"live\" | \"paused\", savedAt, savedLabel?, steps: { id, type: \"trigger\" | \"agent\" | \"action\" | \"logic\", kind, name, summary?, status: \"configured\" | \"needs-setup\" | \"error\", error?, config?: Record<string, string | boolean>, permission?: \"ask\" | \"risk\" | \"tell\" | \"run\", branches?: { id, label, outcome: \"yes\" | \"no\", steps }[] }[] }",
+      "note": "The main path top to bottom; the first step is the trigger. kind is one of invoice-overdue, payment-failed, schedule (triggers), dunning, collections, refunds (agents), send-email, create-task, update-customer (actions), condition, wait, approval (logic). config keys by kind: days, segment; source, minAmount; cadence, time; instructions, notify (agents); to, template; title, assignee; field, value; field, operator, value; days, businessDays; approver, note. summary left out is written from config. savedAt is ISO 8601; savedLabel is the relative words, like 2 min ago. The screen keeps its own edits until this prop changes. Sample Northwind Failed payment recovery when omitted."
+    },
+    "selectedStepId": {
+      "type": "string",
+      "required": false,
+      "note": "The step open in the inspector. Left out, the screen keeps it, with none open first. null closes it."
+    },
+    "onSelectStep": {
+      "type": "function",
+      "required": false,
+      "note": "(id | null) => void. Configure on a step, a new step, a validation or test run jump, or null when the inspector closes."
+    },
+    "onChange": {
+      "type": "function",
+      "required": false,
+      "note": "(workflow) => void. Every edit: a step added from the library or a + insert point, moved, duplicated, deleted or renamed, a field or permission changed. A step whose required fields are empty turns needs-setup; filled, configured. Save it and pass it back."
+    },
+    "onPublish": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Publish when nothing needs setup. Otherwise Publish opens the first step that needs setup and a kit Toast says how many are left."
+    },
+    "onTestRun": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Test run opens the test run panel; start a test and pass its progress as testRun."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id) => void. action is \"duplicate\" | \"version-history\" | \"delete\" from the header menu with the workflow id (delete after the AlertDialog), or \"delete-step\" with the step id after its AlertDialog."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\"), \"workflows\" from the breadcrumb, \"agent-permissions\" ({ agentId }: the step's agent kind) from an agent step, or \"run\" ({ runId }) from the test run's Open in Run / Handoffs."
+    },
+    "validation": {
+      "type": "array",
+      "required": false,
+      "shape": "{ stepId, message }[]",
+      "note": "The steps that stop Publish, with what to do. Left out, every step whose status is not configured is listed with its error. Shown in a warning Alert with Set up buttons that jump to the step."
+    },
+    "testRun": {
+      "type": "object",
+      "required": false,
+      "shape": "{ status: \"running\" | \"waiting\" | \"passed\" | \"failed\", runId?, steps: { stepId, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, detail? }[] }",
+      "note": "The test run's results on the path it took, in order. Set or changed, the test run panel opens: an Alert with the outcome and an AgentTrail of the steps. runId shows Open in Run / Handoffs."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The header stays (Test run, Publish and the menu disabled); the library and the flow are Skeletons; main is aria-busy."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "note": "View only, for a Live workflow: an info Alert says so, the library, insert points, step menus, Publish and Delete step go, Configure reads View and the inspector fields are disabled."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "detail-open",
+      "needs-attention",
+      "test-run",
+      "live"
+    ],
+    "step": [
+      "configured (Badge Configured, success tone, CircleCheck)",
+      "needs setup (Badge Needs setup, warning tone, CircleDashed; what is missing in words on the card)",
+      "error (Badge Error, danger tone, CircleAlert; the reason in words on the card and a danger Alert in the inspector)",
+      "selected (a brand ring, Configure pressed and aria-current=step)"
+    ],
+    "workflow": [
+      "draft (Badge Draft, neutral tone, FilePen)",
+      "live (Badge Live, success tone, CirclePlay; read-only)",
+      "paused (Badge Paused, neutral tone, CirclePause)"
+    ],
+    "path": [
+      "yes (Badge Yes, success tone, Check, then the path's label)",
+      "no (Badge No, neutral tone, X, then the path's label)"
+    ],
+    "layout": [
+      "library, flow and inspector side by side (--grid-breakpoint-lg and wider)",
+      "flow and inspector; the library opens in a left Drawer from Step library (below --grid-breakpoint-lg)",
+      "the flow alone; the nav, the library and the inspector or test run open in Drawers (below --grid-breakpoint-md)",
+      "a Condition's paths stack when the flow column is narrower than about 38rem (layout-split)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named Workflow builder: the workflow name; the app nav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the library, the flow (a visually hidden heading) and the inspector each have an h2",
+      "The flow is an ordered list named with the workflow and its step count; each step's eyebrow says Step n and its type, and branch steps are in their own ordered list named Yes path or No path with the path's label",
+      "Insert points are menu buttons named Add step after the step (after both paths for a Condition), or Add step to the Yes or No path when it is empty",
+      "Configure is named Configure and the step name, is aria-pressed when its step is open, and the open step's list item has aria-current=step",
+      "Alt+Up arrow and Alt+Down arrow move the focused step within its list; Move up and Move down are also in the step menu. Focus stays on the step and a polite live region says where it went",
+      "Opening a step moves focus to the inspector heading; closing it returns focus to that step's Configure. Below --grid-breakpoint-md the inspector is a kit Drawer",
+      "Status is a word beside an icon in a Badge, and needs setup and errors say what is wrong in words; never colour alone",
+      "Delete step and Delete workflow ask first in a kit AlertDialog",
+      "Adds, duplicates and deletes are said in a kit Toast (role=status, polite)",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-lg and wider): the app nav on the canvas, then layout-workspace--start-rail: the library (--layout-sidebar), the flow (cards up to --grid-width-sm, centred) and the inspector rail (--layout-rail); each column scrolls on its own",
+    "Below --grid-breakpoint-lg: the library opens in a left kit Drawer from Step library above the flow",
+    "Below --grid-breakpoint-md: the nav opens from an IconButton named Menu, and the inspector and test run open in a right Drawer that fills the screen below --grid-breakpoint-sm; the flow stays one column",
+    "A Condition's paths sit side by side (layout-split) and stack when the flow column is narrow",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Publish is the only one",
+    "Do not show a step's status by colour alone",
+    "Do not add a drag library or a free-form canvas; steps move with Move up, Move down and Alt+arrows",
+    "Do not use raw hex"
+  ],
+  "snippet": "<WorkflowBuilderScreen workflow={workflow} selectedStepId={stepId} onSelectStep={setStepId} onChange={save} onPublish={publish} onTestRun={startTest} testRun={testRun} onAction={(action, id) => handle(action, id)} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

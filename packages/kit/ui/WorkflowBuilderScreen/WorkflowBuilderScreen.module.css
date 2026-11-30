@@ -1,0 +1,278 @@
+/* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide.
+   The page is the header over a layout-workspace: the step library rail (--layout-sidebar), the
+   flow, and the inspector rail (--layout-rail). Below --grid-breakpoint-lg the library opens in a
+   Drawer; below --grid-breakpoint-md the nav and the inspector do too, and the flow is alone. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Each column scrolls on its own under the header. */
+.workspace {
+  min-height: 0;
+  background: var(--surface-card);
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--layout-margin-md);
+  overflow: auto;
+  border-inline-end: var(--border-divider) solid var(--border-faint);
+}
+
+/* The library rail is narrow (--layout-sidebar): less side padding so the rows keep their words. */
+.startRail {
+  padding-inline: var(--space-inset-md);
+}
+
+.endRail {
+  border-inline-end: 0;
+  border-inline-start: var(--border-divider) solid var(--border-faint);
+}
+
+.railTitle,
+.inspectorTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-primary);
+}
+
+.inspectorTitle:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-control-sm);
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.librarySearch {
+  display: flex;
+  min-width: 0;
+}
+
+.librarySearch > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The flow: one centred column of step cards, as wide as a readable card. */
+.flowColumn {
+  justify-items: center;
+}
+
+.flowColumn > * {
+  width: 100%;
+  max-width: var(--grid-width-sm);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
+}
+
+.flowLoading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+}
+
+/* The open step: a brand ring beside the soft Configure button and aria-current. */
+.selected {
+  outline: var(--border-focus-width) solid var(--border-brand);
+  outline-offset: calc(var(--border-surface) * -1);
+}
+
+.summary,
+.issue {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.issue {
+  color: var(--text-primary);
+}
+
+/* position: relative keeps the hidden step name (srOnly) inside the scrolling flow column. */
+.cardActions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-sm);
+  margin-block-start: var(--space-2);
+}
+
+/* Connector between steps: a line through the middle, with the + insert point on it. */
+.link {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: var(--space-6);
+  padding-block: var(--space-2);
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  border-inline-start: var(--border-200) solid var(--border-strong);
+}
+
+.linkButton {
+  position: relative;
+  display: inline-flex;
+  border-radius: var(--radius-control-md);
+  background: var(--surface-card);
+}
+
+/* A Condition's paths side by side (layout-split), stacked when the flow column is narrow. */
+.branches {
+  position: relative;
+  padding-block-start: var(--space-6);
+  min-width: 0;
+}
+
+.branches::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  block-size: var(--space-6);
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  border-inline-start: var(--border-200) solid var(--border-strong);
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+  padding: var(--space-inset-sm);
+  border: var(--border-surface) dashed var(--border-strong);
+  border-radius: var(--radius-surface-md);
+}
+
+.branchHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  margin: 0;
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+}
+
+.triggers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-gap-sm);
+}
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.inspectorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-sm);
+}
+
+.inspectorMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+}
+
+.subtle {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+.permission {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-gap-sm);
+}
+
+.permission > :first-child {
+  align-self: stretch;
+}
+
+/* Link-style ghost Buttons sit flush with the column edge. */
+.inlineLink {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--space-inset-sm) * -1);
+}
+
+.inspectorFoot {
+  display: flex;
+  padding-block-start: var(--space-gap-md);
+  border-block-start: var(--border-divider) solid var(--border-faint);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

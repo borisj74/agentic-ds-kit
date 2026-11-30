@@ -8,6 +8,7 @@ import { PlanReviewDemo } from "./PlanReviewDemo";
 import { ReviewQueueDemo } from "./ReviewQueueDemo";
 import { RunHandoffsDemo } from "./RunHandoffsDemo";
 import { SettingsPreferencesDemo } from "./SettingsPreferencesDemo";
+import { WorkflowBuilderDemo } from "./WorkflowBuilderDemo";
 
 /** The live demo each screen's preview frame renders, by docs slug, in a page state. */
 export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>> = {
@@ -19,4 +20,5 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>>
   "review-queue": ReviewQueueDemo,
   "run-handoffs": RunHandoffsDemo,
   "settings-preferences": SettingsPreferencesDemo,
+  "workflow-builder": WorkflowBuilderDemo,
 };

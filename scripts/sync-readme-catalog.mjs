@@ -82,6 +82,7 @@ export const BLOCK_CATEGORIES = {
  */
 export const SCREEN_NAMES = {
   "settings-preferences": "SettingsPreferencesScreen",
+  "workflow-builder": "WorkflowBuilderScreen",
   "agents-list": "AgentsListScreen",
   "audit-log": "AuditLogScreen",
   "customer-detail": "CustomerDetailScreen",
