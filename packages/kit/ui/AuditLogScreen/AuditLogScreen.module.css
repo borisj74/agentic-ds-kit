@@ -22,7 +22,21 @@
   min-width: 0;
 }
 
-/* The DateRangePicker fills its box; this box keeps it beside Export CSV in the header. */
+/* Header: the range and Export CSV on one row. The DateRangePicker fills its box, which shrinks
+   (the dates end in an ellipsis) before Export CSV would wrap under it. */
+.tools {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.export {
+  flex: 0 0 auto;
+}
+
 .range {
   flex: 0 1 calc(var(--space-16) * 5);
   min-width: 0;

@@ -435,21 +435,24 @@ export function AuditLogScreen({
       {narrow ? (
         <IconButton icon={Menu} ariaLabel="Menu" appearance="ghost" mode="neutral" aria-expanded={navOpen} onClick={() => setNavOpen(true)} />
       ) : null}
-      <div className={styles.range}>
-        <DateRangePicker
-          id={`${uid}-range`}
-          size="sm"
-          value={range}
-          onValueChange={changeRange}
-          disabled={loading}
-          weekStart={1}
-        />
+      {/* The range and Export CSV share one row: the range gives up width first, so Export never wraps under it. */}
+      <div className={styles.tools}>
+        <div className={styles.range}>
+          <DateRangePicker
+            id={`${uid}-range`}
+            size="sm"
+            value={range}
+            onValueChange={changeRange}
+            disabled={loading}
+            weekStart={1}
+          />
+        </div>
+        {noEvents && !loading ? null : (
+          <Button appearance="outline" mode="neutral" size="sm" iconStart={Download} onClick={() => onExport?.()} disabled={loading} className={styles.export}>
+            Export CSV
+          </Button>
+        )}
       </div>
-      {noEvents && !loading ? null : (
-        <Button appearance="outline" mode="neutral" size="sm" iconStart={Download} onClick={() => onExport?.()} disabled={loading}>
-          Export CSV
-        </Button>
-      )}
     </>
   );
 
