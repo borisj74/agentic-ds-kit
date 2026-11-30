@@ -121,6 +121,6 @@ describe("AgentsListScreen", () => {
 
   test("the contract lists the screen states", () => {
     const contract = JSON.parse(readFileSync(new URL("../contracts/screens/agents-list.json", import.meta.url), "utf8"));
-    assert.deepEqual(contract.states.page, ["default", "loading", "empty", "drawer-open", "needs-attention", "filtered-empty"]);
+    assert.deepEqual(contract.states.page, ["default", "loading", "empty", "drawer-open", "needs-attention", "filtered-empty", "create-agent"]);
   });
 });

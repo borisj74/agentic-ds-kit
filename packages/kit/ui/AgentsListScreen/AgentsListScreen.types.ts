@@ -68,14 +68,13 @@ export interface AgentsListAgent {
 /** A row menu choice. Pause shows for an agent that is on, Resume for one that is off. */
 export type AgentsListAction = "open" | "runs" | "permissions" | "pause" | "resume" | "duplicate" | "delete";
 
-/** App nav rows, then the pages the drawer and the header link to. */
+/** App nav rows, then the pages the drawer links to. */
 export type AgentsListDestination =
   | "overview"
   | "agents"
   | "runs"
   | "workflows"
   | "tools"
-  | "templates"
   | "run"
   | "plan"
   | "permissions";
@@ -102,8 +101,8 @@ export interface AgentsListScreenProps {
   onSelect?: (id: string | null) => void;
   /** (id, on) => void. The on/off Switch, Pause and Resume. */
   onToggle?: (id: string, on: boolean) => void;
-  /** () => void. New agent, in the header and the empty state. */
-  onCreate?: () => void;
+  /** (templateId?) => void. A pick in Start a new agent, which New agent and Templates open: a starter id ("dunning", "collections", "refunds", "invoice-intake"), or none for Blank. */
+  onCreate?: (templateId?: string) => void;
   /** (id, action) => void. A row menu choice; Delete fires after the confirm. */
   onAction?: (id: string, action: AgentsListAction) => void;
   /** (destination, detail?) => void. App nav, Templates, and the drawer links to Run / Handoffs, Plan review and Agent permissions. */

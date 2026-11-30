@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AgentsListScreen, type AgentsListAgent, type AgentsListFilter } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
 import {
@@ -22,9 +22,17 @@ const AGENTS: Partial<Record<ScreenState, AgentsListAgent[]>> = {
 export function AgentsListDemo({ state }: { state: ScreenState }) {
   const [selected, setSelected] = useState<string | null>(state === "drawer-open" ? "collections" : null);
   const [filter, setFilter] = useState<AgentsListFilter>(state === "filtered-empty" ? "paused" : "all");
+  const root = useRef<HTMLDivElement>(null);
+  /* Create agent: the screen keeps the Modal itself, so the demo presses Templates once it mounts. */
+  useEffect(() => {
+    if (state !== "create-agent") return;
+    const templates = Array.from(root.current?.querySelectorAll("button") ?? []).find((b) => b.textContent === "Templates");
+    templates?.click();
+  }, [state]);
   return (
     <AgentsListScreen
       key={state}
+      ref={root}
       agents={AGENTS[state] ?? SAMPLE_AGENTS}
       selectedId={selected}
       onSelect={setSelected}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  BellRing,
   Bot,
   CircleCheck,
   CircleDashed,
@@ -9,7 +10,9 @@ import {
   CircleX,
   Copy,
   FolderOpen,
+  HandCoins,
   History,
+  Inbox,
   LayoutGrid,
   LayoutTemplate,
   LoaderCircle,
@@ -22,6 +25,7 @@ import {
   ShieldQuestion,
   ShieldX,
   Trash2,
+  Undo2,
   TriangleAlert,
   Workflow,
   Wrench,
@@ -39,6 +43,7 @@ import { IconButton } from "../IconButton";
 import { Input } from "../Input";
 import { Kbd } from "../Kbd";
 import { ListView } from "../ListView";
+import { Modal } from "../Modal";
 import type { ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
 import { Scorecard } from "../Scorecard";
@@ -197,9 +202,25 @@ function LastRunCell({ agent }: { agent: AgentsListAgent }) {
   );
 }
 
+/** The starters in Start a new agent. Picking one calls onCreate(id); Blank calls onCreate(). */
+const STARTERS: ListViewItem[] = [
+  { id: "dunning", primary: "Dunning", secondary: "Retries failed payments and sends reminders", icon: BellRing },
+  { id: "collections", primary: "Collections", secondary: "Chases overdue invoices and logs promises to pay", icon: HandCoins },
+  { id: "refunds", primary: "Refunds", secondary: "Checks refund requests against policy and issues them", icon: Undo2 },
+  { id: "invoice-intake", primary: "Invoice intake", secondary: "Reads supplier invoices and drafts bills for review", icon: Inbox },
+];
+const BLANK = "blank";
+const BLANK_STARTER: ListViewItem = {
+  id: BLANK,
+  primary: "Blank",
+  secondary: "Start from nothing: name the job, then pick tools and permissions",
+  icon: Plus,
+};
+
 /**
  * Screen: every agent in the workspace on one page. An app SideNav (in a Drawer below
- * --grid-breakpoint-md), a PageHeader with the counts, Templates and New agent, a warning Alert
+ * --grid-breakpoint-md), a PageHeader with the counts, Templates and New agent (both open the
+ * Start a new agent Modal of starters), a warning Alert
  * when an agent is failing, the status filter with counts, search, owner and sort, then a Table of
  * agents (cards below --grid-breakpoint-sm) with status, owner, last run, success, cost, an on/off
  * Switch and a row menu. A row opens the detail Drawer: summary, stats, recent runs, the pending
@@ -238,6 +259,8 @@ export function AgentsListScreen({
   const [removed, setRemoved] = useState<string[]>([]);
   const [copies, setCopies] = useState<AgentsListAgent[]>([]);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  /* Start a new agent: "templates" lists the starters first, "new" puts Blank first. Focus lands on the first row. */
+  const [createFrom, setCreateFrom] = useState<"templates" | "new" | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const uid = useId();
 
@@ -394,10 +417,10 @@ export function AgentsListScreen({
       ) : null}
       {noAgents && !loading ? null : (
         <>
-          <Button appearance="outline" mode="neutral" iconStart={LayoutTemplate} onClick={() => go("templates")}>
+          <Button appearance="outline" mode="neutral" iconStart={LayoutTemplate} onClick={() => setCreateFrom("templates")}>
             Templates
           </Button>
-          <Button appearance="solid" mode="primary" iconStart={Plus} onClick={() => onCreate?.()}>
+          <Button appearance="solid" mode="primary" iconStart={Plus} onClick={() => setCreateFrom("new")}>
             New agent
           </Button>
         </>
@@ -722,10 +745,10 @@ export function AgentsListScreen({
         description="An agent takes one job off your plate, like chasing overdue invoices. Start from a template or build your own."
         actions={
           <>
-            <Button appearance="solid" mode="primary" size="sm" iconStart={Plus} onClick={() => onCreate?.()}>
+            <Button appearance="solid" mode="primary" size="sm" iconStart={Plus} onClick={() => setCreateFrom("new")}>
               New agent
             </Button>
-            <Button appearance="outline" mode="neutral" size="sm" iconStart={LayoutTemplate} onClick={() => go("templates")}>
+            <Button appearance="outline" mode="neutral" size="sm" iconStart={LayoutTemplate} onClick={() => setCreateFrom("templates")}>
               Templates
             </Button>
           </>
@@ -818,6 +841,29 @@ export function AgentsListScreen({
       >
         {drawerBody}
       </Drawer>
+      <Modal
+        open={createFrom !== null}
+        size="md"
+        title="Start a new agent"
+        description="Start from a Northwind billing starter, or from a blank agent."
+        onClose={() => setCreateFrom(null)}
+        footer={
+          <Button appearance="outline" mode="neutral" size="sm" onClick={() => setCreateFrom(null)}>
+            Cancel
+          </Button>
+        }
+      >
+        <ListView
+          label="Starters"
+          interaction="drill"
+          items={createFrom === "new" ? [BLANK_STARTER, ...STARTERS] : [...STARTERS, BLANK_STARTER]}
+          onOpen={(id) => {
+            setCreateFrom(null);
+            if (id === BLANK) onCreate?.();
+            else onCreate?.(id);
+          }}
+        />
+      </Modal>
       <AlertDialog
         open={pendingDelete !== null}
         tone="danger"
