@@ -1,0 +1,202 @@
+{
+  "id": "billing-ops-command-center",
+  "kind": "screen",
+  "category": "Billing",
+  "summary": "The morning page of a billing ops lead: what is at risk today, what the agents are doing about it, and what needs a human decision.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a billing operations home you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md), a PageHeader Billing operations with the range as subtitle, a Today / 7d / 30d SegmentedControl (full width under the title below --grid-breakpoint-sm) and the one solid primary: Retry failed runs (n) while any run failed, New invoice otherwise. A danger Alert with View run when a payment run failed. The KPIs: Overdue leads as a hero Scorecard (lg; md on a phone) with a reference sparkline, the range dates and how late the oldest overdue account is, beside a divided Scoreboard of sm Scorecards for Billed, Collected and Failed payments with delta, sparkline and hint (layout-split--secondary; the strip goes under the hero below --grid-breakpoint-lg). Then Needs attention (a flush Card with a drill ListView, rows inset and rounded on hover, grouped Failed runs, Disputes and Overdue accounts: an icon, the reason, the amount, a severity Badge Critical, High or Medium and a meta line) over the Billed against Collected LineChart, beside an Agents rail: Waiting on you (drill ListView rows of agent actions with a risk Badge and an outline Review; the row and Review both open the approval) and Agent activity (ActivityFeed variant agent in a Card). A row opens a right Drawer: a failed run with its facts, an AgentTrail of its steps, Open run and Retry run; a dispute or overdue account with its facts, Open customer and Respond or Send reminder; an approval as an ApprovalCard. A kit Toast confirms each action. Pass the data and callbacks; loading, all clear and error are built in.",
+  "import": "import { BillingOpsCommandCenterScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "the first page a billing or finance operations lead opens in the morning",
+    "money at risk (failed payment runs, disputes, overdue accounts) next to the agent actions that wait for a person",
+    "you want the whole page done, with incident, all clear, loading and error states, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "one customer's page — CustomerDetailScreen",
+    "a revenue dashboard with Ask and a Revenue tab — start from the dashboard pattern",
+    "a queue of every agent request across the product — NotificationsInboxScreen or AgentInbox",
+    "the steps of one agent run — RunHandoffs or RunDetail"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "segmentedcontrol",
+    "button",
+    "alert",
+    "scoreboard",
+    "scorecard",
+    "card",
+    "listview",
+    "badge",
+    "linechart",
+    "activityfeed",
+    "approvalcard",
+    "agenttrail",
+    "toast",
+    "empty",
+    "loaderror",
+    "skeleton"
+  ],
+  "props": {
+    "metrics": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, label, value, delta?, trend?: \"up\" | \"down\" | \"flat\", goodWhen?: \"up\" | \"down\", hint?, sparkline?: number[] }[]",
+      "note": "The KPIs for the current range, in order: Billed, Collected, Overdue (hint: how many invoices), Failed payments. value and delta are shown as given. goodWhen down on Overdue and Failed payments so a rise reads Worse. The card with id overdue is the hero: size lg, its sparkline drawn as reference with the chart first and last labels and the last 3 points marked, and its hint followed by how late the oldest overdue attention row is (\"42 invoices · oldest 41 days late\"). The others are sm cards in a divided strip beside it. With an incident, the failed card gets a danger Run failed Badge. Without an overdue metric the four cards share one Scoreboard. Sample data for the range when omitted ($1.24M billed and $186K overdue across 42 invoices month to date)."
+    },
+    "attention": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, kind: \"failed-run\" | \"dispute\" | \"overdue\", severity: \"critical\" | \"high\" | \"medium\", title, detail, amount, meta?, runId?, customerId?, facts?: { label, value }[], steps?: { id, label, status: \"done\" | \"failed\" | \"pending\", duration?, sublabel? }[] }[]",
+      "note": "Needs attention rows, grouped Failed runs, Disputes, Overdue accounts. amount is in US dollars. Severity is a Badge in words (Critical danger, High warning, Medium neutral); critical rows also colour their icon. facts and steps fill the Drawer. The count of overdue rows badges Invoices in the nav. [] is the all clear day (kit Empty). Sample rows when omitted."
+    },
+    "approvals": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, agent, title, description?, risk: \"low\" | \"medium\" | \"high\", action: ApprovalCardAction, facts?: { label, value }[], requestedAt, status?: \"pending\" | \"approved\" | \"denied\" }[]",
+      "note": "Agent actions that wait for a person. Pending ones are drill rows in Waiting on you (the action, the agent and when, a risk Badge and an outline Review). The row or Review opens the kit ApprovalCard in the Drawer, where Approve is the one solid primary. Approve or Deny calls onApprove or onDeny, takes the row out and says so in a Toast; the last one says All caught up and the rail shows kit Empty. When every approval passed is already decided, the page opens with that Toast. Sample approvals when omitted."
+    },
+    "activity": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, at, agent: { id, name, initials? }, sentence, meta, reason?, undoUntil?, state?: \"undone\" | \"final\", note? }[]",
+      "note": "Agent steps for ActivityFeed variant agent, newest first by day. undoUntil shows Undo until then, which calls onAction(\"undo\", id). Sample steps when omitted."
+    },
+    "chart": {
+      "type": "object",
+      "required": false,
+      "shape": "{ labels: string[], billed: number[], collected: number[], title }",
+      "note": "Billed against Collected, cumulative, for the current range, as a LineChart area in --chart-1 and --chart-2. title is the chart heading and states the finding. Sample data for the range when omitted."
+    },
+    "incident": {
+      "type": "object",
+      "required": false,
+      "shape": "{ runId, title, description?, affectedIds: string[] } | null",
+      "note": "A failed payment run. A danger Alert opens the page with View run (opens the row runId in the Drawer). The rows in affectedIds move into an Affected by <run> group at the top of Needs attention with a danger Run failed note."
+    },
+    "range": {
+      "type": "enum",
+      "values": ["today", "7d", "30d"],
+      "required": false,
+      "note": "Controlled range for the KPIs and the chart; the subtitle says it (Today so far, Last 7 days, Month to date). Uncontrolled with defaultRange (default 30d); onRangeChange(range) fires from the SegmentedControl. Pass metrics and chart for the new range."
+    },
+    "onOpen": {
+      "type": "function",
+      "required": false,
+      "note": "(kind: \"attention\" | \"approval\", id) => void. A row opened in the Drawer."
+    },
+    "onApprove": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Approve in the Drawer's ApprovalCard."
+    },
+    "onDeny": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Deny in the Drawer's ApprovalCard."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id?) => void. action is \"retry-runs\" (header) or \"new-invoice\" (header when no run failed); \"retry-run\", \"respond-dispute\" or \"send-reminder\" from the Drawer with the row id; \"undo\" with the activity id. Retry, Respond and Send reminder say so in a Toast."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\"), or from the Drawer \"run\" ({ runId }) and \"customer\" ({ customerId })."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand. Northwind when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account row at the foot of the app nav."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The title stays and the range and primary are disabled; Skeletons for the KPIs, Needs attention, the chart, Waiting on you and Agent activity; main is aria-busy."
+    },
+    "error": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, reference? } | null",
+      "note": "The data failed to load: kit LoadError in place of the page body with the reference and Try again (onRetry). The nav and title stay; the range and primary are disabled."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Try again on the LoadError."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": ["default", "loading", "empty", "incident", "approvals-cleared", "error"],
+    "header": [
+      "runs failed (Retry failed runs (n), the one solid primary)",
+      "no failed runs (New invoice, the one solid primary)"
+    ],
+    "attention": [
+      "critical (Badge Critical, danger tone; danger icon)",
+      "high (Badge High, warning tone)",
+      "medium (Badge Medium, neutral tone)",
+      "affected by the failed run (in the Affected group with a danger Run failed note)",
+      "all clear (attention [] : kit Empty \"All clear today\")"
+    ],
+    "approvals": [
+      "pending (rows with a risk Badge Low, Medium or High risk and Review)",
+      "in the Drawer (ApprovalCard; Approve is the Drawer's one solid primary)",
+      "decided (row leaves; Toast Approved or Denied)",
+      "cleared (Toast All caught up; kit Empty \"Nothing waiting on you\")"
+    ],
+    "layout": [
+      "Needs attention and the chart beside the Agents rail (--grid-breakpoint-lg and wider)",
+      "the rail under the main column (below --grid-breakpoint-lg)",
+      "the nav in a left Drawer (below --grid-breakpoint-md)",
+      "the range full width under the title, the KPI strip stacked under the hero and the Drawer full screen (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark named Billing operations; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; Card titles are h2",
+      "The range is a kit SegmentedControl, a radiogroup named Date range",
+      "The KPIs are a group named Key figures: the Overdue Scorecard and a Scoreboard named More figures; each delta says Better or Worse with an arrow",
+      "The rail is an aside named Agents",
+      "Severity, risk, run failed and status are words in Badges or notes, never colour alone",
+      "Review buttons name the action (\"Review Retry PR-2291 on the backup processor?\"); action text truncates, the button stays",
+      "Needs attention rows are drill buttons that open the Drawer; the Drawer returns focus on close",
+      "Toasts are role=status",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-lg and wider): SideNav on the canvas, the page on the inset panel, the main column beside the Agents rail (layout-split--primary)",
+    "Below --grid-breakpoint-lg: the rail goes under Needs attention and the chart",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer behind a Menu IconButton",
+    "Below --grid-breakpoint-sm: the range SegmentedControl goes full width under the title, the hero Scorecard goes md with the other three stacked under it, the chart is 160 tall and the detail Drawer fills the screen",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; the header has exactly one and each Drawer has its own",
+    "Do not show severity, risk or a failed run by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<BillingOpsCommandCenterScreen metrics={metrics} attention={attention} approvals={approvals} activity={activity} chart={chart} incident={incident} range={range} onRangeChange={setRange} onApprove={approve} onDeny={deny} onAction={(action, id) => handle(action, id)} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

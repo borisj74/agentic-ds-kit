@@ -1,0 +1,91 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. Needs attention and
+   the chart sit beside the Agents rail (layout-split--primary) from --grid-breakpoint-lg up; below it
+   the rail moves under them. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* The PageHeader, then the range control full width under it on a phone. */
+.header:global(.layout-header) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
+.header > .pageHeader {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.split {
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-lg the rail goes under the main column. layout-split--primary only stacks
+   below a 38rem container, and media queries cannot read var(), so the value is written out here. */
+@media (width < 80rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.column,
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* Drawer: Badges, the reason, the facts and, for a run, its steps. */
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-xs);
+}
+
+.detail {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+/* KPIs: the Overdue hero beside the divided strip (layout-split--secondary). Below
+   --grid-breakpoint-lg the strip goes under the hero; media queries cannot read var(). */
+.kpis {
+  min-width: 0;
+}
+
+@media (width < 80rem) {
+  .kpis:global(.layout-split--secondary) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

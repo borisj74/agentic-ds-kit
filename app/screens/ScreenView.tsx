@@ -29,6 +29,8 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "awaiting-approval", label: "Awaiting approval" },
   { value: "approved", label: "Approved" },
   { value: "error", label: "Error" },
+  { value: "incident", label: "Incident" },
+  { value: "approvals-cleared", label: "Approvals cleared" },
   { value: "filtered-empty", label: "Filtered empty" },
   { value: "create-agent", label: "Create agent" },
   { value: "new-agent-setup", label: "New agent setup" },
