@@ -15,7 +15,8 @@
     "An assistant start page whose data is still loading — loading",
     "An assistant start page with a few short prompts as buttons — suggestionLayout grid",
     "A start page that shows the key figures the assistant reads, in one mono line under the intro — summary",
-    "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel"
+    "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel",
+    "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft"
   ],
   "doNotUseWhen": [
     "A blocking overlay — use Modal",
@@ -34,7 +35,8 @@
     "linklist",
     "listview",
     "skeleton",
-    "spinner"
+    "spinner",
+    "agentplan"
   ],
   "props": {
     "title": {
@@ -48,7 +50,7 @@
     "messages": {
       "type": "array",
       "required": false,
-      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area as a sparkline (no Table toggle), sources → footer line, followups → kit Button sm outline pill that sends its text), steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details.",
+      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area as a sparkline (no Table toggle), sources → footer line, followups → kit Button sm outline pill that sends its text, plan → kit AgentPlan at the message's full width with maxVisibleSteps 3, stickyFooter and approvalLinks unless the plan says otherwise), steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details. While the newest draft plan with onAccept has its footer out of the thread's view, a kit Button sm soft primary pill above the composer (KitLabels chatPlanWaiting, \"Plan waiting for approval\", with an arrow toward the plan) scrolls the thread to the footer and focuses Accept.",
       "itemShape": {
         "id": "string?",
         "role": "\"user\" | \"assistant\"",
@@ -256,7 +258,8 @@
       "built-in labels (conversation, suggestedPrompts, send, chatContext, chatSuggested, chatRecent, chatStop, chatWorking, chatSteps, chatCopyDetails, retry) come from KitLabelsProvider; English by default",
       "embedded keeps the section named by title (aria-label) though the header is hidden",
       "loading sets aria-busy=\"true\" on the section and disables the composer",
-      "with composerLabel, the composer input is named by its visible label"
+      "with composerLabel, the composer input is named by its visible label",
+      "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary"
     ]
   },
   "doNot": [
@@ -271,7 +274,8 @@
     "Do not use loading for a thinking answer — use isThinking; loading is for the data the assistant reads, before anything can be asked",
     "Do not use suggestionLayout grid for long or many prompts, or when the hint matters — keep list (LinkList rows with hints)",
     "Do not put status, sentences or a second intro in summary — it is one line of figures; status still needs words",
-    "Do not add a separate Field or label beside Chat for the composer — pass composerLabel"
+    "Do not add a separate Field or label beside Chat for the composer — pass composerLabel",
+    "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part"
   ],
   "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />\n\n<Chat\n  title=\"Ask\"\n  messages={[]}\n  context={{ label: \"Revenue · Last 30 days\", onRemove: clearContext }}\n  suggestions={[\"What drove the change?\"]}\n  onSend={handleSend}\n/>\n\n<Chat title=\"Ask about revenue\" embedded messages={messages} suggestions={suggestions} onSend={handleSend} />\n\n<Chat\n  greeting=\"Good morning, Ada\"\n  intro=\"Ask about this dashboard.\"\n  suggestions={[{ label: \"What drove MRR this period?\", hint: \"Looks at MRR movements\", icon: \"TrendingUp\" }]}\n  recent={recent}\n  onSend={handleSend}\n/>\n\n<Chat messages={messages} isThinking={busy} thinkingSteps={steps} onStop={stop} onSend={handleSend} />\n\n<Chat title=\"Billing assistant\" embedded loading greeting=\"Good morning, Maya\" intro=\"Reading Stripe and QuickBooks\" onSend={handleSend} />"
 }

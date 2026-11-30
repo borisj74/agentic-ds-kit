@@ -183,6 +183,12 @@ export function AgentPlan({
   reorderable = false,
   onChange,
   onAccept,
+  acceptLabel = "Accept plan",
+  onDeny,
+  denyLabel = "Deny",
+  maxVisibleSteps,
+  stickyFooter = false,
+  approvalLinks = false,
   onRun,
   onEdit,
   onSkipStep,
@@ -200,6 +206,7 @@ export function AgentPlan({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const [moveNote, setMoveNote] = useState("");
+  const [showAll, setShowAll] = useState(false);
   // After the step form closes, focus goes back to the control that opened it.
   const returnFocus = useRef<string | null>(null);
   const rootRef = useRef<HTMLElement | null>(null);
@@ -216,7 +223,43 @@ export function AgentPlan({
   const currentIndex = currentStepId ? steps.findIndex((step) => step.id === currentStepId) : -1;
   const canEdit = status === "draft" && editable && Boolean(onChange);
   const canMove = canEdit && reorderable && steps.length > 1;
-  const line = summary ?? defaultSummary(status, steps, currentIndex);
+  const approvalCount = steps.filter((step) => step.needsApproval).length;
+  const firstApproval = steps.findIndex((step) => step.needsApproval);
+  const linkApprovals = approvalLinks && status === "draft" && approvalCount > 0 && summary === undefined;
+  const stepDomId = (id: string) => `${titleId}-step-${id}`;
+  // Fold only when two or more steps would hide; the current or failed step always shows.
+  const foldAt = maxVisibleSteps !== undefined && !editingId && !adding ? Math.max(maxVisibleSteps, currentIndex + 1, 1) : steps.length;
+  const folded = !showAll && steps.length - foldAt >= 2;
+  const shownSteps = folded ? steps.slice(0, foldAt) : steps;
+  const line = linkApprovals ? (
+    <>
+      {plural(steps.length, "step")} ·{" "}
+      <a
+        href={`#${stepDomId(steps[firstApproval].id)}`}
+        className={styles.summaryLink}
+        onClick={(event) => {
+          event.preventDefault();
+          jumpToStep(steps[firstApproval].id, firstApproval);
+        }}
+      >
+        {approvalCount} need approval
+      </a>
+    </>
+  ) : (
+    (summary ?? defaultSummary(status, steps, currentIndex))
+  );
+
+  /** Opens the fold if needed, then scrolls the step into view and focuses it. */
+  function jumpToStep(id: string, index: number) {
+    if (index >= foldAt) setShowAll(true);
+    requestAnimationFrame(() => {
+      const row = rootRef.current?.querySelector<HTMLElement>(`#${CSS.escape(stepDomId(id))}`);
+      if (!row) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+      row.focus({ preventScroll: true });
+    });
+  }
   const badge = STATUS_BADGE[status];
   const empty = status === "draft" && steps.length === 0 && !adding;
 
@@ -333,7 +376,7 @@ export function AgentPlan({
         />
       ) : (
         <ol className={styles.steps}>
-          {steps.map((step, index) => {
+          {shownSteps.map((step, index) => {
             if (editingId === step.id) {
               return (
                 <li key={step.id} className={styles.editing}>
@@ -351,6 +394,8 @@ export function AgentPlan({
             return (
               <li
                 key={step.id}
+                id={stepDomId(step.id)}
+                tabIndex={-1}
                 className={cx(styles.step, styles[state], status === "failed" && state === "pending" && styles.afterFailed)}
                 aria-current={state === "current" || state === "failed" ? "step" : undefined}
               >
@@ -457,6 +502,24 @@ export function AgentPlan({
               </li>
             );
           })}
+          {folded ? (
+            <li className={styles.more}>
+              <Button
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                iconStart="ChevronDown"
+                onClick={() => {
+                  setShowAll(true);
+                  // The row goes away; focus moves to the first step it showed.
+                  const next = steps[foldAt];
+                  if (next) requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>(`#${CSS.escape(stepDomId(next.id))}`)?.focus());
+                }}
+              >
+                {`Show all ${steps.length} steps`}
+              </Button>
+            </li>
+          ) : null}
           {adding ? (
             <li className={styles.editing}>
               <StepForm
@@ -474,7 +537,7 @@ export function AgentPlan({
       )}
 
       {status !== "drafting" && !empty ? (
-        <footer className={styles.footer}>
+        <footer className={cx(styles.footer, stickyFooter && styles.footerSticky)} data-plan-footer="">
           {status === "draft" ? (
             <>
               {canEdit ? (
@@ -493,10 +556,21 @@ export function AgentPlan({
                 </Button>
               ) : footerNote ? (
                 <span className={styles.note}>{footerNote}</span>
+              ) : linkApprovals ? (
+                <span className={styles.approvalNote}>
+                  {`${plural(approvalCount, "step")} ${approvalCount === 1 ? "needs" : "need"} your approval`}
+                </span>
               ) : (
                 <span />
               )}
-              {onAccept ? (
+              {onAccept || onDeny ? (
+                <span className={styles.footerActions}>
+                  {onDeny ? (
+                    <Button size="md" appearance="outline" mode="neutral" onClick={onDeny}>
+                      {denyLabel}
+                    </Button>
+                  ) : null}
+                  {onAccept ? (
                 <Button
                   size="md"
                   appearance={editingId || adding ? "outline" : "solid"}
@@ -504,9 +578,12 @@ export function AgentPlan({
                   shortcut="⌘⏎"
                   aria-keyshortcuts="Meta+Enter Control+Enter"
                   onClick={onAccept}
+                  data-plan-accept=""
                 >
-                  Accept plan
+                  {acceptLabel}
                 </Button>
+                  ) : null}
+                </span>
               ) : null}
             </>
           ) : (

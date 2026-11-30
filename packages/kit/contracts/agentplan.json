@@ -8,7 +8,8 @@
     "show which planned step runs now and which need approval",
     "a compact plan summary in a chat",
     "say how risky each planned step is (steps[].risk) and why the agent takes it (steps[].why)",
-    "let people change the step order by keyboard before they accept (reorderable)"
+    "let people change the step order by keyboard before they accept (reorderable)",
+    "a long plan inside a chat answer: fold it (maxVisibleSteps), keep Accept in reach (stickyFooter) and link to the step that needs approval (approvalLinks)"
   ],
   "doNotUseWhen": [
     "what already happened in a run — AgentTrail",
@@ -95,6 +96,35 @@
       "type": "function",
       "required": false,
       "note": "Draft footer: Accept plan, the view's one solid primary. ⌘/Ctrl+Enter inside the card."
+    },
+    "acceptLabel": {
+      "type": "string",
+      "default": "Accept plan",
+      "note": "Draft: the solid primary's label, like Approve plan."
+    },
+    "onDeny": {
+      "type": "function",
+      "required": false,
+      "note": "Draft: an outline neutral Button before the primary (denyLabel). Shown only when set."
+    },
+    "denyLabel": {
+      "type": "string",
+      "default": "Deny"
+    },
+    "maxVisibleSteps": {
+      "type": "number",
+      "required": false,
+      "note": "Fold a long plan: the first maxVisibleSteps steps, then a ghost \"Show all N steps\" row that shows the rest and focuses the first of them. Folds only when two or more steps would hide; the current or failed step always shows; off while a step form is open. Default every step."
+    },
+    "stickyFooter": {
+      "type": "boolean",
+      "default": false,
+      "note": "The footer sticks to the bottom of the nearest scroll area while the card is in view, on the card surface, so Accept plan stays reachable on a tall plan. A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding."
+    },
+    "approvalLinks": {
+      "type": "boolean",
+      "default": false,
+      "note": "Draft, with steps that need approval and no summary prop: the count in the summary (\"1 need approval\") is a link to the first such step; it opens the fold if needed, scrolls the step into view and focuses it. With no footerNote and not editable, the footer says \"1 step needs your approval\"."
     },
     "onRun": {
       "type": "function",
@@ -193,7 +223,9 @@
       "⌘/Ctrl+Enter accepts a draft or runs an accepted plan while focus is in the card",
       "the collapse chevron is a button with aria-expanded",
       "aria-busy while drafting",
-      "row and marker motion is opacity and transform only, off under prefers-reduced-motion"
+      "row and marker motion is opacity and transform only, off under prefers-reduced-motion",
+      "With maxVisibleSteps, Show all N steps is a Button; it shows the rest and moves focus to the first step it showed",
+      "With approvalLinks, the approval count is a real link (href to the step's id) that focuses the step; each step is focusable by script (tabindex=-1)"
     ]
   },
   "doNot": [
@@ -204,7 +236,8 @@
     "Do not use AgentPlan for what already happened (AgentTrail)",
     "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
     "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
-    "Do not put the why into note; note is the instruction the agent follows and shows only in the step form"
+    "Do not put the why into note; note is the instruction the agent follows and shows only in the step form",
+    "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter"
   ],
   "snippet": "<AgentPlan title=\"Fix invoice rounding\" status=\"draft\" steps={steps} onChange={setSteps} onAccept={accept} />"
 }

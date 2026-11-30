@@ -102,6 +102,8 @@ export interface KitLabels {
   chatRecent: string;
   /** Chat: Stop while thinking, and the composer placeholder meanwhile. */
   chatStop: string;
+  /** Chat: the chip above the composer when a plan waiting for approval is scrolled out of view. */
+  chatPlanWaiting: string;
   chatWorking: string;
   /** Chat: the collapsed step row on an answer, like "3 steps · 2.4s". */
   chatSteps: (count: number, duration?: string) => string;
@@ -209,6 +211,7 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   chatSuggested: "Suggested",
   chatRecent: "Recent",
   chatStop: "Stop",
+  chatPlanWaiting: "Plan waiting for approval",
   chatWorking: "Working…",
   chatSteps: (count, duration) => `${count} ${count === 1 ? "step" : "steps"}${duration ? ` · ${duration}` : ""}`,
   chatCopyDetails: "Copy details",

@@ -163,6 +163,48 @@ const ERROR: ChatMessage[] = [
   },
 ];
 
+const PLAN_MESSAGES: ChatMessage[] = [
+  { role: "user", content: "Twelve invoices for one customer are past due. What should we do?", timestamp: "09:12" },
+  {
+    role: "assistant",
+    content: "They owe $48,210 across 12 invoices and have no open disputes. Here is a plan; nothing runs until you approve it.",
+    timestamp: "09:13",
+    parts: [
+      {
+        type: "metrics",
+        items: [
+          { label: "Overdue", value: "$48,210" },
+          { label: "Invoices", value: "12" },
+          { label: "Oldest", value: "47 days" },
+        ],
+      },
+      {
+        type: "plan",
+        plan: {
+          title: "Collect 12 overdue invoices",
+          acceptLabel: "Approve plan",
+          onAccept: () => {},
+          onDeny: () => {},
+          steps: [
+            { id: "p1", label: "Check payment history and open disputes", tool: "crm.lookup", risk: "low", why: "A dispute changes what we say" },
+            { id: "p2", label: "Draft one reminder per overdue invoice", tool: "email.draft", risk: "low", why: "Each names its invoice and amount" },
+            { id: "p3", label: "Send 12 reminder emails", tool: "email.send", risk: "medium", needsApproval: true, why: "Emails can't be recalled" },
+            { id: "p4", label: "Log the reminders in the CRM notes", tool: "crm.update_notes", risk: "low" },
+            { id: "p5", label: "Create a call task for the 3 oldest invoices", tool: "tasks.create", risk: "low" },
+          ],
+        },
+      },
+    ],
+  },
+  { role: "user", content: "Before I approve: did they pay late last year too?", timestamp: "09:14" },
+  {
+    role: "assistant",
+    content:
+      "Twice, both in Q4: 18 and 22 days late, paid in full without a reminder call. This year is later and larger, so the call step stays in the plan. Approve it when you're ready.",
+    timestamp: "09:14",
+  },
+];
+
 const CONTEXT = { label: "Revenue overview · Last 3 months" };
 
 const MASTER_CODE = `<Chat
@@ -421,6 +463,31 @@ export function ChatDoc() {
   onRetry: retry,
   onCopyDetails: copyDetails,
 } }`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Plan in an answer</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={doc.exampleFrame}>
+                  <Chat title="Assistant" messages={PLAN_MESSAGES} sendAppearance="soft" onSend={() => {}} onClose={() => {}} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  A plan part is a kit AgentPlan at the answer&apos;s full width. It shows the first 3 steps and a Show all
+                  row, links its approval count to the step, and keeps its footer at the bottom of the thread while the
+                  card is in view. When the footer scrolls out of view, a chip above the composer says a plan is waiting
+                  and jumps to it. Approve plan is the view&apos;s one solid primary, so Send goes soft.
+                </p>
+              </div>
+              <CodeBlock
+                code={`{ role: "assistant", content, parts: [
+  { type: "plan", plan: { title, steps, acceptLabel: "Approve plan", onAccept: approve, onDeny: deny } },
+] }
+
+<Chat messages={messages} sendAppearance="soft" onSend={send} />`}
               />
             </section>
 

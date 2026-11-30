@@ -1,0 +1,123 @@
+/**
+ * AgentPlan's opt-in long-plan props (maxVisibleSteps, stickyFooter, approvalLinks, acceptLabel,
+ * onDeny) with their defaults unchanged, and Chat's plan part (AgentPlan in an answer with those
+ * on). SSR through the CSS stub. Runs against the built kit (dist): build first
+ * (npm run build -w agentic-ds-kit).
+ */
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import { before, describe, test } from "node:test";
+
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+export async function load(url, context, next) {
+  if (url.endsWith(".css")) return { format: "module", source: "", shortCircuit: true };
+  return next(url, context);
+}`),
+);
+
+let h;
+let AgentPlan;
+let Chat;
+
+before(async () => {
+  const React = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  h = (type, props) => renderToStaticMarkup(React.createElement(type, props));
+  ({ AgentPlan } = await import("../dist/ui/AgentPlan/AgentPlan.js"));
+  ({ Chat } = await import("../dist/ui/Chat/Chat.js"));
+});
+
+const STEPS = [
+  { id: "p1", label: "Check payment history" },
+  { id: "p2", label: "Draft the reminders" },
+  { id: "p3", label: "Send 12 reminder emails", needsApproval: true },
+  { id: "p4", label: "Log the reminders" },
+  { id: "p5", label: "Create a call task" },
+];
+
+const rows = (out) => out.split("<li").slice(1);
+
+describe("AgentPlan long-plan props", () => {
+  test("defaults unchanged: every step, Accept plan, plain summary, no Deny, no sticky footer", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: STEPS, onAccept: () => {} });
+    assert.equal(rows(out).length, 5);
+    assert.ok(out.includes(">Accept plan<"));
+    assert.ok(!out.includes("Show all"));
+    assert.ok(!out.includes(">Deny<"));
+    assert.ok(!out.includes("<a "));
+    assert.doesNotMatch(out, /_footerSticky_/);
+    assert.ok(out.includes("5 steps · 1 need approval"));
+  });
+
+  test("maxVisibleSteps folds to the first steps plus Show all N steps", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: STEPS, maxVisibleSteps: 3 });
+    const items = rows(out);
+    assert.equal(items.length, 4, "3 steps and the Show all row");
+    assert.ok(items[3].includes("Show all 5 steps"));
+    assert.ok(!out.includes("Log the reminders"));
+  });
+
+  test("maxVisibleSteps never hides a single step", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: STEPS.slice(0, 4), maxVisibleSteps: 3 });
+    assert.equal(rows(out).length, 4);
+    assert.ok(!out.includes("Show all"));
+  });
+
+  test("maxVisibleSteps keeps the current or failed step on screen", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: [...STEPS, { id: "p6", label: "Close out" }, { id: "p7", label: "Report" }], status: "failed", currentStepId: "p5", maxVisibleSteps: 3 });
+    assert.ok(out.includes("Create a call task"));
+    assert.ok(out.includes("Show all 7 steps"));
+  });
+
+  test("approvalLinks: the count links to the first step needing approval; the footer says how many", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: STEPS, onAccept: () => {}, editable: false, approvalLinks: true });
+    const id = out.match(/<li id="([^"]+-step-p3)"/)?.[1];
+    assert.ok(id, "step 3 has an id");
+    assert.match(out, new RegExp(`<a href="#${id}"[^>]*>1 need approval</a>`));
+    assert.ok(out.includes("1 step needs your approval"));
+  });
+
+  test("acceptLabel, onDeny and stickyFooter", () => {
+    const out = h(AgentPlan, { title: "Plan", steps: STEPS, onAccept: () => {}, acceptLabel: "Approve plan", onDeny: () => {}, stickyFooter: true });
+    assert.ok(out.includes(">Approve plan<"));
+    assert.ok(out.includes(">Deny<"));
+    assert.ok(out.indexOf(">Deny<") < out.indexOf(">Approve plan<"), "Deny before the primary");
+    assert.match(out, /<footer class="[^"]*_footerSticky_[^"]*" data-plan-footer="">/);
+  });
+});
+
+describe("Chat plan part", () => {
+  const messages = [
+    { role: "user", content: "What should we do?" },
+    {
+      role: "assistant",
+      content: "Here is a plan.",
+      parts: [{ type: "plan", plan: { title: "Collect 12 invoices", steps: STEPS, acceptLabel: "Approve plan", onAccept: () => {}, onDeny: () => {} } }],
+    },
+  ];
+
+  test("renders AgentPlan in the answer, folded, linked, with a sticky footer", () => {
+    const out = h(Chat, { title: "Assistant", messages });
+    assert.ok(out.includes("Collect 12 invoices"));
+    assert.ok(out.includes("Show all 5 steps"));
+    assert.match(out, />1 need approval<\/a>/);
+    assert.match(out, /_footerSticky_/);
+    assert.ok(out.includes(">Approve plan<"));
+  });
+
+  test("the plan's own props win over the part defaults", () => {
+    const out = h(Chat, {
+      title: "Assistant",
+      messages: [{ ...messages[1], parts: [{ type: "plan", plan: { ...messages[1].parts[0].plan, maxVisibleSteps: 10, stickyFooter: false } }] }],
+    });
+    assert.ok(!out.includes("Show all"));
+    assert.doesNotMatch(out, /_footerSticky_/);
+  });
+
+  test("no plan-waiting chip on the server render", () => {
+    const out = h(Chat, { title: "Assistant", messages });
+    assert.ok(!out.includes("Plan waiting for approval"));
+  });
+});

@@ -474,3 +474,48 @@
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
+
+/* maxVisibleSteps: the row that opens the rest of a folded plan, at the steps' inset. */
+.more {
+  display: flex;
+  padding-inline: var(--space-1);
+}
+
+/* stickyFooter: the footer stays at the bottom of the nearest scroll area while the card is in view,
+   on the card's own surface so steps don't show through. */
+.footerSticky {
+  position: sticky;
+  /* A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding. */
+  inset-block-end: var(--plan-sticky-offset, 0);
+  z-index: 1;
+  margin-inline: calc(var(--space-4) * -1);
+  margin-block-end: calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-end-start-radius: var(--radius-surface-lg);
+  border-end-end-radius: var(--radius-surface-lg);
+  background-color: var(--bg-surface);
+}
+
+/* approvalLinks: the count in the summary opens and focuses the first step needing approval. */
+.summaryLink {
+  color: var(--text-brand);
+  text-decoration: underline;
+  text-underline-offset: var(--space-px);
+  border-radius: var(--radius-control-sm);
+}
+
+.summaryLink:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: var(--space-px);
+}
+
+.approvalNote {
+  color: var(--text-secondary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.step:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: calc(var(--space-px) * -1);
+}

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
+import type { AgentPlanProps } from "../AgentPlan/AgentPlan.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ChartDatum } from "../shared/chartMath";
 import type { ScorecardTrend } from "../Scorecard/Scorecard.types";
@@ -17,7 +18,7 @@ export interface ChatMetric {
 /**
  * Typed parts of an assistant answer, drawn in order under the text:
  * `metrics` (Scorecard sm), `table` (Table sm), `chart` (LineChart area), `sources` (footer line),
- * `followups` (pill Buttons that send their text).
+ * `followups` (pill Buttons that send their text), `plan` (a kit AgentPlan at the message's full width).
  */
 export type ChatPart =
   | { type: "metrics"; items: ChatMetric[] }
@@ -30,7 +31,14 @@ export type ChatPart =
     }
   | { type: "chart"; label: string; range?: string; data: ChartDatum[] }
   | { type: "sources"; label: string }
-  | { type: "followups"; items: string[] };
+  | { type: "followups"; items: string[] }
+  | { type: "plan"; plan: ChatPlan };
+
+/**
+ * A plan in an answer: kit AgentPlan props. In the thread it defaults to maxVisibleSteps 3,
+ * stickyFooter and approvalLinks, and takes the message's full width.
+ */
+export type ChatPlan = Omit<AgentPlanProps, "ref" | "className">;
 
 export type ChatStepStatus = "done" | "active" | "pending";
 
