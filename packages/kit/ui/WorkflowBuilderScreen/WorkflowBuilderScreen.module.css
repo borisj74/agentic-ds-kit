@@ -76,20 +76,121 @@
   min-width: 0;
 }
 
-/* The flow: one centred column of step cards, as wide as a readable card. */
-.flowColumn {
-  justify-items: center;
+/* The flow column stacks the alerts and the frame; the frame takes the rest of the height and
+   scrolls inside, so its top bar stays in view. Two classes to beat layout-content's grid. */
+.flowColumn:global(.layout-content) {
+  display: flex;
+  flex-direction: column;
 }
 
 .flowColumn > * {
-  width: 100%;
-  max-width: var(--grid-width-sm);
+  flex: 0 0 auto;
 }
 
-.toolbar {
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-sm);
+}
+
+/* The frame: the same border, radius and tints as DocumentPreview (its --line-default,
+   --bg-subtle and --bg-surface, here by their semantic names). */
+.flowColumn > .frame {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: calc(var(--space-16) * 5);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--surface-muted);
+  overflow: hidden;
+}
+
+.frameBar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-gap-sm);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+  background-color: var(--surface-card);
+}
+
+.frameTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.frameIcon {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.frameName {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+}
+
+.frameName:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-control-sm);
+}
+
+.frameMeta,
+.zoom {
+  color: var(--text-secondary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.frameControls {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.zoom {
+  min-width: var(--space-10);
+  text-align: center;
+}
+
+.canvas {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6);
+  overflow: auto;
+}
+
+/* Zoom scales the cards, the lines and the + buttons as one piece. */
+.zoomed {
+  zoom: var(--flow-zoom, 1);
+}
+
+/* The main path: one centred column, as wide as a readable card. */
+.zoomed > .flow,
+.zoomed > .flowLoading {
+  max-width: var(--grid-width-sm);
+  margin-inline: auto;
+}
+
+.divider {
+  width: var(--border-width-thin);
+  height: var(--space-5);
+  margin-inline: var(--space-1);
+  background-color: var(--border-faint);
 }
 
 .flowLoading {
@@ -163,6 +264,10 @@
   border-inline-start: var(--border-200) solid var(--border-strong);
 }
 
+.linkActive::before {
+  border-inline-start-color: var(--border-brand);
+}
+
 .linkButton {
   position: relative;
   display: inline-flex;
@@ -170,36 +275,103 @@
   background: var(--surface-card);
 }
 
-/* A Condition's paths side by side (layout-split), stacked when the flow column is narrow. */
+/* Org-chart connector under a Condition: a stem to a node, then from the node a line that splits
+   and drops into each path with a rounded elbow. Decorative (aria-hidden). */
+.split {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stem {
+  width: var(--border-200);
+  height: var(--space-4);
+  background-color: var(--border-strong);
+}
+
+.node {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--border-strong);
+}
+
+.splitActive .stem,
+.splitActive .node {
+  background-color: var(--border-brand);
+}
+
+/* The paths side by side: one column per path (no fixed count), --layout-gutter-md apart. */
 .branches {
-  position: relative;
-  padding-block-start: var(--space-6);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--layout-gutter-md);
+  align-items: start;
   min-width: 0;
 }
 
-.branches::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  block-size: var(--space-6);
-  inset-inline-start: calc(50% - var(--border-200) / 2);
-  border-inline-start: var(--border-200) solid var(--border-strong);
-}
-
 .branch {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-sm);
   min-width: 0;
-  padding: var(--space-inset-sm);
-  border: var(--border-surface) dashed var(--border-strong);
-  border-radius: var(--radius-surface-md);
+  padding-block-start: var(--space-6);
+}
+
+/* Each path's half of the split: from the middle of the gap to the column's centre, then down. */
+.drop {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: var(--space-5);
+  border-block-start: var(--border-200) solid var(--border-strong);
+}
+
+.branchStart .drop {
+  inset-inline-start: 50%;
+  inset-inline-end: calc(var(--layout-gutter-md) / -2);
+  border-inline-start: var(--border-200) solid var(--border-strong);
+  border-start-start-radius: var(--radius-md);
+}
+
+.branchEnd .drop {
+  inset-inline-start: calc(var(--layout-gutter-md) / -2);
+  inset-inline-end: 50%;
+  border-inline-end: var(--border-200) solid var(--border-strong);
+  border-start-end-radius: var(--radius-md);
+}
+
+.branchActive .drop {
+  border-color: var(--border-brand);
+}
+
+/* Below --grid-breakpoint-sm (media queries cannot read var()) the paths stack, and each gets a
+   straight drop from above instead of the split. */
+@media (width < 40rem) {
+  .branches {
+    grid-auto-flow: row;
+  }
+
+  .branchStart .drop,
+  .branchEnd .drop {
+    inset-inline: calc(50% - var(--border-200) / 2) auto;
+    border-block-start: 0;
+    border-inline-end: 0;
+    border-inline-start: var(--border-200) solid var(--border-strong);
+    border-radius: 0;
+  }
+
+  .branchActive .drop {
+    border-inline-start-color: var(--border-brand);
+  }
 }
 
 .branchHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-gap-sm);
   margin: 0;
   font-size: var(--type-size-label);

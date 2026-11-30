@@ -80,6 +80,15 @@ describe("WorkflowBuilderScreen", () => {
     for (const step of ["Invoice overdue", "Send email", "Approval"]) assert.ok(out.includes(step), step);
   });
 
+  test("flow frame: the top bar with the name, counts and zoom", () => {
+    const out = render();
+    assert.match(out, /<h2[^>]*tabindex="-1"[^>]*><span[^>]*>Flow: <\/span>Failed payment recovery<\/h2>/);
+    assert.ok(out.includes("7 steps · 2 branches"));
+    assert.ok(out.includes('aria-label="Zoom out"'));
+    assert.ok(out.includes('aria-label="Zoom in"'));
+    assert.ok(out.includes("100%"));
+  });
+
   test("flow: an ordered list with the count, step numbers, named paths and insert points", () => {
     const out = render();
     assert.match(out, /<ol[^>]*aria-label="Failed payment recovery: 7 steps, top to bottom"/);
@@ -114,8 +123,10 @@ describe("WorkflowBuilderScreen", () => {
   test("needs setup: the Alert with jumps and the statuses in words", () => {
     const out = render({ workflow: NEEDS_SETUP });
     assert.ok(out.includes("2 steps need setup"));
-    assert.ok(out.includes(">Set up Approval<"));
-    assert.ok(out.includes(">Set up Collections agent<"));
+    assert.ok(out.includes(">Set up next<"));
+    assert.ok(out.includes(">Show all<"));
+    /* No paragraph in the Alert: the per-step list waits for Show all. */
+    assert.ok(!out.includes("steps that need setup"));
     assert.ok(out.includes(">Needs setup<"));
     assert.ok(out.includes(">Error<"));
     assert.ok(out.includes("Pick who approves."));

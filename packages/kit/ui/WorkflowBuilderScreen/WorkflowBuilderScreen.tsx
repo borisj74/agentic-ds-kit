@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -41,6 +41,8 @@ import {
   UserPen,
   Workflow as WorkflowIcon,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { AgentTrail } from "../AgentTrail";
 import type { AgentTrailStep } from "../AgentTrail/AgentTrail.types";
@@ -232,6 +234,11 @@ const FIELDS: Record<WorkflowStepKind, FieldDef[]> = {
 };
 
 const PERMISSION_DEFAULT: WorkflowPermission = "risk";
+
+/* The flow's zoom, in the same steps as DocumentPreview. */
+const ZOOM_MIN = 50;
+const ZOOM_MAX = 150;
+const ZOOM_STEP = 25;
 
 function text(config: WorkflowStep["config"], key: string): string {
   const value = config?.[key];
@@ -444,6 +451,8 @@ export function WorkflowBuilderScreen({
   const [note, setNote] = useState<Note | null>(null);
   const [spoken, setSpoken] = useState("");
   const [issueAt, setIssueAt] = useState(0);
+  const [showIssues, setShowIssues] = useState(false);
+  const [zoom, setZoom] = useState(100);
   /* Focus to move after the next render: a step's Configure, the inspector heading, or the flow heading. */
   const focusNext = useRef<string | null>(null);
 
@@ -759,10 +768,13 @@ export function WorkflowBuilderScreen({
     items: KINDS.filter((kind) => LIBRARY[kind].type === group.id).map((kind) => ({ id: kind, label: LIBRARY[kind].name, icon: LIBRARY[kind].icon })),
   }));
 
-  function insertPoint(slot: Slot, label: string) {
-    if (readOnly) return <div className={styles.link} aria-hidden="true" />;
+  /* The path a test run took so far: its connectors take the brand colour. */
+  const taken = new Set((testRun?.steps ?? []).filter((item) => item.status !== "pending").map((item) => item.stepId));
+
+  function insertPoint(slot: Slot, label: string, active = false) {
+    if (readOnly) return <div className={cx(styles.link, active && styles.linkActive)} aria-hidden="true" />;
     return (
-      <div className={styles.link}>
+      <div className={cx(styles.link, active && styles.linkActive)}>
         <span className={styles.linkButton}>
           <DropdownMenu
             ariaLabel={label}
@@ -800,6 +812,7 @@ export function WorkflowBuilderScreen({
           const canDown = !(step.type === "trigger" && !path) && index + 1 < list.length;
           const eyebrow = path ? `${path.label}, step ${index + 1} · ${TYPE_WORD[step.type]}` : `Step ${index + 1} · ${TYPE_WORD[step.type]}`;
           const last = index === list.length - 1;
+          const next = list[index + 1];
           return (
             <li key={step.id} className={styles.item} onKeyDown={(event) => stepKeys(event, step)} aria-current={isSelected ? "step" : undefined}>
               <Card
@@ -862,33 +875,50 @@ export function WorkflowBuilderScreen({
                 </div>
               </Card>
               {step.branches?.length ? (
-                <div className={cx("layout-split", styles.branches)}>
-                  {step.branches.map((branch) => {
-                    const look = OUTCOME[branch.outcome];
-                    const headingId = `${uid}-branch-${branch.id}`;
-                    const pathLabel = `${look.label} path: ${branch.label}`;
-                    return (
-                      <section key={branch.id} className={styles.branch} aria-labelledby={headingId}>
-                        <h4 id={headingId} className={styles.branchHead}>
-                          <Badge tone={look.tone} icon={look.icon} size="sm">
-                            {look.label}
-                          </Badge>
-                          <span>{branch.label}</span>
-                        </h4>
-                        {branch.steps.length ? (
-                          renderList(branch.steps, { label: look.label }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
-                        ) : readOnly ? (
-                          <p className={styles.summary}>No steps on this path.</p>
-                        ) : (
-                          insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`)
-                        )}
-                      </section>
-                    );
-                  })}
-                </div>
+                <>
+                  {/* Org-chart connector: a stem from the Condition card to a node, then an elbow into each path. Decorative: the lists carry the structure. */}
+                  <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
+                    <span className={styles.stem} />
+                    <span className={styles.node} />
+                  </div>
+                  <div className={styles.branches}>
+                    {step.branches.map((branch, branchIndex) => {
+                      const look = OUTCOME[branch.outcome];
+                      const headingId = `${uid}-branch-${branch.id}`;
+                      const pathLabel = `${look.label} path: ${branch.label}`;
+                      const ran = Boolean(branch.steps[0] && taken.has(branch.steps[0].id));
+                      return (
+                        <section
+                          key={branch.id}
+                          className={cx(styles.branch, branchIndex === 0 ? styles.branchStart : styles.branchEnd, ran && styles.branchActive)}
+                          aria-labelledby={headingId}
+                        >
+                          <span className={styles.drop} aria-hidden="true" />
+                          <h4 id={headingId} className={styles.branchHead}>
+                            <Badge tone={look.tone} icon={look.icon} size="sm">
+                              {look.label}
+                            </Badge>
+                            <span>{branch.label}</span>
+                          </h4>
+                          {branch.steps.length ? (
+                            renderList(branch.steps, { label: look.label }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
+                          ) : readOnly ? (
+                            <p className={styles.summary}>No steps on this path.</p>
+                          ) : (
+                            insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`)
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                </>
               ) : null}
               {readOnly && last ? null : (
-                insertPoint({ after: step.id }, `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`)
+                insertPoint(
+                  { after: step.id },
+                  `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`,
+                  Boolean(next && taken.has(step.id) && taken.has(next.id)),
+                )
               )}
             </li>
           );
@@ -897,7 +927,6 @@ export function WorkflowBuilderScreen({
     );
   }
 
-  const issue = issues.length ? issues[Math.min(issueAt, issues.length - 1)] : null;
   const issueName = (stepId: string) => findStep(steps, stepId)?.name ?? "step";
 
   function jumpTo(stepId: string) {
@@ -906,27 +935,52 @@ export function WorkflowBuilderScreen({
     document.getElementById(ids.configure(stepId))?.scrollIntoView({ block: "center" });
   }
 
+  /** Set up next: the next step in the list each time, round and round. */
+  function setUpNext() {
+    if (!issues.length) return;
+    const target = issues[issueAt % issues.length];
+    setIssueAt((at) => (at + 1) % issues.length);
+    jumpTo(target.stepId);
+  }
+
   const validationAlert =
-    !readOnly && !loading && issue ? (
-      <Alert
-        variant="warning"
-        title={`${plural(issues.length, "step")} need${issues.length === 1 ? "s" : ""} setup`}
-        action={
-          issues.length <= 2
-            ? { label: `Set up ${issueName(issues[0].stepId)}`, onClick: () => jumpTo(issues[0].stepId) }
-            : { label: `Set up ${issueName(issue.stepId)}`, onClick: () => jumpTo(issue.stepId) }
-        }
-        secondaryAction={
-          issues.length === 2
-            ? { label: `Set up ${issueName(issues[1].stepId)}`, onClick: () => jumpTo(issues[1].stepId) }
-            : issues.length > 2
-              ? { label: "Next step to set up", onClick: () => setIssueAt((at) => (at + 1) % issues.length) }
-              : undefined
-        }
-      >
-        {issues.map((item) => item.message).join(" ")}
-      </Alert>
+    !readOnly && !loading && issues.length ? (
+      <div className={styles.issues}>
+        <Alert
+          variant="warning"
+          title={`${plural(issues.length, "step")} need${issues.length === 1 ? "s" : ""} setup`}
+          action={{ label: "Set up next", onClick: setUpNext, appearance: "outline" }}
+          secondaryAction={{ label: showIssues ? "Hide all" : "Show all", onClick: () => setShowIssues((open) => !open) }}
+        />
+        {showIssues ? (
+          <ListView
+            label={`${plural(issues.length, "step")} that need setup`}
+            size="sm"
+            interaction="drill"
+            onOpen={jumpTo}
+            items={issues.map((item) => {
+              const step = findStep(steps, item.stepId);
+              const look = STEP_STATUS[step?.status ?? "needs-setup"];
+              return {
+                id: item.stepId,
+                primary: issueName(item.stepId),
+                secondary: step?.error ?? item.message,
+                icon: look.icon,
+                note: look.label,
+                noteTone: look.tone === "danger" ? "danger" : "warning",
+              };
+            })}
+          />
+        ) : null}
+      </div>
     ) : null;
+
+  const stepCount = count(steps);
+  let pathCount = 0;
+  walk(steps, (step) => {
+    pathCount += step.branches?.length ?? 0;
+  });
+  const counts = loading ? "Loading" : `${plural(stepCount, "step")} · ${pathCount} ${pathCount === 1 ? "branch" : "branches"}`;
 
   let flow;
   if (loading) {
@@ -1198,14 +1252,16 @@ export function WorkflowBuilderScreen({
           );
 
   const showLibraryRail = !compact && !narrow && !readOnly;
-  const toolbar =
+  /* Below --grid-breakpoint-lg the library opens in a Drawer from the flow's top bar. */
+  const libraryButton =
     !readOnly && (compact || narrow) && !loading ? (
-      <div className={styles.toolbar}>
-        <Button appearance="outline" mode="neutral" size="sm" iconStart={Library} aria-expanded={libraryOpen} onClick={() => setLibraryOpen(true)}>
-          Step library
-        </Button>
-      </div>
+      <Button appearance="outline" mode="neutral" size="sm" iconStart={Library} aria-expanded={libraryOpen} onClick={() => setLibraryOpen(true)}>
+        Step library
+      </Button>
     ) : null;
+
+  /* Below --grid-breakpoint-lg the rail shows only with a step or the test run open, so the flow keeps the room. */
+  const showRail = !narrow && (!compact || (!loading && ((panel === "test" && !empty) || selected !== null)));
 
   const readOnlyAlert =
     readOnly && !loading ? (
@@ -1237,7 +1293,7 @@ export function WorkflowBuilderScreen({
             className={cx(
               "layout-workspace",
               showLibraryRail && "layout-workspace--start-rail",
-              narrow && "layout-workspace--flush",
+              !showRail && "layout-workspace--flush",
               styles.workspace,
             )}
           >
@@ -1250,15 +1306,52 @@ export function WorkflowBuilderScreen({
               </aside>
             ) : null}
             <section className={cx("layout-content", styles.flowColumn)} aria-labelledby={ids.flowHeading}>
-              <h2 id={ids.flowHeading} tabIndex={-1} className={styles.srOnly}>
-                Flow
-              </h2>
               {readOnlyAlert}
               {validationAlert}
-              {toolbar}
-              {flow}
+              <div className={styles.frame}>
+                <div className={styles.frameBar}>
+                  <span className={styles.frameTitle}>
+                    <WorkflowIcon size={16} aria-hidden="true" className={styles.frameIcon} />
+                    <h2 id={ids.flowHeading} tabIndex={-1} className={styles.frameName}>
+                      <span className={styles.srOnly}>Flow: </span>
+                      {workflow.name}
+                    </h2>
+                    <span className={styles.frameMeta}>{counts}</span>
+                  </span>
+                  <span className={styles.frameControls}>
+                    {libraryButton}
+                    {libraryButton ? <span className={styles.divider} aria-hidden="true" /> : null}
+                    <IconButton
+                      icon={ZoomOut}
+                      ariaLabel="Zoom out"
+                      size="sm"
+                      appearance="ghost"
+                      mode="neutral"
+                      disabled={loading || empty || zoom <= ZOOM_MIN}
+                      onClick={() => setZoom((value) => Math.max(ZOOM_MIN, value - ZOOM_STEP))}
+                    />
+                    <output className={styles.zoom} aria-live="polite" aria-label={`Zoom ${zoom}%`}>
+                      {zoom}%
+                    </output>
+                    <IconButton
+                      icon={ZoomIn}
+                      ariaLabel="Zoom in"
+                      size="sm"
+                      appearance="ghost"
+                      mode="neutral"
+                      disabled={loading || empty || zoom >= ZOOM_MAX}
+                      onClick={() => setZoom((value) => Math.min(ZOOM_MAX, value + ZOOM_STEP))}
+                    />
+                  </span>
+                </div>
+                <div className={styles.canvas}>
+                  <div className={styles.zoomed} style={{ "--flow-zoom": zoom / 100 } as CSSProperties}>
+                    {flow}
+                  </div>
+                </div>
+              </div>
             </section>
-            {narrow ? null : (
+            {!showRail ? null : (
               <aside className={cx(styles.rail, styles.endRail)} aria-label={panel === "test" ? "Test run" : "Step settings"}>
                 {railBody}
               </aside>

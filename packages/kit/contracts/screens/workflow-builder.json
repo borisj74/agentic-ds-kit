@@ -5,7 +5,7 @@
   "summary": "Build a workflow step by step, with Yes and No paths and a test run.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow (an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert lists the steps that need setup and jumps to them. Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
+  "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow in a frame like DocumentPreview's (a top bar with the workflow name, the step and branch counts and zoom, over a tinted canvas): an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side under an org-chart connector) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert says how many steps need setup, with Set up next and Show all (the per-step list). Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
   "import": "import { WorkflowBuilderScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "people build or edit an automation that mixes a trigger, agents, actions, conditions, waits and approvals",
@@ -88,13 +88,13 @@
       "type": "array",
       "required": false,
       "shape": "{ stepId, message }[]",
-      "note": "The steps that stop Publish, with what to do. Left out, every step whose status is not configured is listed with its error. Shown in a warning Alert with Set up buttons that jump to the step."
+      "note": "The steps that stop Publish, with what to do. Left out, every step whose status is not configured is listed with its error. Shown as a warning Alert (n steps need setup) with Set up next, which opens each step in turn, and Show all, which lists them under the Alert; each row opens its step."
     },
     "testRun": {
       "type": "object",
       "required": false,
       "shape": "{ status: \"running\" | \"waiting\" | \"passed\" | \"failed\", runId?, steps: { stepId, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, detail? }[] }",
-      "note": "The test run's results on the path it took, in order. Set or changed, the test run panel opens: an Alert with the outcome and an AgentTrail of the steps. runId shows Open in Run / Handoffs."
+      "note": "The test run's results on the path it took, in order. Set or changed, the test run panel opens: an Alert with the outcome and an AgentTrail of the steps. runId shows Open in Run / Handoffs. The connectors on the path it took so far take the brand colour."
     },
     "workspace": {
       "type": "object",
@@ -146,14 +146,15 @@
       "paused (Badge Paused, neutral tone, CirclePause)"
     ],
     "path": [
-      "yes (Badge Yes, success tone, Check, then the path's label)",
-      "no (Badge No, neutral tone, X, then the path's label)"
+      "yes (Badge Yes, success tone, Check, then the path's label, above its column)",
+      "no (Badge No, neutral tone, X, then the path's label, above its column)",
+      "connector: a stem from the Condition card to a node, then a line that splits and drops into each path with rounded elbows; on the path a test run took, the brand colour (border-brand); aria-hidden"
     ],
     "layout": [
       "library, flow and inspector side by side (--grid-breakpoint-lg and wider)",
       "flow and inspector; the library opens in a left Drawer from Step library (below --grid-breakpoint-lg)",
       "the flow alone; the nav, the library and the inspector or test run open in Drawers (below --grid-breakpoint-md)",
-      "a Condition's paths stack when the flow column is narrower than about 38rem (layout-split)"
+      "a Condition's paths stack when the flow column is narrower than about 38rem (layout-split); each path then gets a straight drop instead of the split"
     ]
   },
   "a11y": {
@@ -162,6 +163,8 @@
       "Renders its own main landmark named Workflow builder: the workflow name; the app nav is an aside named App. Don't wrap the screen in another main",
       "PageHeader title is the page h1; the library, the flow (a visually hidden heading) and the inspector each have an h2",
       "The flow is an ordered list named with the workflow and its step count; each step's eyebrow says Step n and its type, and branch steps are in their own ordered list named Yes path or No path with the path's label",
+      "The flow sits under an h2 (Flow: the workflow name) beside the step and branch counts; Zoom out and Zoom in are named IconButtons and the zoom level is an output with aria-live",
+      "Connector lines and the node are aria-hidden: the ordered lists and the path names carry the structure",
       "Insert points are menu buttons named Add step after the step (after both paths for a Condition), or Add step to the Yes or No path when it is empty",
       "Configure is named Configure and the step name, is aria-pressed when its step is open, and the open step's list item has aria-current=step",
       "Alt+Up arrow and Alt+Down arrow move the focused step within its list; Move up and Move down are also in the step menu. Focus stays on the step and a polite live region says where it went",
@@ -174,7 +177,7 @@
     ]
   },
   "responsive": [
-    "Wide (--grid-breakpoint-lg and wider): the app nav on the canvas, then layout-workspace--start-rail: the library (--layout-sidebar), the flow (cards up to --grid-width-sm, centred) and the inspector rail (--layout-rail); each column scrolls on its own",
+    "Wide (--grid-breakpoint-lg and wider): the app nav on the canvas, then layout-workspace--start-rail: the library (--layout-sidebar), the flow frame (its canvas scrolls under the top bar; cards up to --grid-width-sm, centred) and the inspector rail (--layout-rail); each column scrolls on its own",
     "Below --grid-breakpoint-lg: the library opens in a left kit Drawer from Step library above the flow",
     "Below --grid-breakpoint-md: the nav opens from an IconButton named Menu, and the inspector and test run open in a right Drawer that fills the screen below --grid-breakpoint-sm; the flow stays one column",
     "A Condition's paths sit side by side (layout-split) and stack when the flow column is narrow",

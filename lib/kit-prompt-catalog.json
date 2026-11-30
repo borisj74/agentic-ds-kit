@@ -16341,7 +16341,7 @@
     {
       "id": "workflow-builder",
       "group": "screen",
-      "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow (an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert lists the steps that need setup and jumps to them. Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
+      "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow in a frame like DocumentPreview's (a top bar with the workflow name, the step and branch counts and zoom, over a tinted canvas): an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side under an org-chart connector) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert says how many steps need setup, with Set up next and Show all (the per-step list). Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
       "useWhen": [
         "people build or edit an automation that mixes a trigger, agents, actions, conditions, waits and approvals",
         "the flow is a list from top to bottom with Yes and No paths, not a free-form canvas",
@@ -16405,12 +16405,12 @@
         "validation": {
           "type": "array",
           "required": false,
-          "note": "The steps that stop Publish, with what to do. Left out, every step whose status is not configured is listed with its error. Shown in a warning Alert with Set up buttons that jump to the step."
+          "note": "The steps that stop Publish, with what to do. Left out, every step whose status is not configured is listed with its error. Shown as a warning Alert (n steps need setup) with Set up next, which opens each step in turn, and Show all, which lists them under the Alert; each row opens its step."
         },
         "testRun": {
           "type": "object",
           "required": false,
-          "note": "The test run's results on the path it took, in order. Set or changed, the test run panel opens: an Alert with the outcome and an AgentTrail of the steps. runId shows Open in Run / Handoffs."
+          "note": "The test run's results on the path it took, in order. Set or changed, the test run panel opens: an Alert with the outcome and an AgentTrail of the steps. runId shows Open in Run / Handoffs. The connectors on the path it took so far take the brand colour."
         },
         "workspace": {
           "type": "object",
