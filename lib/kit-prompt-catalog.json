@@ -2102,7 +2102,7 @@
             "drill"
           ],
           "default": "none",
-          "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button."
+          "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge."
         },
         "onOpen": {
           "type": "function",
@@ -15575,7 +15575,7 @@
     {
       "id": "agents-list",
       "group": "screen",
-      "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+      "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters; a pick opens a New agent setup Drawer on a Draft), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
       "useWhen": [
         "a workspace's agents as their own page: how each is doing, who owns it, and turning one on or off",
         "find an agent by status, owner or name, then open it to see its runs, a plan that waits and what it may do",
@@ -15618,7 +15618,7 @@
         "onCreate": {
           "type": "function",
           "required": false,
-          "note": "(templateId?) => void. A pick in the Start a new agent Modal: a starter id (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), or no argument for Blank. New agent (the page's one solid primary) opens the Modal with Blank first; Templates opens it with the starters first. Focus lands on the first row; picking one closes the Modal."
+          "note": "(templateId?) => void. Create agent in the New agent setup Drawer: the starter id it came from (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), or no argument for Blank. The flow: New agent (the page's one solid primary) opens the Start a new agent Modal with Blank first, Templates opens it with the starters first; a pick closes it and opens the setup Drawer on a new Draft, filled in from the starter (name, job, icon, model, suggested permissions) or empty for Blank. Create agent adds it to the list as a Draft; Cancel discards it."
         },
         "onAction": {
           "type": "function",

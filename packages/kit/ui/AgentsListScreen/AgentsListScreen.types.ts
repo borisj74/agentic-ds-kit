@@ -102,7 +102,7 @@ export interface AgentsListScreenProps {
   onSelect?: (id: string | null) => void;
   /** (id, on) => void. The on/off Switch, Pause and Resume. */
   onToggle?: (id: string, on: boolean) => void;
-  /** (templateId?) => void. A pick in Start a new agent, which New agent and Templates open: a starter id ("dunning", "collections", "refunds", "invoice-intake"), or none for Blank. */
+  /** (templateId?) => void. Create agent in the New agent setup Drawer: the starter id it came from ("dunning", "collections", "refunds", "invoice-intake"), or none for Blank. The new agent shows in the list as a Draft. */
   onCreate?: (templateId?: string) => void;
   /** (id, action) => void. A row menu choice; Delete fires after the confirm. */
   onAction?: (id: string, action: AgentsListAction) => void;

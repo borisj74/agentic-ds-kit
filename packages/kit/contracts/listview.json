@@ -108,7 +108,7 @@
         "drill"
       ],
       "default": "none",
-      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button."
+      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge."
     },
     "onOpen": {
       "type": "function",

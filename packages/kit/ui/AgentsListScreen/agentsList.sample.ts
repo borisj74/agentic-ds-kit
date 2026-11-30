@@ -212,5 +212,63 @@ export const SAMPLE_AGENTS_FAILING: AgentsListAgent[] = SAMPLE_AGENTS.map((agent
   agent.id === "dunning" ? SAMPLE_DUNNING_FAILING : agent,
 );
 
+/** A starter in Start a new agent: what the New agent setup Drawer fills in. Blank fills in nothing. */
+export interface AgentsListStarter {
+  id: string;
+  name: string;
+  job: string;
+  icon: AgentsListAgent["icon"];
+  model: string;
+  permissions: NonNullable<AgentsListAgent["permissions"]>;
+}
+
+/** The four Northwind billing starters, with the permissions each one suggests. */
+export const AGENT_STARTERS: AgentsListStarter[] = [
+  {
+    id: "dunning",
+    name: "Dunning",
+    job: "Retries failed payments and sends reminders",
+    icon: BellRing,
+    model: "Balanced",
+    permissions: [
+      { id: "retry", label: "Retry a failed card payment", level: "auto" },
+      { id: "email", label: "Email a payment reminder", level: "auto" },
+      { id: "pause", label: "Pause a subscription", level: "ask" },
+    ],
+  },
+  {
+    id: "collections",
+    name: "Collections",
+    job: "Chases overdue invoices and logs promises to pay",
+    icon: HandCoins,
+    model: "Balanced",
+    permissions: STANDARD_PERMISSIONS,
+  },
+  {
+    id: "refunds",
+    name: "Refunds",
+    job: "Checks refund requests against policy and issues them",
+    icon: Undo2,
+    model: "Balanced",
+    permissions: [
+      { id: "read", label: "Read payments and orders", level: "auto" },
+      { id: "refund-small", label: "Refund up to $250", level: "auto" },
+      { id: "refund", label: "Refund above $250", level: "ask" },
+    ],
+  },
+  {
+    id: "invoice-intake",
+    name: "Invoice intake",
+    job: "Reads supplier invoices and drafts bills for review",
+    icon: Inbox,
+    model: "Balanced",
+    permissions: [
+      { id: "read", label: "Read the invoices inbox", level: "auto" },
+      { id: "draft", label: "Draft a bill", level: "auto" },
+      { id: "post", label: "Post a bill to the ledger", level: "ask" },
+    ],
+  },
+];
+
 export const SAMPLE_AGENTS_WORKSPACE: AgentsListWorkspace = { name: "Northwind" };
 export const SAMPLE_AGENTS_USER: AgentsListUser = { name: "Alex Morgan", email: "alex@northwind.example" };

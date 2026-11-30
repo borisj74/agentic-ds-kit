@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  BellRing,
   Bot,
   CircleCheck,
   CircleDashed,
@@ -10,9 +9,7 @@ import {
   CircleX,
   Copy,
   FolderOpen,
-  HandCoins,
   History,
-  Inbox,
   LayoutGrid,
   LayoutTemplate,
   LoaderCircle,
@@ -25,7 +22,6 @@ import {
   ShieldQuestion,
   ShieldX,
   Trash2,
-  Undo2,
   TriangleAlert,
   Workflow,
   Wrench,
@@ -39,6 +35,7 @@ import { LucideByName, type KitIcon } from "../Button/lucideName";
 import { Cell } from "../Cell";
 import { Drawer } from "../Drawer";
 import { Empty } from "../Empty";
+import { Field } from "../Field";
 import { IconButton } from "../IconButton";
 import { Input } from "../Input";
 import { Kbd } from "../Kbd";
@@ -58,7 +55,7 @@ import { Table } from "../Table";
 import type { TableColumn, TableRow, TableRowAction } from "../Table/Table.types";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { SAMPLE_AGENTS, SAMPLE_AGENTS_USER, SAMPLE_AGENTS_WORKSPACE } from "./agentsList.sample";
+import { AGENT_STARTERS, SAMPLE_AGENTS, SAMPLE_AGENTS_USER, SAMPLE_AGENTS_WORKSPACE } from "./agentsList.sample";
 import type {
   AgentsListAction,
   AgentsListAgent,
@@ -202,13 +199,22 @@ function LastRunCell({ agent }: { agent: AgentsListAgent }) {
   );
 }
 
-/** The starters in Start a new agent. Picking one calls onCreate(id); Blank calls onCreate(). */
-const STARTERS: ListViewItem[] = [
-  { id: "dunning", primary: "Dunning", secondary: "Retries failed payments and sends reminders", icon: BellRing },
-  { id: "collections", primary: "Collections", secondary: "Chases overdue invoices and logs promises to pay", icon: HandCoins },
-  { id: "refunds", primary: "Refunds", secondary: "Checks refund requests against policy and issues them", icon: Undo2 },
-  { id: "invoice-intake", primary: "Invoice intake", secondary: "Reads supplier invoices and drafts bills for review", icon: Inbox },
-];
+/** The starters in Start a new agent. Picking one opens the New agent setup Drawer, filled in from it. */
+const STARTERS: ListViewItem[] = AGENT_STARTERS.map((starter) => ({
+  id: starter.id,
+  primary: starter.name,
+  secondary: starter.job,
+  icon: starter.icon,
+}));
+interface NewAgentSetup {
+  templateId?: string;
+  name: string;
+  job: string;
+  owner: string;
+  model: string;
+}
+
+const MODELS = ["Balanced", "Deep", "Swift"];
 const BLANK = "blank";
 const BLANK_STARTER: ListViewItem = {
   id: BLANK,
@@ -220,7 +226,7 @@ const BLANK_STARTER: ListViewItem = {
 /**
  * Screen: every agent in the workspace on one page. An app SideNav (in a Drawer below
  * --grid-breakpoint-md), a PageHeader with the counts, Templates and New agent (both open the
- * Start a new agent Modal of starters), a warning Alert
+ * Start a new agent Modal of starters; a pick opens the New agent setup Drawer on a Draft), a warning Alert
  * when an agent is failing, the status filter with counts, search, owner and sort, then a Table of
  * agents (cards below --grid-breakpoint-sm) with status, owner, last run, success, cost, an on/off
  * Switch and a row menu. A row opens the detail Drawer: summary, stats, recent runs, the pending
@@ -261,6 +267,9 @@ export function AgentsListScreen({
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   /* Start a new agent: "templates" lists the starters first, "new" puts Blank first. Focus lands on the first row. */
   const [createFrom, setCreateFrom] = useState<"templates" | "new" | null>(null);
+  /* New agent setup: the Draft being filled in from a starter (or Blank) before Create agent. */
+  const [setup, setSetup] = useState<NewAgentSetup | null>(null);
+  const [setupError, setSetupError] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const uid = useId();
 
@@ -319,6 +328,50 @@ export function AgentsListScreen({
   function select(id: string | null) {
     setLocalSelected(id);
     onSelect?.(id);
+  }
+
+  /** A pick in Start a new agent: close it and open the setup Drawer on a new Draft. */
+  function startSetup(id: string) {
+    const starter = AGENT_STARTERS.find((item) => item.id === id);
+    setCreateFrom(null);
+    setSetupError(false);
+    setSetup({
+      templateId: starter?.id,
+      name: starter?.name ?? "",
+      job: starter?.job ?? "",
+      owner: user.name,
+      model: starter?.model ?? MODELS[0],
+    });
+  }
+
+  function createAgent() {
+    if (!setup) return;
+    const name = setup.name.trim();
+    if (!name) {
+      setSetupError(true);
+      document.getElementById(`${uid}-new-name`)?.focus();
+      return;
+    }
+    const starter = AGENT_STARTERS.find((item) => item.id === setup.templateId);
+    const known = agents.find((agent) => agent.owner.name === setup.owner)?.owner;
+    const owner = known ?? (setup.owner === user.name ? { name: user.name, email: user.email, src: user.src } : { name: setup.owner });
+    setCopies((current) => [
+      ...current,
+      {
+        id: `new-${current.length + 1}`,
+        name,
+        job: setup.job.trim() || "No job yet",
+        icon: starter?.icon,
+        status: "draft",
+        owner,
+        model: setup.model,
+        created: "Created today",
+        cost: 0,
+        permissions: starter?.permissions ?? [],
+      },
+    ]);
+    setSetup(null);
+    onCreate?.(setup.templateId);
   }
 
   function changeFilter(next: AgentsListFilter) {
@@ -732,6 +785,72 @@ export function AgentsListScreen({
     </>
   ) : null;
 
+  /* ----- New agent setup ----- */
+
+  const setupStarter = setup ? AGENT_STARTERS.find((item) => item.id === setup.templateId) : undefined;
+  const ownerNames = Array.from(new Set([user.name, ...agents.map((agent) => agent.owner.name)]));
+  const setupBody = setup ? (
+    <div className={styles.detail}>
+      <div className={styles.setupLead}>
+        <Badge tone="neutral" appearance="outline" icon={CircleDashed} size="sm">
+          Draft
+        </Badge>
+        <span className={styles.muted}>{setupStarter ? `From the ${setupStarter.name} starter` : "From a blank agent"}</span>
+      </div>
+      <Section title="Basics" headingLevel={3} size="sm">
+        <div className={styles.setupFields}>
+          <Field label="Name" htmlFor={`${uid}-new-name`} required error={setupError ? "Give the agent a name." : undefined}>
+            <Input
+              id={`${uid}-new-name`}
+              value={setup.name}
+              placeholder="Like Late fees"
+              error={setupError}
+              onChange={(value) => {
+                setSetupError(false);
+                setSetup({ ...setup, name: value });
+              }}
+            />
+          </Field>
+          <Field label="Job" htmlFor={`${uid}-new-job`} hint="One line on what it takes off your plate.">
+            <Input id={`${uid}-new-job`} value={setup.job} placeholder="Like Adds late fees to overdue invoices" onChange={(value) => setSetup({ ...setup, job: value })} />
+          </Field>
+          <Field label="Owner" htmlFor={`${uid}-new-owner`}>
+            <Select
+              id={`${uid}-new-owner`}
+              value={setup.owner}
+              onChange={(value) => setSetup({ ...setup, owner: value as string })}
+              options={ownerNames.map((name) => ({ value: name, label: name }))}
+            />
+          </Field>
+          <Field label="Model" htmlFor={`${uid}-new-model`}>
+            <Select
+              id={`${uid}-new-model`}
+              value={setup.model}
+              onChange={(value) => setSetup({ ...setup, model: value as string })}
+              options={MODELS.map((model) => ({ value: model, label: model }))}
+            />
+          </Field>
+        </div>
+      </Section>
+      <Section title="Suggested permissions" headingLevel={3} size="sm">
+        {setupStarter ? (
+          <ListView
+            label={`What ${setup.name.trim() || "the agent"} may do`}
+            size="xs"
+            items={setupStarter.permissions.map((permission) => ({
+              id: permission.id,
+              primary: permission.label,
+              value: LEVEL[permission.level].label,
+              valueIcon: LEVEL[permission.level].icon,
+            }))}
+          />
+        ) : (
+          <Empty kind="no-data" size="sm" title="No permissions yet. Set them after you create the agent." />
+        )}
+      </Section>
+    </div>
+  ) : null;
+
   /* ----- Page ----- */
 
   let body;
@@ -841,6 +960,28 @@ export function AgentsListScreen({
       >
         {drawerBody}
       </Drawer>
+      <Drawer
+        open={setup !== null && !loading}
+        onClose={() => setSetup(null)}
+        side="right"
+        size="md"
+        fullScreenBelow="sm"
+        title={setup?.name.trim() || "New agent"}
+        eyebrow="Agents · New agent"
+        footer={
+          <>
+            <Button appearance="outline" mode="neutral" size="sm" onClick={() => setSetup(null)}>
+              Cancel
+            </Button>
+            {/* The Drawer is its own view, so Create agent is its one solid primary. */}
+            <Button appearance="solid" mode="primary" size="sm" iconStart={Plus} onClick={createAgent}>
+              Create agent
+            </Button>
+          </>
+        }
+      >
+        {setupBody}
+      </Drawer>
       <Modal
         open={createFrom !== null}
         size="md"
@@ -857,11 +998,7 @@ export function AgentsListScreen({
           label="Starters"
           interaction="drill"
           items={createFrom === "new" ? [BLANK_STARTER, ...STARTERS] : [...STARTERS, BLANK_STARTER]}
-          onOpen={(id) => {
-            setCreateFrom(null);
-            if (id === BLANK) onCreate?.();
-            else onCreate?.(id);
-          }}
+          onOpen={startSetup}
         />
       </Modal>
       <AlertDialog

@@ -488,7 +488,7 @@ export function ListView({
   }
 
   const hasPrimaryLane = items.some((item) => Boolean(item.primaryAction));
-  const rootClass = cx(styles.root, styles[size], flush && styles.flush, className);
+  const rootClass = cx(styles.root, styles[size], flush && styles.flush, drill && !flush && styles.drill, className);
 
   if (items.length === 0) {
     return (

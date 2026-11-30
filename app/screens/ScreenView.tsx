@@ -24,6 +24,7 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "needs-attention", label: "Needs attention" },
   { value: "filtered-empty", label: "Filtered empty" },
   { value: "create-agent", label: "Create agent" },
+  { value: "new-agent-setup", label: "New agent setup" },
 ];
 
 function List({ items }: { items?: string[] }) {

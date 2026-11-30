@@ -5,7 +5,7 @@
   "summary": "Every agent in the workspace on one page: status, owner, last run, success and cost, an on/off switch and a row menu, with a detail drawer that links to runs, plans and permissions.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+  "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters; a pick opens a New agent setup Drawer on a Draft), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input with the / key, an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
   "import": "import { AgentsListScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "a workspace's agents as their own page: how each is doing, who owns it, and turning one on or off",
@@ -65,7 +65,7 @@
     "onCreate": {
       "type": "function",
       "required": false,
-      "note": "(templateId?) => void. A pick in the Start a new agent Modal: a starter id (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), or no argument for Blank. New agent (the page's one solid primary) opens the Modal with Blank first; Templates opens it with the starters first. Focus lands on the first row; picking one closes the Modal."
+      "note": "(templateId?) => void. Create agent in the New agent setup Drawer: the starter id it came from (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), or no argument for Blank. The flow: New agent (the page's one solid primary) opens the Start a new agent Modal with Blank first, Templates opens it with the starters first; a pick closes it and opens the setup Drawer on a new Draft, filled in from the starter (name, job, icon, model, suggested permissions) or empty for Blank. Create agent adds it to the list as a Draft; Cancel discards it."
     },
     "onAction": {
       "type": "function",
@@ -129,7 +129,8 @@
       "drawer-open",
       "needs-attention",
       "filtered-empty",
-      "create-agent"
+      "create-agent",
+      "new-agent-setup"
     ],
     "agent": [
       "active (Badge Active, success tone, CircleCheck; Switch on; menu has Pause)",
@@ -140,7 +141,8 @@
     "list": [
       "filtered empty (kit Empty no-results \"No agents match\" with Clear filters, in place of the Table)",
       "drawer open (the agent's summary, stats, recent runs, pending plan, permissions and owner)",
-      "create agent (kit Modal \"Start a new agent\": a drill ListView of Dunning, Collections, Refunds, Invoice intake and Blank, with Cancel)"
+      "create agent (kit Modal \"Start a new agent\": a drill ListView of Dunning, Collections, Refunds, Invoice intake and Blank, with Cancel)",
+      "new agent setup (the right Drawer on a Draft: a Draft Badge with its starter, Basics (Name, Job, Owner, Model) and Suggested permissions; footer Cancel and Create agent)"
     ],
     "layout": [
       "every column (--grid-breakpoint-lg and wider)",
@@ -160,6 +162,7 @@
       "The row menu and the Drawer work by keyboard, close on Escape and return focus to the control that opened them",
       "/ moves focus to search when focus is not in a text field; the input has aria-keyshortcuts=\"/\" and the Kbd hint is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "Start a new agent is a kit Modal: its title names the dialog, focus starts on the first starter row (Blank from New agent, Dunning from Templates), Escape, Cancel and the scrim close it, and focus returns to the button that opened it",
+      "New agent setup is a kit Drawer: focus starts in Name (empty for Blank), every field has a Field label, an empty Name on Create agent shows the Field error \"Give the agent a name.\" and moves focus back to it, and Escape or Cancel discards the Draft",
       "Delete asks first in a kit AlertDialog with Delete agent as the danger action",
       "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
       "loading sets aria-busy on main",

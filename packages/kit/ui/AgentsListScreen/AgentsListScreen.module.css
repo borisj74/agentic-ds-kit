@@ -167,3 +167,17 @@
 .stats {
   --layout-metrics-min: calc(var(--space-16) * 2);
 }
+
+/* New agent setup: the Draft badge with where it came from, then the fields in one column. */
+.setupLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.setupFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+}

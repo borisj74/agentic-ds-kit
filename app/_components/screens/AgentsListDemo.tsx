@@ -23,11 +23,25 @@ export function AgentsListDemo({ state }: { state: ScreenState }) {
   const [selected, setSelected] = useState<string | null>(state === "drawer-open" ? "collections" : null);
   const [filter, setFilter] = useState<AgentsListFilter>(state === "filtered-empty" ? "paused" : "all");
   const root = useRef<HTMLDivElement>(null);
-  /* Create agent: the screen keeps the Modal itself, so the demo presses Templates once it mounts. */
+  /* Create agent and New agent setup: the screen keeps the Modal and the setup Drawer itself, so the demo
+     presses Templates once it mounts, and for setup then picks the Dunning starter. */
   useEffect(() => {
-    if (state !== "create-agent") return;
+    if (state !== "create-agent" && state !== "new-agent-setup") return;
     const templates = Array.from(root.current?.querySelectorAll("button") ?? []).find((b) => b.textContent === "Templates");
     templates?.click();
+    if (state !== "new-agent-setup") return;
+    /* The Modal mounts in a portal after this render, so look for the starter for a few frames. */
+    let frame = 0;
+    let tries = 0;
+    const pick = () => {
+      const dunning = Array.from(document.querySelectorAll<HTMLButtonElement>("[role=dialog] button")).find((b) =>
+        b.textContent?.startsWith("Dunning"),
+      );
+      if (dunning) dunning.click();
+      else if (tries++ < 30) frame = window.requestAnimationFrame(pick);
+    };
+    frame = window.requestAnimationFrame(pick);
+    return () => window.cancelAnimationFrame(frame);
   }, [state]);
   return (
     <AgentsListScreen
