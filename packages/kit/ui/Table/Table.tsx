@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useId, useMemo, useState, type ReactNode } from "react";
+import { isValidElement, useId, useMemo, useState, type ReactNode, type UIEvent } from "react";
 import type { TableColumn, TableProps, TableRow } from "./Table.types";
 import { Cell } from "../Cell";
 import { Empty } from "../Empty";
@@ -89,8 +89,10 @@ export function Table({
   className,
   ref,
   "aria-label": ariaLabel,
+  onScroll,
   ...rest
 }: TableProps) {
+  const [scrolledX, setScrolledX] = useState(false);
   const [sort, setSort] = useState<{ key: string | null; dir: "asc" | "desc" }>({ key: null, dir: "asc" });
   const uid = useId();
   const captionId = caption ? `${uid}-caption` : undefined;
@@ -121,6 +123,12 @@ export function Table({
   const loading = state === "loading";
   const failed = !loading && state === "error";
   const empty = !loading && !failed && (state === "empty" || rows.length === 0);
+
+  /** The frozen first column shows its edge only while the region is scrolled sideways (RTL reads negative). */
+  function handleScroll(event: UIEvent<HTMLDivElement>) {
+    setScrolledX(Math.abs(event.currentTarget.scrollLeft) > 0);
+    onScroll?.(event);
+  }
 
   function rowName(row: TableRow, index: number): string {
     return (firstKey ? cellText(row[firstKey]) : "") || `row ${index + 1}`;
@@ -234,7 +242,9 @@ export function Table({
     <div
       {...rest} {...nisthaAttr("table", rest)}
       ref={ref}
+      onScroll={handleScroll}
       data-kit-frame=""
+      data-scrolled-x={scrolledX ? "" : undefined}
       className={cx(
         styles.wrapper,
         styles[size],
