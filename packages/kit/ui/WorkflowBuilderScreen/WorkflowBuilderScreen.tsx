@@ -944,7 +944,10 @@ export function WorkflowBuilderScreen({
                 insertPoint(
                   { after: step.id },
                   `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`,
-                  Boolean(next && taken.has(step.id) && taken.has(next.id)),
+                  /* After a Condition, the merge line is part of whichever path the run took, so it shares that path's colour. */
+                  step.branches?.length
+                    ? taken.has(step.id) && step.branches.some((branch) => Boolean(branch.steps[0] && taken.has(branch.steps[0].id)))
+                    : Boolean(next && taken.has(step.id) && taken.has(next.id)),
                   { start: step.branches?.length ? "line" : "card", end: last ? (path?.merges ? "line" : "none") : "card" },
                 )
               )}

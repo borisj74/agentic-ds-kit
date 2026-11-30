@@ -318,7 +318,11 @@
 /* The paths side by side: equal columns, none narrower than --layout-sidebar, so cards keep their
    content. Narrower than two of those, the paths stack (below). Columns stretch to the same height so
    both paths rise back to the merge bar at the same line. */
+/* --rail: the Condition's own colour (brand once a test run took a path), for everything the paths
+   share when stacked: the rail, its elbows and the turn back into the next step. */
 .branches {
+  --rail: var(--connector, var(--border-strong));
+
   position: relative;
   display: grid;
   grid-auto-flow: column;
@@ -475,7 +479,8 @@
     min-width: 0;
   }
 
-  /* The rail: each path's own stretch of it, in that path's colour, down the paths' left side. */
+  /* The rail down the paths' left side: one stroke the paths share, so it takes the Condition's colour
+     (--rail) end to end, never one colour per stretch. */
   .branchStart .drop,
   .branchEnd .drop {
     inset-block: 0;
@@ -483,7 +488,7 @@
     block-size: auto;
     border-block-start: 0;
     border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--connector);
+    border-inline-start: var(--border-200) solid var(--rail);
     border-radius: 0;
   }
 
@@ -578,7 +583,8 @@
     min-width: 0;
   }
 
-  /* The rail: each path's own stretch of it, in that path's colour, down the paths' left side. */
+  /* The rail down the paths' left side: one stroke the paths share, so it takes the Condition's colour
+     (--rail) end to end, never one colour per stretch. */
   .branchStart .drop,
   .branchEnd .drop {
     inset-block: 0;
@@ -586,7 +592,7 @@
     block-size: auto;
     border-block-start: 0;
     border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--connector);
+    border-inline-start: var(--border-200) solid var(--rail);
     border-radius: 0;
   }
 
