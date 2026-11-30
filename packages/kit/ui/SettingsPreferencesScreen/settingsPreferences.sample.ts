@@ -51,6 +51,6 @@ export const SAMPLE_PREFERENCES: Preferences = {
   options: SAMPLE_PREFERENCE_OPTIONS,
 };
 
-export const SAMPLE_WORKSPACE: SettingsPreferencesWorkspace = { name: "Northwind Studio" };
+export const SAMPLE_WORKSPACE: SettingsPreferencesWorkspace = { name: "Northwind" };
 
 export const SAMPLE_USER: SettingsPreferencesUser = { name: "Maya Chen", email: "maya@northwind.example" };

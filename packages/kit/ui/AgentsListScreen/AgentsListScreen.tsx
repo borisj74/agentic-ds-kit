@@ -23,8 +23,6 @@ import {
   ShieldX,
   Trash2,
   TriangleAlert,
-  Workflow,
-  Wrench,
 } from "lucide-react";
 import { Alert } from "../Alert";
 import { AlertDialog } from "../AlertDialog";
@@ -46,8 +44,7 @@ import { Scorecard } from "../Scorecard";
 import { Section } from "../Section";
 import { SegmentedControl } from "../SegmentedControl";
 import { Select } from "../Select";
-import { SideNav } from "../SideNav";
-import type { SideNavItemData } from "../SideNav/SideNav.types";
+import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Switch } from "../Switch";
 import { Table } from "../Table";
@@ -102,12 +99,16 @@ function useBelow(token: string, fallback: string): boolean {
   );
 }
 
-const NAV: { id: AgentsListDestination; label: string; icon: SideNavItemData["icon"] }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "agents", label: "Agents", icon: Bot },
-  { id: "runs", label: "Runs", icon: Play },
-  { id: "workflows", label: "Workflows", icon: Workflow },
-  { id: "tools", label: "Tools", icon: Wrench },
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "agents-menu", label: "Agents", icon: Bot, items: [
+      { id: "agents", label: "All agents" },
+      { id: "runs", label: "Runs" },
+      { id: "workflows", label: "Workflows" },
+      { id: "tools", label: "Tools" },
+    ] },
+  ] },
 ];
 
 /** Status in words with a tone icon: never colour alone. */
@@ -910,19 +911,13 @@ export function AgentsListScreen({
     >
       <div className={cx("layout-app", narrow && styles.appNarrow)}>
         {narrow ? null : (
-          <SideNav
-            aria-label="App"
-            title={workspace.name}
-            markIcon={workspace.icon}
-            radius="none"
-            items={NAV.map((item) => ({
-              id: item.id,
-              label: item.label,
-              icon: item.icon,
-              active: item.id === "agents",
-              onClick: () => go(item.id),
-            }))}
-            account={{ name: user.name, secondary: user.email, src: user.src }}
+          <AppNav
+            label="App"
+            workspace={workspace}
+            groups={withBadge(NAV, "agents", loading ? undefined : String(agents.length))}
+            active="agents"
+            onNavigate={(id) => go(id as AgentsListDestination)}
+            user={user}
           />
         )}
         <main
@@ -938,20 +933,14 @@ export function AgentsListScreen({
       </div>
       {narrow ? (
         <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={workspace.name} eyebrow="App">
-          <SideNav
-            aria-label="App"
-            title={workspace.name}
-            markIcon={workspace.icon}
-            radius="none"
-            showHeader={false}
-            items={NAV.map((item) => ({
-              id: item.id,
-              label: item.label,
-              icon: item.icon,
-              active: item.id === "agents",
-              onClick: () => go(item.id),
-            }))}
-            account={{ name: user.name, secondary: user.email, src: user.src }}
+          <AppNav
+            label="App"
+            workspace={workspace}
+            groups={withBadge(NAV, "agents", loading ? undefined : String(agents.length))}
+            active="agents"
+            onNavigate={(id) => go(id as AgentsListDestination)}
+            user={user}
+            inDrawer
           />
         </Drawer>
       ) : null}

@@ -1,0 +1,26 @@
+/* Shared app nav for the screens: the same chrome as the Northwind app shell example
+   (workspace switcher, Quick actions with the ⌘K hint, grouped rows, account row). */
+
+.logo {
+  display: block;
+  flex: none;
+  height: var(--space-5);
+  width: auto;
+  color: var(--icon-brand);
+}
+
+/* Workspace switcher in the top row: takes the room before the collapse Toggle. */
+.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.slot {
+  padding-block-start: var(--space-inset-sm);
+}
+
+.search {
+  width: 100%;
+  cursor: pointer;
+}

@@ -22,7 +22,6 @@ import {
   Phone,
   Play,
   Plus,
-  Repeat,
   Send,
   StickyNote,
   Trash2,
@@ -49,8 +48,7 @@ import { ListView } from "../ListView";
 import type { ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
 import { Scorecard } from "../Scorecard";
-import { SideNav } from "../SideNav";
-import type { SideNavItemData } from "../SideNav/SideNav.types";
+import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Table } from "../Table";
 import type { TableColumn, TableRow, TableRowAction } from "../Table/Table.types";
@@ -122,14 +120,16 @@ function useBelow(token: string, fallback: string): boolean {
   );
 }
 
-type NavId = "overview" | "customers" | "invoices" | "subscriptions" | "agents";
-
-const NAV: { id: NavId; label: string; icon: SideNavItemData["icon"] }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "customers", label: "Customers", icon: Users },
-  { id: "invoices", label: "Invoices", icon: FileText },
-  { id: "subscriptions", label: "Subscriptions", icon: Repeat },
-  { id: "agents", label: "Agents", icon: Bot },
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "customers", label: "Customers", icon: Users },
+    { id: "billing-menu", label: "Billing", icon: CreditCard, items: [
+      { id: "invoices", label: "Invoices" },
+      { id: "subscriptions", label: "Subscriptions" },
+    ] },
+    { id: "agents", label: "Agents", icon: Bot },
+  ] },
 ];
 
 type Look = { label: string; tone: BadgeTone; icon: KitIcon; outline?: boolean };
@@ -759,14 +759,6 @@ export function CustomerDetailScreen({
     );
   }
 
-  const navItems = NAV.map((item) => ({
-    id: item.id,
-    label: item.label,
-    icon: item.icon,
-    active: item.id === "customers",
-    onClick: () => go(item.id),
-  }));
-
   return (
     <div
       ref={ref}
@@ -775,13 +767,13 @@ export function CustomerDetailScreen({
     >
       <div className={cx("layout-app", narrow && styles.appNarrow)}>
         {narrow ? null : (
-          <SideNav
-            aria-label="App"
-            title={workspace.name}
-            markIcon={workspace.icon}
-            radius="none"
-            items={navItems}
-            account={{ name: user.name, secondary: user.email, src: user.src }}
+          <AppNav
+            label="App"
+            workspace={workspace}
+            groups={withBadge(NAV, "invoices", overdue.length ? String(overdue.length) : undefined)}
+            active="customers"
+            onNavigate={(id) => go(id as CustomerDetailDestination)}
+            user={user}
           />
         )}
         <main
@@ -795,14 +787,14 @@ export function CustomerDetailScreen({
       </div>
       {narrow ? (
         <Drawer open={navOpen} onClose={() => setNavOpen(false)} side="left" size="sm" title={workspace.name} eyebrow="App">
-          <SideNav
-            aria-label="App"
-            title={workspace.name}
-            markIcon={workspace.icon}
-            radius="none"
-            showHeader={false}
-            items={navItems}
-            account={{ name: user.name, secondary: user.email, src: user.src }}
+          <AppNav
+            label="App"
+            workspace={workspace}
+            groups={withBadge(NAV, "invoices", overdue.length ? String(overdue.length) : undefined)}
+            active="customers"
+            onNavigate={(id) => go(id as CustomerDetailDestination)}
+            user={user}
+            inDrawer
           />
         </Drawer>
       ) : null}

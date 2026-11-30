@@ -13,13 +13,10 @@ import {
   Keyboard,
   LayoutGrid,
   Menu,
-  Play,
   Shuffle,
   Sparkles,
   TriangleAlert,
   UserRoundPlus,
-  Workflow,
-  Wrench,
   X,
 } from "lucide-react";
 import { Alert } from "../Alert";
@@ -41,12 +38,11 @@ import { Modal } from "../Modal";
 import { PageHeader } from "../PageHeader";
 import { Popover } from "../Popover";
 import { SegmentedControl } from "../SegmentedControl";
-import { SideNav } from "../SideNav";
+import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Textarea } from "../Textarea";
 import type { BadgeTone } from "../Badge/Badge.types";
 import type { ListViewItem } from "../ListView/ListView.types";
-import type { SideNavItemData } from "../SideNav/SideNav.types";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
 import {
@@ -101,13 +97,17 @@ function useBelow(token: string, fallback: string): boolean {
   );
 }
 
-const NAV: { id: ReviewQueueDestination; label: string; icon: SideNavItemData["icon"] }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "agents", label: "Agents", icon: Bot },
-  { id: "runs", label: "Runs", icon: Play },
-  { id: "review", label: "Review", icon: ClipboardCheck },
-  { id: "workflows", label: "Workflows", icon: Workflow },
-  { id: "tools", label: "Tools", icon: Wrench },
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "review", label: "Review", icon: ClipboardCheck },
+    { id: "agents-menu", label: "Agents", icon: Bot, items: [
+      { id: "agents", label: "All agents" },
+      { id: "runs", label: "Runs" },
+      { id: "workflows", label: "Workflows" },
+      { id: "tools", label: "Tools" },
+    ] },
+  ] },
 ];
 
 /** Under this is Low confidence; at or over HIGH (and no issue) counts for Approve N high-confidence. */
@@ -307,21 +307,14 @@ export function ReviewQueueScreen({
   }
 
   const nav = (
-    <SideNav
-      aria-label="App"
-      title={workspace.name}
-      markIcon={workspace.icon}
-      radius="none"
-      showHeader={!narrowNav}
-      items={NAV.map((entry) => ({
-        id: entry.id,
-        label: entry.label,
-        icon: entry.icon,
-        active: entry.id === "review",
-        badge: entry.id === "review" && !loading && !clear ? String(live.length) : undefined,
-        onClick: () => go(entry.id),
-      }))}
-      account={{ name: user.name, secondary: user.email, src: user.src }}
+    <AppNav
+      label="App"
+      workspace={workspace}
+      groups={withBadge(NAV, "review", !loading && !clear ? String(live.length) : undefined)}
+      active="review"
+      onNavigate={(id) => go(id as ReviewQueueDestination)}
+      user={user}
+      inDrawer={narrowNav}
     />
   );
 
