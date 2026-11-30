@@ -94,6 +94,9 @@ export type AgentChatWorkspaceDestination = "overview" | "chats" | "agents" | "r
 
 export type AgentChatWorkspaceContextTab = "customer" | "invoices" | "run-log";
 
+/** The page states in the contract (states.page): what `simulate` can show still. */
+export type AgentChatWorkspacePageState = "default" | "loading" | "empty" | "thinking" | "awaiting-approval" | "approved" | "error";
+
 export interface AgentChatWorkspaceScreenProps {
   /** The chat list. Sample Northwind chats when omitted. */
   conversations?: AgentChatWorkspaceConversation[];
@@ -149,6 +152,17 @@ export interface AgentChatWorkspaceScreenProps {
   loading?: boolean;
   /** No chats yet: the list says so, the thread opens on a guided start, the context is empty. Also shown when conversations is []. */
   empty?: boolean;
+  /**
+   * Demo only. "live" plays the sample story (the question lands, lookups run side by side, the answer
+   * streams, the plan arrives and runs, the OK docks and is approved) and holds the last beat; a page
+   * state id shows that state still. The story's sample data wins over data props; callbacks still
+   * fire. Reduced motion shows the end at once.
+   */
+  simulate?: "live" | AgentChatWorkspacePageState;
+  /** Demo only. Holds the live story on its current beat; false plays on from there. */
+  simulatePaused?: boolean;
+  /** Demo only. The live story reached its last beat. */
+  onSimulateEnd?: () => void;
   /** On the root layout-shell. */
   className?: string;
   ref?: Ref<HTMLDivElement>;

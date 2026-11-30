@@ -11,6 +11,7 @@ import styles from "./Scorecard.module.css";
 import { ScorecardMeterBar, ScorecardSparkline } from "./ScorecardVisual";
 import { meterState, sparklineLayout } from "./scorecardVisual.logic";
 import { nisthaAttr } from "../shared/inspect";
+import { NumberRoll } from "../NumberTransition/NumberTransition";
 
 export type {
   ScorecardProps,
@@ -147,7 +148,8 @@ export function Scorecard({
         </span>
       ) : null}
       <span id={valueId} className={styles.value}>
-        {value}
+        {/* A changed value ticks (rolls) in place; the first render is still. */}
+        <NumberRoll text={value} />
       </span>
       {sparkPoints ? (
         <svg

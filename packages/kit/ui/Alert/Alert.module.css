@@ -158,3 +158,21 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+
+/* Live: an Alert docks in (fades and rises) when it mounts. Reduced motion zeroes the duration. */
+.alert {
+  animation: alert-enter var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+@keyframes alert-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert {
+    animation: none;
+  }
+}

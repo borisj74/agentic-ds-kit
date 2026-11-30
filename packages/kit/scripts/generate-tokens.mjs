@@ -279,6 +279,14 @@ function effectVars() {
     "  --motion-modal-exit-easing: var(--motion-ease-out);",
     "  --motion-page-duration: var(--motion-duration-500);",
     "  --motion-page-easing: var(--motion-ease-emphasized);",
+    "  --motion-enter-duration: var(--motion-duration-600);",
+    "  --motion-enter-easing: var(--motion-ease-emphasized);",
+    "  --motion-exit-duration: var(--motion-duration-400);",
+    "  --motion-exit-easing: var(--motion-ease-in);",
+    "  --motion-tick-duration: calc(var(--motion-duration-600) * 1.5);",
+    "  --motion-tick-easing: var(--motion-ease-spring-soft);",
+    "  --motion-highlight-duration: calc(var(--motion-duration-600) * 2);",
+    "  --motion-highlight-easing: var(--motion-ease-out);",
     "",
     "  --opacity-0: 0;",
     "  --opacity-100: 0.08;",
@@ -449,6 +457,16 @@ ${staticVars().join("\n")}
 }
 
 ${responsiveTypeBlocks().join("\n\n")}
+
+/* Live motion (enter, exit, tick, highlight) settles at once for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter-duration: var(--motion-duration-0);
+    --motion-exit-duration: var(--motion-duration-0);
+    --motion-tick-duration: var(--motion-duration-0);
+    --motion-highlight-duration: var(--motion-duration-0);
+  }
+}
 
 :root[data-theme="dark"],
 [data-theme="dark"] {

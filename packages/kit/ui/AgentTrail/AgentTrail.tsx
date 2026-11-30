@@ -1,9 +1,11 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { AGENT_STATUS_WORD, AgentStatusIcon, type AgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
+import { BlurCrossfade } from "../BlurCrossfade";
 import type { AgentTrailProps, AgentTrailStep, AgentTrailStepStatus } from "./AgentTrail.types";
 import styles from "./AgentTrail.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -54,6 +56,9 @@ export function AgentTrail({
   ...rest
 }: AgentTrailProps) {
   const titleId = useId();
+  const arrived = useArrivals(steps.map((step) => step.id));
+  const listRef = useRef<HTMLOListElement>(null);
+  useArrivalGlide(listRef, arrived);
   const counter = progress ?? defaultProgress(steps);
   const firstOpen = steps.findIndex((_, index) => isOpen(steps, index));
   // The current step is the live one (running or waiting on you), else the failed one no retry has passed.
@@ -75,7 +80,7 @@ export function AgentTrail({
         </span>
       </header>
       {variant === "list" ? (
-        <ol className={styles.list}>
+        <ol ref={listRef} className={styles.list}>
           {steps.map((step) => {
             const word = AGENT_STATUS_WORD[MARK_STATUS[step.status]];
             // Done shows its time; every other step shows its status word. The word is always in the name.
@@ -83,7 +88,9 @@ export function AgentTrail({
             const inner = (
               <>
                 <span className={styles.listMarker}>
-                  <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                  <BlurCrossfade className={styles.flip} contentKey={step.status}>
+                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                  </BlurCrossfade>
                 </span>
                 <span className={styles.listText}>
                   <span className={styles.label}>{step.label}</span>
@@ -93,13 +100,20 @@ export function AgentTrail({
                 {shown ? (
                   <span className={step.status === "done" ? styles.meta : styles.listWord}>
                     <span className={styles.srOnly}>, </span>
-                    {shown}
+                    <BlurCrossfade className={styles.flip} contentKey={step.status}>
+                      {shown}
+                    </BlurCrossfade>
                   </span>
                 ) : null}
               </>
             );
             return (
-              <li key={step.id} className={cx(styles.listStep, styles[step.status])} aria-current={step.id === currentId ? "step" : undefined}>
+              <li
+                key={step.id}
+                className={cx(styles.listStep, styles[step.status])}
+                aria-current={step.id === currentId ? "step" : undefined}
+                {...arrivalProps(arrived, step.id)}
+              >
                 {onSelectStep ? (
                   <button
                     type="button"
@@ -117,7 +131,7 @@ export function AgentTrail({
           })}
         </ol>
       ) : (
-      <ol className={styles.steps}>
+      <ol ref={listRef} className={styles.steps}>
         {steps.map((step, index) => {
           const last = index === steps.length - 1;
           const value = meta(step);
@@ -127,11 +141,14 @@ export function AgentTrail({
             <li
               key={step.id}
               className={cx(styles.step, styles[step.status])}
+              {...arrivalProps(arrived, step.id)}
               aria-current={step.id === currentId ? "step" : undefined}
             >
               <div className={styles.rail} aria-hidden="true">
                 <span className={styles.marker}>
-                  <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                  <BlurCrossfade className={styles.flip} contentKey={step.status}>
+                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                  </BlurCrossfade>
                 </span>
                 {last ? null : <span className={cx(styles.line, lineDone && styles.lineDone)} />}
               </div>
@@ -160,7 +177,11 @@ export function AgentTrail({
                     <span className={styles.label}>{step.label}</span>
                     {value ? <span className={styles.meta}>{value}</span> : null}
                   </div>
-                  <p className={styles.status}>{AGENT_STATUS_WORD[MARK_STATUS[step.status]]}</p>
+                  <p className={styles.status}>
+                    <BlurCrossfade className={styles.flip} contentKey={step.status}>
+                      {AGENT_STATUS_WORD[MARK_STATUS[step.status]]}
+                    </BlurCrossfade>
+                  </p>
                   {step.sublabel ? <p className={styles.sublabel}>{step.sublabel}</p> : null}
                 </div>
               )}

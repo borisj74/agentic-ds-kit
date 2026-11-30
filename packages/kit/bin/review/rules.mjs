@@ -1,5 +1,5 @@
 /**
- * The five review rules. Each finding: { rule, severity, offset, contractId, message, fix }.
+ * The six review rules. Each finding: { rule, severity, offset, contractId, message, fix }.
  * bin/review.mjs adds id, file and line.
  *
  * Only what can be checked reliably is reported. A dynamic value (an expression, a spread)
@@ -24,7 +24,11 @@ export const RULES = Object.freeze({
   "outside-kit": "error",
   rebuild: "warning",
   "pattern-fits": "warning",
+  "demo-only": "warning",
 });
+
+/** Docs and demo files may play a screen's story: Demo, stories, playground or preview in the path or name, a story file, or a docs folder. */
+const DEMO_FILE = /demo|stories|playground|preview|(^|[/._-])story([/._-]|$)|(^|\/)docs?\//i;
 
 /** Other UI libraries. A source matches when it equals one of these or starts with it plus "/". */
 export const OTHER_UI_LIBRARIES = Object.freeze([
@@ -423,6 +427,23 @@ function reviewScript(kit, { file, absPath, text }) {
         contractId: buttonCousins.get(tag.name) ?? "button",
         message: `More than one solid primary Button in this file (${solidPrimary.length}). A missing appearance or mode counts as solid and primary, on IconButton and SplitButton too.`,
         fix: 'Keep one appearance="solid" mode="primary" Button per view. Make the others outline, soft or ghost, or mode="neutral".',
+      });
+    }
+  }
+
+  // demo-only: `simulate` plays a screen's sample story and replaces the app's data. Fine in docs and
+  // demos; in product code it is almost always left over from a demo.
+  if (!DEMO_FILE.test(posix)) {
+    for (const tag of tags) {
+      const component = fromKit.get(tag.name)?.component;
+      if (!component?.props?.simulate || !tag.attrs.has("simulate")) continue;
+      findings.push({
+        rule: "demo-only",
+        severity: RULES["demo-only"],
+        offset: tag.attrs.get("simulate").offset,
+        contractId: component.id,
+        message: `${component.name} with simulate plays its sample story and shows sample data in place of yours.`,
+        fix: "Remove simulate and pass your data and callbacks. Keep simulate for docs and demo files.",
       });
     }
   }

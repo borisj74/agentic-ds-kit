@@ -20,6 +20,7 @@ import { cx } from "../shared/cx";
 import styles from "./Chat.module.css";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
+import { arrivalProps, arrivalSpan, glideToFoot, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import { ICON_STROKE } from "../../lib/icon";
 
 export type {
@@ -294,11 +295,32 @@ export function Chat({
   // A labelled composer leads the guided empty state, above the suggestions.
   const composerTop = guided && Boolean(composerLabel);
 
+  // Messages that arrive after the first render open their height, so the thread glides.
+  const arrived = useArrivals(messages.map((message, index) => String(message.id ?? index)));
+  useArrivalGlide(threadRef, arrived);
+
+  // The thread follows the newest message: a snap on the first render and with reduced motion, a
+  // glide over the enter tokens after that, then again once arriving messages finish opening. Text streaming into
+  // the last message is followed only while the reader is near the foot.
+  const lastLength = messages[messages.length - 1]?.content?.length ?? 0;
+  const followed = useRef<{ count: number } | null>(null);
   useEffect(() => {
     const thread = threadRef.current;
     if (!thread) return;
-    thread.scrollTop = thread.scrollHeight;
-  }, [isThinking, messages.length, thinkingSteps?.length]);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const before = followed.current;
+    followed.current = { count: messages.length };
+    if (!before || reduce) {
+      thread.scrollTop = thread.scrollHeight;
+      return;
+    }
+    const nearFoot = thread.scrollHeight - thread.scrollTop - thread.clientHeight < thread.clientHeight / 2;
+    if (before.count === messages.length && !nearFoot) return;
+    const follow = () => glideToFoot(thread);
+    follow();
+    const settle = window.setTimeout(follow, arrivalSpan(thread, arrived.size));
+    return () => window.clearTimeout(settle);
+  }, [isThinking, messages.length, thinkingSteps?.length, lastLength, arrived]);
 
   // The newest plan still waiting for Accept: while its footer is out of the thread's view, a chip
   // above the composer says so and scrolls to it.
@@ -603,6 +625,7 @@ export function Chat({
             <article
               key={message.id ?? index}
               className={`${styles.message} ${isUser ? styles.messageUser : styles.messageAssistant}`}
+              {...arrivalProps(arrived, String(message.id ?? index))}
               aria-busy={streaming || undefined}
             >
               {isUser ? null : <span className={styles.mark} aria-hidden="true" />}

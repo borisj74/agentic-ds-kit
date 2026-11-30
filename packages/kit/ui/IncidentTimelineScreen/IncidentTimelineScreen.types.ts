@@ -9,6 +9,9 @@ export type IncidentSeverity = "sev1" | "sev2" | "sev3";
 /** Where the incident is. Sets the status Badge and the header's one solid primary. */
 export type IncidentStatus = "investigating" | "mitigated" | "resolved";
 
+/** The page states in the contract (states.page): what `simulate` can show still. */
+export type IncidentTimelinePageState = "default" | "loading" | "empty" | "awaiting-approval" | "mitigated" | "resolved" | "error";
+
 /** A person on the incident: the owner, a task owner. */
 export interface IncidentPerson {
   id: string;
@@ -197,6 +200,16 @@ export interface IncidentTimelineScreenProps {
   /** The data failed to load: kit LoadError in place of the page body. */
   error?: { title: string; reference?: string } | null;
   onRetry?: () => void;
+  /**
+   * Demo only. "live" plays the sample story (events arrive, the proposal docks, counts tick, the
+   * incident mitigates and resolves) and holds the last beat; a page state id shows that state still.
+   * The story's sample data wins over data props; callbacks still fire. Reduced motion shows the end at once.
+   */
+  simulate?: "live" | IncidentTimelinePageState;
+  /** Demo only. Holds the live story on its current beat; false plays on from there. */
+  simulatePaused?: boolean;
+  /** Demo only. The live story reached its last beat. */
+  onSimulateEnd?: () => void;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }

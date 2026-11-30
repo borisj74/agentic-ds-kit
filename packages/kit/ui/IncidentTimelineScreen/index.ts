@@ -16,6 +16,7 @@ export type {
   IncidentSeverity,
   IncidentStatus,
   IncidentTask,
+  IncidentTimelinePageState,
   IncidentTimelineScreenProps,
   IncidentToolCall,
   IncidentUser,

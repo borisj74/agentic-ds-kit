@@ -23,6 +23,7 @@ import { Alert } from "../Alert";
 import { ApprovalCard } from "../ApprovalCard";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import { BlurCrossfade } from "../BlurCrossfade";
 import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
 import type { KitIcon } from "../Button/lucideName";
@@ -44,6 +45,8 @@ import { ToolCallCard } from "../ToolCallCard";
 import { AppNav, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
+import { useStory } from "../shared/story";
+import { INCIDENT_STORY } from "./incidentTimeline.story";
 import { SAMPLE_INCIDENT, SAMPLE_INCIDENT_USER, SAMPLE_INCIDENT_WORKSPACE } from "./incidentTimeline.sample";
 import type {
   IncidentAction,
@@ -173,7 +176,12 @@ type Note = { key: number; title: string; description?: string; status: "success
  * ApprovalCard. A resolved incident shows the postmortem on top. Renders its own `<main>`; loading and
  * error are built in.
  */
-export function IncidentTimelineScreen({
+export function IncidentTimelineScreen({ simulate, simulatePaused, onSimulateEnd, ...props }: IncidentTimelineScreenProps) {
+  const story = useStory(INCIDENT_STORY, simulate, simulatePaused, onSimulateEnd);
+  return <IncidentTimelineView {...props} {...(story ?? {})} />;
+}
+
+function IncidentTimelineView({
   incident: incidentProp,
   metrics = SAMPLE_INCIDENT.metrics,
   events = SAMPLE_INCIDENT.events,
@@ -335,9 +343,12 @@ export function IncidentTimelineScreen({
       <Badge size="sm" appearance={severity.appearance} tone={severity.tone} icon={Flame}>
         {severity.label}
       </Badge>
-      <Badge size="sm" tone={state.tone} icon={state.icon}>
-        {state.label}
-      </Badge>
+      {/* The status flip (Investigating, Mitigated, Resolved) crossfades over the enter tokens. */}
+      <BlurCrossfade className={styles.flip} contentKey={status}>
+        <Badge size="sm" tone={state.tone} icon={state.icon}>
+          {state.label}
+        </Badge>
+      </BlurCrossfade>
       <span className={styles.metaText}>
         Started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
         <span aria-hidden="true"> · </span>

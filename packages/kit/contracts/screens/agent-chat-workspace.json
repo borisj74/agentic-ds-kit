@@ -187,6 +187,9 @@
       "default": false,
       "note": "No chats yet: the list's Empty, Chat's guided start with three suggestions, and the context's Empty. Also when conversations is []."
     },
+    "simulate": {"type": "string", "required": false, "values": ["live", "default", "loading", "empty", "thinking", "awaiting-approval", "approved", "error"], "note": "Demo only. \"live\" plays the sample story (the question lands, two lookups run side by side, the answer streams in, the plan steps arrive and run, the OK docks and is approved, the plan completes) and holds the last beat; a page state id shows that state still. The story's sample data wins over data props; callbacks still fire. With prefers-reduced-motion the last beat shows at once."},
+    "simulatePaused": {"type": "boolean", "default": false, "note": "Demo only. Holds the live story on its current beat; false plays on from there. The story also waits while the tab is hidden."},
+    "onSimulateEnd": {"type": "function", "required": false, "note": "() => void. Demo only. The live story reached its last beat (at once with reduced motion)."},
     "className": {
       "type": "string",
       "required": false,
@@ -243,6 +246,7 @@
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [
+    "Do not use simulate in product code; it is for docs and demos, and its sample data replaces yours",
     "Do not copy the screen's parts into a local cousin; change it through its props or compose Chat, AgentPlan and ApprovalCard yourself",
     "Do not wrap it in an app shell or another main",
     "Do not add a second solid primary Button; the plan's Approve plan or the card's Approve is the one while it waits, Send otherwise",

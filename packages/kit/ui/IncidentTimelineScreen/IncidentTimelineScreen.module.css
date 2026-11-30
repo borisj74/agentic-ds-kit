@@ -112,3 +112,9 @@
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
 }
+
+/* Live: the status Badge flip crossfades over the enter tokens instead of swapping. */
+.shell .flip {
+  --blur-crossfade-duration: var(--motion-enter-duration);
+  --blur-crossfade-easing: var(--motion-enter-easing);
+}

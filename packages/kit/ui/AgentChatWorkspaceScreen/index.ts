@@ -7,6 +7,7 @@ export type {
   AgentChatWorkspaceDestination,
   AgentChatWorkspaceError,
   AgentChatWorkspaceInvoice,
+  AgentChatWorkspacePageState,
   AgentChatWorkspacePlan,
   AgentChatWorkspaceScreenProps,
   AgentChatWorkspaceUser,
