@@ -214,7 +214,7 @@ function ActorCell({ actor }: { actor: AuditLogActor }) {
   return (
     <span className={styles.actor}>
       {actor.kind === "person" ? (
-        <Avatar name={actor.name} src={actor.src} tone={actor.tone} size="xs" />
+        <Avatar name={actor.name} src={actor.src} tone={actor.tone} size="sm" />
       ) : (
         <span className={styles.actorIcon} aria-hidden="true">
           <LucideByName name={actor.kind === "agent" ? (actor.icon ?? Bot) : Server} size={16} />
