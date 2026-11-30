@@ -20,7 +20,7 @@ export default function PreferencesPage({ preferences, loading }) {
       onSave={(next) => savePreferences(next)}  // a promise shows "Saving", a rejection "Not saved"
       onNavigate={(to) => router.push(to === "app" ? "/" : to === "chat" ? "/chat" : \`/settings/\${to}\`)}
       onForgetMemory={(id) => forgetMemory(id)}
-      workspace={{ name: "Northwind Studio" }}
+      workspace={{ name: "Northwind" }}
       user={{ name: "Maya Chen", email: "maya@northwind.example" }}
     />
   );

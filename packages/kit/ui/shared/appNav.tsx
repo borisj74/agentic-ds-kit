@@ -1,0 +1,313 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { KitIcon } from "../Button/lucideName";
+import { Command } from "../Command";
+import type { CommandGroup } from "../Command";
+import { DropdownMenu } from "../DropdownMenu";
+import type { DropdownMenuGroup } from "../DropdownMenu";
+import { Input } from "../Input";
+import { Modal } from "../Modal";
+import {
+  SideNavAccount,
+  SideNavFooter,
+  SideNavHeader,
+  SideNavItem,
+  SideNavNav,
+  SideNavRoot,
+  SideNavSection,
+  SideNavSlot,
+  SideNavToggle,
+  useSideNav,
+} from "../SideNav";
+import { cx } from "./cx";
+import styles from "./appNav.module.css";
+
+/**
+ * The shared app nav the screens render: the same chrome as the Northwind app shell example
+ * (logo and workspace switcher, Quick actions with ⌘K, grouped rows with counts and an
+ * expandable group, the account row at the foot). Internal: each screen passes its own rows,
+ * its active row and its workspace and user props; the sample values below are only defaults.
+ */
+
+/** The Northwind sample logo. Fills with the brand icon colour; sized by the kit or by its own class. */
+export function NorthwindLogo({
+  className,
+}: {
+  className?: string;
+  size?: number | string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 63 59"
+      aria-hidden="true"
+      focusable="false"
+      fill="currentColor"
+      className={cx(styles.logo, className)}
+    >
+      <path d="M27.7696 33.9423L19.6599 20.6719L9.82994 38.4886L0 56.3054H15.7279L27.7696 33.9423Z" />
+      <path d="M29.4812 1.44167L22.3329 16.7865L46.3377 56.2469L62.666 56.2469L29.4812 1.44167Z" />
+    </svg>
+  );
+}
+
+/** Sample workspaces in the switcher menu. The current workspace's name is marked selected. */
+function workspaceMenu(name: string): DropdownMenuGroup[] {
+  const others = ["Northwind", "Northwind EU"].filter(
+    (other) => other !== name,
+  );
+  return [
+    {
+      heading: "Workspaces",
+      items: [
+        { id: "current", label: name, selected: true },
+        ...others.map((other) => ({ id: other, label: other })),
+      ],
+    },
+    {
+      items: [{ id: "new-workspace", label: "Create workspace", icon: "Plus" }],
+    },
+  ];
+}
+
+/** One nav row. Rows with `items` are an expandable group (one level). Digits in `badge` render as a kit Count. */
+export interface AppNavRow {
+  id: string;
+  label: string;
+  icon?: KitIcon;
+  badge?: string;
+  items?: AppNavRow[];
+}
+
+export interface AppNavGroup {
+  /** Section label. Omit for the first, unlabeled section. */
+  label?: string;
+  rows: AppNavRow[];
+}
+
+export interface AppNavProps {
+  /** Accessible name of the nav landmark. */
+  label: string;
+  workspace: { name: string; icon?: KitIcon };
+  groups: AppNavGroup[];
+  /** The current row's id. */
+  active: string;
+  /** A row, a footer row or a Quick actions result was picked. */
+  onNavigate: (id: string) => void;
+  /** Rows above the account row, e.g. Back to app. */
+  footer?: AppNavRow[];
+  user: { name: string; email?: string; src?: string };
+  /** In the narrow Drawer: the Drawer's title and Close stand in for the top row, so the switcher moves under it. */
+  inDrawer?: boolean;
+}
+
+const QUICK_ACTIONS = "Quick actions";
+
+/** Every leaf row, for the Quick actions command menu. */
+function leaves(rows: AppNavRow[]): AppNavRow[] {
+  return rows.flatMap((row) => (row.items?.length ? leaves(row.items) : [row]));
+}
+
+function Switcher({ workspace }: { workspace: AppNavProps["workspace"] }) {
+  return (
+    <span className={styles.workspace}>
+      <DropdownMenu
+        appearance="ghost"
+        mode="neutral"
+        size="sm"
+        trigger={workspace.name}
+        iconStart={workspace.icon ?? NorthwindLogo}
+        iconEnd="ChevronsUpDown"
+        groups={workspaceMenu(workspace.name)}
+      />
+    </span>
+  );
+}
+
+/** Quick actions: a read-only field with the ⌘K hint; one icon row on the closed rail. */
+function QuickActions({ onOpen }: { onOpen: () => void }) {
+  const { rail } = useSideNav();
+  const id = useId();
+  if (rail) {
+    return (
+      <SideNavSection>
+        <SideNavItem
+          label={QUICK_ACTIONS}
+          icon="Search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={onOpen}
+        />
+      </SideNavSection>
+    );
+  }
+  return (
+    <Input
+      id={id}
+      className={styles.search}
+      type="search"
+      size="md"
+      iconStart="Search"
+      placeholder={QUICK_ACTIONS}
+      ariaLabel={QUICK_ACTIONS}
+      end="⌘K"
+      readOnly
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        const typed =
+          event.key.length === 1 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey;
+        if (event.key === "Enter" || typed) {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+    />
+  );
+}
+
+export function AppNav({
+  label,
+  workspace,
+  groups,
+  active,
+  onNavigate,
+  footer,
+  user,
+  inDrawer = false,
+}: AppNavProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const commandRef = useRef<HTMLDivElement>(null);
+
+  // ⌘K / Ctrl+K anywhere on the page opens Quick actions.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // The Modal focuses its first control (Close); put focus in the command input instead.
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const frame = requestAnimationFrame(() =>
+      commandRef.current?.querySelector<HTMLInputElement>("input")?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [searchOpen]);
+
+  const row = (item: AppNavRow) => (
+    <SideNavItem
+      key={item.id}
+      label={item.label}
+      icon={item.icon}
+      badge={item.badge}
+      active={!item.items?.length && item.id === active}
+      defaultExpanded={item.items?.length ? true : undefined}
+      onClick={item.items?.length ? undefined : () => onNavigate(item.id)}
+    >
+      {item.items?.map(row)}
+    </SideNavItem>
+  );
+
+  const commandGroups: CommandGroup[] = [
+    {
+      heading: "Go to",
+      items: leaves([
+        ...groups.flatMap((group) => group.rows),
+        ...(footer ?? []),
+      ]).map((item) => ({
+        id: item.id,
+        label: item.label,
+        icon: item.icon,
+      })),
+    },
+  ];
+
+  return (
+    <>
+      <SideNavRoot aria-label={label} radius={inDrawer ? "md" : "none"}>
+        {inDrawer ? null : (
+          <SideNavHeader>
+            <Switcher workspace={workspace} />
+            <SideNavToggle />
+          </SideNavHeader>
+        )}
+        {inDrawer ? (
+          <SideNavSlot className={styles.slot}>
+            <Switcher workspace={workspace} />
+          </SideNavSlot>
+        ) : null}
+        <SideNavSlot keepOnRail className={styles.slot}>
+          <QuickActions onOpen={() => setSearchOpen(true)} />
+        </SideNavSlot>
+        <SideNavNav>
+          {groups.map((group, index) => (
+            <SideNavSection
+              key={group.label ?? `group-${index}`}
+              label={group.label}
+            >
+              {group.rows.map(row)}
+            </SideNavSection>
+          ))}
+        </SideNavNav>
+        <SideNavFooter>
+          {footer?.length ? (
+            <SideNavSection>{footer.map(row)}</SideNavSection>
+          ) : null}
+          <SideNavAccount
+            name={user.name}
+            secondary={user.email}
+            src={user.src}
+          />
+        </SideNavFooter>
+      </SideNavRoot>
+      <Modal
+        open={searchOpen}
+        title="Search"
+        onClose={() => setSearchOpen(false)}
+      >
+        <Command
+          ref={commandRef}
+          label="Search"
+          placeholder="Search pages"
+          groups={commandGroups}
+          onSelect={(id) => {
+            setSearchOpen(false);
+            onNavigate(id);
+          }}
+        />
+      </Modal>
+    </>
+  );
+}
+
+/** The groups with `badge` set on one row (nested rows too). Undefined clears it. */
+export function withBadge(
+  groups: AppNavGroup[],
+  id: string,
+  badge: string | undefined,
+): AppNavGroup[] {
+  const mark = (rows: AppNavRow[]): AppNavRow[] =>
+    rows.map((row) =>
+      row.id === id
+        ? { ...row, badge }
+        : row.items
+          ? { ...row, items: mark(row.items) }
+          : row,
+    );
+  return groups.map((group) => ({ ...group, rows: mark(group.rows) }));
+}

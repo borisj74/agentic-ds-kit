@@ -19,7 +19,6 @@ import {
   Mail,
   MailOpen,
   Menu,
-  Play,
   Search,
   Settings,
   ShieldQuestion,
@@ -44,8 +43,7 @@ import { ListView } from "../ListView";
 import type { ListViewAction, ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
 import { SegmentedControl } from "../SegmentedControl";
-import { SideNav } from "../SideNav";
-import type { SideNavItemData } from "../SideNav/SideNav.types";
+import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Switch } from "../Switch";
 import { Toast } from "../Toast";
@@ -103,13 +101,17 @@ function useBelow(token: string, fallback: string): boolean {
   );
 }
 
-const NAV: { id: NotificationsInboxDestination; label: string; icon: SideNavItemData["icon"] }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "inbox", label: "Inbox", icon: Inbox },
-  { id: "agents", label: "Agents", icon: Bot },
-  { id: "runs", label: "Runs", icon: Play },
-  { id: "customers", label: "Customers", icon: Users },
-  { id: "settings", label: "Settings", icon: Settings },
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "inbox", label: "Inbox", icon: Inbox },
+    { id: "customers", label: "Customers", icon: Users },
+    { id: "agents-menu", label: "Agents", icon: Bot, items: [
+      { id: "agents", label: "All agents" },
+      { id: "runs", label: "Runs" },
+    ] },
+    { id: "settings", label: "Settings", icon: Settings },
+  ] },
 ];
 
 /** Kind in words with a tone and an icon: never colour alone. */
@@ -726,21 +728,14 @@ export function NotificationsInboxScreen({
   }
 
   const nav = (header: boolean) => (
-    <SideNav
-      aria-label="App"
-      title={workspace.name}
-      markIcon={workspace.icon}
-      radius="none"
-      showHeader={header}
-      items={NAV.map((item) => ({
-        id: item.id,
-        label: item.label,
-        icon: item.icon,
-        active: item.id === "inbox",
-        badge: item.id === "inbox" && !loading && unread > 0 ? String(unread) : undefined,
-        onClick: () => go(item.id),
-      }))}
-      account={{ name: user.name, secondary: user.email, src: user.src }}
+    <AppNav
+      label="App"
+      workspace={workspace}
+      groups={withBadge(NAV, "inbox", !loading && unread > 0 ? String(unread) : undefined)}
+      active="inbox"
+      onNavigate={(id) => go(id as NotificationsInboxDestination)}
+      user={user}
+      inDrawer={!header}
     />
   );
 

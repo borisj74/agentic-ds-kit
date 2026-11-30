@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Bot, ClipboardList, LayoutGrid, Link as LinkIcon, List, Menu, Play, RotateCcw, Workflow, Wrench } from "lucide-react";
+import { Bot, ClipboardList, LayoutGrid, Link as LinkIcon, List, Menu, RotateCcw } from "lucide-react";
 import type { AgentPlanStep } from "../AgentPlan/AgentPlan.types";
 import { Alert } from "../Alert";
 import { Drawer } from "../Drawer";
@@ -11,8 +11,7 @@ import { PageHeader } from "../PageHeader";
 import { PlanReview } from "../PlanReview";
 import type { PlanReviewDecision } from "../PlanReview/PlanReview.types";
 import type { ChangeItem } from "../ChangeSummary/ChangeSummary.types";
-import { SideNav } from "../SideNav";
-import type { SideNavItemData } from "../SideNav/SideNav.types";
+import { AppNav, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
@@ -46,12 +45,16 @@ function useBelow(token: string, fallback: string): boolean {
   );
 }
 
-const NAV: { id: PlanReviewScreenDestination; label: string; icon: SideNavItemData["icon"] }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "agents", label: "Agents", icon: Bot },
-  { id: "runs", label: "Runs", icon: Play },
-  { id: "workflows", label: "Workflows", icon: Workflow },
-  { id: "tools", label: "Tools", icon: Wrench },
+const NAV: AppNavGroup[] = [
+  { rows: [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "agents-menu", label: "Agents", icon: Bot, items: [
+      { id: "agents", label: "All agents" },
+      { id: "runs", label: "Runs" },
+      { id: "workflows", label: "Workflows" },
+      { id: "tools", label: "Tools" },
+    ] },
+  ] },
 ];
 
 const DECISION_WORD: Record<PlanReviewDecision, string> = {
@@ -200,20 +203,14 @@ export function PlanReviewScreen({
         ].join(" · ");
 
   const nav = (
-    <SideNav
-      aria-label="App"
-      title={workspace.name}
-      markIcon={workspace.icon}
-      radius="none"
-      showHeader={!narrow}
-      items={NAV.map((item) => ({
-        id: item.id,
-        label: item.label,
-        icon: item.icon,
-        active: item.id === "runs",
-        onClick: () => go(item.id),
-      }))}
-      account={{ name: user.name, secondary: user.email, src: user.src }}
+    <AppNav
+      label="App"
+      workspace={workspace}
+      groups={NAV}
+      active="runs"
+      onNavigate={(id) => go(id as PlanReviewScreenDestination)}
+      user={user}
+      inDrawer={narrow}
     />
   );
 

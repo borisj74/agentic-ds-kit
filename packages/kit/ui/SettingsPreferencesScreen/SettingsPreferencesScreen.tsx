@@ -16,7 +16,7 @@ import { PageHeader } from "../PageHeader";
 import { SaveBar } from "../SaveBar";
 import { SegmentedControl } from "../SegmentedControl";
 import { Select } from "../Select";
-import { SideNav } from "../SideNav";
+import { AppNav } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Switch } from "../Switch";
 import { Textarea } from "../Textarea";
@@ -207,27 +207,16 @@ export function SettingsPreferencesScreen({
   }
 
   const nav = (
-    <SideNav
-      aria-label="Settings"
-      title={workspace.name}
-      markIcon={workspace.icon}
-      radius="none"
-      // In the Drawer the Drawer's own title and Close stand in for the brand row and its toggle.
-      showHeader={!narrow}
-      groups={[
-        {
-          label: "Settings",
-          items: SECTIONS.map((section) => ({
-            id: section.id,
-            label: section.label,
-            icon: section.icon,
-            active: section.id === "preferences",
-            onClick: () => go(section.id),
-          })),
-        },
-      ]}
-      footer={{ id: "app", label: "Back to app", icon: ArrowLeft, onClick: () => go("app") }}
-      account={{ name: user.name, secondary: user.email, src: user.src }}
+    <AppNav
+      label="Settings"
+      workspace={workspace}
+      groups={[{ label: "Settings", rows: SECTIONS }]}
+      active="preferences"
+      onNavigate={(id) => go(id as SettingsPreferencesDestination)}
+      footer={[{ id: "app", label: "Back to app", icon: ArrowLeft }]}
+      user={user}
+      // In the Drawer the Drawer's own title and Close stand in for the top row and its toggle.
+      inDrawer={narrow}
     />
   );
 

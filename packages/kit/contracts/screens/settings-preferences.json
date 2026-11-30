@@ -134,5 +134,5 @@
     "Do not forget a memory without the AlertDialog",
     "Do not use raw hex"
   ],
-  "snippet": "<SettingsPreferencesScreen preferences={preferences} onSave={save} onNavigate={go} onForgetMemory={forget} workspace={{ name: \"Northwind Studio\" }} user={{ name: \"Maya Chen\", email: \"maya@northwind.example\" }} />"
+  "snippet": "<SettingsPreferencesScreen preferences={preferences} onSave={save} onNavigate={go} onForgetMemory={forget} workspace={{ name: \"Northwind\" }} user={{ name: \"Maya Chen\", email: \"maya@northwind.example\" }} />"
 }

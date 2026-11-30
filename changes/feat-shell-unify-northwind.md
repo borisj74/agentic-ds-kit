@@ -1,0 +1,4 @@
+### Changed
+
+- **Screens: one app nav, the same as the pattern shells.** AgentsListScreen, CustomerDetailScreen, NotificationsInboxScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen and SettingsPreferencesScreen now render the Northwind app shell's nav: the logo and a workspace switcher in the top row, Quick actions with a ⌘K hint (it opens a command menu of the nav's pages, and ⌘K / Ctrl+K opens it anywhere), grouped rows with counts and an expandable group, and the account row at the foot. Each screen keeps its own rows and active row. The `workspace` and `user` props keep their shape; with no `workspace.icon` the switcher shows the Northwind logo, and SettingsPreferencesScreen's sample workspace is now "Northwind". In the narrow Drawer the switcher sits under the Drawer title.
+- **Docs: the Integrations pattern preview sits in the Northwind shell** (Settings current), like the other pattern previews.
