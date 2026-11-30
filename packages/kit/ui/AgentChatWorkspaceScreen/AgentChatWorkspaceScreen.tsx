@@ -97,9 +97,9 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-/** Row badge: Needs approval wins over unread. Words, never colour alone. */
+/** Row badge: Approval wins over unread. Words, never colour alone; short so the title keeps the width. */
 function rowBadge(chat: AgentChatWorkspaceConversation): Pick<ListViewItem, "badge" | "badgeTone"> {
-  if (chat.needsApproval) return { badge: "Needs approval", badgeTone: "warning" };
+  if (chat.needsApproval) return { badge: "Approval", badgeTone: "warning" };
   if (chat.unread) return { badge: `${chat.unread} new`, badgeTone: "brand" };
   return {};
 }

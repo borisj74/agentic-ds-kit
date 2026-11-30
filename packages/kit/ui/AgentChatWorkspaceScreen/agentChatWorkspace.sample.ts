@@ -55,7 +55,7 @@ export const SAMPLE_CONVERSATIONS: AgentChatWorkspaceConversation[] = [
   },
 ];
 
-/** The Acme chat with Needs approval on its row, for the waiting states. */
+/** The Acme chat with the Approval badge on its row, for the waiting states. */
 export const SAMPLE_CONVERSATIONS_WAITING: AgentChatWorkspaceConversation[] = SAMPLE_CONVERSATIONS.map((chat) =>
   chat.id === "acme" ? { ...chat, needsApproval: true, preview: "Send 12 reminder emails?" } : chat,
 );

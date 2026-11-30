@@ -74,9 +74,10 @@ describe("AgentChatWorkspaceScreen", () => {
     assert.ok(out.includes("2 new"));
   });
 
-  test("Needs approval wins over unread, in words", () => {
+  test("Approval wins over unread, in words", () => {
     const out = render({ conversations: SAMPLE.SAMPLE_CONVERSATIONS.map((chat, index) => (index === 0 ? { ...chat, unread: 3, needsApproval: true } : chat)) });
-    assert.ok(out.includes("Needs approval"));
+    assert.ok(out.includes(">Approval<"));
+    assert.ok(!out.includes("3 new"));
   });
 
   test("default: the draft plan in the dock, Accept plan the one solid primary", () => {

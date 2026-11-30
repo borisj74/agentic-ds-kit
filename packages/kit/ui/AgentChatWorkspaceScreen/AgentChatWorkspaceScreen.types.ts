@@ -18,7 +18,7 @@ export interface AgentChatWorkspaceConversation {
   lastActivity: string;
   /** Messages you have not read. Shown as "3 new" when nothing needs approval. */
   unread?: number;
-  /** The agent waits for your OK in this chat. Shown as "Needs approval"; wins over unread. */
+  /** The agent waits for your OK in this chat. Shown as an "Approval" Badge (warning); wins over unread. */
   needsApproval?: boolean;
 }
 
