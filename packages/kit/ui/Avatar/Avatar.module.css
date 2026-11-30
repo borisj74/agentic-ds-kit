@@ -85,6 +85,11 @@
   color: var(--success-fg);
 }
 
+.tintWarning {
+  background: var(--caution-line);
+  color: var(--caution-fg);
+}
+
 .tintHighlight {
   background: var(--highlight-line);
   color: var(--highlight-fg);

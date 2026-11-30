@@ -85,6 +85,18 @@
       "type": "string",
       "required": false
     },
+    "avatarTone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "accent"
+      ],
+      "required": false,
+      "note": "type avatar only: passed to Avatar tone (the fallback tint for initials). Left out, the tint is picked from the name."
+    },
     "people": {
       "type": "array",
       "required": false,

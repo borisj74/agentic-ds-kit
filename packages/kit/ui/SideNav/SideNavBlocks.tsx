@@ -76,6 +76,8 @@ function hiddenOnRail(element: Element): boolean {
 /**
  * Closed rail: labels are clipped, so the kit Tooltip names the row. Tooltip is portaled and
  * placed by the shared helper, so the rail's overflow never clips it; it opens on the outer side.
+ * Its wrapper (styles.railTip) is only as wide as the icon chip, so the tip sits space-2 from the
+ * chip, not from the end of the full-width row the rail clips.
  */
 function useRailTip() {
   const { side } = useSideNav();
@@ -716,7 +718,7 @@ export function SideNavItemImpl({
   // The open flyout already names the parent, so its tooltip steps aside (disabled, not unmounted,
   // so the parent control keeps focus).
   const row = rail ? (
-    <Tooltip content={tip} placement={placement} disabled={showFlyout}>
+    <Tooltip content={tip} placement={placement} disabled={showFlyout} className={styles.railTip}>
       {control}
     </Tooltip>
   ) : (

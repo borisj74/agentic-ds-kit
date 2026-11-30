@@ -96,6 +96,16 @@ button.groupHeader:focus-visible {
   color: inherit;
 }
 
+/* Drill rows are buttons: a rounded hover and focus fill, inset from the list's edges so the
+   rounded corners never meet the edge of the Card, Modal or Drawer around it. Flush lists keep square rows. */
+.root.drill {
+  padding-inline: var(--space-1);
+}
+
+.drill .row {
+  border-radius: var(--radius-control-md);
+}
+
 .row:hover:not([data-disabled]) {
   background-color: var(--surface-muted);
 }

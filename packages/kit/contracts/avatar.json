@@ -59,6 +59,18 @@
       ],
       "required": false,
       "note": "A corner mark with its own shape (solid, half, hollow) and a surface.card ring. The word (KitLabels online, away, offline) joins the accessible name, e.g. Ana Ruiz, Online. Also say it in visible text nearby, e.g. Online · ana@acme.com."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "accent"
+      ],
+      "required": false,
+      "note": "Fallback tint for initials; no effect while a photo shows. Left out, the tint is picked from the name (today's look). neutral bg-tray, info info-line, success success-line, warning caution-line, accent highlight-line, each with its matching -fg text. Use it to tell people apart in a list; it is not a status, so keep any status in words."
     }
   },
   "passthrough": {
@@ -116,7 +128,8 @@
     "do not add a count or status Badge on Avatar; presence is the only corner mark",
     "do not show presence by colour alone; keep the word in visible text nearby",
     "do not use Badge for people",
-    "do not use a circle for an organisation or a square for a person"
+    "do not use a circle for an organisation or a square for a person",
+    "do not use tone to show status; it only tells people apart"
   ],
-  "snippet": "<Avatar name=\"Boris Jovanovic\" size=\"md\" />\n<Avatar name=\"Ana Ruiz\" size=\"md\" presence=\"online\" />\n<Avatar name=\"Northwind Traders\" size=\"sm\" shape=\"square\" />"
+  "snippet": "<Avatar name=\"Boris Jovanovic\" size=\"md\" />\n<Avatar name=\"Ana Ruiz\" size=\"md\" presence=\"online\" />\n<Avatar name=\"Northwind Traders\" size=\"sm\" shape=\"square\" />\n<Avatar name=\"Dana Whit\" size=\"sm\" tone=\"info\" />"
 }

@@ -1,5 +1,6 @@
 import type { KitIcon } from "../Button/lucideName";
 import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { AvatarTone } from "../Avatar/Avatar.types";
 import type { BadgeTone } from "../Badge/Badge.types";
 import type { ButtonAppearance, ButtonMode } from "../Button/Button.types";
 import type { KitLinkComponent } from "../shared/link";
@@ -64,6 +65,8 @@ export interface CellProps extends Omit<ComponentPropsWithoutRef<"span">, CellOw
   name?: string;
   src?: string;
   initials?: string;
+  /** type avatar: the Avatar fallback tint. Default: picked from the name. */
+  avatarTone?: AvatarTone;
   people?: CellPerson[];
   icon?: KitIcon;
   tone?: BadgeTone;

@@ -3,16 +3,25 @@
 import { useState } from "react";
 import { User } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
-import type { AvatarProps } from "./Avatar.types";
+import type { AvatarProps, AvatarTone } from "./Avatar.types";
 import { cx } from "../shared/cx";
 import styles from "./Avatar.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { useKitLabels } from "../shared/labels";
 
-export type { AvatarProps, AvatarSize, AvatarShape, AvatarPresence } from "./Avatar.types";
+export type { AvatarProps, AvatarSize, AvatarShape, AvatarPresence, AvatarTone } from "./Avatar.types";
 
 /** Fallback tints, picked from the name so the same person always gets the same one. */
 const TINTS = ["tintPrimary", "tintInfo", "tintSuccess", "tintHighlight", "tintNeutral"] as const;
+
+/** A chosen tone wins over the name's tint. */
+const TONE_TINT: Record<AvatarTone, string> = {
+  neutral: "tintNeutral",
+  info: "tintInfo",
+  success: "tintSuccess",
+  warning: "tintWarning",
+  accent: "tintHighlight",
+};
 
 function tintFor(name: string): (typeof TINTS)[number] {
   let hash = 0;
@@ -56,6 +65,7 @@ export function Avatar({
   size = "md",
   shape = "circle",
   presence,
+  tone,
   className,
   ref,
   ...rest
@@ -88,7 +98,7 @@ export function Avatar({
     <span
       {...rest} {...nisthaAttr("avatar", rest)}
       ref={ref}
-      className={cx(rootClass, label ? styles[tintFor(name)] : styles.tintNeutral)}
+      className={cx(rootClass, tone ? styles[TONE_TINT[tone]] : label ? styles[tintFor(name)] : styles.tintNeutral)}
       role="img"
       aria-label={spoken}
     >

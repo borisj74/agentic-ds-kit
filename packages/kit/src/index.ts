@@ -18,6 +18,7 @@ export * from "../ui/AgentMonitor";
 export * from "../ui/AgentOverview";
 export * from "../ui/AgentPlan";
 export * from "../ui/AgentSteering";
+export * from "../ui/AgentsListScreen";
 export * from "../ui/AgentTrail";
 export * from "../ui/AgentTree";
 export * from "../ui/Alert";
