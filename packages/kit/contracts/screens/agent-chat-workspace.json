@@ -128,7 +128,7 @@
     "onAcceptPlan": {
       "type": "function",
       "required": false,
-      "note": "() => void. Accept plan."
+      "note": "() => void. Approve plan on a draft plan."
     },
     "onApprove": {
       "type": "function",
@@ -154,6 +154,11 @@
       "type": "function",
       "required": false,
       "note": "() => void. Stop on a running plan."
+    },
+    "onDenyPlan": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Deny (outline) beside Approve plan on a draft plan. Deny leaves the plan with no actions and the note \"Denied by you · just now\" until the plan prop changes. Left out, the plan shows no Deny."
     },
     "workspace": {
       "type": "object",
@@ -230,7 +235,7 @@
     ]
   },
   "responsive": [
-    "1280 and wider: app nav, then the chat list (--layout-sidebar), the thread, and the context (--layout-rail)",
+    "1280 and wider: app nav, then the chat list, the thread, and the context; both side panels are --layout-auto-min wide, so the thread sits centred",
     "Below --grid-breakpoint-lg: the chat list moves into a left kit Drawer opened by Chats in the header; the context stays",
     "Below --grid-breakpoint-md: the nav (Menu) and the context (Context) move into Drawers too; the thread fills the page",
     "Below --grid-breakpoint-sm: the chat list and context Drawers fill the screen",
@@ -245,5 +250,5 @@
     "Do not show a status by colour alone",
     "Do not use raw hex"
   ],
-  "snippet": "<AgentChatWorkspaceScreen conversations={chats} selectedConversationId={id} onSelectConversation={open} messages={messages} plan={plan} approval={approval} context={context} thinking={busy} onSend={send} onStop={stop} onNewChat={newChat} onAcceptPlan={accept} onApprove={approve} onDeny={deny} onRetryStep={retry} onSkipStep={skip} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+  "snippet": "<AgentChatWorkspaceScreen conversations={chats} selectedConversationId={id} onSelectConversation={open} messages={messages} plan={plan} approval={approval} context={context} thinking={busy} onSend={send} onStop={stop} onNewChat={newChat} onAcceptPlan={accept} onDenyPlan={denyPlan} onApprove={approve} onDeny={deny} onRetryStep={retry} onSkipStep={skip} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
 }

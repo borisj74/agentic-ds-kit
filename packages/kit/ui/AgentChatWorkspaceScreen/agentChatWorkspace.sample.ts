@@ -159,7 +159,7 @@ export const SAMPLE_MESSAGES: ChatMessage[] = [
   },
 ];
 
-/** After Accept plan: the agent is at the send step and asks first. */
+/** After Approve plan: the agent is at the send step and asks first. */
 export const SAMPLE_MESSAGES_WAITING: ChatMessage[] = [
   ...SAMPLE_MESSAGES,
   { id: "m4", role: "user", content: "Looks right. Go ahead.", timestamp: "09:14" },

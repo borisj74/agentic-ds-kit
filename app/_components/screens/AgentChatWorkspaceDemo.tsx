@@ -92,6 +92,7 @@ export function AgentChatWorkspaceDemo({ state }: { state: ScreenState }) {
       onRetryStep={() => undefined}
       onSkipStep={() => undefined}
       onStopPlan={() => undefined}
+      onDenyPlan={() => undefined}
       onNavigate={() => undefined}
     />
   );

@@ -27,7 +27,7 @@ export interface AgentChatWorkspacePlan {
   /** AgentPlan title, like "Collect Acme's 12 overdue invoices". */
   title: string;
   steps: AgentPlanStep[];
-  /** draft: Accept plan is the view's one solid primary. running and failed follow currentStepId. */
+  /** draft: Approve plan is the view's one solid primary. running and failed follow currentStepId. */
   status: AgentPlanStatus;
   /** running: the step that runs now. failed: the step that stopped. */
   currentStepId?: string;
@@ -125,7 +125,7 @@ export interface AgentChatWorkspaceScreenProps {
   onStop?: () => void;
   /** () => void. New chat. */
   onNewChat?: () => void;
-  /** () => void. Accept plan on a draft plan. */
+  /** () => void. Approve plan on a draft plan. */
   onAcceptPlan?: () => void;
   /** () => void. Approve on the waiting OK. */
   onApprove?: () => void;
@@ -137,6 +137,8 @@ export interface AgentChatWorkspaceScreenProps {
   onSkipStep?: (stepId: string) => void;
   /** () => void. Stop on a running plan. */
   onStopPlan?: () => void;
+  /** () => void. Deny on a draft plan, beside Approve plan. Left out, the plan shows no Deny. */
+  onDenyPlan?: () => void;
   /** App nav brand. Example workspace when omitted. */
   workspace?: AgentChatWorkspaceWorkspace;
   /** Account row at the foot of the app nav. Example person when omitted. */

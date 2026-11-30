@@ -1,6 +1,6 @@
 /* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide.
-   The page is the header over a layout-workspace of three framed panels: the chat list
-   (--layout-sidebar), the thread, and the context (--layout-rail). Below --grid-breakpoint-lg the
+   The page is the header over a layout-workspace of three framed panels: the chat list, the
+   thread, and the context, both side panels --layout-auto-min wide so the thread sits centred. Below --grid-breakpoint-lg the
    chat list opens in a Drawer; below --grid-breakpoint-md the nav and the context do too, and the
    thread is alone. Each panel scrolls on its own; the page never does. */
 .shell {
@@ -155,4 +155,11 @@
 
 .chat {
   min-height: 0;
+}
+
+/* Both side panels take one width, so the thread is centred between them (start-rail's default is
+   --layout-sidebar then --layout-rail). --layout-auto-min (16rem): --layout-rail on both leaves the
+   thread too narrow for the plan at --grid-breakpoint-lg, and --layout-sidebar cuts the context Tabs. */
+.workspace:global(.layout-workspace--start-rail) {
+  grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-auto-min);
 }

@@ -92,6 +92,12 @@ describe("AgentChatWorkspaceScreen", () => {
     assert.equal(solidPrimaries(out), 1);
   });
 
+  test("onDenyPlan adds Deny before Approve plan; left out, no Deny", () => {
+    const withDeny = render({ plan: PLAN, onDenyPlan: () => {} });
+    assert.ok(withDeny.indexOf(">Deny<") > 0 && withDeny.indexOf(">Deny<") < withDeny.indexOf(">Approve plan<"));
+    assert.ok(!render({ plan: PLAN }).includes(">Deny<"));
+  });
+
   test("a plan part the app already put in the thread is not added twice", () => {
     const messages = [{ id: "a", role: "assistant", content: "Plan.", parts: [{ type: "plan", plan: { title: "Own plan", steps: STEPS } }] }];
     const out = render({ plan: PLAN, messages });

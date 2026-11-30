@@ -159,6 +159,7 @@ export function AgentChatWorkspaceScreen({
   onRetryStep,
   onSkipStep,
   onStopPlan,
+  onDenyPlan,
   workspace = SAMPLE_CHAT_WORKSPACE,
   user = SAMPLE_CHAT_USER,
   onNavigate,
@@ -188,10 +189,10 @@ export function AgentChatWorkspaceScreen({
   const cardHeight = useRef(0);
   const [cardFits, setCardFits] = useState(true);
 
-  /* Local edits (sent messages, Accept plan, Approve / Deny) last until the matching prop changes. */
+  /* Local edits (sent messages, Approve plan, Deny, Approve) last until the matching prop changes. */
   const [sent, setSent] = useState<{ from: ChatMessage[]; items: ChatMessage[] }>({ from: messages, items: [] });
   if (sent.from !== messages) setSent({ from: messages, items: [] });
-  const [planLocal, setPlanLocal] = useState<{ from?: AgentChatWorkspacePlan; status?: AgentPlanStatus; current?: string }>({ from: plan });
+  const [planLocal, setPlanLocal] = useState<{ from?: AgentChatWorkspacePlan; status?: AgentPlanStatus; current?: string; denied?: boolean }>({ from: plan });
   if (planLocal.from !== plan) setPlanLocal({ from: plan });
   const [approvalLocal, setApprovalLocal] = useState<{ from?: ApprovalCardStatus; status?: ApprovalCardStatus }>({ from: approval?.status });
   if (approvalLocal.from !== approval?.status) setApprovalLocal({ from: approval?.status });
@@ -205,7 +206,8 @@ export function AgentChatWorkspaceScreen({
   const currentStepId = planLocal.current ?? plan?.currentStepId;
   const approvalStatus: ApprovalCardStatus = approvalLocal.status ?? approval?.status ?? "pending";
   const approvalPending = Boolean(approval) && approvalStatus === "pending";
-  const planDraft = Boolean(plan) && planStatus === "draft";
+  const planDenied = Boolean(planLocal.denied) && planStatus === "draft";
+  const planDraft = Boolean(plan) && planStatus === "draft" && !planDenied;
   /* The waiting card opens in a bottom Drawer, with a short Alert in the dock, below
      --grid-breakpoint-md or when the whole card would not fit over the thread's minimum. */
   const approvalInSheet = Boolean(approval) && (narrow || (approvalPending && !cardFits));
@@ -222,13 +224,23 @@ export function AgentChatWorkspaceScreen({
         steps: plan.steps,
         status: planStatus,
         currentStepId,
-        footerNote: plan.footerNote,
+        footerNote: planDenied ? "Denied by you · just now" : plan.footerNote,
         editable: false,
         acceptLabel: "Approve plan",
-        onAccept: () => {
-          setPlanLocal((current) => ({ ...current, status: "running", current: plan.steps[0]?.id }));
-          onAcceptPlan?.();
-        },
+        /* Denied stays a draft with no actions until the app changes the plan prop. */
+        onAccept: planDenied
+          ? undefined
+          : () => {
+              setPlanLocal((current) => ({ ...current, status: "running", current: plan.steps[0]?.id }));
+              onAcceptPlan?.();
+            },
+        onDeny:
+          onDenyPlan && !planDenied
+            ? () => {
+                setPlanLocal((current) => ({ ...current, denied: true }));
+                onDenyPlan();
+              }
+            : undefined,
         onStop: onStopPlan,
         onSkipStep,
         onRetryStep,

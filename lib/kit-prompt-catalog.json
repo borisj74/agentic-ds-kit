@@ -15712,7 +15712,7 @@
         "onAcceptPlan": {
           "type": "function",
           "required": false,
-          "note": "() => void. Accept plan."
+          "note": "() => void. Approve plan on a draft plan."
         },
         "onApprove": {
           "type": "function",
@@ -15738,6 +15738,11 @@
           "type": "function",
           "required": false,
           "note": "() => void. Stop on a running plan."
+        },
+        "onDenyPlan": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Deny (outline) beside Approve plan on a draft plan. Deny leaves the plan with no actions and the note \"Denied by you · just now\" until the plan prop changes. Left out, the plan shows no Deny."
         },
         "workspace": {
           "type": "object",
