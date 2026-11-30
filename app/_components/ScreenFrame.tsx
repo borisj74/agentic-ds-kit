@@ -8,7 +8,7 @@ import { ThemeScope } from "./ThemeScope";
 import styles from "../playground.module.css";
 
 /** How long the story's last beat holds before it plays again. */
-const REPLAY_HOLD_MS = 3000;
+const REPLAY_HOLD_MS = 3500;
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 

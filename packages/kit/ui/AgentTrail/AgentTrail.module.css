@@ -387,9 +387,9 @@
   animation:
     trail-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
     trail-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
-  /* The row's height opens first (useArrivalGlide); its content fades and lifts about 80ms later.
-     Rows that arrive together come in one after another, --motion-duration-100 apart. */
-  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-100) + var(--motion-duration-100) * 2 / 3);
+  /* The row's height opens first (useArrivalGlide); its content fades and lifts about 120ms later (--motion-duration-100).
+     Rows that arrive together come in one after another, --motion-duration-200 (180ms) apart. */
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
 }
 
 @keyframes trail-arrive {

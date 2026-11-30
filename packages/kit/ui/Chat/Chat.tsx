@@ -20,7 +20,7 @@ import { cx } from "../shared/cx";
 import styles from "./Chat.module.css";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
-import { arrivalProps, arrivalSpan, useArrivalGlide, useArrivals } from "../shared/useArrivals";
+import { arrivalProps, arrivalSpan, glideToFoot, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import { ICON_STROKE } from "../../lib/icon";
 
 export type {
@@ -300,7 +300,7 @@ export function Chat({
   useArrivalGlide(threadRef, arrived);
 
   // The thread follows the newest message: a snap on the first render and with reduced motion, a
-  // smooth scroll after that, then again once arriving messages finish opening. Text streaming into
+  // glide over the enter tokens after that, then again once arriving messages finish opening. Text streaming into
   // the last message is followed only while the reader is near the foot.
   const lastLength = messages[messages.length - 1]?.content?.length ?? 0;
   const followed = useRef<{ count: number } | null>(null);
@@ -316,10 +316,7 @@ export function Chat({
     }
     const nearFoot = thread.scrollHeight - thread.scrollTop - thread.clientHeight < thread.clientHeight / 2;
     if (before.count === messages.length && !nearFoot) return;
-    const follow = () => {
-      if (typeof thread.scrollTo === "function") thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
-      else thread.scrollTop = thread.scrollHeight;
-    };
+    const follow = () => glideToFoot(thread);
     follow();
     const settle = window.setTimeout(follow, arrivalSpan(thread, arrived.size));
     return () => window.clearTimeout(settle);

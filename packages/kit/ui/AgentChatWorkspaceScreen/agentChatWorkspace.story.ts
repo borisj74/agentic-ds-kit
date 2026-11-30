@@ -60,7 +60,7 @@ function frame(state: AgentChatWorkspacePageState): Partial<Props> {
 const [ASK, ANSWER, PLAN_NOTE] = SAMPLE_MESSAGES;
 
 /** Per word while a message streams in. */
-const STREAM_MS = 70;
+const STREAM_MS = 90;
 
 /** One message arriving a word at a time, then settling. */
 function stream(id: string, before: ChatMessage[], message: ChatMessage, firstAfter: number, extra: Partial<Props> = {}): StoryBeatInput<Props>[] {
@@ -75,8 +75,8 @@ function stream(id: string, before: ChatMessage[], message: ChatMessage, firstAf
 /**
  * The chat story: the question lands, the agent thinks with two lookups running side by side, the
  * answer streams in, the plan's steps arrive, the plan runs to the send step and the OK docks, then
- * the person approves and the plan finishes. Beats sit 1.2–2.4s apart and text streams a word every
- * 70ms; the docked OK holds 3.5s.
+ * the person approves and the plan finishes. Beats sit 2–2.4s apart and text streams a word every
+ * 90ms; the docked OK holds 3.5s.
  */
 export const AGENT_CHAT_STORY = createStory<Props, AgentChatWorkspacePageState>(
   [
@@ -98,7 +98,7 @@ export const AGENT_CHAT_STORY = createStory<Props, AgentChatWorkspacePageState>(
     },
     {
       id: "parallel-lookups",
-      after: 1800,
+      after: 2000,
       props: {
         thinkingSteps: [
           { label: "Reading Acme's open invoices", status: "done", durationMs: 1200 },
@@ -107,11 +107,11 @@ export const AGENT_CHAT_STORY = createStory<Props, AgentChatWorkspacePageState>(
         ],
       },
     },
-    ...stream("answer", [ASK], ANSWER, 1600, { thinking: false, thinkingSteps: undefined }),
-    ...stream("plan-note", [ASK, ANSWER], PLAN_NOTE, 1400),
+    ...stream("answer", [ASK], ANSWER, 2000, { thinking: false, thinkingSteps: undefined }),
+    ...stream("plan-note", [ASK, ANSWER], PLAN_NOTE, 2000),
     ...SAMPLE_PLAN_STEPS.map((_, index) => ({
       id: `plan-step-${index + 1}`,
-      after: index === 0 ? 1200 : 320,
+      after: index === 0 ? 2000 : 320,
       props: {
         plan: {
           ...SAMPLE_PLAN,
@@ -125,10 +125,10 @@ export const AGENT_CHAT_STORY = createStory<Props, AgentChatWorkspacePageState>(
       after: 2400,
       props: { messages: SAMPLE_MESSAGES_WAITING.slice(0, 4), plan: { ...RUNNING, currentStepId: "s1" } },
     },
-    { id: "drafts-ready", after: 1800, props: { plan: { ...RUNNING, currentStepId: "s2" } } },
+    { id: "drafts-ready", after: 2000, props: { plan: { ...RUNNING, currentStepId: "s2" } } },
     {
       id: "approval-docks",
-      after: 1800,
+      after: 2000,
       props: { conversations: SAMPLE_CONVERSATIONS_WAITING, messages: SAMPLE_MESSAGES_WAITING, plan: RUNNING, approval: SAMPLE_APPROVAL },
     },
     {
@@ -136,8 +136,8 @@ export const AGENT_CHAT_STORY = createStory<Props, AgentChatWorkspacePageState>(
       after: 3500,
       props: { conversations: SAMPLE_CONVERSATIONS, messages: SAMPLE_MESSAGES_APPROVED, plan: { ...RUNNING, currentStepId: "s4" }, approval: APPROVED },
     },
-    { id: "call-task", after: 1800, props: { plan: { ...RUNNING, currentStepId: "s5" } } },
-    { id: "complete", after: 1800, props: { plan: { ...RUNNING, status: "complete", currentStepId: undefined, footerNote: "5 of 5 · 3m 04s" } } },
+    { id: "call-task", after: 2000, props: { plan: { ...RUNNING, currentStepId: "s5" } } },
+    { id: "complete", after: 2000, props: { plan: { ...RUNNING, status: "complete", currentStepId: undefined, footerNote: "5 of 5 · 3m 04s" } } },
   ],
   frame,
 );
