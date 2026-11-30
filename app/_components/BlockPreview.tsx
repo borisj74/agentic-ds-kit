@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
 import { CopyPromptBar } from "./CopyPromptBar";
@@ -36,6 +36,7 @@ export function BlockPreview({
   states = [],
   state = "",
   onStateChange = () => {},
+  playback,
 }: {
   slug: string;
   title: string;
@@ -53,6 +54,8 @@ export function BlockPreview({
   /** The state shown. */
   state?: string;
   onStateChange?: (id: string) => void;
+  /** Screens with a story: Play, Pause and Replay after the state switch. */
+  playback?: ReactNode;
 }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
@@ -79,6 +82,7 @@ export function BlockPreview({
             ]}
           />
           {tab === "preview" ? <PreviewStateSwitch states={states} value={state} onChange={onStateChange} /> : null}
+          {tab === "preview" ? playback : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (

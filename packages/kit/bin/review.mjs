@@ -27,6 +27,7 @@ Rules:
                          and similar), or a local copy such as components/ui/button.
   rebuild       warning  The file builds a kit organism or block by hand from its parts.
   pattern-fits  warning  The file looks like a kit pattern; start from the pattern.
+  demo-only     warning  A screen with simulate outside docs or demo files.
 
 Contract fit (--score): a 0-100 number for how much of the UI comes from the kit.
   UI elements are opening JSX tags: kit components count as kit; the native tags

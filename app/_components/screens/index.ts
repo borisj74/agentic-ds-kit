@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { ScreenState } from "@/lib/screens";
+import type { ScreenDemoLive } from "../storyChannel";
 import { AgentChatWorkspaceDemo } from "./AgentChatWorkspaceDemo";
 import { AgentsListDemo } from "./AgentsListDemo";
 import { BillingOpsCommandCenterDemo } from "./BillingOpsCommandCenterDemo";
@@ -13,8 +14,8 @@ import { RunHandoffsDemo } from "./RunHandoffsDemo";
 import { SettingsPreferencesDemo } from "./SettingsPreferencesDemo";
 import { WorkflowBuilderDemo } from "./WorkflowBuilderDemo";
 
-/** The live demo each screen's preview frame renders, by docs slug, in a page state. */
-export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>> = {
+/** The live demo each screen's preview frame renders, by docs slug, in a page state; `live` plays its story where it has one. */
+export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState; live?: ScreenDemoLive }>> = {
   "agent-chat-workspace": AgentChatWorkspaceDemo,
   "agents-list": AgentsListDemo,
   "billing-ops-command-center": BillingOpsCommandCenterDemo,
@@ -28,3 +29,6 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>>
   "settings-preferences": SettingsPreferencesDemo,
   "workflow-builder": WorkflowBuilderDemo,
 };
+
+/** Screens whose demo plays a story (the screen's `simulate="live"`): their page shows Play, Pause and Replay. */
+export const SCREEN_STORIES: ReadonlySet<string> = new Set(["agent-chat-workspace", "incident-timeline"]);

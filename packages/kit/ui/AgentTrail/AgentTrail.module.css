@@ -380,3 +380,31 @@
     display: none;
   }
 }
+
+/* Live: a row that shows up after the first render rises in, then a brand wash fades once. Reduced motion zeroes both durations. */
+.step[data-arrived],
+.listStep[data-arrived] {
+  animation:
+    trail-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
+    trail-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+}
+
+@keyframes trail-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+@keyframes trail-highlight {
+  from {
+    background-color: var(--surface-brand-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-arrived],
+  .listStep[data-arrived] {
+    animation: none;
+  }
+}

@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Badge, Breadcrumb, Table } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
+import { SCREEN_STORIES } from "../_components/screens";
+import { StoryPlayback, type StoryRun } from "../_components/StoryPlayback";
 import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { screenPrompt } from "@/lib/pattern-prompt";
@@ -73,9 +76,13 @@ export function ScreenView({ slug }: { slug: string }) {
   }));
   // ?state=<id> keeps the link shareable; back and forward step through the states picked.
   const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));
+  // Play runs the screen's story in the frame; picking a state goes back to that still.
+  const [run, setRun] = useState<StoryRun | null>(null);
+  const hasStory = SCREEN_STORIES.has(slug);
   if (!doc) return null;
   const { label: title, name, contract, lead, usage } = doc;
-  const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}`;
+  const live = run ? `&simulate=live&run=${run.id}` : "";
+  const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}${live}`;
   const propRows = Object.entries(contract.props).map(([prop, spec]) => ({
     prop: <code>{prop}</code>,
     type: spec.type,
@@ -111,7 +118,11 @@ export function ScreenView({ slug }: { slug: string }) {
             frameLabel="screen"
             states={stateItems}
             state={state}
-            onStateChange={pickState}
+            onStateChange={(id) => {
+              setRun(null);
+              pickState(id);
+            }}
+            playback={hasStory ? <StoryPlayback run={run} onRunChange={setRun} /> : undefined}
           />
         </div>
 

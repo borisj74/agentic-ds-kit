@@ -44,6 +44,8 @@ import { ToolCallCard } from "../ToolCallCard";
 import { AppNav, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
+import { useStory } from "../shared/story";
+import { INCIDENT_STORY } from "./incidentTimeline.story";
 import { SAMPLE_INCIDENT, SAMPLE_INCIDENT_USER, SAMPLE_INCIDENT_WORKSPACE } from "./incidentTimeline.sample";
 import type {
   IncidentAction,
@@ -173,7 +175,12 @@ type Note = { key: number; title: string; description?: string; status: "success
  * ApprovalCard. A resolved incident shows the postmortem on top. Renders its own `<main>`; loading and
  * error are built in.
  */
-export function IncidentTimelineScreen({
+export function IncidentTimelineScreen({ simulate, simulatePaused, onSimulateEnd, ...props }: IncidentTimelineScreenProps) {
+  const story = useStory(INCIDENT_STORY, simulate, simulatePaused, onSimulateEnd);
+  return <IncidentTimelineView {...props} {...(story ?? {})} />;
+}
+
+function IncidentTimelineView({
   incident: incidentProp,
   metrics = SAMPLE_INCIDENT.metrics,
   events = SAMPLE_INCIDENT.events,

@@ -102,7 +102,7 @@
     },
     "--motion-": {
       "note": "Duration and easing roles.",
-      "useWhen": "Interaction, overlay, and modal motion",
+      "useWhen": "Interaction, overlay, modal and live motion (enter, exit, tick, highlight)",
       "doNot": "Do not invent timing functions in components"
     },
     "--opacity-": {

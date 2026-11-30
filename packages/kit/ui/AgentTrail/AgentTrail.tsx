@@ -4,6 +4,7 @@ import { useId } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { AGENT_STATUS_WORD, AgentStatusIcon, type AgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
+import { useArrivals } from "../shared/useArrivals";
 import type { AgentTrailProps, AgentTrailStep, AgentTrailStepStatus } from "./AgentTrail.types";
 import styles from "./AgentTrail.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -54,6 +55,7 @@ export function AgentTrail({
   ...rest
 }: AgentTrailProps) {
   const titleId = useId();
+  const arrived = useArrivals(steps.map((step) => step.id));
   const counter = progress ?? defaultProgress(steps);
   const firstOpen = steps.findIndex((_, index) => isOpen(steps, index));
   // The current step is the live one (running or waiting on you), else the failed one no retry has passed.
@@ -99,7 +101,12 @@ export function AgentTrail({
               </>
             );
             return (
-              <li key={step.id} className={cx(styles.listStep, styles[step.status])} aria-current={step.id === currentId ? "step" : undefined}>
+              <li
+                key={step.id}
+                className={cx(styles.listStep, styles[step.status])}
+                aria-current={step.id === currentId ? "step" : undefined}
+                data-arrived={arrived.has(step.id) || undefined}
+              >
                 {onSelectStep ? (
                   <button
                     type="button"
@@ -127,6 +134,7 @@ export function AgentTrail({
             <li
               key={step.id}
               className={cx(styles.step, styles[step.status])}
+              data-arrived={arrived.has(step.id) || undefined}
               aria-current={step.id === currentId ? "step" : undefined}
             >
               <div className={styles.rail} aria-hidden="true">

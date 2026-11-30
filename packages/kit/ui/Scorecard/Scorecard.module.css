@@ -279,6 +279,8 @@
 }
 
 .value {
+  --number-transition-duration: var(--motion-tick-duration);
+  --number-transition-easing: var(--motion-tick-easing);
   color: var(--text-primary);
   font-size: var(--type-size-ui-xl);
   font-weight: var(--type-weight-metric);

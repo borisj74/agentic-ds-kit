@@ -8,6 +8,7 @@ import { Button } from "../Button";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
+import { useArrivals } from "../shared/useArrivals";
 import { agentSteps, groupByDay, plural, timeLabel, timeOf, undoLeft } from "./activityFeed.logic";
 import type { ActivityAgentEvent, ActivityAgentItem, ActivityAgentMarker, ActivityFeedAgentProps } from "./ActivityFeed.types";
 import styles from "./ActivityFeed.module.css";
@@ -120,11 +121,19 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     }
   }, [events]);
 
+  // Rows that show up after the first render slide in once with a short highlight; a page loads still.
+  const arrived = useArrivals(events.map((event) => event.id));
+
   function renderMarker(marker: ActivityAgentMarker, last: boolean) {
     const time = typeof marker.at === "number" ? marker.at : Date.parse(marker.at);
     const clock = timeLabel(time, locale, timeZone);
     return (
-      <li key={marker.id} className={cx(styles.agentEvent, styles.agentMarker)} data-tone={marker.tone ?? "neutral"}>
+      <li
+        key={marker.id}
+        className={cx(styles.agentEvent, styles.agentMarker)}
+        data-tone={marker.tone ?? "neutral"}
+        data-arrived={arrived.has(marker.id) || undefined}
+      >
         <time className={styles.agentTime} dateTime={new Date(time).toISOString()}>
           {clock}
         </time>
@@ -166,6 +175,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           else eventRefs.current.delete(event.id);
         }}
         className={cx(styles.agentEvent, event.state && event.note && styles.agentFolds)}
+        data-arrived={arrived.has(event.id) || undefined}
         tabIndex={-1}
       >
         <time className={styles.agentTime} dateTime={iso}>

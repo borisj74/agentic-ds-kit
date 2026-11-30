@@ -25,19 +25,19 @@
 }
 
 .changing[data-direction="up"] .old {
-  animation: number-old-up var(--number-transition-duration) var(--motion-expand-easing) both;
+  animation: number-old-up var(--number-transition-duration) var(--number-transition-easing, var(--motion-expand-easing)) both;
 }
 
 .changing[data-direction="up"] .new {
-  animation: number-new-up var(--number-transition-duration) var(--motion-expand-easing) both;
+  animation: number-new-up var(--number-transition-duration) var(--number-transition-easing, var(--motion-expand-easing)) both;
 }
 
 .changing[data-direction="down"] .old {
-  animation: number-old-down var(--number-transition-duration) var(--motion-expand-easing) both;
+  animation: number-old-down var(--number-transition-duration) var(--number-transition-easing, var(--motion-expand-easing)) both;
 }
 
 .changing[data-direction="down"] .new {
-  animation: number-new-down var(--number-transition-duration) var(--motion-expand-easing) both;
+  animation: number-new-down var(--number-transition-duration) var(--number-transition-easing, var(--motion-expand-easing)) both;
 }
 
 .sm {

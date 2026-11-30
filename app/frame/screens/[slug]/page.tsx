@@ -19,12 +19,14 @@ export default async function ScreenFramePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ mode?: string | string[]; state?: string | string[] }>;
+  searchParams: Promise<{ mode?: string | string[]; state?: string | string[]; simulate?: string | string[]; run?: string | string[] }>;
 }) {
   const { slug } = await params;
   if (!screenDoc(slug)) notFound();
   const query = await searchParams;
   const asked = first(query.state);
   const state = STATES.find((item) => item === asked) ?? "default";
-  return <ScreenFrame slug={slug} mode={first(query.mode)} state={state} />;
+  // ?simulate=live plays the screen's story; run tells this play apart from the last (any id, or "full" when opened alone).
+  const run = first(query.simulate) === "live" ? first(query.run) || "full" : undefined;
+  return <ScreenFrame slug={slug} mode={first(query.mode)} state={state} run={run} />;
 }
