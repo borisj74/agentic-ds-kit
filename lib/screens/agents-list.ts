@@ -18,7 +18,7 @@ export default function AgentsPage({ agents, loading }) {
       loading={loading}                        // Skeleton rows; the filters stay
       empty={agents?.length === 0}             // No agents yet, with New agent and Templates
       onToggle={(id, on) => setAgentOn(id, on)} // The row Switch, Pause and Resume
-      onCreate={(templateId) => router.push(templateId ? \`/agents/new?from=\${templateId}\` : "/agents/new")} // Create agent in the setup Drawer; none is Blank
+      onCreate={(draft) => saveDraft(draft)}  // Create agent: { templateId?, name, job, owner, model?, permissions? }
       onAction={(id, action) => handle(id, action)} // open | runs | permissions | pause | resume | duplicate | delete
       onNavigate={(to, detail) => {
         if (to === "run") router.push(\`/runs/\${detail.runId}\`);           // Run / Handoffs

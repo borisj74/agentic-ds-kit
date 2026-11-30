@@ -66,6 +66,19 @@ export interface AgentsListAgent {
   issue?: string;
 }
 
+/** What Create agent hands to onCreate: what the user typed in New agent setup. */
+export interface AgentsListNewAgent {
+  /** The starter it came from ("dunning", "collections", "refunds", "invoice-intake"). Left out: Blank. */
+  templateId?: string;
+  name: string;
+  /** One line; "" when left empty. */
+  job: string;
+  owner: AgentsListAgent["owner"];
+  model?: string;
+  /** The starter's suggested permissions. Left out for Blank. */
+  permissions?: NonNullable<AgentsListAgent["permissions"]>;
+}
+
 /** A row menu choice. Pause shows for an agent that is on, Resume for one that is off. */
 export type AgentsListAction = "open" | "runs" | "permissions" | "pause" | "resume" | "duplicate" | "delete";
 
@@ -102,8 +115,8 @@ export interface AgentsListScreenProps {
   onSelect?: (id: string | null) => void;
   /** (id, on) => void. The on/off Switch, Pause and Resume. */
   onToggle?: (id: string, on: boolean) => void;
-  /** (templateId?) => void. Create agent in the New agent setup Drawer: the starter id it came from ("dunning", "collections", "refunds", "invoice-intake"), or none for Blank. The new agent shows in the list as a Draft. */
-  onCreate?: (templateId?: string) => void;
+  /** (draft) => void. Create agent in the New agent setup Drawer: what the user typed, with the starter id as draft.templateId (left out for Blank). The new agent shows in the list as a Draft and its Drawer opens. */
+  onCreate?: (draft: AgentsListNewAgent) => void;
   /** (id, action) => void. A row menu choice; Delete fires after the confirm. */
   onAction?: (id: string, action: AgentsListAction) => void;
   /** (destination, detail?) => void. App nav, Templates, and the drawer links to Run / Handoffs, Plan review and Agent permissions. */

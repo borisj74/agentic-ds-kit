@@ -15618,7 +15618,7 @@
         "onCreate": {
           "type": "function",
           "required": false,
-          "note": "(templateId?) => void. Create agent in the New agent setup Drawer: the starter id it came from (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), or no argument for Blank. The flow: New agent (the page's one solid primary) opens the Start a new agent Modal with Blank first, Templates opens it with the starters first; a pick closes it and opens the setup Drawer on a new Draft, filled in from the starter (name, job, icon, model, suggested permissions) or empty for Blank. Create agent adds it to the list as a Draft; Cancel discards it."
+          "note": "(draft) => void. Create agent in the New agent setup Drawer hands over what the user typed: { templateId?, name, job, owner: { name, email?, src?, tone? }, model?, permissions?: { id, label, level }[] }. templateId is the starter it came from (\"dunning\", \"collections\", \"refunds\", \"invoice-intake\"), left out for Blank; job is \"\" when left empty; permissions are the starter's suggestions, left out for Blank. The flow: New agent (the page's one solid primary) opens the Start a new agent Modal with Blank first, Templates opens it with the starters first; a pick closes it and opens the setup Drawer on a new Draft, filled in from the starter (name, job, icon, model, suggested permissions) or empty for Blank. Create agent adds it to the list as a Draft and opens its detail Drawer; Cancel discards it."
         },
         "onAction": {
           "type": "function",

@@ -65,6 +65,7 @@ import type {
   AgentsListRunResult,
   AgentsListScreenProps,
   AgentsListStatus,
+  AgentsListNewAgent,
 } from "./AgentsListScreen.types";
 import styles from "./AgentsListScreen.module.css";
 
@@ -310,7 +311,7 @@ export function AgentsListScreen({
     if (loading || noAgents) return;
     function onKey(event: KeyboardEvent) {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof Element ? event.target : null;
       if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
       event.preventDefault();
       searchRef.current?.focus();
@@ -354,23 +355,34 @@ export function AgentsListScreen({
     const starter = AGENT_STARTERS.find((item) => item.id === setup.templateId);
     const known = agents.find((agent) => agent.owner.name === setup.owner)?.owner;
     const owner = known ?? (setup.owner === user.name ? { name: user.name, email: user.email, src: user.src } : { name: setup.owner });
+    const draft: AgentsListNewAgent = {
+      templateId: setup.templateId,
+      name,
+      job: setup.job.trim(),
+      owner,
+      model: setup.model,
+      permissions: starter?.permissions,
+    };
+    const id = `new-${copies.length + 1}`;
     setCopies((current) => [
       ...current,
       {
-        id: `new-${current.length + 1}`,
+        id,
         name,
-        job: setup.job.trim() || "No job yet",
+        job: draft.job || "No job yet",
         icon: starter?.icon,
         status: "draft",
         owner,
-        model: setup.model,
+        model: draft.model,
         created: "Created today",
         cost: 0,
-        permissions: starter?.permissions ?? [],
+        permissions: draft.permissions ?? [],
       },
     ]);
     setSetup(null);
-    onCreate?.(setup.templateId);
+    /* The new Draft's Drawer opens, so focus has a home once the setup Drawer closes. */
+    select(id);
+    onCreate?.(draft);
   }
 
   function changeFilter(next: AgentsListFilter) {

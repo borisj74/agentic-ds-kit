@@ -5,6 +5,7 @@ export type {
   AgentsListDestination,
   AgentsListFilter,
   AgentsListNavigateDetail,
+  AgentsListNewAgent,
   AgentsListPermissionLevel,
   AgentsListRun,
   AgentsListRunResult,
