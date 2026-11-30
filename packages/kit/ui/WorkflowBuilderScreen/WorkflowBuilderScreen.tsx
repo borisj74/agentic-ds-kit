@@ -170,6 +170,9 @@ const LIBRARY: Record<WorkflowStepKind, { type: WorkflowStepType; name: string; 
 };
 
 const KINDS = Object.keys(LIBRARY) as WorkflowStepKind[];
+
+/** What a connector meets at one end: a card (port on its border), another connector's line, or nothing. */
+type LinkEdge = "card" | "line" | "none";
 const PEOPLE = ["Alex Morgan", "Dana Whit", "Priya Shah"];
 
 /** The inspector fields per kind. Required fields left empty make a step Needs setup. */
@@ -765,20 +768,23 @@ export function WorkflowBuilderScreen({
   /* The path a test run took so far: its connectors take the brand colour. */
   const taken = new Set((testRun?.steps ?? []).filter((item) => item.status !== "pending").map((item) => item.stepId));
 
-  /* edges: whether a card sits right above (start) and below (end) the connector. Where one does, a port
-     sits on its border; where none does, that half of the line is left out. */
-  function insertPoint(slot: Slot, label: string, active = false, edges: { start: boolean; end: boolean } = { start: true, end: true }) {
+  /* edges: what the connector meets above (start) and below (end). "card": a port on the card's border and
+     a line to it. "line": a line to the edge, where it joins another connector (a path's label row, or the
+     split's merge). "none": that half of the line is left out. */
+  function insertPoint(slot: Slot, label: string, active = false, edges: { start: LinkEdge; end: LinkEdge } = { start: "card", end: "card" }) {
     const className = cx(
       styles.link,
       active && styles.linkActive,
       readOnly && styles.linkPlain,
-      !readOnly && !edges.start && styles.linkOpenStart,
-      !readOnly && !edges.end && styles.linkOpenEnd,
+      edges.start === "line" && styles.linkLineStart,
+      edges.end === "line" && styles.linkLineEnd,
+      !readOnly && edges.start === "none" && styles.linkOpenStart,
+      !readOnly && edges.end === "none" && styles.linkOpenEnd,
     );
     const ports = (
       <>
-        {edges.start ? <span className={cx(styles.port, styles.portStart)} aria-hidden="true" /> : null}
-        {edges.end ? <span className={cx(styles.port, styles.portEnd)} aria-hidden="true" /> : null}
+        {edges.start === "card" ? <span className={cx(styles.port, styles.portStart)} aria-hidden="true" /> : null}
+        {edges.end === "card" ? <span className={cx(styles.port, styles.portEnd)} aria-hidden="true" /> : null}
       </>
     );
     if (readOnly) return <div className={className} aria-hidden="true">{ports}</div>;
@@ -809,7 +815,7 @@ export function WorkflowBuilderScreen({
     move(step, event.key === "ArrowUp" ? -1 : 1);
   }
 
-  function renderList(list: WorkflowStep[], path: { label: string } | null, label: string) {
+  function renderList(list: WorkflowStep[], path: { label: string; merges: boolean } | null, label: string) {
     return (
       <ol className={styles.flow} role="list" aria-label={label}>
         {list.map((step, index) => {
@@ -821,6 +827,8 @@ export function WorkflowBuilderScreen({
           const eyebrow = path ? `${path.label}, step ${index + 1} · ${TYPE_WORD[step.type]}` : `Step ${index + 1} · ${TYPE_WORD[step.type]}`;
           const last = index === list.length - 1;
           const next = list[index + 1];
+          /* A Condition's paths merge back into the line after it, unless nothing follows (read-only, last step). */
+          const merges = !(readOnly && last && !path?.merges);
           return (
             <li key={step.id} className={styles.item} onKeyDown={(event) => stepKeys(event, step)} aria-current={isSelected ? "step" : undefined}>
               <Card
@@ -884,18 +892,20 @@ export function WorkflowBuilderScreen({
               </Card>
               {step.branches?.length ? (
                 <>
-                  {/* Org-chart connector: a port on the Condition card, a stem to a junction port, then one line per path with an elbow down to a port above its label. Decorative: the lists carry the structure. */}
+                  {/* Org-chart connector: a port on the Condition card and a short stem to one bar across the paths. Each path drops from the
+                      bar past its label to its first card, then rises back to a bar that meets the line into the next step.
+                      Stacked (narrow), a rail down the paths' left side instead. Decorative: the lists carry the structure. */}
                   <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
                     <span className={cx(styles.port, styles.portStart)} />
                     <span className={styles.stem} />
-                    <span className={cx(styles.port, styles.junction)} />
                   </div>
-                  <div className={styles.branches}>
+                  <div className={cx(styles.branches, taken.has(step.id) && styles.splitActive, merges && styles.branchesMerge)}>
                     {step.branches.map((branch, branchIndex) => {
                       const look = OUTCOME[branch.outcome];
                       const headingId = `${uid}-branch-${branch.id}`;
                       const pathLabel = `${look.label} path: ${branch.label}`;
                       const ran = Boolean(branch.steps[0] && taken.has(branch.steps[0].id));
+                      const empty = !branch.steps.length;
                       return (
                         <section
                           key={branch.id}
@@ -903,32 +913,39 @@ export function WorkflowBuilderScreen({
                           aria-labelledby={headingId}
                         >
                           <span className={styles.drop} aria-hidden="true" />
-                          <span className={cx(styles.port, styles.labelPort)} aria-hidden="true" />
+                          {empty ? null : <span className={cx(styles.port, styles.cardPort)} aria-hidden="true" />}
                           <h4 id={headingId} className={styles.branchHead}>
                             <Badge tone={look.tone} icon={look.icon} size="sm">
                               {look.label}
                             </Badge>
-                            <span>{branch.label}</span>
+                            <span className={styles.branchName}>{branch.label}</span>
                           </h4>
-                          {branch.steps.length ? (
-                            renderList(branch.steps, { label: look.label }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
-                          ) : readOnly ? (
-                            <p className={styles.summary}>No steps on this path.</p>
+                          {empty ? (
+                            <div className={styles.emptyPath}>
+                              {readOnly ? null : insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`, false, { start: "line", end: "line" })}
+                              <p className={styles.emptyNote}>No steps yet</p>
+                            </div>
                           ) : (
-                            insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`, false, { start: false, end: false })
+                            renderList(branch.steps, { label: look.label, merges }, `${pathLabel}, ${plural(branch.steps.length, "step")}`)
                           )}
+                          {merges ? (
+                            <>
+                              <span className={styles.tail} aria-hidden="true" />
+                              <span className={styles.rise} aria-hidden="true" />
+                            </>
+                          ) : null}
                         </section>
                       );
                     })}
                   </div>
                 </>
               ) : null}
-              {readOnly && last ? null : (
+              {readOnly && last && !path?.merges ? null : (
                 insertPoint(
                   { after: step.id },
                   `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`,
                   Boolean(next && taken.has(step.id) && taken.has(next.id)),
-                  { start: !step.branches?.length, end: !last },
+                  { start: step.branches?.length ? "line" : "card", end: last ? (path?.merges ? "line" : "none") : "card" },
                 )
               )}
             </li>
