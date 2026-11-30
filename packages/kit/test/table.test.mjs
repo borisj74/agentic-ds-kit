@@ -251,9 +251,9 @@ describe("Table CSS: frozen first column and header min-width", () => {
     assert.match(hit.body, /inset-inline-start:\s*0/);
   });
 
-  test("the edge uses border-subtle and shows only while scrolled sideways", () => {
-    const edge = rules.find((r) => /:first-child[^,]*::after/.test(r.selector) && /--border-subtle/.test(r.body));
-    assert.ok(edge, "an ::after edge in border-subtle");
+  test("the edge uses border-faint and shows only while scrolled sideways", () => {
+    const edge = rules.find((r) => /:first-child[^,]*::after/.test(r.selector) && /--border-faint/.test(r.body));
+    assert.ok(edge, "an ::after edge in border-faint");
     assert.match(edge.body, /opacity:\s*0/);
     const shown = rules.find((r) => /\[data-scrolled-x\]/.test(r.selector));
     assert.ok(shown);

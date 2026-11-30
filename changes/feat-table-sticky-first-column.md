@@ -1,6 +1,6 @@
 ### Changed
 
-- **Table freezes its first column when it scrolls sideways.** When a Table is wider than its region, the first header and body cells stay in place while the other columns scroll under them, on the row's own background. A thin `--border-subtle` line marks the frozen column's edge only while the table is scrolled sideways. No new prop; stacked tables (`stack`) are unchanged.
+- **Table freezes its first column when it scrolls sideways.** When a Table is wider than its region, the first header and body cells stay in place while the other columns scroll under them, on the row's own background. A thin `--border-faint` line marks the frozen column's edge only while the table is scrolled sideways. No new prop; stacked tables (`stack`) are unchanged.
 
 ### Fixed
 

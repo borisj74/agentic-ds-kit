@@ -296,7 +296,7 @@
   inset-block: 0;
   inset-inline-end: 0;
   width: var(--border-divider);
-  background-color: var(--border-subtle);
+  background-color: var(--border-faint);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--motion-interaction-duration) var(--motion-interaction-easing);
