@@ -507,7 +507,7 @@ export function AgentsListScreen({
     agent: <AgentCell label={agent.name} job={agent.job} icon={agent.icon} onOpen={() => select(agent.id)} />,
     status: <StatusBadge status={agent.status} />,
     owner: (
-      <Cell type="avatar" size="sm" name={agent.owner.name} src={agent.owner.src} label={agent.owner.name} text={!compact} />
+      <Cell type="avatar" size="sm" name={agent.owner.name} src={agent.owner.src} avatarTone={agent.owner.tone} label={agent.owner.name} text={!compact} />
     ),
     lastRun: <LastRunCell agent={agent} />,
     success:
@@ -707,7 +707,7 @@ export function AgentsListScreen({
         <ListView
           label={`Owner of ${selected.name}`}
           size="xs"
-          items={[{ id: "owner", primary: selected.owner.name, secondary: selected.owner.email, name: selected.owner.name, src: selected.owner.src }]}
+          items={[{ id: "owner", primary: selected.owner.name, secondary: selected.owner.email, name: selected.owner.name, src: selected.owner.src, avatarTone: selected.owner.tone }]}
         />
       </Section>
     </div>

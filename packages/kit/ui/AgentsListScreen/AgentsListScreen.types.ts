@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import type { AvatarTone } from "../Avatar/Avatar.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../SettingsPreferencesScreen/SettingsPreferencesScreen.types";
 
@@ -34,8 +35,8 @@ export interface AgentsListAgent {
   /** Lucide icon for the agent. Bot when omitted. */
   icon?: KitIcon;
   status: AgentsListStatus;
-  /** The person who answers for the agent. */
-  owner: { name: string; email?: string; src?: string };
+  /** The person who answers for the agent. tone is their Avatar fallback tint; left out, it is picked from the name. */
+  owner: { name: string; email?: string; src?: string; tone?: AvatarTone };
   /** The model it runs on, shown as given, like "Balanced". */
   model?: string;
   /** When it was made, shown as given, like "Created Mar 4". */

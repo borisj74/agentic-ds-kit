@@ -9,6 +9,9 @@ export type AvatarShape = "circle" | "square";
 /** A mark at the corner plus a word in the accessible name. Never colour alone. */
 export type AvatarPresence = "online" | "away" | "offline";
 
+/** Fallback tint. Left out, the tint comes from the name, so the same person always gets the same one. */
+export type AvatarTone = "neutral" | "info" | "success" | "warning" | "accent";
+
 /** Native span attributes the kit sets itself (or replaces with its own prop). */
 type AvatarOwnedKeys = "children" | "role" | "aria-label";
 
@@ -20,5 +23,7 @@ export interface AvatarProps extends Omit<ComponentPropsWithoutRef<"span">, Avat
   size?: AvatarSize;
   shape?: AvatarShape;
   presence?: AvatarPresence;
+  /** Fallback tint for initials. No effect while a photo shows. Default: picked from the name. */
+  tone?: AvatarTone;
   ref?: Ref<HTMLSpanElement>;
 }

@@ -1,3 +1,4 @@
+import type { AvatarTone } from "../Avatar/Avatar.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { BadgeTone } from "../Badge/Badge.types";
@@ -44,6 +45,8 @@ export interface ListViewItem {
   name?: string;
   src?: string;
   initials?: string;
+  /** The leading Avatar fallback tint. Default: picked from the name. */
+  avatarTone?: AvatarTone;
   icon?: KitIcon;
   /** Leading status dot when there is no avatar or icon. */
   dot?: ListViewDotTone;

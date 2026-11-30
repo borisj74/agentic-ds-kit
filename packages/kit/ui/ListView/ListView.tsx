@@ -262,6 +262,7 @@ export function ListView({
             name={item.name ?? item.primary}
             src={item.src}
             initials={item.initials}
+            tone={item.avatarTone}
             size={avatarSize}
           />
         </span>

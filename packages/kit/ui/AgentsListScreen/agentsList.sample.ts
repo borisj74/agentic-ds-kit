@@ -5,11 +5,14 @@ import type { AgentsListAgent, AgentsListUser, AgentsListWorkspace } from "./Age
 const NOW = Date.UTC(2026, 10, 20, 14, 0);
 const MIN = 60_000;
 
-const DANA = { name: "Dana Whit", email: "dana@northwind.example" };
-const SAM = { name: "Sam Okafor", email: "sam@northwind.example" };
-const LEE = { name: "Lee Park", email: "lee@northwind.example" };
-const RIO = { name: "Rio Santos", email: "rio@northwind.example" };
-const ALEX = { name: "Alex Morgan", email: "alex@northwind.example" };
+/* Each person has their own Avatar tone, with one warm tone (Rio). Lee shares info with Dana; their
+   rows never sit side by side. Alex keeps success, the tint the app nav's account row picks from the name. */
+type Owner = AgentsListAgent["owner"];
+const DANA: Owner = { name: "Dana Whit", email: "dana@northwind.example", tone: "info" };
+const SAM: Owner = { name: "Sam Okafor", email: "sam@northwind.example", tone: "neutral" };
+const LEE: Owner = { name: "Lee Park", email: "lee@northwind.example", tone: "info" };
+const RIO: Owner = { name: "Rio Santos", email: "rio@northwind.example", tone: "accent" };
+const ALEX: Owner = { name: "Alex Morgan", email: "alex@northwind.example", tone: "success" };
 
 const STANDARD_PERMISSIONS: AgentsListAgent["permissions"] = [
   { id: "read", label: "Read invoices and customers", level: "auto" },

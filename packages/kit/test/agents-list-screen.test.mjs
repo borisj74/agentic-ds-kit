@@ -73,6 +73,20 @@ describe("AgentsListScreen", () => {
     }
   });
 
+  test("each sample owner has their own Avatar tone, with one warm tone", () => {
+    const tones = Object.fromEntries(SAMPLE_AGENTS.map((agent) => [agent.owner.name, agent.owner.tone]));
+    assert.deepEqual(tones, {
+      "Dana Whit": "info",
+      "Sam Okafor": "neutral",
+      "Lee Park": "info",
+      "Rio Santos": "accent",
+      "Alex Morgan": "success",
+    });
+    const out = render();
+    assert.match(out, /_tintInfo_[^"]*" role="img" aria-label="Dana Whit"/);
+    assert.match(out, /_tintHighlight_[^"]*" role="img" aria-label="Rio Santos"/);
+  });
+
   test("a draft's switch is disabled", () => {
     const out = render();
     assert.match(out, /<button[^>]*aria-label="Tax on"[^>]*disabled=""|<button[^>]*disabled=""[^>]*aria-label="Tax on"/);

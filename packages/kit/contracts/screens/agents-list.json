@@ -44,7 +44,7 @@
     "agents": {
       "type": "array",
       "required": false,
-      "shape": "{ id, name, job, icon?, status: \"active\" | \"paused\" | \"needs-attention\" | \"draft\", owner: { name, email?, src? }, model?, created?, lastRun?: { when, at, result: \"succeeded\" | \"failed\" | \"running\", runId? }, successRate?, cost?, stats?: { runs, avgTime }, recentRuns?: { id, title, when, result, duration? }[], pendingPlan?: { id, title, steps, proposedAt }, permissions?: { id, label, level: \"auto\" | \"ask\" | \"never\" }[], issue? }[]",
+      "shape": "{ id, name, job, icon?, status: \"active\" | \"paused\" | \"needs-attention\" | \"draft\", owner: { name, email?, src?, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"accent\" }, model?, created?, lastRun?: { when, at, result: \"succeeded\" | \"failed\" | \"running\", runId? }, successRate?, cost?, stats?: { runs, avgTime }, recentRuns?: { id, title, when, result, duration? }[], pendingPlan?: { id, title, steps, proposedAt }, permissions?: { id, label, level: \"auto\" | \"ask\" | \"never\" }[], issue? }[]",
       "note": "Every agent in the workspace. Active and Needs attention are on; Paused is off; a Draft's Switch is disabled. when is shown as given; at (epoch ms) sorts Last run. successRate is 0 to 100 over 7 days; cost is this month in US dollars. issue on a needs-attention agent puts a warning Alert above the list that names it, with Open <agent> and View runs. The screen keeps this visit's switches, duplicates and deletes on a working copy. Sample Northwind billing agents when omitted."
     },
     "selectedId": {

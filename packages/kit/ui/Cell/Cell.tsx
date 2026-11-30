@@ -101,6 +101,7 @@ export function Cell({
   name,
   src,
   initials,
+  avatarTone,
   people,
   icon,
   tone = "neutral",
@@ -152,7 +153,7 @@ export function Cell({
 
   let visual: ReactNode = null;
   if (type === "avatar") {
-    visual = <Avatar name={personName} src={src} initials={initials} size={size} />;
+    visual = <Avatar name={personName} src={src} initials={initials} tone={avatarTone} size={size} />;
   } else if (type === "avatarGroup" && people && people.length > 0) {
     visual = <AvatarGroup items={people} size={size} max={3} ariaLabel={label} />;
   } else if (type === "file") {

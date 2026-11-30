@@ -98,6 +98,21 @@ describe("Avatar", () => {
     const b = render(h(kit.Avatar, { name: "Ana Ruiz" }));
     assert.equal(a, b);
   });
+
+  test("tone picks the fallback tint; without it the name's tint stays", () => {
+    const tint = (props) => render(h(kit.Avatar, { name: "Dana Whit", ...props })).match(/_tint[A-Za-z]+_/)[0];
+    assert.match(tint({}), /_tintHighlight_/);
+    assert.match(tint({ tone: "neutral" }), /_tintNeutral_/);
+    assert.match(tint({ tone: "info" }), /_tintInfo_/);
+    assert.match(tint({ tone: "success" }), /_tintSuccess_/);
+    assert.match(tint({ tone: "warning" }), /_tintWarning_/);
+    assert.match(tint({ tone: "accent" }), /_tintHighlight_/);
+  });
+
+  test("tone does not touch a photo", () => {
+    const html = render(h(kit.Avatar, { name: "Dana Whit", src: "/dana.jpg", tone: "info" }));
+    assert.ok(!/_tint/.test(html));
+  });
 });
 
 describe("AvatarGroup", () => {
