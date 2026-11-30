@@ -543,3 +543,23 @@
   grid-column: 1 / -1;
   justify-content: center;
 }
+
+/* Live: a message that arrives after the first render opens (useArrivalGlide), then its content
+   fades and lifts about 80ms later. Opacity and transform only. Reduced motion: none. */
+.message[data-arrived] {
+  animation: chat-arrive var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-100) + var(--motion-duration-100) * 2 / 3);
+}
+
+@keyframes chat-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message[data-arrived] {
+    animation: none;
+  }
+}

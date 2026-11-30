@@ -685,13 +685,14 @@
   }
 }
 
-/* Live: a row that shows up after the first render rises in, then a brand wash fades once. Reduced motion zeroes both durations. */
+/* Live: a row that shows up after the first render opens, its content rises in, then a brand wash fades once. Opacity and transform only (no blur on whole rows). Reduced motion zeroes both durations. */
 .agentEvent[data-arrived] {
   animation:
     feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
     feed-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
-  /* Rows that arrive together come in one after another. */
-  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-100));
+  /* The row's height opens first (useArrivalGlide); its content fades and lifts about 80ms later.
+     Rows that arrive together come in one after another, --motion-duration-100 apart. */
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-100) + var(--motion-duration-100) * 2 / 3);
 }
 
 @keyframes feed-arrive {

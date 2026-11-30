@@ -23,6 +23,7 @@ import { Alert } from "../Alert";
 import { ApprovalCard } from "../ApprovalCard";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import { BlurCrossfade } from "../BlurCrossfade";
 import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
 import type { KitIcon } from "../Button/lucideName";
@@ -342,9 +343,12 @@ function IncidentTimelineView({
       <Badge size="sm" appearance={severity.appearance} tone={severity.tone} icon={Flame}>
         {severity.label}
       </Badge>
-      <Badge size="sm" tone={state.tone} icon={state.icon}>
-        {state.label}
-      </Badge>
+      {/* The status flip (Investigating, Mitigated, Resolved) crossfades over the enter tokens. */}
+      <BlurCrossfade className={styles.flip} contentKey={status}>
+        <Badge size="sm" tone={state.tone} icon={state.icon}>
+          {state.label}
+        </Badge>
+      </BlurCrossfade>
       <span className={styles.metaText}>
         Started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
         <span aria-hidden="true"> · </span>

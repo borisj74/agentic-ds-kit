@@ -8,7 +8,7 @@ import { Button } from "../Button";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
-import { arrivalProps, useArrivals } from "../shared/useArrivals";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import { agentSteps, groupByDay, plural, timeLabel, timeOf, undoLeft } from "./activityFeed.logic";
 import type { ActivityAgentEvent, ActivityAgentItem, ActivityAgentMarker, ActivityFeedAgentProps } from "./ActivityFeed.types";
 import styles from "./ActivityFeed.module.css";
@@ -123,6 +123,8 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
 
   // Rows that show up after the first render slide in once with a short highlight; a page loads still.
   const arrived = useArrivals(events.map((event) => event.id));
+  const daysRef = useRef<HTMLDivElement>(null);
+  useArrivalGlide(daysRef, arrived);
 
   function renderMarker(marker: ActivityAgentMarker, last: boolean) {
     const time = typeof marker.at === "number" ? marker.at : Date.parse(marker.at);
@@ -281,7 +283,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     body = <Empty outlined icon="Activity" title="No steps yet" description="Steps your agents take show here as they happen." />;
   } else {
     body = (
-      <div className={styles.agentDays}>
+      <div ref={daysRef} className={styles.agentDays}>
         {days.map((day) => (
           <section key={day.key} className={styles.agentDay} aria-labelledby={`${uid}-day-${day.key}`}>
             <h3 id={`${uid}-day-${day.key}`} className={styles.agentDayTitle}>

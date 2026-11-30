@@ -280,7 +280,7 @@ function effectVars() {
     "  --motion-page-duration: var(--motion-duration-500);",
     "  --motion-page-easing: var(--motion-ease-emphasized);",
     "  --motion-enter-duration: var(--motion-duration-400);",
-    "  --motion-enter-easing: var(--motion-ease-out);",
+    "  --motion-enter-easing: var(--motion-ease-emphasized);",
     "  --motion-exit-duration: var(--motion-duration-300);",
     "  --motion-exit-easing: var(--motion-ease-in);",
     "  --motion-tick-duration: var(--motion-duration-600);",
