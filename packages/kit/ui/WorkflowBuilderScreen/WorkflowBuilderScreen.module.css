@@ -147,6 +147,14 @@
   overflow: auto;
 }
 
+/* The library lists on the card surface, like ListView drill rows everywhere else, so the rows'
+   rounded --surface-muted hover and the focus ring read against it (on the tinted canvas they vanished).
+   Descriptions wrap to at most two lines at the sidebar width: the sample copy is written to fit. */
+.libraryBody {
+  padding-inline: var(--space-2);
+  background-color: var(--surface-card);
+}
+
 .canvas {
   min-width: 0;
   min-height: 0;
@@ -215,13 +223,16 @@
   margin-block-start: var(--space-2);
 }
 
-/* Connector between steps: a line through the middle, with the + insert point on it. */
+/* Connector between steps: one line from card edge to card edge, with the + insert point on it.
+   Where the line meets a card a hollow port sits centred on the card's border and the line ends
+   under it. With no card above (after a Condition's paths) or below (the last step) the line
+   starts or ends under the + instead, so it never runs into empty canvas. */
 .link {
   position: relative;
   display: flex;
   justify-content: center;
-  min-height: var(--space-6);
-  padding-block: var(--space-2);
+  min-height: var(--space-8);
+  padding-block: var(--space-4);
 }
 
 .link::before {
@@ -232,20 +243,60 @@
   border-inline-start: var(--border-200) solid var(--border-strong);
 }
 
+.linkOpenStart::before {
+  inset-block-start: 50%;
+}
+
+.linkOpenEnd::before {
+  inset-block-end: 50%;
+}
+
+.linkActive {
+  --connector: var(--border-brand);
+}
+
 .linkActive::before {
   border-inline-start-color: var(--border-brand);
 }
 
+/* The hollow port: card fill, ringed in the line's colour and weight, centred on the card's border
+   (the link's edge is the card's outer edge, so pull back half the border to its centre line). */
+.port {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: calc(50% - var(--space-2) / 2);
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  box-sizing: border-box;
+  border: var(--border-200) solid var(--connector, var(--border-strong));
+  border-radius: var(--radius-full);
+  background-color: var(--surface-card);
+}
+
+.portStart {
+  inset-block-start: calc(var(--space-2) / -2 - var(--border-surface) / 2);
+}
+
+.portEnd {
+  inset-block-end: calc(var(--space-2) / -2 - var(--border-surface) / 2);
+}
+
+/* The + covers the line: an opaque card-coloured backing with the Button's own radius, above the
+   line and the ports. The canvas pads the flow, so the + never reaches a panel edge. */
 .linkButton {
   position: relative;
+  z-index: 1;
   display: inline-flex;
-  border-radius: var(--radius-control-md);
+  border-radius: var(--radius-control-sm);
   background: var(--surface-card);
 }
 
-/* Org-chart connector under a Condition: a stem to a node, then from the node a line that splits
-   and drops into each path with a rounded elbow. Decorative (aria-hidden). */
+/* Org-chart connector under a Condition: a port on the card's bottom border, a stem down to the
+   paths, then each path's half of one line with a rounded elbow down into it. The stem overlaps the
+   paths' line by its own weight so the T is one joined stroke, with no node on the joint.
+   Decorative (aria-hidden). */
 .split {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -253,19 +304,16 @@
 
 .stem {
   width: var(--border-200);
-  height: var(--space-4);
+  height: calc(var(--space-4) + var(--border-200));
+  margin-block-end: calc(var(--border-200) * -1);
   background-color: var(--border-strong);
 }
 
-.node {
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background-color: var(--border-strong);
+.splitActive {
+  --connector: var(--border-brand);
 }
 
-.splitActive .stem,
-.splitActive .node {
+.splitActive .stem {
   background-color: var(--border-brand);
 }
 

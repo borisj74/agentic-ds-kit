@@ -155,18 +155,18 @@ const GROUPS: { id: WorkflowStepType; label: string }[] = [
 
 /** The step library: every kind, its group, its default name and what it does. */
 const LIBRARY: Record<WorkflowStepKind, { type: WorkflowStepType; name: string; icon: KitIcon; description: string }> = {
-  "invoice-overdue": { type: "trigger", name: "Invoice overdue", icon: FileClock, description: "When an invoice passes its due date" },
-  "payment-failed": { type: "trigger", name: "Payment failed", icon: CreditCard, description: "When a card payment is declined" },
+  "invoice-overdue": { type: "trigger", name: "Invoice overdue", icon: FileClock, description: "An invoice is past due" },
+  "payment-failed": { type: "trigger", name: "Payment failed", icon: CreditCard, description: "A card payment is declined" },
   schedule: { type: "trigger", name: "Schedule", icon: CalendarClock, description: "On a set day and time" },
-  dunning: { type: "agent", name: "Dunning agent", icon: BellRing, description: "Retries payments and sends reminders" },
-  collections: { type: "agent", name: "Collections agent", icon: HandCoins, description: "Opens a case for unpaid balances" },
+  dunning: { type: "agent", name: "Dunning agent", icon: BellRing, description: "Retries and sends reminders" },
+  collections: { type: "agent", name: "Collections agent", icon: HandCoins, description: "Opens a case for a balance" },
   refunds: { type: "agent", name: "Refunds agent", icon: Undo2, description: "Checks and issues refunds" },
-  "send-email": { type: "action", name: "Send email", icon: Mail, description: "Email a contact from a template" },
+  "send-email": { type: "action", name: "Send email", icon: Mail, description: "Email from a template" },
   "create-task": { type: "action", name: "Create task", icon: ListTodo, description: "Assign a task to a person" },
-  "update-customer": { type: "action", name: "Update customer", icon: UserPen, description: "Change a field on the customer" },
+  "update-customer": { type: "action", name: "Update customer", icon: UserPen, description: "Change a customer field" },
   condition: { type: "logic", name: "Condition", icon: GitBranch, description: "Split into Yes and No paths" },
-  wait: { type: "logic", name: "Wait", icon: Hourglass, description: "Pause for a number of days" },
-  approval: { type: "logic", name: "Approval", icon: UserCheck, description: "A person approves before it goes on" },
+  wait: { type: "logic", name: "Wait", icon: Hourglass, description: "Pause for a few days" },
+  approval: { type: "logic", name: "Approval", icon: UserCheck, description: "A person signs off first" },
 };
 
 const KINDS = Object.keys(LIBRARY) as WorkflowStepKind[];
@@ -748,7 +748,6 @@ export function WorkflowBuilderScreen({
           groups={GROUPS}
           items={libraryItems}
           interaction="drill"
-          truncate="secondary"
           onOpen={(id) => insert(id as WorkflowStepKind)}
           empty={{ title: "No steps match", description: "Try another word, like email or wait." }}
         />
@@ -766,10 +765,25 @@ export function WorkflowBuilderScreen({
   /* The path a test run took so far: its connectors take the brand colour. */
   const taken = new Set((testRun?.steps ?? []).filter((item) => item.status !== "pending").map((item) => item.stepId));
 
-  function insertPoint(slot: Slot, label: string, active = false) {
-    if (readOnly) return <div className={cx(styles.link, active && styles.linkActive)} aria-hidden="true" />;
+  /* edges: whether a card sits right above (start) and below (end) the connector. Where one does, a port
+     sits on its border; where none does, the line starts or ends under the + (or at the link's edge when read-only). */
+  function insertPoint(slot: Slot, label: string, active = false, edges: { start: boolean; end: boolean } = { start: true, end: true }) {
+    const className = cx(
+      styles.link,
+      active && styles.linkActive,
+      !readOnly && !edges.start && styles.linkOpenStart,
+      !readOnly && !edges.end && styles.linkOpenEnd,
+    );
+    const ports = (
+      <>
+        {edges.start ? <span className={cx(styles.port, styles.portStart)} aria-hidden="true" /> : null}
+        {edges.end ? <span className={cx(styles.port, styles.portEnd)} aria-hidden="true" /> : null}
+      </>
+    );
+    if (readOnly) return <div className={className} aria-hidden="true">{ports}</div>;
     return (
-      <div className={cx(styles.link, active && styles.linkActive)}>
+      <div className={className}>
+        {ports}
         <span className={styles.linkButton}>
           <DropdownMenu
             ariaLabel={label}
@@ -871,10 +885,10 @@ export function WorkflowBuilderScreen({
               </Card>
               {step.branches?.length ? (
                 <>
-                  {/* Org-chart connector: a stem from the Condition card to a node, then an elbow into each path. Decorative: the lists carry the structure. */}
+                  {/* Org-chart connector: a port on the Condition card, a stem, then one line with an elbow into each path. Decorative: the lists carry the structure. */}
                   <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
+                    <span className={cx(styles.port, styles.portStart)} />
                     <span className={styles.stem} />
-                    <span className={styles.node} />
                   </div>
                   <div className={styles.branches}>
                     {step.branches.map((branch, branchIndex) => {
@@ -900,7 +914,7 @@ export function WorkflowBuilderScreen({
                           ) : readOnly ? (
                             <p className={styles.summary}>No steps on this path.</p>
                           ) : (
-                            insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`)
+                            insertPoint({ branch: branch.id }, `Add step to the ${look.label} path`, false, { start: false, end: false })
                           )}
                         </section>
                       );
@@ -913,6 +927,7 @@ export function WorkflowBuilderScreen({
                   { after: step.id },
                   `Add step after ${step.name}${step.branches?.length ? ", after both paths" : ""}`,
                   Boolean(next && taken.has(step.id) && taken.has(next.id)),
+                  { start: !step.branches?.length, end: !last },
                 )
               )}
             </li>
@@ -1296,7 +1311,7 @@ export function WorkflowBuilderScreen({
                     <span className={styles.frameMeta}>{loading ? "Loading" : libraryCount}</span>
                   </span>
                 </div>
-                <div className={styles.panelBody}>{library}</div>
+                <div className={cx(styles.panelBody, styles.libraryBody)}>{library}</div>
               </aside>
             ) : null}
             <section className={cx("layout-content", styles.flowColumn)} aria-labelledby={ids.flowHeading}>
