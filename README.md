@@ -53,7 +53,7 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 <!-- catalog:counts -->
 - 144 components
 - 12 blocks
-- 5 screens
+- 6 screens
 - 16 patterns
 
 Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirectory
@@ -98,7 +98,7 @@ Deprecated blocks are still exported but not listed here; the deprecated line ab
 A screen is a whole page exported from the kit (`"group": "screen"`, contracts in `packages/kit/contracts/screens/`). Import it once, pass your data and callbacks; it brings its own nav and `<main>`, and its loading and empty states are built in. Don't wrap it in another `<main>`. `npx agentic-ds-kit add <screen>` copies nothing and prints the import. See them on the docs site at `/screens`.
 
 <!-- catalog:screens -->
-SettingsPreferencesScreen, AgentsListScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen
+SettingsPreferencesScreen, AgentsListScreen, CustomerDetailScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen
 <!-- /catalog:screens -->
 
 ### Patterns

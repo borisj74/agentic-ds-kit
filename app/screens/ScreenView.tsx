@@ -25,6 +25,9 @@ const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "filtered-empty", label: "Filtered empty" },
   { value: "create-agent", label: "Create agent" },
   { value: "new-agent-setup", label: "New agent setup" },
+  { value: "past-due", label: "Past due" },
+  { value: "invoices-tab", label: "Invoices tab" },
+  { value: "activity-tab", label: "Activity tab" },
 ];
 
 function List({ items }: { items?: string[] }) {
@@ -55,7 +58,7 @@ export function ScreenView({ slug }: { slug: string }) {
   // Only the page states this screen's contract lists (states.page).
   const stateItems = STATE_ITEMS.filter((item) => doc?.contract.states.page?.includes(item.value)).map((item) => ({
     id: item.value,
-    label: item.label,
+    label: doc?.stateLabels?.[item.value] ?? item.label,
   }));
   // ?state=<id> keeps the link shareable; back and forward step through the states picked.
   const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));

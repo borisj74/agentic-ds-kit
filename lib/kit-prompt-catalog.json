@@ -15674,6 +15674,103 @@
       }
     },
     {
+      "id": "customer-detail",
+      "group": "screen",
+      "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a Breadcrumb (Customers / the customer), the customer's square Avatar beside a PageHeader with the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). A warning Alert when the account is past due, four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then Tabs beside an account rail: Overview (an overdue Alert, Contacts, Billing details, Notes), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail holds the account owner, tags, the next renewal and quick actions. Pass the customer and callbacks; loading and not found are built in.",
+      "useWhen": [
+        "one customer's page in a billing app: how the account is doing, what it owes and who to talk to",
+        "the invoices, subscriptions and history of one customer in tabs, with the agents that act on the account",
+        "you want the whole page done, with past-due, loading and not-found states, and only need to pass data and callbacks"
+      ],
+      "doNotUseWhen": [
+        "a list of customers to pick from — start from the list-detail pattern",
+        "one invoice as a document — InvoiceDocument",
+        "a customer's billing schedule on its own — BillingSchedule",
+        "the plan and usage page a customer sees about themselves — UsageBilling"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; Run agent is the only one",
+        "Do not show status, an overdue invoice or health by colour alone",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "customer": {
+          "type": "object",
+          "required": false,
+          "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email <billing contact>. The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
+        },
+        "invoices": {
+          "type": "array",
+          "required": false,
+          "note": "Newest first. at and dueAt (epoch ms) sort the Issued and Due columns; date, due and late are shown as given. Overdue invoices drive the Balance due badge and hint, the Overview Alert and the past-due Alert. The row menu has View and Download PDF, plus Send reminder on open and overdue invoices and Void on open, overdue and draft ones. Sample invoices when omitted."
+        },
+        "subscriptions": {
+          "type": "array",
+          "required": false,
+          "note": "One Card each with seats, price per interval and the renewal date (Trial ends for trialing, Ends for canceled). Sample subscriptions when omitted."
+        },
+        "activity": {
+          "type": "array",
+          "required": false,
+          "note": "Newest first. day is the group the row sits under (\"Today\", \"Nov 17\"), shown as given in the order the rows first use it. type picks the icon (CreditCard, CircleX in danger, Mail, Bot, FileText, StickyNote); the title says what happened. Sample activity when omitted."
+        },
+        "agents": {
+          "type": "array",
+          "required": false,
+          "note": "The agents that work on this customer, with the Agents list status words. View run (with runId) and Open agent go through onNavigate. Sample Dunning, Collections and Refunds when omitted."
+        },
+        "tab": {
+          "type": "enum",
+          "values": [
+            "overview",
+            "invoices",
+            "subscriptions",
+            "activity",
+            "agents"
+          ],
+          "required": false,
+          "note": "The open tab. Left out, the screen keeps it, starting on Overview."
+        },
+        "onTabChange": {
+          "type": "function",
+          "required": false,
+          "note": "(tab) => void. A tab, or View invoices in an Alert."
+        },
+        "onAction": {
+          "type": "function",
+          "required": false,
+          "note": "(action, id?) => void. action is \"email\" | \"run-agent\" from the header; \"pause-billing\" | \"resume-billing\" | \"export\" | \"delete\" from its row menu (Delete asks first in a kit AlertDialog and fires on Delete customer); \"view-invoice\" | \"download-invoice\" | \"send-reminder\" | \"void-invoice\" with the invoice id; \"email-contact\" with the contact id; \"add-note\" from Notes; \"create-invoice\" | \"send-statement\" | \"log-call\" from Quick actions. Pause billing adds a Billing paused Badge until Resume billing."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\"), \"customers\" from the breadcrumb and Back to customers, or from the Agents tab \"run\" ({ agentId, runId }: Run / Handoffs) and \"agent\" ({ agentId })."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Same shape as SettingsPreferencesScreen. Example person when omitted."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The breadcrumb and the title stay (Badges left out, actions disabled); the Scorecards, the tab and the rail are Skeletons; main is aria-busy."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
+    },
+    {
       "id": "plan-review",
       "group": "screen",
       "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
