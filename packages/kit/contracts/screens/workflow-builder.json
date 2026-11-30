@@ -5,7 +5,7 @@
   "summary": "Build a workflow step by step, with Yes and No paths and a test run.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail: the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow in a frame like DocumentPreview's (a top bar with the workflow name, the step and branch counts and zoom, over a tinted canvas): an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side under an org-chart connector) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert says how many steps need setup, with Set up next and Show all (the per-step list). Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
+  "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace--start-rail of three framed panels (border, radius and a header bar like ReviewQueue's, bodies on a tinted canvas, --grid-gutter-md apart): the step library (a searchable ListView grouped by Triggers, Agents, Actions and Logic), the flow in a frame like DocumentPreview's (a top bar with the workflow name and the step and branch counts): an ordered list of kit Cards with the step's icon, name, a one-line summary, a status Badge with a word, Configure and a step menu; a + insert point between steps; a Condition's Yes and No paths side by side under an org-chart connector) and the inspector rail (the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial and Agent permissions link, and Delete step). A warning Alert says how many steps need setup, with Set up next and Show all (the per-step list). Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
   "import": "import { WorkflowBuilderScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "people build or edit an automation that mixes a trigger, agents, actions, conditions, waits and approvals",
@@ -161,9 +161,9 @@
     "element": "div",
     "requirements": [
       "Renders its own main landmark named Workflow builder: the workflow name; the app nav is an aside named App. Don't wrap the screen in another main",
-      "PageHeader title is the page h1; the library, the flow (a visually hidden heading) and the inspector each have an h2",
+      "PageHeader title is the page h1",
       "The flow is an ordered list named with the workflow and its step count; each step's eyebrow says Step n and its type, and branch steps are in their own ordered list named Yes path or No path with the path's label",
-      "The flow sits under an h2 (Flow: the workflow name) beside the step and branch counts; Zoom out and Zoom in are named IconButtons and the zoom level is an output with aria-live",
+      "Each panel has an h2 in its header bar: Steps with the step count, Flow: the workflow name with the step and branch counts, and the open step's name (or Test run, or Step settings) with Close",
       "Connector lines and the node are aria-hidden: the ordered lists and the path names carry the structure",
       "Insert points are menu buttons named Add step after the step (after both paths for a Condition), or Add step to the Yes or No path when it is empty",
       "Configure is named Configure and the step name, is aria-pressed when its step is open, and the open step's list item has aria-current=step",
@@ -177,8 +177,8 @@
     ]
   },
   "responsive": [
-    "Wide (--grid-breakpoint-lg and wider): the app nav on the canvas, then layout-workspace--start-rail: the library (--layout-sidebar), the flow frame (its canvas scrolls under the top bar; cards up to --grid-width-sm, centred) and the inspector rail (--layout-rail); each column scrolls on its own",
-    "Below --grid-breakpoint-lg: the library opens in a left kit Drawer from Step library above the flow",
+    "Wide (--grid-breakpoint-lg and wider): the app nav on the canvas, then layout-workspace--start-rail with three framed panels --grid-gutter-md apart: the library (--layout-sidebar), the flow (its canvas scrolls under its header bar; cards up to --grid-width-sm, centred) and the inspector (--layout-rail); each panel body scrolls on its own",
+    "Below --grid-breakpoint-lg: the library opens in a left kit Drawer from Step library in the flow's header bar, and the inspector panel shows only with a step or the test run open",
     "Below --grid-breakpoint-md: the nav opens from an IconButton named Menu, and the inspector and test run open in a right Drawer that fills the screen below --grid-breakpoint-sm; the flow stays one column",
     "A Condition's paths sit side by side (layout-split) and stack when the flow column is narrow",
     "Dark mode follows the root theme; semantic tokens only"

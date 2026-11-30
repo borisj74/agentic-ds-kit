@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -41,8 +41,6 @@ import {
   UserPen,
   Workflow as WorkflowIcon,
   X,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import { AgentTrail } from "../AgentTrail";
 import type { AgentTrailStep } from "../AgentTrail/AgentTrail.types";
@@ -235,10 +233,6 @@ const FIELDS: Record<WorkflowStepKind, FieldDef[]> = {
 
 const PERMISSION_DEFAULT: WorkflowPermission = "risk";
 
-/* The flow's zoom, in the same steps as DocumentPreview. */
-const ZOOM_MIN = 50;
-const ZOOM_MAX = 150;
-const ZOOM_STEP = 25;
 
 function text(config: WorkflowStep["config"], key: string): string {
   const value = config?.[key];
@@ -452,7 +446,6 @@ export function WorkflowBuilderScreen({
   const [spoken, setSpoken] = useState("");
   const [issueAt, setIssueAt] = useState(0);
   const [showIssues, setShowIssues] = useState(false);
-  const [zoom, setZoom] = useState(100);
   /* Focus to move after the next render: a step's Configure, the inspector heading, or the flow heading. */
   const focusNext = useRef<string | null>(null);
 
@@ -728,6 +721,8 @@ export function WorkflowBuilderScreen({
     icon: LIBRARY[kind].icon,
     group: LIBRARY[kind].type,
   }));
+
+  const libraryCount = needle ? `${libraryItems.length} of ${KINDS.length}` : `${KINDS.length} steps`;
 
   const library = (
     <div className={styles.library}>
@@ -1099,14 +1094,6 @@ export function WorkflowBuilderScreen({
     const entry = LIBRARY[step.kind];
     return (
       <div className={styles.inspector}>
-        {inDrawer ? null : (
-          <div className={styles.inspectorHead}>
-            <h2 id={ids.inspectorHeading} tabIndex={-1} className={styles.inspectorTitle}>
-              {step.name}
-            </h2>
-            <IconButton icon={X} ariaLabel="Close step settings" appearance="ghost" mode="neutral" size="sm" onClick={() => select(null)} />
-          </div>
-        )}
         <div className={styles.inspectorMeta}>
           <StatusBadge status={step.status} />
           {/* In the Drawer its eyebrow already says the type. */}
@@ -1195,17 +1182,9 @@ export function WorkflowBuilderScreen({
     focusNext.current = ids.configure(id);
   }
 
-  function testPanel(inDrawer: boolean) {
+  function testPanel() {
     return (
       <div className={styles.inspector}>
-        {inDrawer ? null : (
-          <div className={styles.inspectorHead}>
-            <h2 id={ids.inspectorHeading} tabIndex={-1} className={styles.inspectorTitle}>
-              Test run
-            </h2>
-            <IconButton icon={X} ariaLabel="Close test run" appearance="ghost" mode="neutral" size="sm" onClick={() => setPanel("inspector")} />
-          </div>
-        )}
         <Alert variant={runAlert.variant} title={runAlert.title}>
           {runAlert.body}
         </Alert>
@@ -1238,7 +1217,7 @@ export function WorkflowBuilderScreen({
 
   const railBody =
     panel === "test" && !loading && !empty
-      ? testPanel(false)
+      ? testPanel()
       : selected
         ? inspector(selected, false)
         : (
@@ -1250,6 +1229,16 @@ export function WorkflowBuilderScreen({
               description={readOnly ? "View on a step shows its settings here." : "Configure on a step opens its settings here. Add steps from the library or the + between steps."}
             />
           );
+
+  /* The rail's header bar: the step's name or Test run, and Close. */
+  const railTest = panel === "test" && !loading && !empty;
+  const railTitle = railTest ? "Test run" : selected ? selected.name : "Step settings";
+  const railCloseLabel = railTest ? "Close test run" : selected ? "Close step settings" : null;
+
+  function closeRail() {
+    if (railTest) setPanel("inspector");
+    else select(null);
+  }
 
   const showLibraryRail = !compact && !narrow && !readOnly;
   /* Below --grid-breakpoint-lg the library opens in a Drawer from the flow's top bar. */
@@ -1298,11 +1287,16 @@ export function WorkflowBuilderScreen({
             )}
           >
             {showLibraryRail ? (
-              <aside className={cx(styles.rail, styles.startRail)} aria-labelledby={`${uid}-library-heading`}>
-                <h2 id={`${uid}-library-heading`} className={styles.railTitle}>
-                  Steps
-                </h2>
-                {library}
+              <aside className={styles.frame} aria-labelledby={`${uid}-library-heading`}>
+                <div className={styles.frameBar}>
+                  <span className={styles.frameTitle}>
+                    <h2 id={`${uid}-library-heading`} className={styles.frameName}>
+                      Steps
+                    </h2>
+                    <span className={styles.frameMeta}>{loading ? "Loading" : libraryCount}</span>
+                  </span>
+                </div>
+                <div className={styles.panelBody}>{library}</div>
               </aside>
             ) : null}
             <section className={cx("layout-content", styles.flowColumn)} aria-labelledby={ids.flowHeading}>
@@ -1320,40 +1314,24 @@ export function WorkflowBuilderScreen({
                   </span>
                   <span className={styles.frameControls}>
                     {libraryButton}
-                    {libraryButton ? <span className={styles.divider} aria-hidden="true" /> : null}
-                    <IconButton
-                      icon={ZoomOut}
-                      ariaLabel="Zoom out"
-                      size="sm"
-                      appearance="ghost"
-                      mode="neutral"
-                      disabled={loading || empty || zoom <= ZOOM_MIN}
-                      onClick={() => setZoom((value) => Math.max(ZOOM_MIN, value - ZOOM_STEP))}
-                    />
-                    <output className={styles.zoom} aria-live="polite" aria-label={`Zoom ${zoom}%`}>
-                      {zoom}%
-                    </output>
-                    <IconButton
-                      icon={ZoomIn}
-                      ariaLabel="Zoom in"
-                      size="sm"
-                      appearance="ghost"
-                      mode="neutral"
-                      disabled={loading || empty || zoom >= ZOOM_MAX}
-                      onClick={() => setZoom((value) => Math.min(ZOOM_MAX, value + ZOOM_STEP))}
-                    />
                   </span>
                 </div>
-                <div className={styles.canvas}>
-                  <div className={styles.zoomed} style={{ "--flow-zoom": zoom / 100 } as CSSProperties}>
-                    {flow}
-                  </div>
-                </div>
+                <div className={styles.canvas}>{flow}</div>
               </div>
             </section>
             {!showRail ? null : (
-              <aside className={cx(styles.rail, styles.endRail)} aria-label={panel === "test" ? "Test run" : "Step settings"}>
-                {railBody}
+              <aside className={styles.frame} aria-labelledby={ids.inspectorHeading}>
+                <div className={styles.frameBar}>
+                  <span className={styles.frameTitle}>
+                    <h2 id={ids.inspectorHeading} tabIndex={-1} className={styles.frameName}>
+                      {railTitle}
+                    </h2>
+                  </span>
+                  {railCloseLabel ? (
+                    <IconButton icon={X} ariaLabel={railCloseLabel} appearance="ghost" mode="neutral" size="sm" onClick={closeRail} />
+                  ) : null}
+                </div>
+                <div className={styles.panelBody}>{railBody}</div>
               </aside>
             )}
           </div>
@@ -1386,7 +1364,7 @@ export function WorkflowBuilderScreen({
           eyebrow={panel === "test" ? workflow.name : selected ? `${TYPE_WORD[selected.type]} · ${LIBRARY[selected.kind].name}` : undefined}
           title={panel === "test" ? "Test run" : (selected?.name ?? "Step")}
         >
-          {panel === "test" ? testPanel(true) : selected ? inspector(selected, true) : null}
+          {panel === "test" ? testPanel() : selected ? inspector(selected, true) : null}
         </Drawer>
       ) : null}
       <AlertDialog

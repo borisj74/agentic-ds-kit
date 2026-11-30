@@ -80,13 +80,16 @@ describe("WorkflowBuilderScreen", () => {
     for (const step of ["Invoice overdue", "Send email", "Approval"]) assert.ok(out.includes(step), step);
   });
 
-  test("flow frame: the top bar with the name, counts and zoom", () => {
+  test("framed panels: library, flow and inspector each with a header bar; no zoom", () => {
     const out = render();
     assert.match(out, /<h2[^>]*tabindex="-1"[^>]*><span[^>]*>Flow: <\/span>Failed payment recovery<\/h2>/);
     assert.ok(out.includes("7 steps · 2 branches"));
-    assert.ok(out.includes('aria-label="Zoom out"'));
-    assert.ok(out.includes('aria-label="Zoom in"'));
-    assert.ok(out.includes("100%"));
+    assert.match(out, /<h2[^>]*>Steps<\/h2>/);
+    assert.ok(out.includes("12 steps"));
+    assert.match(out, /<h2[^>]*>Step settings<\/h2>/);
+    assert.ok(!out.includes('aria-label="Zoom out"'));
+    const open = render({ selectedStepId: "step_approval" });
+    assert.ok(open.includes('aria-label="Close step settings"'));
   });
 
   test("flow: an ordered list with the count, step numbers, named paths and insert points", () => {
