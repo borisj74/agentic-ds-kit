@@ -217,6 +217,89 @@ describe("Table interaction", { skip: JSDOM ? false : "jsdom is not installed" }
   });
 });
 
+describe("Table frozen first column", { skip: JSDOM ? false : "jsdom is not installed" }, () => {
+  test("the region marks a sideways scroll, clears it at rest, and still calls onScroll", async () => {
+    const React = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    let calls = 0;
+    await React.act(async () => root.render(h(kit.Table, { columns: COLUMNS, rows: ROWS, onScroll: () => (calls += 1) })));
+    const region = container.querySelector('[role="region"]');
+    assert.equal(region.hasAttribute("data-scrolled-x"), false, "no edge at rest");
+
+    region.scrollLeft = 40;
+    await React.act(async () => region.dispatchEvent(new window.Event("scroll", { bubbles: true })));
+    assert.equal(region.hasAttribute("data-scrolled-x"), true);
+
+    region.scrollLeft = 0;
+    await React.act(async () => region.dispatchEvent(new window.Event("scroll", { bubbles: true })));
+    assert.equal(region.hasAttribute("data-scrolled-x"), false);
+    assert.equal(calls, 2, "a consumer onScroll still runs");
+    await React.act(async () => root.unmount());
+  });
+});
+
+describe("Table frozen first column before hydration", { skip: JSDOM ? false : "jsdom is not installed" }, () => {
+  test("a region already scrolled sideways when React hydrates shows the edge without a new scroll", async () => {
+    const React = await import("react");
+    const { hydrateRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const element = h(kit.Table, { columns: COLUMNS, rows: ROWS });
+    container.innerHTML = render(element);
+    const region = container.querySelector('[role="region"]');
+    assert.equal(region.hasAttribute("data-scrolled-x"), false, "server markup has no edge");
+    region.scrollLeft = 40;
+
+    let root;
+    await React.act(async () => {
+      root = hydrateRoot(container, element);
+    });
+    assert.equal(region.hasAttribute("data-scrolled-x"), true);
+    await React.act(async () => root.unmount());
+  });
+
+  test("the consumer ref still receives the region", async () => {
+    const React = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const ref = React.createRef();
+    await React.act(async () => root.render(h(kit.Table, { columns: COLUMNS, rows: ROWS, ref })));
+    assert.equal(ref.current, container.querySelector('[role="region"]'));
+    await React.act(async () => root.unmount());
+    assert.equal(ref.current, null);
+  });
+});
+
+describe("Table CSS: frozen first column and header min-width", () => {
+  const css = readFileSync(new URL("../dist/ui/Table/Table.kit.css", import.meta.url), "utf8");
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
+
+  test("first header and body cells stick to the inline start", () => {
+    const hit = rules.find((r) => /\._th_\w+:first-child/.test(r.selector) && /\._td_\w+:first-child/.test(r.selector) && /position:\s*sticky/.test(r.body));
+    assert.ok(hit, "a sticky rule on the first th and td");
+    assert.match(hit.body, /inset-inline-start:\s*0/);
+  });
+
+  test("the edge uses border-faint and shows only while scrolled sideways", () => {
+    const edge = rules.find((r) => /:first-child[^,]*::after/.test(r.selector) && /--border-faint/.test(r.body));
+    assert.ok(edge, "an ::after edge in border-faint");
+    assert.match(edge.body, /opacity:\s*0/);
+    const shown = rules.find((r) => /\[data-scrolled-x\]/.test(r.selector));
+    assert.ok(shown);
+    assert.match(shown.body, /opacity:\s*1/);
+  });
+
+  test("the actions header keeps its 56px column instead of the text-column min-width", () => {
+    const hit = rules.find((r) => /--layout-metrics-min/.test(r.body));
+    assert.match(hit.selector, /\._th_\w+:not\(\._numeric_\w+\):not\(\._actions_\w+\)/);
+  });
+});
+
 describe("Table CSS: highlight edges and stacked corners", () => {
   const css = readFileSync(new URL("../dist/ui/Table/Table.kit.css", import.meta.url), "utf8");
   const rules = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
