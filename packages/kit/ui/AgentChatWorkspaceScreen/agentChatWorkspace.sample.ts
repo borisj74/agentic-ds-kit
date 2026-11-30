@@ -154,7 +154,7 @@ export const SAMPLE_MESSAGES: ChatMessage[] = [
   {
     id: "m3",
     role: "assistant",
-    content: "I drafted a plan: remind their AP team about each invoice, log it, then set up a call for the 3 oldest. It's above the thread, waiting for your OK.",
+    content: "I drafted a plan: remind their AP team about each invoice, log it, then set up a call for the 3 oldest. Here it is. Step 3 sends emails, so it waits for your OK.",
     timestamp: "09:13",
   },
 ];

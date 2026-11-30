@@ -13,7 +13,6 @@ import {
   Search,
   Users,
 } from "lucide-react";
-import { AgentPlan } from "../AgentPlan";
 import type { AgentPlanStatus } from "../AgentPlan/AgentPlan.types";
 import { AgentTrail } from "../AgentTrail";
 import type { AgentTrailStep } from "../AgentTrail/AgentTrail.types";
@@ -22,7 +21,7 @@ import { ApprovalCard } from "../ApprovalCard";
 import type { ApprovalCardStatus } from "../ApprovalCard/ApprovalCard.types";
 import { Button } from "../Button";
 import { Chat } from "../Chat";
-import type { ChatMessage } from "../Chat/Chat.types";
+import type { ChatMessage, ChatPlan } from "../Chat/Chat.types";
 import { Drawer } from "../Drawer";
 import { Empty } from "../Empty";
 import { IconButton } from "../IconButton";
@@ -132,8 +131,9 @@ const STATUS_WORD: Partial<Record<AgentPlanStatus, string>> = {
 /**
  * Screen: chat with an agent that plans, acts and asks first. The shared app nav (in a Drawer below
  * --grid-breakpoint-md), a PageHeader with the chat, then three framed panels: the chat list
- * (search, filter, ListView, New chat), the thread (a decision dock with the plan, the waiting OK
- * and a failed step's Alert, over Chat embedded) and the context (Customer, Invoices, Run log).
+ * (search, filter, ListView, New chat), the thread (Chat embedded, with the plan as a plan part in
+ * the latest answer, under a dock for the waiting OK and a failed step's Alert) and the context
+ * (Customer, Invoices, Run log). Below --grid-breakpoint-md the waiting OK opens in a bottom Drawer.
  * Below --grid-breakpoint-lg the chat list opens in a Drawer; below --grid-breakpoint-md the
  * context does too. Renders its own `<main>`; loading and empty are built in.
  */
@@ -177,10 +177,16 @@ export function AgentChatWorkspaceScreen({
   const [filter, setFilter] = useState<ChatFilter>("all");
   const [localSelected, setLocalSelected] = useState<string>();
   const [localTab, setLocalTab] = useState<AgentChatWorkspaceContextTab>("customer");
-  const [planOpen, setPlanOpen] = useState(false);
+  const [approvalSheetOpen, setApprovalSheetOpen] = useState(false);
   const [toastKey, setToastKey] = useState(0);
   const [toastOpen, setToastOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const frameRef = useRef<HTMLElement>(null);
+  const chatRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const cardHeight = useRef(0);
+  const [cardFits, setCardFits] = useState(true);
 
   /* Local edits (sent messages, Accept plan, Approve / Deny) last until the matching prop changes. */
   const [sent, setSent] = useState<{ from: ChatMessage[]; items: ChatMessage[] }>({ from: messages, items: [] });
@@ -194,16 +200,78 @@ export function AgentChatWorkspaceScreen({
   const selectedId = selectedConversationId ?? localSelected ?? conversations[0]?.id;
   const selected = noChats || loading ? undefined : conversations.find((chat) => chat.id === selectedId);
   const tab = contextTab ?? localTab;
-  const thread = [...messages, ...sent.items];
 
   const planStatus = planLocal.status ?? plan?.status;
   const currentStepId = planLocal.current ?? plan?.currentStepId;
   const approvalStatus: ApprovalCardStatus = approvalLocal.status ?? approval?.status ?? "pending";
   const approvalPending = Boolean(approval) && approvalStatus === "pending";
   const planDraft = Boolean(plan) && planStatus === "draft";
-  /* The dock's Accept plan or Approve is the view's one solid primary while it waits. */
-  const dockWaits = !loading && !noChats && (approvalPending || planDraft);
-  const showDock = !loading && !noChats && Boolean(plan || approval || error);
+  /* The waiting card opens in a bottom Drawer, with a short Alert in the dock, below
+     --grid-breakpoint-md or when the whole card would not fit over the thread's minimum. */
+  const approvalInSheet = Boolean(approval) && (narrow || (approvalPending && !cardFits));
+  const approvalInDock = Boolean(approval) && (!approvalInSheet || approvalPending);
+  const showDock = !loading && !noChats && Boolean(error || approvalInDock);
+  /* The plan's Approve plan or the card's Approve is the view's one solid primary while it waits;
+     with the card in a Drawer, Send stays solid and the Drawer's Approve is the primary there. */
+  const dockWaits = !loading && !noChats && ((approvalPending && !approvalInSheet) || planDraft);
+
+  /* The plan is a plan part in the latest answer, unless the app already put one in the thread. */
+  const planPart: ChatPlan | undefined = plan
+    ? {
+        title: plan.title,
+        steps: plan.steps,
+        status: planStatus,
+        currentStepId,
+        footerNote: plan.footerNote,
+        editable: false,
+        acceptLabel: "Approve plan",
+        onAccept: () => {
+          setPlanLocal((current) => ({ ...current, status: "running", current: plan.steps[0]?.id }));
+          onAcceptPlan?.();
+        },
+        onStop: onStopPlan,
+        onSkipStep,
+        onRetryStep,
+      }
+    : undefined;
+  const hasOwnPlan = messages.some((message) => message.parts?.some((part) => part.type === "plan"));
+  let planAt = -1;
+  if (planPart && !hasOwnPlan) {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      if (messages[index].role === "assistant") {
+        planAt = index;
+        break;
+      }
+    }
+  }
+  const thread: ChatMessage[] = [
+    ...messages.map((message, index) =>
+      index === planAt && planPart ? { ...message, parts: [...(message.parts ?? []), { type: "plan" as const, plan: planPart }] } : message,
+    ),
+    ...sent.items,
+  ];
+
+  /* Does the waiting card fit in the dock with the thread at its minimum? Measured on resize; the
+     card's height is kept from when it was last in the dock. */
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || narrow || loading || noChats || !approvalPending) return;
+    function measure() {
+      if (!frame) return;
+      if (cardRef.current) cardHeight.current = cardRef.current.offsetHeight;
+      const style = getComputedStyle(frame);
+      const inner = frame.clientHeight - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd);
+      const gap = parseFloat(style.rowGap) || 0;
+      const chatMin = chatRef.current ? parseFloat(getComputedStyle(chatRef.current).minBlockSize) || 0 : 0;
+      const errorHeight = errorRef.current ? errorRef.current.offsetHeight + gap : 0;
+      setCardFits(cardHeight.current + errorHeight <= inner - gap - chatMin);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    if (cardRef.current) observer.observe(cardRef.current);
+    measure();
+    return () => observer.disconnect();
+  }, [narrow, loading, noChats, approvalPending, approvalInSheet, error]);
 
   /* Approve, from the card or the app, says so in a Toast. */
   const lastApproval = useRef(approvalStatus);
@@ -405,53 +473,52 @@ export function AgentChatWorkspaceScreen({
     />
   );
 
+  const approvalCard = approval ? (
+    <ApprovalCard
+      ref={approvalInSheet ? undefined : cardRef}
+      key={approval.title}
+      title={approval.title}
+      description={approval.description}
+      risk={approval.risk}
+      action={approval.action}
+      facts={approval.facts}
+      status={approvalStatus}
+      resolvedBy={approval.resolvedBy ?? (approvalLocal.status ? "you" : undefined)}
+      resolvedAt={approval.resolvedAt ?? (approvalLocal.status ? "just now" : undefined)}
+      onApprove={() => {
+        setApprovalLocal((current) => ({ ...current, status: "approved" }));
+        setApprovalSheetOpen(false);
+        onApprove?.();
+      }}
+      onDeny={() => {
+        setApprovalLocal((current) => ({ ...current, status: "denied" }));
+        setApprovalSheetOpen(false);
+        onDeny?.();
+      }}
+    />
+  ) : null;
+
   const dock = showDock ? (
-    <section className={styles.dock} aria-label="Plan and approvals">
+    <section className={styles.dock} aria-label="Approvals">
       {error ? (
-        <Alert variant="danger" placement="inline" title={error.title}>
+        <Alert ref={errorRef} variant="danger" placement="inline" title={error.title}>
           {error.description}
         </Alert>
       ) : null}
-      {approval ? (
-        <ApprovalCard
-          key={approval.title}
-          title={approval.title}
-          description={approval.description}
-          risk={approval.risk}
-          action={approval.action}
-          facts={approval.facts}
-          status={approvalStatus}
-          resolvedBy={approval.resolvedBy ?? (approvalLocal.status ? "you" : undefined)}
-          resolvedAt={approval.resolvedAt ?? (approvalLocal.status ? "just now" : undefined)}
-          onApprove={() => {
-            setApprovalLocal((current) => ({ ...current, status: "approved" }));
-            onApprove?.();
-          }}
-          onDeny={() => {
-            setApprovalLocal((current) => ({ ...current, status: "denied" }));
-            onDeny?.();
-          }}
-        />
-      ) : null}
-      {plan ? (
-        <AgentPlan
-          title={plan.title}
-          steps={plan.steps}
-          status={planStatus}
-          currentStepId={currentStepId}
-          footerNote={plan.footerNote}
-          editable={false}
-          collapsed={approvalPending && !planOpen}
-          onCollapsedChange={approvalPending ? (collapsed) => setPlanOpen(!collapsed) : undefined}
-          onAccept={() => {
-            setPlanLocal((current) => ({ ...current, status: "running", current: plan.steps[0]?.id }));
-            onAcceptPlan?.();
-          }}
-          onStop={onStopPlan}
-          onSkipStep={onSkipStep}
-          onRetryStep={onRetryStep}
-        />
-      ) : null}
+      {approval && approvalInSheet ? (
+        approvalPending ? (
+          <Alert
+            variant="warning"
+            placement="inline"
+            title={approval.title}
+            action={{ label: "Review", onClick: () => setApprovalSheetOpen(true) }}
+          >
+            {`${selected?.agent.name ?? "The agent"} waits for your OK.`}
+          </Alert>
+        ) : null
+      ) : (
+        approvalCard
+      )}
     </section>
   ) : null;
 
@@ -473,9 +540,10 @@ export function AgentChatWorkspaceScreen({
       : [agentName, context.name, state].filter(Boolean).join(" · ");
 
   const centre = (
-    <section className={cx(styles.frame, styles.threadFrame, showDock && styles.withDock)} aria-label={`Chat: ${title}`}>
+    <section ref={frameRef} className={cx(styles.frame, styles.threadFrame, showDock && styles.withDock)} aria-label={`Chat: ${title}`}>
       {dock}
       <Chat
+        ref={chatRef}
         className={styles.chat}
         embedded
         title={title}
@@ -638,6 +706,18 @@ export function AgentChatWorkspaceScreen({
           title={noChats || loading ? "Context" : context.name}
         >
           {contextBody}
+        </Drawer>
+      ) : null}
+      {approvalInSheet ? (
+        <Drawer
+          open={approvalSheetOpen && approvalPending}
+          onClose={() => setApprovalSheetOpen(false)}
+          side="bottom"
+          size="md"
+          eyebrow="Needs your OK"
+          title={approval?.title ?? "Approval"}
+        >
+          {approvalCard}
         </Drawer>
       ) : null}
       <Toast

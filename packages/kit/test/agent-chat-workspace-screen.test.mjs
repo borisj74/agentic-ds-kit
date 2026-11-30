@@ -1,6 +1,6 @@
 /**
  * AgentChatWorkspaceScreen: the landmarks and h1, the chat list (search, filter, row badges in
- * words), the decision dock (plan, approval, failed step) and the one solid primary, the context
+ * words), the plan part in the thread, the dock (approval, failed step) and the one solid primary, the context
  * tabs, and the thinking, loading and empty states. Runs against the built kit (dist): build first
  * (npm run build -w agentic-ds-kit). CSS imports are stubbed so the pieces render on the server.
  */
@@ -35,6 +35,7 @@ const STEPS = [
   { id: "s2", label: "Draft one reminder per overdue invoice", tool: "email.draft", risk: "low" },
   { id: "s3", label: "Send 12 reminder emails", tool: "email.send", risk: "medium", needsApproval: true },
   { id: "s4", label: "Log the reminders in the CRM notes", tool: "crm.update_notes", risk: "low" },
+  { id: "s5", label: "Create a call task for the 3 oldest invoices", tool: "tasks.create", risk: "low" },
 ];
 const PLAN = { title: "Collect Acme's 12 overdue invoices", steps: STEPS, status: "draft" };
 const APPROVAL = {
@@ -80,12 +81,23 @@ describe("AgentChatWorkspaceScreen", () => {
     assert.ok(!out.includes("3 new"));
   });
 
-  test("default: the draft plan in the dock, Accept plan the one solid primary", () => {
+  test("default: the draft plan in the latest answer, folded, Approve plan the one solid primary, no dock", () => {
     const out = render({ plan: PLAN });
-    assert.ok(out.includes('aria-label="Plan and approvals"'));
-    assert.ok(out.includes("Collect Acme&#x27;s 12 overdue invoices") || out.includes("Collect Acme's 12 overdue invoices"));
-    assert.ok(out.includes("Accept plan"));
+    assert.ok(!out.includes('aria-label="Approvals"'), "no dock for a plan alone");
+    const thread = out.slice(out.indexOf('role="log"'));
+    assert.ok(thread.includes("Collect Acme&#x27;s 12 overdue invoices") || thread.includes("Collect Acme's 12 overdue invoices"), "the plan is in the thread");
+    assert.ok(thread.includes("Show all 5 steps"));
+    assert.match(thread, />1 need approval<\/a>/);
+    assert.ok(out.includes(">Approve plan<"));
     assert.equal(solidPrimaries(out), 1);
+  });
+
+  test("a plan part the app already put in the thread is not added twice", () => {
+    const messages = [{ id: "a", role: "assistant", content: "Plan.", parts: [{ type: "plan", plan: { title: "Own plan", steps: STEPS } }] }];
+    const out = render({ plan: PLAN, messages });
+    assert.ok(out.includes("Own plan"));
+    const thread = out.slice(out.indexOf('role="log"'));
+    assert.ok(!thread.includes("Collect Acme"), "the screen's plan is not added");
   });
 
   test("awaiting approval: the ApprovalCard with the exact command, Approve the one solid primary", () => {
@@ -99,6 +111,8 @@ describe("AgentChatWorkspaceScreen", () => {
     assert.ok(out.includes(">Approve<") || out.includes("Approve"));
     assert.equal(solidPrimaries(out), 1);
     assert.ok(out.includes("Needs your OK"));
+    assert.ok(out.includes('aria-label="Approvals"'));
+    assert.ok(out.indexOf("Send 12 reminder emails?") < out.indexOf('role="log"'), "the card is in the dock, before the thread");
   });
 
   test("error: a danger Alert with the title, and the plan's failed step", () => {
@@ -116,9 +130,9 @@ describe("AgentChatWorkspaceScreen", () => {
     assert.ok(out.includes("A step failed"));
   });
 
-  test("no dock without a plan, an approval or an error", () => {
+  test("no dock without an approval or an error", () => {
     const out = render();
-    assert.ok(!out.includes('aria-label="Plan and approvals"'));
+    assert.ok(!out.includes('aria-label="Approvals"'));
   });
 
   test("context: Customer, Invoices with a count, Run log, and the customer rows", () => {

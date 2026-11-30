@@ -5,7 +5,7 @@
   "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer beside it.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats with a count and New chat, a search Input, an All / Unread / To approve SegmentedControl with counts, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and an Approval or n new Badge), the thread (a decision dock over Chat embedded: a danger Alert for a failed step, the waiting or resolved ApprovalCard and the AgentPlan; the dock is capped and scrolls on its own so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The dock's Accept plan or Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer and the thread is alone. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+  "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and an Approval or n new Badge), the thread (Chat embedded, with the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, and a Plan waiting for approval chip above the composer when it scrolls away; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
   "import": "import { AgentChatWorkspaceScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "an operator works with agents by chat, and the agent proposes a plan, runs it and stops for an OK before a side effect",
@@ -65,13 +65,13 @@
       "type": "object",
       "required": false,
       "shape": "{ title, steps: AgentPlanStep[], status: \"draft\" | \"accepted\" | \"running\" | \"complete\" | \"failed\", currentStepId?, footerNote? }",
-      "note": "AgentPlan in the decision dock. draft shows Accept plan (the view's one solid primary); Accept plan sets running on the first step locally. While an approval waits, the plan is collapsed to its header with a show / hide chevron."
+      "note": "A Chat plan part (AgentPlan) added to the latest assistant message, unless a message already has a plan part. draft shows Approve plan (the view's one solid primary); Approve plan sets running on the first step locally. More than 4 steps fold to the first 3 and Show all; the count of steps needing approval links to the first one."
     },
     "approval": {
       "type": "object",
       "required": false,
       "shape": "{ title, description?, risk?, action: ApprovalCardAction, facts?, status?, resolvedBy?, resolvedAt? }",
-      "note": "ApprovalCard in the decision dock, above the plan. Approve and Deny set the status locally (resolved line \"you · just now\") until this prop's status changes. Pending → approved, from the card or the prop, opens a success Toast."
+      "note": "ApprovalCard in the dock over the thread (below --grid-breakpoint-md: a warning Alert with Review that opens it in a bottom Drawer). Approve and Deny set the status locally (resolved line \"you · just now\") until this prop's status changes. Pending → approved, from the card or the prop, opens a success Toast."
     },
     "context": {
       "type": "object",
@@ -108,7 +108,7 @@
       "type": "object",
       "required": false,
       "shape": "{ title, description? }",
-      "note": "A failed step: a danger Alert (inline) at the top of the dock. Set plan.status failed with the step's error so the plan shows Retry and Skip."
+      "note": "A failed step: a danger Alert (inline) at the top of the dock. Set plan.status failed with the step's error so the plan in the thread shows Retry and Skip."
     },
     "onSend": {
       "type": "function",
@@ -204,11 +204,10 @@
       "selected (ListView single selection: brand edge, aria-selected)"
     ],
     "dock": [
-      "plan draft (Accept plan, the one solid primary; Send goes soft)",
-      "approval pending (ApprovalCard first, Approve the one solid primary; the plan collapses to its header)",
+      "approval pending (ApprovalCard, Approve the one solid primary; Send goes soft. Below --grid-breakpoint-md a warning Alert with Review opens it in a bottom Drawer)",
       "approval resolved (one line: Approved or Denied by you · just now)",
-      "failed step (danger Alert, then the plan with the step's error, Retry and Skip)",
-      "none (no plan, approval or error: Chat fills the panel)"
+      "failed step (danger Alert; the plan in the thread shows the step's error, Retry and Skip)",
+      "none (no approval or error: Chat fills the panel)"
     ],
     "layout": [
       "chat list, thread and context side by side (--grid-breakpoint-lg and wider)",
@@ -223,7 +222,7 @@
       "PageHeader title is the page h1; the chat list and context panels are asides with h2 headings; the thread panel is a section named Chat: <title>",
       "The search sits in a role=search region named Filter chats; the Input is named Search chats and \"/\" focuses it when the list is on screen (aria-keyshortcuts)",
       "Row badges say Approval or n new in words; never colour alone",
-      "The decision dock is a section named Plan and approvals, before the thread in reading order; it scrolls on its own, and the Chat thread (role=log) scrolls separately",
+      "The dock is a section named Approvals, before the thread in reading order; it scrolls on its own, and the Chat thread (role=log) scrolls separately. The plan sits in the thread as part of the agent's answer",
       "Risk, step status and invoice status are words (Badges, AgentTrail status words); the failed step is a danger Alert with a title",
       "Chats, Context and Menu open kit Drawers and report aria-expanded",
       "loading sets aria-busy on main; the Skeletons say Loading chats and Loading context",
@@ -235,14 +234,14 @@
     "Below --grid-breakpoint-lg: the chat list moves into a left kit Drawer opened by Chats in the header; the context stays",
     "Below --grid-breakpoint-md: the nav (Menu) and the context (Context) move into Drawers too; the thread fills the page",
     "Below --grid-breakpoint-sm: the chat list and context Drawers fill the screen",
-    "The dock is capped at fit-content(45%) of the thread panel and scrolls, so the composer never leaves the screen",
+    "The dock takes the panel down to a short thread minimum (three --space-16 rows) and then scrolls, so the card's Approve shows and the composer never leaves the screen",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [
     "Do not copy the screen's parts into a local cousin; change it through its props or compose Chat, AgentPlan and ApprovalCard yourself",
     "Do not wrap it in an app shell or another main",
-    "Do not add a second solid primary Button; the dock's Accept plan or Approve is the one while it waits, Send otherwise",
-    "Do not put plan or approval cards inside Chat messages; they go in the dock",
+    "Do not add a second solid primary Button; the plan's Approve plan or the card's Approve is the one while it waits, Send otherwise",
+    "Do not put the approval card inside Chat messages, or a second plan in the dock; the plan is a plan part in the thread, the waiting OK goes in the dock",
     "Do not show a status by colour alone",
     "Do not use raw hex"
   ],

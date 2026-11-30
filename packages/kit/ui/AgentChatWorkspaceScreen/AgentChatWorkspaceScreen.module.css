@@ -126,12 +126,17 @@
   padding: var(--space-4);
 }
 
-/* With the decision dock: the dock is capped (fit-content of the frame's height) and scrolls on its
-   own, so it never pushes the composer out of view; the thread takes the rest. */
+/* With the dock: the thread keeps a short minimum (three --space-16 rows: the composer and a few
+   lines) and the dock takes the rest up to its content, so the card's Approve shows without
+   scrolling and the composer never leaves the frame. A dock taller than that scrolls on its own. */
 .threadFrame.withDock,
 .workspace > .threadFrame.withDock {
-  grid-template-rows: fit-content(45%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, max-content) minmax(calc(var(--space-16) * 3), 1fr);
   gap: var(--space-gap-md);
+}
+
+.threadFrame.withDock .chat {
+  min-block-size: calc(var(--space-16) * 3);
 }
 
 .dock {

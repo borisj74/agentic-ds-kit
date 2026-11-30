@@ -15608,7 +15608,7 @@
     {
       "id": "agent-chat-workspace",
       "group": "screen",
-      "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats with a count and New chat, a search Input, an All / Unread / To approve SegmentedControl with counts, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and an Approval or n new Badge), the thread (a decision dock over Chat embedded: a danger Alert for a failed step, the waiting or resolved ApprovalCard and the AgentPlan; the dock is capped and scrolls on its own so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The dock's Accept plan or Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer and the thread is alone. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+      "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and an Approval or n new Badge), the thread (Chat embedded, with the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, and a Plan waiting for approval chip above the composer when it scrolls away; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
       "useWhen": [
         "an operator works with agents by chat, and the agent proposes a plan, runs it and stops for an OK before a side effect",
         "the chat is about one record, like a customer, and its facts, invoices and run log should sit beside the thread",
@@ -15623,8 +15623,8 @@
       "doNot": [
         "Do not copy the screen's parts into a local cousin; change it through its props or compose Chat, AgentPlan and ApprovalCard yourself",
         "Do not wrap it in an app shell or another main",
-        "Do not add a second solid primary Button; the dock's Accept plan or Approve is the one while it waits, Send otherwise",
-        "Do not put plan or approval cards inside Chat messages; they go in the dock",
+        "Do not add a second solid primary Button; the plan's Approve plan or the card's Approve is the one while it waits, Send otherwise",
+        "Do not put the approval card inside Chat messages, or a second plan in the dock; the plan is a plan part in the thread, the waiting OK goes in the dock",
         "Do not show a status by colour alone",
         "Do not use raw hex"
       ],
@@ -15652,12 +15652,12 @@
         "plan": {
           "type": "object",
           "required": false,
-          "note": "AgentPlan in the decision dock. draft shows Accept plan (the view's one solid primary); Accept plan sets running on the first step locally. While an approval waits, the plan is collapsed to its header with a show / hide chevron."
+          "note": "A Chat plan part (AgentPlan) added to the latest assistant message, unless a message already has a plan part. draft shows Approve plan (the view's one solid primary); Approve plan sets running on the first step locally. More than 4 steps fold to the first 3 and Show all; the count of steps needing approval links to the first one."
         },
         "approval": {
           "type": "object",
           "required": false,
-          "note": "ApprovalCard in the decision dock, above the plan. Approve and Deny set the status locally (resolved line \"you · just now\") until this prop's status changes. Pending → approved, from the card or the prop, opens a success Toast."
+          "note": "ApprovalCard in the dock over the thread (below --grid-breakpoint-md: a warning Alert with Review that opens it in a bottom Drawer). Approve and Deny set the status locally (resolved line \"you · just now\") until this prop's status changes. Pending → approved, from the card or the prop, opens a success Toast."
         },
         "context": {
           "type": "object",
@@ -15692,7 +15692,7 @@
         "error": {
           "type": "object",
           "required": false,
-          "note": "A failed step: a danger Alert (inline) at the top of the dock. Set plan.status failed with the step's error so the plan shows Retry and Skip."
+          "note": "A failed step: a danger Alert (inline) at the top of the dock. Set plan.status failed with the step's error so the plan in the thread shows Retry and Skip."
         },
         "onSend": {
           "type": "function",

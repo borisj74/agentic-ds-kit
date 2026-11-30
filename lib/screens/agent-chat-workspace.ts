@@ -21,8 +21,8 @@ export default function ChatsPage({ chats, chatId, thread, plan, approval, custo
       selectedConversationId={chatId}
       onSelectConversation={(id) => openChat(id)}
       messages={thread}                         // kit ChatMessage[]
-      plan={plan}                               // { title, steps, status, currentStepId? }: AgentPlan in the dock
-      approval={approval}                       // { title, risk, action, facts?, status? }: ApprovalCard in the dock
+      plan={plan}                               // { title, steps, status, currentStepId? }: plan part in the latest answer
+      approval={approval}                       // { title, risk, action, facts?, status? }: ApprovalCard over the thread
       context={customer}                        // { name, customer, invoices, runLog? }
       thinking={busy}
       onSend={(text) => send(text)}
