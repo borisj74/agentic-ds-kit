@@ -1,0 +1,140 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The tabs sit beside
+   the account rail (layout-split--primary) from --grid-breakpoint-md up; below it the rail moves under
+   the tabs. Below --grid-breakpoint-sm Invoices become a ListView of cards. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* Breadcrumb over the identity row: the customer's Avatar beside the PageHeader. */
+.header:global(.layout-header) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* Two classes: Avatar centres itself (align-self), and here it sits at the top of the row. */
+.identity > .avatar {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+/* Below --grid-breakpoint-sm the Avatar sits over the title, so the title and actions get the width. */
+@media (width < 40rem) {
+  .identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-gap-sm);
+  }
+
+  .pageHeader {
+    align-self: stretch;
+  }
+}
+
+.pageHeader {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Plan, status and billing Badges, then the since line, in the PageHeader subtitle. */
+.subtitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-xs) var(--space-gap-sm);
+}
+
+.split {
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-md the rail goes under the tabs. layout-split--primary only stacks below a
+   38rem container, and media queries cannot read var(), so the value is written out here. */
+@media (width < 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tabs {
+  min-width: 0;
+}
+
+/* A tab panel's cards in reading order. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.table {
+  min-width: 0;
+}
+
+/* An overdue invoice's due date with how late it is under it, in words. */
+.due {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  white-space: nowrap;
+}
+
+.late {
+  color: var(--text-danger);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+}
+
+.plans {
+  min-width: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-gap-sm);
+}

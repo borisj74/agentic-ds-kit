@@ -49,6 +49,7 @@ export * from "../ui/Conveyor";
 export * from "../ui/Count";
 export * from "../ui/Delta";
 export * from "../ui/CurrencyInput";
+export * from "../ui/CustomerDetailScreen";
 export * from "../ui/Cell";
 export * from "../ui/Chat";
 export * from "../ui/Checkbox";

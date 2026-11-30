@@ -27,7 +27,7 @@ export interface ScreenContract {
   snippet: string;
 }
 
-/** The page states a screen's docs preview can switch between (contract states.page): default, loading and empty on every screen, plus live, blocked, edited, high-risk, changes-requested, drawer-open, needs-attention, filtered-empty, create-agent or new-agent-setup where a screen lists it. */
+/** The page states a screen's docs preview can switch between (contract states.page): default, loading and empty on every screen, plus live, blocked, edited, high-risk, changes-requested, drawer-open, needs-attention, filtered-empty, create-agent, new-agent-setup, past-due, invoices-tab or activity-tab where a screen lists it. */
 export type ScreenState =
   | "default"
   | "loading"
@@ -41,7 +41,10 @@ export type ScreenState =
   | "needs-attention"
   | "filtered-empty"
   | "create-agent"
-  | "new-agent-setup";
+  | "new-agent-setup"
+  | "past-due"
+  | "invoices-tab"
+  | "activity-tab";
 
 /** One screen's docs page: its contract plus the page lead and a usage example. */
 export interface ScreenDoc {
@@ -54,4 +57,6 @@ export interface ScreenDoc {
   contract: ScreenContract;
   lead: string;
   usage: string;
+  /** Toolbar names for page states that mean something else on this screen, like empty shown as "Not found". */
+  stateLabels?: Partial<Record<ScreenState, string>>;
 }

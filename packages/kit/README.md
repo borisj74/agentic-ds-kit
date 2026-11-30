@@ -36,7 +36,7 @@ import "agentic-ds-kit/tokens.css";
 
 The package exports <!-- catalog:counts -->144 components and 12 **blocks**<!-- /catalog:counts -->: larger compositions for a whole area of a screen (<!-- catalog:blocks -->AgentOverview, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, WorkBoard, ActivityFeed, KpiBoard, UsageBilling, Plans, LogoStrip<!-- /catalog:blocks -->). Import a block like any component and put it inside your page's `<main>`. Browse them on the docs site at `/blocks`.
 
-It also exports <!-- catalog:screens -->5 **screens**: SettingsPreferencesScreen, AgentsListScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen<!-- /catalog:screens -->: whole pages with their own nav, `<main>`, and built-in loading and empty states. Import one, pass your data and callbacks, and don't wrap it in another `<main>`. Browse them on the docs site at `/screens`.
+It also exports <!-- catalog:screens -->6 **screens**: SettingsPreferencesScreen, AgentsListScreen, CustomerDetailScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen<!-- /catalog:screens -->: whole pages with their own nav, `<main>`, and built-in loading and empty states. Import one, pass your data and callbacks, and don't wrap it in another `<main>`. Browse them on the docs site at `/screens`.
 
 <!-- catalog:deprecated -->Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirectory<!-- /catalog:deprecated -->. Deprecated components and blocks are not counted or listed above.
 
