@@ -70,14 +70,6 @@
   }
 }
 
-/* No key hints where there is likely no keyboard: touch screens and narrow screens (the kit's rule
-   for key hints). 40rem is --grid-breakpoint-sm. */
-@media (hover: none) and (pointer: coarse), (width < 40rem) {
-  .keyHint {
-    display: none;
-  }
-}
-
 /* Table cells take --layout-metrics-min (12rem) as their least width; eight columns of that overflow
    the page at 1440. Narrower here, so every column fits beside the nav; cells still grow to fit. */
 .table {

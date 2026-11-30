@@ -38,7 +38,6 @@ import { Empty } from "../Empty";
 import { Field } from "../Field";
 import { IconButton } from "../IconButton";
 import { Input } from "../Input";
-import { Kbd } from "../Kbd";
 import { ListView } from "../ListView";
 import { Modal } from "../Modal";
 import type { ListViewItem } from "../ListView/ListView.types";
@@ -511,9 +510,6 @@ export function AgentsListScreen({
           onChange={setQuery}
           disabled={loading}
         />
-        <span className={styles.keyHint} aria-hidden="true">
-          <Kbd>/</Kbd>
-        </span>
       </div>
       <Select
         size="sm"

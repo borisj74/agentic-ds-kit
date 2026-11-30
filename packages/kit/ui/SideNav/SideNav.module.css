@@ -307,6 +307,23 @@
   z-index: 0;
 }
 
+/* Closed rail: the Tooltip measures its wrapper, so the wrapper is only as wide as the icon chip and
+   the tip sits --space-2 from the chip (centred on it), not from the end of the clipped full-width
+   row. The row keeps its full width (100cqi of the entry), so nothing reflows when the rail closes. */
+.rootClosed .entry {
+  container-type: inline-size;
+}
+
+.rootClosed .railTip {
+  width: calc(var(--sidenav-item-padding, var(--space-inset-sm)) * 2 + var(--space-inset-lg));
+  overflow: visible;
+}
+
+.rootClosed .railTip > .item {
+  flex: none;
+  width: 100cqi;
+}
+
 .rootClosed .item > * {
   position: relative;
   z-index: 1;

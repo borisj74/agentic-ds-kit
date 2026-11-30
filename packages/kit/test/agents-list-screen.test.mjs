@@ -52,10 +52,10 @@ describe("AgentsListScreen", () => {
     for (const label of ["All 8", "Active 6", "Paused 1", "Needs attention 1"]) assert.ok(out.includes(label), label);
   });
 
-  test("search has the / shortcut; the key hint is aria-hidden", () => {
+  test("search has the / shortcut in aria-keyshortcuts, with no visible key chip", () => {
     const out = render();
     assert.ok(out.includes('aria-keyshortcuts="/"'));
-    assert.match(out, /aria-hidden="true"[^>]*><kbd[^>]*>\/<\/kbd>/);
+    assert.ok(!out.includes("<kbd"));
   });
 
   test("table: caption, sortable headers with aria-sort, named switches and menus", () => {
