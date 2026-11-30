@@ -766,11 +766,12 @@ export function WorkflowBuilderScreen({
   const taken = new Set((testRun?.steps ?? []).filter((item) => item.status !== "pending").map((item) => item.stepId));
 
   /* edges: whether a card sits right above (start) and below (end) the connector. Where one does, a port
-     sits on its border; where none does, the line starts or ends under the + (or at the link's edge when read-only). */
+     sits on its border; where none does, that half of the line is left out. */
   function insertPoint(slot: Slot, label: string, active = false, edges: { start: boolean; end: boolean } = { start: true, end: true }) {
     const className = cx(
       styles.link,
       active && styles.linkActive,
+      readOnly && styles.linkPlain,
       !readOnly && !edges.start && styles.linkOpenStart,
       !readOnly && !edges.end && styles.linkOpenEnd,
     );
@@ -784,19 +785,17 @@ export function WorkflowBuilderScreen({
     return (
       <div className={className}>
         {ports}
-        <span className={styles.linkButton}>
-          <DropdownMenu
-            ariaLabel={label}
-            iconStart={Plus}
-            appearance="outline"
-            mode="neutral"
-            size="sm"
-            searchable
-            searchPlaceholder="Search steps"
-            groups={insertGroups}
-            onSelect={(kind) => insert(kind as WorkflowStepKind, slot)}
-          />
-        </span>
+        <DropdownMenu
+          ariaLabel={label}
+          iconStart={Plus}
+          appearance="outline"
+          mode="neutral"
+          size="sm"
+          searchable
+          searchPlaceholder="Search steps"
+          groups={insertGroups}
+          onSelect={(kind) => insert(kind as WorkflowStepKind, slot)}
+        />
       </div>
     );
   }
@@ -885,10 +884,11 @@ export function WorkflowBuilderScreen({
               </Card>
               {step.branches?.length ? (
                 <>
-                  {/* Org-chart connector: a port on the Condition card, a stem, then one line with an elbow into each path. Decorative: the lists carry the structure. */}
+                  {/* Org-chart connector: a port on the Condition card, a stem to a junction port, then one line per path with an elbow down to a port above its label. Decorative: the lists carry the structure. */}
                   <div className={cx(styles.split, taken.has(step.id) && styles.splitActive)} aria-hidden="true">
                     <span className={cx(styles.port, styles.portStart)} />
                     <span className={styles.stem} />
+                    <span className={cx(styles.port, styles.junction)} />
                   </div>
                   <div className={styles.branches}>
                     {step.branches.map((branch, branchIndex) => {
@@ -903,6 +903,7 @@ export function WorkflowBuilderScreen({
                           aria-labelledby={headingId}
                         >
                           <span className={styles.drop} aria-hidden="true" />
+                          <span className={cx(styles.port, styles.labelPort)} aria-hidden="true" />
                           <h4 id={headingId} className={styles.branchHead}>
                             <Badge tone={look.tone} icon={look.icon} size="sm">
                               {look.label}

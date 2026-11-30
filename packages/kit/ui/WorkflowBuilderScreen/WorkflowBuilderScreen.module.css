@@ -75,6 +75,7 @@
   min-width: 0;
   min-height: 0;
   border: var(--border-width-thin) solid var(--border-faint);
+  gap: 0;
   border-radius: var(--radius-surface-md);
   background-color: var(--surface-muted);
   overflow: hidden;
@@ -223,10 +224,12 @@
   margin-block-start: var(--space-2);
 }
 
-/* Connector between steps: one line from card edge to card edge, with the + insert point on it.
-   Where the line meets a card a hollow port sits centred on the card's border and the line ends
-   under it. With no card above (after a Condition's paths) or below (the last step) the line
-   starts or ends under the + instead, so it never runs into empty canvas. */
+/* Connector between steps: from card edge to card edge, with the + insert point on it. The line is
+   two segments that stop a --space-1 short of the + (32px tall, so half is --space-4): nothing sits
+   behind the Button, so no backing box shows in either theme. Where a segment meets a card, a hollow
+   port sits centred on the card's border and the segment ends under it. With no card above (after a
+   Condition's paths) or below (the last step) that segment is left out. Read-only links have no +,
+   so they draw one unbroken line. */
 .link {
   position: relative;
   display: flex;
@@ -235,32 +238,42 @@
   padding-block: var(--space-4);
 }
 
-.link::before {
+.link::before,
+.link::after {
   content: "";
   position: absolute;
-  inset-block: 0;
   inset-inline-start: calc(50% - var(--border-200) / 2);
-  border-inline-start: var(--border-200) solid var(--border-strong);
+  block-size: calc(50% - var(--space-4) - var(--space-1));
+  border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
 }
 
-.linkOpenStart::before {
-  inset-block-start: 50%;
+.link::before {
+  inset-block-start: 0;
 }
 
-.linkOpenEnd::before {
-  inset-block-end: 50%;
+.link::after {
+  inset-block-end: 0;
+}
+
+.linkOpenStart::before,
+.linkOpenEnd::after {
+  content: none;
+}
+
+.linkPlain::before {
+  block-size: 100%;
+}
+
+.linkPlain::after {
+  content: none;
 }
 
 .linkActive {
   --connector: var(--border-brand);
 }
 
-.linkActive::before {
-  border-inline-start-color: var(--border-brand);
-}
-
-/* The hollow port: card fill, ringed in the line's colour and weight, centred on the card's border
-   (the link's edge is the card's outer edge, so pull back half the border to its centre line). */
+/* The hollow port: canvas fill, ringed in the line's colour and weight. Used where a line meets a
+   card's border, at the split's junction and above each path's label. */
 .port {
   position: absolute;
   z-index: 1;
@@ -270,9 +283,10 @@
   box-sizing: border-box;
   border: var(--border-200) solid var(--connector, var(--border-strong));
   border-radius: var(--radius-full);
-  background-color: var(--surface-card);
+  background-color: var(--surface-muted);
 }
 
+/* On a card's border: the link's edge is the card's outer edge, so pull back half the border. */
 .portStart {
   inset-block-start: calc(var(--space-2) / -2 - var(--border-surface) / 2);
 }
@@ -281,19 +295,10 @@
   inset-block-end: calc(var(--space-2) / -2 - var(--border-surface) / 2);
 }
 
-/* The + covers the line: an opaque card-coloured backing with the Button's own radius, above the
-   line and the ports. The canvas pads the flow, so the + never reaches a panel edge. */
-.linkButton {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  border-radius: var(--radius-control-sm);
-  background: var(--surface-card);
-}
-
-/* Org-chart connector under a Condition: a port on the card's bottom border, a stem down to the
-   paths, then each path's half of one line with a rounded elbow down into it. The stem overlaps the
-   paths' line by its own weight so the T is one joined stroke, with no node on the joint.
+/* Org-chart connector under a Condition: a port on the card's bottom border, a stem down to a
+   junction port, then from the junction one line per path with a rounded elbow down to a port just
+   above the path's label. Each path is its own stroke that starts at the junction's edge, so a
+   neutral path and the brand (test run) path never overlap, and the brand path is brand end to end.
    Decorative (aria-hidden). */
 .split {
   position: relative;
@@ -304,17 +309,17 @@
 
 .stem {
   width: var(--border-200);
-  height: calc(var(--space-4) + var(--border-200));
-  margin-block-end: calc(var(--border-200) * -1);
-  background-color: var(--border-strong);
+  height: var(--space-4);
+  background-color: var(--connector, var(--border-strong));
+}
+
+/* Centred on the paths' line, which is the top border of each drop (--border-200 thick). */
+.junction {
+  inset-block-end: calc((var(--space-2) / 2 + var(--border-200) / 2) * -1);
 }
 
 .splitActive {
   --connector: var(--border-brand);
-}
-
-.splitActive .stem {
-  background-color: var(--border-brand);
 }
 
 /* The paths side by side: one column per path (no fixed count), --layout-gutter-md apart. */
@@ -333,37 +338,44 @@
   flex-direction: column;
   gap: var(--space-gap-sm);
   min-width: 0;
-  padding-block-start: var(--space-6);
+  padding-block-start: var(--space-8);
 }
 
-/* Each path's half of the split: from the middle of the gap to the column's centre, then down. */
+.branchActive {
+  --connector: var(--border-brand);
+}
+
+/* Each path's line: from the junction port's edge (the middle of the gap, less the port's radius)
+   along to the column's centre, round the elbow, and down to the label port's centre. */
 .drop {
   position: absolute;
   inset-block-start: 0;
-  block-size: var(--space-5);
-  border-block-start: var(--border-200) solid var(--border-strong);
+  block-size: var(--space-6);
+  border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
 }
 
 .branchStart .drop {
-  inset-inline-start: 50%;
-  inset-inline-end: calc(var(--layout-gutter-md) / -2);
-  border-inline-start: var(--border-200) solid var(--border-strong);
+  inset-inline-start: calc(50% - var(--border-200) / 2);
+  inset-inline-end: calc(var(--layout-gutter-md) / -2 + var(--space-2) / 2);
+  border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
   border-start-start-radius: var(--radius-md);
 }
 
 .branchEnd .drop {
-  inset-inline-start: calc(var(--layout-gutter-md) / -2);
-  inset-inline-end: 50%;
-  border-inline-end: var(--border-200) solid var(--border-strong);
+  inset-inline-start: calc(var(--layout-gutter-md) / -2 + var(--space-2) / 2);
+  inset-inline-end: calc(50% - var(--border-200) / 2);
+  border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
   border-start-end-radius: var(--radius-md);
 }
 
-.branchActive .drop {
-  border-color: var(--border-brand);
+/* The label port: centred on the column, its centre where the drop ends, --space-1 above the label. */
+.labelPort {
+  inset-block-start: calc(var(--space-6) - var(--space-2) / 2);
 }
 
-/* Below --grid-breakpoint-sm (media queries cannot read var()) the paths stack, and each gets a
-   straight drop from above instead of the split. */
+/* Below --grid-breakpoint-sm (media queries cannot read var()) the paths stack. The first path gets
+   a straight drop from the stem (no junction: nothing splits here); later paths follow the path above,
+   so they have no drop or port, which would start from empty canvas. */
 @media (width < 40rem) {
   .branches {
     grid-auto-flow: row;
@@ -379,12 +391,18 @@
     inset-inline: calc(50% - var(--border-200) / 2) auto;
     border-block-start: 0;
     border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--border-strong);
+    border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
     border-radius: 0;
   }
 
-  .branchActive .drop {
-    border-inline-start-color: var(--border-brand);
+  .junction,
+  .branchEnd .drop,
+  .branchEnd .labelPort {
+    display: none;
+  }
+
+  .branchEnd {
+    padding-block-start: 0;
   }
 }
 
