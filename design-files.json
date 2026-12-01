@@ -1,0 +1,59 @@
+{
+  "$comment": "The only place Paper file, page and node ids live. Code is the master copy: tokens and components are edited in the repo and Paper mirrors them. Read by scripts/paper/* and the sync-tokens and paper-design skills.",
+  "paper": {
+    "designSystem": {
+      "fileId": "01M8RHSSZCE68J68QW7HTY67KD",
+      "name": "Nistha DS",
+      "role": "Master boards mirrored from code, plus Playground and Archive for explorations.",
+      "pages": {
+        "foundations": null,
+        "components": null,
+        "blocks": null,
+        "patterns": null,
+        "screens": null,
+        "playground": null,
+        "archive": null
+      }
+    },
+    "explorations": {
+      "fileId": "01M8R6T35KZ8G4MN8HEF6BS2NN",
+      "name": "Nistha Tests",
+      "role": "Earlier explorations (Run console). Kept as is; new explorations go on the design system file's Playground page.",
+      "pages": {
+        "playground": "p-1-0",
+        "archive": "p-2-0"
+      }
+    },
+    "folders": {
+      "nistha": "01M8RB982DJFCVR0CQRD8GBCXS",
+      "archive": null
+    },
+    "archivedFiles": [
+      { "fileId": "01M6XBF9S9WN2V6PTA9RMBC6HD", "name": "Nistha" },
+      { "fileId": "01M6S6EXZCX07PR8P1YXPE8BQE", "name": "Nistha Agent Patterns" },
+      { "fileId": "01M72AJ0BVD3WS53R6GK9C9CA4", "name": "Nistha — Kit redesign" }
+    ],
+    "untouchedFiles": [
+      { "fileId": "01M6XN6G6BXV18TF2TBVDFK4Y6", "name": "Nistha Branding", "why": "Brand work, not kit boards." }
+    ]
+  },
+  "tokens": {
+    "source": "packages/kit/lib/tokens.css",
+    "snapshot": "design/paper-tokens.snapshot.json",
+    "darkPrefix": "--dark-",
+    "notSynced": "Primitive ramps (--color-*), colour themes ([data-color]), media-query overrides, and tokens Paper has no type for (shadows, motion, border widths, z-index, icon stroke, layout fractions). The snapshot lists them under excluded.",
+    "knownGaps": [
+      {
+        "token": "--font-weight-heading",
+        "value": 550,
+        "reason": "Paper ships Geist at fixed weights (400, 500, 600). The token is stored as 550 but text renders at a neighbouring weight. Reported, not failing. The code value stays."
+      }
+    ]
+  },
+  "typeSpecimen": {
+    "page": "foundations",
+    "boardName": "Typography · Specimen",
+    "nodeId": null
+  },
+  "boards": {}
+}
