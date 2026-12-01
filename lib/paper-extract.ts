@@ -267,9 +267,15 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
   const singleLine = leaf && rect.height / lineHeight < 1.5;
   // Flex items compute as `flex`/`block`, so read the display the CSS asked for.
   const askedDisplay = declared(el, "display") || cs.display;
-  const hugs = !leaf && /^inline-(flex|block)$/.test(askedDisplay) && cs.whiteSpace === "nowrap";
+  // Inline controls (Badge, Button) hug unless their CSS sets a width. A set width keeps its token
+  // when it has one (icon-only Button: `width: var(--button-height)` → --control-height-md).
+  const setWidth = declared(el, "width");
+  const hugs = !leaf && /^inline-(flex|block)$/.test(askedDisplay) && !setWidth;
+  const widthToken = setWidth ? authoredToken(el, "width", index.names) : null;
+  const widthPx = `${Math.round(rect.width)}px`;
   if (singleLine || hugs) out.push("width: fit-content");
-  else out.push(`width: ${Math.round(rect.width)}px`);
+  else if (widthToken && index.byType.get("spacing")?.get(widthPx)?.includes(widthToken)) out.push(`width: var(${widthToken})`);
+  else out.push(`width: ${widthPx}`);
   // A text run that is also a box with a set height (a Badge without icon) keeps that height.
   if (!leaf || declared(el, "height")) {
     const heightToken = authoredToken(el, "height", index.names);
