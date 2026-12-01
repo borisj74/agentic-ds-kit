@@ -316,6 +316,15 @@ describe("SideNav closed-rail flyout", { skip }, () => {
   });
 });
 
+describe("SideNav rail-subnav styles", () => {
+  const css = readFile(new URL("../ui/SideNav/SideNav.module.css", import.meta.url), "utf8");
+
+  test("the sub-nav column's start hairline uses border-faint (border-subtle is the canvas colour)", () => {
+    const block = css.slice(css.indexOf(".subnav {"), css.indexOf("}", css.indexOf(".subnav {")));
+    assert.match(block, /border-inline-start: var\(--border-divider\) solid var\(--border-faint\)/);
+  });
+});
+
 describe("screens' shared app nav source", () => {
   const source = readFile(new URL("../ui/shared/appNav.tsx", import.meta.url), "utf8");
 
