@@ -12,6 +12,12 @@ import { ScorecardMeterBar, ScorecardSparkline } from "./ScorecardVisual";
 import { meterState, sparklineLayout } from "./scorecardVisual.logic";
 import { nisthaAttr } from "../shared/inspect";
 import { NumberRoll } from "../NumberTransition/NumberTransition";
+import { Button } from "../Button";
+import { IconButton } from "../IconButton";
+import { Link } from "../Link";
+import { Tooltip } from "../Tooltip";
+import { CardFooter } from "../Card/CardFooter";
+import { smoothPath, type PathPoint } from "../shared/curve";
 
 export type {
   ScorecardProps,
@@ -25,6 +31,10 @@ export type {
   ScorecardSparklineTone,
   ScorecardDeltaAppearance,
   ScorecardIconAppearance,
+  ScorecardSparklineCurve,
+  ScorecardFooter,
+  ScorecardFooterLink,
+  ScorecardFooterAction,
   ScorecardReference,
   ScorecardMeter,
   ScorecardMeterDirection,
@@ -33,22 +43,26 @@ export type {
 const SPARK_W = 100;
 const SPARK_H = 24;
 
-/** Polyline points for the sparkline in a 100 × 24 box, or null with fewer than two finite values. */
-export function sparklinePoints(values: number[] | undefined): string | null {
+/** Sparkline points in a 100 × 24 box, or null with fewer than two finite values. */
+function sparklineCoords(values: number[] | undefined): PathPoint[] | null {
   const finite = (values ?? []).filter((v) => Number.isFinite(v));
   if (finite.length < 2) return null;
   const min = Math.min(...finite);
   const max = Math.max(...finite);
   const span = max - min || 1;
   const step = SPARK_W / (finite.length - 1);
-  return finite
-    .map((v, i) => {
-      const x = i * step;
-      // Flat series sit in the middle; otherwise 1 unit of headroom so the stroke is not clipped.
-      const y = max === min ? SPARK_H / 2 : 1 + (SPARK_H - 2) * (1 - (v - min) / span);
-      return `${Math.round(x * 100) / 100},${Math.round(y * 100) / 100}`;
-    })
-    .join(" ");
+  return finite.map((v, i) => {
+    const x = i * step;
+    // Flat series sit in the middle; otherwise 1 unit of headroom so the stroke is not clipped.
+    const y = max === min ? SPARK_H / 2 : 1 + (SPARK_H - 2) * (1 - (v - min) / span);
+    return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+  });
+}
+
+/** Polyline points for the sparkline in a 100 × 24 box, or null with fewer than two finite values. */
+export function sparklinePoints(values: number[] | undefined): string | null {
+  const coords = sparklineCoords(values);
+  return coords ? coords.map((p) => `${p.x},${p.y}`).join(" ") : null;
 }
 
 /** Trend to kit Delta direction. `neutral` has no direction and reads as no change. */
@@ -76,6 +90,18 @@ const DELTA_TONE_ICON: Record<ScorecardDeltaTone, string> = {
   danger: "CircleX",
   neutral: "Minus",
 };
+
+const MARKER_TONE_CLASS: Record<ScorecardDeltaTone, string> = {
+  success: styles.markerSuccess,
+  warning: styles.markerWarning,
+  danger: styles.markerDanger,
+  neutral: styles.markerNeutral,
+};
+
+/** Generic link words that do not say where they go. Development warning only. */
+const VAGUE_LINK_LABELS = new Set(["view", "more", "view all", "see all", "see more", "click here", "details", "learn more"]);
+
+const sparkPct = (n: number, of: number) => `${(n / of) * 100}%`;
 
 const TREND_TONE_CLASS: Record<ScorecardDeltaTone, string> = {
   success: styles.sparkSuccess,
@@ -122,11 +148,15 @@ export function Scorecard({
   sparkline,
   sparklineVariant = "plain",
   sparklineTone = "chart",
+  sparklineCurve = "linear",
+  sparklineMarker = false,
+  sparklineSummary,
   reference,
   compare,
   highlightLast,
   sparklineDates,
   meter,
+  footer,
   appearance = "card",
   fill = false,
   className: userClassName,
@@ -154,15 +184,35 @@ export function Scorecard({
             compare={compare}
             highlightLast={highlightLast}
             dates={sparklineDates}
+            summary={sparklineSummary}
           />
         )
       : null;
   const rich = richVisual !== null;
+  const sparkCoords = rich ? null : sparklineCoords(sparkline);
   const sparkPoints = rich ? null : sparklinePoints(sparkline);
-  const sparkArea = sparkPoints && sparklineVariant === "area" ? sparklineArea(sparkPoints) : null;
-  const sparkToneClass = sparklineTone === "trend" ? TREND_TONE_CLASS[scorecardTrendTone({ trend, deltaTone, goodWhen })] : null;
+  const isArea = sparklineVariant === "area";
+  const sparkArea = sparkPoints && isArea ? sparklineArea(sparkPoints) : null;
+  // Smooth applies to plain and area only (the simple line); linear keeps the polyline it always drew.
+  const smoothLine = sparkCoords && sparklineCurve === "smooth" ? smoothPath(sparkCoords) : null;
+  const trendTone = sparklineTone === "trend" ? scorecardTrendTone({ trend, deltaTone, goodWhen }) : null;
+  const sparkToneClass = trendTone ? TREND_TONE_CLASS[trendTone] : null;
+  const markerPoint = sparkCoords && sparklineMarker ? sparkCoords[sparkCoords.length - 1] : null;
+  // A whole-card button cannot hold a link or other buttons, so the footer only draws on the article.
+  const showFooter = Boolean(footer) && !onClick;
+  if (process.env.NODE_ENV !== "production") {
+    if (footer && onClick) {
+      console.warn(`[agentic-ds-kit] Scorecard "${label}": footer is ignored with onClick; a button cannot hold a link or other buttons.`);
+    }
+    if (footer?.type === "link" && VAGUE_LINK_LABELS.has(footer.label.trim().toLowerCase())) {
+      console.warn(`[agentic-ds-kit] Scorecard "${label}": footer link "${footer.label}" does not say where it goes. Name the place, e.g. "View ${label.toLowerCase()} report".`);
+    }
+    if ((sparkCoords || showRichLine) && !delta && !hint && !sparklineSummary) {
+      console.warn(`[agentic-ds-kit] Scorecard "${label}": a sparkline needs a delta, hint or sparklineSummary so its meaning is not in the picture alone.`);
+    }
+  }
   const deltaBadge = deltaAppearance === "badge";
-  const className = cx(styles.card, styles[size], rich && styles.stacked, appearance === "plain" && styles.plain, fill && styles.fill, onClick && styles.interactive, toggle && selected && styles.selected, userClassName);
+  const className = cx(styles.card, styles[size], rich && styles.stacked, showFooter && styles.withActionFooter, appearance === "plain" && styles.plain, fill && styles.fill, onClick && styles.interactive, toggle && selected && styles.selected, userClassName);
 
   const body = (
     <>
@@ -192,16 +242,41 @@ export function Scorecard({
         <NumberRoll text={value} />
       </span>
       {sparkPoints ? (
-        <svg
-          className={cx(styles.sparkline, sparkArea && styles.sparkArea, sparkToneClass)}
-          viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          {sparkArea ? <polygon className={styles.sparkFill} points={sparkArea} /> : null}
-          <polyline points={sparkPoints} vectorEffect="non-scaling-stroke" />
-        </svg>
+        (() => {
+          const svg = (
+            <svg
+              className={cx(styles.sparkline, sparkArea && styles.sparkArea, sparkToneClass)}
+              viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
+              preserveAspectRatio="none"
+              {...(sparklineSummary ? { role: "img", "aria-label": sparklineSummary } : { "aria-hidden": true })}
+              focusable="false"
+            >
+              {smoothLine ? (
+                <>
+                  {isArea ? <path className={styles.sparkFill} d={`${smoothLine} L ${SPARK_W} ${SPARK_H} L 0 ${SPARK_H} Z`} /> : null}
+                  <path d={smoothLine} vectorEffect="non-scaling-stroke" />
+                </>
+              ) : (
+                <>
+                  {sparkArea ? <polygon className={styles.sparkFill} points={sparkArea} /> : null}
+                  <polyline points={sparkPoints} vectorEffect="non-scaling-stroke" />
+                </>
+              )}
+            </svg>
+          );
+          if (!markerPoint) return svg;
+          // The marker is HTML over the stretched SVG, so it stays round at any card width.
+          return (
+            <span className={styles.sparkWrap}>
+              {svg}
+              <span
+                className={cx(styles.sparkMarker, trendTone && MARKER_TONE_CLASS[trendTone])}
+                style={{ left: sparkPct(markerPoint.x, SPARK_W), top: sparkPct(markerPoint.y, SPARK_H) }}
+                aria-hidden="true"
+              />
+            </span>
+          );
+        })()
       ) : null}
       {delta || hint ? (
         <span className={styles.footer}>
@@ -217,6 +292,41 @@ export function Scorecard({
         </span>
       ) : null}
       {richVisual}
+      {showFooter && footer ? (
+        footer.type === "link" ? (
+          <CardFooter
+            className={styles.actionFooter}
+            end={
+              <Link variant="standalone" href={footer.href} linkAs={footer.linkAs} external={footer.external} aria-describedby={labelId}>
+                {footer.label}
+              </Link>
+            }
+          />
+        ) : (
+          <CardFooter
+            className={styles.actionFooter}
+            start={
+              footer.iconAction ? (
+                <Tooltip content={footer.iconAction.label}>
+                  <IconButton
+                    icon={footer.iconAction.icon}
+                    ariaLabel={footer.iconAction.label}
+                    size="sm"
+                    appearance="ghost"
+                    mode="neutral"
+                    onClick={footer.iconAction.onClick}
+                  />
+                </Tooltip>
+              ) : null
+            }
+            end={
+              <Button size="sm" appearance="outline" mode="neutral" iconStart={footer.action.iconStart} onClick={footer.action.onClick}>
+                {footer.action.label}
+              </Button>
+            }
+          />
+        )
+      ) : null}
     </>
   );
 

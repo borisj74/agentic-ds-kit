@@ -87,7 +87,8 @@ describe("Card source and footer", () => {
   });
 
   test("footer CSS is a row with a divider and no full-width buttons", () => {
-    const css = readFileSync(new URL("../ui/Card/Card.module.css", import.meta.url), "utf8");
+    // The footer row lives in CardFooter (shared with Scorecard footer).
+    const css = readFileSync(new URL("../ui/Card/CardFooter.module.css", import.meta.url), "utf8");
     const footer = css.match(/\n\.footer \{[^}]*\}/)[0];
     assert.match(footer, /justify-content: space-between/);
     assert.match(footer, /border-top: var\(--border-divider\) solid var\(--border-faint\)/);
