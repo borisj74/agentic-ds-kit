@@ -87,3 +87,62 @@
   color: var(--text-primary);
 }
 
+
+/* Usage card: a soft surface-muted fill with no border (it reads as part of the nav, not a second
+   card), the kit Card sm padding and corners. Ring and dismiss, copy, then two text actions. */
+.usageCard {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-inset-lg);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-muted);
+}
+
+.usage {
+  display: grid;
+  gap: var(--space-stack-md);
+  min-width: 0;
+}
+
+.usageTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-inline-md);
+}
+
+.usageCopy {
+  display: grid;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+}
+
+.usageTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body);
+  color: var(--text-primary);
+}
+
+.usageBody {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.usageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-inline-md);
+}
+
+/* A ghost Button pads its label by --button-pad plus the missing border; pull it back by the same
+   amount (its own variables, set on the button) so "Dismiss" starts on the text edge like the link. */
+.usageDismiss {
+  margin-inline-start: calc(-1 * (var(--button-pad) + var(--border-control)));
+}

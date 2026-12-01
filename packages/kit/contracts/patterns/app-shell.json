@@ -51,7 +51,7 @@
     "nav": {
       "type": "object | slot | function",
       "required": true,
-      "note": "SideNav props except showHeader, radius, and side: title, mark or markIcon, groups or items, footer, open / defaultOpen / onOpenChange for the wide rail. The Drawer shows the same data, always expanded, titled nav.title. Or a nav node you built (a SideNav preset, or SideNavRoot with SideNavNav / SideNavSection / SideNavItem and the other compose parts): the shell renders it in the rail when wide and inside the Drawer when narrow; it reads useAppShell().navPlacement to adapt (showHeader false; radius none in the rail; in the Drawer kit SideNav fills it with no rail width or frame and is always open on its own). Or a function (placement: rail | drawer) => node, so a nav that takes a placement prop (ShellNav from add side-nav) needs no hook."
+      "note": "SideNav props except showHeader, radius, and side: title, mark or markIcon, groups or items, footer, open / defaultOpen / onOpenChange for the wide rail, variant (single default; rail-subnav puts a fixed icon rail and SideNav.SubNav in the wide rail, where collapse has no effect). The Drawer shows the same data, always expanded, titled nav.title. Or a nav node you built (a SideNav preset, or SideNavRoot with SideNavNav / SideNavSection / SideNavItem and the other compose parts): the shell renders it in the rail when wide and inside the Drawer when narrow; it reads useAppShell().navPlacement to adapt (showHeader false; radius none in the rail; in the Drawer kit SideNav fills it with no rail width or frame and is always open on its own). Or a function (placement: rail | drawer) => node, so a nav that takes a placement prop (ShellNav from add side-nav) needs no hook."
     },
     "navLabel": {
       "type": "string",
@@ -91,8 +91,8 @@
     "account": {
       "type": "object",
       "required": false,
-      "shape": "{ name: string, secondary?: string (role or email), src?: string, initials?: string, menu: DropdownMenuGroup[], onSelect?: (id: string) => void, menuLabel?: string (default Account menu) }",
-      "note": "Props nav only. Last in the nav footer, below footer rows: SideNav.Account (Avatar sm with initials or photo, name, secondary line such as a role) with an icon-only kit DropdownMenu (ChevronsUpDown, align end) holding menu, e.g. Settings, a Theme submenu, Sign out. The menu opens above the trigger when there is no room below. On the collapsed rail only the avatar shows (name in a Tooltip) and the menu trigger is removed; expand the rail to reach it. Replaces nav.account."
+      "shape": "{ name: string, secondary?: string (role or email), src?: string, initials?: string, presence?: \"online\" | \"away\" | \"offline\", menu: DropdownMenuGroup[], onSelect?: (id: string) => void, menuLabel?: string (default Account menu) }",
+      "note": "Props nav only. Last in the nav footer, below footer rows: SideNav.Account (Avatar sm with initials or photo and an optional presence mark, name, secondary line such as a role) with an icon-only kit DropdownMenu (ChevronsUpDown, align end) holding menu, e.g. Settings, a Theme submenu, Sign out. The menu opens above the trigger when there is no room below. On the collapsed rail only the avatar shows (name in a Tooltip) and the menu trigger is removed; expand the rail to reach it. Replaces nav.account."
     },
     "subtitle": {
       "type": "string",
@@ -179,7 +179,8 @@
       "AppHeader search stays an Input; below 38rem AppHeader already stacks it under the brand row",
       "Widening past the breakpoint closes the Drawer and brings SideNav back without a reload",
       "The work panel moves into a right Drawer (size md) opened by AppShellPattern.PanelToggle; the rail toggle hides. Below 30rem (480px) that Drawer opens as the bottom sheet (full width inside the 16px inset, no handle, no swipe)",
-      "The 64rem switch follows the token; there is no separate 900px step"
+      "The 64rem switch follows the token; there is no separate 900px step",
+      "A rail-subnav nav shows in the Drawer as one expanded column (parents are disclosures), like any nav"
     ]
   },
   "a11y": {
@@ -194,7 +195,8 @@
       "Rail toggle, Menu Button and PanelToggle are kit Buttons with aria-expanded; the rail toggle and PanelToggle also set aria-controls",
       "Collapsed rail: every row and the account avatar name themselves in a kit Tooltip on hover and focus; labels stay in the DOM",
       "Both Drawers (nav, work panel) trap focus, close on Escape and scrim click, and return focus to their trigger",
-      "The work panel uses the kit ModalCard header: its title is a real h2, and Close is the kit IconButton named Close (KitLabels close). Close returns focus to the PanelToggle when there is one", "The docked work panel does not trap focus; Escape closes it only while focus is inside, and focus returns to the PanelToggle",
+      "The work panel uses the kit ModalCard header: its title is a real h2, and Close is the kit IconButton named Close (KitLabels close). Close returns focus to the PanelToggle when there is one",
+      "The docked work panel does not trap focus; Escape closes it only while focus is inside, and focus returns to the PanelToggle",
       "The account menu is a kit DropdownMenu: aria-haspopup=menu, arrow keys, Escape closes it and returns focus to its trigger without closing a parent Drawer",
       "Collapsed rail with a props header: the expand toggle stays in the tab order under the logo, shows on hover and :focus-visible, and keeps focus after it is used; the title stays the header's accessible name",
       "Search field: kit Input type=search, read-only, named by placeholder (Search), aria-haspopup=dialog and aria-keyshortcuts=\"Meta+K Control+K\"; Enter or typing opens the command menu",

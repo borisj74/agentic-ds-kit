@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type RefObject } from "react";
-import type { SideNavSide } from "./SideNav.types";
+import type { SideNavSide, SideNavVariant } from "./SideNav.types";
 
 export interface SideNavContextValue {
   /** Rail is open (full width). */
@@ -22,6 +22,24 @@ export interface SideNavContextValue {
   label?: string;
   /** The root `<aside>`; closed-rail tooltips sit just outside its edge. */
   rootRef: RefObject<HTMLElement | null>;
+  /** `single`, or `rail-subnav` (never inside a Drawer). */
+  variant: SideNavVariant;
+  /** rail-subnav only: the `SideNav.SubNav` column parents render their rows into. */
+  subnav?: SideNavSubNavState;
+}
+
+/** Shared state between rail-subnav parents and the `SideNav.SubNav` column. */
+export interface SideNavSubNavState {
+  /** The column body parents portal into; null until `SideNav.SubNav` mounts. */
+  body: HTMLElement | null;
+  setBody: (node: HTMLElement | null) => void;
+  /** id of the column `<nav>` (aria-controls of the rail parents). */
+  id: string;
+  /** id of the caption that names the column. */
+  captionId: string;
+  /** Picked parent; undefined until the user picks, so the parent holding the current page shows. null: none. */
+  selected: string | null | undefined;
+  setSelected: (key: string | null) => void;
 }
 
 export const SideNavContext = createContext<SideNavContextValue | null>(null);

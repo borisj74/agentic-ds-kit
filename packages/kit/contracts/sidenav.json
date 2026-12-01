@@ -2,7 +2,7 @@
   "id": "sidenav",
   "status": "stable",
   "level": "organism",
-  "intent": "Product side nav: brand header, icon items, optional badges, closeable; preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+  "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
   "useWhen": [
     "Product app chrome",
     "Persistent nav with icons"
@@ -44,6 +44,15 @@
       "default": "md",
       "note": "Rail corners. md is radius-surface-md. none is a flush square column next to AppHeader."
     },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "single",
+        "rail-subnav"
+      ],
+      "default": "single",
+      "note": "single: one column that closes to an icon rail (open, defaultOpen, the Toggle). rail-subnav: the rail is always icons only (each row named in a kit Tooltip) and a parent row fills a SideNav.SubNav column beside it with its nested rows, instead of a disclosure or flyout. Until the user picks, the parent holding the current page fills it; picking the open parent again empties it and the column leaves the layout. open, defaultOpen, onOpenChange and the Toggle are ignored, the brand mark is not a control, and beforeGroups / afterGroups are faded and inert as on the closed rail. Inside a kit Drawer it is always single (expanded, parents are disclosures)."
+    },
     "open": {
       "type": "boolean",
       "required": false,
@@ -75,7 +84,7 @@
     "items": {
       "type": "array",
       "required": false,
-      "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a kit Count (neutral subtle, brand subtle on the active row) and join the closed-rail tooltip; other text keeps the plain pill. icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
+      "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a kit Count (neutral subtle, brand subtle on the active row) and join the closed-rail tooltip; other text (e.g. \"Online\") renders as a kit Badge (soft, neutral, sm). icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
     },
     "footer": {
       "type": "slot",
@@ -85,8 +94,8 @@
     "account": {
       "type": "object",
       "required": false,
-      "shape": "{ name: string, secondary?: string, src?: string, initials?: string, action?: { label: string, icon?: KitIcon (default LogOut), onClick? } }",
-      "note": "SideNav.Account props. Renders last in the footer, below the footer rows: kit Avatar (sm), name, secondary line (e.g. email), optional trailing tertiary icon Button named by action.label (e.g. Log out). Long text truncates with the full text in the DOM and the hover title."
+      "shape": "{ name: string, secondary?: string, src?: string, initials?: string, presence?: \"online\" | \"away\" | \"offline\", action?: { label: string, icon?: KitIcon (default LogOut), onClick? } }",
+      "note": "SideNav.Account props. Renders last in the footer, below the footer rows: kit Avatar (sm), name, secondary line (e.g. email), optional trailing tertiary icon Button named by action.label (e.g. Log out). presence puts kit Avatar's corner mark on the avatar; its word (KitLabels online, away, offline) joins the name for screen readers and the closed-rail tooltip (Olivia Rhye, Online). Long text truncates with the full text in the DOM and the hover title."
     },
     "header": {
       "type": "slot",
@@ -96,12 +105,12 @@
     "beforeGroups": {
       "type": "slot",
       "required": false,
-      "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded and inert on the closed rail."
+      "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded, inert and collapsed to no height on the closed rail."
     },
     "afterGroups": {
       "type": "slot",
       "required": false,
-      "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded and inert on the closed rail."
+      "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded, inert and collapsed to no height on the closed rail."
     },
     "renderItem": {
       "type": "function",
@@ -122,8 +131,8 @@
       "SideNav.Root": {
         "export": "SideNavRoot",
         "element": "aside > div.panel",
-        "props": "open, defaultOpen, onOpenChange, side, radius, aria-label",
-        "note": "Owns open/closed state (context). ref/className/rest on the aside. aria-label names the aside and is the default name of SideNav.Nav."
+        "props": "open, defaultOpen, onOpenChange, side, radius, variant (single | rail-subnav), aria-label",
+        "note": "Owns open/closed state (context). ref/className/rest on the aside. aria-label names the aside and is the default name of SideNav.Nav. With variant rail-subnav, a SideNav.SubNav child renders beside the rail panel, not inside it."
       },
       "SideNav.Header": {
         "export": "SideNavHeader",
@@ -134,36 +143,42 @@
         "export": "SideNavBrand",
         "element": "button.mark + p.title (direct children of SideNav.Header, no wrapper)",
         "props": "title (node), mark (letter or node; defaults to the first character of a string title), markIcon (Lucide name, component or element on the brand fill; wins over mark), openLabel (default Open)",
-        "note": "The preset's brand. On the closed rail the title fades and the mark stays at the start edge, centred on the icon axis; clicking it reopens the rail (aria-label openLabel). While open the mark is disabled and aria-hidden. A SideNav.Toggle in the same header hides on the closed rail instead of moving, so the mark is the one reopen control. ref/className/rest go to the mark button. Reopening via the mark moves focus to the header's Toggle (else the first nav row); closing with that Toggle moves focus to the mark."
+        "note": "The preset's brand. On the closed rail the title fades and the mark stays at the start edge, centred on the icon axis; clicking it reopens the rail (aria-label openLabel). While open the mark is disabled and aria-hidden. A SideNav.Toggle in the same header hides on the closed rail instead of moving, so the mark is the one reopen control. ref/className/rest go to the mark button. Reopening via the mark moves focus to the header's Toggle (else the first nav row); closing with that Toggle moves focus to the mark. In a rail-subnav nav the rail never closes, so the mark stays disabled and aria-hidden."
       },
       "SideNav.Toggle": {
         "export": "SideNavToggle",
         "element": "kit Button (tertiary, sm)",
         "props": "closeLabel (default Close), openLabel (default Open)",
-        "note": "Closes the open rail; on the closed rail it moves to the start edge and reopens it. Beside a SideNav.Brand it hides on the closed rail instead (the mark reopens). ref/rest to the button. onClick runs first; preventDefault skips the toggle. Reopening keeps focus on it (now Close); beside a SideNav.Brand, closing moves focus to the mark (Open)."
+        "note": "Closes the open rail; on the closed rail it moves to the start edge and reopens it. Beside a SideNav.Brand it hides on the closed rail instead (the mark reopens). ref/rest to the button. onClick runs first; preventDefault skips the toggle. Reopening keeps focus on it (now Close); beside a SideNav.Brand, closing moves focus to the mark (Open). Renders nothing in a rail-subnav nav."
       },
       "SideNav.Slot": {
         "export": "SideNavSlot",
         "element": "div",
         "props": "placement before|after, keepOnRail",
-        "note": "Pinned outside the scroll (switcher, promo, pinned rows). Faded and inert on the closed rail unless keepOnRail."
+        "note": "Pinned outside the scroll (switcher, promo, pinned rows). On the closed rail it fades, goes inert and collapses to no height (so it leaves no gap) unless keepOnRail. For search on the rail, put a control that reads useSideNav().rail in a keepOnRail Slot: a field when open, one icon Button with a kit Tooltip when closed."
       },
       "SideNav.Nav": {
         "export": "SideNavNav",
         "element": "nav",
         "note": "The scrolling navigation landmark. aria-label defaults to the root's aria-label."
       },
+      "SideNav.SubNav": {
+        "export": "SideNavSubNav",
+        "element": "nav > div (column body)",
+        "props": "aria-label (optional; default: named by the caption)",
+        "note": "rail-subnav only: the second column, a direct child of SideNav.Root (the preset adds it). The picked rail parent renders a caption with its label (the nav's name via aria-labelledby) and its nested SideNav.Item rows here, as ordinary open rows. Width --sidenav-width, with a hairline start border. Hidden while no parent is picked. Renders nothing in a single nav or inside a Drawer. ref/className/rest on the nav."
+      },
       "SideNav.Section": {
         "export": "SideNavSection",
         "element": "div > p? + ul",
         "props": "label?",
-        "note": "Optional caption plus the list of rows. Without label it is just the list (use it to wrap footer rows)."
+        "note": "Optional caption plus the list of rows. Without label it is just the list (use it to wrap footer rows). On the closed rail groups sit space-stack-sm apart and each caption becomes a thin divider (border-faint) as wide as the icon chip; its text stays in the DOM, clipped. The first group shows none."
       },
       "SideNav.Item": {
         "export": "SideNavItem",
         "element": "li > a | button",
-        "props": "label (string), icon (any Lucide name — curated instant, others on demand — a Lucide component, or a node; from a Server Component pass a name or element, not a component reference), badge (a number or digits render as a kit Count; other nodes as given), active, disabled, href, onClick, defaultExpanded, expanded, onExpandedChange, children, renderControl",
-        "note": "Text is type-size-body with type-line-body (16/24), rows 40px at the default padding. active \u2192 aria-current=page and the soft active fill (surface-brand-subtle) on a leaf; a parent row never takes the page-active fill. href \u2192 link; onClick \u2192 button. Nested SideNav.Item children \u2192 disclosure button with aria-expanded/aria-controls and a chevron (one level); the closed submenu is inert. expanded + onExpandedChange control the disclosure (defaultExpanded, default true, when uncontrolled). Disabled rows use text-disabled with no fill. Closed rail: a parent row opens a flyout of its children (see a11y) instead of toggling, and takes the soft active chip when one of its children is active. ref/className/rest go to the row control, not the li. On the closed rail the label (plus the count when the badge is a number) shows in a kit Tooltip automatically; a parent's tooltip steps aside while its flyout is open. renderControl(control) wraps the row control inside the li (e.g. a kit Popover anchored on it), the compose twin of the preset's renderItem; keep control in the tree."
+        "props": "label (string), icon (any Lucide name \u2014 curated instant, others on demand \u2014 a Lucide component, or a node; from a Server Component pass a name or element, not a component reference), badge (a number or digits render as a kit Count; other nodes as given), active, disabled, href, onClick, defaultExpanded, expanded, onExpandedChange, children, renderControl",
+        "note": "Text is type-size-body with type-line-body (16/24), rows 40px at the default padding. active \u2192 aria-current=page and the soft active fill (surface-brand-subtle) on a leaf; a parent row never takes the page-active fill. href \u2192 link; onClick \u2192 button. Nested SideNav.Item children \u2192 disclosure button with aria-expanded/aria-controls and a chevron (one level); the closed submenu is inert. expanded + onExpandedChange control the disclosure (defaultExpanded, default true, when uncontrolled). Disabled rows use text-disabled with no fill. Closed rail: a parent row opens a flyout of its children (see a11y) instead of toggling, and takes the soft active chip when one of its children is active. ref/className/rest go to the row control, not the li. On the closed rail the label (plus the count when the badge is a number) shows in a kit Tooltip automatically; a parent's tooltip steps aside while its flyout is open. renderControl(control) wraps the row control inside the li (e.g. a kit Popover anchored on it), the compose twin of the preset's renderItem; keep control in the tree. rail-subnav: a parent row is a button with aria-expanded (true while it fills the column) and aria-controls pointing at SideNav.SubNav; click picks it (again to empty the column), Right picks it and moves focus to the column's first row; a parent holding the current page takes aria-current=true and the active chip."
       },
       "SideNav.Footer": {
         "export": "SideNavFooter",
@@ -173,7 +188,7 @@
       "SideNav.Account": {
         "export": "SideNavAccount",
         "element": "div: Avatar + name/secondary + action Button",
-        "props": "name, secondary?, src?, initials?, action? { label, icon? (default LogOut), onClick? }",
+        "props": "name, secondary?, src?, initials?, presence? (online | away | offline), action? { label, icon? (default LogOut), onClick? }",
         "note": "The signed-in user, last in SideNav.Footer. Kit Avatar sm sits on the rail icon axis; name and secondary truncate (title holds the full text); the avatar is aria-hidden because the visible name names the part. Closed rail: only the avatar shows, with the name in a kit Tooltip; the text stays in the DOM and the action is inert until the rail opens. ref/className/rest on the div."
       }
     },
@@ -182,7 +197,8 @@
         "SideNav.Header",
         "SideNav.Slot",
         "SideNav.Nav",
-        "SideNav.Footer"
+        "SideNav.Footer",
+        "SideNav.SubNav (rail-subnav only)"
       ],
       "SideNav.Header": [
         "SideNav.Brand",
@@ -209,7 +225,8 @@
       ]
     },
     "hook": "useSideNav() \u2192 { open, rail, setOpen, toggle, side } inside SideNav.Root, for a custom toggle or rail-aware content.",
-    "snippet": "<SideNav.Root aria-label=\"Agentix\">\n  <SideNav.Header>\n    <SideNav.Brand title=\"Agentix\" />\n    <SideNav.Toggle />\n  </SideNav.Header>\n  <SideNav.Slot>\n    <DropdownMenu triggerStyle=\"field\" size=\"sm\" ariaLabel=\"Workspace\" trigger=\"Personal\" groups={workspaces} />\n  </SideNav.Slot>\n  <SideNav.Nav>\n    <SideNav.Section label=\"Workspace\">\n      <SideNav.Item label=\"Overview\" icon=\"House\" href=\"/\" active />\n      <SideNav.Item label=\"Projects\" icon=\"Folder\">\n        <SideNav.Item label=\"Launch\" href=\"/projects/launch\" />\n      </SideNav.Item>\n    </SideNav.Section>\n  </SideNav.Nav>\n  <SideNav.Footer>\n    <SideNav.Section><SideNav.Item label=\"Settings\" icon=\"Settings\" href=\"/settings\" /></SideNav.Section>\n  </SideNav.Footer>\n</SideNav.Root>"
+    "snippet": "<SideNav.Root aria-label=\"Agentix\">\n  <SideNav.Header>\n    <SideNav.Brand title=\"Agentix\" />\n    <SideNav.Toggle />\n  </SideNav.Header>\n  <SideNav.Slot>\n    <DropdownMenu triggerStyle=\"field\" size=\"sm\" ariaLabel=\"Workspace\" trigger=\"Personal\" groups={workspaces} />\n  </SideNav.Slot>\n  <SideNav.Nav>\n    <SideNav.Section label=\"Workspace\">\n      <SideNav.Item label=\"Overview\" icon=\"House\" href=\"/\" active />\n      <SideNav.Item label=\"Projects\" icon=\"Folder\">\n        <SideNav.Item label=\"Launch\" href=\"/projects/launch\" />\n      </SideNav.Item>\n    </SideNav.Section>\n  </SideNav.Nav>\n  <SideNav.Footer>\n    <SideNav.Section><SideNav.Item label=\"Settings\" icon=\"Settings\" href=\"/settings\" /></SideNav.Section>\n  </SideNav.Footer>\n</SideNav.Root>",
+    "railSubnavSnippet": "<SideNav.Root aria-label=\"Acme\" variant=\"rail-subnav\">\n  <SideNav.Header>\n    <SideNav.Brand title=\"Acme\" />\n  </SideNav.Header>\n  <SideNav.Nav>\n    <SideNav.Section>\n      <SideNav.Item label=\"Home\" icon=\"House\" href=\"/\" />\n      <SideNav.Item label=\"Dashboard\" icon=\"ChartBar\">\n        <SideNav.Item label=\"Overview\" href=\"/dashboard\" active />\n        <SideNav.Item label=\"Notifications\" href=\"/dashboard/notifications\" badge=\"10\" />\n      </SideNav.Item>\n    </SideNav.Section>\n  </SideNav.Nav>\n  <SideNav.Footer>\n    <SideNav.Account name=\"Olivia Rhye\" secondary=\"olivia@acme.example\" presence=\"online\" />\n  </SideNav.Footer>\n  <SideNav.SubNav />\n</SideNav.Root>"
   },
   "cssVars": {
     "--sidenav-width": "Open width of the rail and its inner panel (layout-sidebar)",
@@ -220,19 +237,18 @@
     "--sidenav-item-radius": "Row and closed-rail chip corners (radius-control-md)",
     "--sidenav-item-gap": "Gap between rows, top level and submenu (space-stack-2xs)",
     "--sidenav-item-hover-background": "Row hover fill (surface-muted)",
-    "--sidenav-item-active-background": "Active row fill and active badge fill (surface-brand-subtle)",
-    "--sidenav-item-active-text": "Active row and active badge text (text-brand)",
-    "--sidenav-item-active-icon": "Active row icon (icon-brand)",
+    "--sidenav-item-active-background": "Active row fill, closed-rail current chip and active text badge fill (bg-tray, a neutral grey; hover stays surface-muted)",
+    "--sidenav-item-active-text": "Active row text (text-primary)",
+    "--sidenav-item-active-icon": "Active row icon (icon-brand), so the current row is not marked by the fill alone",
     "--sidenav-group-label-color": "Group label text (text-secondary)"
   },
   "tokens": [
     "text.primary",
     "text.secondary",
-    "text.brand",
     "text.disabled",
     "surface.card",
     "surface.muted",
-    "surface.brandSubtle",
+    "bg.tray",
     "border.subtle",
     "border.faint",
     "border.surface",
@@ -285,8 +301,14 @@
       "A user close (Toggle, pointer or keyboard) keeps focus on a control that stays visible (the Toggle at the start edge); if the focused control hides on the closed rail (the Toggle beside a SideNav.Brand), focus moves to the mark (Open), else the closed-rail Toggle",
       "Programmatic open changes (controlled open, setOpen without { focus: true }) never move focus; a user request a controlled parent ignores is dropped, so a later programmatic open does not move focus. Custom controls get the same with useSideNav().setOpen(next, { focus: true })",
       "Preset with a custom header slot keeps a Toggle, so a closed rail can always be reopened",
-    "SideNav.Account: long name and secondary truncate but stay whole in the DOM (and the title attribute); the avatar is aria-hidden; the action is an icon Button named by its label; on the closed rail the name is a kit Tooltip on the avatar and the action is inert",
-    "Inside a kit Drawer, SideNav fills the Drawer body (no rail width, trailing border or card frame) and is always open, so there is no rail to collapse and the Toggle hides"
+      "SideNav.Account: long name and secondary truncate but stay whole in the DOM (and the title attribute); the avatar is aria-hidden; the action is an icon Button named by its label; on the closed rail the name is a kit Tooltip on the avatar and the action is inert",
+      "Inside a kit Drawer, SideNav fills the Drawer body (no rail width, trailing border or card frame) and is always open, so there is no rail to collapse and the Toggle hides",
+      "rail-subnav: two nav landmarks, the rail (named by the root's aria-label) and SideNav.SubNav (named by its visible caption, the picked parent's label); the column leaves the layout and the accessibility tree while no parent is picked",
+      "rail-subnav: a rail parent is a button with aria-expanded (it fills the column) and aria-controls (the column); a parent holding the current page takes aria-current=true and the active chip, the current leaf in the column aria-current=page",
+      "rail-subnav: every rail row names itself in a kit Tooltip (labels stay in the DOM); there is no Toggle and the brand mark is not a control",
+      "rail-subnav keys: Up, Down, Home and End move within the rail or within the column, never across; Right on a rail parent picks it and moves focus to the column's first row; Left in the column returns to that parent. Right and Left swap in rtl",
+      "Presence on SideNav.Account is never colour alone: the word joins the name for screen readers and the closed-rail tooltip, and the mark has its own shape",
+      "Closed rail: a caption turns into a divider but its text stays in the DOM; a collapsed Slot is inert, so nothing hidden can take focus"
     ]
   },
   "doNot": [
@@ -305,7 +327,9 @@
     "Do not use raw hex",
     "Do not set component variables to raw hex or primitive --color-* ramps \u2014 use semantic tokens",
     "Do not hand-build an account card (Avatar + text + Button, or a one-item ListView) in the footer \u2014 use account / SideNav.Account",
-    "Do not borrow AppHeader.Mark / AppHeader.Title for a SideNav brand \u2014 use SideNav.Brand, which keeps the mark on the closed rail and reopens it"
+    "Do not borrow AppHeader.Mark / AppHeader.Title for a SideNav brand \u2014 use SideNav.Brand, which keeps the mark on the closed rail and reopens it",
+    "Do not build rail + sub-nav from two SideNav roots or a hand-made second column; use variant=\"rail-subnav\" with SideNav.SubNav",
+    "Do not place SideNav.SubNav inside SideNav.Nav or a Section; it is a direct child of SideNav.Root"
   ],
   "snippet": "<SideNav title=\"Agentix\" mark=\"A\" open={open} onOpenChange={setOpen} groups={groups} footer={[{ id: \"invite\", label: \"Invite members\", icon: \"CirclePlus\" }, { id: \"settings\", label: \"Settings\", icon: \"Settings\" }]} />"
 }
