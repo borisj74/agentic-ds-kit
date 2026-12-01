@@ -144,7 +144,12 @@
 .item {
   display: flex;
   flex-direction: column;
-  animation: itemIn var(--motion-duration-200) var(--motion-ease-out);
+  animation: itemIn var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+/* An item that arrives while open: its height opens first (useArrivalGlide), then it rises in. */
+.item[data-arrived] {
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
 }
 
 .row {
@@ -318,6 +323,7 @@
 @keyframes itemIn {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(calc(var(--space-1) * -1));
   }
   to {

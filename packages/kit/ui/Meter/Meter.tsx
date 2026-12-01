@@ -96,7 +96,7 @@ export function Meter({
               {thresholds === "all"
                 ? ZONES.map((band) => <span key={band} className={`${styles.band} ${styles[band]}`} />)
                 : null}
-              <span className={`${styles.fill} ${fillClass(fillIntent)}`} style={{ width: `${percent}%` }} />
+              <span className={`${styles.fill} ${fillClass(fillIntent)}`} style={{ transform: `translateX(${percent - 100}%)` }} />
             </div>
             {referenceLines
               ? EDGES.map((edge) => (

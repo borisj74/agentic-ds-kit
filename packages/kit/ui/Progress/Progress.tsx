@@ -69,7 +69,7 @@ export function Progress({
       {indeterminate ? (
         <div className={cx(styles.fill, styles.slide)} />
       ) : (
-        <div className={styles.fill} style={{ width: `${percent}%` }} />
+        <div className={styles.fill} style={{ transform: `translateX(${percent - 100}%)` }} />
       )}
       {overlay ? <span className={styles.overlayValue}>{rounded}%</span> : null}
     </div>

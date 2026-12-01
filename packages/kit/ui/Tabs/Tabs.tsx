@@ -58,13 +58,17 @@ export function Tabs({
   const selected = (isControlled ? value : internal) ?? items[0]?.id;
   const selectedItem = items.find((item) => item.id === selected) ?? items.find((item) => !item.disabled) ?? items[0];
   const [focusId, setFocusId] = useState<string | undefined>(undefined);
+  // Panels mount the first time their tab is shown and then stay mounted, hidden, so their state
+  // (form inputs, scroll position) survives a switch. Only the shown one is rendered.
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set(selectedItem ? [selectedItem.id] : []));
+  if (selectedItem && !visited.has(selectedItem.id)) setVisited(new Set([...visited, selectedItem.id]));
 
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const tabWidths = useRef(new Map<string, number>());
-  const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
+  const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false, glide: false });
   const [visibleCount, setVisibleCount] = useState(items.length);
 
   const isMore = overflow === "more";
@@ -133,16 +137,18 @@ export function Tabs({
       const list = listRef.current;
       const active = selected ? tabRefs.current.get(selected) : undefined;
       if (!list || !active) {
-        setIndicator((current) => ({ ...current, ready: false }));
+        setIndicator((current) => ({ ...current, ready: false, glide: false }));
         return;
       }
-      setIndicator({
+      // The first placement lands in place; after that the underline glides between tabs.
+      setIndicator((current) => ({
         left: active.offsetLeft,
         top: active.offsetTop,
         width: active.offsetWidth,
         height: active.offsetHeight,
         ready: true,
-      });
+        glide: current.ready,
+      }));
     }
 
     update();
@@ -203,12 +209,22 @@ export function Tabs({
         <span
           className={styles.indicator}
           data-ready={indicator.ready ? "" : undefined}
+          data-glide={indicator.glide ? "" : undefined}
           aria-hidden
-          style={{
-            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
-            width: indicator.width,
-            height: indicator.height,
-          }}
+          style={
+            variant === "line"
+              ? {
+                  // A one-pixel bar scaled to the tab's width, so moving between tabs is transform only.
+                  transform: `translate(${indicator.left}px, ${indicator.top}px) scaleX(${indicator.width})`,
+                  width: 1,
+                  height: indicator.height,
+                }
+              : {
+                  transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+                  width: indicator.width,
+                  height: indicator.height,
+                }
+          }
         />
         {shown.map((item) => {
           const isSelected = item.id === selected;
@@ -265,17 +281,24 @@ export function Tabs({
           />
         </div>
       ) : null}
-      {showPanel ? (
-        <div
-          id={`${baseId}-panel-${selectedItem.id}`}
-          role="tabpanel"
-          className={styles.content}
-          aria-labelledby={`${baseId}-trigger-${selectedItem.id}`}
-          tabIndex={0}
-        >
-          {selectedItem.content}
-        </div>
-      ) : null}
+      {items
+        .filter((item) => visited.has(item.id) && item.content != null && item.content !== false)
+        .map((item) => {
+          const active = item.id === selectedItem.id;
+          return (
+            <div
+              key={item.id}
+              id={`${baseId}-panel-${item.id}`}
+              role="tabpanel"
+              className={cx(styles.content, active ? styles.panelActive : styles.panelHidden)}
+              aria-labelledby={`${baseId}-trigger-${item.id}`}
+              tabIndex={active ? 0 : -1}
+              inert={!active || undefined}
+            >
+              {item.content}
+            </div>
+          );
+        })}
     </div>
   );
 }

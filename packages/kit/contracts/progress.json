@@ -130,7 +130,8 @@
       "Determinate: aria-valuemin 0, aria-valuemax 100, aria-valuenow rounded percent, aria-valuetext '{n}%'",
       "Indeterminate: aria-valuemin and aria-valuemax only, no aria-valuenow; the unnamed default is Loading",
       "Visible label uses aria-labelledby; unlabeled needs ariaLabel",
-      "Reduced motion: no grow-in and no slide; the indeterminate bar is a faint still fill"
+      "Reduced motion: no grow-in and no slide; the indeterminate bar is a faint still fill",
+      "The bar fill slides to its value with a transform (it spans the track, which clips it), rising from empty on mount and gliding to each new value on the enter timing. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

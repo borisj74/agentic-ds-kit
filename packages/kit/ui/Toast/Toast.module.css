@@ -32,7 +32,7 @@
   color: var(--text-primary);
   font-family: var(--font-sans);
   outline: none;
-  animation: toast-in var(--motion-overlay-duration) var(--motion-overlay-easing) both;
+  animation: toast-in var(--motion-enter-duration) var(--motion-enter-easing) both;
 }
 
 .bar {
@@ -213,9 +213,24 @@
   }
 }
 
+/* Closing: the toast fades, blurs lightly and drops a little on the exit timing, then unmounts (useExit). */
+.toast.exiting {
+  pointer-events: none;
+  animation: toast-out var(--motion-exit-duration) var(--motion-exit-easing) both;
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+    transform: translateY(var(--space-2));
+  }
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-2));
   }
 
@@ -226,7 +241,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  .toast,
+  .toast.exiting {
     animation: none;
   }
 }

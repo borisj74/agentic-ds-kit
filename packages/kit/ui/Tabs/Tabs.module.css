@@ -110,9 +110,31 @@
 /* The segmented variant is the SegmentedControl track: the thumb's radius nests inside the
    track's (track radius minus its padding) and the label uses the UI line height. */
 .segmented > .list > .indicator {
-  border-radius: calc(var(--radius-control-md) - var(--space-inset-2xs));
+  visibility: hidden;
+}
+
+/* Segmented: each tab carries its own thumb, and the old one fades out while the new one fades in,
+   in place (opacity only, so the thumb never stretches between tabs of different widths). */
+.segmented > .list > .trigger {
+  isolation: isolate;
+}
+
+.segmented > .list > .trigger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--bg-control);
   box-shadow: var(--shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.segmented > .list > .trigger[data-state="active"]::before {
+  opacity: 1;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .segmented > .list > .trigger {
@@ -136,8 +158,12 @@
   top: auto;
   bottom: 0;
   height: var(--border-control-strong) !important;
-  border-radius: var(--radius-pill);
   background: var(--text-primary);
+}
+
+/* After the first placement, the underline glides to the selected tab on the enter timing. */
+.line > .list > .indicator[data-glide] {
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .line > .list > .trigger {
@@ -177,7 +203,7 @@
   font-size: var(--type-size-body-sm);
 }
 
-.lg.segmented > .list > .indicator {
+.lg.segmented > .list > .trigger::before {
   border-radius: var(--radius-control-md);
 }
 
@@ -260,4 +286,40 @@
 
 .segmented.more > .list {
   width: fit-content;
+}
+
+/* Every visited panel stays mounted. The shown one fades in (opacity only) each time its tab is
+   picked; the others skip rendering but keep their state and scroll position, out of the layout,
+   the tab order and the accessibility tree (content-visibility plus inert). */
+.panelActive {
+  animation: tabs-panel-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+.panelHidden {
+  position: absolute;
+  content-visibility: hidden;
+}
+
+@supports not (content-visibility: hidden) {
+  .panelHidden {
+    display: none;
+  }
+}
+
+@keyframes tabs-panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line > .list > .indicator[data-glide],
+  .segmented > .list > .trigger::before,
+  .segmented > .list > .trigger[data-state="active"]::before {
+    transition: none;
+  }
+
+  .panelActive {
+    animation: none;
+  }
 }

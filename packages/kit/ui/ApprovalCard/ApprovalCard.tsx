@@ -14,6 +14,8 @@ import { handleReviewKeys } from "../shared/reviewKeys";
 import type { ApprovalCardAction, ApprovalCardProps, ApprovalCardRisk } from "./ApprovalCard.types";
 import styles from "./ApprovalCard.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useExit } from "../shared/useExit";
 
 export type {
   ApprovalCardProps,
@@ -119,11 +121,20 @@ export function ApprovalCard({
 }: ApprovalCardProps) {
   const titleId = useId();
   const descriptionId = useId();
-  const focus = useResolvedFocus(status !== "pending");
+  const pending = status === "pending";
+  // A card resolved while on screen first exits (fade, light blur, small drop on the exit timing),
+  // then the resolved row rises in where it was. Focus moves to the row once it is there.
+  const exit = useExit(pending);
+  const focus = useResolvedFocus(!exit.rendered);
   const [remaining, setRemaining] = useState(countdownSec);
   const [countdownFrom, setCountdownFrom] = useState(countdownSec);
   const expireRef = useRef(onExpire ?? onDeny);
-  const pending = status === "pending";
+  const [wasPending, setWasPending] = useState(pending);
+  const [resolvedLive, setResolvedLive] = useState(false);
+  if (wasPending !== pending) {
+    setWasPending(pending);
+    setResolvedLive(wasPending && !pending);
+  }
   const counting = pending && countdownSec !== undefined && countdownSec > 0;
   const [waited, setWaited] = useState(waitingSec);
   const [waitedFrom, setWaitedFrom] = useState(waitingSec);
@@ -167,7 +178,7 @@ export function ApprovalCard({
     return () => window.clearInterval(id);
   }, [counting]);
 
-  if (!pending) {
+  if (!exit.rendered) {
     const label = status === "approved" ? "Approved" : status === "denied" ? "Denied" : "Expired";
     const meta =
       status === "expired" ? "auto-denied" : [resolvedBy, resolvedAt].filter(Boolean).join(" · ") || undefined;
@@ -176,7 +187,7 @@ export function ApprovalCard({
         {...rest} {...nisthaAttr("approvalcard", rest)}
         as="article"
         ref={mergeRefs(focus.rowRef, ref)}
-        className={className}
+        className={cx(resolvedLive && motion.riseIn, className)}
         outcome={status === "approved" ? "yes" : status === "denied" ? "no" : "expired"}
         label={label}
         text={<span className={styles.mono}>{summaryOf(action)}</span>}
@@ -273,7 +284,7 @@ export function ApprovalCard({
       {...rest} {...nisthaAttr("approvalcard", rest)}
       ref={ref}
       tabIndex={-1}
-      className={cx(styles.card, reviewStyles.focusRing, className)}
+      className={cx(styles.card, reviewStyles.focusRing, exit.exiting && styles.exiting, className)}
       onFocusCapture={focus.onFocusCapture}
       onBlurCapture={focus.onBlurCapture}
       aria-labelledby={titleId}
