@@ -68,14 +68,40 @@ const ICON_GROUPS: DropdownMenuGroup[] = [
   },
 ];
 
+// The destructive item sits in its own last group, with an icon and a verb label.
 const DESTRUCTIVE_GROUPS: DropdownMenuGroup[] = [
   {
     items: [
       { id: "edit", label: "Edit", icon: "Pencil" },
       { id: "share", label: "Share", icon: "Share2" },
-      { id: "delete", label: "Delete", icon: "Trash2", danger: true },
     ],
   },
+  { items: [{ id: "delete", label: "Delete", icon: "Trash2", danger: true }] },
+];
+
+const ROW_GROUPS: DropdownMenuGroup[] = [
+  {
+    items: [
+      { id: "open", label: "Open", icon: "ExternalLink", shortcut: "⌘O" },
+      { id: "rename", label: "Rename", icon: "Pencil", shortcut: "F2" },
+      { id: "duplicate", label: "Duplicate", icon: "Copy", shortcut: "⌘D" },
+      {
+        id: "move",
+        label: "Move to",
+        icon: "Folder",
+        submenu: [
+          {
+            items: [
+              { id: "move-design", label: "Design" },
+              { id: "move-research", label: "Research" },
+              { id: "move-archive", label: "Archive" },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  { items: [{ id: "delete-project", label: "Delete project", icon: "Trash2", danger: true, shortcut: "⌘⌫" }] },
 ];
 
 const SIZES: ButtonSize[] = ["sm", "md", "lg"];
@@ -123,10 +149,82 @@ const ICONS_CODE = `<DropdownMenu
 const DESTRUCTIVE_CODE = `<DropdownMenu
   trigger="Actions"
   groups={[
+    { items: [{ id: "edit", label: "Edit", icon: "Pencil" }] },
+    { items: [{ id: "delete", label: "Delete", icon: "Trash2", danger: true }] },
+  ]}
+/>`;
+
+const ACCOUNT_CARD_CODE = `<DropdownMenu
+  triggerStyle="account"
+  triggerAccount={{ name: "Olivia Rhye", secondary: "olivia@acme.example", presence: "online" }}
+  size="lg"
+  header={{
+    name: "Olivia Rhye",
+    secondary: "olivia@acme.example",
+    avatar: { presence: "online" },
+    badge: "Pro",
+  }}
+  groups={[
     {
       items: [
-        { id: "edit", label: "Edit", icon: "Pencil" },
-        { id: "delete", label: "Delete", icon: "Trash2", danger: true },
+        { id: "profile", label: "View profile", icon: "User", shortcut: "⌘K P" },
+        { id: "settings", label: "Settings", icon: "Settings", shortcut: "⌘," },
+        { id: "shortcuts", label: "Keyboard shortcuts", icon: "CircleHelp", shortcut: "?" },
+      ],
+    },
+    {
+      items: [
+        { id: "dark", label: "Dark mode", icon: "Moon", switch: true, selected: dark },
+        { id: "support", label: "Support", icon: "MessageCircle" },
+      ],
+    },
+  ]}
+  footer={{ action: { id: "sign-out", label: "Sign out", icon: "LogOut" }, meta: "Agentix v4.2.0" }}
+  onSelect={(id) => {
+    if (id === "dark") setDark(!dark);
+  }}
+/>`;
+
+const VIEW_CODE = `<DropdownMenu
+  trigger="View"
+  iconStart="SlidersHorizontal"
+  groups={[
+    {
+      heading: "Columns",
+      items: [
+        { id: "col-owner", label: "Owner", checkbox: true, selected: columns.owner },
+        { id: "col-status", label: "Status", checkbox: true, selected: columns.status },
+        { id: "col-updated", label: "Last updated", checkbox: true, selected: columns.updated },
+      ],
+    },
+    {
+      heading: "Density",
+      selection: "radio",
+      items: [
+        { id: "density-comfortable", label: "Comfortable", selected: density === "comfortable" },
+        { id: "density-compact", label: "Compact", selected: density === "compact" },
+      ],
+    },
+    {
+      items: [
+        { id: "group", label: "Group by status", switch: true, selected: grouped },
+        { id: "archived", label: "Show archived", switch: true, selected: archived },
+      ],
+    },
+  ]}
+  onSelect={toggle}
+/>`;
+
+const AVATAR_CODE = `<DropdownMenu
+  triggerStyle="avatar"
+  triggerAccount={{ name: "Olivia Rhye", presence: "away" }}
+  header={{ name: "Acme Inc.", secondary: "Team plan · 8 of 10 seats" }}
+  groups={[
+    {
+      items: [
+        { id: "workspace", label: "Workspace settings", icon: "LayoutGrid" },
+        { id: "members", label: "Members", icon: "Users" },
+        { id: "billing", label: "Billing", icon: "CreditCard" },
       ],
     },
   ]}
@@ -205,16 +303,83 @@ const WORKSPACE_CODE = `<DropdownMenu
 
 const ICON_ONLY_CODE = `<DropdownMenu
   iconStart="Ellipsis"
-  ariaLabel="Row actions"
+  ariaLabel="Project actions"
   appearance="ghost" mode="neutral"
   align="end"
-  groups={[{ items: [{ id: "edit", label: "Edit" }] }]}
+  groups={[
+    {
+      items: [
+        { id: "open", label: "Open", icon: "ExternalLink", shortcut: "⌘O" },
+        { id: "rename", label: "Rename", icon: "Pencil", shortcut: "F2" },
+        { id: "move", label: "Move to", icon: "Folder", submenu: [{ items: [{ id: "move-design", label: "Design" }] }] },
+      ],
+    },
+    { items: [{ id: "delete-project", label: "Delete project", icon: "Trash2", danger: true, shortcut: "⌘⌫" }] },
+  ]}
 />`;
+
+type Density = "comfortable" | "compact";
 
 export function DropdownMenuDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [open, setOpen] = useState(true);
   const [size, setSize] = useState<ButtonSize>("md");
+  const [dark, setDark] = useState(false);
+  const [visible, setVisible] = useState({ owner: true, status: true, updated: false });
+  const [density, setDensity] = useState<Density>("comfortable");
+  const [grouped, setGrouped] = useState(false);
+  const [archived, setArchived] = useState(false);
+
+  const accountCardGroups: DropdownMenuGroup[] = [
+    {
+      items: [
+        { id: "profile", label: "View profile", icon: "User", shortcut: "⌘K P" },
+        { id: "settings", label: "Settings", icon: "Settings", shortcut: "⌘," },
+        { id: "shortcuts", label: "Keyboard shortcuts", icon: "CircleHelp", shortcut: "?" },
+      ],
+    },
+    {
+      items: [
+        { id: "dark", label: "Dark mode", icon: "Moon", switch: true, selected: dark },
+        { id: "support", label: "Support", icon: "MessageCircle" },
+      ],
+    },
+  ];
+
+  const viewGroups: DropdownMenuGroup[] = [
+    {
+      heading: "Columns",
+      items: [
+        { id: "col-owner", label: "Owner", checkbox: true, selected: visible.owner },
+        { id: "col-status", label: "Status", checkbox: true, selected: visible.status },
+        { id: "col-updated", label: "Last updated", checkbox: true, selected: visible.updated },
+      ],
+    },
+    {
+      heading: "Density",
+      selection: "radio",
+      items: [
+        { id: "density-comfortable", label: "Comfortable", selected: density === "comfortable" },
+        { id: "density-compact", label: "Compact", selected: density === "compact" },
+      ],
+    },
+    {
+      items: [
+        { id: "group", label: "Group by status", switch: true, selected: grouped },
+        { id: "archived", label: "Show archived", switch: true, selected: archived },
+      ],
+    },
+  ];
+
+  function onViewSelect(id: string) {
+    if (id === "col-owner") setVisible((v) => ({ ...v, owner: !v.owner }));
+    if (id === "col-status") setVisible((v) => ({ ...v, status: !v.status }));
+    if (id === "col-updated") setVisible((v) => ({ ...v, updated: !v.updated }));
+    if (id === "density-comfortable") setDensity("comfortable");
+    if (id === "density-compact") setDensity("compact");
+    if (id === "group") setGrouped((on) => !on);
+    if (id === "archived") setArchived((on) => !on);
+  }
 
   return (
     <div>
@@ -297,9 +462,94 @@ export function DropdownMenuDoc() {
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
-                <p className={styles.usageBody}>danger marks an irreversible item. Not a second menu.</p>
+                <p className={styles.usageBody}>
+                  danger marks an irreversible item. Give it an icon and a verb label so the tone is not
+                  colour alone, and put it in its own last group. Not a second menu.
+                </p>
               </div>
               <CodeBlock code={DESTRUCTIVE_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Account card with header and footer</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu
+                    triggerStyle="account"
+                    triggerAccount={{ name: "Olivia Rhye", secondary: "olivia@acme.example", presence: "online" }}
+                    size="lg"
+                    header={{
+                      name: "Olivia Rhye",
+                      secondary: "olivia@acme.example",
+                      avatar: { presence: "online" },
+                      badge: "Pro",
+                    }}
+                    groups={accountCardGroups}
+                    footer={{ action: { id: "sign-out", label: "Sign out", icon: "LogOut" }, meta: "Agentix v4.2.0" }}
+                    onSelect={(id) => {
+                      if (id === "dark") setDark((on) => !on);
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  triggerStyle=&quot;account&quot; is a full-width card that opens to the end. header
+                  names who the menu is for and is read when it opens; it is not an item. A switch item
+                  toggles in place and the menu stays open. footer.action is the last item in arrow
+                  order; footer.meta is a quiet line under it.
+                </p>
+              </div>
+              <CodeBlock code={ACCOUNT_CARD_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>View options: checkbox, radio and switch</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu trigger="View" iconStart="SlidersHorizontal" groups={viewGroups} onSelect={onViewSelect} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Checkbox rows are menuitemcheckbox, a radio group is menuitemradio, and switch rows are
+                  menuitemcheckbox with a Switch to look at. Checkbox and switch rows keep the menu open
+                  so several can change; picking a radio row closes it.
+                </p>
+              </div>
+              <CodeBlock code={VIEW_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Avatar trigger with a plan line</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu
+                    triggerStyle="avatar"
+                    triggerAccount={{ name: "Olivia Rhye", presence: "away" }}
+                    header={{ name: "Acme Inc.", secondary: "Team plan · 8 of 10 seats" }}
+                    groups={[
+                      {
+                        items: [
+                          { id: "workspace", label: "Workspace settings", icon: "LayoutGrid" },
+                          { id: "members", label: "Members", icon: "Users" },
+                          { id: "billing", label: "Billing", icon: "CreditCard" },
+                        ],
+                      },
+                    ]}
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  triggerStyle=&quot;avatar&quot; is a round button named by the person and their
+                  presence. Leave out header.avatar for a text-only header such as a plan line.
+                </p>
+              </div>
+              <CodeBlock code={AVATAR_CODE} />
             </section>
 
             <section className={styles.example}>
@@ -329,22 +579,23 @@ export function DropdownMenuDoc() {
             </section>
 
             <section className={styles.example}>
-              <h2 className={styles.exampleTitle}>Icon-only</h2>
+              <h2 className={styles.exampleTitle}>Row menu: icon-only, submenu, destructive</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewFill}>
                   <DropdownMenu
                     iconStart="Ellipsis"
-                    ariaLabel="Row actions"
+                    ariaLabel="Project actions"
                     appearance="ghost" mode="neutral"
                     align="end"
-                    groups={DESTRUCTIVE_GROUPS}
+                    groups={ROW_GROUPS}
                   />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Icon-only needs ariaLabel. DataTable Cell type=actionMenu composes this.
+                  Icon-only needs ariaLabel. Move to opens a submenu with ArrowRight; ArrowLeft or Escape
+                  closes only the submenu. DataTable Cell type=actionMenu composes this.
                 </p>
               </div>
               <CodeBlock code={ICON_ONLY_CODE} />
