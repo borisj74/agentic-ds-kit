@@ -29,6 +29,7 @@ let act;
 let createRoot;
 let renderToStaticMarkup;
 let Badge;
+let ToolCallCard;
 const mounted = [];
 
 before(async () => {
@@ -37,6 +38,7 @@ before(async () => {
   act = React.act;
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ Badge } = await import("../dist/ui/Badge/Badge.js"));
+  ({ ToolCallCard } = await import("../dist/ui/ToolCallCard/ToolCallCard.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -101,5 +103,40 @@ describe("Badge crossfade", () => {
     const container = await mount(h(Badge, null, h("b", null, "x")));
     assert.equal(container.querySelector("[data-swapping]"), null);
     assert.equal(container.querySelector('[aria-hidden="true"][inert]'), null);
+  });
+});
+
+/** Lets a useExit timer run out (the exit token is empty without CSS, so it ends on the next tick). */
+const waitForExit = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+describe("Exit motion", () => {
+  test("ToolCallCard: closing keeps the panel for its exit (inert, exit class), then removes it", { skip }, async () => {
+    const container = await mount(h(ToolCallCard, { name: "stripe.charges.list", status: "done", args: { limit: 3 }, result: "3 charges", defaultExpanded: true }));
+    const button = container.querySelector("button[aria-expanded]");
+    const panelId = button.getAttribute("aria-controls");
+    await act(async () => button.click());
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    const leaving = document.getElementById(panelId);
+    assert.ok(leaving, "panel stays while it exits");
+    assert.ok(leaving.hasAttribute("inert"));
+    assert.match(leaving.className, /_glideClosing_/);
+    assert.match(leaving.querySelector('[class*="_body_"]').className, /_exit_/);
+    await waitForExit();
+    assert.equal(document.getElementById(panelId), null, "gone once the exit ends");
+  });
+
+  test("ToolCallCard: reopening during the exit keeps the panel", { skip }, async () => {
+    const container = await mount(h(ToolCallCard, { name: "x", status: "done", result: "ok", defaultExpanded: true }));
+    const button = container.querySelector("button[aria-expanded]");
+    const panelId = button.getAttribute("aria-controls");
+    await act(async () => button.click());
+    await act(async () => button.click());
+    await waitForExit();
+    const panel = document.getElementById(panelId);
+    assert.ok(panel);
+    assert.doesNotMatch(panel.className, /_glideClosing_/);
   });
 });

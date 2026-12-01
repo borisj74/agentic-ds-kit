@@ -8,5 +8,5 @@
 - **Calmer exit and tick motion.** The `exit` alias is now 400ms with ease-out (it was 320ms ease-in). The `tick` alias uses emphasized easing instead of spring-soft, so it no longer overshoots.
 - **Collapsible glides open and closed.** The panel height glides with a fade and the chevron turns on the same timing, where it used to jump. A closed panel stays mounted and `inert` (it used to be `hidden`).
 - **Accordion opens on the enter timing and folds on exit.** It was a 240ms glide; the body now also sharpens out of a light blur.
-- **ToolCallCard's detail panel glides open.** Closing is still instant.
+- **ToolCallCard's detail panel glides open and closed.** On close it folds, fades and blurs a little over the exit timing, then unmounts.
 - **ListView rows fade a hover wash in and sink a little on press. Buttons sink a little on press.** None of this moves under reduced motion.
