@@ -148,7 +148,8 @@
       "status is named in text for screen readers; icons are aria-hidden",
       "the live timer does not announce (aria-live off)",
       "Retry is a kit Button",
-      "spinner and open motion use transform and opacity, off under prefers-reduced-motion"
+      "spinner and open motion use transform and opacity, off under prefers-reduced-motion",
+      "The detail panel glides open (height and fade) on the enter motion timing; on close it folds, fades and blurs lightly on the exit timing, inert, then unmounts. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

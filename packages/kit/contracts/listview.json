@@ -219,7 +219,8 @@
       "value is part of the row name, after the secondary line; a group total is part of the group's name",
       "A selected row shows the fill and a heavier name (flush adds a 2px brand edge), and still sets aria-selected; focus keeps the outline ring",
       "metaTone and iconTone danger are colour only; meta text and the row text must say the problem",
-      "valueIcon is aria-hidden; note is part of the row name, after the secondary line, and noteTone is colour only"
+      "valueIcon is aria-hidden; note is part of the row name, after the secondary line, and noteTone is colour only",
+      "Rows fade a hover wash in and sink a little on press (transform and opacity only). No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

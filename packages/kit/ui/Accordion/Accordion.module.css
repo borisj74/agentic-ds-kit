@@ -71,13 +71,11 @@
   color: var(--text-disabled);
 }
 
-/* The chevron turns with the panel: same duration, a plain ease-out, no overshoot. */
+/* The chevron turns with the panel, on the same enter / exit timing. */
 .chevron {
   flex-shrink: 0;
   color: var(--icon-muted);
-  transition:
-    transform var(--motion-expand-duration) var(--motion-ease-out),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing);
+  transition: transform var(--motion-exit-duration) var(--motion-exit-easing);
 }
 
 .trigger:not(.triggerDisabled):hover .chevron,
@@ -88,6 +86,7 @@
 /* ChevronRight turns a quarter to point down when open. */
 .chevronOpen {
   transform: rotate(90deg);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .triggerDisabled .chevron {
@@ -95,7 +94,7 @@
 }
 
 /*
- * The panel's row grows from 0fr to 1fr, so it opens and closes the same short way. A closed panel
+ * The panel's row grows from 0fr to 1fr on the enter timing and folds back on exit. A closed panel
  * stays visibility: hidden, which keeps it out of the accessibility tree and the tab order; the hide
  * waits for the fold to finish.
  */
@@ -104,15 +103,15 @@
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--motion-expand-duration) var(--motion-ease-out),
-    visibility 0s linear var(--motion-expand-duration);
+    grid-template-rows var(--motion-exit-duration) var(--motion-exit-easing),
+    visibility 0s linear var(--motion-exit-duration);
 }
 
 .panelOpen {
   grid-template-rows: 1fr;
   visibility: visible;
   transition:
-    grid-template-rows var(--motion-expand-duration) var(--motion-ease-out),
+    grid-template-rows var(--motion-enter-duration) var(--motion-enter-easing),
     visibility 0s;
 }
 
@@ -134,7 +133,10 @@
   line-height: var(--type-line-body);
   color: var(--text-primary);
   opacity: 0;
-  transition: opacity var(--motion-overlay-exit-duration) var(--motion-ease-out);
+  filter: blur(var(--motion-enter-blur));
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-exit-easing),
+    filter var(--motion-exit-duration) var(--motion-exit-easing);
 }
 
 .body > p {
@@ -143,7 +145,10 @@
 
 .panelOpen .body {
   opacity: 1;
-  transition: opacity var(--motion-duration-200) var(--motion-ease-out);
+  filter: none;
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-easing),
+    filter var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 /* Reduced motion: no fold, no fade, no turn. The panel shows and hides at once. */
@@ -154,5 +159,6 @@
   .body,
   .panelOpen .body {
     transition: none;
+    filter: none;
   }
 }

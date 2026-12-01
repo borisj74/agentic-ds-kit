@@ -122,7 +122,6 @@ button.head:focus-visible {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
   border-top: var(--border-width-thin) solid var(--line-default);
-  animation: toolcall-open var(--motion-duration-200) var(--motion-ease-out);
 }
 
 /* A grey surface, no frame of its own: the tint separates code from chrome. */
@@ -198,7 +197,7 @@ button.head:focus-visible {
   align-items: center;
   gap: var(--space-3);
   min-height: var(--space-6);
-  animation: toolcall-open var(--motion-duration-200) var(--motion-ease-out) backwards;
+  animation: toolcall-open var(--motion-enter-duration) var(--motion-enter-easing) backwards;
 }
 
 .srOnly {
@@ -230,7 +229,6 @@ button.head:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .running .icon.spin,
-  .body,
   .call {
     animation: none;
   }

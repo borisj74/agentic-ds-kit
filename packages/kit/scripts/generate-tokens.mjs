@@ -281,12 +281,13 @@ function effectVars() {
     "  --motion-page-easing: var(--motion-ease-emphasized);",
     "  --motion-enter-duration: var(--motion-duration-600);",
     "  --motion-enter-easing: var(--motion-ease-emphasized);",
-    "  --motion-exit-duration: var(--motion-duration-400);",
-    "  --motion-exit-easing: var(--motion-ease-in);",
+    "  --motion-exit-duration: var(--motion-duration-500);",
+    "  --motion-exit-easing: var(--motion-ease-out);",
     "  --motion-tick-duration: calc(var(--motion-duration-600) * 1.5);",
-    "  --motion-tick-easing: var(--motion-ease-spring-soft);",
+    "  --motion-tick-easing: var(--motion-ease-emphasized);",
     "  --motion-highlight-duration: calc(var(--motion-duration-600) * 2);",
     "  --motion-highlight-easing: var(--motion-ease-out);",
+    "  --motion-enter-blur: 4px;",
     "",
     "  --opacity-0: 0;",
     "  --opacity-100: 0.08;",
@@ -465,6 +466,7 @@ ${responsiveTypeBlocks().join("\n\n")}
     --motion-exit-duration: var(--motion-duration-0);
     --motion-tick-duration: var(--motion-duration-0);
     --motion-highlight-duration: var(--motion-duration-0);
+    --motion-enter-blur: 0px;
   }
 }
 

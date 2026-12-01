@@ -11,6 +11,7 @@ import { Empty } from "../Empty";
 import type { ListViewAction, ListViewGroup, ListViewItem, ListViewProps } from "./ListView.types";
 import { cx } from "../shared/cx";
 import styles from "./ListView.module.css";
+import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -577,7 +578,7 @@ export function ListView({
                       onClick={(event) => onRowClick(event, item)}
                     >
                       <div
-                        className={styles.row}
+                        className={cx(styles.row, motion.hoverTint, !item.disabled && motion.press)}
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
                       >

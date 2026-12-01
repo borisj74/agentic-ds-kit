@@ -143,7 +143,8 @@
       "disabled sets aria-disabled and prevents interaction",
       "loading sets aria-busy and aria-disabled, keeps focus and the accessible name, and ignores clicks",
       "Danger is never colour alone: a labelled solid, outline or soft danger Button always has a leading icon",
-      "Focus ring must be visible on keyboard focus"
+      "Focus ring must be visible on keyboard focus",
+      "Press sinks the button a little (scale) and it settles back on the exit motion timing. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

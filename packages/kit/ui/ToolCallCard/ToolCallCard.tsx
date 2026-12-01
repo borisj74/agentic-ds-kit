@@ -8,6 +8,8 @@ import { Button } from "../Button";
 import { cx } from "../shared/cx";
 import type { ToolCall, ToolCallCardProps, ToolCallStatus } from "./ToolCallCard.types";
 import styles from "./ToolCallCard.module.css";
+import motion from "../shared/motion.module.css";
+import { useExit } from "../shared/useExit";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { ToolCallCardProps, ToolCall, ToolCallStatus, ToolCallCardVariant } from "./ToolCallCard.types";
@@ -123,6 +125,9 @@ export function ToolCallCard({
   const errorLines = lines(error);
   const hasDetail = group ? (calls?.length ?? 0) > 0 : argLines.length > 0 || resultLines.length > 0 || errorLines.length > 0 || Boolean(onRetry);
 
+  // The panel stays for its exit (fold, fade and light blur) after it closes, then unmounts.
+  const exit = useExit(hasDetail && open);
+
   function toggle() {
     const next = !open;
     if (expanded === undefined) setInnerOpen(next);
@@ -195,8 +200,14 @@ export function ToolCallCard({
       ) : (
         <div className={styles.head}>{headInner}</div>
       )}
-      {hasDetail && open ? (
-        <div id={panelId} className={styles.body}>
+      {hasDetail && exit.rendered ? (
+        <div
+          id={panelId}
+          className={cx(motion.glideMount, exit.exiting && motion.glideClosing)}
+          inert={exit.exiting || undefined}
+        >
+        <div className={motion.glideInner}>
+        <div className={cx(styles.body, exit.exiting ? motion.exit : motion.fadeIn)}>
           {group ? (
             <ul className={styles.calls}>
               {(calls ?? []).map((call: ToolCall) => (
@@ -285,6 +296,8 @@ export function ToolCallCard({
               ) : null}
             </>
           )}
+        </div>
+        </div>
         </div>
       ) : null}
     </div>

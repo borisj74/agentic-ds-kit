@@ -180,7 +180,8 @@ describe("Collapsible", () => {
     const buttonId = html.match(/<button[^>]*id="([^"]+)"/)[1];
     assert.match(html, new RegExp(`aria-labelledby="${buttonId}"`));
     assert.match(html, /<button[^>]*>.*Order #4189.*<\/button>/);
-    assert.match(html, /hidden=""/);
+    // Closed: the panel stays in the DOM so its height can glide, and inert keeps it from AT and Tab.
+    assert.match(html, /role="region"[^>]*inert=""/);
   });
 
   test("clicking the header toggles the panel", { skip }, async () => {
@@ -188,6 +189,6 @@ describe("Collapsible", () => {
     const button = container.querySelector("button");
     await act(async () => button.click());
     assert.equal(button.getAttribute("aria-expanded"), "true");
-    assert.equal(container.querySelector('[role="region"]').hidden, false);
+    assert.equal(container.querySelector('[role="region"]').hasAttribute("inert"), false);
   });
 });

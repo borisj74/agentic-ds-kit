@@ -227,3 +227,27 @@
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--space-inset-2xs);
 }
+
+/* Kit BlurCrossfade around the icon and text, on the enter timing; its layers keep the badge's gap. */
+.badge .crossfade {
+  --blur-crossfade-duration: var(--motion-enter-duration);
+  --blur-crossfade-easing: var(--motion-enter-easing);
+  --blur-crossfade-blur: var(--motion-enter-blur);
+}
+
+.badge .crossfade > * {
+  gap: var(--space-1);
+}
+
+/* The outgoing label shares the grid cell but takes no width, so the cell (and the badge) size to the
+   incoming label while the badge's width glides there; it sits at the start and the badge clips it. */
+.badge .crossfade > [inert] {
+  justify-content: flex-start;
+  width: 0;
+  min-width: 0;
+  overflow: visible;
+}
+
+.badge:has(.crossfade[data-swapping]) {
+  overflow: clip;
+}
