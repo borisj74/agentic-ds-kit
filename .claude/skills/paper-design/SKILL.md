@@ -24,11 +24,11 @@ Foundations, Components, Blocks, Patterns, Screens (all mirrored from code), Pla
 Boards come from the code, never from screenshots. Board names and states come from the contract through `lib/paper-boards.ts`.
 
 1. The component must have a spec in `PAPER_SPECIMENS` (`lib/paper-boards.ts`) and a render in `app/_components/paper/specimens.tsx`. Adding one is a code change: ask first if it needs new props.
-2. Start the docs app and open `/frame/components/<id>`. Each `section[data-paper-board]` is one board, named like the contract (`Button · Solid · Primary · Disabled`, `Button · Solid · Primary · Dark`, `Button · Sizes`).
-3. In the browser run `window.__paperBoards()` (or pass names). Each result has `html` (inline styles, values as `var(--token)`), its size, and `untokened` values.
-4. In the design system file, Components page: create one artboard per board with that name and size, then `write_html` the `html` into it. Keep the row order from the frame. Dark boards use `--dark-*` tokens.
+2. Start the docs app. `/frame/components/<id>` shows the light boards and the Sizes board, `/frame/components/<id>?mode=dark` the Dark boards. Dark gets its own page because aliases declared on `:root` (like `--primary`) only take their dark value when the root itself is dark. Each `section[data-paper-board]` is one board, named like the contract (`Button · Solid · Primary · Disabled`, `Button · Solid · Primary · Dark`, `Button · Sizes`).
+3. Run `npm run paper:draw-boards -- <id>`. It waits on 127.0.0.1:43199. In both pages run `await window.__paperBoards.post()`. Each board arrives as Paper-ready HTML (inline styles, values as `var(--token)` from the CSS the component actually uses, hover and focus from its own `:hover` / `:focus-visible` rules).
+4. The script draws them on the Components page: a label board, then one row per variant (its states, then its Dark board), then Sizes. Blocks stack in drawing order; each block's slot is kept in `design-files.json` `boards.<id>.block`. A redraw needs `--archive-old`, which moves the old boards to the Archive page first.
 5. Anything in `untokened` (a shadow, a value with no token) gets listed to Boris. Don't invent a token for it.
-6. Screenshot each row and compare it with the frame page.
+6. Screenshot a few boards (a light state, the Dark board, Sizes) and compare them with the frame pages.
 7. `npm run check:paper-boards -- --update <id> --boards <count>` and commit `design-files.json`.
 
 When a component, its contract or its spec changes, redraw its boards in the same turn. `npm test` fails (`check:paper-boards`) until the hash is refreshed. Replace the old boards in place: move the outdated ones to Archive first, never delete them.

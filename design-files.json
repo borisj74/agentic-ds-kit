@@ -7,12 +7,12 @@
       "role": "Master boards mirrored from code, plus Playground and Archive for explorations.",
       "pages": {
         "foundations": "p-1-0",
-        "components": null,
+        "components": "p-2-0",
         "blocks": null,
         "patterns": null,
         "screens": null,
         "playground": null,
-        "archive": null
+        "archive": "p-3-0"
       }
     },
     "explorations": {
@@ -109,5 +109,33 @@
     "boardName": "Typography · Specimen",
     "nodeId": "1-0"
   },
-  "boards": {}
+  "boards": {
+    "button": {
+      "hash": "1e7267b7a24d0da0",
+      "boards": 73,
+      "drawn": "2026-12-01",
+      "block": {
+        "top": 0,
+        "height": 2216
+      }
+    },
+    "iconbutton": {
+      "hash": "10756aab0e065d2e",
+      "boards": 73,
+      "drawn": "2026-12-01",
+      "block": {
+        "top": 2376,
+        "height": 2216
+      }
+    },
+    "input": {
+      "hash": "04c1725a3f2c2f0e",
+      "boards": 7,
+      "drawn": "2026-12-01",
+      "block": {
+        "top": 4752,
+        "height": 412
+      }
+    }
+  }
 }

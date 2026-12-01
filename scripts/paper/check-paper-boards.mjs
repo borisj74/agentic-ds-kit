@@ -52,6 +52,7 @@ if (update >= 0) {
   const id = args[update + 1];
   const countAt = args.indexOf("--boards");
   manifest.boards[id] = {
+    ...manifest.boards[id],
     hash: boardHash(id),
     boards: countAt >= 0 ? Number(args[countAt + 1]) : manifest.boards[id]?.boards ?? null,
     drawn: new Date().toISOString().slice(0, 10),
