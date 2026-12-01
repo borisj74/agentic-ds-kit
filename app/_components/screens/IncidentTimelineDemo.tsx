@@ -1,17 +1,25 @@
 "use client";
 
-import { IncidentTimelineScreen, type IncidentTimelinePageState } from "agentic-ds-kit";
+import { IncidentTimelineScreen, type IncidentTimelineScreenProps } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
-import type { ScreenDemoLive } from ".";
+import { incidentSample } from "../../../packages/kit/ui/IncidentTimelineScreen/incidentTimeline.sample";
 
-/** The live Incident timeline with its sample story: a page state still, or the story playing. Empty is the incident just declared. */
-export function IncidentTimelineDemo({ state, live }: { state: ScreenState; live?: ScreenDemoLive }) {
+/** The sample props for one page state: the sample stages, the incident just declared, loading and error. */
+function frame(state: ScreenState): Partial<IncidentTimelineScreenProps> {
+  if (state === "awaiting-approval" || state === "mitigated" || state === "resolved") return incidentSample(state);
+  const investigating = incidentSample("investigating");
+  if (state === "empty") return { ...investigating, events: [], tasks: [], comments: [] };
+  if (state === "loading") return { ...investigating, loading: true };
+  if (state === "error") return { ...investigating, error: { title: "We couldn't load this incident", reference: "REQ-9C21-0412" } };
+  return investigating;
+}
+
+/** The live Incident timeline with its sample data, in one of its page states. Empty is the incident just declared. */
+export function IncidentTimelineDemo({ state }: { state: ScreenState }) {
   return (
     <IncidentTimelineScreen
-      key={live ? "live" : state}
-      simulate={live ? "live" : (state as IncidentTimelinePageState)}
-      simulatePaused={live?.paused}
-      onSimulateEnd={live?.onEnd}
+      key={state}
+      {...frame(state)}
       onRetry={() => undefined}
       onAction={() => undefined}
       onNavigate={() => undefined}

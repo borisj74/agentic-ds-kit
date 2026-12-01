@@ -124,17 +124,6 @@ describe("review rules", () => {
     assert.equal(bad.warnings, 1);
   });
 
-  test("demo-only: simulate on a screen warns in app code, not in a demo file", () => {
-    const bad = review("simulate/page.tsx");
-    assert.deepEqual(rules(bad), ["demo-only"]);
-    const f = bad.findings[0];
-    assert.equal(f.severity, "warning");
-    assert.equal(f.contractId, "incident-timeline");
-    assert.equal(f.line, 4);
-    assert.equal(bad.errors, 0);
-    assert.deepEqual(review("simulate/IncidentDemo.tsx").findings, []);
-  });
-
   test("pattern-fits: best pattern only, with the add command; small patterns need every part", () => {
     assert.deepEqual(review("pattern-fits/good.tsx").findings, []);
     const bad = review("pattern-fits/bad.tsx");
@@ -229,7 +218,7 @@ describe("review JSON, text and exit codes", () => {
   test("--help, and usage problems exit 2", () => {
     const help = run(["review", "--help"]);
     assert.equal(help.status, 0);
-    for (const rule of ["raw-value", "wrong-use", "outside-kit", "rebuild", "pattern-fits", "demo-only", "--json"]) {
+    for (const rule of ["raw-value", "wrong-use", "outside-kit", "rebuild", "pattern-fits", "--json"]) {
       assert.ok(help.stdout.includes(rule), rule);
     }
     assert.match(run(["--help"]).stdout, /review\s+Check UI files/);

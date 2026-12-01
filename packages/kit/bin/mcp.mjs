@@ -221,7 +221,7 @@ function createServer() {
     {
       title: "Review UI",
       description:
-        "Check UI code against this install's contracts and tokens, the same as `npx agentic-ds-kit review`. Pass path (a file or folder, relative to the folder the server runs in), or code plus filename to check a draft that is not saved yet (filename picks the rules and names the file, such as app/page.tsx). Returns findings (id, rule, severity, file, line, contractId, message, fix), the error and warning counts, and score (the contract fit score, 0-100, as from `review --score`). Rules: raw-value, wrong-use, outside-kit (errors); rebuild, pattern-fits, demo-only (warnings). Fix every error before you finish.",
+        "Check UI code against this install's contracts and tokens, the same as `npx agentic-ds-kit review`. Pass path (a file or folder, relative to the folder the server runs in), or code plus filename to check a draft that is not saved yet (filename picks the rules and names the file, such as app/page.tsx). Returns findings (id, rule, severity, file, line, contractId, message, fix), the error and warning counts, and score (the contract fit score, 0-100, as from `review --score`). Rules: raw-value, wrong-use, outside-kit (errors); rebuild, pattern-fits (warnings). Fix every error before you finish.",
       inputSchema: objectSchema({
         path: { type: "string", description: "File or folder to review, such as app or app/page.tsx." },
         code: { type: "string", description: "Source text of a draft. Needs filename." },

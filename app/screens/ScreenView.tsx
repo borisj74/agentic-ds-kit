@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Badge, Breadcrumb, Table } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
-import { SCREEN_STORIES } from "../_components/screens";
 import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { screenPrompt } from "@/lib/pattern-prompt";
@@ -70,15 +69,11 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** A screen's page: the live screen with its page states, the contract fields, and the snippet. */
 export function ScreenView({ slug }: { slug: string }) {
   const doc = screenDoc(slug);
-  // Only the page states this screen's contract lists (states.page). A screen with a story leads
-  // with Live, the default: the story plays in the frame while it is in view.
-  const stateItems = [
-    ...(SCREEN_STORIES.has(slug) ? [{ id: "live", label: "Live" }] : []),
-    ...STATE_ITEMS.filter((item) => doc?.contract.states.page?.includes(item.value)).map((item) => ({
-      id: item.value,
-      label: doc?.stateLabels?.[item.value] ?? item.label,
-    })),
-  ];
+  // Only the page states this screen's contract lists (states.page).
+  const stateItems = STATE_ITEMS.filter((item) => doc?.contract.states.page?.includes(item.value)).map((item) => ({
+    id: item.value,
+    label: doc?.stateLabels?.[item.value] ?? item.label,
+  }));
   // ?state=<id> keeps the link shareable; back and forward step through the states picked.
   const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));
   if (!doc) return null;

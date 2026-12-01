@@ -14,14 +14,8 @@ import { RunHandoffsDemo } from "./RunHandoffsDemo";
 import { SettingsPreferencesDemo } from "./SettingsPreferencesDemo";
 import { WorkflowBuilderDemo } from "./WorkflowBuilderDemo";
 
-/** What a screen demo gets while its story plays: hold it (out of view, tab hidden), and hear when it ends. */
-export interface ScreenDemoLive {
-  paused: boolean;
-  onEnd: () => void;
-}
-
-/** The live demo each screen's preview frame renders, by docs slug, in a page state; `live` plays its story where it has one. */
-export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState; live?: ScreenDemoLive }>> = {
+/** The live demo each screen's preview frame renders, by docs slug, in a page state. */
+export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState }>> = {
   "agent-chat-workspace": AgentChatWorkspaceDemo,
   "agents-list": AgentsListDemo,
   "billing-ops-command-center": BillingOpsCommandCenterDemo,
@@ -36,6 +30,3 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState; li
   "settings-preferences": SettingsPreferencesDemo,
   "workflow-builder": WorkflowBuilderDemo,
 };
-
-/** Screens whose demo plays a story (the screen's `simulate="live"`): their state switch leads with Live, the default. */
-export const SCREEN_STORIES: ReadonlySet<string> = new Set(["agent-chat-workspace", "eval-compare", "incident-timeline"]);

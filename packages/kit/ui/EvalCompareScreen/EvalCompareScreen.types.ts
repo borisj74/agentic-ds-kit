@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
 import type { EvalCase, EvalView, EvalVersion } from "../EvalSuite/EvalSuite.types";
 
-/** The page states in the contract (states.page): what `simulate` can show still. default is the results. */
+/** The page states in the contract (states.page), the stills the docs preview switches between. default is the results. */
 export type EvalComparePageState = "default" | "loading" | "empty" | "running" | "regression" | "promoted" | "error";
 
 /** One eval run: the same cases through the live version (baseline) and the new one (candidate). */
@@ -71,16 +71,6 @@ export interface EvalCompareScreenProps {
   /** The run failed to load: kit LoadError with Try again in place of the results. */
   error?: { message: string; reference?: string } | null;
   onRetry?: () => void;
-  /**
-   * Demo only. "live" plays the sample story (the run fills in, a regression turns up, it is reviewed,
-   * B is promoted) and holds the last beat; a page state id shows that state still. The story's
-   * sample data wins over data props; callbacks still fire. Reduced motion shows the end at once.
-   */
-  simulate?: "live" | EvalComparePageState;
-  /** Demo only. Holds the live story on its current beat; false plays on from there. */
-  simulatePaused?: boolean;
-  /** Demo only. The live story reached its last beat. */
-  onSimulateEnd?: () => void;
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }

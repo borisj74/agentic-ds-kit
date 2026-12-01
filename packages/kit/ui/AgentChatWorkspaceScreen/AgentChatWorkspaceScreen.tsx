@@ -33,8 +33,6 @@ import { SegmentedControl } from "../SegmentedControl";
 import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { useStory } from "../shared/story";
-import { AGENT_CHAT_STORY } from "./agentChatWorkspace.story";
 import { Skeleton } from "../Skeleton";
 import { Tabs } from "../Tabs";
 import { Toast } from "../Toast";
@@ -139,12 +137,7 @@ const STATUS_WORD: Partial<Record<AgentPlanStatus, string>> = {
  * Below --grid-breakpoint-lg the chat list opens in a Drawer; below --grid-breakpoint-md the
  * context does too. Renders its own `<main>`; loading and empty are built in.
  */
-export function AgentChatWorkspaceScreen({ simulate, simulatePaused, onSimulateEnd, ...props }: AgentChatWorkspaceScreenProps) {
-  const story = useStory(AGENT_CHAT_STORY, simulate, simulatePaused, onSimulateEnd);
-  return <AgentChatWorkspaceView {...props} {...(story ?? {})} />;
-}
-
-function AgentChatWorkspaceView({
+export function AgentChatWorkspaceScreen({
   conversations = SAMPLE_CONVERSATIONS,
   selectedConversationId,
   onSelectConversation,

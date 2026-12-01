@@ -19,8 +19,6 @@ import { Toast } from "../Toast";
 import { AppNav, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { useStory } from "../shared/story";
-import { EVAL_COMPARE_STORY } from "./evalCompare.story";
 import { SAMPLE_EVAL_RUN, SAMPLE_EVAL_USER, SAMPLE_EVAL_WORKSPACE } from "./evalCompare.sample";
 import type { EvalCompareDestination, EvalCompareScreenProps } from "./EvalCompareScreen.types";
 import styles from "./EvalCompareScreen.module.css";
@@ -81,13 +79,7 @@ type Note = { key: number; title: string; description?: string; status: "success
  * page's one solid primary, or a warning Alert while a regression waits for review. Renders its own
  * `<main>`; running, loading, empty and error are built in.
  */
-export function EvalCompareScreen({ simulate, simulatePaused, onSimulateEnd, ...props }: EvalCompareScreenProps) {
-  const story = useStory(EVAL_COMPARE_STORY, simulate, simulatePaused, onSimulateEnd);
-  // The promoted still shows its Toast; a live app only gets one when B goes live in the session.
-  return <EvalCompareView {...props} {...(story ?? {})} announceLive={simulate === "promoted"} />;
-}
-
-function EvalCompareView({
+export function EvalCompareScreen({
   run = SAMPLE_EVAL_RUN,
   view: viewProp,
   onViewChange,
@@ -107,8 +99,7 @@ function EvalCompareView({
   onRetry,
   className,
   ref,
-  announceLive,
-}: EvalCompareScreenProps & { announceLive: boolean }) {
+}: EvalCompareScreenProps) {
   const narrow = useBelow("--grid-breakpoint-md", "64rem");
   const [navOpen, setNavOpen] = useState(false);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
@@ -126,9 +117,9 @@ function EvalCompareView({
     status: "success",
     undo: true,
   };
-  const [note, setNote] = useState<Note>(() => (announceLive && liveFromRun ? promoteNote : null));
+  const [note, setNote] = useState<Note>(null);
 
-  /* run.live turning to candidate during the session (the live story, or the app after Promote) announces it once. */
+  /* run.live turning to candidate during the session (the app after Promote) announces it once. */
   const [seenLive, setSeenLive] = useState(liveFromRun);
   if (seenLive !== liveFromRun) {
     setSeenLive(liveFromRun);
