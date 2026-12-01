@@ -201,11 +201,26 @@ function applyForced(root: Element, force: string): () => void {
   };
 }
 
+/**
+ * Layout size, ignoring transforms. getBoundingClientRect() measures a spinning icon mid-turn
+ * (a 16px glyph at 45° reads as ~22px), so boxes come from offset sizes and SVGs from their
+ * computed width and height.
+ */
+function layoutSize(el: Element): { width: number; height: number } {
+  if (el instanceof HTMLElement) return { width: el.offsetWidth, height: el.offsetHeight };
+  const cs = getComputedStyle(el);
+  const width = parseFloat(cs.width);
+  const height = parseFloat(cs.height);
+  if (Number.isFinite(width) && Number.isFinite(height)) return { width, height };
+  const rect = el.getBoundingClientRect();
+  return { width: rect.width, height: rect.height };
+}
+
 const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: Set<string>, leaf: boolean): string {
   const cs = getComputedStyle(el);
-  const rect = el.getBoundingClientRect();
+  const rect = layoutSize(el);
   const out: string[] = [];
   const add = (prop: string, value: string) => {
     if (value && value !== "normal" && value !== "none" && value !== "0px" && value !== "auto") out.push(`${prop}: ${value}`);
@@ -224,14 +239,29 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
   out.push(`width: ${Math.round(rect.width)}px`);
   if (!leaf) out.push(`height: ${Math.round(rect.height)}px`);
   out.push("flex-shrink: 0");
+  // A borderless element padded by a space token plus a 1px border width (Ghost buttons pad
+  // `calc(var(--button-pad) + var(--border-control))` to stand in for the edge they don't draw)
+  // is drawn as a 1px transparent border and the token padding: the same box, tokens only.
+  const ghostEdge = new Set<string>();
   for (const side of ["top", "right", "bottom", "left"]) {
-    add(`padding-${side}`, toToken("padding", cs.getPropertyValue(`padding-${side}`), index, untokened, el, `padding-${side}`));
+    const raw = cs.getPropertyValue(`padding-${side}`);
+    const spacing = index.byType.get("spacing");
+    const borderless = cs.getPropertyValue(`border-${side}-width`) === "0px";
+    const plusOne = `${parseFloat(raw) - 1}px`;
+    if (borderless && parseFloat(raw) > 1 && !spacing?.get(raw) && spacing?.get(plusOne)) {
+      ghostEdge.add(side);
+      add(`padding-${side}`, toToken("padding", plusOne, index, untokened));
+    } else {
+      add(`padding-${side}`, toToken("padding", raw, index, untokened, el, `padding-${side}`));
+    }
   }
   const bg = toToken("background-color", cs.backgroundColor, index, untokened, el);
   if (bg !== "transparent") add("background-color", bg);
   for (const side of ["top", "right", "bottom", "left"]) {
     const width = cs.getPropertyValue(`border-${side}-width`);
-    if (width !== "0px" && cs.getPropertyValue(`border-${side}-style`) !== "none") {
+    if (ghostEdge.has(side)) {
+      out.push(`border-${side}: 1px solid transparent`);
+    } else if (width !== "0px" && cs.getPropertyValue(`border-${side}-style`) !== "none") {
       out.push(`border-${side}: ${width} solid ${toToken("border-color", cs.getPropertyValue(`border-${side}-color`), index, untokened, el, `border-${side}-color`)}`);
     }
   }
@@ -259,7 +289,7 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
 function serialize(el: Element, index: ReturnType<typeof tokenIndex>, untokened: Set<string>): string {
   const cs = getComputedStyle(el);
   if (cs.display === "none" || cs.visibility === "hidden") return "";
-  const rect = el.getBoundingClientRect();
+  const rect = layoutSize(el);
   if (rect.width === 0 && rect.height === 0) return "";
   const layer = el.getAttribute("data-paper-board") ?? el.getAttribute("aria-label") ?? el.tagName.toLowerCase();
   if (el instanceof SVGSVGElement) {
@@ -298,7 +328,7 @@ export function extractBoards(tokens: SnapshotToken[], names?: string[]): Extrac
       const restore = [...Array.from(node.querySelectorAll<HTMLElement>("[data-paper-force]")), ...(node.dataset.paperForce ? [node] : [])].map((el) =>
         applyForced(el.firstElementChild ?? el, el.dataset.paperForce ?? "hover"),
       );
-      const rect = node.getBoundingClientRect();
+      const rect = layoutSize(node);
       const html = serialize(node, index, untokened);
       restore.forEach((undo) => undo());
       return { name: node.dataset.paperBoard ?? "", theme, width: Math.round(rect.width), height: Math.round(rect.height), html, untokened: [...untokened] };
