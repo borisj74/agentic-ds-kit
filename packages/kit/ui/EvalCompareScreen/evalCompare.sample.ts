@@ -187,11 +187,10 @@ function running(progress: number, a: [number, number, number], b: [number, numb
   };
 }
 
-export type EvalCompareStage = "running-start" | "running" | "regression" | "results" | "promoted";
+export type EvalCompareStage = "running" | "regression" | "results" | "promoted";
 
 /** The screen's props at one stage of the sample: the run partway, the regression waiting, reviewed, promoted. */
 export function evalCompareSample(stage: EvalCompareStage): Partial<EvalCompareScreenProps> {
-  if (stage === "running-start") return { run: running(0.08, [0.75, 0.027, 3100], [1, 0.03, 2500]) };
   if (stage === "running") return { run: running(0.5, [0.84, 0.028, 2950], [0.88, 0.031, 2450]) };
   if (stage === "regression") return { run: { ...SAMPLE_EVAL_RUN, cases: UNREVIEWED } };
   if (stage === "promoted") return { run: { ...SAMPLE_EVAL_RUN, live: "candidate" } };

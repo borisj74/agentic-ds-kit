@@ -2,7 +2,7 @@
  * EvalCompareScreen: the landmarks and h1, the sample run's numbers (50 cases, 42 vs 46 right, 6
  * disagree, 1 regression), the comparison strip in words, one solid primary per state, the decision
  * (ApprovalCard, or a warning Alert while a regression waits), the live Badge, running, loading,
- * empty and error, and the live story. Runs against the built kit (dist): build first
+ * empty and error. Runs against the built kit (dist): build first
  * (npm run build -w agentic-ds-kit). CSS imports are stubbed so the pieces render on the server.
  */
 import assert from "node:assert/strict";
@@ -22,15 +22,26 @@ let React;
 let renderToStaticMarkup;
 let EvalCompareScreen;
 let SAMPLE;
-let STORY;
 
 before(async () => {
   React = await import("react");
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ EvalCompareScreen } = await import("../dist/ui/EvalCompareScreen/EvalCompareScreen.js"));
   SAMPLE = await import("../dist/ui/EvalCompareScreen/evalCompare.sample.js");
-  ({ EVAL_COMPARE_STORY: STORY } = await import("../dist/ui/EvalCompareScreen/evalCompare.story.js"));
 });
+
+/** The sample run at one stage, as the docs demo passes it: the regression waiting, the run halfway, B promoted. */
+function stage(name) {
+  const run = SAMPLE.SAMPLE_EVAL_RUN;
+  const unreviewed = run.cases.map((c) => {
+    const copy = { ...c };
+    delete copy.flagged;
+    return copy;
+  });
+  if (name === "regression") return { run: { ...run, cases: unreviewed } };
+  if (name === "running") return { run: { ...run, cases: unreviewed, status: "running", progress: 0.5 } };
+  return { run: { ...run, live: "candidate" } };
+}
 
 const render = (props = {}) => renderToStaticMarkup(React.createElement(EvalCompareScreen, props));
 const solidPrimaries = (out) => [...out.matchAll(/<button[^>]*class="[^"]*solid[^"]*primary[^"]*"[^>]*>/gi)].length;
@@ -87,7 +98,7 @@ describe("EvalCompareScreen", () => {
   });
 
   test("regression: a warning Alert takes the decision's place and the table opens on Regressions", () => {
-    const out = render({ simulate: "regression" });
+    const out = render(stage("regression"));
     assert.equal(solidPrimaries(out), 0, "no Promote while a regression waits");
     assert.ok(out.includes("Review 1 regression before you promote"));
     assert.ok(text(out).includes("INV-1042 passed with A and fails with B"));
@@ -96,7 +107,7 @@ describe("EvalCompareScreen", () => {
   });
 
   test("running: progress, no decision, main busy", () => {
-    const out = render({ simulate: "running" });
+    const out = render(stage("running"));
     assert.ok(text(out).includes("Running 25 of 50 cases"));
     assert.match(out, /<main[^>]*aria-busy="true"/);
     assert.doesNotMatch(out, /aria-label="Decision"/);
@@ -104,7 +115,7 @@ describe("EvalCompareScreen", () => {
   });
 
   test("promoted: B live in the header and the decision resolved", () => {
-    const out = render({ simulate: "promoted" });
+    const out = render(stage("promoted"));
     assert.ok(text(out).includes("B live"));
     assert.ok(text(out).includes("B live, A before"));
     assert.equal(solidPrimaries(out), 0, "the card resolved");
@@ -126,13 +137,5 @@ describe("EvalCompareScreen", () => {
     assert.ok(error.includes("EVAL-1"));
     assert.ok(error.includes("Try again"), "LoadError with Try again");
     assert.doesNotMatch(error, /aria-label="Decision"/);
-  });
-
-  test("live story: five beats on the IncidentTimeline timings, the first beat renders running", () => {
-    assert.deepEqual(STORY.beats.map((b) => b.id), ["running-start", "running-half", "regression-found", "regression-reviewed", "promoted"]);
-    assert.deepEqual(STORY.beats.map((b) => b.after), [0, 2000, 2000, 2000, 3500]);
-    const out = render({ simulate: "live" });
-    assert.ok(text(out).includes("Running 4 of 50 cases"));
-    assert.doesNotMatch(out, /Promote B to live\?/);
   });
 });
