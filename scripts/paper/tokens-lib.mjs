@@ -287,10 +287,17 @@ export function sameValue(type, a, b) {
     return x.slice(0, 3).every((c, i) => Math.abs(c - y[i]) <= 1) && Math.abs(x[3] - y[3]) < 0.01;
   }
   if (type === "fontFamily") return String(a).replace(/["']/g, "").trim().toLowerCase() === String(b).replace(/["']/g, "").trim().toLowerCase();
-  if (type === "fontWeight" || type === "opacity") return num(a) === num(b);
+  if (type === "fontWeight") return num(a) === num(b);
+  // Paper stores opacity as a percent (0.08 → "8%").
+  if (type === "opacity") {
+    const ratio = (v) => (String(v).trim().endsWith("%") ? num(v) / 100 : num(v));
+    return Math.abs(ratio(a) - ratio(b)) < 0.0005;
+  }
   const sa = String(a).trim();
   const sb = String(b).trim();
   if (sa === sb) return true;
+  // Paper stores a unitless 0 as "0px".
+  if (num(sa) === 0 && num(sb) === 0) return true;
   const unit = (s) => s.replace(/^-?[\d.]+/, "");
   return unit(sa) === unit(sb) && num(sa) === num(sb);
 }

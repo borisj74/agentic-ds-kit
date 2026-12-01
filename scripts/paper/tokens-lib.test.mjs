@@ -70,6 +70,10 @@ test("sameValue tolerates hex rounding and quote style", () => {
   assert.ok(!sameValue("color", "#172033", "#182235"));
   assert.ok(sameValue("fontFamily", '"Geist"', "Geist"));
   assert.ok(sameValue("fontWeight", 550, "550"));
+  assert.ok(sameValue("opacity", 0.08, "8%"), "Paper stores opacity as a percent");
+  assert.ok(!sameValue("opacity", 0.08, "16%"));
+  assert.ok(sameValue("spacing", "0", "0px"), "Paper stores 0 as 0px");
+  assert.ok(!sameValue("spacing", "4px", "8px"));
 });
 
 test("type specimen fails on type drift", () => {
