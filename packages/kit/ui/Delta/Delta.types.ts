@@ -8,6 +8,9 @@ export type DeltaTone = "success" | "danger" | "warning" | "neutral";
 
 export type DeltaSize = "sm" | "md";
 
+/** `plain` is text and arrow with no fill (default). `soft` adds the tone's subtle fill at Badge height, for a trend badge on a KPI. */
+export type DeltaAppearance = "plain" | "soft";
+
 /** Which way a change is good: up (pass rate, revenue) or down (cost, latency). */
 export type DeltaGoodWhen = "up" | "down";
 
@@ -28,5 +31,7 @@ export interface DeltaProps extends Omit<ComponentPropsWithoutRef<"span">, Delta
    */
   goodWhen?: DeltaGoodWhen;
   size?: DeltaSize;
+  /** `soft` draws the tone's subtle fill behind the arrow and value, at Badge height. Default `plain`. */
+  appearance?: DeltaAppearance;
   ref?: Ref<HTMLSpanElement>;
 }

@@ -1001,7 +1001,8 @@
       "intent": "one KPI with label, value, optional delta/trend/hint/badge",
       "useWhen": [
         "Showing a single metric such as revenue, users, or conversion rate",
-        "A KPI with a trend against a target, or progress toward a goal or limit — sparklineVariant reference or meter"
+        "A KPI with a trend against a target, or progress toward a goal or limit — sparklineVariant reference or meter",
+        "A KPI card with an icon, a trend badge and a small line or area chart in the trend's colour — icon, deltaAppearance badge, sparklineVariant area, sparklineTone trend"
       ],
       "doNotUseWhen": [
         "Multiple metrics — use Scoreboard",
@@ -1019,10 +1020,12 @@
         "Do not draw a local sparkline beside Scorecard — pass sparkline",
         "Do not use sparkline as the only sign of change; keep delta or hint",
         "Do not draw a local meter or bar beside Scorecard — pass meter",
-        "Do not color the sparkline or meter with brand; brand is only for the selected card",
+        "Do not color the sparkline or meter with brand; brand is only for the selected card. Status colours come only from sparklineTone trend, never set by hand",
         "Do not pass reference, highlightLast or sparklineDates without sparklineVariant reference, or compare without expressive; they are ignored",
         "Do not colour a cost or latency rise green or red alone; pass goodWhen down so the delta says Worse",
-        "Do not put Ask or a footer on a Scorecard; for a KPI with actions, put a Scoreboard in a Card and use the Card footer"
+        "Do not put Ask or a footer on a Scorecard; for a KPI with actions, put a Scoreboard in a Card and use the Card footer",
+        "Do not colour the icon by status or brand; the delta and sparklineTone carry the direction",
+        "Do not pass sparklineTone with reference or expressive; it is ignored"
       ],
       "props": {
         "label": {
@@ -1069,6 +1072,15 @@
           "required": false,
           "note": "Which way a change is good: up (pass rate, revenue) or down (cost, latency). Passed through to kit Delta. With trend up or down the delta reads 'Better · +6.3 pts' with CircleCheck or 'Worse · +17%' with TriangleAlert in place of the arrow, so the word carries the meaning. Only Worse carries colour (danger); Better stays neutral. deltaTone still overrides the colour. Flat and neutral are not judged."
         },
+        "deltaAppearance": {
+          "type": "enum",
+          "values": [
+            "inline",
+            "badge"
+          ],
+          "default": "inline",
+          "note": "inline: the delta as text with its arrow. badge: the same kit Delta with appearance soft, on the tone's subtle fill at Badge height, for a trend chip beside the hint (e.g. '+12.4%' badge, then 'vs last month'). Colour, arrow and Better/Worse are unchanged. A status delta (trend neutral with deltaTone) takes the same fill."
+        },
         "hint": {
           "type": "string",
           "required": false,
@@ -1083,6 +1095,20 @@
           ],
           "default": "md",
           "note": "Value 18/24 on sm, 24/32 on md, 32/40 on lg. Padding space.4 on sm and md, space.6 on lg, the same scale as Card."
+        },
+        "icon": {
+          "type": "KitIcon",
+          "required": false,
+          "note": "A Lucide name before the label, e.g. 'CreditCard'. Decorative (aria-hidden): the label names the metric."
+        },
+        "iconAppearance": {
+          "type": "enum",
+          "values": [
+            "plain",
+            "tinted"
+          ],
+          "default": "plain",
+          "note": "With icon. plain: the glyph alone in icon.muted. tinted: the glyph on a small surface.muted tile (space.6, radius.controlSm), like Card's icon. Never a status or brand colour."
         },
         "badge": {
           "type": "string",
@@ -1113,11 +1139,21 @@
           "type": "enum",
           "values": [
             "plain",
+            "area",
             "reference",
             "expressive"
           ],
           "default": "plain",
-          "note": "plain: the thin --chart-1 line (unchanged). reference: area fill, faint grid, a dashed reference line with its label, darker dots on the last highlightLast points, start and end dates (sparklineDates). expressive: smooth curve, soft area, dashed previous period (compare) in --chart-5 with a This period / Previous legend, an end dot with the latest point's value (compact, e.g. 4.3k) in a small mono tag, and a faint band on the latest point. Both move the chart to the card's foot so cards in a row line up. Needs two or more finite numbers; otherwise nothing is drawn."
+          "note": "plain: the thin --chart-1 line (unchanged). area: the same line with a soft fill under it, space.8 tall, still under the value. reference: area fill, faint grid, a dashed reference line with its label, darker dots on the last highlightLast points, start and end dates (sparklineDates). expressive: smooth curve, soft area, dashed previous period (compare) in --chart-5 with a This period / Previous legend, an end dot with the latest point's value (compact, e.g. 4.3k) in a small mono tag, and a faint band on the latest point. Both move the chart to the card's foot so cards in a row line up. Needs two or more finite numbers; otherwise nothing is drawn."
+        },
+        "sparklineTone": {
+          "type": "enum",
+          "values": [
+            "chart",
+            "trend"
+          ],
+          "default": "chart",
+          "note": "plain and area only. chart: --chart-1. trend: the line and fill take the delta's tone from the same rule as kit Delta (trend, deltaTone, goodWhen): success icon.success on success.subtle, danger icon.danger on danger.subtle, warning icon.warning on caution.subtle, neutral text.muted on bg.tray. A down trend turns the delta and the chart red together; with goodWhen, Worse is red and Better stays neutral in both."
         },
         "reference": {
           "type": "object",
@@ -4839,10 +4875,11 @@
       "doNot": [
         "Do not invent a local trend chip or coloured number",
         "Do not use Badge for a money or metric change",
-        "Do not put a fill or border behind a Delta",
+        "Do not put a fill or border behind a Delta by hand; for a trend chip pass appearance soft",
         "Do not drop the sign from value; write +$600 or −$90, or No change",
         "Do not add a second Better or Worse prefix to value; pass goodWhen",
-        "Do not use raw hex or primitive --color-* ramps"
+        "Do not use raw hex or primitive --color-* ramps",
+        "Do not swap a Delta for a Badge to get a filled trend chip; use appearance soft"
       ],
       "props": {
         "value": {
@@ -4888,6 +4925,15 @@
           ],
           "default": "md",
           "note": "sm is 12/16 caption with a 12px arrow, for dense rows. md is 14/20 with a 14px arrow."
+        },
+        "appearance": {
+          "type": "enum",
+          "values": [
+            "plain",
+            "soft"
+          ],
+          "default": "plain",
+          "note": "plain: no fill. soft: the tone's subtle fill at Badge height (sm 20, md 24), radius.sm, Badge's colours (success.subtle / success.fg, danger.subtle / danger.fg, caution.subtle / caution.fg, bg.tray / text.fgMuted). For a trend chip on a KPI (Scorecard deltaAppearance badge). Arrow, sign and Better/Worse stay."
         }
       }
     },

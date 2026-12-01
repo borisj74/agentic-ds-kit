@@ -66,6 +66,49 @@
   stroke-linejoin: miter;
 }
 
+/* Area: a soft fill under the line, a little taller than the plain line. */
+.sparkArea {
+  height: var(--space-8);
+}
+
+.sparkFill {
+  fill: color-mix(in srgb, var(--chart-1) 16%, var(--surface-card));
+  stroke: none;
+}
+
+/* sparklineTone trend: the line and fill take the delta's tone, so the two never disagree. */
+.sparkSuccess {
+  stroke: var(--icon-success);
+}
+
+.sparkSuccess .sparkFill {
+  fill: var(--success-subtle);
+}
+
+.sparkDanger {
+  stroke: var(--icon-danger);
+}
+
+.sparkDanger .sparkFill {
+  fill: var(--danger-subtle);
+}
+
+.sparkWarning {
+  stroke: var(--icon-warning);
+}
+
+.sparkWarning .sparkFill {
+  fill: var(--caution-subtle);
+}
+
+.sparkNeutral {
+  stroke: var(--text-muted);
+}
+
+.sparkNeutral .sparkFill {
+  fill: var(--bg-tray);
+}
+
 /* Reference, expressive and meter looks: the chart sits at the card's foot, so cards in a row line up. */
 .stacked {
   display: flex;
@@ -260,9 +303,31 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* The badge slot's auto margin pushes it to the end; the icon and label stay together at the start. */
+  justify-content: flex-start;
   gap: var(--space-inline-sm);
   min-width: 0;
+}
+
+/* Icon before the label. Plain is the glyph alone; tinted sits on a small tile, like Card's icon. */
+.leadIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-muted);
+}
+
+.leadIconTinted {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-control-sm);
+  background-color: var(--surface-muted);
+}
+
+.leadGlyph {
+  display: block;
+  stroke-width: var(--icon-stroke);
 }
 
 .badgeSlot {
@@ -338,6 +403,34 @@
 .flat,
 .neutral {
   color: var(--text-secondary);
+}
+
+/* Status delta (trend neutral with deltaTone) as a badge: the same soft fill as kit Delta. */
+.deltaSoft {
+  box-sizing: border-box;
+  height: var(--space-5);
+  padding-inline: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.soft_success {
+  background-color: var(--success-subtle);
+  color: var(--success-fg);
+}
+
+.soft_danger {
+  background-color: var(--danger-subtle);
+  color: var(--danger-fg);
+}
+
+.soft_warning {
+  background-color: var(--caution-subtle);
+  color: var(--caution-fg);
+}
+
+.soft_neutral {
+  background-color: var(--bg-tray);
+  color: var(--text-fg-muted);
 }
 
 .hint {

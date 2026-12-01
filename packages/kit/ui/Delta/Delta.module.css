@@ -1,4 +1,4 @@
-/* No fill: an arrow and the signed value in status text. */
+/* Plain: no fill, an arrow and the signed value in status text. Soft adds the tone's subtle fill. */
 .delta {
   display: inline-flex;
   align-items: center;
@@ -44,4 +44,39 @@
 
 .neutral {
   color: var(--text-secondary);
+}
+
+/* Soft: the tone's subtle fill at Badge height (sm 20, md 24), Badge's radius and inline padding. */
+.soft {
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-1) var(--space-2);
+}
+
+.soft.sm {
+  height: var(--space-5);
+}
+
+.soft.md {
+  height: var(--space-6);
+}
+
+.soft.success {
+  background-color: var(--success-subtle);
+  color: var(--success-fg);
+}
+
+.soft.danger {
+  background-color: var(--danger-subtle);
+  color: var(--danger-fg);
+}
+
+.soft.warning {
+  background-color: var(--caution-subtle);
+  color: var(--caution-fg);
+}
+
+.soft.neutral {
+  background-color: var(--bg-tray);
+  color: var(--text-fg-muted);
 }
