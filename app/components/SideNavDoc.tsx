@@ -1,8 +1,25 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { Alert, Avatar, Button, Card, Drawer, DropdownMenu, Input, Progress, Select, SideNav, Tooltip } from "agentic-ds-kit";
-import type { SideNavGroup, SideNavItemData, SideNavProps, SideNavRadius, SideNavSide } from "agentic-ds-kit";
+import { createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  Command,
+  Drawer,
+  DropdownMenu,
+  IconButton,
+  Input,
+  Link,
+  Modal,
+  Progress,
+  Select,
+  SideNav,
+  Tooltip,
+  useSideNav,
+} from "agentic-ds-kit";
+import type { CommandGroup, SideNavGroup, SideNavItemData, SideNavProps, SideNavRadius, SideNavSide } from "agentic-ds-kit";
 import contract from "agentic-ds-kit/contracts/sidenav.json";
 import { CodeBlock } from "./CodeBlock";
 import { CssVarsTable } from "./CssVarsTable";
@@ -107,91 +124,230 @@ const FULL_ACCOUNT: SideNavProps["account"] = {
   action: { label: "Log out", onClick: () => {} },
 };
 
-function UsageCard() {
-  const [shown, setShown] = useState(true);
-  if (!shown) return null;
+/* One Command menu for the examples' search: the field, the rail Button and ⌘K / Ctrl+K open it. */
+const SEARCH_GROUPS: CommandGroup[] = [
+  {
+    heading: "Pages",
+    items: [
+      { id: "home", label: "Home", icon: "House" },
+      { id: "overview", label: "Dashboard overview", icon: "ChartBar" },
+      { id: "projects", label: "Projects", icon: "Folder" },
+    ],
+  },
+  { heading: "Actions", items: [{ id: "invite", label: "Invite members", icon: "CirclePlus" }] },
+];
+
+const DocSearchContext = createContext<{ open: () => void }>({ open: () => {} });
+
+function DocSearch({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const value = useMemo(() => ({ open: () => setOpen(true) }), []);
   return (
-    <Card
-      size="sm"
-      headingLevel={3}
-      title="Used space"
-      description="Your team has used 80% of its storage."
-      onDismiss={() => setShown(false)}
-      actions={[{ label: "Upgrade plan", appearance: "ghost", mode: "neutral" }]}
-    >
-      <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
-    </Card>
+    <DocSearchContext.Provider value={value}>
+      {children}
+      <Modal open={open} title="Search" onClose={() => setOpen(false)}>
+        <Command placeholder="Search pages and actions" groups={SEARCH_GROUPS} onSelect={() => setOpen(false)} />
+      </Modal>
+    </DocSearchContext.Provider>
   );
 }
 
-function FullBar({ defaultOpen, variant }: { defaultOpen?: boolean; variant?: SideNavProps["variant"] }) {
-  const searchId = useId();
+/** Open nav: a read-only search field. Closed rail: one icon Button on the icon axis, named in a Tooltip. */
+function NavSearch() {
+  const { rail } = useSideNav();
+  const search = useContext(DocSearchContext);
+  const id = useId();
+  if (rail) {
+    return (
+      <Tooltip content="Search ⌘K" placement="right">
+        <Button
+          appearance="ghost"
+          mode="neutral"
+          size="sm"
+          iconStart="Search"
+          ariaLabel="Search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={search.open}
+        />
+      </Tooltip>
+    );
+  }
   return (
-    <SideNav
-      title="Acme"
-      markIcon="Layers"
-      variant={variant}
-      defaultOpen={defaultOpen}
-      items={FULL_ITEMS}
-      beforeGroups={<Input id={searchId} type="search" size="sm" iconStart="Search" placeholder="Search" ariaLabel="Search" />}
-      afterGroups={<UsageCard />}
-      footer={FULL_FOOTER}
-      account={FULL_ACCOUNT}
+    <Input
+      id={id}
+      type="search"
+      size="sm"
+      iconStart="Search"
+      placeholder="Search"
+      ariaLabel="Search"
+      end="⌘K"
+      readOnly
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      onClick={search.open}
+      onKeyDown={(event) => {
+        const typed = event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey;
+        if (event.key === "Enter" || typed) {
+          event.preventDefault();
+          search.open();
+        }
+      }}
     />
   );
 }
 
-const FULL_CODE = `<SideNav
-  title="Acme"
-  markIcon="Layers"
-  items={items}            // Dashboard has children; Tasks badge "8" is a Count
-  beforeGroups={<Input id="nav-search" type="search" size="sm" iconStart="Search" placeholder="Search" ariaLabel="Search" />}
-  afterGroups={
-    <Card size="sm" title="Used space" description="Your team has used 80% of its storage."
-      onDismiss={dismiss} actions={[{ label: "Upgrade plan", appearance: "ghost", mode: "neutral" }]}>
-      <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
+/** Usage card from kit pieces: ring and dismiss in one row, title and text, then two text actions. */
+function UsageCard() {
+  const [shown, setShown] = useState(true);
+  if (!shown) return null;
+  return (
+    <Card size="sm" aria-label="Used space">
+      <div className={demo.usage}>
+        <div className={demo.usageTop}>
+          <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
+          <IconButton icon="X" ariaLabel="Dismiss" appearance="ghost" mode="neutral" size="sm" onClick={() => setShown(false)} />
+        </div>
+        <div className={demo.usageCopy}>
+          <h3 className={demo.usageTitle}>
+            Used space
+          </h3>
+          <p className={demo.usageBody}>Your team has used 80% of its storage. Need more?</p>
+        </div>
+        <div className={demo.usageActions}>
+          <Button appearance="ghost" mode="neutral" size="sm" onClick={() => setShown(false)}>
+            Dismiss
+          </Button>
+          <Link href={H} variant="standalone">
+            Upgrade plan
+          </Link>
+        </div>
+      </div>
     </Card>
-  }
-  footer={[
-    { id: "support", label: "Support", icon: "CircleHelp", badge: "Online" }, // text badge: kit Badge
-    { id: "settings", label: "Settings", icon: "Settings" },
-  ]}
-  account={{ name: "Olivia Rhye", secondary: "olivia@acme.example", presence: "online", action: { label: "Log out", onClick: logOut } }}
-/>`;
+  );
+}
 
-const FULL_COLLAPSED_CODE = `<SideNav title="Acme" markIcon="Layers" defaultOpen={false} items={items} footer={footer} account={account} />`;
+function navItem(item: SideNavItemData): ReactNode {
+  return (
+    <SideNav.Item key={item.id} label={item.label} icon={item.icon} badge={item.badge} active={item.active} href={item.href}>
+      {item.items?.map(navItem)}
+    </SideNav.Item>
+  );
+}
 
-const RAIL_SUBNAV_CODE = `<SideNav title="Acme" markIcon="Layers" variant="rail-subnav" items={items} footer={footer} account={account} />
+/**
+ * The four examples' nav, from compose parts: the search sits in a keepOnRail Slot so it stays on
+ * the closed rail as an icon Button; the usage card is a plain Slot, which collapses there.
+ */
+function FullBar({
+  defaultOpen,
+  variant,
+  showHeader = true,
+}: {
+  defaultOpen?: boolean;
+  variant?: SideNavProps["variant"];
+  showHeader?: boolean;
+}) {
+  return (
+    <SideNav.Root aria-label="Acme" variant={variant} defaultOpen={defaultOpen}>
+      {showHeader ? (
+        <SideNav.Header>
+          <SideNav.Brand title="Acme" markIcon="Layers" />
+          <SideNav.Toggle />
+        </SideNav.Header>
+      ) : null}
+      <SideNav.Slot keepOnRail>
+        <NavSearch />
+      </SideNav.Slot>
+      <SideNav.Nav>
+        <SideNav.Section>{FULL_ITEMS.map(navItem)}</SideNav.Section>
+      </SideNav.Nav>
+      <SideNav.Slot placement="after">
+        <UsageCard />
+      </SideNav.Slot>
+      <SideNav.Footer>
+        <SideNav.Section>{FULL_FOOTER.map(navItem)}</SideNav.Section>
+        <SideNav.Account {...FULL_ACCOUNT!} />
+      </SideNav.Footer>
+      {variant === "rail-subnav" ? <SideNav.SubNav /> : null}
+    </SideNav.Root>
+  );
+}
 
-// Compose parts: SideNav.SubNav is a direct child of SideNav.Root
-<SideNav.Root aria-label="Acme" variant="rail-subnav">
+const FULL_CODE = `<SideNav.Root aria-label="Acme">
+  <SideNav.Header>
+    <SideNav.Brand title="Acme" markIcon="Layers" />
+    <SideNav.Toggle />
+  </SideNav.Header>
+  <SideNav.Slot keepOnRail>
+    <NavSearch />{/* open: read-only search Input (⌘K); closed rail: icon Button, Tooltip "Search ⌘K" */}
+  </SideNav.Slot>
+  <SideNav.Nav>
+    <SideNav.Section>{items}</SideNav.Section>{/* Dashboard has children; Tasks badge "8" is a Count */}
+  </SideNav.Nav>
+  <SideNav.Slot placement="after">
+    <Card size="sm" aria-label="Used space">
+      {/* Progress circle + IconButton X in one row, title and text, Dismiss and Upgrade plan */}
+    </Card>
+  </SideNav.Slot>
+  <SideNav.Footer>
+    <SideNav.Section>
+      <SideNav.Item label="Support" icon="CircleHelp" badge="Online" />{/* text badge: kit Badge */}
+      <SideNav.Item label="Settings" icon="Settings" />
+    </SideNav.Section>
+    <SideNav.Account name="Olivia Rhye" secondary="olivia@acme.example" presence="online" />
+  </SideNav.Footer>
+</SideNav.Root>`;
+
+const FULL_COLLAPSED_CODE = `<SideNav.Root aria-label="Acme" defaultOpen={false}>…same parts…</SideNav.Root>`;
+
+const RAIL_SUBNAV_CODE = `<SideNav.Root aria-label="Acme" variant="rail-subnav">
   <SideNav.Header><SideNav.Brand title="Acme" markIcon="Layers" /></SideNav.Header>
+  <SideNav.Slot keepOnRail><NavSearch /></SideNav.Slot>
   <SideNav.Nav>…</SideNav.Nav>
   <SideNav.Footer>…</SideNav.Footer>
-  <SideNav.SubNav />
-</SideNav.Root>`;
+  <SideNav.SubNav />{/* direct child of Root */}
+</SideNav.Root>
+
+// Preset: <SideNav title="Acme" variant="rail-subnav" items={items} footer={footer} account={account} />`;
 
 const MOBILE_CODE = `<Button appearance="ghost" mode="neutral" iconStart="Menu" ariaLabel="Open navigation" onClick={() => setOpen(true)} />
 <Drawer open={open} title="Acme" side="left" size="sm" onClose={() => setOpen(false)}>
-  <SideNav title="Acme" showHeader={false} variant="rail-subnav" items={items} footer={footer} account={account} />
+  <SideNav.Root aria-label="Acme" variant="rail-subnav">…same parts, no Header…</SideNav.Root>
 </Drawer>`;
 
 function MobileDemo() {
   const [open, setOpen] = useState(false);
+  const search = useContext(DocSearchContext);
+  // The field closes the Drawer first, then opens the search menu.
+  const value = useMemo(
+    () => ({
+      open: () => {
+        setOpen(false);
+        search.open();
+      },
+    }),
+    [search],
+  );
   return (
     <div className={demo.main}>
       <Button appearance="outline" mode="neutral" iconStart="Menu" onClick={() => setOpen(true)}>
         Open navigation
       </Button>
       <Drawer open={open} title="Acme" side="left" size="sm" onClose={() => setOpen(false)}>
-        <SideNav
-          title="Acme"
-          showHeader={false}
-          variant="rail-subnav"
-          items={FULL_ITEMS}
-          footer={FULL_FOOTER}
-          account={FULL_ACCOUNT}
-        />
+        <DocSearchContext.Provider value={value}>
+          <FullBar showHeader={false} variant="rail-subnav" />
+        </DocSearchContext.Provider>
       </Drawer>
     </div>
   );
@@ -552,6 +708,7 @@ export function SideNavDoc() {
             <CssVarsTable cssVars={contract.cssVars} selector={'.myNav { --sidenav-width: var(--layout-rail); }'} />
           </div>
         ) : (
+          <DocSearch>
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Full nav</h2>
@@ -784,6 +941,7 @@ export function SideNavDoc() {
               <CodeBlock code={COMPOSE_CODE} />
             </section>
           </div>
+          </DocSearch>
         )}
       </section>
     </div>

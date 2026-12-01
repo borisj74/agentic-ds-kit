@@ -105,12 +105,12 @@
     "beforeGroups": {
       "type": "slot",
       "required": false,
-      "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded and inert on the closed rail."
+      "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded, inert and collapsed to no height on the closed rail."
     },
     "afterGroups": {
       "type": "slot",
       "required": false,
-      "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded and inert on the closed rail."
+      "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded, inert and collapsed to no height on the closed rail."
     },
     "renderItem": {
       "type": "function",
@@ -155,7 +155,7 @@
         "export": "SideNavSlot",
         "element": "div",
         "props": "placement before|after, keepOnRail",
-        "note": "Pinned outside the scroll (switcher, promo, pinned rows). Faded and inert on the closed rail unless keepOnRail."
+        "note": "Pinned outside the scroll (switcher, promo, pinned rows). On the closed rail it fades, goes inert and collapses to no height (so it leaves no gap) unless keepOnRail. For search on the rail, put a control that reads useSideNav().rail in a keepOnRail Slot: a field when open, one icon Button with a kit Tooltip when closed."
       },
       "SideNav.Nav": {
         "export": "SideNavNav",
@@ -172,7 +172,7 @@
         "export": "SideNavSection",
         "element": "div > p? + ul",
         "props": "label?",
-        "note": "Optional caption plus the list of rows. Without label it is just the list (use it to wrap footer rows)."
+        "note": "Optional caption plus the list of rows. Without label it is just the list (use it to wrap footer rows). On the closed rail groups sit space-stack-sm apart and each caption becomes a thin divider (border-faint) as wide as the icon chip; its text stays in the DOM, clipped. The first group shows none."
       },
       "SideNav.Item": {
         "export": "SideNavItem",
@@ -307,7 +307,8 @@
       "rail-subnav: a rail parent is a button with aria-expanded (it fills the column) and aria-controls (the column); a parent holding the current page takes aria-current=true and the active chip, the current leaf in the column aria-current=page",
       "rail-subnav: every rail row names itself in a kit Tooltip (labels stay in the DOM); there is no Toggle and the brand mark is not a control",
       "rail-subnav keys: Up, Down, Home and End move within the rail or within the column, never across; Right on a rail parent picks it and moves focus to the column's first row; Left in the column returns to that parent. Right and Left swap in rtl",
-      "Presence on SideNav.Account is never colour alone: the word joins the name for screen readers and the closed-rail tooltip, and the mark has its own shape"
+      "Presence on SideNav.Account is never colour alone: the word joins the name for screen readers and the closed-rail tooltip, and the mark has its own shape",
+      "Closed rail: a caption turns into a divider but its text stays in the DOM; a collapsed Slot is inert, so nothing hidden can take focus"
     ]
   },
   "doNot": [

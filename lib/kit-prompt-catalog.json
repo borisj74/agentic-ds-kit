@@ -8277,12 +8277,12 @@
         "beforeGroups": {
           "type": "slot",
           "required": false,
-          "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded and inert on the closed rail."
+          "note": "Pinned above the scrolling groups, e.g. a workspace switcher. Faded, inert and collapsed to no height on the closed rail."
         },
         "afterGroups": {
           "type": "slot",
           "required": false,
-          "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded and inert on the closed rail."
+          "note": "Pinned below the scrolling groups, above the footer, e.g. a promo card. Faded, inert and collapsed to no height on the closed rail."
         },
         "renderItem": {
           "type": "function",

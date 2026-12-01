@@ -87,3 +87,47 @@
   color: var(--text-primary);
 }
 
+
+/* Usage card (inside kit Card sm): ring and dismiss, copy, then two text actions. */
+.usage {
+  display: grid;
+  gap: var(--space-stack-md);
+  min-width: 0;
+}
+
+.usageTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-inline-md);
+}
+
+.usageCopy {
+  display: grid;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+}
+
+.usageTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body);
+  color: var(--text-primary);
+}
+
+.usageBody {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.usageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-inline-md);
+}

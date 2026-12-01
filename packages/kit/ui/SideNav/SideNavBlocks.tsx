@@ -348,7 +348,8 @@ export function SideNavSlot({
       )}
       {...(hidden ? { inert: true } : {})}
     >
-      {children}
+      {/* Inner box: the closed rail collapses the slot to no height, so it leaves no gap. */}
+      <div className={styles.slotInner}>{children}</div>
     </div>
   );
 }

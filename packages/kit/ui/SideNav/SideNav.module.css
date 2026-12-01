@@ -193,12 +193,32 @@
   opacity: 1;
 }
 
-/* beforeGroups / afterGroups slots: pinned above and below the scrolling nav. */
+/* beforeGroups / afterGroups slots: pinned above and below the scrolling nav. On the closed rail
+   a slot that is not keepOnRail fades and collapses to no height, so it leaves no gap. */
 .slot {
+  display: grid;
+  grid-template-rows: 1fr;
   flex-shrink: 0;
   min-width: 0;
   padding-inline: var(--space-inset-sm);
-  transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
+  transition:
+    opacity var(--motion-overlay-duration) var(--motion-overlay-easing),
+    grid-template-rows var(--motion-expand-duration) var(--motion-expand-easing),
+    padding var(--motion-expand-duration) var(--motion-expand-easing);
+}
+
+.slotInner {
+  min-width: 0;
+  min-height: 0;
+}
+
+.rootClosed .slot:not(.slotKeep) {
+  grid-template-rows: 0fr;
+  padding-block: 0;
+}
+
+.rootClosed .slot:not(.slotKeep) > .slotInner {
+  overflow: hidden;
 }
 
 .slotBefore {
@@ -251,9 +271,24 @@
   transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
 }
 
+/* Closed rail: groups sit a small fixed gap apart and each caption becomes a thin divider as
+   wide as the icon chip. The caption text stays in the DOM, clipped. The first group needs none. */
+.rootClosed .nav,
+.rootClosed .section {
+  gap: var(--space-stack-sm);
+}
+
 .rootClosed .sectionLabel {
-  opacity: 0;
+  width: calc(var(--sidenav-item-padding, var(--space-inset-sm)) * 2 + var(--space-inset-lg));
+  height: var(--border-divider);
+  padding: 0;
+  background: var(--border-faint);
+  color: transparent;
   pointer-events: none;
+}
+
+.rootClosed .section:first-child > .sectionLabel {
+  display: none;
 }
 
 .list {
