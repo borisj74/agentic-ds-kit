@@ -2,6 +2,7 @@
 
 import { PlanReviewScreen, type PlanReviewScreenPlan } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_PLAN,
   SAMPLE_PLAN_STEPS,
@@ -24,6 +25,7 @@ const PLANS: Partial<Record<ScreenState, PlanReviewScreenPlan>> = {
 export function PlanReviewDemo({ state }: { state: ScreenState }) {
   return (
     <PlanReviewScreen
+      user={DEMO_USER}
       key={state}
       plan={PLANS[state] ?? SAMPLE_PLAN}
       steps={state === "edited" ? EDITED_STEPS : undefined}

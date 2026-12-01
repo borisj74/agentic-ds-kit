@@ -6,7 +6,7 @@ import type { SideNavItemData } from "agentic-ds-kit";
 // Content patterns are copy-in only (npx agentic-ds-kit add <id>), not package exports:
 // render them from their kit source.
 import { AppShellPattern } from "../../packages/kit/patterns/AppShellPattern";
-import type { AppShellNav, AppShellPatternProps, AppShellWorkspace } from "../../packages/kit/patterns/AppShellPattern";
+import type { AppShellAccount, AppShellNav, AppShellPatternProps, AppShellWorkspace } from "../../packages/kit/patterns/AppShellPattern";
 import { DASHBOARD_DEMO_SHELL } from "../../packages/kit/patterns/DashboardPattern";
 import { DemoLogo } from "./AppShellDemo";
 
@@ -14,6 +14,31 @@ import { DemoLogo } from "./AppShellDemo";
 export type NorthwindNavId = "home" | "customers" | "invoices" | "payments" | "plans" | "reports" | "settings";
 
 const SETTINGS_ROW: SideNavItemData = { id: "settings", label: "Settings", icon: "Settings" };
+
+/**
+ * The profile menu: profile, settings and docs, then Switch account (Maya's account selected,
+ * a second sample account) and Add account; the "sign-out" item becomes the panel footer.
+ * Menu items take no avatar, so the account rows are text only. Every pick is a sample.
+ */
+const PROFILE_MENU: AppShellAccount["menu"] = [
+  {
+    items: [
+      { id: "profile", label: "View profile", icon: "User", shortcut: "⌘⇧P" },
+      { id: "settings", label: "Account settings", icon: "Settings", shortcut: "⌘," },
+      { id: "docs", label: "Documentation", icon: "FileText" },
+    ],
+  },
+  {
+    heading: "Switch account",
+    selection: "radio",
+    items: [
+      { id: "account-maya", label: "Maya Chen", description: "maya@northwind.example", selected: true },
+      { id: "account-jordan", label: "Jordan Lee", description: "jordan@northwind.example" },
+    ],
+  },
+  { items: [{ id: "add-account", label: "Add account", icon: "Plus" }] },
+  { items: [{ id: "sign-out", label: "Sign out", icon: "LogOut" }] },
+];
 
 function withActive(items: SideNavItemData[], active: NorthwindNavId): SideNavItemData[] {
   return items.map((item) =>
@@ -34,6 +59,14 @@ export function northwindShell(active: NorthwindNavId): Omit<AppShellPatternProp
     ...DASHBOARD_DEMO_SHELL,
     // The app-shell example's logo, as on the dashboard.
     workspace: { ...(DASHBOARD_DEMO_SHELL.workspace as AppShellWorkspace), mark: <DemoLogo /> },
+    // Maya with a local photo (public/faces), online, her email as the second line, and the profile menu.
+    account: {
+      ...(DASHBOARD_DEMO_SHELL.account as AppShellAccount),
+      secondary: "maya@northwind.example",
+      src: "/faces/maya-chen.jpg",
+      presence: "online",
+      menu: PROFILE_MENU,
+    },
     nav: {
       ...nav,
       // The playground's one nav: a fixed icon rail, with Billing's rows in the sub-nav column.

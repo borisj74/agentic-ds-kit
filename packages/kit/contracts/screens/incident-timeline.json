@@ -129,7 +129,7 @@
       "note": "(destination, detail?) => void. An app nav row (\"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\"), \"billing-ops\" from the breadcrumb, or \"run\" ({ runId }) from Open run."
     },
     "workspace": { "type": "object", "required": false, "shape": "{ name: string, icon?: KitIcon }", "note": "App nav brand. Northwind when omitted." },
-    "user": { "type": "object", "required": false, "shape": "{ id?, name, email?, src? }", "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer; Sign out is a sample and only closes the menu), and the author of new notes." },
+    "user": { "type": "object", "required": false, "shape": "{ id?, name, email?, src? }", "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer, both with src as the photo and an online presence mark; the menu holds View profile, Account settings, Documentation, Switch account with a sample second account, Add account and Sign out, all samples that only close the menu except Account settings, which goes to a Settings row when the screen has one), and the author of new notes." },
     "loading": {
       "type": "boolean",
       "default": false,

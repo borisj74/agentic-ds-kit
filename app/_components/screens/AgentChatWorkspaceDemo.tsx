@@ -8,6 +8,7 @@ import {
   type AgentChatWorkspaceScreenProps,
 } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_APPROVAL,
   SAMPLE_CONVERSATIONS_WAITING,
@@ -73,6 +74,7 @@ export function AgentChatWorkspaceDemo({ state }: { state: ScreenState }) {
   }, [approving]);
   return (
     <AgentChatWorkspaceScreen
+      user={DEMO_USER}
       {...(approving ? { ...frame(state), approval: SAMPLE_APPROVAL } : frame(state))}
       onSend={() => undefined}
       onStop={() => undefined}

@@ -3,6 +3,7 @@
 import { IncidentTimelineScreen, type IncidentTimelineScreenProps } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
 import { incidentSample } from "../../../packages/kit/ui/IncidentTimelineScreen/incidentTimeline.sample";
+import { DEMO_USER } from "./demoUser";
 
 /** The sample props for one page state: the sample stages, the incident just declared, loading and error. */
 function frame(state: ScreenState): Partial<IncidentTimelineScreenProps> {
@@ -18,6 +19,7 @@ function frame(state: ScreenState): Partial<IncidentTimelineScreenProps> {
 export function IncidentTimelineDemo({ state }: { state: ScreenState }) {
   return (
     <IncidentTimelineScreen
+      user={{ ...DEMO_USER, id: "alex" }}
       key={state}
       {...frame(state)}
       onRetry={() => undefined}

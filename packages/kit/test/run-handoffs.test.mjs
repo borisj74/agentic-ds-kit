@@ -162,8 +162,14 @@ describe("RunHandoffsScreen", () => {
   test("the app nav is a rail-subnav SideNav with the account menu at its foot", () => {
     const out = render({ user: { name: "Sam Lee", email: "sam@acme.example" } });
     assert.match(out, /_railSubnav_/);
-    assert.match(out, /aria-label="Sam Lee"[^>]*aria-haspopup="menu"|aria-haspopup="menu"[^>]*aria-label="Sam Lee"/);
+    // Named by the user plus the presence word (the signed-in user reads online).
+    assert.match(out, /aria-label="Sam Lee, Online"[^>]*aria-haspopup="menu"|aria-haspopup="menu"[^>]*aria-label="Sam Lee, Online"/);
     assert.ok(!out.includes('aria-label="Close"'), "no collapse Toggle on a rail-subnav rail");
+  });
+
+  test("the account trigger shows the user's photo", () => {
+    const out = render({ user: { name: "Sam Lee", email: "sam@acme.example", src: "/faces/sam.jpg" } });
+    assert.ok(out.includes('src="/faces/sam.jpg"'));
   });
 
   test("empty: No handoffs yet, lanes keep the start mark", () => {

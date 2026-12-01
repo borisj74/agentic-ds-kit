@@ -2,6 +2,7 @@
 
 import { SettingsPreferencesScreen } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_SETTINGS_USER } from "./demoUser";
 
 /** Resolves after a short wait, so Save changes shows its saving state. */
 function pretendSave(): Promise<void> {
@@ -12,6 +13,7 @@ function pretendSave(): Promise<void> {
 export function SettingsPreferencesDemo({ state }: { state: ScreenState }) {
   return (
     <SettingsPreferencesScreen
+      user={DEMO_SETTINGS_USER}
       key={state}
       loading={state === "loading"}
       empty={state === "empty"}

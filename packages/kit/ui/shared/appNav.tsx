@@ -105,7 +105,33 @@ export interface AppNavProps {
 }
 
 const QUICK_ACTIONS = "Quick actions";
-const ACCOUNT_GROUPS: DropdownMenuGroup[] = [{ items: [{ id: "settings", label: "Settings", icon: "Settings" }] }];
+/** A second sample account for Switch account (the screens take no accounts prop). */
+const OTHER_ACCOUNT = { name: "Jordan Lee", email: "jordan@northwind.example" };
+
+/**
+ * The profile menu: profile, settings and docs, then Switch account (the signed-in account
+ * selected, a sample second account) and Add account. Text-only rows: menu items take no avatar.
+ */
+function accountGroups(user: AppNavProps["user"]): DropdownMenuGroup[] {
+  return [
+    {
+      items: [
+        { id: "profile", label: "View profile", icon: "User", shortcut: "⌘⇧P" },
+        { id: "settings", label: "Account settings", icon: "Settings", shortcut: "⌘," },
+        { id: "docs", label: "Documentation", icon: "FileText" },
+      ],
+    },
+    {
+      heading: "Switch account",
+      selection: "radio",
+      items: [
+        { id: "account-current", label: user.name, description: user.email, selected: true },
+        { id: "account-other", label: OTHER_ACCOUNT.name, description: OTHER_ACCOUNT.email },
+      ],
+    },
+    { items: [{ id: "add-account", label: "Add account", icon: "Plus" }] },
+  ];
+}
 
 /** Every leaf row, for the Quick actions command menu. */
 function leaves(rows: AppNavRow[]): AppNavRow[] {
@@ -130,9 +156,10 @@ function Switcher({ workspace }: { workspace: AppNavProps["workspace"] }) {
 
 /**
  * The signed-in user's menu at the foot of the nav. On the rail: the round avatar trigger, named by
- * the user's name; in the Drawer: the full account card. Header shows the name and email; Settings goes to the screen's
- * Settings row when it has one; Sign out is the footer action (a sample: the screens take no
- * sign-out callback, so it only closes the menu).
+ * the user's name; in the Drawer: the full account card. Both show the photo (user.src) and an
+ * online presence mark. Header shows the name and email; Account settings goes to the screen's
+ * Settings row when it has one; the other rows and Sign out (the footer action) are samples: the
+ * screens take no callbacks for them, so they only close the menu.
  */
 function AccountMenu({
   user,
@@ -145,7 +172,8 @@ function AccountMenu({
   onNavigate: (id: string) => void;
 }) {
   const { rail } = useSideNav();
-  const account = { name: user.name, secondary: user.email, src: user.src };
+  // The signed-in person is using the app, so their presence mark reads online.
+  const account = { name: user.name, secondary: user.email, src: user.src, presence: "online" as const };
   return (
     <span className={styles.account}>
       <DropdownMenu
@@ -153,7 +181,7 @@ function AccountMenu({
         triggerAccount={account}
         align="start"
         header={{ name: user.name, secondary: user.email }}
-        groups={ACCOUNT_GROUPS}
+        groups={accountGroups(user)}
         footer={{ action: { id: "sign-out", label: "Sign out", icon: "LogOut" } }}
         onSelect={(id) => {
           if (destinations.includes(id)) onNavigate(id);

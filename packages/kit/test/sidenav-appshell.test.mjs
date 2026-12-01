@@ -316,6 +316,21 @@ describe("SideNav closed-rail flyout", { skip }, () => {
   });
 });
 
+describe("screens' shared app nav source", () => {
+  const source = readFile(new URL("../ui/shared/appNav.tsx", import.meta.url), "utf8");
+
+  test("the profile menu: rows with icons, a Switch account radio group, Add account, Sign out in the footer", () => {
+    for (const label of ["View profile", "Account settings", "Documentation", "Add account"]) assert.match(source, new RegExp(`label: "${label}"`));
+    assert.match(source, /heading: "Switch account",\s+selection: "radio"/);
+    assert.match(source, /id: "account-current", label: user\.name, description: user\.email, selected: true/);
+    assert.match(source, /footer=\{\{ action: \{ id: "sign-out", label: "Sign out", icon: "LogOut" \} \}\}/);
+  });
+
+  test("the account trigger carries the photo and the online presence mark", () => {
+    assert.match(source, /src: user\.src, presence: "online"/);
+  });
+});
+
 describe("app-shell pattern source", () => {
   const source = readFile(new URL("../patterns/AppShellPattern/AppShellPattern.tsx", import.meta.url), "utf8");
   const css = readFile(new URL("../patterns/AppShellPattern/AppShellPattern.css", import.meta.url), "utf8");
