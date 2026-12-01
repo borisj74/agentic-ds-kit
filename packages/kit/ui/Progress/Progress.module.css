@@ -244,13 +244,15 @@
   transition: stroke-dashoffset var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
+/* Ring and half ring: the percent reads as a label, so it uses the UI font (tabular figures keep
+   it steady); the bar's overlay and end values stay mono. */
 .holeValue {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-body);

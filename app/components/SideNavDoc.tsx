@@ -225,7 +225,7 @@ function UsageCard() {
           <p className={demo.usageBody}>Your team has used 80% of its storage. Need more?</p>
         </div>
         <div className={demo.usageActions}>
-          <Button appearance="ghost" mode="neutral" size="sm" onClick={() => setShown(false)}>
+          <Button className={demo.usageDismiss} appearance="ghost" mode="neutral" size="sm" onClick={() => setShown(false)}>
             Dismiss
           </Button>
           <Link href={H} variant="standalone">

@@ -7647,7 +7647,7 @@
     {
       "id": "progress",
       "group": "component",
-      "intent": "Task completion as a bar or circle from 0 to 100, or an indeterminate bar when the percent is not known. One piece. Optional name label. Percent overlay, end, or in the ring hole, in Geist Mono. Bar track and fill share radius.controlSm, the same subtle corners as every kit meter. Tones brand, success, warning, danger, muted, neutral. Sizes sm, md, lg. Fill grows once on load.",
+      "intent": "Task completion as a bar or circle from 0 to 100, or an indeterminate bar when the percent is not known. One piece. Optional name label. Percent overlay or end in Geist Mono; in the ring hole or half-ring bowl in the UI font (font.sans). Bar track and fill share radius.controlSm, the same subtle corners as every kit meter. Tones brand, success, warning, danger, muted, neutral. Sizes sm, md, lg. Fill grows once on load.",
       "useWhen": [
         "Upload, import, or task completion",
         "A determinate percent in a form, card, or page",
@@ -7714,7 +7714,7 @@
         "showValue": {
           "type": "boolean",
           "default": false,
-          "note": "Shows the rounded percent. Overlay sits on the bar. End sits after the bar, or in meta when a name label is set. Circle puts it in the hole. Semicircle puts it in the bowl. Percent text is Geist Mono with tabular figures."
+          "note": "Shows the rounded percent. Overlay sits on the bar. End sits after the bar, or in meta when a name label is set. Circle puts it in the hole. Semicircle puts it in the bowl. Bar percent (overlay, end) is Geist Mono; circle and semicircle percent is the UI font (font.sans). Both use tabular figures."
         },
         "valuePosition": {
           "type": "enum",

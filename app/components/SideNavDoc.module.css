@@ -131,3 +131,9 @@
   align-items: center;
   gap: var(--space-inline-md);
 }
+
+/* A ghost Button pads its label by --button-pad plus the missing border; pull it back by the same
+   amount (its own variables, set on the button) so "Dismiss" starts on the text edge like the link. */
+.usageDismiss {
+  margin-inline-start: calc(-1 * (var(--button-pad) + var(--border-control)));
+}
