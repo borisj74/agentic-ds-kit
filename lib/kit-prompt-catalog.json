@@ -15947,6 +15947,102 @@
       }
     },
     {
+      "id": "anomalydetail",
+      "group": "component",
+      "intent": "Block: one flagged metric anomaly, read before acting. A header with the anomaly in words and its status (and severity) Badges; then a Card \"What happened\" with a LineChart and up to four plain impact Scorecards, the likely cause as a large warning InsightCard with its confidence in words and Review fix / Not the cause, and beside them the evidence (ActivityFeed history) and the causes checked and ruled out (ListView with a verdict Badge). Review fix is the one solid primary and hands off to PlanReview or ApprovalCard.",
+      "useWhen": [
+        "a watcher agent flags a business metric (payments, usage, refunds, tax) and a person reviews it before a fix runs",
+        "show what happened, how much it matters and why the agent thinks it happened, on one record page",
+        "keep the causes the agent checked and ruled out beside the evidence"
+      ],
+      "doNotUseWhen": [
+        "a live incident with phases and responders — the incident-timeline screen",
+        "failed agent runs grouped by cause — FailureClusters",
+        "a ranked list of findings across metrics — the insight-stack pattern",
+        "approve the fix itself — PlanReview or ApprovalCard, after Review fix"
+      ],
+      "doNot": [
+        "Do not rebuild AnomalyDetail from a local chart, cause card and list; import the block",
+        "Only one solid primary: Review fix. Do not add another primary Button beside the block",
+        "Do not put the fix decision (approve, edit, reject) in this block; Review fix hands off to PlanReview or ApprovalCard",
+        "Do not show the confidence as a bar alone; it is words in the cause card",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "note": "The anomaly in words, e.g. \"EU-West usage stopped reaching billing\". The block's h2."
+        },
+        "lead": {
+          "type": "string",
+          "required": false,
+          "note": "Line under the title, e.g. \"Flagged by Usage watcher at 06:40 · 38 accounts\"."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "fixing",
+            "resolved",
+            "dismissed"
+          ],
+          "default": "open",
+          "note": "Status Badge beside the title: open warning, fixing info, resolved success, dismissed neutral. Anything but open hides Review fix and Not the cause."
+        },
+        "severity": {
+          "type": "enum",
+          "values": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "required": false,
+          "note": "Severity Badge after the status, in words (\"High severity\"): high danger, medium warning, low neutral. Left out, no severity Badge."
+        },
+        "chart": {
+          "type": "object",
+          "required": true,
+          "note": "{ labels: string[], series: LineChartSeries[], description?, tooltipNote?, referenceLine? }, passed to a LineChart (variant line) in the What happened Card. Use a dashed series for what was expected or last period."
+        },
+        "impact": {
+          "type": "array",
+          "required": false,
+          "note": "2–4 of { id, label, value }, e.g. { label: \"Revenue at stake\", value: \"€21,600\" }. Plain sm Scorecards in one row under the chart. More than four are cut to four."
+        },
+        "cause": {
+          "type": "object",
+          "required": false,
+          "note": "{ title, description?, confidence: \"low\" | \"medium\" | \"high\", confidenceNote?, source? }. A large warning InsightCard; confidence reads \"High confidence · 91%\" with confidenceNote. Left out, the block says the agent has no likely cause yet."
+        },
+        "evidence": {
+          "type": "array",
+          "required": false,
+          "note": "ActivityFeed events ({ id, type, actor, verb, object, at, detail?, status? }[]), shown as ActivityFeed variant history titled Evidence."
+        },
+        "alternatives": {
+          "type": "array",
+          "required": false,
+          "note": "{ id, label, detail?, verdict: \"ruled-out\" | \"unverified\" }[]. A ListView titled Checked and ruled out, each row with its verdict as a Badge in words."
+        },
+        "agent": {
+          "type": "string",
+          "required": false,
+          "note": "Which agent flagged it, e.g. \"Usage watcher\". Joins the cause eyebrow: \"Likely cause · Usage watcher\"."
+        },
+        "onReviewFix": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Review fix on the cause card: the view's one solid primary. Open status with a cause only. Opens the fix in PlanReview or ApprovalCard."
+        },
+        "onRejectCause": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Not the cause on the cause card (outline). Open status with a cause only."
+        }
+      }
+    },
+    {
       "id": "evalsuite",
       "group": "component",
       "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset) over a DataTable of cases (Case, baseline, candidate, Score change, Cost change, Review); a case opens a Drawer with the input, both outputs as a split InlineDiff and the grader's note. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the reason in the footer bar beside it.",

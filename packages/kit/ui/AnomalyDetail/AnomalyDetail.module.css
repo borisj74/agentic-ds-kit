@@ -1,0 +1,102 @@
+/* AnomalyDetail block: kit components on kit layout classes. The block is its own container so
+   it stacks wherever it is placed, not only at a viewport width. */
+.root {
+  container: anomalydetail / inline-size;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-xl);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-xl);
+  letter-spacing: var(--type-tracking-heading-5);
+  color: var(--text-fg);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.columns {
+  min-width: 0;
+}
+
+.main,
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+}
+
+.main > *,
+.side > * {
+  min-width: 0;
+}
+
+/* InsightCard caps its own width (--insight-width); in the block it fills its column through
+   that documented knob. */
+.main .cause {
+  --insight-width: 100%;
+}
+
+/* Impact figures share one row under the chart, split by a rule. */
+.impact {
+  display: flex;
+  gap: var(--layout-gutter-md);
+  padding-block-start: var(--layout-gutter-sm);
+  border-block-start: var(--border-width-thin) solid var(--border-divider);
+}
+
+.impact > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Below the stack point the evidence sits under the cause. 64rem is --grid-breakpoint-md
+   (container queries cannot read var()), as in ChangeReview. */
+@container anomalydetail (max-width: 64rem) {
+  .root .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow: impact figures two to a row. 40rem is --grid-breakpoint-sm. */
+@container anomalydetail (max-width: 40rem) {
+  .impact {
+    flex-wrap: wrap;
+  }
+
+  .impact > * {
+    flex-basis: calc(50% - var(--layout-gutter-md));
+  }
+}
