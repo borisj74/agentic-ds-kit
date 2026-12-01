@@ -163,6 +163,39 @@ const METRIC_CARDS_CODE = `<Scorecard
 
 <Scoreboard items={[revenueCard, usersCard, costCard]} />`;
 
+const FOOTER_CODE = `<Scorecard
+  label="Revenue"
+  value="$48.2k"
+  delta="+12.4%"
+  trend="up"
+  hint="vs last month"
+  sparkline={revenue}
+  sparklineVariant="area"
+  sparklineTone="trend"
+  sparklineCurve="smooth"
+  sparklineMarker
+  sparklineSummary="Revenue rose from $38.1k to $48.2k over 9 weeks"
+  footer={{ type: "link", label: "View revenue report", href: "/reports/revenue" }}
+/>
+
+<Scorecard label="Active users" value="12,480" delta="−12.1%" trend="down" hint="vs last month"
+  sparkline={users} sparklineMarker
+  footer={{
+    type: "action",
+    iconAction: { icon: "Download", label: "Download active users CSV", onClick: download },
+    action: { label: "Open report", onClick: openReport },
+  }} />
+
+<Scorecard label="Cloud cost" value="$7.4k" delta="+21%" trend="up" goodWhen="down" hint="vs last month"
+  sparkline={cost} sparklineVariant="area" sparklineTone="trend" sparklineCurve="smooth" sparklineMarker
+  sparklineSummary="Cloud cost rose from $6.1k to $7.4k over 9 weeks" />
+
+<div className="layout-metrics">
+  <Scorecard size="sm" fill label="Billed" value="$182k" ... footer={{ type: "link", label: "View billed invoices", href: "/invoices?status=billed" }} />
+  <Scorecard size="sm" fill label="Collected" value="$164k" ... footer={{ type: "link", label: "View collected payments", href: "/payments" }} />
+  <Scorecard size="sm" fill label="Failed payments" value="7" ... footer={{ type: "link", label: "View failed payments", href: "/payments?status=failed" }} />
+</div>`;
+
 const MASTER_LABEL = "Revenue";
 const MASTER_VALUE = "$48.2k";
 const MASTER_HINT = "vs last 30 days";
@@ -340,10 +373,78 @@ export function ScorecardDoc() {
                   sparklineTone trend colours the line from the same rule as the delta, so a fall is
                   red in both and a rising cost with goodWhen down reads Worse in both. Defaults are
                   unchanged: no icon, inline delta, a --chart-1 line. For actions, put a Scoreboard in
-                  a Card and use its footer.
+                  a Card and use its footer, or pass footer on one Scorecard.
                 </p>
               </div>
               <CodeBlock code={METRIC_CARDS_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Footer and line styles</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <Scorecard
+                    label="Revenue"
+                    value="$48.2k"
+                    delta="+12.4%"
+                    trend="up"
+                    hint="vs last month"
+                    sparkline={REVENUE}
+                    sparklineVariant="area"
+                    sparklineTone="trend"
+                    sparklineCurve="smooth"
+                    sparklineMarker
+                    sparklineSummary="Revenue rose from $38.1k to $48.2k over 9 weeks"
+                    footer={{ type: "link", label: "View revenue report", href: "#" }}
+                  />
+                  <Scorecard
+                    label="Active users"
+                    value="12,480"
+                    delta="−12.1%"
+                    trend="down"
+                    hint="vs last month"
+                    sparkline={ACTIVE_USERS}
+                    sparklineMarker
+                    footer={{
+                      type: "action",
+                      iconAction: { icon: "Download", label: "Download active users CSV", onClick: () => {} },
+                      action: { label: "Open report", onClick: () => {} },
+                    }}
+                  />
+                  <Scorecard
+                    label="Cloud cost"
+                    value="$7.4k"
+                    delta="+21%"
+                    trend="up"
+                    goodWhen="down"
+                    hint="vs last month"
+                    sparkline={CLOUD_COST}
+                    sparklineVariant="area"
+                    sparklineTone="trend"
+                    sparklineCurve="smooth"
+                    sparklineMarker
+                    sparklineSummary="Cloud cost rose from $6.1k to $7.4k over 9 weeks"
+                  />
+                </div>
+              </div>
+              <div className={styles.exampleCanvas}>
+                <div className={`layout-metrics ${styles.previewFill}`}>
+                  <Scorecard size="sm" fill label="Billed" value="$182k" delta="+6.2%" trend="up" hint="vs last month" footer={{ type: "link", label: "View billed invoices", href: "#" }} />
+                  <Scorecard size="sm" fill label="Collected" value="$164k" delta="+4.8%" trend="up" hint="vs last month" footer={{ type: "link", label: "View collected payments", href: "#" }} />
+                  <Scorecard size="sm" fill label="Failed payments" value="7" delta="+3" trend="up" goodWhen="down" hint="vs last month" footer={{ type: "link", label: "View failed payments", href: "#" }} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  footer adds Card&apos;s footer row under a divider: a link that says where it goes, or an
+                  outline Button with an optional icon action on the left. It is never drawn on a
+                  clickable card. sparklineCurve smooth rounds a plain or area line, and sparklineMarker
+                  puts a dot with a soft ring on the latest point in the line&apos;s tone. Pass
+                  sparklineSummary so the chart has a text summary; without it the chart is decorative.
+                </p>
+              </div>
+              <CodeBlock code={FOOTER_CODE} />
             </section>
 
             <section className={styles.example}>

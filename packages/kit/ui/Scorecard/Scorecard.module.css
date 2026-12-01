@@ -109,6 +109,64 @@
   fill: var(--bg-tray);
 }
 
+/* sparklineMarker: a dot on the latest point with a soft ring in the line's tone. HTML over the
+   stretched SVG, so it stays round at any width. */
+.sparkWrap {
+  position: relative;
+  display: block;
+}
+
+.sparkMarker {
+  --spark-marker: var(--chart-1);
+  position: absolute;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--spark-marker);
+  /* The ring: the same soft mix as the area fill (16% on the card surface), so marker and fill read as one tone. */
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--spark-marker) 16%, var(--surface-card));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.markerSuccess {
+  --spark-marker: var(--icon-success);
+}
+
+.markerDanger {
+  --spark-marker: var(--icon-danger);
+}
+
+.markerWarning {
+  --spark-marker: var(--icon-warning);
+}
+
+.markerNeutral {
+  --spark-marker: var(--text-muted);
+}
+
+/* footer: Card's footer row (kit CardFooter) under a divider that runs edge to edge. CardFooter reads
+   --card-spacing (the inline padding, the same as this card's) and --card-footer-block. */
+.withActionFooter {
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+}
+
+.lg.withActionFooter {
+  --card-spacing: var(--space-6);
+  --card-footer-block: var(--space-4);
+}
+
+.actionFooter {
+  margin-inline: calc(-1 * var(--card-spacing));
+  margin-block-end: calc(-1 * var(--card-spacing));
+}
+
+/* In a stretched cell the footer sits at the foot, unless the delta row or chart above already does. */
+.fill > :not(.footer):not(.visual) + .actionFooter {
+  margin-block-start: auto;
+}
+
 /* Reference, expressive and meter looks: the chart sits at the card's foot, so cards in a row line up. */
 .stacked {
   display: flex;

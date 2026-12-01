@@ -15,12 +15,14 @@ type SparklineProps = {
   compare?: number[];
   highlightLast?: number;
   dates?: [string, string];
+  /** Text summary: the chart becomes role img named by it. Without it the chart is aria-hidden. */
+  summary?: string;
 };
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
-/** The reference and expressive sparklines. Decorative: the card's value, delta and hint carry the meaning. */
-export function ScorecardSparkline({ values, variant, reference, compare, highlightLast = 0, dates }: SparklineProps) {
+/** The reference and expressive sparklines. Decorative unless `summary` is set: the card's value, delta and hint carry the meaning. */
+export function ScorecardSparkline({ values, variant, reference, compare, highlightLast = 0, dates, summary }: SparklineProps) {
   const rawId = useId();
   const gradientId = `scorecard-area-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const expressive = variant === "expressive";
@@ -41,7 +43,7 @@ export function ScorecardSparkline({ values, variant, reference, compare, highli
   const dotCount = expressive ? 0 : Math.max(0, Math.min(Math.floor(highlightLast), points.length));
 
   return (
-    <span className={styles.visual} aria-hidden="true">
+    <span className={styles.visual} {...(summary ? { role: "img", "aria-label": summary } : { "aria-hidden": true })}>
       <span className={`${styles.plot} ${expressive ? styles.plotExpressive : ""}`}>
         <svg
           className={styles.plotSvg}

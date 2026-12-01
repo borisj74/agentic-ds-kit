@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, MouseEventHandler, Ref } from "react";
 import type { BadgeTone } from "../Badge/Badge.types";
 import type { DeltaGoodWhen } from "../Delta/Delta.types";
 import type { KitIcon } from "../Button/lucideName";
+import type { KitLinkComponent } from "../shared/link";
 
 export type ScorecardTrend = "up" | "down" | "flat" | "neutral";
 
@@ -30,6 +31,32 @@ export type ScorecardDeltaAppearance = "inline" | "badge";
 
 /** `plain` is the icon alone in icon.muted. `tinted` sets it on a small surface.muted tile, like Card's icon. */
 export type ScorecardIconAppearance = "plain" | "tinted";
+
+/** `plain` and `area` only. `linear` joins the points with straight lines (default); `smooth` draws a monotone curve. */
+export type ScorecardSparklineCurve = "linear" | "smooth";
+
+/** Footer link: a kit Link (standalone) on the right. `label` says where it goes, e.g. "View revenue report". */
+export interface ScorecardFooterLink {
+  type: "link";
+  label: string;
+  href: string;
+  /** Router link to render instead of <a>, e.g. Next.js Link. Ignored when external. */
+  linkAs?: KitLinkComponent;
+  /** Opens in a new tab, like kit Link external. */
+  external?: boolean;
+}
+
+/** Footer actions: an outline sm Button on the right, and an optional ghost sm IconButton on the left. */
+export interface ScorecardFooterAction {
+  type: "action";
+  /** Right: kit Button sm, outline, neutral. */
+  action: { label: string; onClick?: MouseEventHandler<HTMLButtonElement>; iconStart?: KitIcon };
+  /** Left: kit IconButton sm, ghost, neutral, with a kit Tooltip. `label` is its accessible name and the tooltip, e.g. "Download revenue CSV". */
+  iconAction?: { icon: KitIcon; label: string; onClick?: MouseEventHandler<HTMLButtonElement> };
+}
+
+/** A divider, then a link or actions at the card's foot. Leave it out for no footer. Not rendered with `onClick`. */
+export type ScorecardFooter = ScorecardFooterLink | ScorecardFooterAction;
 
 /** A dashed guide on a `reference` sparkline, e.g. a target. */
 export interface ScorecardReference {
@@ -95,8 +122,9 @@ export interface ScorecardProps extends Omit<ComponentPropsWithoutRef<"article">
    */
   selectionRole?: ScorecardSelectionRole;
   /**
-   * A small trend line under the value, oldest first. Decorative (aria-hidden): the delta and hint
-   * carry the meaning. Needs two or more finite numbers; others are skipped.
+   * A small trend line under the value, oldest first. Decorative (aria-hidden) unless
+   * `sparklineSummary` is set: the delta and hint carry the meaning. Needs two or more finite
+   * numbers; others are skipped.
    */
   sparkline?: number[];
   /** How the sparkline draws. Default `plain`. `area` adds a soft fill under the line. */
@@ -106,6 +134,15 @@ export interface ScorecardProps extends Omit<ComponentPropsWithoutRef<"article">
    * (trend, deltaTone, goodWhen), so a down trend turns both red. Default `chart` (--chart-1).
    */
   sparklineTone?: ScorecardSparklineTone;
+  /** `plain` and `area` only: `linear` (default) or `smooth`. Reference stays linear, expressive stays smooth. */
+  sparklineCurve?: ScorecardSparklineCurve;
+  /** `plain` and `area` only: a dot with a soft ring on the latest point, in the line's tone. Decorative. Default false. */
+  sparklineMarker?: boolean;
+  /**
+   * A text summary of the chart, e.g. "Revenue rose from $38k to $48k over 30 days". With it the
+   * sparkline (any variant) is role img named by this text; without it the sparkline stays aria-hidden.
+   */
+  sparklineSummary?: string;
   /** `reference` only: a dashed guide line with a label. */
   reference?: ScorecardReference;
   /** `expressive` only: the previous period, oldest first, drawn dashed in --chart-5 with a legend. */
@@ -116,6 +153,8 @@ export interface ScorecardProps extends Omit<ComponentPropsWithoutRef<"article">
   sparklineDates?: [string, string];
   /** A bar toward a target or under a limit in place of the sparkline. */
   meter?: ScorecardMeter;
+  /** A divider, then a link or actions at the foot. Ignored with `onClick` (a button cannot hold other controls). */
+  footer?: ScorecardFooter;
   appearance?: ScorecardAppearance;
   fill?: boolean;
   ref?: Ref<HTMLElement>;

@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Button } from "../Button";
 import { CardDismiss } from "./CardLabels";
+import { CardFooter } from "./CardFooter";
 import { LucideByName } from "../Button/lucideName";
 import { buttonClassName, buttonIconClassName } from "../Button/buttonClass";
 import type { CardAction, CardProps } from "./Card.types";
@@ -160,28 +161,30 @@ export function Card({
         ) : null}
       </div>
       {footerActions.length > 0 || askText ? (
-        <footer className={styles.footer}>
-          {askText ? (
-            <Button appearance="ghost" mode="neutral" size="sm" iconStart="MessageCircle" onClick={onAsk}>
-              {askText}
-            </Button>
-          ) : null}
-          {footerActions.length > 0 ? (
-            <div className={styles.footerActions}>
-              {footerActions.map((action) => (
-                <Button
-                  key={action.label}
-                  appearance={action.appearance ?? "outline"}
-                  mode={action.mode ?? "neutral"}
-                  size="md"
-                  onClick={action.onClick}
-                >
-                  {action.label}
-                </Button>
-              ))}
-            </div>
-          ) : null}
-        </footer>
+        <CardFooter
+          start={
+            askText ? (
+              <Button appearance="ghost" mode="neutral" size="sm" iconStart="MessageCircle" onClick={onAsk}>
+                {askText}
+              </Button>
+            ) : null
+          }
+          end={
+            footerActions.length > 0
+              ? footerActions.map((action) => (
+                  <Button
+                    key={action.label}
+                    appearance={action.appearance ?? "outline"}
+                    mode={action.mode ?? "neutral"}
+                    size="md"
+                    onClick={action.onClick}
+                  >
+                    {action.label}
+                  </Button>
+                ))
+              : null
+          }
+        />
       ) : null}
     </article>
   );
