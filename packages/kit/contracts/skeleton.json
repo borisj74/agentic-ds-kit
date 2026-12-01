@@ -79,7 +79,7 @@
     "children": {
       "type": "slot",
       "required": false,
-      "note": "The real content, shown when loading is off. When loading turns off while on screen, it fades in out of a light blur inside a div; content that renders loaded from the start stays bare."
+      "note": "The real content, shown when loading is off. When loading turns off while on screen, it takes the placeholder's place with no wrapper and fades in out of a light blur (table rows fade their cells, so table markup stays valid); content that renders loaded from the start just appears."
     },
     "label": {
       "type": "string",

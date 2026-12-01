@@ -345,13 +345,45 @@ describe("ThinkingAnimation and Skeleton", () => {
     assert.equal(html, "<p>Ready</p>");
   });
 
-  test("Skeleton: loading turning off on screen fades the content in; loading again shows bones", { skip }, async () => {
-    const container = await mount(h(Skeleton, { loading: true, lines: 2 }, h("p", null, "Ready")));
-    assert.equal(container.querySelector("p"), null);
-    await act(async () => mountedRoot().render(h(Skeleton, { loading: false, lines: 2 }, h("p", null, "Ready"))));
-    const wrap = container.querySelector("p").parentElement;
-    assert.match(wrap.className, /_fadeIn_/);
-    await act(async () => mountedRoot().render(h(Skeleton, { loading: true, lines: 2 }, h("p", null, "Ready"))));
-    assert.equal(container.querySelector("p"), null);
+  test("Skeleton: the live swap adds no wrapper; table rows fade their cells", { skip }, async () => {
+    const calls = [];
+    const original = window.Element.prototype.animate;
+    window.Element.prototype.animate = function (keyframes, options) {
+      calls.push({ tag: this.tagName, keyframes, options });
+      return { cancel() {} };
+    };
+    window.document.documentElement.style.setProperty("--motion-enter-duration", "500ms");
+    try {
+      const row = h("tr", null, h("td", null, "INV-1842"), h("td", null, "$1,240.00"));
+      const table = (loading) => h("table", null, h("tbody", null, h(Skeleton, { loading, lines: 1 }, row)));
+      const container = await mount(table(true));
+      await act(async () => mountedRoot().render(table(false)));
+      const tr = container.querySelector("tr");
+      assert.equal(tr.parentElement.tagName, "TBODY", "the row sits straight in tbody, no wrapper");
+      assert.equal(container.querySelector("tbody").children.length, 1);
+      assert.deepEqual(calls.map((call) => call.tag), ["TD", "TD"], "cells fade, not the row");
+      assert.equal(calls[0].keyframes[0].opacity, 0);
+    } finally {
+      window.Element.prototype.animate = original;
+      window.document.documentElement.style.removeProperty("--motion-enter-duration");
+    }
+  });
+
+  test("Skeleton: content loaded from the start does not animate; loading again shows bones", { skip }, async () => {
+    const calls = [];
+    const original = window.Element.prototype.animate;
+    window.Element.prototype.animate = function () {
+      calls.push(this.tagName);
+      return { cancel() {} };
+    };
+    try {
+      const container = await mount(h(Skeleton, { loading: false, lines: 2 }, h("p", null, "Ready")));
+      assert.equal(container.firstChild.tagName, "P");
+      assert.deepEqual(calls, []);
+      await act(async () => mountedRoot().render(h(Skeleton, { loading: true, lines: 2 }, h("p", null, "Ready"))));
+      assert.equal(container.querySelector("p"), null);
+    } finally {
+      window.Element.prototype.animate = original;
+    }
   });
 });
