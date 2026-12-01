@@ -30,6 +30,8 @@ let createRoot;
 let renderToStaticMarkup;
 let Badge;
 let ToolCallCard;
+let AgentPlan;
+let formatElapsed;
 const mounted = [];
 
 before(async () => {
@@ -39,6 +41,8 @@ before(async () => {
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ Badge } = await import("../dist/ui/Badge/Badge.js"));
   ({ ToolCallCard } = await import("../dist/ui/ToolCallCard/ToolCallCard.js"));
+  ({ AgentPlan } = await import("../dist/ui/AgentPlan/AgentPlan.js"));
+  ({ formatElapsed } = await import("../dist/ui/AgentPlan/useStepTimes.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -203,5 +207,79 @@ describe("Exit motion", () => {
     const panel = document.getElementById(panelId);
     assert.ok(panel);
     assert.doesNotMatch(panel.className, /_glideClosing_/);
+  });
+});
+
+const STEPS = [
+  { id: "a", label: "Read the invoice" },
+  { id: "b", label: "Draft the patch" },
+  { id: "c", label: "Run the tests", needsApproval: true },
+];
+
+const rowOf = (container, label) => [...container.querySelectorAll("li")].find((li) => li.textContent.includes(label));
+
+describe("AgentPlan motion", () => {
+  test("formatElapsed: whole seconds, then minutes with padded seconds", () => {
+    assert.equal(formatElapsed(0), "0s");
+    assert.equal(formatElapsed(4200), "4s");
+    assert.equal(formatElapsed(64000), "1m 04s");
+    assert.equal(formatElapsed(750000), "12m 30s");
+  });
+
+  test("server render: no step times yet; the running step pulses unless it waits for approval", () => {
+    const run = renderToStaticMarkup(h(AgentPlan, { title: "Plan", steps: STEPS, status: "running", currentStepId: "b" }));
+    assert.doesNotMatch(run, /_elapsed_/);
+    const rows = run.split("<li").slice(1);
+    assert.match(rows[1], /_pulsing_/);
+    assert.doesNotMatch(rows[0], /_pulsing_/);
+    const waiting = renderToStaticMarkup(h(AgentPlan, { title: "Plan", steps: STEPS, status: "running", currentStepId: "c" }));
+    assert.doesNotMatch(waiting, /_pulsing_/, "a step waiting for approval does not breathe");
+  });
+
+  test("the current step is timed live (hidden from AT), then its time freezes on the row", { skip }, async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    mounted.push(root);
+    const flush = () => act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => root.render(h(AgentPlan, { title: "Plan", steps: STEPS, status: "running", currentStepId: "a" })));
+    await flush();
+    const live = rowOf(container, "Read the invoice").querySelector('[class*="_elapsed_"]');
+    assert.ok(live, "live timer on the running step");
+    assert.equal(live.textContent, "0s");
+    assert.equal(live.getAttribute("aria-hidden"), "true");
+    assert.equal(rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]'), null, "pending steps have no time");
+
+    await act(async () => root.render(h(AgentPlan, { title: "Plan", steps: STEPS, status: "running", currentStepId: "b" })));
+    await flush();
+    const frozen = rowOf(container, "Read the invoice").querySelector('[class*="_elapsed_"]');
+    assert.ok(frozen, "the finished step keeps its time");
+    assert.equal(frozen.hasAttribute("aria-hidden"), false, "a frozen time is read out with the row");
+    assert.ok(rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]'), "the next step is timed");
+  });
+
+  test("a failed step keeps its time; Retry (running again) restarts it from zero", { skip }, async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    mounted.push(root);
+    const flush = () => act(async () => {
+      await Promise.resolve();
+    });
+    const props = { title: "Plan", steps: STEPS, currentStepId: "b", onRetryStep: () => {} };
+    await act(async () => root.render(h(AgentPlan, { ...props, status: "running" })));
+    await flush();
+    await act(async () => root.render(h(AgentPlan, { ...props, status: "failed" })));
+    await flush();
+    const failed = rowOf(container, "Draft the patch");
+    assert.match(failed.className, /_failed_/);
+    assert.ok(failed.querySelector('[class*="_elapsed_"]'), "failed step shows how long it ran");
+    await act(async () => root.render(h(AgentPlan, { ...props, status: "running" })));
+    await flush();
+    const again = rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]');
+    assert.equal(again.textContent, "0s");
+    assert.equal(again.getAttribute("aria-hidden"), "true");
   });
 });

@@ -108,7 +108,9 @@
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-surface-md);
-  animation: plan-row-in var(--motion-duration-200) var(--motion-ease-out);
+  /* Rows rise in when they mount (a drafted plan arriving, folded rows shown), 40ms apart, capped. */
+  animation: plan-row-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--plan-row, 0) * var(--motion-duration-100) / 3);
 }
 
 .current {
@@ -121,7 +123,22 @@
 }
 
 .failed {
+  position: relative;
+  isolation: isolate;
   background-color: var(--status-danger-subtle);
+}
+
+/* A step that just failed gets one danger wash that fades out over the highlight timing. */
+.failed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--status-danger-border);
+  opacity: 0;
+  pointer-events: none;
+  animation: plan-wash var(--motion-highlight-duration) var(--motion-highlight-easing);
 }
 
 .marker {
@@ -131,7 +148,40 @@
   justify-content: center;
   width: var(--space-5);
   height: var(--type-line-ui-sm);
-  animation: plan-fade var(--motion-duration-200) var(--motion-ease-out);
+  position: relative;
+}
+
+/* Kit BlurCrossfade swaps the marker on the tick timing: number → done check, or → failed mark. */
+.marker .markerFade {
+  --blur-crossfade-duration: var(--motion-tick-duration);
+  --blur-crossfade-easing: var(--motion-tick-easing);
+  --blur-crossfade-blur: var(--motion-enter-blur);
+}
+
+/* The running step breathes: a soft halo grows out of its marker and fades, every two seconds. */
+.pulsing .marker::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: calc(var(--space-5) / -2) 0 0 calc(var(--space-5) / -2);
+  border-radius: var(--radius-pill);
+  background-color: var(--status-info);
+  opacity: 0;
+  pointer-events: none;
+  animation: plan-pulse calc(var(--motion-highlight-duration) * 2) var(--motion-highlight-easing) infinite;
+}
+
+/* Live step time, then frozen on the row when the step stops. Tabular so ticking never jiggles. */
+.elapsed {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
 /* A plain step number in the same slot as the done and failed marks, so every row lines up. */
@@ -417,6 +467,7 @@
 @keyframes plan-row-in {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
   to {
@@ -425,12 +476,23 @@
   }
 }
 
-@keyframes plan-fade {
+@keyframes plan-pulse {
   from {
-    opacity: 0;
+    opacity: var(--opacity-400);
+    transform: scale(1);
   }
   to {
-    opacity: 1;
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes plan-wash {
+  from {
+    opacity: var(--opacity-500);
+  }
+  to {
+    opacity: 0;
   }
 }
 
@@ -459,8 +521,15 @@
 @media (prefers-reduced-motion: reduce) {
   .step,
   .editing,
-  .marker {
+  .failed::after {
     animation: none;
+  }
+
+  /* No breathing: a still, faint ring marks the running step instead. */
+  .pulsing .marker::before {
+    animation: none;
+    opacity: var(--opacity-200);
+    transform: scale(1.3);
   }
 
   .expand {
