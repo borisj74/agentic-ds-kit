@@ -2,7 +2,7 @@
 
 import { useId, type Ref } from "react";
 import { Badge } from "../Badge";
-import { Delta } from "../Delta";
+import { Delta, resolveDeltaTone } from "../Delta";
 import type { DeltaDirection } from "../Delta";
 import { LucideByName } from "../Button/lucideName";
 import type { ScorecardDeltaTone, ScorecardProps, ScorecardTrend } from "./Scorecard.types";
@@ -22,6 +22,9 @@ export type {
   ScorecardAppearance,
   ScorecardSelectionRole,
   ScorecardSparklineVariant,
+  ScorecardSparklineTone,
+  ScorecardDeltaAppearance,
+  ScorecardIconAppearance,
   ScorecardReference,
   ScorecardMeter,
   ScorecardMeterDirection,
@@ -74,6 +77,31 @@ const DELTA_TONE_ICON: Record<ScorecardDeltaTone, string> = {
   neutral: "Minus",
 };
 
+const TREND_TONE_CLASS: Record<ScorecardDeltaTone, string> = {
+  success: styles.sparkSuccess,
+  warning: styles.sparkWarning,
+  danger: styles.sparkDanger,
+  neutral: styles.sparkNeutral,
+};
+
+/**
+ * The tone the delta draws in, from trend, deltaTone and goodWhen. A trend sparkline uses the same
+ * answer, so a down trend turns the delta and the chart red together.
+ */
+export function scorecardTrendTone({
+  trend = "neutral",
+  deltaTone,
+  goodWhen,
+}: Pick<ScorecardProps, "trend" | "deltaTone" | "goodWhen">): ScorecardDeltaTone {
+  if (deltaTone && trend === "neutral") return deltaTone;
+  return resolveDeltaTone(TREND_DIRECTION[trend], deltaTone, goodWhen);
+}
+
+/** Closed area under the sparkline polyline, down to the floor of the 100 × 24 box. */
+function sparklineArea(points: string): string {
+  return `0,${SPARK_H} ${points} ${SPARK_W},${SPARK_H}`;
+}
+
 export function Scorecard({
   label,
   value,
@@ -81,8 +109,11 @@ export function Scorecard({
   trend = "neutral",
   deltaTone,
   goodWhen,
+  deltaAppearance = "inline",
   hint,
   size = "md",
+  icon,
+  iconAppearance = "plain",
   badge,
   badgeTone = "neutral",
   onClick,
@@ -90,6 +121,7 @@ export function Scorecard({
   selectionRole = "toggle",
   sparkline,
   sparklineVariant = "plain",
+  sparklineTone = "chart",
   reference,
   compare,
   highlightLast,
@@ -110,7 +142,7 @@ export function Scorecard({
   const radio = toggle && selectionRole === "radio";
   // A meter replaces the sparkline. The reference and expressive looks move the chart to the card's foot.
   const showMeter = meterState(meter) !== null;
-  const showRichLine = !showMeter && sparklineVariant !== "plain" && sparklineLayout(sparkline) !== null;
+  const showRichLine = !showMeter && (sparklineVariant === "reference" || sparklineVariant === "expressive") && sparklineLayout(sparkline) !== null;
   const richVisual = showMeter && meter
     ? <ScorecardMeterBar meter={meter} cardLabel={label} />
     : showRichLine && (sparklineVariant === "reference" || sparklineVariant === "expressive")
@@ -127,12 +159,20 @@ export function Scorecard({
       : null;
   const rich = richVisual !== null;
   const sparkPoints = rich ? null : sparklinePoints(sparkline);
+  const sparkArea = sparkPoints && sparklineVariant === "area" ? sparklineArea(sparkPoints) : null;
+  const sparkToneClass = sparklineTone === "trend" ? TREND_TONE_CLASS[scorecardTrendTone({ trend, deltaTone, goodWhen })] : null;
+  const deltaBadge = deltaAppearance === "badge";
   const className = cx(styles.card, styles[size], rich && styles.stacked, appearance === "plain" && styles.plain, fill && styles.fill, onClick && styles.interactive, toggle && selected && styles.selected, userClassName);
 
   const body = (
     <>
-      {label || badge ? (
+      {label || badge || icon ? (
         <span className={styles.header}>
+          {icon ? (
+            <span className={cx(styles.leadIcon, iconAppearance === "tinted" && styles.leadIconTinted)} aria-hidden="true">
+              <LucideByName name={icon} size={iconAppearance === "tinted" ? 14 : 16} className={styles.leadGlyph} />
+            </span>
+          ) : null}
           {label ? (
             <span id={labelId} className={styles.label}>
               {label}
@@ -153,24 +193,25 @@ export function Scorecard({
       </span>
       {sparkPoints ? (
         <svg
-          className={styles.sparkline}
+          className={cx(styles.sparkline, sparkArea && styles.sparkArea, sparkToneClass)}
           viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
           preserveAspectRatio="none"
           aria-hidden="true"
           focusable="false"
         >
+          {sparkArea ? <polygon className={styles.sparkFill} points={sparkArea} /> : null}
           <polyline points={sparkPoints} vectorEffect="non-scaling-stroke" />
         </svg>
       ) : null}
       {delta || hint ? (
         <span className={styles.footer}>
           {delta && deltaIsStatus && deltaTone ? (
-            <span className={`${styles.delta} ${DELTA_TONE_CLASS[deltaTone]}`}>
+            <span className={cx(styles.delta, DELTA_TONE_CLASS[deltaTone], deltaBadge && styles.deltaSoft, deltaBadge && styles[`soft_${deltaTone}`])}>
               <LucideByName name={DELTA_TONE_ICON[deltaTone]} size={16} className={styles.icon} />
               {delta}
             </span>
           ) : delta ? (
-            <Delta value={delta} direction={TREND_DIRECTION[trend]} tone={deltaTone} goodWhen={goodWhen} size="sm" />
+            <Delta value={delta} direction={TREND_DIRECTION[trend]} tone={deltaTone} goodWhen={goodWhen} size="sm" appearance={deltaBadge ? "soft" : "plain"} />
           ) : null}
           {hint ? <span className={styles.hint}>{hint}</span> : null}
         </span>

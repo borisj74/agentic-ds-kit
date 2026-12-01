@@ -88,6 +88,81 @@ const LOOKS_CODE = `<Scorecard label="MRR" value="$412.6k" hint="vs previous 3 m
   compare={previousWeeklyNetNew}
 />`;
 
+const REVENUE = [38.1, 39.4, 40.2, 41.8, 41.1, 43.6, 44.9, 46.3, 48.2];
+const ACTIVE_USERS = [14.2, 14.0, 13.6, 13.8, 13.1, 12.9, 12.7, 12.5, 12.48];
+const CLOUD_COST = [6.1, 6.2, 6.4, 6.3, 6.8, 7.0, 7.1, 7.3, 7.4];
+const SEATS = [313, 313, 313, 313, 313, 313, 313, 313, 313];
+
+const METRIC_CARDS: ScorecardProps[] = [
+  {
+    id: "metric-revenue",
+    label: "Revenue",
+    value: "$48.2k",
+    icon: "CreditCard",
+    iconAppearance: "tinted",
+    delta: "+12.4%",
+    trend: "up",
+    deltaAppearance: "badge",
+    hint: "vs last month",
+    sparkline: REVENUE,
+    sparklineVariant: "area",
+    sparklineTone: "trend",
+  },
+  {
+    id: "metric-users",
+    label: "Active users",
+    value: "12,480",
+    icon: "Users",
+    delta: "−12.1%",
+    trend: "down",
+    deltaAppearance: "badge",
+    hint: "vs last month",
+    sparkline: ACTIVE_USERS,
+    sparklineVariant: "area",
+    sparklineTone: "trend",
+  },
+  {
+    id: "metric-cost",
+    label: "Cloud cost",
+    value: "$7.4k",
+    icon: "Cloud",
+    iconAppearance: "tinted",
+    delta: "+21%",
+    trend: "up",
+    goodWhen: "down",
+    hint: "vs last month",
+    sparkline: CLOUD_COST,
+    sparklineTone: "trend",
+  },
+];
+
+const METRIC_CARDS_CODE = `<Scorecard
+  label="Revenue"
+  value="$48.2k"
+  icon="CreditCard"
+  iconAppearance="tinted"
+  delta="+12.4%"
+  trend="up"
+  deltaAppearance="badge"
+  hint="vs last month"
+  sparkline={revenue}
+  sparklineVariant="area"
+  sparklineTone="trend"
+/>
+
+<Scorecard label="Active users" value="12,480" icon="Users" delta="−12.1%" trend="down"
+  deltaAppearance="badge" hint="vs last month" sparkline={users} sparklineVariant="area" sparklineTone="trend" />
+
+<Scorecard label="Cloud cost" value="$7.4k" icon="Cloud" iconAppearance="tinted" delta="+21%" trend="up"
+  goodWhen="down" hint="vs last month" sparkline={cost} sparklineTone="trend" />
+
+<Scorecard label="Seats" value="313" delta="No change" trend="flat" deltaAppearance="badge"
+  hint="vs last month" sparkline={seats} sparklineVariant="area" sparklineTone="trend" />
+
+<Scorecard label="Conversion" value="3.6%" delta="+0.4%" trend="up" hint="vs last month" />
+
+<Scoreboard items={[revenueCard, usersCard, costCard]} />`;
+
 const MASTER_LABEL = "Revenue";
 const MASTER_VALUE = "$48.2k";
 const MASTER_HINT = "vs last 30 days";
@@ -230,6 +305,45 @@ export function ScorecardDoc() {
                 </p>
               </div>
               <CodeBlock code={LOOKS_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Metric card</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  {METRIC_CARDS.map(({ id, ...card }) => (
+                    <Scorecard key={id} {...card} />
+                  ))}
+                  <Scorecard
+                    label="Seats"
+                    value="313"
+                    delta="No change"
+                    trend="flat"
+                    deltaAppearance="badge"
+                    hint="vs last month"
+                    sparkline={SEATS}
+                    sparklineVariant="area"
+                    sparklineTone="trend"
+                  />
+                  <Scorecard label="Conversion" value="3.6%" delta="+0.4%" trend="up" hint="vs last month" />
+                </div>
+              </div>
+              <div className={styles.exampleCanvas}>
+                <Scoreboard aria-label="Metric cards" items={METRIC_CARDS} />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  icon puts a glyph before the label, plain or on a tinted tile; it never carries
+                  status. deltaAppearance badge sets the delta on its tone&apos;s soft fill, with the
+                  hint as the comparison. sparklineVariant area adds a fill under the line, and
+                  sparklineTone trend colours the line from the same rule as the delta, so a fall is
+                  red in both and a rising cost with goodWhen down reads Worse in both. Defaults are
+                  unchanged: no icon, inline delta, a --chart-1 line. For actions, put a Scoreboard in
+                  a Card and use its footer.
+                </p>
+              </div>
+              <CodeBlock code={METRIC_CARDS_CODE} />
             </section>
 
             <section className={styles.example}>

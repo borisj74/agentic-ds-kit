@@ -60,6 +60,15 @@
       ],
       "default": "md",
       "note": "sm is 12/16 caption with a 12px arrow, for dense rows. md is 14/20 with a 14px arrow."
+    },
+    "appearance": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "soft"
+      ],
+      "default": "plain",
+      "note": "plain: no fill. soft: the tone's subtle fill at Badge height (sm 20, md 24), radius.sm, Badge's colours (success.subtle / success.fg, danger.subtle / danger.fg, caution.subtle / caution.fg, bg.tray / text.fgMuted). For a trend chip on a KPI (Scorecard deltaAppearance badge). Arrow, sign and Better/Worse stay."
     }
   },
   "passthrough": {
@@ -78,7 +87,19 @@
     "type.size.bodySm",
     "type.line.uiXs",
     "type.line.uiSm",
-    "type.weight.label"
+    "type.weight.label",
+    "radius.sm",
+    "space.2",
+    "space.5",
+    "space.6",
+    "success.subtle",
+    "success.fg",
+    "danger.subtle",
+    "danger.fg",
+    "caution.subtle",
+    "caution.fg",
+    "bg.tray",
+    "text.fgMuted"
   ],
   "a11y": {
     "element": "span",
@@ -92,10 +113,11 @@
   "doNot": [
     "Do not invent a local trend chip or coloured number",
     "Do not use Badge for a money or metric change",
-    "Do not put a fill or border behind a Delta",
+    "Do not put a fill or border behind a Delta by hand; for a trend chip pass appearance soft",
     "Do not drop the sign from value; write +$600 or −$90, or No change",
     "Do not add a second Better or Worse prefix to value; pass goodWhen",
-    "Do not use raw hex or primitive --color-* ramps"
+    "Do not use raw hex or primitive --color-* ramps",
+    "Do not swap a Delta for a Badge to get a filled trend chip; use appearance soft"
   ],
-  "snippet": "<Delta value=\"+$600\" direction=\"up\" />\n<Delta value=\"−$90\" direction=\"down\" />\n<Delta value=\"No change\" direction=\"flat\" />\n<Delta value=\"+$1,240\" direction=\"up\" tone=\"danger\" />\n<Delta value=\"+17%\" direction=\"up\" goodWhen=\"down\" />"
+  "snippet": "<Delta value=\"+$600\" direction=\"up\" />\n<Delta value=\"−$90\" direction=\"down\" />\n<Delta value=\"No change\" direction=\"flat\" />\n<Delta value=\"+$1,240\" direction=\"up\" tone=\"danger\" />\n<Delta value=\"+17%\" direction=\"up\" goodWhen=\"down\" />\n<Delta value=\"+12.4%\" direction=\"up\" appearance=\"soft\" size=\"sm\" />"
 }

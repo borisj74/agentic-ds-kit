@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, MouseEventHandler, Ref } from "react";
 import type { BadgeTone } from "../Badge/Badge.types";
 import type { DeltaGoodWhen } from "../Delta/Delta.types";
+import type { KitIcon } from "../Button/lucideName";
 
 export type ScorecardTrend = "up" | "down" | "flat" | "neutral";
 
@@ -19,7 +20,16 @@ export type ScorecardAppearance = "card" | "plain";
 export type ScorecardSelectionRole = "toggle" | "radio";
 
 /** How the sparkline draws. `plain` is the thin line (default). `reference` adds an area, faint grid, a dashed reference line, dots on the last points and start/end dates. `expressive` is a smooth curve with a soft area, an optional dashed previous period and an end dot with the value. */
-export type ScorecardSparklineVariant = "plain" | "reference" | "expressive";
+export type ScorecardSparklineVariant = "plain" | "area" | "reference" | "expressive";
+
+/** `chart` draws the sparkline in --chart-1 (default). `trend` colours it like the delta: success, danger, warning or neutral. */
+export type ScorecardSparklineTone = "chart" | "trend";
+
+/** `inline` is the delta as text with its arrow (default). `badge` puts it on the tone's subtle fill (kit Delta appearance soft). */
+export type ScorecardDeltaAppearance = "inline" | "badge";
+
+/** `plain` is the icon alone in icon.muted. `tinted` sets it on a small surface.muted tile, like Card's icon. */
+export type ScorecardIconAppearance = "plain" | "tinted";
 
 /** A dashed guide on a `reference` sparkline, e.g. a target. */
 export interface ScorecardReference {
@@ -62,8 +72,14 @@ export interface ScorecardProps extends Omit<ComponentPropsWithoutRef<"article">
    * neutral are not judged.
    */
   goodWhen?: ScorecardGoodWhen;
+  /** `badge` draws the delta on the tone's subtle fill (kit Delta appearance soft). Default `inline`. */
+  deltaAppearance?: ScorecardDeltaAppearance;
   hint?: string;
   size?: ScorecardSize;
+  /** A Lucide name before the label. Decorative (aria-hidden). */
+  icon?: KitIcon;
+  /** With `icon`: `plain` (default) or `tinted` on a surface.muted tile. */
+  iconAppearance?: ScorecardIconAppearance;
   badge?: string;
   badgeTone?: BadgeTone;
   onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -83,8 +99,13 @@ export interface ScorecardProps extends Omit<ComponentPropsWithoutRef<"article">
    * carry the meaning. Needs two or more finite numbers; others are skipped.
    */
   sparkline?: number[];
-  /** How the sparkline draws. Default `plain`. */
+  /** How the sparkline draws. Default `plain`. `area` adds a soft fill under the line. */
   sparklineVariant?: ScorecardSparklineVariant;
+  /**
+   * `plain` and `area` only. `trend` colours the line and fill from the same tone as the delta
+   * (trend, deltaTone, goodWhen), so a down trend turns both red. Default `chart` (--chart-1).
+   */
+  sparklineTone?: ScorecardSparklineTone;
   /** `reference` only: a dashed guide line with a label. */
   reference?: ScorecardReference;
   /** `expressive` only: the previous period, oldest first, drawn dashed in --chart-5 with a legend. */

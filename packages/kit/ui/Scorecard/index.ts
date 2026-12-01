@@ -1,4 +1,4 @@
-export { Scorecard } from "./Scorecard";
+export { Scorecard, scorecardTrendTone } from "./Scorecard";
 export type {
   ScorecardProps,
   ScorecardTrend,
@@ -8,6 +8,9 @@ export type {
   ScorecardAppearance,
   ScorecardSelectionRole,
   ScorecardSparklineVariant,
+  ScorecardSparklineTone,
+  ScorecardDeltaAppearance,
+  ScorecardIconAppearance,
   ScorecardReference,
   ScorecardMeter,
   ScorecardMeterDirection,
