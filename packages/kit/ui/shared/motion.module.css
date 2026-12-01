@@ -1,0 +1,170 @@
+/*
+ * Shared component motion. Every move here starts from real component state or a user action,
+ * never a scripted timeline. Only transform, opacity, filter and grid-template-rows animate.
+ *
+ * Timing comes from the live aliases: enter (opens, arrivals), exit (closes, leaves), tick and
+ * highlight. All of them, and --motion-enter-blur, drop to 0 under prefers-reduced-motion, and each
+ * class below also turns its motion off there, so nothing moves when the person asks for less.
+ */
+
+/*
+ * Height glide. Put .glide (plus .glideOpen when open) on the wrapper and .glideInner on its one
+ * child. The row grows from 0fr to 1fr on enter and folds back on exit. A closed panel stays
+ * visibility: hidden, out of the accessibility tree and the tab order; the hide waits for the fold.
+ */
+.glide {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-exit-duration) var(--motion-exit-easing),
+    visibility 0s linear var(--motion-exit-duration);
+}
+
+.glideOpen {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--motion-enter-duration) var(--motion-enter-easing),
+    visibility 0s;
+}
+
+.glideInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * Mount glide: for a panel that only renders while open. It grows from 0fr when it mounts; there is
+ * no exit (it unmounts at once on close). Same .glideInner child as .glide.
+ */
+.glideMount {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: kit-glide-open var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+@keyframes kit-glide-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+/* The content inside a glide fades and sharpens; it doesn't slide. */
+.glideFade {
+  opacity: 0;
+  filter: blur(var(--motion-enter-blur));
+  transition:
+    opacity var(--motion-exit-duration) var(--motion-exit-easing),
+    filter var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.glideOpen .glideFade {
+  opacity: 1;
+  filter: none;
+  transition:
+    opacity var(--motion-enter-duration) var(--motion-enter-easing),
+    filter var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+/* A chevron that turns with the glide, on the same timing, so the two read as one move. */
+.turn {
+  transition: transform var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.turnOpen {
+  transform: rotate(90deg);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+/* Arrival: rises a little, sharpens out of a light blur and fades in, once, on mount. */
+.riseIn {
+  animation: kit-rise-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+@keyframes kit-rise-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* Plain fade in, for content that takes the place of a placeholder. */
+.fadeIn {
+  animation: kit-fade-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+@keyframes kit-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+  }
+}
+
+/*
+ * Press: rows and other surfaces bigger than a button sink a little on :active. The press is quick
+ * (button-sized feedback) and the release settles over the exit timing.
+ */
+.press {
+  transition: transform var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.press:active {
+  transform: scale(0.99);
+  transition-duration: var(--motion-interaction-duration);
+}
+
+/*
+ * Hover tint: a ::before wash under the content that fades in, so the row never repaints its own
+ * background. The host needs position: relative (set here) and its content above the wash.
+ */
+.hoverTint {
+  position: relative;
+  isolation: isolate;
+}
+
+.hoverTint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration-600) var(--motion-ease-out);
+}
+
+.hoverTint:hover::before {
+  opacity: 1;
+  transition-duration: var(--motion-duration-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide,
+  .glideOpen,
+  .glideFade,
+  .glideOpen .glideFade,
+  .turn,
+  .turnOpen,
+  .press,
+  .press:active,
+  .hoverTint::before {
+    transition: none;
+  }
+
+  .glideFade {
+    filter: none;
+  }
+
+  .riseIn,
+  .fadeIn,
+  .glideMount {
+    animation: none;
+  }
+
+  .press:active {
+    transform: none;
+  }
+}

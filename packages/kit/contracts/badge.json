@@ -136,7 +136,8 @@
       "When removable, the X control is a button with aria-label Remove {children}",
       "If removable and disabled, the remove control does not fire",
       "Remove control shows a focus-visible ring using --border-focus",
-      "built-in labels (remove) come from KitLabelsProvider; English by default"
+      "built-in labels (remove) come from KitLabelsProvider; English by default",
+      "A text badge crossfades through kit BlurCrossfade when its words, icon or tone change; the old words are aria-hidden while they leave. A resting badge renders plain. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

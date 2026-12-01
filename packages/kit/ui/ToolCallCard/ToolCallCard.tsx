@@ -8,6 +8,7 @@ import { Button } from "../Button";
 import { cx } from "../shared/cx";
 import type { ToolCall, ToolCallCardProps, ToolCallStatus } from "./ToolCallCard.types";
 import styles from "./ToolCallCard.module.css";
+import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { ToolCallCardProps, ToolCall, ToolCallStatus, ToolCallCardVariant } from "./ToolCallCard.types";
@@ -196,7 +197,9 @@ export function ToolCallCard({
         <div className={styles.head}>{headInner}</div>
       )}
       {hasDetail && open ? (
-        <div id={panelId} className={styles.body}>
+        <div id={panelId} className={motion.glideMount}>
+        <div className={motion.glideInner}>
+        <div className={cx(styles.body, motion.fadeIn)}>
           {group ? (
             <ul className={styles.calls}>
               {(calls ?? []).map((call: ToolCall) => (
@@ -285,6 +288,8 @@ export function ToolCallCard({
               ) : null}
             </>
           )}
+        </div>
+        </div>
         </div>
       ) : null}
     </div>

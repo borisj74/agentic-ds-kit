@@ -37,9 +37,6 @@
 .chevron {
   flex-shrink: 0;
   color: var(--icon-muted);
-  transition:
-    transform var(--motion-interaction-duration) var(--motion-interaction-easing),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
 .header:hover .chevron,
@@ -47,10 +44,7 @@
   color: var(--icon-default);
 }
 
-/* ChevronRight turns a quarter to point down when open. */
-.chevronOpen {
-  transform: rotate(90deg);
-}
+/* ChevronRight turns a quarter to point down when open (shared motion.turn, with the glide). */
 
 .title {
   min-width: 0;
@@ -83,8 +77,4 @@
   margin: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
-  }
-}
+/* Reduced motion: the shared glide, fade and turn classes switch themselves off. */

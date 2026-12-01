@@ -26,7 +26,14 @@
     background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
     border-color var(--motion-interaction-duration) var(--motion-interaction-easing),
     color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    box-shadow var(--motion-interaction-duration) var(--motion-interaction-easing);
+    box-shadow var(--motion-interaction-duration) var(--motion-interaction-easing),
+    transform var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+/* Press: the button sinks a little at once and settles back over the exit timing. */
+.button:active:not(:disabled):not([aria-busy='true']):not([aria-disabled='true']) {
+  transform: scale(0.97);
+  transition-duration: var(--motion-interaction-duration);
 }
 
 .button:focus-visible {
@@ -275,6 +282,10 @@
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation: none;
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
   }
 }
 

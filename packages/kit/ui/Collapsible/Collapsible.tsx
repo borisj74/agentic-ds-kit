@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { cx } from "../shared/cx";
 import styles from "./Collapsible.module.css";
+import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { CollapsibleProps } from "./Collapsible.types";
@@ -43,7 +44,7 @@ export function Collapsible({
         onClick={() => setOpen(!open)}
       >
         <ChevronRight
-          className={cx(styles.chevron, open && styles.chevronOpen)}
+          className={cx(styles.chevron, motion.turn, open && styles.chevronOpen, open && motion.turnOpen)}
           size={16}
           strokeWidth={ICON_STROKE}
           aria-hidden
@@ -54,10 +55,14 @@ export function Collapsible({
         id={panelId}
         role="region"
         aria-labelledby={buttonId}
-        className={styles.panel}
-        hidden={!open}
+        className={cx(motion.glide, open && motion.glideOpen)}
+        inert={!open}
       >
-        <div className={styles.body}>{children}</div>
+        <div className={motion.glideInner}>
+          <div className={styles.panel}>
+            <div className={cx(styles.body, motion.glideFade)}>{children}</div>
+          </div>
+        </div>
       </div>
     </div>
   );

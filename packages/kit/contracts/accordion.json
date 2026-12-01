@@ -68,7 +68,8 @@
       "Panel is role=region, aria-labelledby its header",
       "Closed panels are hidden from AT",
       "Down and Up move focus between headers (Home and End jump to the ends); Right opens, Left closes",
-      "Disabled items set aria-disabled, cannot toggle, and are skipped by Tab and arrow keys"
+      "Disabled items set aria-disabled, cannot toggle, and are skipped by Tab and arrow keys",
+      "Panels glide open on the enter motion timing and fold on exit, with a fade and light blur on the body; the chevron turns with the panel. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

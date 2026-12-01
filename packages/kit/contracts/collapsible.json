@@ -61,7 +61,8 @@
       "The header row is one button with aria-expanded; its accessible name is the title",
       "Button aria-controls the panel",
       "Panel is role=region, aria-labelledby the header button",
-      "Closed panel is hidden from AT"
+      "Closed panel is hidden from AT",
+      "Open and close glide the panel height (grid-template-rows) with a fade, on the enter / exit motion timing; the chevron turns with it. The closed panel stays mounted and inert. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

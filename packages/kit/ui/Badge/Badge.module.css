@@ -227,3 +227,14 @@
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--space-inset-2xs);
 }
+
+/* Kit BlurCrossfade around the icon and text, on the enter timing; its layers keep the badge's gap. */
+.badge .crossfade {
+  --blur-crossfade-duration: var(--motion-enter-duration);
+  --blur-crossfade-easing: var(--motion-enter-easing);
+  --blur-crossfade-blur: var(--motion-enter-blur);
+}
+
+.badge .crossfade > * {
+  gap: var(--space-1);
+}

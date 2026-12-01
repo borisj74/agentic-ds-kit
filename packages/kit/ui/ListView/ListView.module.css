@@ -106,8 +106,9 @@ button.groupHeader:focus-visible {
   border-radius: var(--radius-control-md);
 }
 
-.row:hover:not([data-disabled]) {
-  background-color: var(--surface-muted);
+/* Hover is the shared motion.hoverTint wash (it fades in); a disabled row gets none. */
+.row[data-disabled]:hover::before {
+  opacity: 0;
 }
 
 /* Selected: the fill plus a heavier name, so the state never rests on colour alone. Focus keeps its outline ring. */
