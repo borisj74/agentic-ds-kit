@@ -21,7 +21,8 @@
     "sync:paper-tokens": "node scripts/paper/sync-paper-tokens.mjs",
     "check:paper-tokens": "node scripts/paper/check-paper-tokens.mjs",
     "check:paper-boards": "node scripts/paper/check-paper-boards.mjs",
-    "paper:draw-boards": "node scripts/paper/draw-boards.mjs"
+    "paper:draw-boards": "node scripts/paper/draw-boards.mjs",
+    "paper:sync-boards": "node scripts/paper/sync-boards.mjs"
   },
   "dependencies": {
     "agentic-ds-kit": "*",

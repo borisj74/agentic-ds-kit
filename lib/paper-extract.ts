@@ -81,7 +81,21 @@ function pick(names: string[], family: Family, theme: string): string {
   return ordered[0];
 }
 
-function toToken(prop: string, value: string, index: ReturnType<typeof tokenIndex>, untokened: Set<string>, el?: Element, cssProp?: string): string {
+/** `--primary-subtle` and `--dark-primary-subtle` → `primary`. */
+function tokenFamily(name: string): string {
+  return name.replace(/^var\(|\)$/g, "").replace(/^--(dark-)?/, "").split("-")[0];
+}
+
+function toToken(
+  prop: string,
+  value: string,
+  index: ReturnType<typeof tokenIndex>,
+  untokened: Set<string>,
+  el?: Element,
+  cssProp?: string,
+  /** A token already used on this element (its background): among equal values, its family wins. */
+  sibling?: string,
+): string {
   const family = FAMILIES[prop];
   if (!family || !value || value === "normal" || value === "0px" || value === "none") return value;
   if (family.type === "color" && /rgba\(0, 0, 0, 0\)|transparent/.test(value)) return "transparent";
@@ -98,6 +112,11 @@ function toToken(prop: string, value: string, index: ReturnType<typeof tokenInde
       if (index.theme === "dark" && names.includes(dark)) return `var(${dark})`;
       if (names.includes(authored)) return `var(${authored})`;
     }
+  }
+  if (sibling?.startsWith("var(--")) {
+    const want = tokenFamily(sibling);
+    const same = names.filter((n) => tokenFamily(n) === want);
+    if (same.length) return `var(${pick(same, family, index.theme)})`;
   }
   return `var(${pick(names, family, index.theme)})`;
 }
@@ -161,7 +180,12 @@ function authoredToken(el: Element, prop: string, tokenNames: Set<string>): stri
   const inherited = /^(color|font-|line-height|letter-spacing)/.test(prop);
   let first = declared(el, prop);
   for (let node = el.parentElement; inherited && !first && node; node = node.parentElement) first = declared(node, prop);
-  let name = first.match(/var\((--[\w-]+)/)?.[1];
+  // A shorthand can name several tokens (`inset 0 0 0 var(--border-control) var(--primary)`):
+  // the first one that is itself a synced token wins.
+  const named = [...first.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
+  const direct = named.find((n) => tokenNames.has(n));
+  if (direct) return direct;
+  let name: string | undefined = named[0];
   for (let hop = 0; name && hop < 8; hop += 1) {
     if (tokenNames.has(name)) return name;
     let value = "";
@@ -236,8 +260,22 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
     }
     add("gap", toToken("gap", cs.columnGap, index, untokened, el, "column-gap"));
   }
-  out.push(`width: ${Math.round(rect.width)}px`);
-  if (!leaf) out.push(`height: ${Math.round(rect.height)}px`);
+  // Size. Single-line text and inline controls (Badge, Button: `inline-flex` with nowrap text)
+  // hug their content, so a label never wraps or clips when Paper's text metrics differ from the
+  // browser's. A height the CSS sets with a token (Badge `height: var(--space-6)`) keeps the token.
+  const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+  const singleLine = leaf && rect.height / lineHeight < 1.5;
+  // Flex items compute as `flex`/`block`, so read the display the CSS asked for.
+  const askedDisplay = declared(el, "display") || cs.display;
+  const hugs = !leaf && /^inline-(flex|block)$/.test(askedDisplay) && cs.whiteSpace === "nowrap";
+  if (singleLine || hugs) out.push("width: fit-content");
+  else out.push(`width: ${Math.round(rect.width)}px`);
+  // A text run that is also a box with a set height (a Badge without icon) keeps that height.
+  if (!leaf || declared(el, "height")) {
+    const heightToken = authoredToken(el, "height", index.names);
+    if (heightToken && index.byType.get("spacing")?.get(`${Math.round(rect.height)}px`)?.includes(heightToken)) out.push(`height: var(${heightToken})`);
+    else out.push(`height: ${Math.round(rect.height)}px`);
+  }
   out.push("flex-shrink: 0");
   // A borderless element padded by a space token plus a 1px border width (Ghost buttons pad
   // `calc(var(--button-pad) + var(--border-control))` to stand in for the edge they don't draw)
@@ -262,16 +300,27 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
     if (ghostEdge.has(side)) {
       out.push(`border-${side}: 1px solid transparent`);
     } else if (width !== "0px" && cs.getPropertyValue(`border-${side}-style`) !== "none") {
-      out.push(`border-${side}: ${width} solid ${toToken("border-color", cs.getPropertyValue(`border-${side}-color`), index, untokened, el, `border-${side}-color`)}`);
+      out.push(`border-${side}: ${width} solid ${toToken("border-color", cs.getPropertyValue(`border-${side}-color`), index, untokened, el, `border-${side}-color`, bg)}`);
     }
   }
   if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) {
-    out.push(`outline: ${cs.outlineWidth} solid ${toToken("border-color", cs.outlineColor, index, untokened, el, "outline-color")}`);
+    out.push(`outline: ${cs.outlineWidth} solid ${toToken("border-color", cs.outlineColor, index, untokened, el, "outline-color", bg)}`);
     add("outline-offset", toToken("padding", cs.outlineOffset, index, untokened));
   }
   add("border-radius", toToken("border-radius", cs.borderTopLeftRadius, index, untokened, el));
   if (cs.opacity !== "1") out.push(`opacity: ${cs.opacity}`);
-  if (cs.boxShadow !== "none") untokened.add(`box-shadow: ${cs.boxShadow} (shadows are not Paper tokens)`);
+  if (cs.boxShadow !== "none") {
+    // Drawn, not dropped: inset rings (Badge outline and tint edges) and raised shadows are part
+    // of the look. Each colour maps to a token when one has that value; the rest stays literal.
+    const parts = cs.boxShadow.split(/,(?![^(]*\))/).map((part) => {
+      const color = part.match(/rgba?\([^)]*\)/)?.[0];
+      if (!color) return part.trim();
+      const token = toToken("border-color", color, index, new Set<string>(), el, "box-shadow", bg);
+      if (!token.startsWith("var(")) untokened.add(`box-shadow colour ${color} (no token; drawn as is)`);
+      return part.replace(color, token).trim();
+    });
+    out.push(`box-shadow: ${parts.join(", ")}`);
+  }
   if (leaf) {
     out.push(`color: ${toToken("color", cs.color, index, untokened, el)}`);
     out.push(`font-family: ${cs.fontFamily.split(",")[0]}`);
@@ -280,9 +329,25 @@ function styleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: S
     add("line-height", toToken("line-height", cs.lineHeight, index, untokened, el));
     add("letter-spacing", toToken("letter-spacing", cs.letterSpacing, index, untokened, el));
     if (cs.textTransform !== "none") out.push(`text-transform: ${cs.textTransform}`);
-    const lines = rect.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4);
-    if (lines < 1.5) out.push("white-space: nowrap");
+    if (singleLine) out.push("white-space: nowrap");
   }
+  return out.join("; ");
+}
+
+/** Text styles only, for a text run that sits next to elements (the parent's box stays on the parent). */
+function textStyleOf(el: Element, index: ReturnType<typeof tokenIndex>, untokened: Set<string>): string {
+  const cs = getComputedStyle(el);
+  const out = [
+    `color: ${toToken("color", cs.color, index, untokened, el)}`,
+    `font-family: ${cs.fontFamily.split(",")[0]}`,
+    `font-size: ${toToken("font-size", cs.fontSize, index, untokened, el)}`,
+    `font-weight: ${toToken("font-weight", cs.fontWeight, index, untokened, el)}`,
+    `line-height: ${toToken("line-height", cs.lineHeight, index, untokened, el)}`,
+  ];
+  const tracking = toToken("letter-spacing", cs.letterSpacing, index, untokened, el);
+  if (tracking && tracking !== "normal" && tracking !== "0px") out.push(`letter-spacing: ${tracking}`);
+  if (cs.textTransform !== "none") out.push(`text-transform: ${cs.textTransform}`);
+  out.push("width: fit-content", "white-space: nowrap", "flex-shrink: 0");
   return out.join("; ");
 }
 
@@ -299,7 +364,7 @@ function serialize(el: Element, index: ReturnType<typeof tokenIndex>, untokened:
   }
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
     const text = el.value || el.placeholder;
-    const span = text ? `<span style="${styleOf(el, index, untokened, true).replace(/width: \d+px; /, "")}">${esc(text)}</span>` : "";
+    const span = text ? `<span layer-name="text" style="${textStyleOf(el, index, untokened)}">${esc(text)}</span>` : "";
     return `<div layer-name="${esc(layer)}" style="${styleOf(el, index, untokened, false)}">${span}</div>`;
   }
   const children = Array.from(el.childNodes);
@@ -310,7 +375,7 @@ function serialize(el: Element, index: ReturnType<typeof tokenIndex>, untokened:
     .map((n) => {
       if (n.nodeType === Node.ELEMENT_NODE) return serialize(n as Element, index, untokened);
       const t = (n.textContent ?? "").trim();
-      return t ? `<span style="${styleOf(el, index, untokened, true).replace(/width: \d+px; /, "")}">${esc(t)}</span>` : "";
+      return t ? `<span layer-name="text" style="${textStyleOf(el, index, untokened)}">${esc(t)}</span>` : "";
     })
     .join("");
   return `<div layer-name="${esc(layer)}" style="${styleOf(el, index, untokened, false)}">${inner}</div>`;

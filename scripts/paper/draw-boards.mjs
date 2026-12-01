@@ -12,11 +12,10 @@
 //
 // It refuses to draw a board whose name already exists on the page: redrawing first moves the
 // old boards to the Archive page (never deletes them) with --archive-old.
-import { createServer } from "node:http";
 import { connectPaper } from "./mcp-client.mjs";
+import { receive, splitBoard } from "./boards-lib.mjs";
 import { readManifest, writeManifest } from "./manifest.mjs";
 
-const PORT = 43199;
 const GAP = 80;
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith("--"));
@@ -32,62 +31,6 @@ const pageId = manifest.paper.designSystem.pages.components;
 if (!pageId) {
   console.error("design-files.json has no Components page id (paper.designSystem.pages.components).");
   process.exit(1);
-}
-
-/** Collects posts until boards of both themes have arrived (the light and the dark frame page). */
-function receive() {
-  return new Promise((resolve, reject) => {
-    const boards = new Map();
-    const server = createServer((req, res) => {
-      res.setHeader("Access-Control-Allow-Origin", "*");
-      res.setHeader("Access-Control-Allow-Headers", "content-type");
-      if (req.method === "OPTIONS") return res.end();
-      if (req.method !== "POST") {
-        res.statusCode = 405;
-        return res.end();
-      }
-      let body = "";
-      req.on("data", (chunk) => (body += chunk));
-      req.on("end", () => {
-        try {
-          for (const board of JSON.parse(body)) boards.set(board.name, board);
-          const list = [...boards.values()];
-          const done = list.some((b) => b.theme === "dark") && list.some((b) => b.theme !== "dark");
-          res.end(JSON.stringify({ received: list.length, waitingFor: done ? null : list.some((b) => b.theme === "dark") ? "light" : "dark" }));
-          if (done) {
-            server.close();
-            resolve(list);
-          }
-        } catch (error) {
-          res.statusCode = 400;
-          res.end(String(error));
-          reject(error);
-        }
-      });
-    });
-    server.listen(PORT, "127.0.0.1", () => {
-      console.log(`Waiting for boards on http://127.0.0.1:${PORT}. Run this in both pages:`);
-      console.log(`  /frame/components/${id} and /frame/components/${id}?mode=dark`);
-      console.log("  await window.__paperBoards.post()");
-    });
-  });
-}
-
-const camel = (prop) => prop.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-
-/** Splits the extractor's root `<div layer-name style>` into artboard styles and inner HTML. */
-export function splitBoard(html) {
-  const m = html.match(/^<div layer-name="[^"]*" style="([^"]*)">([\s\S]*)<\/div>$/);
-  if (!m) throw new Error("Unexpected board HTML");
-  const styles = {};
-  for (const decl of m[1].split(";")) {
-    const at = decl.indexOf(":");
-    if (at < 0) continue;
-    const prop = decl.slice(0, at).trim();
-    if (["flex-shrink"].includes(prop)) continue;
-    styles[camel(prop)] = decl.slice(at + 1).trim();
-  }
-  return { styles, inner: m[2] };
 }
 
 /** Rows: each variant's light states then its Dark board; Sizes last. */
@@ -120,7 +63,7 @@ function layout(boards) {
   return { placed, width, height: y - GAP };
 }
 
-const boards = await receive();
+const boards = await receive(id);
 console.log(`Received ${boards.length} boards.`);
 const untokened = [...new Set(boards.flatMap((b) => b.untokened))];
 

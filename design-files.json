@@ -136,6 +136,44 @@
         "top": 4752,
         "height": 412
       }
+    },
+    "field": {
+      "block": {
+        "top": 5324,
+        "height": 597
+      },
+      "hash": "54663716b7915606",
+      "boards": 12,
+      "drawn": "2026-12-01"
+    },
+    "select": {
+      "block": {
+        "top": 6081,
+        "height": 412
+      },
+      "hash": "ce23f747c019de70",
+      "boards": 5,
+      "drawn": "2026-12-01"
+    },
+    "badge": {
+      "block": {
+        "top": 6653,
+        "height": 5100
+      },
+      "hash": "00aeced274d67fe0",
+      "boards": 129,
+      "drawn": "2026-12-01"
     }
-  }
+  },
+  "kitGaps": [
+    {
+      "id": "button-loading-icon-box",
+      "component": "button",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Loading buttons draw the spinner in a 20px icon box (--space-5) and keep --space-4 padding, so the button grows while loading.",
+      "code today": "md icon is 16px (--button-icon: 1rem) with no box; a loading button without an icon shrinks its padding to --space-1 (keepWidth) so its width doesn't change.",
+      "source": "Boris's Paper comment on Button · Soft · Danger · Loading (now on the Archive page). Paper boards keep matching the code until this becomes a plan."
+    }
+  ]
 }

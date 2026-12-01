@@ -31,7 +31,11 @@ Boards come from the code, never from screenshots. Board names and states come f
 6. Screenshot a few boards (a light state, the Dark board, Sizes) and compare them with the frame pages.
 7. `npm run check:paper-boards -- --update <id> --boards <count>` and commit `design-files.json`.
 
-When a component, its contract or its spec changes, redraw its boards in the same turn. `npm test` fails (`check:paper-boards`) until the hash is refreshed. Replace the old boards in place: move the outdated ones to Archive first, never delete them.
+When a component, its contract or its spec changes, update its boards in the same turn. `npm test` fails (`check:paper-boards`) until the hash is refreshed.
+
+Update in place, never redraw: `npm run paper:sync-boards -- <id>` takes the same two posts and sets every existing node's styles to what the code renders now, keeping node ids. It never creates or deletes. A board whose structure changed (a child added or removed in code) is listed and left alone for Boris's call; only a board that doesn't exist yet is created, with `paper:draw-boards`.
+
+Board rules the extractor applies: single-line text and inline controls (Badge, Button) hug their content with no fixed width and no wrapping; a height the CSS sets with a token keeps the token; values come from the CSS the component uses (padding, gap, type), never rounded or guessed.
 
 Patterns and screens use the existing frame routes: `/frame/patterns/<slug>` and `/frame/screens/<slug>?mode=light|dark&state=<state>`, at 1440 and 390.
 
@@ -41,6 +45,7 @@ Patterns and screens use the existing frame routes: `/frame/patterns/<slug>` and
 - Work in a lettered section on the Playground page: `A · <screen>`, `B · <screen>`. Name boards `<Screen> · <width> · <Light|Dark> · <State>`.
 - Give 3 directions side by side and stop for Boris's pick. Then 3 more from the chosen one. Losing directions move to the Archive page, never deleted.
 - Design at 1440 and 390, light and dark. Exactly one solid primary Button per view.
+- Kit gaps worth keeping (from explorations or review comments) are also listed in `design-files.json` `kitGaps`, with the idea, what the code does today and where it came from. They stay there, unplanned, until Boris asks for a plan.
 - Anything the kit can't express goes in a "Kit gaps" note board next to the section (a short list: what's missing, which component or token it would touch). Don't draw it as a new component.
 - Before showing Boris: `find_nodes` on the section for raw colours (any colour not bound to a token) and for gap or padding values off the 4px grid. Fix or list them.
 
