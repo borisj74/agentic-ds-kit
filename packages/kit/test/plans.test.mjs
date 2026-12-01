@@ -103,4 +103,11 @@ describe("Plans render", () => {
     assert.match(render({ interval: "year" }), /billed yearly · save 21%/);
     assert.match(render({ defaultInterval: "month" }), /billed monthly/);
   });
+
+  test("layout and recommendedLabel pass through to PricingPlans", () => {
+    const html = render({ layout: "wide", recommendedLabel: "Most popular" });
+    assert.match(html, /layout-split--secondary/);
+    assert.match(html, />Most popular</);
+    assert.doesNotMatch(html, />Recommended</);
+  });
 });

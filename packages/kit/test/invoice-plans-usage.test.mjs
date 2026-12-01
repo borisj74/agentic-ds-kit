@@ -121,4 +121,53 @@ describe("PricingPlans", () => {
     const solid = (out.match(/<button[^>]*class="[^"]*_solid_\w+[^"]*_primary_\w+/g) ?? []).length;
     assert.equal(solid, 1);
   });
+  test("the price is read as one phrase: plan, price, unit and billing; the visible unit and billing line are hidden", () => {
+    const yearly = [{ id: "pro", name: "Pro", price: 29, yearlyPrice: 24, features: ["5 workspaces"] }];
+    const out = h(PricingPlans, { plans: yearly, interval: "year", onIntervalChange() {}, onSelect() {} });
+    assert.ok(out.includes("Pro: $24 per seat per month, billed yearly, save 17%"));
+    assert.match(out, /aria-hidden="true">\/ seat \/ month</);
+    assert.match(out, /aria-hidden="true">billed yearly · save 17%</);
+    const monthly = h(PricingPlans, { plans: yearly, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.ok(monthly.includes("Pro: $29 per seat per month, billed monthly"));
+  });
+
+  test("recommendedLabel renames the info Badge; only the first recommended plan is highlighted", () => {
+    const two = [
+      { id: "a", name: "A", price: 10, features: ["x"], recommended: true },
+      { id: "b", name: "B", price: 20, features: ["y"], recommended: true },
+    ];
+    const warn = console.warn;
+    const warnings = [];
+    console.warn = (message) => warnings.push(message);
+    let out;
+    try {
+      out = h(PricingPlans, { plans: two, recommendedLabel: "Most popular", interval: "month", onIntervalChange() {}, onSelect() {} });
+    } finally {
+      console.warn = warn;
+    }
+    assert.equal((out.match(/_planHighlight_/g) ?? []).length, 1);
+    assert.equal((out.match(/>Most popular</g) ?? []).length, 1);
+    assert.match(out, /_info_\w+[^>]*>Most popular</);
+    assert.doesNotMatch(out, />Recommended</);
+    assert.equal((out.match(/<button[^>]*class="[^"]*_solid_\w+[^"]*_primary_\w+/g) ?? []).length, 1);
+    assert.ok(warnings.some((message) => String(message).includes("only \"A\" is highlighted")));
+  });
+
+  test("plan icon is a hidden tile; featuresLead describes the features list", () => {
+    const one = [{ id: "biz", name: "Business", icon: "Rocket", price: 39, featuresLead: "Everything in Starter, plus", features: ["SSO"] }];
+    const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.match(out, /<span class="[^"]*_iconTile_\w+[^"]*" aria-hidden="true"><svg/);
+    const lead = out.match(/<p id="([^"]+)" class="[^"]*_featuresLead_\w+[^"]*">Everything in Starter, plus<\/p>/);
+    assert.ok(lead, "lead paragraph");
+    assert.match(out, new RegExp(`<ul[^>]*aria-label="Business includes"[^>]*aria-describedby="${lead[1]}"`));
+  });
+
+  test("layout: stacked by default; wide puts each plan in a layout-split row with a two-column list", () => {
+    const stacked = html();
+    assert.doesNotMatch(stacked, /layout-split/);
+    const wide = h(PricingPlans, { plans, layout: "wide", interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.match(wide, /_gridWide_/);
+    assert.equal((wide.match(/<li class="[^"]*layout-split--secondary/g) ?? []).length, plans.length);
+    assert.equal((wide.match(/<ul class="[^"]*layout-split[" ]/g) ?? []).length, plans.length);
+  });
 });

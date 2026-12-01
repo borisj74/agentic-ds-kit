@@ -30,6 +30,31 @@ const FIT: PricingPlan[] = [
   { id: "business", name: "Business", price: 39, features: ["10,000 credits"], fit: "Over by 1,240 credits", current: true },
   { id: "scale", name: "Scale", price: 59, features: ["25,000 credits"], fit: "Fits with 13,760 spare", ctaLabel: "Upgrade to Scale", recommended: true },
 ];
+/** The same plans with a plan icon each. */
+const WITH_ICONS: PricingPlan[] = PLANS.map((plan, index) => ({ ...plan, icon: (["User", "Users", "Rocket"] as const)[index] }));
+/** Two plans in the wide layout; Business lists only what it adds. */
+const WIDE: PricingPlan[] = [
+  {
+    id: "starter",
+    name: "Starter",
+    icon: "Zap",
+    tagline: "For small teams getting started",
+    price: 12,
+    yearlyPrice: 10,
+    features: ["3 workspaces", "500 invoices / month", "Basic reports", "Email support", "Card and bank payments", "CSV export"],
+  },
+  {
+    id: "business",
+    name: "Business",
+    icon: "Layers",
+    tagline: "For finance teams that close every month",
+    price: 39,
+    yearlyPrice: 32,
+    featuresLead: "Everything in Starter, plus",
+    features: ["Unlimited workspaces", "Approval rules", "SSO and audit log", "Custom roles", "Revenue reports", "Priority support"],
+    recommended: true,
+  },
+];
 const noop = () => {};
 
 export function PricingPlansDoc() {
@@ -41,7 +66,7 @@ export function PricingPlansDoc() {
       lede="An in-product plan comparison for upgrades, not a marketing page."
       summary="Switch Monthly and Yearly: prices roll with NumberTransition."
       preview={<PricingPlans {...COMMON} plans={PLANS} interval={interval} onIntervalChange={setInterval} onSelect={noop} />}
-      usage="The recommended plan's CTA is the one solid primary and only that card is highlighted; when it is the current plan, the CTA reads Current plan, is disabled and outline. Recommended and Current plan (neutral) are Badge words. Below 30rem the cards become a TileGroup with one button."
+      usage="The recommended plan's CTA is the one solid primary and only that card is highlighted; mark one plan recommended. When it is the current plan, the CTA reads Current plan, is disabled and outline. The recommended label (recommendedLabel, default Recommended) and Current plan (neutral) are Badge words. layout stacked (default) puts one card per plan in a row; wide puts one plan per row with features in two columns and falls back to stacked below --grid-breakpoint-md. Below 30rem the cards become a TileGroup with one button."
       code={`<PricingPlans
   plans={plans}
   interval={interval}
@@ -52,10 +77,18 @@ export function PricingPlansDoc() {
 />`}
       variants={[
         {
-          title: "Monthly — Pro recommended",
-          about: "Choose Pro is the solid primary.",
-          code: `<PricingPlans plans={plans} interval="month" onIntervalChange={setInterval} onSelect={choose} />`,
-          render: <PricingPlans {...COMMON} plans={PLANS} interval="month" onIntervalChange={noop} onSelect={noop} />,
+          title: "Stacked — icons and Most popular",
+          about: "Each plan has a decorative icon on a neutral tile. recommendedLabel renames the Badge; Choose Pro is the solid primary.",
+          code: `<PricingPlans plans={plans.map((plan) => ({ ...plan, icon: "Rocket" }))} recommendedLabel="Most popular" interval="month" onIntervalChange={setInterval} onSelect={choose} />`,
+          render: (
+            <PricingPlans {...COMMON} plans={WITH_ICONS} recommendedLabel="Most popular" interval="month" onIntervalChange={noop} onSelect={noop} />
+          ),
+        },
+        {
+          title: "Wide — features in two columns",
+          about: "One plan per row: name, price and CTA beside the features. featuresLead says what Business adds. Below --grid-breakpoint-md of width it falls back to stacked.",
+          code: `<PricingPlans layout="wide" plans={[starter, { ...business, featuresLead: "Everything in Starter, plus" }]} interval="month" … />`,
+          render: <PricingPlans {...COMMON} layout="wide" plans={WIDE} interval="month" onIntervalChange={noop} onSelect={noop} />,
         },
         {
           title: "Yearly — prices roll",
