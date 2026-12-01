@@ -88,7 +88,16 @@
 }
 
 
-/* Usage card (inside kit Card sm): ring and dismiss, copy, then two text actions. */
+/* Usage card: a soft surface-muted fill with no border (it reads as part of the nav, not a second
+   card), the kit Card sm padding and corners. Ring and dismiss, copy, then two text actions. */
+.usageCard {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-inset-lg);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-muted);
+}
+
 .usage {
   display: grid;
   gap: var(--space-stack-md);
@@ -128,7 +137,7 @@
 .usageActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-inline-md);
 }
 

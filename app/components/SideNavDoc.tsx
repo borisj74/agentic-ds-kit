@@ -5,7 +5,6 @@ import {
   Alert,
   Avatar,
   Button,
-  Card,
   Command,
   Drawer,
   DropdownMenu,
@@ -207,19 +206,23 @@ function NavSearch() {
   );
 }
 
-/** Usage card from kit pieces: ring and dismiss in one row, title and text, then two text actions. */
+/**
+ * Usage card from kit pieces on a soft fill (surface-muted, no border; Card has no fill option):
+ * ring and dismiss in one row, title and text, then two text actions on one baseline.
+ */
 function UsageCard() {
   const [shown, setShown] = useState(true);
+  const titleId = useId();
   if (!shown) return null;
   return (
-    <Card size="sm" aria-label="Used space">
+    <div role="group" aria-labelledby={titleId} className={demo.usageCard}>
       <div className={demo.usage}>
         <div className={demo.usageTop}>
           <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
           <IconButton icon="X" ariaLabel="Dismiss" appearance="ghost" mode="neutral" size="sm" onClick={() => setShown(false)} />
         </div>
         <div className={demo.usageCopy}>
-          <h3 className={demo.usageTitle}>
+          <h3 id={titleId} className={demo.usageTitle}>
             Used space
           </h3>
           <p className={demo.usageBody}>Your team has used 80% of its storage. Need more?</p>
@@ -233,7 +236,7 @@ function UsageCard() {
           </Link>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -296,9 +299,9 @@ const FULL_CODE = `<SideNav.Root aria-label="Acme">
     <SideNav.Section>{items}</SideNav.Section>{/* Dashboard has children; Tasks badge "8" is a Count */}
   </SideNav.Nav>
   <SideNav.Slot placement="after">
-    <Card size="sm" aria-label="Used space">
-      {/* Progress circle + IconButton X in one row, title and text, Dismiss and Upgrade plan */}
-    </Card>
+    <div role="group" aria-labelledby="usage-title" className="usageCard">{/* surface-muted fill, no border */}
+      {/* Progress circle + IconButton X in one row, h3#usage-title and text, Dismiss and Upgrade plan */}
+    </div>
   </SideNav.Slot>
   <SideNav.Footer>
     <SideNav.Section>
