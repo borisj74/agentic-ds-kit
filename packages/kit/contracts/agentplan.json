@@ -223,7 +223,8 @@
       "⌘/Ctrl+Enter accepts a draft or runs an accepted plan while focus is in the card",
       "the collapse chevron is a button with aria-expanded",
       "aria-busy while drafting",
-      "row and marker motion is opacity and transform only, off under prefers-reduced-motion",
+      "Motion follows plan state, never a timeline: rows rise in on mount (40ms apart); the marker crossfades through kit BlurCrossfade on the tick timing when a step turns current, done or failed; the running step's marker breathes (a soft halo every 2s), not while it waits for approval; a step that fails gets one danger wash. Transform, opacity and filter only. Under prefers-reduced-motion nothing moves and the running step shows a still ring",
+      "While running, the current step shows a live time (whole seconds, aria-hidden while it ticks) that freezes on the row when the step stops; Retry restarts it. Times are kept in the component, not in steps, so they start empty on mount",
       "With maxVisibleSteps, Show all N steps is a Button; it shows the rest and moves focus to the first step it showed",
       "With approvalLinks, the approval count is a real link (href to the step's id) that focuses the step; each step is focusable by script (tabindex=-1)"
     ]

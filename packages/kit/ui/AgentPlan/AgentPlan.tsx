@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { ChevronDown, CircleCheck, CirclePause, CircleX, ClipboardList } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
@@ -11,6 +11,8 @@ import { Field } from "../Field";
 import { Input } from "../Input";
 import { Skeleton } from "../Skeleton";
 import { Spinner } from "../Spinner";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { formatElapsed, useStepTimes } from "./useStepTimes";
 import { Textarea } from "../Textarea";
 import { ToolCallCard } from "../ToolCallCard";
 import { cx } from "../shared/cx";
@@ -221,6 +223,7 @@ export function AgentPlan({
     rootRef.current?.querySelector<HTMLElement>(`[data-plan-focus="${CSS.escape(key)}"]`)?.focus();
   });
   const currentIndex = currentStepId ? steps.findIndex((step) => step.id === currentStepId) : -1;
+  const elapsed = useStepTimes(status === "running", currentIndex >= 0 ? currentStepId : undefined);
   const canEdit = status === "draft" && editable && Boolean(onChange);
   const canMove = canEdit && reorderable && steps.length > 1;
   const approvalCount = steps.filter((step) => step.needsApproval).length;
@@ -391,16 +394,25 @@ export function AgentPlan({
             const waiting = state === "current" && step.needsApproval;
             const word = stepWord(state, step.needsApproval);
             const calls = step.calls ?? [];
+            const took = elapsed(step.id);
             return (
               <li
                 key={step.id}
                 id={stepDomId(step.id)}
                 tabIndex={-1}
-                className={cx(styles.step, styles[state], status === "failed" && state === "pending" && styles.afterFailed)}
+                className={cx(
+                  styles.step,
+                  styles[state],
+                  state === "current" && !waiting && styles.pulsing,
+                  status === "failed" && state === "pending" && styles.afterFailed,
+                )}
+                style={{ "--plan-row": Math.min(index, 8) } as CSSProperties}
                 aria-current={state === "current" || state === "failed" ? "step" : undefined}
               >
-                <span key={state} className={styles.marker}>
-                  <Marker state={state} index={index} />
+                <span className={styles.marker}>
+                  <BlurCrossfade contentKey={state} className={styles.markerFade}>
+                    <Marker state={state} index={index} />
+                  </BlurCrossfade>
                 </span>
                 <div className={styles.stepBody}>
                   <div className={styles.stepRow}>
@@ -418,6 +430,11 @@ export function AgentPlan({
                     {/* The marker carries the state; the word stays for screen readers. Tool calls stay visible.
                         With no calls, only the screen-reader word renders: it is absolutely positioned, so it
                         takes no flex space or gap and the label keeps its room. */}
+                    {took !== undefined ? (
+                      <span className={styles.elapsed} aria-hidden={state === "current" || undefined}>
+                        {formatElapsed(took)}
+                      </span>
+                    ) : null}
                     {word && calls.length ? (
                       <span className={cx(styles.stepStatus, styles[`word-${state}`])}>
                         <span className={styles.srOnly}>{word}</span>
