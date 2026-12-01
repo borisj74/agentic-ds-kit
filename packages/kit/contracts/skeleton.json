@@ -79,7 +79,7 @@
     "children": {
       "type": "slot",
       "required": false,
-      "note": "The real content, shown when loading is off."
+      "note": "The real content, shown when loading is off. When loading turns off while on screen, it fades in out of a light blur inside a div; content that renders loaded from the start stays bare."
     },
     "label": {
       "type": "string",
@@ -106,7 +106,7 @@
     "type.size.bodySm",
     "type.size.body",
     "motion.duration600",
-    "motion.easeLinear",
+    "motion.easeInOut",
     "opacity.full",
     "opacity.400",
     "border.faint",
@@ -120,7 +120,7 @@
     "requirements": [
       "The shapes are hidden from screen readers; a visually hidden label (Loading) stands in, and the wrapper is aria-busy while loading",
       "In a group, label one Skeleton and give the rest an empty label, so the page says Loading once",
-      "No motion when the person prefers reduced motion: the shapes stay still gray"
+      "No motion when the person prefers reduced motion: the shapes stay still gray and loaded content appears at once"
     ]
   },
   "doNot": [

@@ -259,7 +259,8 @@
       "embedded keeps the section named by title (aria-label) though the header is hidden",
       "loading sets aria-busy=\"true\" on the section and disables the composer",
       "with composerLabel, the composer input is named by its visible label",
-      "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary"
+      "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary",
+      "Streaming follows the real stream: words that arrive fade in out of a light blur on the enter timing (40ms apart within one chunk, capped); text already shown stays plain, and the spans fold back into plain text when streaming ends. The caret breathes instead of blinking. The active thinking step label shimmers through kit ShimmerText. None of it moves under prefers-reduced-motion"
     ]
   },
   "doNot": [

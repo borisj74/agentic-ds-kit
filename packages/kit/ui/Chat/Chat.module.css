@@ -172,15 +172,40 @@
   background: var(--text-primary);
 }
 
+/* The caret breathes (a soft opacity swell over the highlight timing) instead of blinking. Reduced: still. */
 @media (prefers-reduced-motion: no-preference) {
   .caret {
-    animation: chatCaret 1s steps(2, start) infinite;
+    animation: chatCaret var(--motion-highlight-duration) var(--motion-ease-in-out) infinite alternate;
   }
 }
 
 @keyframes chatCaret {
+  from {
+    opacity: var(--opacity-full);
+  }
   to {
-    visibility: hidden;
+    opacity: var(--opacity-300);
+  }
+}
+
+/* Streamed words fade in out of a light blur on the enter timing as they arrive, 40ms apart within
+   one chunk of the stream. Reduced motion: words just appear. */
+.streamWord {
+  display: inline;
+  animation: chat-word-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--stream-word, 0) * var(--motion-duration-100) / 3);
+}
+
+@keyframes chat-word-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streamWord {
+    animation: none;
   }
 }
 
@@ -545,7 +570,7 @@
 }
 
 /* Live: a message that arrives after the first render opens (useArrivalGlide), then its content
-   fades and lifts about 120ms later. Opacity and transform only. Reduced motion: none. */
+   fades, sharpens and lifts about 120ms later. Opacity, filter and transform only. Reduced motion: none. */
 .message[data-arrived] {
   animation: chat-arrive var(--motion-enter-duration) var(--motion-enter-easing) both;
   animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
@@ -554,6 +579,7 @@
 @keyframes chat-arrive {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
 }
@@ -562,4 +588,10 @@
   .message[data-arrived] {
     animation: none;
   }
+}
+
+/* The active thinking step's ShimmerText keeps the step label's type. */
+.stepLabel .stepShimmer {
+  font-size: inherit;
+  line-height: inherit;
 }

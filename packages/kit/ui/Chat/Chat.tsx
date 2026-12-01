@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Check, CircleDashed, Database, TriangleAlert } from "lucide-react";
 import { AgentPlan } from "../AgentPlan";
 import { Button } from "../Button";
@@ -15,6 +15,7 @@ import { Spinner } from "../Spinner";
 import { Table } from "../Table";
 import { Tag } from "../Tag";
 import { ThinkingAnimation } from "../ThinkingAnimation";
+import { ShimmerText } from "../ShimmerText";
 import type { ChatError, ChatPart, ChatProps, ChatStep, ChatSuggestion } from "./Chat.types";
 import { cx } from "../shared/cx";
 import styles from "./Chat.module.css";
@@ -54,6 +55,68 @@ export function totalStepDuration(steps: ChatStep[]): string | undefined {
   return formatStepDuration(timed.reduce((sum, step) => sum + (step.durationMs ?? 0), 0));
 }
 
+interface StreamChunk {
+  id: number;
+  from: number;
+  to: number;
+}
+
+/** Words per chunk that get their own stagger; the rest of a big chunk arrives with the last one. */
+const STREAM_STAGGER_CAP = 8;
+/** Chunks still drawn as animated spans; older ones fold back into the plain text before them. */
+const STREAM_CHUNKS_KEPT = 12;
+
+/**
+ * Text that streams in: the part already shown stays one plain text node; words that arrive in a
+ * render fade in out of a light blur, 40ms apart within that chunk (capped), so the stagger follows
+ * the real stream, not a timeline. When streaming ends the spans fold back into plain text.
+ */
+function StreamedText({ text, streaming }: { text: string; streaming: boolean }) {
+  const [seen, setSeen] = useState<{ text: string; chunks: StreamChunk[]; next: number }>({
+    text,
+    chunks: [],
+    next: 0,
+  });
+  if (seen.text !== text) {
+    if (streaming && text.startsWith(seen.text)) {
+      const chunks = [...seen.chunks, { id: seen.next, from: seen.text.length, to: text.length }].slice(-STREAM_CHUNKS_KEPT);
+      setSeen({ text, chunks, next: seen.next + 1 });
+    } else {
+      setSeen({ text, chunks: [], next: seen.next });
+    }
+  }
+  const chunks = streaming && seen.text === text ? seen.chunks : [];
+  if (chunks.length === 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, chunks[0].from)}
+      {chunks.map((chunk) => {
+        let word = 0;
+        return (
+          <span key={chunk.id}>
+            {text
+              .slice(chunk.from, chunk.to)
+              .split(/(\s+)/)
+              .map((part, index) =>
+                part === "" || /^\s+$/.test(part) ? (
+                  part
+                ) : (
+                  <span
+                    key={index}
+                    className={styles.streamWord}
+                    style={{ "--stream-word": Math.min(word++, STREAM_STAGGER_CAP) } as CSSProperties}
+                  >
+                    {part}
+                  </span>
+                ),
+              )}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 function StepList({ steps }: { steps: ChatStep[] }) {
   return (
     <ol className={styles.steps}>
@@ -77,7 +140,14 @@ function StepList({ steps }: { steps: ChatStep[] }) {
             )}
           </span>
           <span className={styles.stepLabel}>
-            {step.label}
+            {/* The step the agent works on now shimmers slowly (kit ShimmerText); still under reduced motion. */}
+            {step.status === "active" ? (
+              <ShimmerText speed="slow" className={styles.stepShimmer}>
+                {step.label}
+              </ShimmerText>
+            ) : (
+              step.label
+            )}
             {/* Status in words too, not only the icon. */}
             <span className={styles.visuallyHidden}>{` (${step.status === "done" ? "done" : step.status === "active" ? "in progress" : "waiting"})`}</span>
           </span>
@@ -633,7 +703,7 @@ export function Chat({
                 {!isUser && message.steps && message.steps.length > 0 ? <StepSummary steps={message.steps} /> : null}
                 {message.content ? (
                   <p className={cx(styles.copy, isUser && styles.bubble)}>
-                    {message.content}
+                    {isUser ? message.content : <StreamedText text={message.content} streaming={streaming} />}
                     {streaming ? <span className={styles.caret} aria-hidden="true" /> : null}
                   </p>
                 ) : null}
