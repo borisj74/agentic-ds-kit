@@ -14,6 +14,7 @@ import {
   SideNavRoot,
   SideNavSection,
   SideNavSlot,
+  SideNavSubNav,
   SideNavToggle,
 } from "./SideNavBlocks";
 import { useSideNav } from "./SideNavContext";
@@ -24,10 +25,13 @@ export type {
   SideNavAccountProps,
   SideNavGroup,
   SideNavItemData,
+  SideNavPresence,
   SideNavProps,
   SideNavRadius,
   SideNavRenderItem,
   SideNavSide,
+  SideNavSubNavProps,
+  SideNavVariant,
 } from "./SideNav.types";
 
 /** Preset row from data: the `SideNav.Item` part, with `renderItem` applied to its control. */
@@ -88,7 +92,7 @@ function footerItems(footer: SideNavProps["footer"]): SideNavItemData[] | null {
 
 /**
  * Preset: the data-driven SideNav, assembled from the compose parts
- * (`SideNav.Root`, `.Header`, `.Brand`, `.Toggle`, `.Slot`, `.Nav`, `.Section`, `.Item`, `.Footer`).
+ * (`SideNav.Root`, `.Header`, `.Brand`, `.Toggle`, `.Slot`, `.Nav`, `.Section`, `.Item`, `.Footer`, `.SubNav`).
  */
 function SideNavPreset({
   title,
@@ -96,6 +100,7 @@ function SideNavPreset({
   markIcon,
   showHeader = true,
   radius = "md",
+  variant = "single",
   open,
   defaultOpen = true,
   onOpenChange,
@@ -122,6 +127,7 @@ function SideNavPreset({
       onOpenChange={onOpenChange}
       side={side}
       radius={radius}
+      variant={variant}
       aria-label={ariaLabel}
     >
       {showHeader ? (
@@ -170,13 +176,15 @@ function SideNavPreset({
           {account ? <SideNavAccount {...account} /> : null}
         </SideNavFooter>
       ) : null}
+
+      {variant === "rail-subnav" ? <SideNavSubNav /> : null}
     </SideNavRoot>
   );
 }
 
 /**
  * `<SideNav title groups … />` is the preset. Build your own with the compose parts:
- * `SideNav.Root`, `.Header`, `.Brand`, `.Toggle`, `.Slot`, `.Nav`, `.Section`, `.Item`, `.Footer`, `.Account`
+ * `SideNav.Root`, `.Header`, `.Brand`, `.Toggle`, `.Slot`, `.Nav`, `.Section`, `.Item`, `.Footer`, `.Account`, `.SubNav`
  * (also exported by name: `SideNavRoot`, `SideNavHeader`, … — use those from Server Components).
  */
 export const SideNav = Object.assign(SideNavPreset, {
@@ -190,4 +198,5 @@ export const SideNav = Object.assign(SideNavPreset, {
   Item: SideNavItemBlock,
   Footer: SideNavFooter,
   Account: SideNavAccount,
+  SubNav: SideNavSubNav,
 });

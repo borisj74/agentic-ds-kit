@@ -3,6 +3,7 @@
 import {
   Children,
   isValidElement,
+  useCallback,
   useContext,
   useId,
   useLayoutEffect,
@@ -16,18 +17,25 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Avatar } from "../Avatar";
+import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Count } from "../Count";
 import { LucideByName, isKitIcon, type KitIcon } from "../Button/lucideName";
 import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
+import { useKitLabels } from "../shared/labels";
 import { mergeRefs } from "../shared/mergeRefs";
 import { useInDrawer } from "../shared/drawerContext";
 import { placeFloating, tokenPx } from "../shared/placeFloating";
 import { useThemeScopeMarker } from "../shared/themeScope";
 import { useIsClient } from "../shared/useIsClient";
 import { useOverlayDismiss } from "../shared/useOverlayDismiss";
-import { SideNavContext, useSideNav, type SideNavContextValue } from "./SideNavContext";
+import {
+  SideNavContext,
+  useSideNav,
+  type SideNavContextValue,
+  type SideNavSubNavState,
+} from "./SideNavContext";
 import type {
   SideNavAccountProps,
   SideNavBrandProps,
@@ -38,6 +46,7 @@ import type {
   SideNavRootProps,
   SideNavSectionProps,
   SideNavSlotProps,
+  SideNavSubNavProps,
   SideNavToggleProps,
 } from "./SideNav.types";
 import styles from "./SideNav.module.css";
@@ -93,6 +102,7 @@ export function SideNavRoot({
   onOpenChange,
   side = "left",
   radius = "md",
+  variant: variantProp = "single",
   children,
   className,
   ref,
@@ -100,15 +110,25 @@ export function SideNavRoot({
 }: SideNavRootProps) {
   const isControlled = typeof openProp === "boolean";
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  // Inside a kit Drawer the nav fills the Drawer and is always open (no rail to collapse to).
+  // Inside a kit Drawer the nav fills the Drawer and is always open (no rail to collapse to),
+  // and a rail-subnav nav becomes one expanded column.
   const inDrawer = useInDrawer();
-  const open = inDrawer || (isControlled ? openProp : uncontrolledOpen);
+  const variant = inDrawer ? "single" : variantProp;
+  const railSubnav = variant === "rail-subnav";
+  // rail-subnav: the rail is always icons only; the sub-nav column holds the labels.
+  const open = inDrawer || (!railSubnav && (isControlled ? openProp : uncontrolledOpen));
+  const [subnavBody, setSubnavBody] = useState<HTMLElement | null>(null);
+  const [selected, setSelected] = useState<string | null | undefined>(undefined);
+  const subnavId = useId();
+  const captionId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
   const focusRequest = useRef<FocusRequest | null>(null);
   const label = rest["aria-label"];
 
   const context = useMemo<SideNavContextValue>(() => {
     function setOpen(next: boolean, options?: { focus?: boolean }) {
+      // A rail-subnav rail never opens or closes.
+      if (railSubnav) return;
       const request = options?.focus ? { open: next, origin: document.activeElement } : null;
       focusRequest.current = request;
       if (!isControlled) setUncontrolledOpen(next);
@@ -121,6 +141,9 @@ export function SideNavRoot({
         });
       }
     }
+    const subnav: SideNavSubNavState | undefined = railSubnav
+      ? { body: subnavBody, setBody: setSubnavBody, id: subnavId, captionId, selected, setSelected }
+      : undefined;
     return {
       open,
       rail: !open,
@@ -129,8 +152,15 @@ export function SideNavRoot({
       side,
       label,
       rootRef,
+      variant,
+      subnav,
     };
-  }, [open, isControlled, onOpenChange, side, label]);
+  }, [open, isControlled, onOpenChange, side, label, railSubnav, variant, subnavBody, subnavId, captionId, selected]);
+
+  // SideNav.SubNav sits beside the rail panel, not inside it.
+  const parts = Children.toArray(children);
+  const subnavParts = railSubnav ? parts.filter(isSubNavElement) : [];
+  const panelParts = parts.filter((part) => !isSubNavElement(part));
 
   // A user open or close (mark or Toggle) keeps keyboard focus in the rail. Layout effect, so
   // it runs in the same commit, before setOpen's timeout drops an ignored request.
@@ -171,7 +201,9 @@ export function SideNavRoot({
         className={cx(
           styles.root,
           radius === "none" && styles.radiusNone,
-          !open && styles.rootClosed,
+          // rail-subnav: the closed-rail look is scoped to the rail panel, so the column stays open.
+          !open && !railSubnav && styles.rootClosed,
+          railSubnav && styles.railSubnav,
           inDrawer && styles.inDrawer,
           className,
         )}
@@ -181,7 +213,8 @@ export function SideNavRoot({
           onRowKeyDown(event, rootRef.current);
         }}
       >
-        <div className={styles.panel}>{children}</div>
+        <div className={cx(styles.panel, railSubnav && styles.rootClosed)}>{panelParts}</div>
+        {subnavParts}
       </aside>
     </SideNavContext.Provider>
   );
@@ -214,7 +247,9 @@ export function SideNavBrand({
   ref,
   ...rest
 }: SideNavBrandProps) {
-  const { open, setOpen } = useSideNav();
+  const { open, setOpen, variant } = useSideNav();
+  // The mark reopens a closed rail; a rail-subnav rail never closes, so it stays a plain mark.
+  const inert = open || variant === "rail-subnav";
   const hasMark = mark !== undefined && mark !== null && mark !== false && mark !== "";
   const markContent = markIcon ? (
     <LucideByName name={markIcon} size={ICON_SIZE} />
@@ -230,13 +265,13 @@ export function SideNavBrand({
         ref={ref}
         type="button"
         className={cx(styles.mark, styles.markButton, className)}
-        aria-label={open ? undefined : openLabel}
-        aria-hidden={open ? true : undefined}
-        tabIndex={open ? -1 : 0}
-        disabled={open}
+        aria-label={inert ? undefined : openLabel}
+        aria-hidden={inert ? true : undefined}
+        tabIndex={inert ? -1 : 0}
+        disabled={inert}
         onClick={(event) => {
           onClick?.(event);
-          if (!event.defaultPrevented && !open) setOpen(true, { focus: true });
+          if (!event.defaultPrevented && !inert) setOpen(true, { focus: true });
         }}
       >
         {markContent}
@@ -257,7 +292,9 @@ export function SideNavToggle({
   ref,
   ...rest
 }: SideNavToggleProps) {
-  const { open, side, toggle } = useSideNav();
+  const { open, side, toggle, variant } = useSideNav();
+  // A rail-subnav rail has nothing to open or close.
+  if (variant === "rail-subnav") return null;
   const right = side === "right";
   const icon = open
     ? right
@@ -326,6 +363,41 @@ export function SideNavNav({ className, children, ref, ...rest }: SideNavNavProp
       {children}
     </nav>
   );
+}
+
+/* ---------- SubNav ---------- */
+
+/**
+ * rail-subnav only: the second column, a `<nav>` named by the picked parent's caption. The rail
+ * parent portals its nested rows into the body. Hidden (CSS) while no parent is picked.
+ */
+/** The rail-subnav state of the nearest SideNav, or undefined (single nav, Drawer, or no SideNav). */
+function useSubNavState(): SideNavSubNavState | undefined {
+  return useContext(SideNavContext)?.subnav;
+}
+
+export function SideNavSubNav({ className, ref, ...rest }: SideNavSubNavProps) {
+  const subnav = useSubNavState();
+  const setBody = subnav?.setBody;
+  // Parents portal their rows into this body; null on unmount clears it.
+  const bodyRef = useCallback((node: HTMLDivElement | null) => setBody?.(node), [setBody]);
+  if (!subnav) return null;
+  const { id, captionId } = subnav;
+  return (
+    <nav
+      aria-labelledby={rest["aria-label"] ? undefined : captionId}
+      {...rest}
+      ref={ref}
+      id={id}
+      className={cx(styles.subnav, className)}
+    >
+      <div ref={bodyRef} className={styles.subnavBody} />
+    </nav>
+  );
+}
+
+function isSubNavElement(node: ReactNode): boolean {
+  return isValidElement(node) && node.type === SideNavSubNav;
 }
 
 /* ---------- Section ---------- */
@@ -397,6 +469,10 @@ function ItemBody({
         <span className={styles.meta}>
           {count !== null ? (
             <Count count={count} intent={current ? "info" : "neutral"} size="md" subtle disabled={disabled} />
+          ) : typeof badge === "string" && hasBadge ? (
+            <Badge size="sm" disabled={disabled}>
+              {badge}
+            </Badge>
           ) : hasBadge ? (
             <span className={styles.badge}>{badge}</span>
           ) : null}
@@ -411,13 +487,17 @@ function ItemBody({
   );
 }
 
-/** Row controls a key can move to: in the tree, not disabled, not in an inert or closed submenu. */
-function visibleRows(container: HTMLElement): HTMLElement[] {
+/**
+ * Row controls a key can move to: in the tree, not disabled, not in an inert or closed submenu.
+ * `skipSubnav` leaves out the rail-subnav column, so the rail and the column each keep their own order.
+ */
+function visibleRows(container: HTMLElement, skipSubnav = false): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(`.${styles.item}`)).filter(
     (row) =>
       !(row as HTMLButtonElement).disabled &&
       !row.closest("[inert]") &&
-      !row.closest(`.${styles.submenuSlotClosed}`),
+      !row.closest(`.${styles.submenuSlotClosed}`) &&
+      !(skipSubnav && row.closest(`.${styles.subnav}`)),
   );
 }
 
@@ -445,6 +525,7 @@ function onRowKeyDown(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement 
   const target = event.target as HTMLElement;
   // Keys inside a portaled flyout bubble through React to here; the flyout handles its own.
   if (!root.contains(target) || !target.classList.contains(styles.item)) return;
+  const subnav = target.closest<HTMLElement>(`.${styles.subnav}`);
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     const back = (event.key === "ArrowLeft") !== (getComputedStyle(root).direction === "rtl");
     const submenu = target.closest(`.${styles.submenu}`);
@@ -454,10 +535,17 @@ function onRowKeyDown(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement 
         event.preventDefault();
         parent.focus();
       }
+    } else if (back && subnav) {
+      // From the sub-nav column back to the rail parent that fills it.
+      const parent = root.querySelector<HTMLElement>(`[aria-controls="${subnav.id}"][aria-expanded="true"]`);
+      if (parent) {
+        event.preventDefault();
+        parent.focus();
+      }
     }
     return;
   }
-  if (moveFocus(event.key, visibleRows(root), target)) event.preventDefault();
+  if (moveFocus(event.key, subnav ? visibleRows(subnav) : visibleRows(root, true), target)) event.preventDefault();
 }
 
 /**
@@ -584,8 +672,12 @@ export function SideNavItemImpl({
   ref,
   ...rest
 }: ItemImplProps) {
-  const { rail } = useSideNav();
+  const context = useSideNav();
+  const { rail } = context;
   const nested = Children.toArray(children).length > 0;
+  const subnavKey = useId();
+  // rail-subnav: a parent fills the SideNav.SubNav column instead of a disclosure or flyout.
+  const subnav = nested && context.variant === "rail-subnav" && context.subnav?.body ? context.subnav : undefined;
   const submenuId = useId();
   const flyoutId = useId();
   const isControlled = typeof expandedProp === "boolean";
@@ -594,7 +686,7 @@ export function SideNavItemImpl({
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const mounted = useIsClient();
   const submenuOpen = expanded && !rail;
-  const showFlyout = nested && rail && flyoutOpen && mounted && !disabled;
+  const showFlyout = nested && rail && !subnav && flyoutOpen && mounted && !disabled;
   const controlRef = useRef<HTMLElement | null>(null);
   const entryRef = useRef<HTMLLIElement | null>(null);
   const { placement } = useRailTip();
@@ -603,8 +695,18 @@ export function SideNavItemImpl({
   const holdsCurrent =
     nested &&
     Children.toArray(children).some(
-      (child) => isValidElement<{ active?: boolean }>(child) && Boolean(child.props.active),
+      (child) =>
+        isValidElement<{ active?: boolean; item?: { active?: boolean } }>(child) &&
+        // SideNav.Item rows carry `active`; the preset's data rows carry it on `item`.
+        Boolean(child.props.active ?? child.props.item?.active),
     );
+  // Until the user picks, the parent that holds the current page fills the column.
+  const picked = subnav ? (subnav.selected === undefined ? holdsCurrent : subnav.selected === subnavKey) : false;
+  // Rows in the column are ordinary open rows.
+  const subnavContext = useMemo<SideNavContextValue>(
+    () => ({ ...context, open: true, rail: false, variant: "single", subnav: undefined }),
+    [context],
+  );
 
   // The flyout belongs to the closed rail: opening the rail closes it.
   const [wasRail, setWasRail] = useState(rail);
@@ -622,6 +724,7 @@ export function SideNavItemImpl({
     styles.item,
     active && !nested && styles.itemActive,
     holdsCurrent && styles.itemHoldsCurrent,
+    picked && styles.itemPicked,
     disabled && styles.itemDisabled,
     userClassName,
   );
@@ -641,7 +744,37 @@ export function SideNavItemImpl({
 
   let control: ReactElement;
 
-  if (nested) {
+  if (subnav) {
+    const focusColumn = () =>
+      requestAnimationFrame(() =>
+        subnav.body?.querySelector<HTMLElement>(`.${styles.item}:not(:disabled)`)?.focus(),
+      );
+    control = (
+      <button
+        {...rest}
+        ref={controlRefs}
+        type="button"
+        className={className}
+        disabled={disabled}
+        aria-expanded={picked}
+        aria-controls={subnav.id}
+        aria-current={current ?? (holdsCurrent ? "true" : undefined)}
+        onClick={() => subnav.setSelected(picked ? null : subnavKey)}
+        onKeyDown={(event) => {
+          userKeyDown?.(event);
+          if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
+            event.preventDefault();
+            subnav.setSelected(subnavKey);
+            focusColumn();
+          }
+        }}
+      >
+        {body}
+      </button>
+    );
+  } else if (nested) {
     control = (
       <button
         {...rest}
@@ -728,7 +861,18 @@ export function SideNavItemImpl({
   return (
     <li ref={entryRef} className={styles.entry}>
       {wrap ? wrap(row as ReactElement) : row}
-      {nested ? (
+      {subnav && picked && subnav.body
+        ? createPortal(
+            <SideNavContext.Provider value={subnavContext}>
+              <p id={subnav.captionId} className={styles.subnavLabel}>
+                {label}
+              </p>
+              <ul className={styles.list}>{children}</ul>
+            </SideNavContext.Provider>,
+            subnav.body,
+          )
+        : null}
+      {nested && !subnav ? (
         <div
           className={`${styles.submenuSlot} ${submenuOpen ? "" : styles.submenuSlotClosed}`.trim()}
           {...(submenuOpen ? {} : { inert: true })}
@@ -770,18 +914,21 @@ export function SideNavAccount({
   secondary,
   src,
   initials,
+  presence,
   action,
   className,
   ref,
   ...rest
 }: SideNavAccountProps) {
   const { rail } = useSideNav();
+  const labels = useKitLabels();
+  const presenceWord = presence ? labels[presence] : undefined;
   const avatarRef = useRef<HTMLSpanElement | null>(null);
   const { placement } = useRailTip();
   // The visible name (kept in the tree on the rail) names the block, so the avatar is decorative.
   const avatar = (
     <span ref={avatarRef} className={styles.accountAvatar} aria-hidden>
-      <Avatar name={name} src={src} initials={initials} size="sm" />
+      <Avatar name={name} src={src} initials={initials} size="sm" presence={presence} />
     </span>
   );
   return (
@@ -791,7 +938,7 @@ export function SideNavAccount({
       className={cx(styles.account, className)}
     >
       {rail ? (
-        <Tooltip content={name} placement={placement}>
+        <Tooltip content={presenceWord ? `${name}, ${presenceWord}` : name} placement={placement}>
           {avatar}
         </Tooltip>
       ) : (
@@ -800,6 +947,7 @@ export function SideNavAccount({
       <span className={styles.accountText}>
         <span className={styles.accountName} title={name}>
           {name}
+          {presenceWord ? <span className={styles.srOnly}>, {presenceWord}</span> : null}
         </span>
         {secondary ? (
           <span className={styles.accountSecondary} title={secondary}>

@@ -39,12 +39,13 @@ import {
   SideNavItem,
   SideNavNav,
   SideNavRoot,
+  SideNavSubNav,
   SideNavSection,
   SideNavSlot,
   SideNavToggle,
   useSideNav,
 } from "../../ui/SideNav";
-import type { SideNavGroup, SideNavItemData, SideNavProps } from "../../ui/SideNav";
+import type { SideNavGroup, SideNavItemData, SideNavPresence, SideNavProps } from "../../ui/SideNav";
 import { Tabs } from "../../ui/Tabs";
 import type { TabItem } from "../../ui/Tabs";
 import { Tooltip } from "../../ui/Tooltip";
@@ -79,6 +80,8 @@ export interface AppShellAccount {
   secondary?: string;
   src?: string;
   initials?: string;
+  /** Avatar presence mark (online, away, offline); the word joins the name for screen readers. */
+  presence?: SideNavPresence;
   /** DropdownMenu groups, e.g. Settings, a Theme submenu, Sign out. */
   menu: DropdownMenuGroup[];
   /** (id) => void for a picked menu item. */
@@ -456,11 +459,11 @@ function footerRows(footer: AppShellNav["footer"]): SideNavItemData[] | null {
 }
 
 /** SideNav.Account (avatar, name, email) with a kit DropdownMenu of account actions beside it. */
-function AccountMenu({ name, secondary, src, initials, menu, onSelect, menuLabel = "Account menu" }: AppShellAccount) {
+function AccountMenu({ name, secondary, src, initials, presence, menu, onSelect, menuLabel = "Account menu" }: AppShellAccount) {
   const { rail } = useSideNav();
   return (
     <div className="app-shell-pattern__account">
-      <SideNavAccount className="app-shell-pattern__account-card" name={name} secondary={secondary} src={src} initials={initials} />
+      <SideNavAccount className="app-shell-pattern__account-card" name={name} secondary={secondary} src={src} initials={initials} presence={presence} />
       {rail ? null : (
         <DropdownMenu
           appearance="ghost"
@@ -770,7 +773,13 @@ function ShellPropsNav({
   };
   const hasFooter = Boolean(nav.footer || account || nav.account);
   return (
-    <SideNavRoot aria-label={nav["aria-label"] ?? nav.title} radius={inDrawer ? "md" : "none"} open={open} onOpenChange={onOpenChange}>
+    <SideNavRoot
+      aria-label={nav["aria-label"] ?? nav.title}
+      radius={inDrawer ? "md" : "none"}
+      variant={nav.variant}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       {showHeader && !inDrawer ? (
         <SideNavHeader>
           {workspace ? (
@@ -809,6 +818,7 @@ function ShellPropsNav({
           {account ? <AccountMenu {...account} /> : nav.account ? <SideNavAccount {...nav.account} /> : null}
         </SideNavFooter>
       ) : null}
+      {nav.variant === "rail-subnav" && !inDrawer ? <SideNavSubNav /> : null}
     </SideNavRoot>
   );
 }

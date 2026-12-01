@@ -112,10 +112,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-sans);
-  font-size: var(--type-size-heading);
+  /* A quiet product name, the same size app-shell gives AppHeader's title. */
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
-  letter-spacing: var(--type-tracking-heading-5);
-  line-height: var(--type-line-heading);
+  line-height: var(--type-line-ui-lg);
   color: var(--text-primary);
   transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
 }
@@ -330,7 +330,7 @@
 }
 
 /* Open rail (and the flyout): the row takes the fill. The closed rail paints its chip (::before) instead. */
-.root:not(.rootClosed) .item:hover:not(:disabled):not(.itemDisabled),
+.root:not(.rootClosed) .item:not(.rootClosed .item):hover:not(:disabled):not(.itemDisabled),
 .flyout .item:hover:not(:disabled):not(.itemDisabled) {
   background: var(--sidenav-item-hover-background, var(--surface-muted));
   color: var(--text-primary);
@@ -341,15 +341,20 @@
 }
 
 .itemActive {
-  color: var(--sidenav-item-active-text, var(--text-brand));
+  color: var(--sidenav-item-active-text, var(--text-primary));
 }
 
-.root:not(.rootClosed) .itemActive,
-.root:not(.rootClosed) .itemActive:hover:not(:disabled):not(.itemDisabled),
+.root:not(.rootClosed) .itemActive:not(.rootClosed .item),
+.root:not(.rootClosed) .itemActive:not(.rootClosed .item):hover:not(:disabled):not(.itemDisabled),
 .flyout .itemActive,
 .flyout .itemActive:hover:not(:disabled):not(.itemDisabled) {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
-  color: var(--sidenav-item-active-text, var(--text-brand));
+  background: var(--sidenav-item-active-background, var(--bg-tray));
+  color: var(--sidenav-item-active-text, var(--text-primary));
+}
+
+/* rail-subnav: the parent whose rows fill the sub-nav column takes the hover chip (with aria-expanded). */
+.railSubnav .itemPicked::before {
+  background: var(--sidenav-item-hover-background, var(--surface-muted));
 }
 
 /* Closed rail: the current page's chip. A parent row that holds the current page takes the same
@@ -358,7 +363,7 @@
 .rootClosed .itemActive:hover:not(:disabled):not(.itemDisabled)::before,
 .rootClosed .itemHoldsCurrent::before,
 .rootClosed .itemHoldsCurrent:hover:not(:disabled):not(.itemDisabled)::before {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
+  background: var(--sidenav-item-active-background, var(--bg-tray));
 }
 
 .rootClosed .itemHoldsCurrent .icon {
@@ -441,8 +446,8 @@
 }
 
 .itemActive .badge {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
-  color: var(--sidenav-item-active-text, var(--text-brand));
+  background: var(--sidenav-item-active-background, var(--bg-tray));
+  color: var(--sidenav-item-active-text, var(--text-primary));
 }
 
 .chevron {
@@ -578,6 +583,86 @@
 .rootClosed .accountAction {
   opacity: 0;
   pointer-events: none;
+}
+
+/* rail-subnav: the rail panel stays at the closed width and SideNav.SubNav sits beside it. The
+   root grows to fit both; the column leaves the layout while no parent is picked.
+   The rail panel carries rootClosed (so the closed-rail rules stay inside it) and the root
+   carries the frame around both columns. */
+.railSubnav {
+  flex-direction: row;
+  width: auto;
+}
+
+.railSubnav:not(.radiusNone) {
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+}
+
+.railSubnav > .panel.rootClosed {
+  width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  min-width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  max-width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-0);
+}
+
+.subnav {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--sidenav-width, var(--layout-sidebar));
+  min-height: 0;
+  padding: var(--space-inset-md) var(--space-inset-sm);
+  border-inline-start: var(--border-divider) solid var(--border-subtle);
+  background: var(--sidenav-background, var(--surface-card));
+  color: var(--text-primary);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav:has(> .subnavBody:empty) {
+  display: none;
+}
+
+.subnavBody {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+}
+
+.subnavLabel {
+  margin: 0;
+  padding-inline: var(--space-inset-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--sidenav-group-label-color, var(--text-secondary));
+}
+
+/* Presence word for screen readers beside the account name. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Inside a kit Drawer: fill the Drawer body (no rail width, edge border, or own card frame);

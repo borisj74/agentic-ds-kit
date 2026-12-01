@@ -688,7 +688,7 @@
   },
   {
     "id": "sidenav",
-    "intent": "Product side nav: brand header, icon items, optional badges, closeable; preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+    "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
     "group": "component",
     "path": "contracts/sidenav.json",
     "status": "stable",

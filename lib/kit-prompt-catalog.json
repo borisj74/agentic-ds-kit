@@ -8155,7 +8155,7 @@
     {
       "id": "sidenav",
       "group": "component",
-      "intent": "Product side nav: brand header, icon items, optional badges, closeable; preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+      "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
       "useWhen": [
         "Product app chrome",
         "Persistent nav with icons"
@@ -8183,7 +8183,9 @@
         "Do not use raw hex",
         "Do not set component variables to raw hex or primitive --color-* ramps — use semantic tokens",
         "Do not hand-build an account card (Avatar + text + Button, or a one-item ListView) in the footer — use account / SideNav.Account",
-        "Do not borrow AppHeader.Mark / AppHeader.Title for a SideNav brand — use SideNav.Brand, which keeps the mark on the closed rail and reopens it"
+        "Do not borrow AppHeader.Mark / AppHeader.Title for a SideNav brand — use SideNav.Brand, which keeps the mark on the closed rail and reopens it",
+        "Do not build rail + sub-nav from two SideNav roots or a hand-made second column; use variant=\"rail-subnav\" with SideNav.SubNav",
+        "Do not place SideNav.SubNav inside SideNav.Nav or a Section; it is a direct child of SideNav.Root"
       ],
       "props": {
         "title": {
@@ -8214,6 +8216,15 @@
           ],
           "default": "md",
           "note": "Rail corners. md is radius-surface-md. none is a flush square column next to AppHeader."
+        },
+        "variant": {
+          "type": "enum",
+          "values": [
+            "single",
+            "rail-subnav"
+          ],
+          "default": "single",
+          "note": "single: one column that closes to an icon rail (open, defaultOpen, the Toggle). rail-subnav: the rail is always icons only (each row named in a kit Tooltip) and a parent row fills a SideNav.SubNav column beside it with its nested rows, instead of a disclosure or flyout. Until the user picks, the parent holding the current page fills it; picking the open parent again empties it and the column leaves the layout. open, defaultOpen, onOpenChange and the Toggle are ignored, the brand mark is not a control, and beforeGroups / afterGroups are faded and inert as on the closed rail. Inside a kit Drawer it is always single (expanded, parents are disclosures)."
         },
         "open": {
           "type": "boolean",
@@ -8246,7 +8257,7 @@
         "items": {
           "type": "array",
           "required": false,
-          "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a kit Count (neutral subtle, brand subtle on the active row) and join the closed-rail tooltip; other text keeps the plain pill. icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
+          "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a kit Count (neutral subtle, brand subtle on the active row) and join the closed-rail tooltip; other text (e.g. \"Online\") renders as a kit Badge (soft, neutral, sm). icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
         },
         "footer": {
           "type": "slot",
@@ -8256,7 +8267,7 @@
         "account": {
           "type": "object",
           "required": false,
-          "note": "SideNav.Account props. Renders last in the footer, below the footer rows: kit Avatar (sm), name, secondary line (e.g. email), optional trailing tertiary icon Button named by action.label (e.g. Log out). Long text truncates with the full text in the DOM and the hover title."
+          "note": "SideNav.Account props. Renders last in the footer, below the footer rows: kit Avatar (sm), name, secondary line (e.g. email), optional trailing tertiary icon Button named by action.label (e.g. Log out). presence puts kit Avatar's corner mark on the avatar; its word (KitLabels online, away, offline) joins the name for screen readers and the closed-rail tooltip (Olivia Rhye, Online). Long text truncates with the full text in the DOM and the hover title."
         },
         "header": {
           "type": "slot",
@@ -15220,7 +15231,7 @@
         "nav": {
           "type": "object | slot | function",
           "required": true,
-          "note": "SideNav props except showHeader, radius, and side: title, mark or markIcon, groups or items, footer, open / defaultOpen / onOpenChange for the wide rail. The Drawer shows the same data, always expanded, titled nav.title. Or a nav node you built (a SideNav preset, or SideNavRoot with SideNavNav / SideNavSection / SideNavItem and the other compose parts): the shell renders it in the rail when wide and inside the Drawer when narrow; it reads useAppShell().navPlacement to adapt (showHeader false; radius none in the rail; in the Drawer kit SideNav fills it with no rail width or frame and is always open on its own). Or a function (placement: rail | drawer) => node, so a nav that takes a placement prop (ShellNav from add side-nav) needs no hook."
+          "note": "SideNav props except showHeader, radius, and side: title, mark or markIcon, groups or items, footer, open / defaultOpen / onOpenChange for the wide rail, variant (single default; rail-subnav puts a fixed icon rail and SideNav.SubNav in the wide rail, where collapse has no effect). The Drawer shows the same data, always expanded, titled nav.title. Or a nav node you built (a SideNav preset, or SideNavRoot with SideNavNav / SideNavSection / SideNavItem and the other compose parts): the shell renders it in the rail when wide and inside the Drawer when narrow; it reads useAppShell().navPlacement to adapt (showHeader false; radius none in the rail; in the Drawer kit SideNav fills it with no rail width or frame and is always open on its own). Or a function (placement: rail | drawer) => node, so a nav that takes a placement prop (ShellNav from add side-nav) needs no hook."
         },
         "navLabel": {
           "type": "string",
@@ -15259,7 +15270,7 @@
         "account": {
           "type": "object",
           "required": false,
-          "note": "Props nav only. Last in the nav footer, below footer rows: SideNav.Account (Avatar sm with initials or photo, name, secondary line such as a role) with an icon-only kit DropdownMenu (ChevronsUpDown, align end) holding menu, e.g. Settings, a Theme submenu, Sign out. The menu opens above the trigger when there is no room below. On the collapsed rail only the avatar shows (name in a Tooltip) and the menu trigger is removed; expand the rail to reach it. Replaces nav.account."
+          "note": "Props nav only. Last in the nav footer, below footer rows: SideNav.Account (Avatar sm with initials or photo and an optional presence mark, name, secondary line such as a role) with an icon-only kit DropdownMenu (ChevronsUpDown, align end) holding menu, e.g. Settings, a Theme submenu, Sign out. The menu opens above the trigger when there is no room below. On the collapsed rail only the avatar shows (name in a Tooltip) and the menu trigger is removed; expand the rail to reach it. Replaces nav.account."
         },
         "subtitle": {
           "type": "string",

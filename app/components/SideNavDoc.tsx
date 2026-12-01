@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Alert, Avatar, Button, Drawer, DropdownMenu, Select, SideNav, Tooltip } from "agentic-ds-kit";
-import type { SideNavGroup, SideNavItemData, SideNavRadius, SideNavSide } from "agentic-ds-kit";
+import { useId, useState, type ReactNode } from "react";
+import { Alert, Avatar, Button, Card, Drawer, DropdownMenu, Input, Progress, Select, SideNav, Tooltip } from "agentic-ds-kit";
+import type { SideNavGroup, SideNavItemData, SideNavProps, SideNavRadius, SideNavSide } from "agentic-ds-kit";
 import contract from "agentic-ds-kit/contracts/sidenav.json";
 import { CodeBlock } from "./CodeBlock";
 import { CssVarsTable } from "./CssVarsTable";
@@ -65,6 +65,137 @@ const FOOTER: SideNavItemData[] = [
   { id: "invite", label: "Invite members", href: H, icon: "CirclePlus" },
   { id: "settings", label: "Settings", href: H, icon: "Settings" },
 ];
+
+/* Full nav: the layout of a typical product sidebar, built from kit parts and tokens. */
+const FULL_ITEMS: SideNavItemData[] = [
+  { id: "home", label: "Home", href: H, icon: "House" },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: "ChartBar",
+    items: [
+      { id: "overview", label: "Overview", href: H, active: true },
+      { id: "notifications", label: "Notifications", href: H, badge: "10" },
+      { id: "analytics", label: "Analytics", href: H },
+      { id: "saved-reports", label: "Saved reports", href: H },
+    ],
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    icon: "Folder",
+    items: [
+      { id: "all-projects", label: "View all", href: H, badge: "18" },
+      { id: "recent", label: "Recent", href: H, badge: "8" },
+      { id: "favorites", label: "Favorites", href: H },
+    ],
+  },
+  { id: "tasks", label: "Tasks", href: H, icon: "CircleCheck", badge: "8" },
+  { id: "reporting", label: "Reporting", href: H, icon: "ChartLine" },
+  { id: "users", label: "Users", href: H, icon: "Users" },
+];
+
+const FULL_FOOTER: SideNavItemData[] = [
+  { id: "support", label: "Support", href: H, icon: "CircleHelp", badge: "Online" },
+  { id: "full-settings", label: "Settings", href: H, icon: "Settings" },
+];
+
+const FULL_ACCOUNT: SideNavProps["account"] = {
+  name: "Olivia Rhye",
+  secondary: "olivia@acme.example",
+  presence: "online",
+  action: { label: "Log out", onClick: () => {} },
+};
+
+function UsageCard() {
+  const [shown, setShown] = useState(true);
+  if (!shown) return null;
+  return (
+    <Card
+      size="sm"
+      headingLevel={3}
+      title="Used space"
+      description="Your team has used 80% of its storage."
+      onDismiss={() => setShown(false)}
+      actions={[{ label: "Upgrade plan", appearance: "ghost", mode: "neutral" }]}
+    >
+      <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
+    </Card>
+  );
+}
+
+function FullBar({ defaultOpen, variant }: { defaultOpen?: boolean; variant?: SideNavProps["variant"] }) {
+  const searchId = useId();
+  return (
+    <SideNav
+      title="Acme"
+      markIcon="Layers"
+      variant={variant}
+      defaultOpen={defaultOpen}
+      items={FULL_ITEMS}
+      beforeGroups={<Input id={searchId} type="search" size="sm" iconStart="Search" placeholder="Search" ariaLabel="Search" />}
+      afterGroups={<UsageCard />}
+      footer={FULL_FOOTER}
+      account={FULL_ACCOUNT}
+    />
+  );
+}
+
+const FULL_CODE = `<SideNav
+  title="Acme"
+  markIcon="Layers"
+  items={items}            // Dashboard has children; Tasks badge "8" is a Count
+  beforeGroups={<Input id="nav-search" type="search" size="sm" iconStart="Search" placeholder="Search" ariaLabel="Search" />}
+  afterGroups={
+    <Card size="sm" title="Used space" description="Your team has used 80% of its storage."
+      onDismiss={dismiss} actions={[{ label: "Upgrade plan", appearance: "ghost", mode: "neutral" }]}>
+      <Progress shape="circle" size="sm" value={80} showValue ariaLabel="Storage used" />
+    </Card>
+  }
+  footer={[
+    { id: "support", label: "Support", icon: "CircleHelp", badge: "Online" }, // text badge: kit Badge
+    { id: "settings", label: "Settings", icon: "Settings" },
+  ]}
+  account={{ name: "Olivia Rhye", secondary: "olivia@acme.example", presence: "online", action: { label: "Log out", onClick: logOut } }}
+/>`;
+
+const FULL_COLLAPSED_CODE = `<SideNav title="Acme" markIcon="Layers" defaultOpen={false} items={items} footer={footer} account={account} />`;
+
+const RAIL_SUBNAV_CODE = `<SideNav title="Acme" markIcon="Layers" variant="rail-subnav" items={items} footer={footer} account={account} />
+
+// Compose parts: SideNav.SubNav is a direct child of SideNav.Root
+<SideNav.Root aria-label="Acme" variant="rail-subnav">
+  <SideNav.Header><SideNav.Brand title="Acme" markIcon="Layers" /></SideNav.Header>
+  <SideNav.Nav>…</SideNav.Nav>
+  <SideNav.Footer>…</SideNav.Footer>
+  <SideNav.SubNav />
+</SideNav.Root>`;
+
+const MOBILE_CODE = `<Button appearance="ghost" mode="neutral" iconStart="Menu" ariaLabel="Open navigation" onClick={() => setOpen(true)} />
+<Drawer open={open} title="Acme" side="left" size="sm" onClose={() => setOpen(false)}>
+  <SideNav title="Acme" showHeader={false} variant="rail-subnav" items={items} footer={footer} account={account} />
+</Drawer>`;
+
+function MobileDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={demo.main}>
+      <Button appearance="outline" mode="neutral" iconStart="Menu" onClick={() => setOpen(true)}>
+        Open navigation
+      </Button>
+      <Drawer open={open} title="Acme" side="left" size="sm" onClose={() => setOpen(false)}>
+        <SideNav
+          title="Acme"
+          showHeader={false}
+          variant="rail-subnav"
+          items={FULL_ITEMS}
+          footer={FULL_FOOTER}
+          account={FULL_ACCOUNT}
+        />
+      </Drawer>
+    </div>
+  );
+}
 
 function masterCode() {
   return [
@@ -422,6 +553,89 @@ export function SideNavDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Full nav</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <FullBar />
+                  </Shell>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Brand and a search field on top, rows with counts and one expandable section,
+                  a usage card (kit Card with a Progress circle) in afterGroups, footer rows and the
+                  account. A text badge such as Online renders as a kit Badge; digits stay a Count.
+                  presence puts the Avatar&apos;s corner mark on the account and adds the word to the
+                  name for screen readers. The current row takes a neutral grey fill with a brand icon.
+                </p>
+              </div>
+              <CodeBlock code={FULL_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Full nav, collapsed</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <FullBar defaultOpen={false} />
+                  </Shell>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  The same nav closed to icons. Every row names itself in a kit Tooltip with its
+                  count; Dashboard holds the current page, so it keeps the active chip and opens a
+                  flyout of its rows. The search field and the usage card fade and leave the tab
+                  order; the account shows its avatar, named with its presence.
+                </p>
+              </div>
+              <CodeBlock code={FULL_COLLAPSED_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Rail and sub-nav</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <FullBar variant="rail-subnav" />
+                  </Shell>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  variant=&quot;rail-subnav&quot; keeps the rail as icons and shows the picked
+                  parent&apos;s rows in a second column, SideNav.SubNav, named by its caption. The
+                  parent holding the current page fills it first; picking another parent swaps it,
+                  picking the open one again empties it. Right on a parent moves into the column,
+                  Left comes back, and Up and Down stay in their column. There is no Toggle, and
+                  beforeGroups and afterGroups are hidden as on a closed rail.
+                </p>
+              </div>
+              <CodeBlock code={RAIL_SUBNAV_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Mobile</h2>
+              <div className={styles.exampleCanvas}>
+                <MobileDemo />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Below the breakpoint the same nav goes in a left kit Drawer behind a Menu Button.
+                  Inside a Drawer every variant is one expanded column: rail-subnav parents become
+                  disclosures, the Drawer traps focus, and Escape or a scrim click returns focus to
+                  the Menu Button. The app-shell pattern does this for you.
+                </p>
+              </div>
+              <CodeBlock code={MOBILE_CODE} />
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Closed</h2>
               <div className={demo.exampleCanvas}>

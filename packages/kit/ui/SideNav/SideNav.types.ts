@@ -12,6 +12,15 @@ export type SideNavSide = "left" | "right";
 
 export type SideNavRadius = "md" | "none";
 
+/**
+ * `single`: one column that can close to an icon rail. `rail-subnav`: a fixed icon rail plus a
+ * second column (`SideNav.SubNav`) with the picked parent's rows. Inside a kit Drawer it is always `single`.
+ */
+export type SideNavVariant = "single" | "rail-subnav";
+
+/** Presence word on the account avatar, as on kit Avatar. */
+export type SideNavPresence = "online" | "away" | "offline";
+
 /** One preset row (the data shape of `groups` / `items` / `footer`). The component is `SideNavItem`. */
 export interface SideNavItemData {
   id: string;
@@ -23,7 +32,7 @@ export interface SideNavItemData {
   icon?: KitIcon;
   active?: boolean;
   disabled?: boolean;
-  /** Digits render as a kit Count (e.g. "3"); other text keeps the plain pill. */
+  /** Digits render as a kit Count (e.g. "3"); other text renders as a kit Badge (soft, neutral, sm). */
   badge?: string;
   /** One nested submenu level. */
   items?: SideNavItemData[];
@@ -56,6 +65,8 @@ export interface SideNavProps extends Omit<ComponentPropsWithoutRef<"aside">, Si
   showHeader?: boolean;
   /** Rail corners. Default md. Use none when SideNav is flush in an app shell. */
   radius?: SideNavRadius;
+  /** Default single. rail-subnav: icon rail plus a sub-nav column; open, defaultOpen and the Toggle are ignored. */
+  variant?: SideNavVariant;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -94,7 +105,9 @@ export interface SideNavRootProps extends Omit<ComponentPropsWithoutRef<"aside">
   side?: SideNavSide;
   /** Rail corners. Default md. Use none when flush in an app shell. */
   radius?: SideNavRadius;
-  /** Header, Slot, Nav, Footer. */
+  /** Default single. rail-subnav: the rail stays icons only and parents fill `SideNav.SubNav`. */
+  variant?: SideNavVariant;
+  /** Header, Slot, Nav, Footer, SubNav. */
   children?: ReactNode;
   ref?: Ref<HTMLElement>;
 }
@@ -135,7 +148,7 @@ export interface SideNavItemProps extends Omit<HTMLAttributes<HTMLElement>, Side
   label: string;
   /** Lucide name (e.g. "House"), a Lucide component, or your own icon node. */
   icon?: KitIcon | ReactNode;
-  /** A number (or a string of digits) renders as a kit Count and joins the closed-rail tooltip; other nodes render as given. */
+  /** A number (or a string of digits) renders as a kit Count and joins the closed-rail tooltip; other text renders as a kit Badge (soft, neutral, sm); other nodes render as given. */
   badge?: ReactNode;
   /** Current page: `aria-current="page"` and the active fill. Parent rows (with nested items) take no fill. */
   active?: boolean;
@@ -167,6 +180,15 @@ export interface SideNavSlotProps extends ComponentPropsWithoutRef<"div"> {
   /** Keep the slot visible and focusable on the closed rail (e.g. pinned `SideNav.Item` rows). Default false: faded and inert. */
   keepOnRail?: boolean;
   ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * `SideNav.SubNav`: the second column of a `rail-subnav` nav, a direct child of `SideNav.Root`.
+ * Shows the nested rows of the picked parent under a caption with its label (the column's name).
+ * Hidden while no parent is picked. Ignored (renders nothing) in a `single` nav or inside a Drawer.
+ */
+export interface SideNavSubNavProps extends Omit<ComponentPropsWithoutRef<"nav">, "children"> {
+  ref?: Ref<HTMLElement>;
 }
 
 /** `SideNav.Footer`: bottom bar. Put a `SideNav.Section` of rows or any node (account card) in it. */
@@ -243,6 +265,8 @@ export interface SideNavAccountProps extends Omit<ComponentPropsWithoutRef<"div"
   src?: string;
   /** Avatar initials override (default from name). */
   initials?: string;
+  /** Avatar corner mark. The word (KitLabels online, away, offline) joins the name for screen readers and the rail tooltip. */
+  presence?: SideNavPresence;
   action?: SideNavAccountAction;
   ref?: Ref<HTMLDivElement>;
 }
