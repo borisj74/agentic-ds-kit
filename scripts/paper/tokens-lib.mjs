@@ -149,6 +149,8 @@ export function paperType(name, resolved) {
   if (/^--radius-/.test(name)) return "radius";
   if (/^--(space|control-height|grid-gutter|grid-margin|layout-gutter|layout-margin)-/.test(name)) return "spacing";
   if (/^--(grid-width|layout-container)-/.test(name)) return "container";
+  if (/^--layout-(sidebar|sidebar-compact|rail|drawer-[\w]+|metrics-min|auto-min)$/.test(name)) return "container";
+  if (/^--icon-size-/.test(name)) return "spacing";
   if (/^--opacity-/.test(name)) return "opacity";
   if (/^--grid-breakpoint-/.test(name)) return "breakpoint";
   if (COLOR_RE.test(resolved.trim())) return "color";
@@ -156,8 +158,69 @@ export function paperType(name, resolved) {
 }
 
 /** A resolved value in the form Paper stores it. */
+/**
+ * Evaluates a `calc()` made only of px numbers, +, -, *, / and parentheses (after var()
+ * resolution), e.g. `calc((1px * 2) + (8px * 4) + 16px)` → `50px`. Anything else returns null.
+ */
+export function evalPxCalc(text) {
+  const m = text.trim().match(/^calc\((.*)\)$/);
+  if (!m) return null;
+  const src = m[1];
+  if (!/^[\d.\spx+\-*/()]+$/.test(src)) return null;
+  const tokens = src.match(/\d*\.?\d+(px)?|[+\-*/()]/g) ?? [];
+  let i = 0;
+  // Each value carries whether it has a px unit, so 1px * 2 stays px and px * px is rejected.
+  const atom = () => {
+    const t = tokens[i++];
+    if (t === "(") {
+      const v = sum();
+      if (tokens[i++] !== ")") throw new Error("calc: missing )");
+      return v;
+    }
+    if (t === "-") {
+      const v = atom();
+      return { n: -v.n, px: v.px };
+    }
+    if (t == null || !/^\d*\.?\d+(px)?$/.test(t)) throw new Error(`calc: unexpected ${t}`);
+    return { n: parseFloat(t), px: t.endsWith("px") };
+  };
+  const product = () => {
+    let v = atom();
+    while (tokens[i] === "*" || tokens[i] === "/") {
+      const op = tokens[i++];
+      const r = atom();
+      if (op === "*") {
+        if (v.px && r.px) throw new Error("calc: px * px");
+        v = { n: v.n * r.n, px: v.px || r.px };
+      } else {
+        if (r.px) throw new Error("calc: divide by px");
+        v = { n: v.n / r.n, px: v.px };
+      }
+    }
+    return v;
+  };
+  const sum = () => {
+    let v = product();
+    while (tokens[i] === "+" || tokens[i] === "-") {
+      const op = tokens[i++];
+      const r = product();
+      if (v.px !== r.px) throw new Error("calc: mixed units");
+      v = { n: op === "+" ? v.n + r.n : v.n - r.n, px: v.px };
+    }
+    return v;
+  };
+  try {
+    const v = sum();
+    if (i !== tokens.length || !v.px) return null;
+    return `${Math.round(v.n * 100) / 100}px`;
+  } catch {
+    return null;
+  }
+}
+
 export function paperValue(type, resolved) {
-  const v = resolved.trim();
+  let v = resolved.trim();
+  if (v.startsWith("calc(") && type !== "color") v = evalPxCalc(v) ?? v;
   if (type === "color") {
     const rgba = parseColor(v);
     if (!rgba) throw new Error(`Unreadable colour ${v}`);

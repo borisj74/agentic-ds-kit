@@ -1,6 +1,6 @@
 {
   "$comment": "Written by npm run sync:paper-tokens: the tokens last written to the Paper design system file. CI checks it against tokens.css (npm run check:paper-tokens -- --offline).",
-  "count": 482,
+  "count": 491,
   "tokens": [
     {
       "name": "--text-fg",
@@ -1541,6 +1541,11 @@
       "alias": "--grid-margin-lg"
     },
     {
+      "name": "--icon-size-sm",
+      "type": "spacing",
+      "value": "16px"
+    },
+    {
       "name": "--radius-base",
       "type": "radius",
       "value": "8px"
@@ -1735,6 +1740,46 @@
       "type": "container",
       "value": "1440px",
       "alias": "--grid-width-xl"
+    },
+    {
+      "name": "--layout-sidebar",
+      "type": "container",
+      "value": "224px"
+    },
+    {
+      "name": "--layout-sidebar-compact",
+      "type": "container",
+      "value": "50px"
+    },
+    {
+      "name": "--layout-rail",
+      "type": "container",
+      "value": "352px"
+    },
+    {
+      "name": "--layout-drawer-sm",
+      "type": "container",
+      "value": "320px"
+    },
+    {
+      "name": "--layout-drawer-md",
+      "type": "container",
+      "value": "384px"
+    },
+    {
+      "name": "--layout-drawer-lg",
+      "type": "container",
+      "value": "576px"
+    },
+    {
+      "name": "--layout-metrics-min",
+      "type": "container",
+      "value": "192px"
+    },
+    {
+      "name": "--layout-auto-min",
+      "type": "container",
+      "value": "256px"
     },
     {
       "name": "--opacity-0",
@@ -3030,38 +3075,6 @@
       "reason": "no Paper token type"
     },
     {
-      "name": "--layout-sidebar",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-sidebar-compact",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-rail",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-drawer-sm",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-drawer-md",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-drawer-lg",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-metrics-min",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--layout-auto-min",
-      "reason": "no Paper token type"
-    },
-    {
       "name": "--layout-split-primary",
       "reason": "no Paper token type"
     },
@@ -3083,10 +3096,6 @@
     },
     {
       "name": "--icon-stroke-strong",
-      "reason": "no Paper token type"
-    },
-    {
-      "name": "--icon-size-sm",
       "reason": "no Paper token type"
     }
   ]

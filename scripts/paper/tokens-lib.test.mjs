@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { diffSpecimenNode, diffTokens, expectedTokens, mixToColor, resolve, sameValue, typeSpecimen } from "./tokens-lib.mjs";
+import { diffSpecimenNode, diffTokens, evalPxCalc, expectedTokens, mixToColor, resolve, sameValue, typeSpecimen } from "./tokens-lib.mjs";
 
 const CSS = `
 :root {
@@ -93,4 +93,10 @@ test("type specimen fails on type drift and wrong token bindings", () => {
   assert.equal(diffSpecimenNode(body, bound, drifted).length, 1);
   // Right value, but a literal instead of the token.
   assert.equal(diffSpecimenNode(body, { ...bound, fontSize: "16px" }, paper).length, 1);
+});
+
+test("px-only calc() is evaluated, anything else is left alone", () => {
+  assert.equal(evalPxCalc("calc((1px * 2) + (8px * 4) + 16px)"), "50px");
+  assert.equal(evalPxCalc("calc(100% - 16px)"), null);
+  assert.equal(evalPxCalc("calc(2px * 2px)"), null);
 });

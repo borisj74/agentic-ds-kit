@@ -74,12 +74,33 @@
     "source": "packages/kit/lib/tokens.css",
     "snapshot": "design/paper-tokens.snapshot.json",
     "darkPrefix": "--dark-",
-    "notSynced": "Primitive ramps (--color-*), colour themes ([data-color]), media-query overrides, and tokens Paper has no type for (shadows, motion, border widths, z-index, icon stroke, layout fractions). The snapshot lists them under excluded.",
+    "notSynced": "Primitive ramps (--color-*), colour themes ([data-color]), media-query overrides, and tokens Paper has no type for (shadows, motion, border widths, icon stroke, plain numbers listed under excluded). The snapshot lists every left-out token under excluded with its reason.",
     "knownGaps": [
       {
         "token": "--font-weight-heading",
         "value": 550,
         "reason": "Paper ships Geist at fixed weights (400, 500, 600). The token is stored as 550 but text renders at a neighbouring weight. Reported, not failing. The code value stays."
+      }
+    ],
+    "excluded": [
+      {
+        "reason": "Plain numbers (z-index stacking order). Paper has no number token type.",
+        "tokens": [
+          "--z-overlay",
+          "--z-modal",
+          "--z-toast",
+          "--z-tooltip"
+        ]
+      },
+      {
+        "reason": "Plain numbers (grid column counts and spans). Paper has no number token type; the 12-column grid is drawn with the --grid-* spacing and width tokens instead.",
+        "tokens": [
+          "--grid-columns",
+          "--layout-split-primary",
+          "--layout-split-secondary",
+          "--layout-split-half",
+          "--layout-split-third"
+        ]
       }
     ]
   },
