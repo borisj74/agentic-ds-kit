@@ -32,6 +32,9 @@ let Badge;
 let ToolCallCard;
 let AgentPlan;
 let formatElapsed;
+let Chat;
+let Skeleton;
+let ThinkingAnimation;
 const mounted = [];
 
 before(async () => {
@@ -43,6 +46,9 @@ before(async () => {
   ({ ToolCallCard } = await import("../dist/ui/ToolCallCard/ToolCallCard.js"));
   ({ AgentPlan } = await import("../dist/ui/AgentPlan/AgentPlan.js"));
   ({ formatElapsed } = await import("../dist/ui/AgentPlan/useStepTimes.js"));
+  ({ Chat } = await import("../dist/ui/Chat/Chat.js"));
+  ({ Skeleton } = await import("../dist/ui/Skeleton/Skeleton.js"));
+  ({ ThinkingAnimation } = await import("../dist/ui/ThinkingAnimation/ThinkingAnimation.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -75,6 +81,8 @@ after(async () => {
   }
   dom.window.close();
 });
+
+const mountedRoot = () => mounted[mounted.length - 1];
 
 async function mount(element) {
   const container = document.createElement("div");
@@ -281,5 +289,101 @@ describe("AgentPlan motion", () => {
     const again = rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]');
     assert.equal(again.textContent, "0s");
     assert.equal(again.getAttribute("aria-hidden"), "true");
+  });
+});
+
+describe("Chat streaming", () => {
+  const msgs = (content, status) => [
+    { id: "u", role: "user", content: "How did MRR move?" },
+    { id: "a", role: "assistant", content, status },
+  ];
+
+  test("server render: streamed text is plain, no word spans", () => {
+    const html = renderToStaticMarkup(h(Chat, { messages: msgs("MRR rose", "streaming") }));
+    assert.match(html, />MRR rose<span[^>]*_caret_/);
+    assert.doesNotMatch(html, /_streamWord_/);
+  });
+
+  test("words that arrive get their own fade spans; the shown part stays plain; done folds back", { skip }, async () => {
+    const container = await mount(h(Chat, { messages: msgs("MRR rose", "streaming") }));
+    const copy = () => container.querySelector('article:last-of-type p');
+    await act(async () => mountedRoot().render(h(Chat, { messages: msgs("MRR rose 10.9% this month", "streaming") })));
+    const words = [...copy().querySelectorAll('[class*="_streamWord_"]')].map((w) => w.textContent);
+    assert.deepEqual(words, ["10.9%", "this", "month"]);
+    assert.match(copy().textContent, /^MRR rose 10\.9% this month$/);
+    await act(async () => mountedRoot().render(h(Chat, { messages: msgs("MRR rose 10.9% this month.", undefined) })));
+    assert.equal(copy().querySelectorAll('[class*="_streamWord_"]').length, 0);
+    assert.equal(copy().textContent, "MRR rose 10.9% this month.");
+  });
+
+  test("the active thinking step shimmers; done and pending steps do not", () => {
+    const html = renderToStaticMarkup(
+      h(Chat, {
+        messages: msgs("Hi", undefined),
+        isThinking: true,
+        thinkingSteps: [
+          { label: "Read invoices", status: "done" },
+          { label: "Compare months", status: "active" },
+          { label: "Write answer", status: "pending" },
+        ],
+      }),
+    );
+    assert.match(html, /data-nistha="shimmertext"[^>]*>|_stepShimmer_[^"]*"[^>]*><span[^>]*>Compare months</);
+    assert.doesNotMatch(html, /_stepShimmer_[^"]*"[^>]*><span[^>]*>Read invoices</);
+  });
+});
+
+describe("ThinkingAnimation and Skeleton", () => {
+  test("ThinkingAnimation's label shimmers inside the aria-hidden label; status keeps the name", () => {
+    const html = renderToStaticMarkup(h(ThinkingAnimation, { label: "Thinking" }));
+    assert.match(html, /role="status" aria-label="Thinking"/);
+    assert.match(html, /_label_[^"]*" aria-hidden="true"><span class="[^"]*_shimmer_/);
+  });
+
+  test("Skeleton with children that render loaded stays bare (no wrapper)", () => {
+    const html = renderToStaticMarkup(h(Skeleton, { loading: false }, h("p", null, "Ready")));
+    assert.equal(html, "<p>Ready</p>");
+  });
+
+  test("Skeleton: the live swap adds no wrapper; table rows fade their cells", { skip }, async () => {
+    const calls = [];
+    const original = window.Element.prototype.animate;
+    window.Element.prototype.animate = function (keyframes, options) {
+      calls.push({ tag: this.tagName, keyframes, options });
+      return { cancel() {} };
+    };
+    window.document.documentElement.style.setProperty("--motion-enter-duration", "500ms");
+    try {
+      const row = h("tr", null, h("td", null, "INV-1842"), h("td", null, "$1,240.00"));
+      const table = (loading) => h("table", null, h("tbody", null, h(Skeleton, { loading, lines: 1 }, row)));
+      const container = await mount(table(true));
+      await act(async () => mountedRoot().render(table(false)));
+      const tr = container.querySelector("tr");
+      assert.equal(tr.parentElement.tagName, "TBODY", "the row sits straight in tbody, no wrapper");
+      assert.equal(container.querySelector("tbody").children.length, 1);
+      assert.deepEqual(calls.map((call) => call.tag), ["TD", "TD"], "cells fade, not the row");
+      assert.equal(calls[0].keyframes[0].opacity, 0);
+    } finally {
+      window.Element.prototype.animate = original;
+      window.document.documentElement.style.removeProperty("--motion-enter-duration");
+    }
+  });
+
+  test("Skeleton: content loaded from the start does not animate; loading again shows bones", { skip }, async () => {
+    const calls = [];
+    const original = window.Element.prototype.animate;
+    window.Element.prototype.animate = function () {
+      calls.push(this.tagName);
+      return { cancel() {} };
+    };
+    try {
+      const container = await mount(h(Skeleton, { loading: false, lines: 2 }, h("p", null, "Ready")));
+      assert.equal(container.firstChild.tagName, "P");
+      assert.deepEqual(calls, []);
+      await act(async () => mountedRoot().render(h(Skeleton, { loading: true, lines: 2 }, h("p", null, "Ready"))));
+      assert.equal(container.querySelector("p"), null);
+    } finally {
+      window.Element.prototype.animate = original;
+    }
   });
 });

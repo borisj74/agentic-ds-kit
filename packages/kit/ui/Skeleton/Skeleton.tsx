@@ -3,6 +3,7 @@ import type { SkeletonProps } from "./Skeleton.types";
 import { cx } from "../shared/cx";
 import styles from "./Skeleton.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { SkeletonSwap } from "./SkeletonSwap";
 
 export type { SkeletonProps, SkeletonShape, SkeletonSize, SkeletonAnimation, SkeletonLayout } from "./Skeleton.types";
 
@@ -14,7 +15,7 @@ function px(value?: string | number): string | undefined {
   return typeof value === "number" ? `${value}px` : value;
 }
 
-export function Skeleton({
+function SkeletonPlaceholder({
   shape = "text",
   layout,
   lines,
@@ -22,15 +23,12 @@ export function Skeleton({
   width,
   height,
   animation = "shimmer",
-  loading = true,
-  children,
   label = "Loading",
   className,
   style,
   ref,
   ...rest
-}: SkeletonProps) {
-  if (!loading) return <>{children}</>;
+}: Omit<SkeletonProps, "loading" | "children">) {
 
   if (layout) {
     const rows = Math.max(Math.floor(lines ?? LAYOUT_ROWS[layout]), 1);
@@ -114,5 +112,18 @@ export function Skeleton({
         />
       ))}
     </span>
+  );
+}
+
+/**
+ * Gray placeholder shapes while content loads. With children, the real content takes the
+ * placeholder's place when loading turns off; after a live swap it fades in out of a light blur.
+ */
+export function Skeleton({ loading = true, children, ...props }: SkeletonProps) {
+  if (children === undefined || children === null) return loading ? <SkeletonPlaceholder {...props} /> : null;
+  return (
+    <SkeletonSwap loading={loading} placeholder={loading ? <SkeletonPlaceholder {...props} /> : null}>
+      {children}
+    </SkeletonSwap>
   );
 }

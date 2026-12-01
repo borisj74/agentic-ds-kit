@@ -182,14 +182,15 @@
 .shimmer .bone {
   background-image: linear-gradient(
     90deg,
-    transparent 30%,
+    transparent 25%,
     var(--surface-card) 50%,
-    transparent 70%
+    transparent 75%
   );
   background-size: 200vw 100%;
   background-attachment: fixed;
   background-repeat: no-repeat;
-  animation: skeleton-shimmer calc(var(--motion-duration-600) * 4) var(--motion-ease-linear) infinite;
+  /* One slow, soft sweep (2.5s) that eases in and out, so it reads as waiting, not as progress. */
+  animation: skeleton-shimmer calc(var(--motion-duration-600) * 5) var(--motion-ease-in-out) infinite;
 }
 
 @keyframes skeleton-shimmer {

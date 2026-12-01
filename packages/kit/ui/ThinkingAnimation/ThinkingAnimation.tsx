@@ -2,6 +2,7 @@ import type { ThinkingAnimationProps } from "./ThinkingAnimation.types";
 import { cx } from "../shared/cx";
 import styles from "./ThinkingAnimation.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { ShimmerText } from "../ShimmerText";
 
 export type { ThinkingAnimationProps, ThinkingAnimationSize } from "./ThinkingAnimation.types";
 
@@ -29,7 +30,10 @@ export function ThinkingAnimation({
       </span>
       {showLabel ? (
         <span className={styles.label} aria-hidden="true">
-          {label}
+          {/* The label shimmers slowly while the wait lasts (kit ShimmerText); still under reduced motion. */}
+          <ShimmerText speed="slow" className={styles.shimmer}>
+            {label}
+          </ShimmerText>
         </span>
       ) : null}
     </span>

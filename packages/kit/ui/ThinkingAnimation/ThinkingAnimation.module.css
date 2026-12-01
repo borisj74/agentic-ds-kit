@@ -53,6 +53,12 @@
   color: var(--text-secondary);
 }
 
+/* ShimmerText takes the size and line of the ThinkingAnimation size it sits in. */
+.label .shimmer {
+  font-size: inherit;
+  line-height: inherit;
+}
+
 @keyframes thinking-dot {
   0%,
   80%,
