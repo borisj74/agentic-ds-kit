@@ -6934,7 +6934,8 @@
         "A button, ⋯ or nav item that opens a short list of actions on one thing (up to about ten)",
         "Row actions in a DataTable via Cell type=actionMenu",
         "Select composes this with triggerStyle=field",
-        "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select."
+        "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select.",
+        "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line"
       ],
       "doNotUseWhen": [
         "Choosing one value in a form — use Select (it composes this with triggerStyle=field)",
@@ -6949,7 +6950,11 @@
         "Do not invent DropdownMenuSub — nest groups on the item, one level",
         "Do not invent CheckboxItem or RadioItem cousins — compose kit Checkbox on the item",
         "Do not use radix, cmdk, or @base-ui/react",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "Do not fake a header with a disabled item or a heading-only group — use header",
+        "Do not put a kit Switch or Button inside an item — use switch, or footer.action for a full-width button",
+        "Do not hand-build an avatar or account menu trigger — use triggerStyle avatar or account with triggerAccount",
+        "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect"
       ],
       "props": {
         "triggerDraggable": {
@@ -7035,11 +7040,26 @@
             "start",
             "end"
           ],
-          "default": "start"
+          "note": "Default start; end for triggerStyle avatar and account."
         },
         "groups": {
           "type": "array",
           "required": true
+        },
+        "header": {
+          "type": "object",
+          "required": false,
+          "note": "Top of the panel, outside the menu list, not focusable. kit Avatar (md) when avatar is set, name, secondary line (e.g. email), kit Badge (neutral) for a plan. Leave out avatar for a text-only header such as a plan line. The menu is aria-describedby the header."
+        },
+        "footer": {
+          "type": "object",
+          "required": false,
+          "note": "Foot of the panel under a full-width divider. action is a full-width kit Button (outline neutral sm) with role=menuitem, last in arrow order; selecting it calls onSelect(id) (e.g. Sign out). meta is one quiet caption line outside the menu list (e.g. a version); the menu is aria-describedby it."
+        },
+        "triggerAccount": {
+          "type": "object",
+          "required": false,
+          "note": "Required for triggerStyle avatar and account. The avatar trigger is named by ariaLabel, else the name plus the presence word."
         },
         "open": {
           "type": "boolean",
@@ -7061,10 +7081,12 @@
           "values": [
             "button",
             "field",
-            "nav"
+            "nav",
+            "avatar",
+            "account"
           ],
           "default": "button",
-          "note": "button is kit Button. field is a full-width control with ChevronsUpDown. Select uses field. nav is a ghost text control with ChevronDown; NavigationMenu uses nav."
+          "note": "button is kit Button. field is a full-width control with ChevronsUpDown. Select uses field. nav is a ghost text control with ChevronDown; NavigationMenu uses nav. avatar is a round button around kit Avatar (sm); account is a full-width card with Avatar (sm), name, secondary line and ChevronsUpDown. Both read triggerAccount and default align to end."
         },
         "iconEnd": {
           "type": "KitIcon",

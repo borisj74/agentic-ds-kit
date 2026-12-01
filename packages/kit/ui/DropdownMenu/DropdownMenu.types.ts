@@ -1,9 +1,42 @@
 import type { KitIcon } from "../Button/lucideName";
 import type { ComponentPropsWithoutRef, DragEventHandler, Ref } from "react";
 import type { ButtonAppearance, ButtonMode, ButtonSize } from "../Button/Button.types";
+import type { AvatarPresence, AvatarShape } from "../Avatar/Avatar.types";
 
 export type DropdownMenuAlign = "start" | "end";
-export type DropdownMenuTriggerStyle = "button" | "field" | "nav";
+export type DropdownMenuTriggerStyle = "button" | "field" | "nav" | "avatar" | "account";
+
+/** A person or workspace shown with a kit Avatar: the menu header, or an avatar / account trigger. */
+export interface DropdownMenuAvatar {
+  src?: string;
+  initials?: string;
+  presence?: AvatarPresence;
+  shape?: AvatarShape;
+}
+
+/** Account for triggerStyle="avatar" or "account". */
+export interface DropdownMenuTriggerAccount extends DropdownMenuAvatar {
+  name: string;
+  secondary?: string;
+}
+
+/** Context at the top of the panel, outside the menu list: who or what the menu is for. */
+export interface DropdownMenuHeader {
+  name: string;
+  secondary?: string;
+  /** Kit Avatar (md) before the text. Leave out for a text-only header, e.g. a plan line. */
+  avatar?: DropdownMenuAvatar;
+  /** Kit Badge (neutral) after the name, e.g. Pro plan. */
+  badge?: string;
+}
+
+/** Foot of the panel: a full-width action (a menu item) and / or a meta line. */
+export interface DropdownMenuFooter {
+  /** Full-width kit Button with role=menuitem. Selecting it calls onSelect(id). */
+  action?: { id: string; label: string; icon?: KitIcon };
+  /** One quiet line, e.g. a version. Not focusable. */
+  meta?: string;
+}
 
 export interface DropdownMenuItem {
   id: string;
@@ -16,6 +49,8 @@ export interface DropdownMenuItem {
   href?: string;
   selected?: boolean;
   checkbox?: boolean;
+  /** Kit Switch (inert) in the end slot; role=menuitemcheckbox with aria-checked from selected. */
+  switch?: boolean;
   submenu?: DropdownMenuGroup[];
 }
 
@@ -73,6 +108,9 @@ export interface DropdownMenuProps extends Omit<ComponentPropsWithoutRef<"button
   align?: DropdownMenuAlign;
   columns?: 1 | 2;
   groups: DropdownMenuGroup[];
+  header?: DropdownMenuHeader;
+  footer?: DropdownMenuFooter;
+  triggerAccount?: DropdownMenuTriggerAccount;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onSelect?: (id: string) => void;

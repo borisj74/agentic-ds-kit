@@ -7,4 +7,8 @@ export type {
   DropdownMenuAlign,
   DropdownMenuTriggerStyle,
   DropdownMenuTriggerTag,
+  DropdownMenuAvatar,
+  DropdownMenuTriggerAccount,
+  DropdownMenuHeader,
+  DropdownMenuFooter,
 } from "./DropdownMenu.types";

@@ -2,6 +2,12 @@
 
 Decisions for the nistha website (the docs site in this repo), newest first.
 
+## 2026-12-01: DropdownMenu header, footer and switch items (feat/dropdownmenu-header-footer)
+
+- **Kit gap (logged only, not built):** a "Manage access" picker (search, then one row per person with Avatar, name, email, a checkbox and a role such as Can edit) is not a DropdownMenu. Select `multiple` + `searchable` + `itemCheck="checkbox"` covers search and checkbox rows, and MultiSelect covers chosen people as tags. Neither has avatar + two-line option rows or a per-row role control. **Boris:** a new piece, or a richer Select option shape, if this is wanted.
+- **Switch rows are a `div`, not a `button`.** Kit Switch is itself a `button`, so a switch row cannot be one (nested buttons are invalid HTML and break hydration). The row is a focusable `div` with role=menuitemcheckbox that acts on Enter and Space; the Switch inside is inert and aria-hidden.
+- **Min width unchanged.** The panel keeps its 13.5rem minimum; long header names and emails truncate with the full text in `title`. No new token.
+
 ## 2026-11-20: Fixed radius scale (feat/radius-scale)
 
 Boris: corners go on a 4px grid with 2px steps, and `--radius-base` stops computing the scale.

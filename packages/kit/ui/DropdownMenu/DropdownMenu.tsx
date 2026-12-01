@@ -14,10 +14,12 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useThemeScopeMarker } from "../shared/themeScope";
+import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
 import { Input } from "../Input";
+import { Switch } from "../Switch";
 import { Tag } from "../Tag";
 import { LucideByName } from "../Button/lucideName";
 import { Keycaps, ariaKeyShortcuts } from "../shared/shortcut";
@@ -34,6 +36,10 @@ export type {
   DropdownMenuAlign,
   DropdownMenuTriggerStyle,
   DropdownMenuTriggerTag,
+  DropdownMenuAvatar,
+  DropdownMenuTriggerAccount,
+  DropdownMenuHeader,
+  DropdownMenuFooter,
 } from "./DropdownMenu.types";
 import { useIsClient } from "../shared/useIsClient";
 import { useKitLabels } from "../shared/labels";
@@ -46,6 +52,31 @@ function findTrigger(root: HTMLElement | null): HTMLButtonElement | null {
 
 function flattenItems(groups: DropdownMenuGroup[]): DropdownMenuItem[] {
   return groups.flatMap((group) => group.items);
+}
+
+const ENABLED_ITEM_SELECTOR = [
+  "[role='menuitem'][data-enabled='true']",
+  "[role='menuitemcheckbox'][data-enabled='true']",
+  "[role='menuitemradio'][data-enabled='true']",
+].join(", ");
+
+// Dev-only: a destructive item needs more than colour, so ask for an icon. Once per label.
+const warnedDanger = new Set<string>();
+function warnDangerWithoutIcon(groups: DropdownMenuGroup[]) {
+  if (process.env.NODE_ENV === "production") return;
+  for (const item of flattenItems(groups)) {
+    if (item.submenu) warnDangerWithoutIcon(item.submenu);
+    if (item.danger && !item.icon && !warnedDanger.has(item.label)) {
+      warnedDanger.add(item.label);
+      console.warn(
+        `[agentic-ds-kit] DropdownMenu: danger item "${item.label}" has no icon. Add one (e.g. Trash2) so the tone is not shown by colour alone.`,
+      );
+    }
+    if (item.checkbox && item.switch && !warnedDanger.has(`toggle:${item.id}`)) {
+      warnedDanger.add(`toggle:${item.id}`);
+      console.warn(`[agentic-ds-kit] DropdownMenu: item "${item.label}" sets both checkbox and switch; switch wins.`);
+    }
+  }
 }
 
 export function DropdownMenu({
@@ -61,9 +92,12 @@ export function DropdownMenu({
   appearance = "outline",
   mode = "neutral",
   size = "md",
-  align = "start",
+  align: alignProp,
   columns = 1,
   groups,
+  header,
+  footer,
+  triggerAccount,
   open: openProp,
   onOpenChange,
   onSelect,
@@ -84,6 +118,9 @@ export function DropdownMenu({
   ...rest
 }: DropdownMenuProps) {
   const labels = useKitLabels();
+  const accountTrigger = triggerStyle === "avatar" || triggerStyle === "account";
+  // Account menus line up with the trigger's end edge unless the caller says otherwise.
+  const align = alignProp ?? (accountTrigger ? "end" : "start");
   const isControlled = typeof openProp === "boolean";
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = isControlled ? openProp : uncontrolledOpen;
@@ -127,11 +164,22 @@ export function DropdownMenu({
       .filter((group) => group.items.length > 0);
   }, [groups, query]);
 
-  const mainItems = useMemo(() => flattenItems(visibleGroups), [visibleGroups]);
+  // The footer action is the last item in arrow order, so it joins the main list for navigation.
+  const footerAction = footer?.action;
+  const mainItems = useMemo(() => {
+    const items = flattenItems(visibleGroups);
+    return footerAction
+      ? [...items, { id: footerAction.id, label: footerAction.label, icon: footerAction.icon }]
+      : items;
+  }, [visibleGroups, footerAction]);
   const enabledIds = useMemo(
     () => mainItems.filter((item) => !item.disabled).map((item) => item.id),
     [mainItems],
   );
+
+  useEffect(() => {
+    warnDangerWithoutIcon(groups);
+  }, [groups]);
   const activeId =
     highlightId && enabledIds.includes(highlightId) ? highlightId : (enabledIds[0] ?? null);
   const activeItem = mainItems.find((item) => item.id === activeId) ?? null;
@@ -329,7 +377,7 @@ export function DropdownMenu({
       panelRef.current?.querySelector<HTMLInputElement>("input")?.focus();
       return;
     }
-    const item = panelRef.current?.querySelector<HTMLElement>("[role='menuitem'][data-enabled='true'], [role='menuitemcheckbox'][data-enabled='true'], [role='menuitemradio'][data-enabled='true']");
+    const item = panelRef.current?.querySelector<HTMLElement>(ENABLED_ITEM_SELECTOR);
     item?.focus();
   }, [open, mounted, coords, searchable]);
 
@@ -341,7 +389,8 @@ export function DropdownMenu({
     const item = findItem(id);
     if (!item || item.disabled || item.submenu) return;
     onSelect?.(id);
-    if (!closeOnSelect) return;
+    // Checkbox and switch items toggle in place: the menu stays open so several can change.
+    if (!closeOnSelect || item.checkbox || item.switch) return;
     setOpen(false);
     triggerButton()?.focus();
   }
@@ -356,6 +405,13 @@ export function DropdownMenu({
       return;
     }
     select(id);
+  }
+
+  function onToggleRowKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    const id = event.currentTarget.dataset.id;
+    if (id) select(id);
   }
 
   function highlight(id: string) {
@@ -538,9 +594,11 @@ export function DropdownMenu({
           ]
             .filter(Boolean)
             .join(" ");
-          const asCheckbox = Boolean(item.checkbox);
-          const asRadio = group.selection === "radio" && !asCheckbox;
-          const showCheck = (asRadio || typeof item.selected === "boolean") && !asCheckbox;
+          const asSwitch = Boolean(item.switch) && !hasSub;
+          const asCheckbox = Boolean(item.checkbox) && !asSwitch;
+          const asToggle = asCheckbox || asSwitch;
+          const asRadio = group.selection === "radio" && !asToggle;
+          const showCheck = (asRadio || typeof item.selected === "boolean") && !asToggle;
           const body = (
             <>
               {asCheckbox ? (
@@ -562,7 +620,7 @@ export function DropdownMenu({
                   <span className={styles.itemDescription}>{item.description}</span>
                 ) : null}
               </span>
-              {item.shortcut ? <Keycaps shortcut={item.shortcut} /> : null}
+              {item.shortcut ? <Keycaps shortcut={item.shortcut} className={styles.itemKeys} /> : null}
               {/* End slot: the selected / radio check, or a 16px spacer so labels and chips line up. */}
               {showCheck && !hasSub ? (
                 item.selected ? (
@@ -571,18 +629,30 @@ export function DropdownMenu({
                   <span className={styles.itemCheck} aria-hidden />
                 )
               ) : null}
+              {asSwitch ? (
+                <span className={styles.itemSwitch} inert aria-hidden>
+                  <Switch
+                    id={`${uid}-sw-${item.id}`}
+                    size="sm"
+                    checked={Boolean(item.selected)}
+                    ariaLabel={item.label}
+                    disabled={item.disabled}
+                    onChange={() => {}}
+                  />
+                </span>
+              ) : null}
               {hasSub ? <LucideByName name="ChevronRight" size={16} className={styles.itemChevron} /> : null}
             </>
           );
           const shared = {
             className,
-            role: (asCheckbox ? "menuitemcheckbox" : asRadio ? "menuitemradio" : "menuitem") as
+            role: (asToggle ? "menuitemcheckbox" : asRadio ? "menuitemradio" : "menuitem") as
               | "menuitem"
               | "menuitemcheckbox"
               | "menuitemradio",
             "data-id": item.id,
             "data-enabled": item.disabled ? "false" : "true",
-            "aria-checked": asCheckbox || asRadio ? Boolean(item.selected) : undefined,
+            "aria-checked": asToggle || asRadio ? Boolean(item.selected) : undefined,
             "aria-disabled": item.disabled || undefined,
             "aria-haspopup": hasSub ? ("menu" as const) : undefined,
             "aria-expanded": hasSub ? openSubId === item.id : undefined,
@@ -601,6 +671,20 @@ export function DropdownMenu({
               </a>
             );
           }
+          if (asSwitch) {
+            // Kit Switch is a button, so the row cannot be one: a focusable div that acts on Enter and Space.
+            return (
+              <div
+                key={item.id}
+                {...shared}
+                onMouseEnter={onMouseEnter}
+                onClick={onItemClick}
+                onKeyDown={onToggleRowKeyDown}
+              >
+                {body}
+              </div>
+            );
+          }
           return (
             <button key={item.id} type="button" {...shared} onMouseEnter={onMouseEnter} onClick={onItemClick}>
               {body}
@@ -613,30 +697,53 @@ export function DropdownMenu({
 
   const hasLabel = Boolean(trigger && trigger.trim());
 
+  // Header and the footer meta line are context, not items: when either is set, the panel
+  // holds them around an inner role=menu list, which they describe.
+  const chrome = Boolean(header || footer?.meta);
+  const headerId = `${uid}-header`;
+  const metaId = `${uid}-meta`;
+  const menuDescribedBy =
+    [header ? headerId : "", footer?.meta ? metaId : ""].filter(Boolean).join(" ") || undefined;
+  const menuLabel =
+    ariaLabel || trigger || (accountTrigger && triggerAccount ? triggerAccount.name : "") || "Menu";
+
   const panelClass = [
     styles.panel,
     columns === 2 ? styles.panelColumns : "",
     searchable ? styles.panelSearchable : "",
+    chrome ? styles.panelChrome : "",
   ]
     .filter(Boolean)
     .join(" ");
 
+  const footerActionNode = footerAction
+    ? (() => {
+        const highlighted = footerAction.id === activeId;
+        return (
+          <div className={styles.footerAction} role="none">
+            <Button
+              appearance="outline"
+              mode="neutral"
+              size="sm"
+              block
+              iconStart={footerAction.icon}
+              role="menuitem"
+              data-id={footerAction.id}
+              data-enabled="true"
+              tabIndex={highlighted ? 0 : -1}
+              onMouseEnter={() => highlight(footerAction.id)}
+              onClick={onItemClick}
+            >
+              {footerAction.label}
+            </Button>
+          </div>
+        );
+      })()
+    : null;
 
-  const panel =
-    open && mounted && coords
-      ? createPortal(
-          <div
-            ref={panelRef}
-            id={menuId}
-            role="menu"
-            aria-label={ariaLabel || trigger || "Menu"}
-            data-theme-scope={scope.id}
-            data-theme={scope.mode === "dark" ? "dark" : undefined}
-            className={[panelClass, scope.fontClassName].filter(Boolean).join(" ")}
-            style={coords}
-            onKeyDown={onMenuKeyDown}
-          >
-            {searchable ? (
+  const menuBody = (
+    <>
+      {searchable ? (
               <div className={styles.search}>
                 <Input
                   id={searchId}
@@ -649,13 +756,86 @@ export function DropdownMenu({
                   ariaLabel={labels.searchOptions}
                 />
               </div>
-            ) : null}
-            {visibleGroups.length === 0 ? (
-              <div className={styles.empty}>No results.</div>
-            ) : (
-              renderItems(visibleGroups, false)
-            )}
-          </div>,
+      ) : null}
+      {visibleGroups.length === 0 ? (
+        <div className={styles.empty}>No results.</div>
+      ) : (
+        renderItems(visibleGroups, false)
+      )}
+      {footerActionNode}
+    </>
+  );
+
+  const panelShared = {
+    ref: panelRef,
+    "data-theme-scope": scope.id,
+    "data-theme": scope.mode === "dark" ? "dark" : undefined,
+    className: [panelClass, scope.fontClassName].filter(Boolean).join(" "),
+    style: coords ?? undefined,
+    onKeyDown: onMenuKeyDown,
+  };
+
+  const panel =
+    open && mounted && coords
+      ? createPortal(
+          chrome ? (
+            <div {...panelShared}>
+              {header ? (
+                <div id={headerId} className={styles.header}>
+                  {header.avatar ? (
+                    <span className={styles.headerAvatar} aria-hidden>
+                      <Avatar
+                        name={header.name}
+                        size="md"
+                        src={header.avatar.src}
+                        initials={header.avatar.initials}
+                        presence={header.avatar.presence}
+                        shape={header.avatar.shape}
+                      />
+                    </span>
+                  ) : null}
+                  <span className={styles.headerText}>
+                    <span className={styles.headerTitle}>
+                      <span className={styles.headerName} title={header.name}>
+                        {header.name}
+                      </span>
+                      {header.badge ? (
+                        <Badge size="sm" tone="neutral">
+                          {header.badge}
+                        </Badge>
+                      ) : null}
+                    </span>
+                    {header.secondary ? (
+                      <span className={styles.headerSecondary} title={header.secondary}>
+                        {header.secondary}
+                      </span>
+                    ) : null}
+                  </span>
+                  {header.avatar?.presence ? (
+                    <span className={styles.srOnly}>{labels[header.avatar.presence]}</span>
+                  ) : null}
+                </div>
+              ) : null}
+              <div
+                id={menuId}
+                role="menu"
+                aria-label={menuLabel}
+                aria-describedby={menuDescribedBy}
+                className={[styles.menuList, columns === 2 ? styles.menuColumns : ""].filter(Boolean).join(" ")}
+              >
+                {menuBody}
+              </div>
+              {footer?.meta ? (
+                <div id={metaId} className={cx(styles.footerMeta, !footerAction && styles.footerDivided)}>
+                  {footer.meta}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div {...panelShared} id={menuId} role="menu" aria-label={menuLabel}>
+              {menuBody}
+            </div>
+          ),
           document.body,
         )
       : null;
@@ -681,12 +861,29 @@ export function DropdownMenu({
       : null;
 
   const fieldTrigger = triggerStyle === "field";
+  const presenceWord = triggerAccount?.presence ? labels[triggerAccount.presence] : "";
+  const triggerAvatarNode = triggerAccount ? (
+    <span className={styles.accountAvatar} aria-hidden>
+      <Avatar
+        name={triggerAccount.name}
+        size={triggerStyle === "avatar" && size === "lg" ? "md" : "sm"}
+        src={triggerAccount.src}
+        initials={triggerAccount.initials}
+        presence={triggerAccount.presence}
+        shape={triggerAccount.shape}
+      />
+    </span>
+  ) : null;
   const tagsField = fieldTrigger && triggerTags !== undefined;
   const navTrigger = triggerStyle === "nav";
   const iconPx = size === "sm" ? 14 : size === "lg" ? 18 : 16;
 
   return (
-    <div {...nisthaAttr("dropdownmenu", rest)} ref={rootRef} className={cx(styles.root, fieldTrigger && styles.rootField, className)}>
+    <div
+      {...nisthaAttr("dropdownmenu", rest)}
+      ref={rootRef}
+      className={cx(styles.root, (fieldTrigger || triggerStyle === "account") && styles.rootField, className)}
+    >
       {tagsField && triggerTags ? (
         <div className={`${styles.tagsField} ${styles[`tagsField${size}`]}`}>
           <div
@@ -766,6 +963,54 @@ export function DropdownMenu({
               <Badge size="sm" tone="neutral">
                 {triggerBadge}
               </Badge>
+            ) : null}
+          </span>
+          <LucideByName name={iconEnd || "ChevronsUpDown"} size={iconPx} className={styles.fieldIcon} />
+        </button>
+      ) : triggerStyle === "avatar" ? (
+        <button
+          {...passthrough}
+          ref={setTriggerRef}
+          type="button"
+          id={id}
+          disabled={disabled}
+          aria-label={ariaLabel ?? (triggerAccount ? [triggerAccount.name, presenceWord].filter(Boolean).join(", ") : "Account")}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={menuId}
+          className={styles.avatarTrigger}
+          onClick={() => {
+            if (!disabled) setOpen(!open);
+          }}
+        >
+          {triggerAvatarNode}
+        </button>
+      ) : triggerStyle === "account" ? (
+        <button
+          {...passthrough}
+          ref={setTriggerRef}
+          type="button"
+          id={id}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={menuId}
+          className={cx(styles.accountTrigger, styles[`account${size}`])}
+          onClick={() => {
+            if (!disabled) setOpen(!open);
+          }}
+        >
+          {triggerAvatarNode}
+          <span className={styles.accountText}>
+            <span className={styles.accountName} title={triggerAccount?.name}>
+              {triggerAccount?.name ?? trigger ?? "Account"}
+              {presenceWord ? <span className={styles.srOnly}>, {presenceWord}</span> : null}
+            </span>
+            {triggerAccount?.secondary ? (
+              <span className={styles.accountSecondary} title={triggerAccount.secondary}>
+                {triggerAccount.secondary}
+              </span>
             ) : null}
           </span>
           <LucideByName name={iconEnd || "ChevronsUpDown"} size={iconPx} className={styles.fieldIcon} />

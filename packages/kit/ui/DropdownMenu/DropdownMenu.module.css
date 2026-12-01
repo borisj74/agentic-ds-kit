@@ -74,9 +74,104 @@
 }
 
 /* Full-width separator: run the rule under the panel padding to both edges. */
-.panel:not(.panelColumns) > .group + .group {
+.panel:not(.panelColumns) > .group + .group,
+.panel:not(.panelColumns) > .menuList > .group + .group {
   margin-inline: calc(-1 * var(--space-1));
   padding-inline: var(--space-1);
+}
+
+/* A heading right after a divider: the group's own top padding already gives room, so the
+   heading drops its extra top padding instead of floating far below the rule. */
+.panel:not(.panelColumns) .group + .group > .heading {
+  padding-top: var(--space-1);
+}
+
+/* Header and footer meta wrap an inner role=menu list; the panel keeps the frame and padding. */
+.panelChrome.panelColumns {
+  display: block;
+}
+
+.menuColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* Header: who or what the menu is for. Not an item; the menu is described by it. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-1);
+  padding: var(--space-3);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+}
+
+.headerAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.headerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.headerName,
+.headerSecondary {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headerName {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+}
+
+.headerSecondary {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+/* Footer: a full-width action (a menu item) above an optional meta line. */
+.footerAction {
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.footerMeta {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+.footerDivided {
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding-inline: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-divider) solid var(--border-faint);
 }
 
 /* Group headings in sentence case: a quiet caption, not a shouted overline. */
@@ -344,10 +439,116 @@
   color: var(--text-muted);
 }
 
-.itemCheckbox {
+.itemCheckbox,
+.itemSwitch {
   display: inline-flex;
   flex-shrink: 0;
   pointer-events: none;
+}
+
+/* Shortcut chips sit behind the label: muted key text in menus. */
+.itemKeys kbd {
+  color: var(--text-muted);
+}
+
+/* Avatar trigger: a round button around kit Avatar. */
+.avatarTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.avatarTrigger:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.avatarTrigger:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.accountAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Account trigger: a full-width card with Avatar, name, secondary line and a chevron. */
+.accountTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.accountsm {
+  padding: var(--space-1) var(--space-2);
+}
+
+.accountlg {
+  padding: var(--space-3);
+}
+
+.accountTrigger:hover:not(:disabled),
+.accountTrigger[aria-expanded="true"] {
+  background-color: var(--bg-tray);
+}
+
+.accountTrigger:focus-visible {
+  border-color: var(--border-focus);
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.accountTrigger:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+  background-color: var(--surface-disabled);
+  border-color: var(--border-disabled);
+}
+
+.accountText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accountName,
+.accountSecondary {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.accountName {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+}
+
+.accountSecondary {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
 }
 
 .search {

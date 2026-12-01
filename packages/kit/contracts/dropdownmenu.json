@@ -7,7 +7,8 @@
     "A button, ⋯ or nav item that opens a short list of actions on one thing (up to about ten)",
     "Row actions in a DataTable via Cell type=actionMenu",
     "Select composes this with triggerStyle=field",
-    "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select."
+    "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select.",
+    "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line"
   ],
   "doNotUseWhen": [
     "Choosing one value in a form — use Select (it composes this with triggerStyle=field)",
@@ -99,7 +100,7 @@
         "start",
         "end"
       ],
-      "default": "start"
+      "note": "Default start; end for triggerStyle avatar and account."
     },
     "groups": {
       "type": "array",
@@ -114,16 +115,35 @@
             "icon": "KitIcon? (from a Server Component: a name or element, not a component reference)",
             "shortcut": "string?",
             "disabled": "boolean?",
-            "danger": "boolean?",
+            "danger": "boolean? Text and icon in the danger tone. Needs an icon (e.g. Trash2) so the tone is not colour alone; a dev warning names items without one. Put it in its own last group with a verb label.",
             "submenu": "DropdownMenuGroup[]? one level",
             "description": "string?",
             "href": "string? renders a when set and not disabled",
             "selected": "boolean? Check when true unless checkbox is set.",
-            "checkbox": "boolean? Compose kit Checkbox (visual, inert). Not DropdownMenuCheckboxItem."
+            "checkbox": "boolean? Compose kit Checkbox (visual, inert). Not DropdownMenuCheckboxItem. Toggling keeps the menu open.",
+            "switch": "boolean? Compose kit Switch (sm, visual, inert) in the end slot; role=menuitemcheckbox with aria-checked from selected. Toggling keeps the menu open. Not with checkbox or submenu."
           }
         ],
         "selected": "boolean? Check in the end slot when true (a 16px spacer when false) unless checkbox is set. The item icon stays at the start."
       }
+    },
+    "header": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, secondary?: string, avatar?: { src?: string, initials?: string, presence?: \"online\" | \"away\" | \"offline\", shape?: \"circle\" | \"square\" }, badge?: string }",
+      "note": "Top of the panel, outside the menu list, not focusable. kit Avatar (md) when avatar is set, name, secondary line (e.g. email), kit Badge (neutral) for a plan. Leave out avatar for a text-only header such as a plan line. The menu is aria-describedby the header."
+    },
+    "footer": {
+      "type": "object",
+      "required": false,
+      "shape": "{ action?: { id: string, label: string, icon?: KitIcon }, meta?: string }",
+      "note": "Foot of the panel under a full-width divider. action is a full-width kit Button (outline neutral sm) with role=menuitem, last in arrow order; selecting it calls onSelect(id) (e.g. Sign out). meta is one quiet caption line outside the menu list (e.g. a version); the menu is aria-describedby it."
+    },
+    "triggerAccount": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, secondary?: string, src?: string, initials?: string, presence?: \"online\" | \"away\" | \"offline\", shape?: \"circle\" | \"square\" }",
+      "note": "Required for triggerStyle avatar and account. The avatar trigger is named by ariaLabel, else the name plus the presence word."
     },
     "open": {
       "type": "boolean",
@@ -145,10 +165,12 @@
       "values": [
         "button",
         "field",
-        "nav"
+        "nav",
+        "avatar",
+        "account"
       ],
       "default": "button",
-      "note": "button is kit Button. field is a full-width control with ChevronsUpDown. Select uses field. nav is a ghost text control with ChevronDown; NavigationMenu uses nav."
+      "note": "button is kit Button. field is a full-width control with ChevronsUpDown. Select uses field. nav is a ghost text control with ChevronDown; NavigationMenu uses nav. avatar is a round button around kit Avatar (sm); account is a full-width card with Avatar (sm), name, secondary line and ChevronsUpDown. Both read triggerAccount and default align to end."
     },
     "iconEnd": {
       "type": "KitIcon",
@@ -233,7 +255,12 @@
     "radius.control.md",
     "focus.ring",
     "space.1",
-    "space.2"
+    "space.2",
+    "type.weight.body",
+    "border.disabled",
+    "surface.disabled",
+    "text.disabled",
+    "radius.full"
   ],
   "a11y": {
     "element": "div",
@@ -243,7 +270,7 @@
       "Trigger has aria-haspopup=menu, aria-expanded, aria-controls. button is kit Button; field is a field control; nav is a ghost text control",
       "With triggerTags, each Tag remove is a sibling button before the trigger in Tab order; the trigger keeps aria-haspopup, aria-expanded, aria-controls",
       "Panel is role=menu",
-      "Items are role=menuitem, menuitemcheckbox when checkbox is set, or menuitemradio in a selection=\"radio\" group (aria-checked from selected). aria-disabled when disabled. With href and not disabled, the item is an a",
+      "Items are role=menuitem, menuitemcheckbox when checkbox or switch is set, or menuitemradio in a selection=\"radio\" group (aria-checked from selected). A switch item is menuitemcheckbox, never role=switch inside the menu; its kit Switch is aria-hidden and inert. aria-disabled when disabled. With href and not disabled, the item is an a",
       "Escape and outside click close; Escape closes only the menu, not a parent Modal, Drawer or AlertDialog; arrows move; Tab closes. Search Input is focused first when searchable",
       "Icon-only trigger needs ariaLabel",
       "Item with submenu has aria-haspopup=menu and ChevronRight; ArrowRight opens. In a submenu, Escape or ArrowLeft closes only the submenu and focuses its parent item; Escape again closes the menu and focuses the trigger",
@@ -255,7 +282,13 @@
       "Placement: if the panel does not fit below and there is more room above, it opens above",
       "Placement: max height is the screen minus 16px; the list scrolls inside the panel",
       "Placement: submenus open to the right; with less than 168px to the right they open left; near the bottom they line up with their row",
-      "Group separators run the full panel width"
+      "Group separators run the full panel width",
+      "Checkbox and switch items toggle in place: selecting one keeps the menu open, whatever closeOnSelect says",
+      "header and footer.meta sit outside the role=menu list and are not focusable; the menu is aria-describedby them, so its name and context are read when it opens. A presence word on the header avatar is in the described text",
+      "footer.action is a role=menuitem kit Button, last in arrow order; Home and End include it",
+      "Danger items are never colour alone: an icon and a verb label carry the tone; keep them in their own last group",
+      "triggerStyle avatar and account: aria-haspopup=menu, aria-expanded, aria-controls; the Avatar is aria-hidden and the presence word joins the accessible name",
+      "Shortcut chip text is muted in menus so the label leads"
     ]
   },
   "doNot": [
@@ -265,14 +298,20 @@
     "Do not invent DropdownMenuSub — nest groups on the item, one level",
     "Do not invent CheckboxItem or RadioItem cousins — compose kit Checkbox on the item",
     "Do not use radix, cmdk, or @base-ui/react",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not fake a header with a disabled item or a heading-only group — use header",
+    "Do not put a kit Switch or Button inside an item — use switch, or footer.action for a full-width button",
+    "Do not hand-build an avatar or account menu trigger — use triggerStyle avatar or account with triggerAccount",
+    "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect"
   ],
   "contains": [
     "button",
     "checkbox",
     "input",
     "badge",
-    "tag"
+    "tag",
+    "avatar",
+    "switch"
   ],
   "snippet": "<DropdownMenu\n  trigger=\"Open\"\n  groups={[{\n    heading: \"My Account\",\n    items: [\n      { id: \"profile\", label: \"Profile\", shortcut: \"⇧⌘P\" },\n      { id: \"invite\", label: \"Invite users\", submenu: [{ items: [{ id: \"email\", label: \"Email\" }] }] },\n    ],\n  }]}\n  onSelect={(id) => {}}\n/>"
 }
