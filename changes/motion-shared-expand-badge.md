@@ -1,7 +1,7 @@
 ### Added
 
 - **`--motion-enter-blur` token.** The light blur (4px) that kit content sharpens out of when it arrives or opens. It drops to 0 under `prefers-reduced-motion`.
-- **Badge crossfades its text when it changes.** A text badge that goes from Running to Done (new words, icon or tone) fades the old words out and the new ones in through BlurCrossfade. A badge that doesn't change renders the same markup as before.
+- **Badge crossfades its text when it changes.** A text badge that goes from Running to Done (new words, icon or tone) fades the old words out and the new ones in through BlurCrossfade, while the badge's width glides to the new label on the same timing, so it never flashes wide and then snaps. A badge that doesn't change renders the same markup as before. Under reduced motion the label swaps at once.
 
 ### Changed
 

@@ -238,3 +238,16 @@
 .badge .crossfade > * {
   gap: var(--space-1);
 }
+
+/* The outgoing label shares the grid cell but takes no width, so the cell (and the badge) size to the
+   incoming label while the badge's width glides there; it sits at the start and the badge clips it. */
+.badge .crossfade > [inert] {
+  justify-content: flex-start;
+  width: 0;
+  min-width: 0;
+  overflow: visible;
+}
+
+.badge:has(.crossfade[data-swapping]) {
+  overflow: clip;
+}
