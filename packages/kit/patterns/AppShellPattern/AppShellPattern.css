@@ -250,13 +250,6 @@
 /* Account row in the nav footer: SideNav.Account fills, the menu trigger sits at the end. */
 .app-shell-pattern__account {
   display: flex;
-  align-items: center;
-  gap: var(--space-stack-2xs);
-  min-width: 0;
-}
-
-.app-shell-pattern__account-card {
-  flex: 1 1 auto;
   min-width: 0;
 }
 

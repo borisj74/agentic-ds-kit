@@ -19,7 +19,7 @@ import type { AppHeaderProps } from "../../ui/AppHeader";
 import { Button } from "../../ui/Button";
 import { Drawer } from "../../ui/Drawer";
 import { DropdownMenu } from "../../ui/DropdownMenu";
-import type { DropdownMenuGroup } from "../../ui/DropdownMenu";
+import type { DropdownMenuGroup, DropdownMenuItem } from "../../ui/DropdownMenu";
 import { Command } from "../../ui/Command";
 import type { CommandGroup } from "../../ui/Command";
 import { Input } from "../../ui/Input";
@@ -82,7 +82,7 @@ export interface AppShellAccount {
   initials?: string;
   /** Avatar presence mark (online, away, offline); the word joins the name for screen readers. */
   presence?: SideNavPresence;
-  /** DropdownMenu groups, e.g. Settings, a Theme submenu, Sign out. */
+  /** DropdownMenu groups, e.g. Settings, a Theme submenu, Sign out. An item with id "sign-out" moves to the panel footer as its full-width action. */
   menu: DropdownMenuGroup[];
   /** (id) => void for a picked menu item. */
   onSelect?: (id: string) => void;
@@ -458,24 +458,44 @@ function footerRows(footer: AppShellNav["footer"]): SideNavItemData[] | null {
   return isRow(footer) ? [footer] : null;
 }
 
-/** SideNav.Account (avatar, name, email) with a kit DropdownMenu of account actions beside it. */
+/** The menu without its "sign-out" item, and that item (the panel footer's action) when there is one. */
+function splitSignOut(menu: DropdownMenuGroup[]): { groups: DropdownMenuGroup[]; signOut?: DropdownMenuItem } {
+  let signOut: DropdownMenuItem | undefined;
+  const groups = menu
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (item.id !== SIGN_OUT) return true;
+        signOut = item;
+        return false;
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+  return { groups, signOut };
+}
+
+const SIGN_OUT = "sign-out";
+
+/**
+ * The signed-in person's kit DropdownMenu: the round avatar trigger on the rail, the full account
+ * card (avatar, name, secondary line) when the nav is open or in the Drawer. The panel header shows
+ * the name and secondary line; a "sign-out" menu item becomes the footer action.
+ */
 function AccountMenu({ name, secondary, src, initials, presence, menu, onSelect, menuLabel = "Account menu" }: AppShellAccount) {
   const { rail } = useSideNav();
+  const { groups, signOut } = splitSignOut(menu);
   return (
     <div className="app-shell-pattern__account">
-      <SideNavAccount className="app-shell-pattern__account-card" name={name} secondary={secondary} src={src} initials={initials} presence={presence} />
-      {rail ? null : (
-        <DropdownMenu
-          appearance="ghost"
-          mode="neutral"
-          size="sm"
-          iconStart="ChevronsUpDown"
-          ariaLabel={menuLabel}
-          align="end"
-          groups={menu}
-          onSelect={onSelect}
-        />
-      )}
+      <DropdownMenu
+        triggerStyle={rail ? "avatar" : "account"}
+        triggerAccount={{ name, secondary, src, initials, presence }}
+        ariaLabel={rail ? menuLabel : undefined}
+        align="start"
+        header={{ name, secondary }}
+        groups={groups}
+        footer={signOut ? { action: { id: signOut.id, label: signOut.label, icon: signOut.icon ?? "LogOut" } } : undefined}
+        onSelect={onSelect}
+      />
     </div>
   );
 }
@@ -782,7 +802,7 @@ function ShellPropsNav({
     >
       {showHeader && !inDrawer ? (
         <SideNavHeader>
-          {workspace ? (
+          {workspace && nav.variant !== "rail-subnav" ? (
             <WorkspaceSwitcher workspace={workspace} />
           ) : (
             (nav.header ?? <SideNavBrand title={brandTitle(nav.title, subtitle)} mark={nav.mark} markIcon={nav.markIcon} />)

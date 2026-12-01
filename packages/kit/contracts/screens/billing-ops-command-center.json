@@ -118,7 +118,7 @@
       "type": "object",
       "required": false,
       "shape": "{ name: string, email?: string, src?: string }",
-      "note": "Account row at the foot of the app nav."
+      "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer; Sign out is a sample and only closes the menu)."
     },
     "loading": {
       "type": "boolean",

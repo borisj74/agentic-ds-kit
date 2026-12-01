@@ -170,7 +170,7 @@
       "type": "object",
       "required": false,
       "shape": "{ name, email?, src? }",
-      "note": "Account row at the foot of the app nav."
+      "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer; Sign out is a sample and only closes the menu)."
     },
     "onNavigate": {
       "type": "function",

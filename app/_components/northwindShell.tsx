@@ -24,8 +24,8 @@ function withActive(items: SideNavItemData[], active: NorthwindNavId): SideNavIt
 }
 
 /**
- * The dashboard's Northwind shell (workspace switcher, Quick actions, Notifications, nav, account)
- * with a Settings row added and `active` as the current row, so every pattern preview reads as
+ * The dashboard's Northwind shell (Quick actions, Notifications, nav, account; the workspace
+ * switcher in the Drawer) on the rail-subnav SideNav, with a Settings row added and `active` as the current row, so every pattern preview reads as
  * one product. Pass it whole to AppShellPattern, or to a pattern's `shell` prop.
  */
 export function northwindShell(active: NorthwindNavId): Omit<AppShellPatternProps, "children"> {
@@ -36,6 +36,8 @@ export function northwindShell(active: NorthwindNavId): Omit<AppShellPatternProp
     workspace: { ...(DASHBOARD_DEMO_SHELL.workspace as AppShellWorkspace), mark: <DemoLogo /> },
     nav: {
       ...nav,
+      // The playground's one nav: a fixed icon rail, with Billing's rows in the sub-nav column.
+      variant: "rail-subnav",
       markIcon: <DemoLogo onBrand />,
       items: withActive([...(nav.items ?? []), SETTINGS_ROW], active),
     },

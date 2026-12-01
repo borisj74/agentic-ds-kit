@@ -1,5 +1,5 @@
-/* Shared app nav for the screens: the same chrome as the Northwind app shell example
-   (workspace switcher, Quick actions with the ⌘K hint, grouped rows, account row). */
+/* Shared app nav for the screens: a rail-subnav SideNav (logo mark, Quick actions with the ⌘K hint,
+   icon rows, account menu); the workspace switcher shows in the Drawer. */
 
 .logo {
   display: block;
@@ -7,6 +7,18 @@
   height: var(--space-5);
   width: auto;
   color: var(--icon-brand);
+}
+
+/* On the brand mark: smaller, in the mark's foreground colour. */
+.logoOnBrand {
+  height: var(--space-4);
+  color: currentColor;
+}
+
+/* Account menu at the foot: the trigger fills the row (the card in the Drawer, the avatar on the rail). */
+.account {
+  display: flex;
+  min-width: 0;
 }
 
 /* Workspace switcher in the top row: takes the room before the collapse Toggle. */

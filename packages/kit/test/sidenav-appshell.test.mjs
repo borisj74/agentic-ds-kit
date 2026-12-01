@@ -336,4 +336,18 @@ describe("app-shell pattern source", () => {
     assert.match(source, /size="md"\s+iconStart="Search"/);
     assert.doesNotMatch(source, /iconStart="Zap"/);
   });
+  test("the account menu is one kit DropdownMenu: avatar trigger on the rail, account card when open", () => {
+    assert.match(source, /triggerStyle=\{rail \? "avatar" : "account"\}/);
+    assert.match(source, /header=\{\{ name, secondary \}\}/);
+    assert.doesNotMatch(source, /app-shell-pattern__account-card/);
+  });
+
+  test("a sign-out menu item becomes the panel footer action", () => {
+    assert.match(source, /const SIGN_OUT = "sign-out"/);
+    assert.match(source, /footer=\{signOut \? \{ action:/);
+  });
+
+  test("a rail-subnav nav shows the brand mark; the workspace switcher stays for the Drawer", () => {
+    assert.match(source, /workspace && nav\.variant !== "rail-subnav"/);
+  });
 });

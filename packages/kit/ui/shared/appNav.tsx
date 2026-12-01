@@ -9,7 +9,7 @@ import type { DropdownMenuGroup } from "../DropdownMenu";
 import { Input } from "../Input";
 import { Modal } from "../Modal";
 import {
-  SideNavAccount,
+  SideNavBrand,
   SideNavFooter,
   SideNavHeader,
   SideNavItem,
@@ -17,25 +17,28 @@ import {
   SideNavRoot,
   SideNavSection,
   SideNavSlot,
-  SideNavToggle,
+  SideNavSubNav,
   useSideNav,
 } from "../SideNav";
 import { cx } from "./cx";
 import styles from "./appNav.module.css";
 
 /**
- * The shared app nav the screens render: the same chrome as the Northwind app shell example
- * (logo and workspace switcher, Quick actions with ⌘K, grouped rows with counts and an
- * expandable group, the account row at the foot). Internal: each screen passes its own rows,
- * its active row and its workspace and user props; the sample values below are only defaults.
+ * The shared app nav the screens render: a kit SideNav with variant rail-subnav. The rail holds the
+ * logo mark, Quick actions (⌘K) and the icon rows; a group fills the SideNav.SubNav column with its
+ * rows; the account menu sits at the foot. In the narrow Drawer it is one expanded column with the
+ * workspace switcher. Internal: each screen passes its own rows, its active row and its workspace
+ * and user props; the sample values below are only defaults.
  */
 
-/** The Northwind sample logo. Fills with the brand icon colour; sized by the kit or by its own class. */
+/** The Northwind sample logo. Fills with the brand icon colour, or with currentColor on the brand mark (`onBrand`). */
 export function NorthwindLogo({
   className,
+  onBrand = false,
 }: {
   className?: string;
   size?: number | string;
+  onBrand?: boolean;
 }) {
   return (
     <svg
@@ -43,7 +46,7 @@ export function NorthwindLogo({
       aria-hidden="true"
       focusable="false"
       fill="currentColor"
-      className={cx(styles.logo, className)}
+      className={cx(styles.logo, onBrand && styles.logoOnBrand, className)}
     >
       <path d="M27.7696 33.9423L19.6599 20.6719L9.82994 38.4886L0 56.3054H15.7279L27.7696 33.9423Z" />
       <path d="M29.4812 1.44167L22.3329 16.7865L46.3377 56.2469L62.666 56.2469L29.4812 1.44167Z" />
@@ -102,6 +105,7 @@ export interface AppNavProps {
 }
 
 const QUICK_ACTIONS = "Quick actions";
+const ACCOUNT_GROUPS: DropdownMenuGroup[] = [{ items: [{ id: "settings", label: "Settings", icon: "Settings" }] }];
 
 /** Every leaf row, for the Quick actions command menu. */
 function leaves(rows: AppNavRow[]): AppNavRow[] {
@@ -119,6 +123,41 @@ function Switcher({ workspace }: { workspace: AppNavProps["workspace"] }) {
         iconStart={workspace.icon ?? NorthwindLogo}
         iconEnd="ChevronsUpDown"
         groups={workspaceMenu(workspace.name)}
+      />
+    </span>
+  );
+}
+
+/**
+ * The signed-in user's menu at the foot of the nav. On the rail: the round avatar trigger, named by
+ * the user's name; in the Drawer: the full account card. Header shows the name and email; Settings goes to the screen's
+ * Settings row when it has one; Sign out is the footer action (a sample: the screens take no
+ * sign-out callback, so it only closes the menu).
+ */
+function AccountMenu({
+  user,
+  destinations,
+  onNavigate,
+}: {
+  user: AppNavProps["user"];
+  /** Every leaf row id, so a menu item only navigates where the screen has that row. */
+  destinations: string[];
+  onNavigate: (id: string) => void;
+}) {
+  const { rail } = useSideNav();
+  const account = { name: user.name, secondary: user.email, src: user.src };
+  return (
+    <span className={styles.account}>
+      <DropdownMenu
+        triggerStyle={rail ? "avatar" : "account"}
+        triggerAccount={account}
+        align="start"
+        header={{ name: user.name, secondary: user.email }}
+        groups={ACCOUNT_GROUPS}
+        footer={{ action: { id: "sign-out", label: "Sign out", icon: "LogOut" } }}
+        onSelect={(id) => {
+          if (destinations.includes(id)) onNavigate(id);
+        }}
       />
     </span>
   );
@@ -223,13 +262,14 @@ export function AppNav({
     </SideNavItem>
   );
 
+  const leafRows = leaves([
+    ...groups.flatMap((group) => group.rows),
+    ...(footer ?? []),
+  ]);
   const commandGroups: CommandGroup[] = [
     {
       heading: "Go to",
-      items: leaves([
-        ...groups.flatMap((group) => group.rows),
-        ...(footer ?? []),
-      ]).map((item) => ({
+      items: leafRows.map((item) => ({
         id: item.id,
         label: item.label,
         icon: item.icon,
@@ -239,11 +279,10 @@ export function AppNav({
 
   return (
     <>
-      <SideNavRoot aria-label={label} radius={inDrawer ? "md" : "none"}>
+      <SideNavRoot aria-label={label} radius={inDrawer ? "md" : "none"} variant="rail-subnav">
         {inDrawer ? null : (
           <SideNavHeader>
-            <Switcher workspace={workspace} />
-            <SideNavToggle />
+            <SideNavBrand title={workspace.name} markIcon={workspace.icon ?? <NorthwindLogo onBrand />} />
           </SideNavHeader>
         )}
         {inDrawer ? (
@@ -268,12 +307,13 @@ export function AppNav({
           {footer?.length ? (
             <SideNavSection>{footer.map(row)}</SideNavSection>
           ) : null}
-          <SideNavAccount
-            name={user.name}
-            secondary={user.email}
-            src={user.src}
+          <AccountMenu
+            user={user}
+            destinations={leafRows.map((item) => item.id)}
+            onNavigate={onNavigate}
           />
         </SideNavFooter>
+        <SideNavSubNav />
       </SideNavRoot>
       <Modal
         open={searchOpen}
