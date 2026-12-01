@@ -80,12 +80,37 @@ function masterCode(side: DrawerSide, size: DrawerSize, showDescription: boolean
   return lines.join("\n");
 }
 
+// The one solid primary Button in this file. Both footers render their main
+// action through it, so each open drawer shows exactly one primary.
+function FooterPrimary({
+  pill = false,
+  onClick,
+  children,
+}: {
+  pill?: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <Button
+      appearance="solid"
+      mode="primary"
+      size={pill ? "lg" : "sm"}
+      shape={pill ? "pill" : "default"}
+      block={pill}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  );
+}
+
 function DeliveryFooter({ onClose }: { onClose: () => void }) {
   return (
     <>
-      <Button appearance="solid" mode="primary" size="lg" shape="pill" block onClick={onClose}>
+      <FooterPrimary pill onClick={onClose}>
         Confirm Delivery Time
-      </Button>
+      </FooterPrimary>
       <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={onClose}>
         Cancel
       </Button>
@@ -120,9 +145,7 @@ function Actions({
       <Button appearance="outline" mode="neutral" size="sm" onClick={onClose}>
         Cancel
       </Button>
-      <Button appearance="solid" mode="primary" size="sm" onClick={onClose}>
-        Save
-      </Button>
+      <FooterPrimary onClick={onClose}>Save</FooterPrimary>
     </ButtonGroup>
   );
 }
@@ -186,7 +209,7 @@ export function DrawerDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Button appearance="solid" mode="primary" size="md" onClick={() => setOpen(true)}>
+                  <Button appearance="outline" mode="neutral" size="md" onClick={() => setOpen(true)}>
                     Pick a delivery time
                   </Button>
                 </div>
@@ -398,7 +421,7 @@ function Variant({
       <h2 className={styles.exampleTitle}>{title}</h2>
       <div className={styles.exampleCanvas}>
         <div className={styles.previewRow}>
-          <Button appearance="solid" mode="primary" size="md" onClick={onOpen}>
+          <Button appearance="outline" mode="neutral" size="md" onClick={onOpen}>
             Open drawer
           </Button>
         </div>
