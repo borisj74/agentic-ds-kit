@@ -16231,6 +16231,153 @@
       }
     },
     {
+      "id": "eval-compare",
+      "group": "screen",
+      "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts over the case table (a pass, fail or error Badge for each version, score and cost change), a case Drawer with the input, both outputs as a split InlineDiff and the grader note (the expected answer and why it passed or failed), and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+      "useWhen": [
+        "a new prompt, model or tool version ran on the same fixed cases as the live one and a person decides whether to roll it out",
+        "the decision needs the gain, the cost and the regression risk side by side, with every case one click away",
+        "you want the whole page done, with running, loading, empty and error states, and only need to pass the run and callbacks"
+      ],
+      "doNotUseWhen": [
+        "the eval inside your own page or panel — EvalSuite",
+        "a live traffic split between variants — ExperimentCard",
+        "one run's steps and metrics — RunDetail",
+        "approving an agent's plan before it runs — PlanReviewScreen"
+      ],
+      "doNot": [
+        "Do not copy the screen's parts into a local cousin; change it through its props or compose EvalSuite yourself",
+        "Do not wrap it in an app shell or another main",
+        "Do not add a second solid primary Button; Promote on the ApprovalCard is the only one (Run eval in the empty state)",
+        "Do not offer Promote while a regression is unreviewed",
+        "Do not add a Regressions tile to the strip; the view tabs carry the counts",
+        "Do not show results, deltas or the live version by colour alone",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "run": {
+          "type": "object",
+          "required": false,
+          "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. Sample Collections agent A vs B on 50 invoices when omitted."
+        },
+        "view": {
+          "type": "enum",
+          "values": [
+            "regressions",
+            "improvements",
+            "all"
+          ],
+          "required": false,
+          "note": "Which cases the table shows. Uncontrolled when omitted: Regressions while a regression waits for review, else All."
+        },
+        "onViewChange": {
+          "type": "function",
+          "required": false,
+          "note": "(view) => void."
+        },
+        "onRunEval": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Run eval, the solid primary of the empty state (kit Empty first-use)."
+        },
+        "onRerun": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Re-run, outline, in the block footer."
+        },
+        "onAcceptExpected": {
+          "type": "function",
+          "required": false,
+          "note": "(caseId) => void. Accept as new expected in the case Drawer. The screen marks the case reviewed."
+        },
+        "onFlag": {
+          "type": "function",
+          "required": false,
+          "note": "(caseId) => void. Flag case in the case Drawer. The screen marks the case reviewed."
+        },
+        "onPromote": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Promote <candidate> on the ApprovalCard, the page's one solid primary (or ⌘/Ctrl+Enter in the card). The screen shows the live state and a Toast with Undo."
+        },
+        "onKeepCurrent": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Keep <baseline> on the ApprovalCard (outline, or Escape in the card)."
+        },
+        "onUndoPromote": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Undo on the promoted Toast. The decision goes back to pending."
+        },
+        "workspace": {
+          "type": "object",
+          "required": false,
+          "note": "App nav brand (and the Drawer title below --grid-breakpoint-md). Northwind when omitted."
+        },
+        "user": {
+          "type": "object",
+          "required": false,
+          "note": "Account row at the foot of the app nav. Example person when omitted."
+        },
+        "onNavigate": {
+          "type": "function",
+          "required": false,
+          "note": "(destination) => void. destination is \"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\" (app nav rows; \"agents\" also from the breadcrumb)."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Nav and PageHeader stay; Skeletons for the strip, the table and the decision (one Loading eval label); main is aria-busy."
+        },
+        "empty": {
+          "type": "boolean",
+          "default": false,
+          "note": "Kit Empty (first-use) \"No eval runs yet\" with the solid Run eval in place of the results. Also shown when run.cases is []."
+        },
+        "error": {
+          "type": "object",
+          "required": false,
+          "note": "The run failed to load: kit LoadError (lg) with the message, the reference and Try again in place of the results."
+        },
+        "onRetry": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Try again on the LoadError."
+        },
+        "simulate": {
+          "type": "string",
+          "values": [
+            "live",
+            "default",
+            "loading",
+            "empty",
+            "running",
+            "regression",
+            "promoted",
+            "error"
+          ],
+          "required": false,
+          "note": "Demo only. \"live\" plays the sample story (the run fills in while the strip ticks, it ends with one regression and the table opens on it, the regression is reviewed and the decision docks, then B is promoted and goes live) and holds the last beat; a page state id shows that state still. The story's sample data wins over data props; callbacks still fire. With prefers-reduced-motion the last beat shows at once."
+        },
+        "simulatePaused": {
+          "type": "boolean",
+          "default": false,
+          "note": "Demo only. Holds the live story on its current beat; false plays on from there. The story also waits while the tab is hidden."
+        },
+        "onSimulateEnd": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Demo only. The live story reached its last beat (at once with reduced motion)."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "note": "On the root layout-shell."
+        }
+      }
+    },
+    {
       "id": "incident-timeline",
       "group": "screen",
       "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line with the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the start time, the duration in mono (Open 44m, counting once a minute; Resolved in 3h 06m) and the owner's Avatar and name. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a Scoreboard: charges not sent, at risk, customers affected and recovered so far with a Meter. Then the timeline as the hero, beside the details rail (layout-split--primary): a Card with ActivityFeed variant agent, newest first, every system event, agent action, person's action and comment on one rail with a mono time column; the Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event has Open: a right Drawer with the reason, who, when and phase, the agent's ToolCallCard, the payload and a logs summary in CodeSnippets; the proposal event opens the kit ApprovalCard instead. The rail is a Card with Tabs: Affected (ListView of customers with charges, amount and a status Badge Not sent, Retrying, Recovered or Declined), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",

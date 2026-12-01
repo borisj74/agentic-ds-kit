@@ -4,6 +4,7 @@ import { AgentChatWorkspaceDemo } from "./AgentChatWorkspaceDemo";
 import { AgentsListDemo } from "./AgentsListDemo";
 import { BillingOpsCommandCenterDemo } from "./BillingOpsCommandCenterDemo";
 import { IncidentTimelineDemo } from "./IncidentTimelineDemo";
+import { EvalCompareDemo } from "./EvalCompareDemo";
 import { CustomerDetailDemo } from "./CustomerDetailDemo";
 import { AuditLogDemo } from "./AuditLogDemo";
 import { NotificationsInboxDemo } from "./NotificationsInboxDemo";
@@ -25,6 +26,7 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState; li
   "agents-list": AgentsListDemo,
   "billing-ops-command-center": BillingOpsCommandCenterDemo,
   "incident-timeline": IncidentTimelineDemo,
+  "eval-compare": EvalCompareDemo,
   "customer-detail": CustomerDetailDemo,
   "audit-log": AuditLogDemo,
   "notifications-inbox": NotificationsInboxDemo,
@@ -36,4 +38,4 @@ export const SCREEN_DEMOS: Record<string, ComponentType<{ state: ScreenState; li
 };
 
 /** Screens whose demo plays a story (the screen's `simulate="live"`): their state switch leads with Live, the default. */
-export const SCREEN_STORIES: ReadonlySet<string> = new Set(["agent-chat-workspace", "incident-timeline"]);
+export const SCREEN_STORIES: ReadonlySet<string> = new Set(["agent-chat-workspace", "eval-compare", "incident-timeline"]);
