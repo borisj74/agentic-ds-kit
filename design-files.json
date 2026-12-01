@@ -22,6 +22,26 @@
       "pages": {
         "playground": "p-1-0",
         "archive": "p-2-0"
+      },
+      "sections": {
+        "A · Run console": {
+          "label": "4CV-0",
+          "rows": [
+            "Running",
+            "Waiting for approval",
+            "Error",
+            "Empty",
+            "Done"
+          ],
+          "columns": [
+            "1440 Light",
+            "1440 Dark",
+            "390 Light",
+            "390 Dark",
+            "390 Light drawer",
+            "390 Dark drawer"
+          ]
+        }
       }
     },
     "folders": {
