@@ -6,7 +6,7 @@
       "name": "Nistha DS",
       "role": "Master boards mirrored from code, plus Playground and Archive for explorations.",
       "pages": {
-        "foundations": null,
+        "foundations": "p-1-0",
         "components": null,
         "blocks": null,
         "patterns": null,
@@ -86,7 +86,7 @@
   "typeSpecimen": {
     "page": "foundations",
     "boardName": "Typography · Specimen",
-    "nodeId": null
+    "nodeId": "1-0"
   },
   "boards": {}
 }

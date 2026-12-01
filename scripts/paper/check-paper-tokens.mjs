@@ -76,13 +76,17 @@ try {
     const styleMap = styles.styles ?? styles;
     const gapTokens = new Set(knownGaps.map((g) => String(g.value)));
     for (const [entry, id] of ids) {
-      for (const line of diffSpecimenNode(entry, styleMap[id])) {
+      for (const line of diffSpecimenNode(entry, styleMap[id], current)) {
         // The known weight gap shows up here too; report it, don't fail on it.
         if (/fontWeight: repo (\S+)/.test(line) && gapTokens.has(line.match(/fontWeight: repo (\S+)/)[1])) console.log(`! Known gap:${line.trim()}`);
         else lines.push(line);
       }
     }
     report(`Type specimen matches the repo (${entries.length} styles)`, lines);
+    const untracked = entries.filter((e) => e.missing.length);
+    if (untracked.length) {
+      console.log(`! No repo token for ${[...new Set(untracked.flatMap((e) => e.missing))].join(", ")} on ${untracked.length} styles (left unset in Paper): ${untracked.map((e) => e.node).join(", ")}`);
+    }
   }
 } finally {
   paper.close();

@@ -76,10 +76,21 @@ test("sameValue tolerates hex rounding and quote style", () => {
   assert.ok(!sameValue("spacing", "4px", "8px"));
 });
 
-test("type specimen fails on type drift", () => {
+test("type specimen fails on type drift and wrong token bindings", () => {
   const [body] = typeSpecimen(CSS);
   assert.equal(body.node, "type-size-body");
-  assert.deepEqual(diffSpecimenNode(body, { fontSize: "16px", lineHeight: "24px", fontWeight: "400", fontFamily: "Geist" }), []);
-  const drift = diffSpecimenNode(body, { fontSize: "15px", lineHeight: "24px", fontWeight: "400", fontFamily: "Inter" });
-  assert.equal(drift.length, 2);
+  assert.deepEqual(body.missing, ["letterSpacing"], "no tracking token for body");
+  const paper = expectedTokens(CSS).tokens.map((t) => ({ name: t.name, value: t.alias ? `var(${t.alias})` : t.value }));
+  const bound = {
+    fontFamily: "var(--type-family-body)",
+    fontSize: "var(--type-size-body)",
+    fontWeight: "var(--type-weight-body)",
+    lineHeight: "var(--type-line-body)",
+  };
+  assert.deepEqual(diffSpecimenNode(body, bound, paper), []);
+  // Wrong value behind the right token.
+  const drifted = paper.map((t) => (t.name === "--type-size-body" ? { ...t, value: "15px" } : t));
+  assert.equal(diffSpecimenNode(body, bound, drifted).length, 1);
+  // Right value, but a literal instead of the token.
+  assert.equal(diffSpecimenNode(body, { ...bound, fontSize: "16px" }, paper).length, 1);
 });

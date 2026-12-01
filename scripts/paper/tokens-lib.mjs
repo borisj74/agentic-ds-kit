@@ -350,51 +350,91 @@ export function formatDiff(diff, { knownGaps = [] } = {}) {
 
 /**
  * The Type specimen board: one text node per `--type-size-*` token, named like the token without
- * the dashes (`type-size-body`). Each entry lists the computed styles the node must show.
- * Only properties the kit defines for that size are checked; the family follows the role.
+ * the dashes (`type-size-body`). Each node applies the full type style from tokens, picked in
+ * this order for each property:
+ *   1. the token for that size (`--type-line-body-md` for `--type-size-body-md`),
+ *   2. the token for the size it aliases (`--type-size-body` is `var(--type-size-body-md)`),
+ *      then the size family without its step (`overline-xs` → `overline`),
+ *   3. the role token: heading sizes (heading, display, title) use the heading weight and
+ *      tracking; code and overline use the code family and weight; the rest use body.
+ * A property with no token on any step is listed in `missing` and left unset on the node.
+ * `expect` holds the resolved values the node's computed styles must show.
  */
 export function typeSpecimen(css) {
   const { light } = readThemes(css);
   const value = (name) => (light[name] == null ? undefined : resolve(light, light[name]));
+  const has = (name) => light[name] != null;
   const entries = [];
   for (const name of Object.keys(light)) {
     const m = name.match(/^--type-size-(.+)$/);
     if (!m) continue;
     const key = m[1];
+    const alias = String(light[name]).match(/^var\(--type-size-([\w-]+)\)$/)?.[1];
+    // `overline-xs` also tries `overline`: some style tokens are set once per family of sizes.
+    const base = key.replace(/-(2xs|xs|sm|md|lg|xl|2xl|\d)$/, "");
+    const keys = [...new Set([key, alias, base].filter(Boolean))];
     const role = /^(heading|display|title)/.test(key) ? "heading" : /^(code|overline)/.test(key) ? "code" : "body";
-    const familyToken = role === "heading" ? "--type-family-heading" : role === "code" ? "--type-family-code" : "--type-family-body";
-    const expect = { fontSize: paperValue("fontSize", value(name)) };
-    const family = value(familyToken);
-    if (family) expect.fontFamily = paperValue("fontFamily", family);
-    const line = value(`--type-line-${key}`);
-    if (line) expect.lineHeight = paperValue("lineHeight", line);
-    const weight = value(`--type-weight-${key}`) ?? (role === "heading" ? value("--type-weight-heading") : value("--type-weight-body"));
-    if (weight) expect.fontWeight = paperValue("fontWeight", weight);
-    const tracking = value(`--type-tracking-${key}`);
-    if (tracking) expect.letterSpacing = tracking;
-    entries.push({ node: name.slice(2), tokens: { size: name }, expect });
+    const first = (prefix, roleToken) => {
+      for (const k of keys) if (has(`${prefix}${k}`)) return `${prefix}${k}`;
+      return roleToken && has(roleToken) ? roleToken : undefined;
+    };
+    const tokens = {
+      fontFamily: first("--type-family-", role === "heading" ? "--type-family-heading" : role === "code" ? "--type-family-code" : "--type-family-body"),
+      fontSize: name,
+      fontWeight: first("--type-weight-", role === "heading" ? "--type-weight-heading" : role === "code" ? "--type-weight-code" : "--type-weight-body"),
+      lineHeight: first("--type-line-", undefined),
+      letterSpacing: first("--type-tracking-", role === "heading" ? "--type-tracking-heading" : undefined),
+    };
+    const missing = Object.entries(tokens).filter(([, t]) => !t).map(([prop]) => prop);
+    const expect = {};
+    for (const [prop, token] of Object.entries(tokens)) {
+      if (!token) continue;
+      const v = value(token);
+      expect[prop] = prop === "letterSpacing" ? v : paperValue(STYLE_TYPES_FOR_VALUE[prop], v);
+    }
+    entries.push({ node: name.slice(2), tokens, missing, expect });
   }
   return entries;
 }
 
+const STYLE_TYPES_FOR_VALUE = { fontFamily: "fontFamily", fontSize: "fontSize", fontWeight: "fontWeight", lineHeight: "lineHeight" };
+
 const STYLE_TYPES = { fontSize: "fontSize", lineHeight: "lineHeight", fontWeight: "fontWeight", letterSpacing: "letterSpacing", fontFamily: "fontFamily" };
 
-/** Compares one specimen entry with a node's computed styles. Returns mismatch lines. */
-export function diffSpecimenNode(entry, styles) {
+/**
+ * Compares one specimen entry with a node's computed styles. Paper reports token-bound styles as
+ * `var(--name)`, so `paperTokens` (Paper's own token list) resolves them, and the bound token
+ * name must be the one the repo style uses. Returns mismatch lines.
+ */
+export function diffSpecimenNode(entry, styles, paperTokens = []) {
+  const map = Object.fromEntries(paperTokens.map((t) => [t.name, String(t.value)]));
   const lines = [];
   for (const [prop, want] of Object.entries(entry.expect)) {
     const kebab = prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    let got = styles?.[prop] ?? styles?.[kebab];
-    if (got == null) {
-      lines.push(`  − ${entry.node}: no computed ${prop} (repo ${want})`);
+    const raw = styles?.[prop] ?? styles?.[kebab];
+    if (raw == null) {
+      lines.push(`  − ${entry.node} ${prop}: not set (repo ${entry.tokens?.[prop] ?? want} = ${want})`);
       continue;
     }
-    if (prop === "fontFamily") got = splitTop(String(got))[0];
-    if (prop === "letterSpacing" && /px$/.test(String(got)) && /em$/.test(String(want))) {
+    const bound = String(raw).match(/^var\((--[\w-]+)\)$/)?.[1];
+    const wantToken = entry.tokens?.[prop];
+    if (wantToken && bound !== wantToken) {
+      lines.push(`  ≠ ${entry.node} ${prop}: bound to ${bound ?? `literal ${raw}`}, repo style uses ${wantToken}`);
+    }
+    let got = resolve(map, String(raw));
+    if (prop === "fontFamily") got = splitTop(got)[0];
+    if (prop === "letterSpacing" && /px$/.test(got) && /em$/.test(String(want))) {
       const size = parseFloat(String(entry.expect.fontSize));
       got = `${Math.round((parseFloat(got) / size) * 1000) / 1000}em`;
     }
     if (!sameValue(STYLE_TYPES[prop], want, got)) lines.push(`  ≠ ${entry.node} ${prop}: repo ${want} · paper ${got}`);
+  }
+  for (const prop of entry.missing ?? []) {
+    const kebab = prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    const raw = styles?.[prop] ?? styles?.[kebab];
+    if (raw != null && raw !== "normal" && !/^0(px|em)?$/.test(String(raw))) {
+      lines.push(`  ≠ ${entry.node} ${prop}: set to ${raw}, but the repo has no token for it`);
+    }
   }
   return lines;
 }
