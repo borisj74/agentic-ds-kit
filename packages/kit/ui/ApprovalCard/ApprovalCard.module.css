@@ -10,7 +10,7 @@
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-surface-lg);
   font-family: var(--font-sans);
-  animation: approval-in var(--motion-duration-200) var(--motion-ease-out);
+  animation: approval-in var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 /* Risk Badge on the left, the countdown on the right. */
@@ -215,6 +215,7 @@
 @keyframes approval-in {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
   to {

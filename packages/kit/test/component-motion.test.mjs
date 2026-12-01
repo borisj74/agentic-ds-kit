@@ -35,6 +35,10 @@ let formatElapsed;
 let Chat;
 let Skeleton;
 let ThinkingAnimation;
+let Progress;
+let Tabs;
+let ApprovalCard;
+let NotificationStack;
 const mounted = [];
 
 before(async () => {
@@ -49,6 +53,10 @@ before(async () => {
   ({ Chat } = await import("../dist/ui/Chat/Chat.js"));
   ({ Skeleton } = await import("../dist/ui/Skeleton/Skeleton.js"));
   ({ ThinkingAnimation } = await import("../dist/ui/ThinkingAnimation/ThinkingAnimation.js"));
+  ({ Progress } = await import("../dist/ui/Progress/Progress.js"));
+  ({ Tabs } = await import("../dist/ui/Tabs/Tabs.js"));
+  ({ ApprovalCard } = await import("../dist/ui/ApprovalCard/ApprovalCard.js"));
+  ({ NotificationStack } = await import("../dist/ui/NotificationStack/NotificationStack.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -385,5 +393,43 @@ describe("ThinkingAnimation and Skeleton", () => {
     } finally {
       window.Element.prototype.animate = original;
     }
+  });
+});
+
+describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
+  test("Progress fill slides with a transform, not a width", () => {
+    const html = renderToStaticMarkup(h(Progress, { value: 40, ariaLabel: "Upload" }));
+    assert.match(html, /_fill_[^"]*" style="transform:translateX\(-60%\)"/);
+    assert.doesNotMatch(html, /style="width:40%"/);
+  });
+
+  test("Tabs line: the underline is a scaled one-pixel bar; no glide before the first placement", () => {
+    const items = [
+      { id: "a", label: "Overview", content: "A" },
+      { id: "b", label: "Usage", content: "B" },
+    ];
+    const html = renderToStaticMarkup(h(Tabs, { items, variant: "line", ariaLabel: "Sections" }));
+    assert.match(html, /_indicator_[^"]*"[^>]*style="transform:translate\(0px, 0px\) scaleX\(0\);width:1px/);
+    assert.doesNotMatch(html, /data-glide/);
+  });
+
+  test("ApprovalCard resolved while on screen rises in; resolved from the start does not", { skip }, async () => {
+    const base = { title: "Refund $240", action: { kind: "command", command: "stripe refunds create --amount 240" }, onApprove: () => {}, onDeny: () => {} };
+    const still = renderToStaticMarkup(h(ApprovalCard, { ...base, status: "approved" }));
+    assert.doesNotMatch(still, /_riseIn_/);
+    const container = await mount(h(ApprovalCard, { ...base, status: "pending" }));
+    await act(async () => mountedRoot().render(h(ApprovalCard, { ...base, status: "approved" })));
+    assert.match(container.querySelector("article").className, /_riseIn_/);
+  });
+
+  test("NotificationStack: first render still; an item that arrives is marked to glide in", { skip }, async () => {
+    const one = [{ id: "n1", title: "Payment failed", time: "09:42" }];
+    const two = [{ id: "n2", title: "Invoice paid", time: "09:50" }, ...one];
+    const container = await mount(h(NotificationStack, { items: one, inline: true }));
+    assert.equal(container.querySelector("[data-arrived]"), null);
+    await act(async () => mountedRoot().render(h(NotificationStack, { items: two, inline: true })));
+    const arrivedRows = [...container.querySelectorAll("[data-arrived]")];
+    assert.equal(arrivedRows.length, 1);
+    assert.match(arrivedRows[0].textContent, /Invoice paid/);
   });
 });

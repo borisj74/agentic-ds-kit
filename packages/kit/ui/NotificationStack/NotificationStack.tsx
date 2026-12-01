@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -16,6 +16,7 @@ import { NARROW_QUERY, useMediaQuery } from "../shared/useMediaQuery";
 import type { NotificationItem, NotificationStackProps, NotificationTone } from "./NotificationStack.types";
 import styles from "./NotificationStack.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 
 export type { NotificationStackProps, NotificationItem, NotificationTone, NotificationAction } from "./NotificationStack.types";
 
@@ -170,6 +171,11 @@ function Panel({
 }) {
   const titleId = useId();
   const [announce, setAnnounce] = useState("");
+  // Items that arrive while the panel is open open their height, so the rows below glide down
+  // instead of jumping; then their content rises in. The first render stays still.
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const arrived = useArrivals(items.map((item) => item.id));
+  useArrivalGlide(bodyRef, arrived);
   const ready = !loading && !error;
   const canMarkAll = Boolean(onMarkAll) && unread > 0 && ready;
   const markAll = () => {
@@ -200,7 +206,7 @@ function Panel({
         {announce}
       </span>
 
-      <div className={styles.body}>
+      <div ref={bodyRef} className={styles.body}>
         {loading ? (
           <div className={styles.loading}>
             {[0, 1, 2].map((row) => (
@@ -226,14 +232,14 @@ function Panel({
                 </h4>
                 <ul className={styles.list}>
                   {section.items.map((item) => (
-                    <Row key={item.id} item={item} onItemClick={onItemClick} onMarkRead={onMarkRead} />
+                    <Row key={item.id} item={item} arrived={arrived} onItemClick={onItemClick} onMarkRead={onMarkRead} />
                   ))}
                 </ul>
               </section>
             ) : (
               <ul key={`u${index}`} className={styles.list} aria-labelledby={sheet ? undefined : titleId} aria-label={sheet ? label : undefined}>
                 {section.items.map((item) => (
-                  <Row key={item.id} item={item} onItemClick={onItemClick} onMarkRead={onMarkRead} />
+                  <Row key={item.id} item={item} arrived={arrived} onItemClick={onItemClick} onMarkRead={onMarkRead} />
                 ))}
               </ul>
             ),
@@ -263,10 +269,12 @@ export function groupItems(items: NotificationItem[]): Array<{ heading?: string;
 
 function Row({
   item,
+  arrived,
   onItemClick,
   onMarkRead,
 }: {
   item: NotificationItem;
+  arrived: ReadonlyMap<string, number>;
   onItemClick?: (id: string) => void;
   onMarkRead?: (id: string) => void;
 }) {
@@ -301,7 +309,7 @@ function Row({
     onItemClick?.(item.id);
   };
   return (
-    <li className={styles.item}>
+    <li className={styles.item} {...arrivalProps(arrived, item.id)}>
       {onItemClick || onMarkRead ? (
         <button type="button" className={cx(styles.row, styles.rowButton)} onClick={handle}>
           {content}

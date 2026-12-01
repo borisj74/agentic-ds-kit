@@ -64,7 +64,7 @@ export function Tabs({
   const moreRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const tabWidths = useRef(new Map<string, number>());
-  const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
+  const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false, glide: false });
   const [visibleCount, setVisibleCount] = useState(items.length);
 
   const isMore = overflow === "more";
@@ -133,16 +133,18 @@ export function Tabs({
       const list = listRef.current;
       const active = selected ? tabRefs.current.get(selected) : undefined;
       if (!list || !active) {
-        setIndicator((current) => ({ ...current, ready: false }));
+        setIndicator((current) => ({ ...current, ready: false, glide: false }));
         return;
       }
-      setIndicator({
+      // The first placement lands in place; after that the underline glides between tabs.
+      setIndicator((current) => ({
         left: active.offsetLeft,
         top: active.offsetTop,
         width: active.offsetWidth,
         height: active.offsetHeight,
         ready: true,
-      });
+        glide: current.ready,
+      }));
     }
 
     update();
@@ -203,12 +205,22 @@ export function Tabs({
         <span
           className={styles.indicator}
           data-ready={indicator.ready ? "" : undefined}
+          data-glide={indicator.glide ? "" : undefined}
           aria-hidden
-          style={{
-            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
-            width: indicator.width,
-            height: indicator.height,
-          }}
+          style={
+            variant === "line"
+              ? {
+                  // A one-pixel bar scaled to the tab's width, so moving between tabs is transform only.
+                  transform: `translate(${indicator.left}px, ${indicator.top}px) scaleX(${indicator.width})`,
+                  width: 1,
+                  height: indicator.height,
+                }
+              : {
+                  transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+                  width: indicator.width,
+                  height: indicator.height,
+                }
+          }
         />
         {shown.map((item) => {
           const isSelected = item.id === selected;
@@ -267,6 +279,7 @@ export function Tabs({
       ) : null}
       {showPanel ? (
         <div
+          key={selectedItem.id}
           id={`${baseId}-panel-${selectedItem.id}`}
           role="tabpanel"
           className={styles.content}

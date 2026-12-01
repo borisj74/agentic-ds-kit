@@ -103,7 +103,8 @@
       "aria-valuetext is the percent, followed by the datatip when there is one",
       "indeterminate leaves out aria-valuenow and aria-valuetext, so screen readers hear it is busy, with no number",
       "The indeterminate segment stops sliding when the person prefers reduced motion; the bar shows a still, faint fill",
-      "The drawing is decorative; the percent and datatip text are hidden from screen readers because the progressbar already reads them"
+      "The drawing is decorative; the percent and datatip text are hidden from screen readers because the progressbar already reads them",
+      "The bar fill slides to its value with a transform on the enter timing; the track clips it. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

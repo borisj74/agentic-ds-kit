@@ -45,12 +45,13 @@
   flex: 1 1 0;
 }
 
+/* The fill spans the track and slides (transform only) to its value on the enter timing; the track clips the rest. */
 .fill {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 0;
+  inset-inline: 0;
   border-radius: var(--radius-control-sm);
-  transition: width var(--motion-expand-duration) var(--motion-expand-easing);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .slide {

@@ -162,7 +162,8 @@
       "focus uses the shared ring (canvas 1px, focus-ring 3px)",
       "entry motion is opacity and transform only, off under prefers-reduced-motion",
       "compact: the title h3 also reads the risk (e.g. \", High risk\") to screen readers; the same keys and aria-keyshortcuts apply",
-      "compact waitingSec: the m:ss value is role=timer with aria-live off, after the visible word waiting"
+      "compact waitingSec: the m:ss value is role=timer with aria-live off, after the visible word waiting",
+      "A card resolved while on screen: the resolved row rises in from a light blur where the card was. The card itself rises in on the enter timing. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

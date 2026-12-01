@@ -128,7 +128,8 @@
       "unread is a filled rail marker plus a New badge, never colour or weight alone; each row reads \"New. Payment failed. … 09:42.\" and the marker is aria-hidden",
       "Mark all read is announced in a polite status region and focus stays on it",
       "no count chip at zero",
-      "new items fade and drop in on transform and opacity, off under prefers-reduced-motion"
+      "new items fade and drop in on transform and opacity, off under prefers-reduced-motion",
+      "Items that arrive while the panel is open open their height (the shared arrival glide), so rows below glide down, then rise in from a light blur; the first render stays still. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

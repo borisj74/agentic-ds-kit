@@ -28,10 +28,28 @@
   /* UI line height so the track is as tall as a Button of the same size (md 40, sm 32). */
   line-height: var(--type-line-ui-sm);
   cursor: pointer;
-  transition:
-    background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    box-shadow var(--motion-interaction-duration) var(--motion-interaction-easing);
+  position: relative;
+  isolation: isolate;
+  transition: color var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+/* Each segment carries its own thumb; the old one fades out while the new one fades in, in place. */
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.item[data-state="checked"]::before {
+  opacity: 1;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .item:hover:not(:disabled):not([data-state="checked"]) {
@@ -39,9 +57,7 @@
 }
 
 .item[data-state="checked"] {
-  background: var(--bg-control);
   color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
 }
 
 /* Segments sit 2px apart inside the track, so the focus ring stays inside the focused segment instead of
@@ -72,7 +88,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item {
+  .item,
+  .item::before,
+  .item[data-state="checked"]::before {
     transition: none;
   }
 }

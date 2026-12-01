@@ -134,7 +134,8 @@
       "The action is at least 24px tall (WCAG 2.5.8).",
       "It fades in unless the person prefers reduced motion.",
       "built-in labels (dismiss) come from KitLabelsProvider; English by default",
-      "With progress the bar is a progressbar with aria-valuenow and the toast's title as its name."
+      "With progress the bar is a progressbar with aria-valuenow and the toast's title as its name.",
+      "It rises in from a light blur on the enter timing. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

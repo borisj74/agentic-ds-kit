@@ -14,6 +14,7 @@ import { handleReviewKeys } from "../shared/reviewKeys";
 import type { ApprovalCardAction, ApprovalCardProps, ApprovalCardRisk } from "./ApprovalCard.types";
 import styles from "./ApprovalCard.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
 
 export type {
   ApprovalCardProps,
@@ -124,6 +125,13 @@ export function ApprovalCard({
   const [countdownFrom, setCountdownFrom] = useState(countdownSec);
   const expireRef = useRef(onExpire ?? onDeny);
   const pending = status === "pending";
+  // A card resolved while on screen: the resolved row rises in where the card was.
+  const [wasPending, setWasPending] = useState(pending);
+  const [resolvedLive, setResolvedLive] = useState(false);
+  if (wasPending !== pending) {
+    setWasPending(pending);
+    setResolvedLive(wasPending && !pending);
+  }
   const counting = pending && countdownSec !== undefined && countdownSec > 0;
   const [waited, setWaited] = useState(waitingSec);
   const [waitedFrom, setWaitedFrom] = useState(waitingSec);
@@ -176,7 +184,7 @@ export function ApprovalCard({
         {...rest} {...nisthaAttr("approvalcard", rest)}
         as="article"
         ref={mergeRefs(focus.rowRef, ref)}
-        className={className}
+        className={cx(resolvedLive && motion.riseIn, className)}
         outcome={status === "approved" ? "yes" : status === "denied" ? "no" : "expired"}
         label={label}
         text={<span className={styles.mono}>{summaryOf(action)}</span>}

@@ -116,7 +116,8 @@
       "Roving tabindex with arrow keys",
       "Disabled tabs stay visible and are not selectable",
       "A count is read as part of the tab's name",
-      "The More menu trigger sits outside the tablist and lists hidden tabs as menu items"
+      "The More menu trigger sits outside the tablist and lists hidden tabs as menu items",
+      "line: after the first placement the underline glides to the selected tab (transform only, a one-pixel bar scaled to the tab). segmented: the old thumb fades out while the new one fades in, in place. The new panel sharpens in from a light blur. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [
