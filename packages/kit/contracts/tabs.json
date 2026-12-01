@@ -117,7 +117,7 @@
       "Disabled tabs stay visible and are not selectable",
       "A count is read as part of the tab's name",
       "The More menu trigger sits outside the tablist and lists hidden tabs as menu items",
-      "line: after the first placement the underline glides to the selected tab (transform only, a one-pixel bar scaled to the tab). segmented: the old thumb fades out while the new one fades in, in place. The new panel sharpens in from a light blur. No motion under prefers-reduced-motion"
+      "line: after the first placement the underline glides to the selected tab (transform only, a one-pixel bar scaled to the tab). segmented: the old thumb fades out while the new one fades in, in place. A panel mounts the first time its tab is shown and then stays mounted, hidden and inert (content-visibility), so its state and scroll survive a switch; the shown panel fades in, opacity only. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

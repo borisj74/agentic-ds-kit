@@ -8,6 +8,7 @@ import { Button } from "../Button";
 import type { ToastProps, ToastStatus } from "./Toast.types";
 import { cx } from "../shared/cx";
 import styles from "./Toast.module.css";
+import { useExit } from "../shared/useExit";
 import { useIsClient } from "../shared/useIsClient";
 import { useThemeScopeMarker } from "../shared/themeScope";
 import { useKitLabels } from "../shared/labels";
@@ -66,7 +67,9 @@ export function Toast({ open, ...cardProps }: ToastProps) {
   const mounted = useIsClient();
   const scope = useThemeScopeMarker();
 
-  if (!open || !mounted) return null;
+  // A closed toast stays for its exit (fade, light blur, small drop), then leaves the stack.
+  const exit = useExit(Boolean(open));
+  if (!exit.rendered || !mounted) return null;
   return createPortal(
     <div
       data-theme-scope={scope.id}
@@ -74,7 +77,7 @@ export function Toast({ open, ...cardProps }: ToastProps) {
       className={scope.fontClassName}
       style={{ display: "contents" }}
     >
-      <ToastCard {...cardProps} />
+      <ToastCard {...cardProps} exiting={exit.exiting} />
     </div>,
     getStack(),
   );
@@ -91,10 +94,11 @@ function ToastCard({
   size = "md",
   progress,
   timestamp,
+  exiting = false,
   className,
   ref,
   ...rest
-}: Omit<ToastProps, "open">) {
+}: Omit<ToastProps, "open"> & { exiting?: boolean }) {
   const labels = useKitLabels();
   const hasProgress = progress !== undefined;
   const duration = hasProgress ? null : durationProp === undefined ? (status === "danger" ? null : 5000) : durationProp;
@@ -120,7 +124,7 @@ function ToastCard({
       timedFor.current = duration;
       remaining.current = duration ?? 0;
     }
-    if (duration == null || duration <= 0 || paused) return undefined;
+    if (duration == null || duration <= 0 || paused || exiting) return undefined;
 
     const started = Date.now();
     const timer = window.setTimeout(() => onCloseRef.current(), remaining.current);
@@ -129,7 +133,7 @@ function ToastCard({
       window.clearTimeout(timer);
       remaining.current = Math.max(remaining.current - (Date.now() - started), 0);
     };
-  }, [paused, duration]);
+  }, [paused, duration, exiting]);
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -147,7 +151,8 @@ function ToastCard({
       {...rest}
       {...nisthaAttr("toast", rest)}
       ref={mergeRefs(cardRef, ref)}
-      className={cx(styles.toast, styles[status], styles[size], className)}
+      className={cx(styles.toast, styles[status], styles[size], exiting && styles.exiting, className)}
+      inert={exiting || undefined}
       hidden={overflowed || undefined}
       role={overflowed ? undefined : isDanger ? "alert" : "status"}
       aria-live={overflowed || isDanger ? undefined : "polite"}

@@ -212,6 +212,21 @@
   color: var(--text-fg);
 }
 
+/* Resolved while on screen: the card fades, blurs lightly and drops a little on the exit timing,
+   then the resolved row takes its place. It takes no more clicks while it leaves. */
+.card.exiting {
+  pointer-events: none;
+  animation: approval-out var(--motion-exit-duration) var(--motion-exit-easing) both;
+}
+
+@keyframes approval-out {
+  to {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+    transform: translateY(var(--space-1));
+  }
+}
+
 @keyframes approval-in {
   from {
     opacity: 0;
@@ -225,7 +240,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .card.exiting {
     animation: none;
   }
 }

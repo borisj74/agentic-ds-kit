@@ -15,6 +15,7 @@ import type { ApprovalCardAction, ApprovalCardProps, ApprovalCardRisk } from "./
 import styles from "./ApprovalCard.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
+import { useExit } from "../shared/useExit";
 
 export type {
   ApprovalCardProps,
@@ -120,12 +121,14 @@ export function ApprovalCard({
 }: ApprovalCardProps) {
   const titleId = useId();
   const descriptionId = useId();
-  const focus = useResolvedFocus(status !== "pending");
+  const pending = status === "pending";
+  // A card resolved while on screen first exits (fade, light blur, small drop on the exit timing),
+  // then the resolved row rises in where it was. Focus moves to the row once it is there.
+  const exit = useExit(pending);
+  const focus = useResolvedFocus(!exit.rendered);
   const [remaining, setRemaining] = useState(countdownSec);
   const [countdownFrom, setCountdownFrom] = useState(countdownSec);
   const expireRef = useRef(onExpire ?? onDeny);
-  const pending = status === "pending";
-  // A card resolved while on screen: the resolved row rises in where the card was.
   const [wasPending, setWasPending] = useState(pending);
   const [resolvedLive, setResolvedLive] = useState(false);
   if (wasPending !== pending) {
@@ -175,7 +178,7 @@ export function ApprovalCard({
     return () => window.clearInterval(id);
   }, [counting]);
 
-  if (!pending) {
+  if (!exit.rendered) {
     const label = status === "approved" ? "Approved" : status === "denied" ? "Denied" : "Expired";
     const meta =
       status === "expired" ? "auto-denied" : [resolvedBy, resolvedAt].filter(Boolean).join(" · ") || undefined;
@@ -281,7 +284,7 @@ export function ApprovalCard({
       {...rest} {...nisthaAttr("approvalcard", rest)}
       ref={ref}
       tabIndex={-1}
-      className={cx(styles.card, reviewStyles.focusRing, className)}
+      className={cx(styles.card, reviewStyles.focusRing, exit.exiting && styles.exiting, className)}
       onFocusCapture={focus.onFocusCapture}
       onBlurCapture={focus.onBlurCapture}
       aria-labelledby={titleId}

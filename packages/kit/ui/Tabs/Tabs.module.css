@@ -288,15 +288,27 @@
   width: fit-content;
 }
 
-/* The panel for the newly selected tab sharpens in (keyed per tab, so it plays on each switch). */
-.content {
+/* Every visited panel stays mounted. The shown one fades in (opacity only) each time its tab is
+   picked; the others skip rendering but keep their state and scroll position, out of the layout,
+   the tab order and the accessibility tree (content-visibility plus inert). */
+.panelActive {
   animation: tabs-panel-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+}
+
+.panelHidden {
+  position: absolute;
+  content-visibility: hidden;
+}
+
+@supports not (content-visibility: hidden) {
+  .panelHidden {
+    display: none;
+  }
 }
 
 @keyframes tabs-panel-in {
   from {
     opacity: 0;
-    filter: blur(var(--motion-enter-blur));
   }
 }
 
@@ -307,7 +319,7 @@
     transition: none;
   }
 
-  .content {
+  .panelActive {
     animation: none;
   }
 }

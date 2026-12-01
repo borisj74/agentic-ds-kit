@@ -213,6 +213,22 @@ describe("Toast", { skip }, () => {
     await act(async () => root.render(h("div", null)));
   });
 
+  test("closing keeps the toast for its exit (inert, exiting class), then removes it", async () => {
+    // A real exit timing, so the test has to wait for it.
+    document.documentElement.style.setProperty("--motion-exit-duration", "60ms");
+    await act(async () => root.render(h(Toast, { open: true, onClose: noop, title: "Invoice sent", duration: 0 })));
+    assert.ok(card());
+    await act(async () => root.render(h(Toast, { open: false, onClose: noop, title: "Invoice sent", duration: 0 })));
+    const leaving = card();
+    assert.ok(leaving, "still there while it exits");
+    assert.ok(leaving.hasAttribute("inert"));
+    assert.match(leaving.className, /_exiting_/);
+    // Wait for the exit to finish.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 120)));
+    assert.equal(card(), null);
+    document.documentElement.style.removeProperty("--motion-exit-duration");
+  });
+
   test("progress shows a named progressbar instead of the countdown", async () => {
     await act(async () =>
       root.render(h(Toast, { open: true, onClose: noop, title: "Exporting invoices", progress: 42.4, timestamp: "Now", size: "lg" })),

@@ -276,7 +276,8 @@ describe("Tabs keyboard", { skip }, () => {
     assert.equal(selected(), "Alpha");
     await press("End");
     assert.equal(selected(), "Delta");
-    assert.match(document.querySelector('[role="tabpanel"]').textContent, /Panel D/);
+    // Visited panels stay mounted (inert while hidden); the shown one is the panel without inert.
+    assert.match(document.querySelector('[role="tabpanel"]:not([inert])').textContent, /Panel D/);
     await view.unmount();
   });
 });

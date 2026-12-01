@@ -58,6 +58,10 @@ export function Tabs({
   const selected = (isControlled ? value : internal) ?? items[0]?.id;
   const selectedItem = items.find((item) => item.id === selected) ?? items.find((item) => !item.disabled) ?? items[0];
   const [focusId, setFocusId] = useState<string | undefined>(undefined);
+  // Panels mount the first time their tab is shown and then stay mounted, hidden, so their state
+  // (form inputs, scroll position) survives a switch. Only the shown one is rendered.
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set(selectedItem ? [selectedItem.id] : []));
+  if (selectedItem && !visited.has(selectedItem.id)) setVisited(new Set([...visited, selectedItem.id]));
 
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -277,18 +281,24 @@ export function Tabs({
           />
         </div>
       ) : null}
-      {showPanel ? (
-        <div
-          key={selectedItem.id}
-          id={`${baseId}-panel-${selectedItem.id}`}
-          role="tabpanel"
-          className={styles.content}
-          aria-labelledby={`${baseId}-trigger-${selectedItem.id}`}
-          tabIndex={0}
-        >
-          {selectedItem.content}
-        </div>
-      ) : null}
+      {items
+        .filter((item) => visited.has(item.id) && item.content != null && item.content !== false)
+        .map((item) => {
+          const active = item.id === selectedItem.id;
+          return (
+            <div
+              key={item.id}
+              id={`${baseId}-panel-${item.id}`}
+              role="tabpanel"
+              className={cx(styles.content, active ? styles.panelActive : styles.panelHidden)}
+              aria-labelledby={`${baseId}-trigger-${item.id}`}
+              tabIndex={active ? 0 : -1}
+              inert={!active || undefined}
+            >
+              {item.content}
+            </div>
+          );
+        })}
     </div>
   );
 }

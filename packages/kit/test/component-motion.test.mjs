@@ -76,6 +76,11 @@ before(async () => {
   }
   // A real exit timing, so exit tests have to wait for it.
   window.document.documentElement.style.setProperty("--motion-exit-duration", "60ms");
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   ({ createRoot } = await import("react-dom/client"));
@@ -413,13 +418,20 @@ describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
     assert.doesNotMatch(html, /data-glide/);
   });
 
-  test("ApprovalCard resolved while on screen rises in; resolved from the start does not", { skip }, async () => {
+  test("ApprovalCard resolved on screen exits, then its resolved row rises in; resolved from the start is still", { skip }, async () => {
     const base = { title: "Refund $240", action: { kind: "command", command: "stripe refunds create --amount 240" }, onApprove: () => {}, onDeny: () => {} };
     const still = renderToStaticMarkup(h(ApprovalCard, { ...base, status: "approved" }));
     assert.doesNotMatch(still, /_riseIn_/);
     const container = await mount(h(ApprovalCard, { ...base, status: "pending" }));
     await act(async () => mountedRoot().render(h(ApprovalCard, { ...base, status: "approved" })));
-    assert.match(container.querySelector("article").className, /_riseIn_/);
+    // First the card exits (it stays, marked exiting) ...
+    assert.match(container.querySelector("article").className, /_exiting_/);
+    assert.doesNotMatch(container.querySelector("article").className, /_riseIn_/);
+    // ... then, once the exit is over, the resolved row rises in.
+    await waitForExit();
+    const row = container.querySelector("article");
+    assert.match(row.className, /_riseIn_/);
+    assert.match(row.textContent, /Approved/);
   });
 
   test("NotificationStack: first render still; an item that arrives is marked to glide in", { skip }, async () => {
@@ -431,5 +443,36 @@ describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
     const arrivedRows = [...container.querySelectorAll("[data-arrived]")];
     assert.equal(arrivedRows.length, 1);
     assert.match(arrivedRows[0].textContent, /Invoice paid/);
+  });
+});
+
+describe("Tabs keep panels mounted", () => {
+  test("a switched-away panel stays mounted (inert, hidden) and keeps its input state", { skip }, async () => {
+    const items = [
+      { id: "a", label: "Overview", content: h("input", { "aria-label": "Note", defaultValue: "" }) },
+      { id: "b", label: "Usage", content: h("p", null, "Usage panel") },
+    ];
+    const container = await mount(h(Tabs, { items, ariaLabel: "Sections" }));
+    const input = container.querySelector("input");
+    input.value = "draft text";
+    const tabs = [...container.querySelectorAll('[role="tab"]')];
+    await act(async () => tabs[1].click());
+    const panels = [...container.querySelectorAll('[role="tabpanel"]')];
+    assert.equal(panels.length, 2, "the visited panel is still mounted");
+    assert.ok(panels[0].hasAttribute("inert"));
+    assert.match(panels[0].className, /_panelHidden_/);
+    assert.match(panels[1].className, /_panelActive_/);
+    await act(async () => tabs[0].click());
+    assert.equal(container.querySelector("input"), input, "same input node, not rebuilt");
+    assert.equal(input.value, "draft text");
+  });
+
+  test("server render: only the selected panel is mounted", () => {
+    const items = [
+      { id: "a", label: "Overview", content: "A" },
+      { id: "b", label: "Usage", content: "B" },
+    ];
+    const html = renderToStaticMarkup(h(Tabs, { items, ariaLabel: "Sections" }));
+    assert.equal((html.match(/role="tabpanel"/g) ?? []).length, 1);
   });
 });
