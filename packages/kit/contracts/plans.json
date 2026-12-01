@@ -30,7 +30,7 @@
     "plans": {
       "type": "array",
       "required": true,
-      "note": "PricingPlans plans: { id, name, tagline?, fit?, price, yearlyPrice?, features, ctaLabel?, recommended?, current? }[]. Mark one recommended: its CTA is the one solid primary."
+      "note": "PricingPlans plans: { id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. Mark one recommended: its CTA is the one solid primary."
     },
     "interval": {
       "type": "enum",
@@ -93,6 +93,20 @@
       "type": "string",
       "required": false,
       "note": "Passed to PricingPlans, under the cards."
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "stacked",
+        "wide"
+      ],
+      "default": "stacked",
+      "note": "Passed to PricingPlans: stacked cards, or one plan per row with features in two columns."
+    },
+    "recommendedLabel": {
+      "type": "string",
+      "default": "Recommended",
+      "note": "Passed to PricingPlans: the Badge word on the recommended plan, e.g. 'Most popular'."
     },
     "currency": {
       "type": "string",

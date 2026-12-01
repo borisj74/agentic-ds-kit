@@ -31,6 +31,8 @@ export function Plans(props: PlansProps) {
     footnote,
     currency,
     unitLabel,
+    layout,
+    recommendedLabel,
     className,
     ref,
     ...rest
@@ -68,6 +70,8 @@ export function Plans(props: PlansProps) {
         footnote={footnote}
         currency={currency}
         unitLabel={unitLabel}
+        layout={layout}
+        recommendedLabel={recommendedLabel}
       />
 
       {questions.length ? (

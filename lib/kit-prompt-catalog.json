@@ -12752,7 +12752,7 @@
     {
       "id": "pricingplans",
       "group": "component",
-      "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Only the recommended plan is highlighted; Recommended and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
+      "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Stacked (one card per plan) or wide (one plan per row, features in two columns). Only the recommended plan is highlighted; the recommended label and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
       "useWhen": [
         "upgrade or change plan inside the product",
         "compare a few plans side by side with their features",
@@ -12766,6 +12766,7 @@
       "doNot": [
         "Do not invent a local PlanCard or PricingTable",
         "Do not show more than one solid primary; current plan is never solid",
+        "Do not mark more than one plan recommended, and do not add a ribbon: the recommended plan is said by its Badge word",
         "Do not mark the recommended plan by border colour alone",
         "Do not use raw hex"
       ],
@@ -12773,7 +12774,7 @@
         "plans": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, tagline?, fit?, price, yearlyPrice?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage."
+          "note": "{ id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage. icon is a decorative Lucide icon on a small neutral tile (surface.muted, icon.muted) before the name. featuresLead is one plain line above the features, e.g. 'Everything in Starter, plus'. Mark one plan recommended; only the first counts, with a warning in development."
         },
         "interval": {
           "type": "enum",
@@ -12806,6 +12807,20 @@
         "footnote": {
           "type": "string",
           "required": false
+        },
+        "layout": {
+          "type": "enum",
+          "values": [
+            "stacked",
+            "wide"
+          ],
+          "default": "stacked",
+          "note": "stacked: one card per plan, sharing the row. wide: one plan per row, name, price and CTA beside the features in two columns (kit layout-split--secondary and layout-split). Wide falls back to stacked when the plans are narrower than --grid-breakpoint-md; below 30rem both become the TileGroup."
+        },
+        "recommendedLabel": {
+          "type": "string",
+          "default": "Recommended",
+          "note": "The info Badge word on the recommended plan, e.g. 'Most popular'. Also used in the narrow TileGroup title."
         },
         "currency": {
           "type": "string",
@@ -13685,7 +13700,7 @@
         "plans": {
           "type": "array",
           "required": true,
-          "note": "PricingPlans plans: { id, name, tagline?, fit?, price, yearlyPrice?, features, ctaLabel?, recommended?, current? }[]. Mark one recommended: its CTA is the one solid primary."
+          "note": "PricingPlans plans: { id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. Mark one recommended: its CTA is the one solid primary."
         },
         "interval": {
           "type": "enum",
@@ -13748,6 +13763,20 @@
           "type": "string",
           "required": false,
           "note": "Passed to PricingPlans, under the cards."
+        },
+        "layout": {
+          "type": "enum",
+          "values": [
+            "stacked",
+            "wide"
+          ],
+          "default": "stacked",
+          "note": "Passed to PricingPlans: stacked cards, or one plan per row with features in two columns."
+        },
+        "recommendedLabel": {
+          "type": "string",
+          "default": "Recommended",
+          "note": "Passed to PricingPlans: the Badge word on the recommended plan, e.g. 'Most popular'."
         },
         "currency": {
           "type": "string",

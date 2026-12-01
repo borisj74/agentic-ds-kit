@@ -1,6 +1,10 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { KitIcon } from "../Button/lucideName";
 
 export type PricingInterval = "month" | "year";
+
+/** stacked: one card per plan in a row. wide: one plan per row, features in two columns. */
+export type PricingLayout = "stacked" | "wide";
 
 export interface PricingPlan {
   id: string;
@@ -12,11 +16,15 @@ export interface PricingPlan {
   /** Price per unit per month when billed yearly. Default: same as price. */
   yearlyPrice?: number;
   features: string[];
+  /** One line above the features, e.g. "Everything in Starter, plus". Plain text, not a heading. */
+  featuresLead?: string;
+  /** Decorative Lucide icon on a small neutral tile before the plan name. */
+  icon?: KitIcon;
   /** One line on how this plan fits current usage, e.g. "Fits with 13,760 credits spare" or "Too small for 11,240 credits". */
   fit?: string;
   /** Button label. Default "Choose <name>". */
   ctaLabel?: string;
-  /** The plan to steer toward: its CTA is the one solid primary. */
+  /** The plan to steer toward: its CTA is the one solid primary. Only the first recommended plan counts. */
   recommended?: boolean;
   /** The plan the workspace is on: CTA reads "Current plan" and is disabled. */
   current?: boolean;
@@ -38,6 +46,10 @@ export interface PricingPlansProps extends Omit<ComponentPropsWithoutRef<"sectio
   savingsLabel?: string;
   /** Under the cards, e.g. "Prices exclude tax. Change or cancel any time." */
   footnote?: string;
+  /** Default "stacked". wide falls back to stacked when the plans are narrower than --grid-breakpoint-md. */
+  layout?: PricingLayout;
+  /** The Badge word on the recommended plan, e.g. "Most popular". Default "Recommended". */
+  recommendedLabel?: string;
   /** Default "$". */
   currency?: string;
   /** Default "/ seat / month". */

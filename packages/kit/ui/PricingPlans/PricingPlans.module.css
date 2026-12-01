@@ -62,6 +62,11 @@
   list-style: none;
 }
 
+/* Wide: one plan per row. */
+.gridWide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .plan {
   box-sizing: border-box;
   display: flex;
@@ -73,6 +78,36 @@
   border-radius: var(--radius-surface-lg);
 }
 
+/* Main column (name, price, CTA) and the features: stacked one above the other, or side by side when wide. */
+.planMain,
+.planFeatures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.planFeatures {
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-4) 0 0;
+  border-block-start: var(--border-width-thin) solid var(--line-default);
+}
+
+/* Wide: the row is a kit layout-split--secondary (1 : 2 columns); these keep the card's own grid, gap and stretch. */
+.plan.planWide {
+  display: grid;
+  align-items: stretch;
+  gap: var(--grid-gutter-md);
+}
+
+.planWide .planFeatures {
+  margin: 0;
+  padding: 0 0 0 var(--grid-gutter-md);
+  border-block-start: 0;
+  border-inline-start: var(--border-width-thin) solid var(--line-default);
+}
+
 .planHighlight {
   border-color: var(--primary);
 }
@@ -82,6 +117,30 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+.planTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Plan icon: a neutral tile, like Card's icon. Decorative. */
+.iconTile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-control-sm);
+  background-color: var(--surface-muted);
+  color: var(--icon-muted);
+}
+
+.glyph {
+  display: block;
 }
 
 .planName {
@@ -126,14 +185,27 @@
   color: var(--text-fg-subtle);
 }
 
+.featuresLead {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
 .features {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: var(--space-1) 0 0;
-  padding: var(--space-4) 0 0;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  border-block-start: var(--border-width-thin) solid var(--line-default);
+}
+
+/* Wide: the list is a kit layout-split (two columns, read row by row); keep the list's row gap. */
+.planWide .features {
+  display: grid;
+  gap: var(--space-2) var(--grid-gutter-md);
 }
 
 .feature {

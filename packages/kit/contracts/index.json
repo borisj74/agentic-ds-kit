@@ -1096,7 +1096,7 @@
   },
   {
     "id": "pricingplans",
-    "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Only the recommended plan is highlighted; Recommended and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
+    "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Stacked (one card per plan) or wide (one plan per row, features in two columns). Only the recommended plan is highlighted; the recommended label and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
     "group": "component",
     "path": "contracts/pricingplans.json",
     "status": "stable",

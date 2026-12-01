@@ -2,7 +2,7 @@
   "id": "pricingplans",
   "status": "stable",
   "level": "organism",
-  "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Only the recommended plan is highlighted; Recommended and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
+  "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Stacked (one card per plan) or wide (one plan per row, features in two columns). Only the recommended plan is highlighted; the recommended label and Current plan are words. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
   "useWhen": [
     "upgrade or change plan inside the product",
     "compare a few plans side by side with their features",
@@ -25,7 +25,7 @@
     "plans": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, tagline?, fit?, price, yearlyPrice?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage."
+      "note": "{ id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage. icon is a decorative Lucide icon on a small neutral tile (surface.muted, icon.muted) before the name. featuresLead is one plain line above the features, e.g. 'Everything in Starter, plus'. Mark one plan recommended; only the first counts, with a warning in development."
     },
     "interval": {
       "type": "enum",
@@ -58,6 +58,20 @@
     "footnote": {
       "type": "string",
       "required": false
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "stacked",
+        "wide"
+      ],
+      "default": "stacked",
+      "note": "stacked: one card per plan, sharing the row. wide: one plan per row, name, price and CTA beside the features in two columns (kit layout-split--secondary and layout-split). Wide falls back to stacked when the plans are narrower than --grid-breakpoint-md; below 30rem both become the TileGroup."
+    },
+    "recommendedLabel": {
+      "type": "string",
+      "default": "Recommended",
+      "note": "The info Badge word on the recommended plan, e.g. 'Most popular'. Also used in the narrow TileGroup title."
     },
     "currency": {
       "type": "string",
@@ -105,22 +119,29 @@
     "primary",
     "status.successText",
     "type.size.uiLg",
-    "grid.gutter.md"
+    "grid.gutter.md",
+    "surface.muted",
+    "icon.muted",
+    "radius.controlSm",
+    "space.6",
+    "grid.breakpoint.md"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title; each plan name is an h4",
       "the interval is a kit SegmentedControl radio group",
-      "Recommended and Current plan are Badge words, not colour alone; Current plan is a neutral Badge",
-      "prices roll with NumberTransition and have a full spoken label",
+      "the recommended label (default Recommended) and Current plan are Badge words, not colour alone; the recommended plan also has the one solid primary CTA; Current plan is a neutral Badge",
+      "prices roll with NumberTransition and are read as one phrase: plan, price, unit and billing, e.g. 'Pro: $20 per seat per month, billed yearly, save 17%'; the visible unit and billing line are aria-hidden",
       "each CTA is described by its plan name; the current plan's CTA is disabled",
+      "plan icons are aria-hidden; featuresLead is plain text that describes the features list (aria-describedby); in wide layout the features stay one list, read row by row",
       "below 30rem the plans are a kit TileGroup radio group named Plans; the current plan's tile is disabled, not hidden"
     ]
   },
   "doNot": [
     "Do not invent a local PlanCard or PricingTable",
     "Do not show more than one solid primary; current plan is never solid",
+    "Do not mark more than one plan recommended, and do not add a ribbon: the recommended plan is said by its Badge word",
     "Do not mark the recommended plan by border colour alone",
     "Do not use raw hex"
   ],
