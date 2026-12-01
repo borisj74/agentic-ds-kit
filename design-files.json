@@ -1,0 +1,176 @@
+{
+  "$comment": "The only place Paper file, page and node ids live. Code is the master copy: tokens and components are edited in the repo and Paper mirrors them. Read by scripts/paper/* and the sync-tokens and paper-design skills.",
+  "paper": {
+    "designSystem": {
+      "fileId": "01M8RHSSZCE68J68QW7HTY67KD",
+      "name": "Nistha DS",
+      "role": "Master boards mirrored from code, plus Playground and Archive for explorations.",
+      "pages": {
+        "foundations": "p-1-0",
+        "components": "p-2-0",
+        "blocks": null,
+        "patterns": null,
+        "screens": null,
+        "playground": "p-4-0",
+        "archive": "p-3-0"
+      }
+    },
+    "explorations": {
+      "fileId": "01M8R6T35KZ8G4MN8HEF6BS2NN",
+      "name": "Nistha Tests",
+      "role": "Earlier explorations (Run console). Kept as is; new explorations go on the design system file's Playground page.",
+      "pages": {
+        "playground": "p-1-0",
+        "archive": "p-2-0"
+      },
+      "sections": {
+        "A · Run console": {
+          "label": "4CV-0",
+          "rows": [
+            "Running",
+            "Waiting for approval",
+            "Error",
+            "Empty",
+            "Done"
+          ],
+          "columns": [
+            "1440 Light",
+            "1440 Dark",
+            "390 Light",
+            "390 Dark",
+            "390 Light drawer",
+            "390 Dark drawer"
+          ]
+        }
+      }
+    },
+    "folders": {
+      "nistha": "01M8RB982DJFCVR0CQRD8GBCXS",
+      "archive": "01M8RMG2T57K3NJPKHXX4X467F"
+    },
+    "archivedFiles": [
+      {
+        "fileId": "01M6XBF9S9WN2V6PTA9RMBC6HD",
+        "name": "Nistha"
+      },
+      {
+        "fileId": "01M6S6EXZCX07PR8P1YXPE8BQE",
+        "name": "Nistha Agent Patterns"
+      },
+      {
+        "fileId": "01M72AJ0BVD3WS53R6GK9C9CA4",
+        "name": "Nistha — Kit redesign"
+      }
+    ],
+    "untouchedFiles": [
+      {
+        "fileId": "01M6XN6G6BXV18TF2TBVDFK4Y6",
+        "name": "Nistha Branding",
+        "why": "Brand work, not kit boards."
+      }
+    ]
+  },
+  "tokens": {
+    "source": "packages/kit/lib/tokens.css",
+    "snapshot": "design/paper-tokens.snapshot.json",
+    "darkPrefix": "--dark-",
+    "notSynced": "Primitive ramps (--color-*), colour themes ([data-color]), media-query overrides, and tokens Paper has no type for (shadows, motion, border widths, icon stroke, plain numbers listed under excluded). The snapshot lists every left-out token under excluded with its reason.",
+    "knownGaps": [
+      {
+        "token": "--font-weight-heading",
+        "value": 550,
+        "reason": "Paper ships Geist at fixed weights (400, 500, 600). The token is stored as 550 but text renders at a neighbouring weight. Reported, not failing. The code value stays."
+      }
+    ],
+    "excluded": [
+      {
+        "reason": "Plain numbers (z-index stacking order). Paper has no number token type.",
+        "tokens": [
+          "--z-overlay",
+          "--z-modal",
+          "--z-toast",
+          "--z-tooltip"
+        ]
+      },
+      {
+        "reason": "Plain numbers (grid column counts and spans). Paper has no number token type; the 12-column grid is drawn with the --grid-* spacing and width tokens instead.",
+        "tokens": [
+          "--grid-columns",
+          "--layout-split-primary",
+          "--layout-split-secondary",
+          "--layout-split-half",
+          "--layout-split-third"
+        ]
+      }
+    ]
+  },
+  "typeSpecimen": {
+    "page": "foundations",
+    "boardName": "Typography · Specimen",
+    "nodeId": "1-0"
+  },
+  "kitGaps": [
+    {
+      "id": "button-loading-icon-box",
+      "component": "button",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Loading buttons draw the spinner in a 20px icon box (--space-5) and keep --space-4 padding, so the button grows while loading.",
+      "code today": "md icon is 16px (--button-icon: 1rem) with no box; a loading button without an icon shrinks its padding to --space-1 (keepWidth) so its width doesn't change.",
+      "source": "Boris's Paper comment on Button · Soft · Danger · Loading (now on the Archive page). Paper boards keep matching the code until this becomes a plan."
+    }
+  ],
+  "draftBoards": {
+    "$comment": "Component boards are paused. The Batch 1 boards on the Components page are drafts, kept as they are (nothing deleted). The tooling that drew them is on branch paper-component-boards, outside this PR.",
+    "components": {
+      "button": {
+        "boards": 73,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 0,
+          "height": 2216
+        }
+      },
+      "iconbutton": {
+        "boards": 73,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 2376,
+          "height": 2216
+        }
+      },
+      "input": {
+        "boards": 7,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 4752,
+          "height": 412
+        }
+      },
+      "field": {
+        "block": {
+          "top": 5324,
+          "height": 597
+        },
+        "boards": 12,
+        "drawn": "2026-12-01"
+      },
+      "select": {
+        "block": {
+          "top": 6081,
+          "height": 412
+        },
+        "boards": 5,
+        "drawn": "2026-12-01"
+      },
+      "badge": {
+        "block": {
+          "top": 6653,
+          "height": 5100
+        },
+        "boards": 129,
+        "drawn": "2026-12-01"
+      }
+    }
+  }
+}

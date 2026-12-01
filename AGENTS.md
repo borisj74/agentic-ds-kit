@@ -40,3 +40,12 @@ For any custom grid, use the `--grid-*` tokens: `--grid-columns` (12), `--grid-g
 Don't hard-code column counts, max-widths, gutters or breakpoint values; no raw px/rem in `grid-template-columns`, `gap` or `max-width` when a token exists.
 Radius and spacing use only 2 or 4px steps: pick a `--radius-*` or `--space-*` token, and never a value off that grid (no 3px, 5px, 10px or 13px corners or gaps).
 If a layout can't be done with these, stop and propose a new layout class or token instead of a one-off.
+
+## Paper
+
+Code is the master copy. Tokens and components are edited only in this repo; the Paper design system file mirrors them. Paper file and page ids live only in `design-files.json`.
+Code wins. A Paper mismatch gets reported, never silently "fixed" in code.
+Never delete Paper boards, sections, pages, files or tokens without Boris's explicit yes. Losing work moves to Archive.
+After any change to semantic or theme tokens, run the `sync-tokens` skill (`.claude/skills/sync-tokens`) in the same turn. `npm test` fails on tokens that were never synced.
+Component boards in Paper are paused; the Batch 1 boards are drafts. Don't draw, redraw or delete them.
+Explore and promote screens with the `paper-design` skill: compose from design system boards only, and turn kit gaps into questions in a Step 1 plan.
