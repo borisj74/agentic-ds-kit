@@ -44,4 +44,4 @@ Type tokens sync as tokens. The Type specimen board (`design-files.json` `typeSp
 ## Where it runs
 
 - `check:paper-tokens` (live) needs the Paper app: local only.
-- `check:paper-tokens -- --offline` and `check:paper-boards` need nothing: they run in `npm test` and CI.
+- `check:paper-tokens -- --offline` needs nothing: it runs in `npm test` and CI.

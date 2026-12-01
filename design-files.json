@@ -11,7 +11,7 @@
         "blocks": null,
         "patterns": null,
         "screens": null,
-        "playground": null,
+        "playground": "p-4-0",
         "archive": "p-3-0"
       }
     },
@@ -109,62 +109,6 @@
     "boardName": "Typography · Specimen",
     "nodeId": "1-0"
   },
-  "boards": {
-    "button": {
-      "hash": "1e7267b7a24d0da0",
-      "boards": 73,
-      "drawn": "2026-12-01",
-      "block": {
-        "top": 0,
-        "height": 2216
-      }
-    },
-    "iconbutton": {
-      "hash": "10756aab0e065d2e",
-      "boards": 73,
-      "drawn": "2026-12-01",
-      "block": {
-        "top": 2376,
-        "height": 2216
-      }
-    },
-    "input": {
-      "hash": "04c1725a3f2c2f0e",
-      "boards": 7,
-      "drawn": "2026-12-01",
-      "block": {
-        "top": 4752,
-        "height": 412
-      }
-    },
-    "field": {
-      "block": {
-        "top": 5324,
-        "height": 597
-      },
-      "hash": "54663716b7915606",
-      "boards": 12,
-      "drawn": "2026-12-01"
-    },
-    "select": {
-      "block": {
-        "top": 6081,
-        "height": 412
-      },
-      "hash": "ce23f747c019de70",
-      "boards": 5,
-      "drawn": "2026-12-01"
-    },
-    "badge": {
-      "block": {
-        "top": 6653,
-        "height": 5100
-      },
-      "hash": "00aeced274d67fe0",
-      "boards": 129,
-      "drawn": "2026-12-01"
-    }
-  },
   "kitGaps": [
     {
       "id": "button-loading-icon-box",
@@ -175,5 +119,58 @@
       "code today": "md icon is 16px (--button-icon: 1rem) with no box; a loading button without an icon shrinks its padding to --space-1 (keepWidth) so its width doesn't change.",
       "source": "Boris's Paper comment on Button · Soft · Danger · Loading (now on the Archive page). Paper boards keep matching the code until this becomes a plan."
     }
-  ]
+  ],
+  "draftBoards": {
+    "$comment": "Component boards are paused. The Batch 1 boards on the Components page are drafts, kept as they are (nothing deleted). The tooling that drew them is on branch paper-component-boards, outside this PR.",
+    "components": {
+      "button": {
+        "boards": 73,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 0,
+          "height": 2216
+        }
+      },
+      "iconbutton": {
+        "boards": 73,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 2376,
+          "height": 2216
+        }
+      },
+      "input": {
+        "boards": 7,
+        "drawn": "2026-12-01",
+        "block": {
+          "top": 4752,
+          "height": 412
+        }
+      },
+      "field": {
+        "block": {
+          "top": 5324,
+          "height": 597
+        },
+        "boards": 12,
+        "drawn": "2026-12-01"
+      },
+      "select": {
+        "block": {
+          "top": 6081,
+          "height": 412
+        },
+        "boards": 5,
+        "drawn": "2026-12-01"
+      },
+      "badge": {
+        "block": {
+          "top": 6653,
+          "height": 5100
+        },
+        "boards": 129,
+        "drawn": "2026-12-01"
+      }
+    }
+  }
 }

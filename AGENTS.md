@@ -47,5 +47,5 @@ Code is the master copy. Tokens and components are edited only in this repo; the
 Code wins. A Paper mismatch gets reported, never silently "fixed" in code.
 Never delete Paper boards, sections, pages, files or tokens without Boris's explicit yes. Losing work moves to Archive.
 After any change to semantic or theme tokens, run the `sync-tokens` skill (`.claude/skills/sync-tokens`) in the same turn. `npm test` fails on tokens that were never synced.
-When a drawn component, its contract or its board spec changes, redraw its boards in the same turn (`.claude/skills/paper-design`). `npm test` fails until they are.
+Component boards in Paper are paused; the Batch 1 boards are drafts. Don't draw, redraw or delete them.
 Explore and promote screens with the `paper-design` skill: compose from design system boards only, and turn kit gaps into questions in a Step 1 plan.

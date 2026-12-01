@@ -13,16 +13,13 @@
     "build": "node scripts/build-playground-catalog.mjs && node scripts/build-llms-txt.mjs && npm run build -w agentic-ds-kit && next build",
     "start": "next start -H 127.0.0.1 -p 43123",
     "lint": "eslint",
-    "test": "npm test -w agentic-ds-kit && npx --yes tsx --test lib/theme-scope.test.ts lib/component-contract.test.ts lib/insight-stack.test.ts lib/llms-txt.test.ts lib/paper-boards.test.ts && node --test scripts/changelog.test.mjs scripts/paper/tokens-lib.test.mjs && node scripts/paper/check-paper-tokens.mjs --offline && node scripts/paper/check-paper-boards.mjs",
+    "test": "npm test -w agentic-ds-kit && npx --yes tsx --test lib/theme-scope.test.ts lib/component-contract.test.ts lib/insight-stack.test.ts lib/llms-txt.test.ts && node --test scripts/changelog.test.mjs scripts/paper/tokens-lib.test.mjs && node scripts/paper/check-paper-tokens.mjs --offline",
     "sync:kit-docs": "node scripts/sync-kit-version-docs.mjs",
     "bump:kit": "npm version --no-git-tag-version -w agentic-ds-kit",
     "publish:kit": "node scripts/publish-kit.mjs",
     "changelog": "node scripts/changelog.mjs",
     "sync:paper-tokens": "node scripts/paper/sync-paper-tokens.mjs",
-    "check:paper-tokens": "node scripts/paper/check-paper-tokens.mjs",
-    "check:paper-boards": "node scripts/paper/check-paper-boards.mjs",
-    "paper:draw-boards": "node scripts/paper/draw-boards.mjs",
-    "paper:sync-boards": "node scripts/paper/sync-boards.mjs"
+    "check:paper-tokens": "node scripts/paper/check-paper-tokens.mjs"
   },
   "dependencies": {
     "agentic-ds-kit": "*",
