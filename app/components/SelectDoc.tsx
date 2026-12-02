@@ -117,7 +117,7 @@ export function SelectDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Select</h2>
         <p className={styles.lede}>
-          Choose from a list. Field trigger, kit DropdownMenu panel. One piece. multiple for several
+          Choose from a list. Field trigger, kit DropdownMenu panel. multiple for several
           values. searchable for a long fixed list. Not a native select.
         </p>
       </header>

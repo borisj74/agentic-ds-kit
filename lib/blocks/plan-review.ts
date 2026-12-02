@@ -6,8 +6,9 @@ export const planReviewDoc: BlockDoc = {
   label: "Plan review",
   name: "PlanReview",
   contract,
-  lead:
-    "The go / no-go before an agent runs. Its steps, which you can edit, sit beside what the plan expects to change and how far the agent may go without asking. Approve hands back the steps and the autonomy you chose; or send the plan back with a note, or reject it. ⌘/Ctrl+Enter approves and Escape rejects while focus is in the block.",
+  lead: "The go / no-go before an agent runs: edit its steps, see what will change, then approve, send back or reject.",
+  details:
+    "Its steps, which you can edit, sit beside what the plan expects to change and how far the agent may go without asking. Approve hands back the steps and the autonomy you chose; or send the plan back with a note, or reject it. ⌘/Ctrl+Enter approves and Escape rejects while focus is in the block.",
   usage: `import { PlanReview } from "agentic-ds-kit";
 
 export function PlanPage({ plan }) {

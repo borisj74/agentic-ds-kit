@@ -43,7 +43,7 @@ export function ProgressDoc() {
         <p className={styles.lede}>
           Task completion as a bar or circle, 0 to 100. Percent can overlay the track, sit at the
           end, or sit in the ring hole. Tones are brand, warning, danger, and muted. Fill grows once
-          on load. One piece. Not ProgressLabel or ProgressIndicator.
+          on load. Not ProgressLabel or ProgressIndicator.
         </p>
       </header>
 

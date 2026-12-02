@@ -82,8 +82,7 @@ export function PatternsIndex() {
     <div className={styles.index}>
       <h1 className={playground.pageTitle}>Patterns</h1>
       <p className={playground.pageLead}>
-        Screens built from kit components, one page each with its states behind a switch. Open one to see it full size,
-        copy it in with its add command, borrow from it, or ignore it.
+        Screens built from kit components that you copy in with their add command, borrow from, or ignore.
       </p>
       <p className={styles.count}>
         Patterns <span className={styles.countBadge}>{screens.length}</span>

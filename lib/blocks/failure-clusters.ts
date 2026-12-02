@@ -6,8 +6,9 @@ export const failureClustersDoc: BlockDoc = {
   label: "Failure clusters",
   name: "FailureClusters",
   contract,
-  lead:
-    "Failed runs across every agent, grouped by likely cause, so ops fixes causes instead of single runs. The largest clusters lead, each with its status and its trend as counts; the selected cluster names the agents it hits, says the cause in a sentence, and shows when it started, a chart over time, a sample failing call opened to its error and the recent runs, with the actions last. Arrow keys move through the list.",
+  lead: "Failed runs across every agent, grouped by likely cause so you fix causes, not single runs.",
+  details:
+    "The largest clusters lead, each with its status and its trend as counts; the selected cluster names the agents it hits, says the cause in a sentence, and shows when it started, a chart over time, a sample failing call opened to its error and the recent runs, with the actions last. Arrow keys move through the list.",
   usage: `import { FailureClusters } from "agentic-ds-kit";
 
 export function FailuresPage({ clusters, window }) {

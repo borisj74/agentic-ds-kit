@@ -109,7 +109,7 @@ export function TabsDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Tabs</h2>
         <p className={styles.lede}>
-          Switch between related views in place. Line by default, or segmented, in lg, md, and sm, horizontal or as vertical side tabs. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don’t fit. One piece.
+          Switch between related views in place. Line by default, or segmented, in lg, md, and sm, horizontal or as vertical side tabs. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don’t fit.
           Not AppNav. Not RadioGroup. Not TabsList or TabsTrigger cousins.
         </p>
       </header>

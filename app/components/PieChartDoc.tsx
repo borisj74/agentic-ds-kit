@@ -80,7 +80,7 @@ export function PieChartDoc() {
         <p className={styles.heroKicker}>Chart</p>
         <h2 className={styles.heroTitle}>Pie</h2>
         <p className={styles.lede}>
-          Part-to-whole share for a handful of segments, as a donut or pie. One piece. Not a Chart
+          Part-to-whole share for a handful of segments, as a donut or pie. Not a Chart
           cousin.
         </p>
       </header>

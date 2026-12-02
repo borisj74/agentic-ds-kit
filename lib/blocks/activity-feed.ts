@@ -6,8 +6,9 @@ export const activityFeedDoc: BlockDoc = {
   label: "Activity feed",
   name: "ActivityFeed",
   contract,
-  lead:
-    "What people and agents did across the workspace, newest first and by day. Filter by type or person, open the thing an event happened to, reply to a comment, and load older activity as you go. variant=\"history\" shows one record's events, like an invoice, on a rail with a time column and status chips.",
+  lead: "What people and agents did across the workspace, newest first and grouped by day.",
+  details:
+    "Filter by type or person, open the thing an event happened to, reply to a comment, and load older activity as you go. variant=\"history\" shows one record's events, like an invoice, on a rail with a time column and status chips.",
   usage: `import { ActivityFeed } from "agentic-ds-kit";
 
 export function Activity({ events, hasMore, loading }) {

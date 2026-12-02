@@ -12,7 +12,8 @@ export const workflowBuilderDoc: ScreenDoc = {
     "needs-attention": "Needs setup",
     live: "Read-only (Live)",
   },
-  lead:
+  lead: "Build one workflow top to bottom: trigger, agents, actions, conditions and approvals.",
+  details:
     "One workflow's builder on one page: a trigger, agents, actions, conditions, waits and approvals, top to bottom. Add steps from the library or the + between steps, open one to set it up in the inspector, and move it with Move up and Move down or Alt+arrows. A Condition splits into Yes and No paths side by side. Each step says Configured, Needs setup or Error in a Badge with a word, and a warning Alert jumps to the steps that stop Publish. Test run shows the results step by step. Import it once and pass the workflow and your callbacks. Loading, a new workflow, read-only Live workflows and phones come with it.",
   usage: `import { WorkflowBuilderScreen } from "agentic-ds-kit";
 

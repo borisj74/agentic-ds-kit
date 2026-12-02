@@ -6,8 +6,9 @@ export const kpiBoardDoc: BlockDoc = {
   label: "KPI board",
   name: "KpiBoard",
   contract,
-  lead:
-    "The top of a dashboard. Three to six KPIs sit in a selectable Scoreboard, the only picker (five or six wrap; on a phone they go two by two): the chart and the table of top rows follow the one marked Charted. Deltas read Better or Worse. One range control changes all of them.",
+  lead: "The top of a dashboard: three to six KPIs, a chart for the one you pick, and its top rows.",
+  details:
+    "Three to six KPIs sit in a selectable Scoreboard, the only picker (five or six wrap; on a phone they go two by two): the chart and the table of top rows follow the one marked Charted. Deltas read Better or Worse. One range control changes all of them.",
   usage: `import { KpiBoard } from "agentic-ds-kit";
 
 export function Dashboard({ metrics, series, rows }) {

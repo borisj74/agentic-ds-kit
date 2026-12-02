@@ -10,6 +10,7 @@ import {
   contractUseWhen,
   importLine,
 } from "@/lib/component-contract";
+import { COMPONENT_LEADS, componentLead } from "@/lib/component-leads";
 import { levelLabel } from "@/lib/component-gallery";
 import { ComponentStage } from "./ComponentStage";
 import styles from "./ComponentPage.module.css";
@@ -85,7 +86,7 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <Breadcrumb items={crumbs} />
       <header className={styles.header}>
         <h1 className={styles.title}>{name}</h1>
-        <p className={styles.lede}>{contractIntent(id)}</p>
+        <p className={styles.lede}>{componentLead(id)}</p>
         <div className={styles.chips}>
           <Badge tone={status === "stable" ? "success" : "warning"} appearance="soft" size="sm">
             {status}
@@ -107,6 +108,9 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
         <h2 className={styles.srOnly}>Preview</h2>
         <ComponentStage id={id} doc={children} />
       </div>
+
+      {/* The short lead sits in the header; the full contract intent reads here, before When to use. */}
+      {COMPONENT_LEADS[id] ? <p className={styles.detail}>{contractIntent(id)}</p> : null}
 
       {use.length > 0 || avoid.length > 0 ? (
         <div className={`layout-split ${styles.rules}`}>

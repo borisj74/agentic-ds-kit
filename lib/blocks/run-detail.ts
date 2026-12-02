@@ -6,8 +6,9 @@ export const runDetailDoc: BlockDoc = {
   label: "Run detail",
   name: "RunDetail",
   contract,
-  lead:
-    "One agent run on one screen. The live clock, cost and pending approval lead; beside them sit who started whom and every step. Pick a step anywhere and the strip, the tree, the trail and the tool call all follow it. Pass messages and onSend for the Ask panel, where you ask or steer the agent. It replaces LiveSession. For one agent, leave agents out; calls=\"all\" with a trace gives the run detail screen: a one-row bar, the trail and trace, and every call (see the run-detail pattern).",
+  lead: "One agent run on one screen: clock, cost, pending approval and every step, all following the step you pick.",
+  details:
+    "The live clock, cost and pending approval lead; beside them sit who started whom and every step. Pick a step anywhere and the strip, the tree, the trail and the tool call all follow it. Pass messages and onSend for the Ask panel, where you ask or steer the agent. It replaces LiveSession. For one agent, leave agents out; calls=\"all\" with a trace gives the run detail screen: a one-row bar, the trail and trace, and every call (see the run-detail pattern).",
   usage: `import { RunDetail } from "agentic-ds-kit";
 
 export function RunPage({ run, steps, tree }) {

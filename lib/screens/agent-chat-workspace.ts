@@ -9,7 +9,8 @@ export const agentChatWorkspaceDoc: ScreenDoc = {
   stateLabels: {
     empty: "No chats yet",
   },
-  lead:
+  lead: "Chat with an agent that plans, acts and asks first, with your chats, the thread and the customer beside it.",
+  details:
     "Chat with an agent that plans, acts and asks first, on one page: your chats on the left with what needs approval, the thread in the middle, and the customer, invoices and run log on the right. The agent's plan and the OK it waits for sit in a dock above the thread, which scrolls on its own so the composer stays in view. Approve plan or Approve is the one solid primary while it waits. Import it once and pass the chats, the thread, the plan, the approval and your callbacks; thinking, a failed step, loading, no chats yet and phones come with it.",
   usage: `import { AgentChatWorkspaceScreen } from "agentic-ds-kit";
 

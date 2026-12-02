@@ -25,7 +25,7 @@ export function SliderDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Slider</h2>
         <p className={styles.lede}>
-          Pick a value or range along a track. One piece. Range is a two-value array, not
+          Pick a value or range along a track. Range is a two-value array, not
           RangeSlider. Vertical is orientation, not a cousin.
         </p>
       </header>

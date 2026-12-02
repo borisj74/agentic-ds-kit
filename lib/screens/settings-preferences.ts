@@ -6,7 +6,8 @@ export const settingsPreferencesDoc: ScreenDoc = {
   label: "Settings / Preferences",
   name: "SettingsPreferencesScreen",
   contract: contract as ScreenContract,
-  lead:
+  lead: "One person's chat preferences as a whole page, under a settings nav.",
+  details:
     "One person's chat preferences as a whole page: default model with Auto, language, appearance, chat tools, custom instructions and saved memories, under a settings nav. Import it once, pass the saved preferences and your callbacks; the SaveBar, loading skeletons and the empty memories state come with it.",
   usage: `import { SettingsPreferencesScreen } from "agentic-ds-kit";
 

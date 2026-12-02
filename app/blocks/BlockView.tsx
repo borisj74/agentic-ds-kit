@@ -28,7 +28,7 @@ function List({ items }: { items?: string[] }) {
 export function BlockView({ slug }: { slug: string }) {
   const doc = blockDoc(slug);
   if (!doc) return null;
-  const { label: title, name, contract, lead, usage } = doc;
+  const { label: title, name, contract, lead, details, usage } = doc;
   const importLine = `import { ${name} } from "agentic-ds-kit";`;
 
   return (
@@ -92,6 +92,7 @@ export function BlockView({ slug }: { slug: string }) {
           <h2 id={`${slug}-usage`} className={styles.sectionTitle}>
             Usage
           </h2>
+          {details ? <p className={playground.body}>{details}</p> : null}
           <CodeBlock code={usage} />
         </section>
 

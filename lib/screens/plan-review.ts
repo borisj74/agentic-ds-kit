@@ -6,7 +6,8 @@ export const planReviewDoc: ScreenDoc = {
   label: "Plan review",
   name: "PlanReviewScreen",
   contract: contract as ScreenContract,
-  lead:
+  lead: "Approve an agent's plan before it runs, step by step, as a whole page.",
+  details:
     "Approve an agent's plan before it runs, as a whole page: the steps with their risk and why, edit, remove and move up or down by keyboard, what the plan changes with its estimated time and cost, the autonomy for this run, and Reject, Request changes and Approve plan pinned at the bottom. Import it once, pass the plan and your callbacks; the High risk and Edited alerts, the sent state, loading skeletons and the empty state come with it.",
   usage: `import { PlanReviewScreen } from "agentic-ds-kit";
 

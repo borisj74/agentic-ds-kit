@@ -26,7 +26,7 @@ export function SpinnerDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Spinner</h2>
         <p className={styles.lede}>
-          Spinning circular loader for indeterminate waits. One piece. Not LoadingAnimation dot-grid.
+          Spinning circular loader for indeterminate waits. Not LoadingAnimation dot-grid.
           Not ThinkingAnimation.
         </p>
       </header>

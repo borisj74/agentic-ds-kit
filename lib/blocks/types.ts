@@ -24,6 +24,9 @@ export interface BlockDoc {
   /** Code name, e.g. "AgentOverview". */
   name: string;
   contract: BlockContract;
+  /** One or two sentences: what it is. */
   lead: string;
+  /** The rest of what the page says about it, shown under Usage. */
+  details?: string;
   usage: string;
 }

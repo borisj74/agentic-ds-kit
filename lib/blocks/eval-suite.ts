@@ -6,8 +6,9 @@ export const evalSuiteDoc: BlockDoc = {
   label: "Eval suite",
   name: "EvalSuite",
   contract,
-  lead:
-    "Test a candidate agent version against the baseline on a fixed set of cases before you ship it. Pass rate, cost and latency sit side by side and each change says Better or Worse, regressions come first, and each case opens with its input, both outputs as a split diff and the grader's note. Promote stays disabled, with the reason beside it, until every regression is reviewed.",
+  lead: "Test a candidate agent version against the baseline, case by case, before you ship it.",
+  details:
+    "Pass rate, cost and latency sit side by side and each change says Better or Worse, regressions come first, and each case opens with its input, both outputs as a split diff and the grader's note. Promote stays disabled, with the reason beside it, until every regression is reviewed.",
   usage: `import { EvalSuite } from "agentic-ds-kit";
 
 export function EvalPage({ run }) {

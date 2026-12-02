@@ -7,8 +7,9 @@ export const billingOpsCommandCenterDoc: ScreenDoc = {
   name: "BillingOpsCommandCenterScreen",
   contract: contract as ScreenContract,
   stateLabels: { empty: "All clear" },
-  lead:
-    "The morning page of a billing operations lead: what is at risk today, what the agents are doing about it and what needs a person. A Today / 7d / 30d range and one primary action sit in the header, then Billed, Collected, Overdue and Failed payments. Needs attention lists failed payment runs, disputes and big overdue accounts with a severity in words, over the Billed against Collected chart. Beside them, Waiting on you holds the agent actions to approve and Agent activity shows what the agents did. A row opens a Drawer with the run, the account or the approval and the next step. Import it once and pass your data and callbacks. The incident alert, all clear, loading and error states come with it.",
+  lead: "The morning page for a billing ops lead: what is at risk today, what agents are doing about it, and what needs a person.",
+  details:
+    "A Today / 7d / 30d range and one primary action sit in the header, then Billed, Collected, Overdue and Failed payments. Needs attention lists failed payment runs, disputes and big overdue accounts with a severity in words, over the Billed against Collected chart. Beside them, Waiting on you holds the agent actions to approve and Agent activity shows what the agents did. A row opens a Drawer with the run, the account or the approval and the next step. Import it once and pass your data and callbacks. The incident alert, all clear, loading and error states come with it.",
   usage: `import { BillingOpsCommandCenterScreen } from "agentic-ds-kit";
 
 export default function BillingOpsPage({ data, range, setRange, loading, error }) {

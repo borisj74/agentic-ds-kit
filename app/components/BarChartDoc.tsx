@@ -77,7 +77,7 @@ export function BarChartDoc() {
         <p className={styles.heroKicker}>Chart</p>
         <h2 className={styles.heroTitle}>Bar</h2>
         <p className={styles.lede}>
-          Compare magnitudes across categories. Bar length ranks close values. One piece. Not a
+          Compare magnitudes across categories. Bar length ranks close values. Not a
           Chart cousin.
         </p>
       </header>

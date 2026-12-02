@@ -7,8 +7,9 @@ export const incidentTimelineDoc: ScreenDoc = {
   name: "IncidentTimelineScreen",
   contract: contract as ScreenContract,
   stateLabels: { default: "Investigating", empty: "Just declared" },
-  lead:
-    "The war room for a live billing incident. The header says how bad it is, where it stands, how long it has been open and who owns it, with one primary action that moves it on. Under it, the impact: charges not sent, money at risk, customers affected and what is recovered so far. The timeline is the hero: every system event, agent action, person's action and comment on one rail, split by Detected, Mitigated and Resolved, and each one opens with its tool call, payload and logs. When an agent proposes a fix, a person approves it from the timeline. Beside it, the affected customers, the follow-up tasks and the notes. A resolved incident shows its postmortem on top. Import it once and pass your data and callbacks.",
+  lead: "The war room for a live billing incident: impact, owner and every event on one timeline.",
+  details:
+    "The header says how bad it is, where it stands, how long it has been open and who owns it, with one primary action that moves it on. Under it, the impact: charges not sent, money at risk, customers affected and what is recovered so far. The timeline is the hero: every system event, agent action, person's action and comment on one rail, split by Detected, Mitigated and Resolved, and each one opens with its tool call, payload and logs. When an agent proposes a fix, a person approves it from the timeline. Beside it, the affected customers, the follow-up tasks and the notes. A resolved incident shows its postmortem on top. Import it once and pass your data and callbacks.",
   usage: `import { IncidentTimelineScreen } from "agentic-ds-kit";
 
 export default function IncidentPage({ data, loading, error }) {

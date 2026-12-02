@@ -7,7 +7,8 @@ export const customerDetailDoc: ScreenDoc = {
   name: "CustomerDetailScreen",
   contract: contract as ScreenContract,
   stateLabels: { empty: "Not found" },
-  lead:
+  lead: "One customer on one page: plan, money, health, and every invoice, subscription and agent run.",
+  details:
     "One customer on one page: the plan and status beside their name, then MRR, balance due, lifetime value and a health score. Overview, Invoices, Subscriptions, Activity and Agents tabs sit beside an account rail with the owner, tags, the next renewal and quick actions. Email and Run agent sit in the header, with Pause billing, Export and Delete in its menu. Import it once and pass the customer, their invoices, subscriptions, activity and agents, plus your callbacks. The past-due alert, the frozen invoice column, cards on phones, loading skeletons and not found come with it.",
   usage: `import { CustomerDetailScreen } from "agentic-ds-kit";
 
