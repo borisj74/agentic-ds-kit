@@ -79,7 +79,9 @@ export function Avatar({
     setFailed(false);
   }
 
-  const label = resolveInitials(name, initials);
+  const pair = resolveInitials(name, initials);
+  // Two letters overflow the 20px xs circle (WW is 23px at the smallest type size), so xs shows one.
+  const label = size === "xs" ? (Array.from(pair)[0] ?? "") : pair;
   const showImage = Boolean(src) && !failed;
   const spoken = presence ? `${name}, ${labels[presence]}` : name;
   const rootClass = cx(styles.avatar, styles[size], shape === "square" && styles.square, className);

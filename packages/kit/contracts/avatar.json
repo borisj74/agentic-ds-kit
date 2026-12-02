@@ -27,7 +27,8 @@
     },
     "initials": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "Up to two letters, used instead of the ones taken from name. At size xs only the first letter shows."
     },
     "size": {
       "type": "enum",
@@ -39,7 +40,7 @@
         "xl"
       ],
       "default": "md",
-      "note": "xs 20 (12/16 caption, dense table), sm 24 (14/20 table row), md 32 (two-line list), lg 40 (card or page header), xl 48 (profile header). Breaking: sm, md and lg were 32, 40 and 48; use md, lg and xl for the old sizes."
+      "note": "xs 20 (12/16 caption, dense table; one initial, since two overflow the circle), sm 24 (14/20 table row), md 32 (two-line list), lg 40 (card or page header), xl 48 (profile header). Breaking: sm, md and lg were 32, 40 and 48; use md, lg and xl for the old sizes."
     },
     "shape": {
       "type": "enum",

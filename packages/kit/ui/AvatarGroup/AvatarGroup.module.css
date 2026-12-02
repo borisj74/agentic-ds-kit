@@ -28,8 +28,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   flex-shrink: 0;
+  box-sizing: border-box;
+  /* min-width, not width: +N grows into a pill when the digits need more room than the circle
+     (+12 is about 21px at 12px type, wider than the 20px xs circle), so nothing is cut off. */
+  padding-inline: var(--space-inset-2xs);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-weight: var(--type-weight-label);
@@ -41,31 +44,31 @@
 }
 
 .count.xs {
-  width: var(--space-5);
+  min-width: var(--space-5);
   height: var(--space-5);
   font-size: var(--type-size-overline-xs);
 }
 
 .count.sm {
-  width: var(--space-6);
+  min-width: var(--space-6);
   height: var(--space-6);
   font-size: var(--type-size-caption);
 }
 
 .count.md {
-  width: var(--space-8);
+  min-width: var(--space-8);
   height: var(--space-8);
   font-size: var(--type-size-caption);
 }
 
 .count.lg {
-  width: var(--space-10);
+  min-width: var(--space-10);
   height: var(--space-10);
   font-size: var(--type-size-body-sm);
 }
 
 .count.xl {
-  width: var(--space-12);
+  min-width: var(--space-12);
   height: var(--space-12);
   font-size: var(--type-size-body);
 }
