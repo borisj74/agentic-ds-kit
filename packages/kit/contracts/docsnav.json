@@ -1,0 +1,132 @@
+{
+  "id": "docsnav",
+  "status": "stable",
+  "level": "organism",
+  "intent": "Docs and catalog sidebar only: title, grouped text-only links, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
+  "useWhen": [
+    "Docs, playground or catalog sites with a persistent left sidebar",
+    "Grouped docs/catalog IA (foundations, components, patterns)",
+    "List-detail docs layouts with a small flat list of section links",
+    "Text-only rows: small group labels, 14px links, no icons"
+  ],
+  "doNotUseWhen": [
+    "In-page panel switching \u2014 use Tabs",
+    "Horizontal site nav \u2014 use NavigationMenu",
+    "Breadcrumb trails \u2014 not supported",
+    "Product chrome of any kind (closeable, icon rail, leading icons, badges, account card) \u2014 use SideNav",
+    "Product top bar with logo and search \u2014 use AppHeader"
+  ],
+  "props": {
+    "title": {
+      "type": "string",
+      "required": false
+    },
+    "items": {
+      "type": "array",
+      "itemShape": {
+        "href": "string",
+        "label": "string",
+        "active": "boolean",
+        "items": "optional array of leaf links (one subgroup level). A subgroup collapses on its own and opens when a child is active."
+      },
+      "required": false,
+      "note": "Flat list for simple shells. Ignored when groups is provided."
+    },
+    "groups": {
+      "type": "array",
+      "itemShape": {
+        "label": "string",
+        "defaultOpen": "boolean",
+        "items": "array of DocsNavItem"
+      },
+      "required": false,
+      "note": "Grouped catalog nav. Takes precedence over items when present. Groups collapse. Without openGroups it is an accordion: one group open at a time, the one holding the active page, or the first with defaultOpen. defaultOpen sets the initial group when no leaf is active."
+    },
+    "openGroups": {
+      "type": "string[]",
+      "required": false,
+      "note": "Controlled open groups, by label. Any number can be open at once, and the nav never opens or closes a group itself. Pair it with onOpenGroupsChange. Leave it out for the accordion."
+    },
+    "onOpenGroupsChange": {
+      "type": "function",
+      "required": false,
+      "note": "(openGroups: string[]) => void. Called with the next open labels, in nav order, when a group header is pressed. Used with openGroups."
+    },
+    "footerLinks": {
+      "type": "array",
+      "itemShape": {
+        "href": "string",
+        "label": "string",
+        "external": "boolean"
+      },
+      "required": false,
+      "note": "Optional links under a hairline at the bottom of the nav (repo, package, changes), rendered with kit Link variant standalone. external opens a new tab with Link's external icon and \"(opens in a new tab)\"; others stay in the same tab. Left out, nothing renders."
+    }
+  },
+  "precedence": "When both items and groups are passed, groups wins; items is ignored.",
+  "passthrough": {
+    "root": "nav",
+    "ref": "nav",
+    "className": "root",
+    "rest": "nav",
+    "note": "aria-label defaults to \"Application\" and can be overridden."
+  },
+  "cssVars": {
+    "--docsnav-width": "Nav width (calc(layout-sidebar + space-2 \u00d7 2), 15rem)",
+    "--docsnav-padding": "Inner padding (space-4)",
+    "--docsnav-background": "Background (surface-card)",
+    "--docsnav-item-gap": "Gap between groups, rows and sub-rows (space-1)",
+    "--docsnav-item-padding": "Padding of links, group toggles and subgroup labels (space-2 space-3)",
+    "--docsnav-item-radius": "Link corners (radius-control-md)",
+    "--docsnav-item-active-background": "Active link fill (action-primary at 10% over surface-card)",
+    "--docsnav-item-active-text": "Active link text (action-primary)"
+  },
+  "tokens": [
+    "text.primary",
+    "text.secondary",
+    "text.muted",
+    "surface.card",
+    "surface.muted",
+    "surface.brandSubtle",
+    "border.faint",
+    "action.primary",
+    "layout.sidebar",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "radius.controlMd",
+    "type.family.overline",
+    "type.tracking.overline",
+    "border.widthThin",
+    "motion.interactionDuration",
+    "motion.interactionEasing",
+    "motion.expandDuration",
+    "motion.expandEasing"
+  ],
+  "a11y": {
+    "element": "nav",
+    "requirements": [
+      "nav has aria-label",
+      "Group labels are disclosure buttons with aria-expanded",
+      "Subgroup labels are disclosure buttons with aria-expanded",
+      "Closed group lists are aria-hidden and inert",
+      "Active leaf uses aria-current=page",
+      "All leaves are keyboard-focusable links",
+      "Same-page hash links push a history entry via history.pushState (not location.hash), fire hashchange and scroll the target into view, so Back/Forward stay in sync in Next App Router; cross-page and modified (cmd/ctrl/shift/alt, middle) clicks keep default Link behaviour",
+      "Footer external links come from kit Link external: new tab, aria-hidden icon, visually hidden \"(opens in a new tab)\"",
+      "Motion: hover fades background and colour on --motion-interaction-*; rows never scale or move on press. Groups open and close on --motion-expand-*, but not before the nav has painted once, so a restored open state lands without a slide. The current-page pill is measured from the active link after mount and slides only vertically (top and height, --motion-expand-*) when the active page changes; first paint and layout shifts place it at once. Under prefers-reduced-motion the pill slide and group height/opacity settle at once; hover colour fades stay. Closed groups stay inert, a focused item inside a group is always fully opaque, and the pill is aria-hidden while aria-current stays on the link"
+    ]
+  },
+  "doNot": [
+    "Do not invent local Sidebar, AppNav or DocsNav",
+    "Do not invent Sidebar, SidebarProvider, or local nav chrome \u2014 use SideNav",
+    "Do not import AppNav in new code \u2014 it is a deprecated alias of DocsNav; --appnav-* variables are deprecated aliases of --docsnav-*",
+    "Do not use DocsNav as product chrome: no leading icons, collapsing rail, account card or badges \u2014 use SideNav",
+    "Do not use raw hex",
+    "Do not use DocsNav for tab panels \u2014 use Tabs",
+    "Do not nest more than one subgroup level",
+    "Do not set component variables to raw hex or primitive --color-* ramps \u2014 use semantic tokens"
+  ],
+  "snippet": "<DocsNav title=\"Nistha\" groups={[{ label: 'Components', items: [{ href: '/components#button', label: 'Button', active: true }] }]} footerLinks={[{ href: 'https://github.com/acme/kit', label: 'GitHub', external: true }]} />"
+}

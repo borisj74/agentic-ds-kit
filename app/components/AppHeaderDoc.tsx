@@ -88,7 +88,7 @@ export function AppHeaderDoc() {
         <h2 className={styles.heroTitle}>AppHeader</h2>
         <p className={styles.lede}>
           Product top chrome. Letter mark or a logo slot on the start, kit Input search in the
-          center, kit Buttons on the end. Not PageHeader. Not AppNav.
+          center, kit Buttons on the end. Not PageHeader. Not DocsNav.
         </p>
       </header>
 
@@ -137,7 +137,7 @@ export function AppHeaderDoc() {
                 <p className={styles.usageBody}>
                   Use for the product shell top bar. Pass logo for a custom mark — do not bake a
                   brand SVG into the kit. Page titles stay on PageHeader. Sidebars stay on SideNav
-                  or AppNav.
+                  or DocsNav.
                 </p>
               </div>
               <CodeBlock code={masterCode(showSearch, showActions, shortcut)} />

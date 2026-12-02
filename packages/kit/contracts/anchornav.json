@@ -8,7 +8,7 @@
     "A reading page where people need to see where they are and jump"
   ],
   "doNotUseWhen": [
-    "App navigation — use AppNav",
+    "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Switching views on one screen — use Tabs",
     "Steps in a flow — use ProgressSteps"
   ],
@@ -55,7 +55,7 @@
     ]
   },
   "doNot": [
-    "Do not use AnchorNav for app navigation — use AppNav",
+    "Do not use AnchorNav for app navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Do not use it to switch views — use Tabs",
     "Do not use it for steps in a flow — use ProgressSteps",
     "Do not point a row at a section that is not on the page",

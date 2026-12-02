@@ -6,7 +6,7 @@ import { AlertDialogDoc } from "./AlertDialogDoc";
 import { AnchorNavDoc } from "./AnchorNavDoc";
 import { AlertDoc } from "./AlertDoc";
 import { AppHeaderDoc } from "./AppHeaderDoc";
-import { AppNavDoc } from "./AppNavDoc";
+import { DocsNavDoc } from "./DocsNavDoc";
 import { AvatarDoc } from "./AvatarDoc";
 import { AvatarGroupDoc } from "./AvatarGroupDoc";
 import { BadgeDoc } from "./BadgeDoc";
@@ -295,7 +295,7 @@ const TITLES: Record<string, string> = {
   alert: "Alert",
   alertdialog: "AlertDialog",
   appheader: "AppHeader",
-  appnav: "AppNav",
+  docsnav: "DocsNav",
   avatar: "Avatar",
   avatargroup: "AvatarGroup",
 };
@@ -314,6 +314,7 @@ function resolveHash(hash: string): string {
   const aliases: Record<string, string> = {
     dialog: "modal",
     sidebar: "sidenav",
+    appnav: "docsnav",
     outsidebar: "sidenav",
     navmenu: "navigationmenu",
     "navigation-menu": "navigationmenu",
@@ -438,7 +439,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "alertdialog") return <AlertDialogDoc />;
   if (resolved === "anchornav") return <AnchorNavDoc />;
   if (resolved === "appheader") return <AppHeaderDoc />;
-  if (resolved === "appnav") return <AppNavDoc />;
+  if (resolved === "docsnav") return <DocsNavDoc />;
   if (resolved === "avatar") return <AvatarDoc />;
   if (resolved === "avatargroup") return <AvatarGroupDoc />;
   if (resolved === "calendar") return <CalendarDoc />;

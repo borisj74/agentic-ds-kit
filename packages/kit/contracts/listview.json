@@ -16,7 +16,7 @@
     "A list plus a detail pane beside it — use the list-detail pattern",
     "Ordered activity, not a record list — use Timeline",
     "Picking or comparing tiles — use Card",
-    "App navigation — use SideNav or AppNav",
+    "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Only the no-rows state — use Empty",
     "Usage against a plan limit — use UsageList",
     "Quick links in a rail — use LinkList"
@@ -234,7 +234,7 @@
     "Do not use LinkList for record rows — LinkList is quick links",
     "Do not invent a local blank slate — empty items render kit Empty",
     "Do not assemble rows from local Cards + Avatars + Buttons; this is the piece",
-    "Do not use SideNav or AppNav for a record list",
+    "Do not use SideNav or DocsNav for a record list",
     "Do not use Timeline for a record list",
     "Do not use Card for picking records in a list",
     "Do not use ListView for usage against a plan limit — use UsageList",

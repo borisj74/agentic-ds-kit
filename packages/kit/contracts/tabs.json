@@ -11,7 +11,7 @@
     "Side tabs that switch panels in place inside one page, Card or Modal, such as a settings card (orientation=\"vertical\")"
   ],
   "doNotUseWhen": [
-    "Top-level app routes — use AppNav",
+    "Top-level app routes — use SideNav (product) or DocsNav (docs/catalog)",
     "Mutually exclusive form values — use RadioGroup",
     "Single panel content — use Section",
     "Sections that are pages with their own URL — use SideNav (see the settings pattern)"
@@ -137,7 +137,7 @@
   "doNot": [
     "Do not invent TabsList, TabsTrigger, or TabsContent cousins",
     "Do not use raw hex",
-    "Do not use Tabs for main app navigation — use AppNav",
+    "Do not use Tabs for main app navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Do not nest tabs inside tabs",
     "Do not colour a tab or its count to show status; the number says it",
     "Do not use Tabs to change a value inside one view — use SegmentedControl",

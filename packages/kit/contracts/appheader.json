@@ -9,7 +9,7 @@
   ],
   "doNotUseWhen": [
     "Page title, subtitle, Breadcrumb, or in-page actions — use PageHeader",
-    "Vertical sidebar catalog — use AppNav",
+    "Vertical sidebar catalog — use DocsNav",
     "Closeable product side nav — use SideNav",
     "Horizontal site destinations and dropdowns — use NavigationMenu",
     "Command palette overlay — use Command; AppHeader search is a kit Input"
@@ -292,7 +292,7 @@
     "Do not use PageHeader for product chrome",
     "Do not leave a gap between AppHeader and SideNav — compose layout-shell over layout-app, both radius none",
     "Do not pad the mark independently of layout-sidebar-compact — it must stay centered on SideNav icons",
-    "Do not use AppNav, SideNav, or NavigationMenu as a top bar with search",
+    "Do not use DocsNav, SideNav, or NavigationMenu as a top bar with search",
     "Do not bake a product logo SVG into the kit — use logo or mark",
     "Do not add a Copilot, assistant, or sparkle CTA",
     "Do not restyle kit Input internals",

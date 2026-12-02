@@ -5,6 +5,7 @@ import { PlaygroundShell } from "./_components/PlaygroundShell";
 import { ReleaseCursorRefGuard } from "./_components/ReleaseCursorRefGuard";
 import { PLAYGROUND_THEME_INIT_SCRIPT } from "@/lib/playground-theme";
 import { SITE_URL } from "@/lib/site";
+import { NAV_OPEN_INIT_SCRIPT } from "@/lib/playground-nav";
 import "./globals.css";
 
 // Geist is the kit default (--font-sans / --font-display / --font-mono read these
@@ -71,6 +72,7 @@ export default function RootLayout({
       <head>
         {isDev ? <script dangerouslySetInnerHTML={{ __html: CURSOR_REF_GUARD_SCRIPT }} /> : null}
         <script dangerouslySetInnerHTML={{ __html: PLAYGROUND_THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: NAV_OPEN_INIT_SCRIPT }} />
       </head>
       <body>
         {isDev ? <ReleaseCursorRefGuard /> : null}

@@ -13,7 +13,7 @@
     "Money or metric changes — use Delta",
     "Counts and +N overflow — use Count",
     "Primary actions — use Button",
-    "Clickable navigation — use AppNav links (a Badge inside a Link chip is fine; the Link is the control)",
+    "Clickable navigation — use SideNav (product) or DocsNav (docs/catalog) links (a Badge inside a Link chip is fine; the Link is the control)",
     "People or faces — use Avatar",
     "Long sentences — use body text",
     "Labels the user applies, removes, or selects — use Tag"

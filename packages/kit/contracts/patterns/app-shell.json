@@ -17,7 +17,7 @@
   "doNotUseWhen": [
     "A single focused task with no app chrome (sign-in, onboarding) — use the sign-in or onboarding pattern",
     "A temporary side task over the page — use kit Drawer on its own",
-    "Docs or catalog navigation — use AppNav"
+    "Docs or catalog navigation — use DocsNav"
   ],
   "contains": [
     "appheader",

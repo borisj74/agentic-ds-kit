@@ -657,7 +657,7 @@ export function SideNavDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>SideNav</h2>
         <p className={styles.lede}>
-          Product app chrome side navigation. AppNav is the docs catalog nav only. Drawer is the overlay panel.
+          Product app chrome side navigation. DocsNav is the docs catalog nav only. Drawer is the overlay panel.
         </p>
       </header>
 
@@ -696,7 +696,7 @@ export function SideNavDoc() {
                   radius-surface-md. Item hover, active, and focus fills use
                   radius-control-md. When
                   AppHeader already provides brand, pass <code>showHeader={"{false}"}</code> and{" "}
-                  <code>radius=&quot;none&quot;</code> so the column sits flush. Use AppNav for a docs
+                  <code>radius=&quot;none&quot;</code> so the column sits flush. Use DocsNav for a docs
                   catalog. Use Drawer for a temporary overlay panel.
                 </p>
                 <p className={styles.usageBody}>

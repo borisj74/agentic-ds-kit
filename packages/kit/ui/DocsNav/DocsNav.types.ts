@@ -1,32 +1,39 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 
-export interface AppNavLeaf {
+export interface DocsNavLeaf {
   href: string;
   label: string;
   active?: boolean;
 }
 
 /** A nav link, optionally with one nested subgroup of leaves. */
-export interface AppNavItem extends AppNavLeaf {
-  items?: AppNavLeaf[];
+export interface DocsNavItem extends DocsNavLeaf {
+  items?: DocsNavLeaf[];
 }
 
-export interface AppNavGroup {
+export interface DocsNavGroup {
   label: string;
   defaultOpen?: boolean;
-  items: AppNavItem[];
+  items: DocsNavItem[];
+}
+
+/** A link in the optional footer. `external` opens it in a new tab with the kit Link external icon. */
+export interface DocsNavFooterLink {
+  href: string;
+  label: string;
+  external?: boolean;
 }
 
 /** Native nav attributes the kit sets itself (or replaces with its own prop). */
-type AppNavOwnedKeys = "children" | "title";
+type DocsNavOwnedKeys = "children" | "title";
 
 /** `ref`, `className` and other native attributes go to the `<nav>`. `aria-label` defaults to "Application". */
-export interface AppNavProps extends Omit<ComponentPropsWithoutRef<"nav">, AppNavOwnedKeys> {
+export interface DocsNavProps extends Omit<ComponentPropsWithoutRef<"nav">, DocsNavOwnedKeys> {
   title?: string;
   /** Flat list for simple shells (e.g. list-detail). Ignored when `groups` is provided. */
-  items?: AppNavItem[];
+  items?: DocsNavItem[];
   /** Grouped catalog nav for docs/playground shells. Takes precedence over `items`. */
-  groups?: AppNavGroup[];
+  groups?: DocsNavGroup[];
   /**
    * Controlled open groups, by label. Any number can be open at once. When set, the nav never
    * opens or closes a group itself; pair it with `onOpenGroupsChange`. Leave it out to keep the
@@ -35,5 +42,16 @@ export interface AppNavProps extends Omit<ComponentPropsWithoutRef<"nav">, AppNa
   openGroups?: string[];
   /** Called with the next open labels, in nav order, when a group header is pressed. Used with `openGroups`. */
   onOpenGroupsChange?: (openGroups: string[]) => void;
+  /** Optional links at the bottom of the nav (repo, package, changes). Left out, nothing renders. */
+  footerLinks?: DocsNavFooterLink[];
   ref?: Ref<HTMLElement>;
 }
+
+/** @deprecated Use DocsNavLeaf. */
+export type AppNavLeaf = DocsNavLeaf;
+/** @deprecated Use DocsNavItem. */
+export type AppNavItem = DocsNavItem;
+/** @deprecated Use DocsNavGroup. */
+export type AppNavGroup = DocsNavGroup;
+/** @deprecated Use DocsNavProps. */
+export type AppNavProps = DocsNavProps;

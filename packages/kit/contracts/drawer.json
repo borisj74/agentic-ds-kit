@@ -12,7 +12,7 @@
   "doNotUseWhen": [
     "Centered short task — use Modal",
     "Must-choose confirm — use AlertDialog",
-    "Persistent nav list — use AppNav",
+    "Persistent nav list — use SideNav (product) or DocsNav (docs/catalog)",
     "Closeable app chrome — use SideNav",
     "Full page — use a route"
   ],

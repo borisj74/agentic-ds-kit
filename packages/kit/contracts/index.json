@@ -592,7 +592,7 @@
   },
   {
     "id": "navigationmenu",
-    "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not AppNav.",
+    "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not DocsNav.",
     "group": "component",
     "path": "contracts/navigationmenu.json",
     "status": "stable",
@@ -671,10 +671,10 @@
     "level": "organism"
   },
   {
-    "id": "appnav",
-    "intent": "Vertical sidebar navigation with title, optional grouped catalog, and active item state.",
+    "id": "docsnav",
+    "intent": "Docs and catalog sidebar only: title, grouped text-only links, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
     "group": "component",
-    "path": "contracts/appnav.json",
+    "path": "contracts/docsnav.json",
     "status": "stable",
     "level": "organism"
   },
@@ -688,7 +688,7 @@
   },
   {
     "id": "sidenav",
-    "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+    "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not DocsNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
     "group": "component",
     "path": "contracts/sidenav.json",
     "status": "stable",
