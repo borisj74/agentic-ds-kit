@@ -2,23 +2,19 @@
 
 import { useState } from "react";
 import { DateTimePicker, Field } from "agentic-ds-kit";
-import type { DateTimePickerSize, DateTimeValue, HourCycle } from "agentic-ds-kit";
+import type { DateTimeValue } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
 /** Room under the field so the open panel shows in full. */
 const OVERLAY_CANVAS = { minHeight: "36rem", alignItems: "start", overflow: "visible" } as const;
-const SIZES: DateTimePickerSize[] = ["sm", "md", "lg"];
 const FILL = { maxWidth: "20rem" } as const;
 
 export function DateTimePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<DateTimePickerSize>("md");
   const [value, setValue] = useState<DateTimeValue>({ date: "2026-11-06", time: "09:30" });
-  const [cycle, setCycle] = useState<HourCycle>("12");
 
   return (
     <div>
@@ -41,21 +37,17 @@ export function DateTimePickerDoc() {
               <div className={`${styles.canvas} ${styles.canvasMenu}`}>
                 <div className={styles.previewFill} style={FILL}>
                   <Field label="Starts" htmlFor="starts">
-                    <DateTimePicker id="starts" size={size} hourCycle={cycle} value={value} onValueChange={setValue} />
+                    <DateTimePicker id="starts" value={value} onValueChange={setValue} />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Hour cycle" options={["12", "24"] as const} value={cycle} onChange={setCycle} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>value is a date in YYYY-MM-DD and a time in HH:mm. Done closes the dialog. Escape does too, and returns focus to the field.</p>
               </div>
-              <CodeBlock code={'<Field label="Starts" htmlFor="starts"><DateTimePicker id="starts" /></Field>'} />
+              <CodeBlock code={'<Field label="Starts" htmlFor="starts">\n  <DateTimePicker id="starts" value={value} onValueChange={setValue} />\n</Field>'} />
             </DocNotes>
           </div>
         ) : (
@@ -89,6 +81,42 @@ export function DateTimePickerDoc() {
                 <p className={styles.usageBody}>minDate and maxDate bound the month grid. Days outside are struck through and cannot be picked.</p>
               </div>
               <CodeBlock code={'<DateTimePicker id="callback" minDate="2026-11-24" maxDate="2026-12-08" />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>24-hour clock</h2>
+              <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
+                <div className={styles.previewFill} style={FILL}>
+                  <Field label="Departs" htmlFor="departs">
+                    <DateTimePicker id="departs" hourCycle="24" defaultValue={{ date: "2026-11-18", time: "18:45" }} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>hourCycle 24 drops AM and PM and shows 00 to 23. Use it where people expect a 24-hour clock, such as schedules and most of Europe; keep the default 12 elsewhere.</p>
+              </div>
+              <CodeBlock code={'<DateTimePicker id="departs" hourCycle="24" defaultValue={{ date: "2026-11-18", time: "18:45" }} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={FILL}>
+                  <Field label="Starts, small" htmlFor="starts-size-sm">
+                    <DateTimePicker id="starts-size-sm" size="sm" defaultValue={{ date: "2026-11-06", time: "09:30" }} />
+                  </Field>
+                  <Field label="Starts, medium" htmlFor="starts-size-md">
+                    <DateTimePicker id="starts-size-md" size="md" defaultValue={{ date: "2026-11-06", time: "09:30" }} />
+                  </Field>
+                  <Field label="Starts, large" htmlFor="starts-size-lg">
+                    <DateTimePicker id="starts-size-lg" size="lg" defaultValue={{ date: "2026-11-06", time: "09:30" }} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>Use sm in filter rows and dense panels, where the time list in the dialog is small too. Use md in most forms and lg beside large Inputs and Buttons.</p>
+              </div>
+              <CodeBlock code={'<DateTimePicker id="starts-sm" size="sm" defaultValue={{ date: "2026-11-06", time: "09:30" }} />\n<DateTimePicker id="starts-md" size="md" defaultValue={{ date: "2026-11-06", time: "09:30" }} />\n<DateTimePicker id="starts-lg" size="lg" defaultValue={{ date: "2026-11-06", time: "09:30" }} />'} />
             </section>
           </div>
         )}

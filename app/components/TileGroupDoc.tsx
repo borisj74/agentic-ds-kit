@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { Badge, TileGroup } from "agentic-ds-kit";
-import type { TileGroupSelection } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
 
 const PLANS = [
   { value: "starter", title: "Starter", description: "For drafts and one seat.", meta: "$12" },
@@ -33,23 +31,17 @@ const PLAN_PICKER = [
   { value: "business", title: "Business", description: "SSO, audit log and priority support.", meta: "$79/mo" },
 ];
 
-const ADDONS = [
-  { value: "audit", title: "Audit log", description: "Ninety days of history.", meta: "$8" },
-  { value: "sso", title: "SSO", description: "SAML for the workspace.", meta: "$20" },
-  { value: "support", title: "Priority support", description: "A named contact.", meta: "$15" },
+const ADD_ONS = [
+  { value: "seats", title: "Extra seats", description: "Five more people on the plan.", meta: "$15/mo" },
+  { value: "storage", title: "More storage", description: "100 GB for files and run logs.", meta: "$8/mo" },
+  { value: "support", title: "Priority support", description: "Replies within four hours.", meta: "$20/mo" },
 ];
 
 export function TileGroupDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [selection, setSelection] = useState<TileGroupSelection>("single");
   const [single, setSingle] = useState("pro");
-  const [multi, setMulti] = useState<string[]>(["audit"]);
-  const [disabled, setDisabled] = useState(false);
 
-  const code =
-    selection === "single"
-      ? `<TileGroup\n  ariaLabel="Plan"\n  selection="single"\n  value="${single}"\n  onChange={() => {}}\n  items={plans}\n/>`
-      : `<TileGroup\n  ariaLabel="Add-ons"\n  selection="multiple"\n  value={${JSON.stringify(multi)}}\n  onChange={() => {}}\n  items={addOns}\n/>`;
+  const code = `<TileGroup\n  ariaLabel="Plan"\n  selection="single"\n  value="${single}"\n  onChange={() => {}}\n  items={plans}\n/>`;
 
   return (
     <div>
@@ -67,7 +59,7 @@ export function TileGroupDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Pick a plan, or switch the panel to multi select. Arrow keys move through the tiles.
+            Single select with Pro checked and Scale disabled. Pick a plan; arrow keys move through the tiles.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -76,35 +68,14 @@ export function TileGroupDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {selection === "single" ? (
-                  <TileGroup
-                    ariaLabel="Plan"
-                    selection="single"
-                    items={PLANS}
-                    value={single}
-                    onChange={setSingle}
-                    disabled={disabled}
-                  />
-                ) : (
-                  <TileGroup
-                    ariaLabel="Add-ons"
-                    selection="multiple"
-                    items={ADDONS}
-                    value={multi}
-                    onChange={setMulti}
-                    disabled={disabled}
-                  />
-                )}
-              </div>
-              <ControlsPanel>
-                <RadioControl
-                  label="Selection"
-                  options={["single", "multiple"] as const}
-                  value={selection}
-                  onChange={setSelection}
+                <TileGroup
+                  ariaLabel="Plan"
+                  selection="single"
+                  items={PLANS}
+                  value={single}
+                  onChange={setSingle}
                 />
-                <SwitchControl label="States" items={[{ label: "Disabled", checked: disabled, onChange: setDisabled }]} />
-              </ControlsPanel>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -132,6 +103,24 @@ export function TileGroupDoc() {
                 </p>
               </div>
               <CodeBlock code={'<TileGroup ariaLabel="Plan" defaultValue="starter" items={plans} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Multiple</h2>
+              <div className={styles.exampleCanvas}>
+                <TileGroup ariaLabel="Add-ons" selection="multiple" defaultValue={["seats", "support"]} items={ADD_ONS} />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  selection=&quot;multiple&quot; turns the group into checkboxes, so any number of tiles can
+                  be checked. Use it for add-ons or features; keep single for a plan where only one fits.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<TileGroup ariaLabel="Add-ons" selection="multiple" defaultValue={["seats", "support"]} items={[\n  { value: "seats", title: "Extra seats", description: "Five more people on the plan.", meta: "$15/mo" },\n  { value: "storage", title: "More storage", description: "100 GB for files and run logs.", meta: "$8/mo" },\n  { value: "support", title: "Priority support", description: "Replies within four hours.", meta: "$20/mo" },\n]} />'
+                }
+              />
             </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Plan picker with a badge</h2>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ExperimentCard, type ExperimentStatus, type ExperimentVariant } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const RUNNING: ExperimentVariant[] = [
@@ -45,7 +44,7 @@ export function ExperimentCardDoc() {
       id="experimentcard"
       name="ExperimentCard"
       lede="An A/B or A/B/n experiment: status, traffic split, metric per variant and one decision."
-      summary="Switch status. Stop and Ship winner open a kit AlertDialog; Cancel returns focus to the button."
+      summary="A running experiment with B leading. Stop opens a kit AlertDialog; Cancel returns focus to the button. Variants shows every status."
       preview={
         <ExperimentCard
           {...BASE}
@@ -58,7 +57,7 @@ export function ExperimentCardDoc() {
           onEdit={noop}
         />
       }
-      controls={<RadioControl label="Status" options={["draft", "running", "concluded", "stopped"] as const} value={status} onChange={setStatus} />}
+      onReset={() => setStatus("running")}
       usage="Status, Winner and Leading are words in a Badge. Ship winner is the one solid primary and only appears on a concluded experiment with a winner; a concluded experiment with no winner reads Inconclusive and offers Extend."
       code={`<ExperimentCard
   name="Checkout button copy"

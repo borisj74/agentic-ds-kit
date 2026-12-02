@@ -3,15 +3,12 @@
 import { useState } from "react";
 import { Field } from "agentic-ds-kit";
 import { Select } from "agentic-ds-kit";
-import type { SelectOption, SelectSize, SelectValueDisplay } from "agentic-ds-kit";
+import type { SelectOption } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
-const SIZES: SelectSize[] = ["sm", "md", "lg"];
-const DISPLAYS: SelectValueDisplay[] = ["text", "tags"];
 const FRUITS = [
   { value: "apple", label: "Apple" },
   { value: "banana", label: "Banana" },
@@ -72,25 +69,16 @@ const STATUSES: SelectOption[] = [
 ];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
-function masterCode(size: SelectSize, display: SelectValueDisplay) {
-  const tags = display === "tags";
-  const lines = [
-    `<Field label="${tags ? "Fruits" : "Fruit"}" htmlFor="${tags ? "fruits" : "fruit"}">`,
-    "  <Select",
-    `    id="${tags ? "fruits" : "fruit"}"`,
-  ];
-  if (tags) lines.push("    multiple", '    valueDisplay="tags"');
-  lines.push(`    placeholder="${tags ? "Select fruits" : "Select a fruit"}"`, "    options={fruits}");
-  if (size !== "md") lines.push(`    size="${size}"`);
-  lines.push("  />", "</Field>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Field label="Fruit" htmlFor="fruit">
+  <Select
+    id="fruit"
+    placeholder="Select a fruit"
+    options={fruits}
+  />
+</Field>`;
 
 export function SelectDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SelectSize>("md");
-  const [display, setDisplay] = useState<SelectValueDisplay>("text");
-  const [previewFruits, setPreviewFruits] = useState<string | string[]>(["apple", "banana"]);
   const [teams, setTeams] = useState<string | string[]>([
     "design",
     "engineering",
@@ -128,8 +116,8 @@ export function SelectDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Placeholder until you pick a fruit. Size lives in the panel. Multiple, checkboxes, and
-            search are variants.
+            A medium Select with a placeholder until you pick a fruit. Multiple, tags, checkboxes,
+            and search are variants.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -139,37 +127,17 @@ export function SelectDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
-                  {display === "tags" ? (
-                    <Field label="Fruits" htmlFor="select-fruit-tags">
-                      <Select
-                        id="select-fruit-tags"
-                        size={size}
-                        multiple
-                        valueDisplay="tags"
-                        placeholder="Select fruits"
-                        options={FRUITS}
-                        value={previewFruits}
-                        onChange={setPreviewFruits}
-                      />
-                    </Field>
-                  ) : (
-                    <Field label="Fruit" htmlFor="select-fruit">
-                      <Select
-                        id="select-fruit"
-                        size={size}
-                        placeholder="Select a fruit"
-                        options={FRUITS}
-                        value={fruit}
-                        onChange={setFruit}
-                      />
-                    </Field>
-                  )}
+                  <Field label="Fruit" htmlFor="select-fruit">
+                    <Select
+                      id="select-fruit"
+                      placeholder="Select a fruit"
+                      options={FRUITS}
+                      value={fruit}
+                      onChange={setFruit}
+                    />
+                  </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Value display" options={DISPLAYS} value={display} onChange={setDisplay} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -180,11 +148,40 @@ export function SelectDoc() {
                   are MultiSelect. Do not invent SelectTrigger or SelectContent.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, display)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Fruit, small" htmlFor="select-size-sm">
+                    <Select id="select-size-sm" size="sm" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                  <Field label="Fruit, medium" htmlFor="select-size-md">
+                    <Select id="select-size-md" size="md" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                  <Field label="Fruit, large" htmlFor="select-size-lg">
+                    <Select id="select-size-lg" size="lg" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the size of the Inputs and Buttons in the same row. Pick sm for dense toolbars
+                  and filters, md for most forms, and lg for forms on small screens.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Select id="fruit-sm" size="sm" placeholder="Select a fruit" options={fruits} />
+<Select id="fruit-md" size="md" placeholder="Select a fruit" options={fruits} />
+<Select id="fruit-lg" size="lg" placeholder="Select a fruit" options={fruits} />`}
+              />
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Multiple</h2>
               <div className={styles.exampleCanvas}>

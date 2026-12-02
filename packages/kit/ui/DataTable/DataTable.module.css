@@ -6,6 +6,8 @@
   background-color: var(--surface-card);
   border: var(--border-surface) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  /* Resting card shadow, decorative only; the border carries the edge. Inside a Card it is none. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   container-type: inline-size;
   container-name: datatable;
   /* Edge cell inline inset. A flush Card sets --kit-frame-inset to line up with its header. */

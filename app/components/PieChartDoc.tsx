@@ -2,16 +2,11 @@
 
 import { useState } from "react";
 import { PieChart } from "agentic-ds-kit";
-import type { PieChartLayout, PieChartVariant } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
-
-const VARIANTS: PieChartVariant[] = ["donut", "pie"];
-const LAYOUTS: PieChartLayout[] = ["split", "stack"];
 
 const SAMPLE = [
   { label: "Listed", value: 256 },
@@ -41,38 +36,21 @@ const CLOSE_REGIONS = [
   { label: "Region D", value: 2430 },
 ];
 
-function masterCode(
-  variant: PieChartVariant,
-  layout: PieChartLayout,
-  showCenterTotal: boolean,
-  sort: boolean,
-) {
-  const lines = ["<PieChart", '  title="Properties by status"'];
-  if (variant !== "donut") lines.push(`  variant="${variant}"`);
-  if (layout !== "split") lines.push(`  layout="${layout}"`);
-  if (!showCenterTotal) lines.push("  showCenterTotal={false}");
-  if (!sort) lines.push("  sort={false}");
-  lines.push(
-    "  data={[",
-    "    { label: 'Listed', value: 256 },",
-    "    { label: 'Under offer', value: 385 },",
-    "    { label: 'Under contract', value: 770 },",
-    "    { label: 'Closed', value: 514 },",
-    "    { label: 'Off market', value: 385 },",
-    "    { label: 'Draft', value: 258 },",
-    "  ]}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<PieChart
+  title="Properties by status"
+  data={[
+    { label: 'Listed', value: 256 },
+    { label: 'Under offer', value: 385 },
+    { label: 'Under contract', value: 770 },
+    { label: 'Closed', value: 514 },
+    { label: 'Off market', value: 385 },
+    { label: 'Draft', value: 258 },
+  ]}
+/>`;
 
 export function PieChartDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [replay, setReplay] = useState(0);
-  const [variant, setVariant] = useState<PieChartVariant>("donut");
-  const [layout, setLayout] = useState<PieChartLayout>("split");
-  const [showCenterTotal, setShowCenterTotal] = useState(true);
-  const [sort, setSort] = useState(true);
 
   return (
     <div>
@@ -91,7 +69,7 @@ export function PieChartDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle donut or pie, layout, centre total, and sort. One share view.
+            A sorted donut with the total in the centre and a split legend. Variants shows pie, stack and more.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -101,27 +79,9 @@ export function PieChartDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill}>
-                  <PieChart
-                    title="Properties by status"
-                    variant={variant}
-                    layout={layout}
-                    showCenterTotal={showCenterTotal}
-                    sort={sort}
-                    data={SAMPLE}
-                  />
+                  <PieChart title="Properties by status" data={SAMPLE} />
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-                <RadioControl label="Layout" options={LAYOUTS} value={layout} onChange={setLayout} />
-                <SwitchControl
-                  label="Display"
-                  items={[
-                    { label: "Centre total", checked: showCenterTotal, onChange: setShowCenterTotal },
-                    { label: "Sort by size", checked: sort, onChange: setSort },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -131,7 +91,7 @@ export function PieChartDoc() {
                   labelled share tile. Stack when the card is a tall column.
                 </p>
               </div>
-              <CodeBlock code={masterCode(variant, layout, showCenterTotal, sort)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -200,6 +160,29 @@ export function PieChartDoc() {
   title="Traffic by source"
   maxSegments={6}
   data={nineSources}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Stack layout</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewNarrow}>
+                  <PieChart title="Properties by status" layout="stack" data={SAMPLE} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  layout=&quot;stack&quot; puts the legend under the donut. Pick it for a narrow, tall
+                  card or a sidebar; keep split for a wide share tile.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<PieChart
+  title="Properties by status"
+  layout="stack"
+  data={statuses}
 />`}
               />
             </section>

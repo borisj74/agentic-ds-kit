@@ -7,21 +7,16 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: ThinkingAnimationSize[] = ["sm", "md", "lg"];
 
-function masterCode(size: ThinkingAnimationSize, showLabel: boolean) {
-  const lines = ["<ThinkingAnimation", '  label="Thinking"', `  size="${size}"`];
-  if (!showLabel) lines.push("  showLabel={false}");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ThinkingAnimation
+  label="Thinking"
+  size="md"
+/>`;
 
 export function ThinkingAnimationDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ThinkingAnimationSize>("md");
-  const [showLabel, setShowLabel] = useState(true);
 
   return (
     <div>
@@ -39,7 +34,7 @@ export function ThinkingAnimationDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Show only while work is actively happening. Size and label live in the panel.
+            Show only while work is actively happening. md, with its label. Variants shows the sizes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -48,12 +43,8 @@ export function ThinkingAnimationDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ThinkingAnimation label="Thinking" size={size} showLabel={showLabel} />
+                <ThinkingAnimation label="Thinking" size="md" />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl label="Structure" items={[{ label: "Label", checked: showLabel, onChange: setShowLabel }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -63,7 +54,7 @@ export function ThinkingAnimationDoc() {
                   wait ends. Not LoadingAnimation.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showLabel)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

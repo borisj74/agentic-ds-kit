@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const TOOLS: MultiSelectOption[] = [
   { value: "read_sheet", label: "Read sheets" },
@@ -126,31 +126,33 @@ export function TaskBriefDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <TaskBrief
-                    value={value}
-                    onChange={setValue}
-                    tools={TOOLS}
-                    models={MODELS}
-                    status={status}
-                    onStart={start}
-                    onSaveDraft={noop}
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <TaskBrief
+                      value={value}
+                      onChange={setValue}
+                      tools={TOOLS}
+                      models={MODELS}
+                      status={status}
+                      onStart={start}
+                      onSaveDraft={noop}
+                    />
+                  </div>
+                  <DemoActions
+                    onReset={() => setStatus("draft")}
+                    actions={[
+                      {
+                        label: "Clear",
+                        icon: "X",
+                        onClick: () => {
+                          setValue(EMPTY);
+                          setStatus("draft");
+                        },
+                      },
+                    ]}
                   />
                 </div>
               </div>
-              <ControlsPanel
-                onReset={() => setStatus("draft")}
-                actions={[
-                  {
-                    label: "Clear",
-                    icon: "X",
-                    onClick: () => {
-                      setValue(EMPTY);
-                      setStatus("draft");
-                    },
-                  },
-                ]}
-              />
             </div>
             <DocNotes>
               <div>

@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { AvatarGroup } from "agentic-ds-kit";
-import type { AvatarGroupSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import { FACES } from "./faces";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
-
-const SIZES: AvatarGroupSize[] = ["xs", "sm", "md", "lg", "xl"];
 
 const MIXED = [
   { name: "Maya Chen", src: FACES["Maya Chen"] },
@@ -34,22 +30,8 @@ const PHOTOS = [
   { name: "Iris Okafor", src: FACES["Iris Okafor"] },
 ] as const;
 
-function masterCode(size: AvatarGroupSize): string {
-  return [
-    `<AvatarGroup size="${size}" max={3} ariaLabel="Assignees" items={[`,
-    `  { name: "Maya Chen", src: "/faces/maya-chen.jpg" },`,
-    `  { name: "Ada Jones" },`,
-    `  { name: "Noah Williams", src: "/faces/noah-williams.jpg" },`,
-    `  { name: "Leo" },`,
-    `  { name: "Iris Okafor", src: "/faces/iris-okafor.jpg" },`,
-    `  { name: "Rio Vale" },`,
-    `]} />`,
-  ].join("\n");
-}
-
 export function AvatarGroupDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<AvatarGroupSize>("md");
 
   return (
     <div>
@@ -63,7 +45,7 @@ export function AvatarGroupDoc() {
           <h2 id="avatargroup-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Switch size across a stack of six people, three faces plus leftover.</p>
+          <p className={styles.masterSummary}>Six people at medium size: three faces plus +3. Set size from xs to xl, as on Avatar.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -72,12 +54,9 @@ export function AvatarGroupDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <AvatarGroup size={size} max={3} ariaLabel="Assignees" items={[...MIXED]} />
+                  <AvatarGroup size="md" max={3} ariaLabel="Assignees" items={[...MIXED]} />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -88,7 +67,18 @@ export function AvatarGroupDoc() {
                   match Avatar, xs 20 to xl 48.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock
+                code={[
+                  `<AvatarGroup size="md" max={3} ariaLabel="Assignees" items={[`,
+                  `  { name: "Maya Chen", src: "/faces/maya-chen.jpg" },`,
+                  `  { name: "Ada Jones" },`,
+                  `  { name: "Noah Williams", src: "/faces/noah-williams.jpg" },`,
+                  `  { name: "Leo" },`,
+                  `  { name: "Iris Okafor", src: "/faces/iris-okafor.jpg" },`,
+                  `  { name: "Rio Vale" },`,
+                  `]} />`,
+                ].join("\n")}
+              />
             </DocNotes>
           </div>
         ) : (
@@ -166,6 +156,39 @@ export function AvatarGroupDoc() {
                   `  { name: "Noah Williams", src: "/faces/noah-williams.jpg" },`,
                   `  { name: "Iris Okafor", src: "/faces/iris-okafor.jpg" },`,
                   `]} />`,
+                ].join("\n")}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <AvatarGroup size="xs" max={3} ariaLabel="Assignees, extra small" items={[...PHOTOS]} />
+                  <AvatarGroup size="sm" max={3} ariaLabel="Assignees, small" items={[...PHOTOS]} />
+                  <AvatarGroup size="lg" max={3} ariaLabel="Assignees, large" items={[...PHOTOS]} />
+                  <AvatarGroup size="xl" max={3} ariaLabel="Assignees, extra large" items={[...PHOTOS]} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use xs or sm in table rows and dense lists, lg or xl on headers and profile cards. Match the size
+                  of any single Avatars nearby.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  `const people = [`,
+                  `  { name: "Maya Chen", src: "/faces/maya-chen.jpg" },`,
+                  `  { name: "Noah Williams", src: "/faces/noah-williams.jpg" },`,
+                  `  { name: "Iris Okafor", src: "/faces/iris-okafor.jpg" },`,
+                  `];`,
+                  ``,
+                  `<AvatarGroup size="xs" max={3} ariaLabel="Assignees, extra small" items={people} />`,
+                  `<AvatarGroup size="sm" max={3} ariaLabel="Assignees, small" items={people} />`,
+                  `<AvatarGroup size="lg" max={3} ariaLabel="Assignees, large" items={people} />`,
+                  `<AvatarGroup size="xl" max={3} ariaLabel="Assignees, extra large" items={people} />`,
                 ].join("\n")}
               />
             </section>

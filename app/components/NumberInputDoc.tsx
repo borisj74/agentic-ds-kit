@@ -2,19 +2,15 @@
 
 import { useState } from "react";
 import { Field, NumberInput } from "agentic-ds-kit";
-import type { NumberInputSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: NumberInputSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 export function NumberInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<NumberInputSize>("md");
   const [qty, setQty] = useState<number | null>(12);
   const [seats, setSeats] = useState<number | null>(4);
   const [de, setDe] = useState<number | null>(1250.5);
@@ -42,13 +38,10 @@ export function NumberInputDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
                   <Field label="Quantity" htmlFor="number-qty">
-                    <NumberInput id="number-qty" size={size} min={1} max={99} step={1} value={qty} onChange={setQty} />
+                    <NumberInput id="number-qty" min={1} max={99} step={1} value={qty} onChange={setQty} />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -98,6 +91,32 @@ export function NumberInputDoc() {
                 </p>
               </div>
               <CodeBlock code={'<NumberInput id="seats" min={1} max={10} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Quantity (small)" htmlFor="number-sm">
+                    <NumberInput id="number-sm" size="sm" min={1} max={99} defaultValue={12} />
+                  </Field>
+                  <Field label="Quantity (medium)" htmlFor="number-md">
+                    <NumberInput id="number-md" size="md" min={1} max={99} defaultValue={12} />
+                  </Field>
+                  <Field label="Quantity (large)" htmlFor="number-lg">
+                    <NumberInput id="number-lg" size="lg" min={1} max={99} defaultValue={12} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm in table rows and compact toolbars, and lg in a short form where
+                  the number is the main input.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Quantity (small)" htmlFor="number-sm"><NumberInput id="number-sm" size="sm" min={1} max={99} defaultValue={12} /></Field>\n<Field label="Quantity (medium)" htmlFor="number-md"><NumberInput id="number-md" size="md" min={1} max={99} defaultValue={12} /></Field>\n<Field label="Quantity (large)" htmlFor="number-lg"><NumberInput id="number-lg" size="lg" min={1} max={99} defaultValue={12} /></Field>'}
+              />
             </section>
           </div>
         )}

@@ -2,68 +2,24 @@
 
 import { useState } from "react";
 import { Button } from "agentic-ds-kit";
-import type { ButtonAppearance, ButtonMode, ButtonSize } from "agentic-ds-kit";
+import type { ButtonAppearance, ButtonMode } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: ButtonSize[] = ["sm", "md", "lg"];
 const APPEARANCES: ButtonAppearance[] = ["solid", "outline", "soft", "ghost"];
 const MODES: ButtonMode[] = ["primary", "neutral", "danger"];
-const ICON_MODES = ["none", "start", "end", "both", "only"] as const;
-
-type IconMode = (typeof ICON_MODES)[number];
-
-const MODE_LABEL: Record<ButtonMode, string> = {
-  primary: "Continue",
-  neutral: "Cancel",
-  danger: "Delete",
-};
-
-function masterCode(
-  appearance: ButtonAppearance,
-  mode: ButtonMode,
-  size: ButtonSize,
-  flat: boolean,
-  disabled: boolean,
-  loading: boolean,
-  label: string,
-  icon: IconMode,
-) {
-  const lines = [
-    "<Button",
-    `  appearance="${appearance}"`,
-    `  mode="${mode}"`,
-    `  size="${size}"`,
-    flat ? "  flat" : null,
-    disabled ? "  disabled" : null,
-    loading ? "  loading" : null,
-  ];
-  if (icon === "start" || icon === "both" || icon === "only") lines.push('  iconStart="Plus"');
-  if (icon === "end" || icon === "both") lines.push('  iconEnd="ArrowRight"');
-  if (icon === "only") {
-    lines.push(`  ariaLabel="${label}"`, "/>");
-    return lines.filter(Boolean).join("\n");
-  }
-  lines.push(">", `  ${label}`, "</Button>");
-  return lines.filter(Boolean).join("\n");
-}
+const MASTER_CODE = `<Button
+  appearance="solid"
+  mode="primary"
+  size="md"
+>
+  Continue
+</Button>`;
 
 export function ButtonDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ButtonSize>("md");
-  const [appearance, setAppearance] = useState<ButtonAppearance>("solid");
-  const [mode, setMode] = useState<ButtonMode>("primary");
-  const [flat, setFlat] = useState(false);
-  const [disabled, setDisabled] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [icon, setIcon] = useState<IconMode>("none");
-  const label = MODE_LABEL[mode];
-  const start = icon === "start" || icon === "both" || icon === "only" ? "Plus" : undefined;
-  const end = icon === "end" || icon === "both" ? "ArrowRight" : undefined;
-
   return (
     <div>
       <header className={styles.hero}>
@@ -82,7 +38,7 @@ export function ButtonDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle appearance, mode, size, flat, icon, loading, and disabled to preview every Button combination.
+            A solid primary Button at md. Variants shows every appearance, mode, flat, icon and state.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -92,47 +48,11 @@ export function ButtonDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  {icon === "only" ? (
-                    <Button
-                      appearance={appearance}
-                      mode={mode}
-                      flat={flat}
-                      size={size}
-                      disabled={disabled}
-                      loading={loading}
-                      iconStart="Plus"
-                      ariaLabel={label}
-                    />
-                  ) : (
-                    <Button
-                      appearance={appearance}
-                      mode={mode}
-                      flat={flat}
-                      size={size}
-                      disabled={disabled}
-                      loading={loading}
-                      iconStart={start}
-                      iconEnd={end}
-                    >
-                      {label}
-                    </Button>
-                  )}
+                  <Button appearance="solid" mode="primary" size="md">
+                    Continue
+                  </Button>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
-                <RadioControl label="Mode" options={MODES} value={mode} onChange={setMode} />
-                <RadioControl label="Icon" options={ICON_MODES} value={icon} onChange={setIcon} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Flat", checked: flat, onChange: setFlat },
-                    { label: "Loading", checked: loading, onChange: setLoading },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -145,7 +65,7 @@ export function ButtonDoc() {
                   the label stays, a spinner takes the leading icon slot, the width holds, and clicks are ignored.
                 </p>
               </div>
-              <CodeBlock code={masterCode(appearance, mode, size, flat, disabled, loading, label, icon)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -181,6 +101,36 @@ export function ButtonDoc() {
               </section>
             ))}
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <Button appearance="outline" mode="neutral" size="sm">
+                    Small
+                  </Button>
+                  <Button appearance="outline" mode="neutral" size="md">
+                    Medium
+                  </Button>
+                  <Button appearance="outline" mode="neutral" size="lg">
+                    Large
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in toolbars, table rows and cards, md for most forms and dialogs, and lg for a single
+                  prominent action. Match the size of the inputs beside it.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<Button appearance="outline" mode="neutral" size="sm">Small</Button>',
+                  '<Button appearance="outline" mode="neutral" size="md">Medium</Button>',
+                  '<Button appearance="outline" mode="neutral" size="lg">Large</Button>',
+                ].join("\n")}
+              />
+            </section>
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Flat</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
@@ -214,7 +164,7 @@ export function ButtonDoc() {
               <h2 className={styles.exampleTitle}>Loading</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
-                  <Button loading>Save invoice</Button>
+                  <Button appearance="soft" mode="primary" loading>Save invoice</Button>
                   <Button appearance="outline" mode="neutral" iconStart="Download" loading>
                     Export
                   </Button>
@@ -231,7 +181,7 @@ export function ButtonDoc() {
               </div>
               <CodeBlock
                 code={[
-                  "<Button loading>Save invoice</Button>",
+                  '<Button appearance="soft" mode="primary" loading>Save invoice</Button>',
                   '<Button appearance="outline" mode="neutral" iconStart="Download" loading>Export</Button>',
                 ].join("\n")}
               />

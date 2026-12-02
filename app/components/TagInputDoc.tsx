@@ -2,20 +2,16 @@
 
 import { useState } from "react";
 import { Field, TagInput } from "agentic-ds-kit";
-import type { TagInputSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: TagInputSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const SUGGESTIONS = ["finance", "net-30", "northwind", "renewal", "enterprise", "overdue"];
 
 export function TagInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TagInputSize>("md");
   const [tags, setTags] = useState<string[]>(["billing"]);
   const [keywords, setKeywords] = useState<string[]>([]);
   const [invoiceLabels, setInvoiceLabels] = useState<string[]>(["finance", "net-30", "northwind"]);
@@ -48,7 +44,6 @@ export function TagInputDoc() {
                   <Field label="Keywords" htmlFor="taginput-keywords">
                     <TagInput
                       id="taginput-keywords"
-                      size={size}
                       placeholder="Add a keyword"
                       value={tags}
                       onChange={setTags}
@@ -56,9 +51,6 @@ export function TagInputDoc() {
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -73,6 +65,34 @@ export function TagInputDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Keywords, small" htmlFor="taginput-size-sm">
+                    <TagInput id="taginput-size-sm" size="sm" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                  <Field label="Keywords, medium" htmlFor="taginput-size-md">
+                    <TagInput id="taginput-size-md" size="md" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                  <Field label="Keywords, large" htmlFor="taginput-size-lg">
+                    <TagInput id="taginput-size-lg" size="lg" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the Inputs and Buttons around it. Pick sm in dense filters, md for most forms,
+                  and lg for forms on small screens.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<TagInput id="keywords-sm" size="sm" placeholder="Add a keyword" defaultValue={["billing"]} />
+<TagInput id="keywords-md" size="md" placeholder="Add a keyword" defaultValue={["billing"]} />
+<TagInput id="keywords-lg" size="lg" placeholder="Add a keyword" defaultValue={["billing"]} />`}
+              />
+            </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Suggestions</h2>
               <div className={styles.exampleCanvas}>

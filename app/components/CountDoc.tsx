@@ -2,32 +2,18 @@
 
 import { useState } from "react";
 import { Count } from "agentic-ds-kit";
-import type { CountIntent, CountSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: CountSize[] = ["sm", "md", "lg"];
-const INTENTS: CountIntent[] = ["info", "danger", "neutral"];
-
-function masterCode(intent: CountIntent, size: CountSize, subtle: boolean, disabled: boolean) {
-  const lines = ["<Count", "  count={3}"];
-  if (intent !== "info") lines.push(`  intent="${intent}"`);
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (subtle) lines.push("  subtle");
-  if (disabled) lines.push("  disabled");
-  lines.push('  label="unread messages"', "/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Count
+  count={3}
+  label="unread messages"
+/>`;
 
 export function CountDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CountSize>("md");
-  const [intent, setIntent] = useState<CountIntent>("info");
-  const [subtle, setSubtle] = useState(false);
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -44,7 +30,7 @@ export function CountDoc() {
           <h2 id="count-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Three unread. Intent, size, subtle, and disabled live in the panel.</p>
+          <p className={styles.masterSummary}>Three unread, info intent, md. Variants shows intents, subtle, sizes and disabled.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -52,19 +38,8 @@ export function CountDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <Count count={3} intent={intent} size={size} subtle={subtle} disabled={disabled} label="unread messages" />
+                <Count count={3} label="unread messages" />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Intent" options={INTENTS} value={intent} onChange={setIntent} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Subtle", checked: subtle, onChange: setSubtle },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -73,7 +48,7 @@ export function CountDoc() {
                   Pass label so screen readers hear 3 unread messages, not just 3. Badge is for words.
                 </p>
               </div>
-              <CodeBlock code={masterCode(intent, size, subtle, disabled)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

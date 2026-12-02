@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import { DateRangePicker, Field } from "agentic-ds-kit";
-import type { DateRange, DateRangePickerSize } from "agentic-ds-kit";
+import type { DateRange } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
 /** Room under the field so the open panel shows in full. */
 const OVERLAY_CANVAS = { minHeight: "36rem", alignItems: "start", overflow: "visible" } as const;
-const SIZES: DateRangePickerSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const QUARTERS = [
   { id: "q1", label: "Q1", start: "2026-01-01", end: "2026-03-31" },
@@ -22,7 +20,6 @@ const QUARTERS = [
 
 export function DateRangePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<DateRangePickerSize>("md");
   const [range, setRange] = useState<DateRange | undefined>(undefined);
   const [booking, setBooking] = useState<DateRange | undefined>(undefined);
   const [quarter, setQuarter] = useState<DateRange | undefined>({ start: "2026-11-01", end: "2026-11-30" });
@@ -53,13 +50,10 @@ export function DateRangePickerDoc() {
               <div className={`${styles.canvas} ${styles.canvasMenu}`}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
                   <Field label="Period" htmlFor="range-period">
-                    <DateRangePicker id="range-period" size={size} value={range} onValueChange={setRange} />
+                    <DateRangePicker id="range-period" value={range} onValueChange={setRange} />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -123,6 +117,30 @@ export function DateRangePickerDoc() {
                 </p>
               </div>
               <CodeBlock code={'<DateRangePicker id="stay" presets={[]} weekStart={1} minDate="2026-11-24" isDateDisabled={isBooked} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Period, small" htmlFor="range-size-sm">
+                    <DateRangePicker id="range-size-sm" size="sm" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />
+                  </Field>
+                  <Field label="Period, medium" htmlFor="range-size-md">
+                    <DateRangePicker id="range-size-md" size="md" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />
+                  </Field>
+                  <Field label="Period, large" htmlFor="range-size-lg">
+                    <DateRangePicker id="range-size-lg" size="lg" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in report toolbars and filter rows, md in most forms, and lg beside large Inputs and
+                  Buttons. Match the controls in the same row.
+                </p>
+              </div>
+              <CodeBlock code={'<DateRangePicker id="period-sm" size="sm" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />\n<DateRangePicker id="period-md" size="md" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />\n<DateRangePicker id="period-lg" size="lg" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />'} />
             </section>
           </div>
         )}

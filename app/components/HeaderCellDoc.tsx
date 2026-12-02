@@ -2,37 +2,13 @@
 
 import { useState } from "react";
 import { HeaderCell } from "agentic-ds-kit";
-import type { HeaderCellSize, HeaderCellSort } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
-
-const SIZES: HeaderCellSize[] = ["sm", "md"];
-
-function masterCode(size: HeaderCellSize, checkbox: boolean, sortable: boolean, sort?: HeaderCellSort): string {
-  const lines = ["<HeaderCell", `  size="${size}"`, '  label="Name"'];
-  if (checkbox) lines.push("  checkbox");
-  if (sortable) {
-    lines.push("  sortable");
-    if (sort) lines.push(`  sort="${sort}"`);
-  }
-  lines.push("/>");
-  return lines.join("\n");
-}
 
 export function HeaderCellDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<HeaderCellSize>("md");
-  const [checkbox, setCheckbox] = useState(false);
-  const [checked, setChecked] = useState(false);
-  const [sortable, setSortable] = useState(false);
-  const [sort, setSort] = useState<HeaderCellSort | undefined>(undefined);
-
-  function cycleSort() {
-    setSort((current) => (current === "asc" ? "desc" : current === "desc" ? undefined : "asc"));
-  }
 
   return (
     <div>
@@ -48,7 +24,7 @@ export function HeaderCellDoc() {
           <h2 id="headercell-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Toggle size and checkbox. Framed so sm and md read.</p>
+          <p className={styles.masterSummary}>A medium column title, framed so its edges read. Variants shows select all, sortable and number columns.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -57,35 +33,9 @@ export function HeaderCellDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
-                    <HeaderCell
-                      size={size}
-                      label="Name"
-                      checkbox={checkbox}
-                      checked={checked}
-                      onCheckedChange={setChecked}
-                      sortable={sortable}
-                      sort={sort}
-                      onSort={cycleSort}
-                    />
+                    <HeaderCell size="md" label="Name" />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    {
-                      label: "Sortable",
-                      checked: sortable,
-                      onChange: (next) => {
-                        setSortable(next);
-                        if (!next) setSort(undefined);
-                      },
-                    },
-                    { label: "Checkbox", checked: checkbox, onChange: setCheckbox },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -95,7 +45,7 @@ export function HeaderCellDoc() {
                   header.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, checkbox, sortable, sort)} />
+              <CodeBlock code={'<HeaderCell size="md" label="Name" />'} />
             </DocNotes>
           </div>
         ) : (
@@ -135,15 +85,34 @@ export function HeaderCellDoc() {
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
                     <HeaderCell label="Name" size="md" sortable sort="asc" />
+                    <HeaderCell label="Updated" size="md" sortable sort="desc" />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  DataTable sets sortable on a column. Click cycles asc, desc, off.
+                  DataTable sets sortable on a column. Click cycles asc, desc, off. Use asc for A to Z
+                  or oldest first, desc for newest or largest first.
                 </p>
               </div>
-              <CodeBlock code={'<HeaderCell label="Name" size="md" sortable sort="asc" />'} />
+              <CodeBlock code={'<HeaderCell label="Name" size="md" sortable sort="asc" />\n<HeaderCell label="Updated" size="md" sortable sort="desc" />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                    <HeaderCell label="Name" size="sm" />
+                    <HeaderCell label="Name" size="md" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the table density. Use sm for compact tables with many rows, md for the rest.
+                </p>
+              </div>
+              <CodeBlock code={'<HeaderCell label="Name" size="sm" />\n<HeaderCell label="Name" size="md" />'} />
             </section>
 
             <section className={styles.example}>

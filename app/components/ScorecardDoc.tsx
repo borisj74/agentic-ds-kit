@@ -2,22 +2,13 @@
 
 import { useState } from "react";
 import { Scoreboard, Scorecard } from "agentic-ds-kit";
-import type { ScorecardProps, ScorecardSize, ScorecardTrend } from "agentic-ds-kit";
+import type { ScorecardProps, ScorecardSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: ScorecardSize[] = ["sm", "md", "lg"];
-const TRENDS: ScorecardTrend[] = ["up", "down", "flat", "neutral"];
-
-const DELTA: Record<ScorecardTrend, string> = {
-  up: "+12.4%",
-  down: "-3.8%",
-  flat: "0.0%",
-  neutral: "+0.4%",
-};
 
 const MRR = [370, 373, 376, 381, 385, 387, 392, 398, 401, 405, 408, 410, 412.6];
 const NET_NEW = [2100, 3400, 2600, 4800, 2200, 3900, 5100, 2400, 3000, 2800, 4600, 3300, 4300];
@@ -201,30 +192,20 @@ const MASTER_VALUE = "$48.2k";
 const MASTER_HINT = "vs last 30 days";
 const MASTER_BADGE = "Monthly";
 
-function masterCode(
-  size: ScorecardSize,
-  trend: ScorecardTrend,
-  showDelta: boolean,
-  showHint: boolean,
-  showBadge: boolean,
-) {
-  const lines = ["<Scorecard", `  label="${MASTER_LABEL}"`, `  value="${MASTER_VALUE}"`];
-  if (showDelta) lines.push(`  delta="${DELTA[trend]}"`);
-  if (showDelta || trend !== "neutral") lines.push(`  trend="${trend}"`);
-  if (showHint) lines.push(`  hint="${MASTER_HINT}"`);
-  if (showBadge) lines.push(`  badge="${MASTER_BADGE}"`);
-  lines.push(`  size="${size}"`);
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_DELTA = "+12.4%";
+
+const MASTER_CODE = `<Scorecard
+  label="${MASTER_LABEL}"
+  value="${MASTER_VALUE}"
+  delta="${MASTER_DELTA}"
+  trend="up"
+  hint="${MASTER_HINT}"
+  badge="${MASTER_BADGE}"
+  size="md"
+/>`;
 
 export function ScorecardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ScorecardSize>("md");
-  const [trend, setTrend] = useState<ScorecardTrend>("up");
-  const [showDelta, setShowDelta] = useState(true);
-  const [showHint, setShowHint] = useState(true);
-  const [showBadge, setShowBadge] = useState(true);
 
   return (
     <div>
@@ -242,7 +223,7 @@ export function ScorecardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, trend, delta, hint, and badge. One KPI tile.
+            One KPI tile at md, trending up, with a delta, hint and badge. Variants shows sizes and trends.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -254,25 +235,13 @@ export function ScorecardDoc() {
                 <Scorecard
                   label={MASTER_LABEL}
                   value={MASTER_VALUE}
-                  delta={showDelta ? DELTA[trend] : undefined}
-                  trend={trend}
-                  hint={showHint ? MASTER_HINT : undefined}
-                  badge={showBadge ? MASTER_BADGE : undefined}
-                  size={size}
+                  delta={MASTER_DELTA}
+                  trend="up"
+                  hint={MASTER_HINT}
+                  badge={MASTER_BADGE}
+                  size="md"
                 />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Trend" options={TRENDS} value={trend} onChange={setTrend} />
-                <SwitchControl
-                  label="Structure"
-                  items={[
-                    { label: "Delta", checked: showDelta, onChange: setShowDelta },
-                    { label: "Hint", checked: showHint, onChange: setShowHint },
-                    { label: "Badge", checked: showBadge, onChange: setShowBadge },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -282,7 +251,7 @@ export function ScorecardDoc() {
                   values scannable.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, trend, showDelta, showHint, showBadge)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -495,6 +464,7 @@ export function ScorecardDoc() {
                   <Scorecard label="Overdue" value="$12.4k" delta="3 urgent" deltaTone="warning" hint="due this week" />
                   <Scorecard label="Disputes" value="2" delta="+1" trend="up" deltaTone="danger" hint="vs last week" />
                   <Scorecard label="Collected" value="$84.1k" delta="+6.2%" trend="up" hint="vs last month" />
+                  <Scorecard label="Open tickets" value="38" delta="+4" trend="up" deltaTone="neutral" hint="vs last week" />
                 </div>
               </div>
               <div>
@@ -503,13 +473,14 @@ export function ScorecardDoc() {
                   The delta renders as a kit Delta: arrow from trend, colour from trend or deltaTone.
                   Use deltaTone when the trend colour would mislead, like a rise that is bad news.
                   With trend neutral the delta is a status, like an amber count of urgent items, and
-                  shows the tone&apos;s status icon. Put changes in delta, never in badge.
+                  shows the tone&apos;s status icon. Use neutral when a change is neither good nor bad, like a ticket count. Put changes in delta, never in badge.
                 </p>
               </div>
               <CodeBlock
                 code={`<Scorecard label="Overdue" value="$12.4k" delta="3 urgent" deltaTone="warning" hint="due this week" />
 <Scorecard label="Disputes" value="2" delta="+1" trend="up" deltaTone="danger" hint="vs last week" />
-<Scorecard label="Collected" value="$84.1k" delta="+6.2%" trend="up" hint="vs last month" />`}
+<Scorecard label="Collected" value="$84.1k" delta="+6.2%" trend="up" hint="vs last month" />
+<Scorecard label="Open tickets" value="38" delta="+4" trend="up" deltaTone="neutral" hint="vs last week" />`}
               />
             </section>
 

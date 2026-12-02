@@ -8,7 +8,6 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
 
 const APPROVAL_STEPS: AgentTrailStep[] = [
   { id: "read", label: "Read auth module", status: "done", duration: "4.1s" },
@@ -111,14 +110,11 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function AgentTrailDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [showIcon, setShowIcon] = useState(true);
-  const [showTag, setShowTag] = useState(true);
-
   const code = [
     "<AgentTrail",
     '  title="Implement login rate limit"',
-    ...(showIcon ? ['  icon="GitPullRequest"'] : []),
-    ...(showTag ? ['  tag="feat/rate-limit"'] : []),
+    '  icon="GitPullRequest"',
+    '  tag="feat/rate-limit"',
     "  steps={steps}",
     "/>",
   ].join("\n");
@@ -148,20 +144,11 @@ export function AgentTrailDoc() {
                 <AgentTrail
                   className={agentDoc.trail}
                   title="Implement login rate limit"
-                  icon={showIcon ? "GitPullRequest" : undefined}
-                  tag={showTag ? "feat/rate-limit" : undefined}
+                  icon="GitPullRequest"
+                  tag="feat/rate-limit"
                   steps={APPROVAL_STEPS}
                 />
               </div>
-              <ControlsPanel>
-                <SwitchControl
-                  label="Content"
-                  items={[
-                    { label: "Icon", checked: showIcon, onChange: setShowIcon },
-                    { label: "Tag", checked: showTag, onChange: setShowTag },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

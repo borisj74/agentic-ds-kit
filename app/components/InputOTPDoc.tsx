@@ -4,33 +4,20 @@ import { useState } from "react";
 import { Button } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { InputOTP } from "agentic-ds-kit";
-import type { InputOTPSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: InputOTPSize[] = ["sm", "md", "lg"];
-
-function masterCode(size: InputOTPSize, disabled: boolean, error: boolean) {
-  const lines = [
-    '<Field label="Verification code" htmlFor="otp">',
-    "  <InputOTP",
-    '    id="otp"',
-    `    size="${size}"`,
-  ];
-  if (disabled) lines.push("    disabled");
-  if (error) lines.push("    error");
-  lines.push("  />", "</Field>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Field label="Verification code" htmlFor="otp">
+  <InputOTP
+    id="otp"
+    size="md"
+  />
+</Field>`;
 
 export function InputOTPDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<InputOTPSize>("md");
-  const [disabled, setDisabled] = useState(false);
-  const [error, setError] = useState(false);
   const [value, setValue] = useState("");
   const [formValue, setFormValue] = useState("");
 
@@ -50,7 +37,7 @@ export function InputOTPDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Field-wrapped 6-digit with a 3-3 separator. Toggle size, disabled, and error.
+            Field-wrapped 6-digit code at md with a 3-3 separator. Variants shows other lengths, disabled and error.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -64,29 +51,16 @@ export function InputOTPDoc() {
                     label="Verification code"
                     htmlFor="otp-master"
                     hint={value ? `Value: ${value}` : "Type or paste a 6-digit code"}
-                    error={error ? "Enter a valid code" : undefined}
                   >
                     <InputOTP
                       id="otp-master"
-                      size={size}
-                      disabled={disabled}
-                      error={error}
+                      size="md"
                       value={value}
                       onChange={setValue}
                     />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="State"
-                  items={[
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                    { label: "Error", checked: error, onChange: setError },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -96,7 +70,7 @@ export function InputOTPDoc() {
                   concatenated value. Unlabeled needs ariaLabel.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, disabled, error)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -156,6 +130,33 @@ export function InputOTPDoc() {
               </div>
               <CodeBlock
                 code={'<Field label="Backup code" htmlFor="otp"><InputOTP id="otp" pattern="alphanumeric" /></Field>'}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <Field label="Code (small)" htmlFor="otp-sm">
+                    <InputOTP id="otp-sm" size="sm" length={4} />
+                  </Field>
+                  <Field label="Code (medium)" htmlFor="otp-md">
+                    <InputOTP id="otp-md" size="md" length={4} />
+                  </Field>
+                  <Field label="Code (large)" htmlFor="otp-lg">
+                    <InputOTP id="otp-lg" size="lg" length={4} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm inside a compact dialog or settings row, and lg when the code is
+                  the only thing on the screen.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Code (small)" htmlFor="otp-sm"><InputOTP id="otp-sm" size="sm" length={4} /></Field>\n<Field label="Code (medium)" htmlFor="otp-md"><InputOTP id="otp-md" size="md" length={4} /></Field>\n<Field label="Code (large)" htmlFor="otp-lg"><InputOTP id="otp-lg" size="lg" length={4} /></Field>'}
               />
             </section>
 

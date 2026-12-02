@@ -89,6 +89,7 @@
     "rest": "figure"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "text.primary",
     "text.muted",

@@ -8,36 +8,28 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: ModalCardSize[] = ["sm", "md", "lg"];
 const BODY = "Update the name and email on this profile. Changes apply on save.";
 
-function masterCode(size: ModalCardSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<ModalCard",
-    '  eyebrow="Settings · Profile"',
-    '  title="Edit profile"',
-  ];
-  if (showDescription) {
-    lines.push('  description="Make changes to your profile here."');
-  }
-  lines.push(`  size="${size}"`);
-  if (showClose) lines.push("  onClose={close}");
-  lines.push(
-    '  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">Ask about this</Button>}',
-    "  footer={",
-    "    <>",
-    '      <Button appearance="outline" mode="neutral" size="sm">Cancel</Button>',
-    '      <Button appearance="solid" mode="primary" size="sm">Save</Button>',
-    "    </>",
-    "  }",
-    ">",
-    "  Update the name and email on this profile. Changes apply on save.",
-    "</ModalCard>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = [
+  "<ModalCard",
+  '  eyebrow="Settings · Profile"',
+  '  title="Edit profile"',
+  '  description="Make changes to your profile here."',
+  '  size="md"',
+  "  onClose={close}",
+  '  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">Ask about this</Button>}',
+  "  footer={",
+  "    <>",
+  '      <Button appearance="outline" mode="neutral" size="sm">Cancel</Button>',
+  '      <Button appearance="solid" mode="primary" size="sm">Save</Button>',
+  "    </>",
+  "  }",
+  ">",
+  "  Update the name and email on this profile. Changes apply on save.",
+  "</ModalCard>",
+].join("\n");
 
 function Footer() {
   return (
@@ -58,9 +50,6 @@ function Ask() {
 
 export function ModalCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ModalCardSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(true);
 
   return (
     <div>
@@ -77,7 +66,7 @@ export function ModalCardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            The panel on the canvas. Switch size, description, and close. No overlay.
+            The panel on the canvas: medium, with a description and close. No overlay.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -89,25 +78,15 @@ export function ModalCardDoc() {
                 <ModalCard
                   eyebrow="Settings · Profile"
                   title="Edit profile"
-                  description={showDescription ? "Make changes to your profile here." : undefined}
-                  size={size}
-                  onClose={showClose ? () => {} : undefined}
+                  description="Make changes to your profile here."
+                  size="md"
+                  onClose={() => {}}
                   footerStart={<Ask />}
                   footer={<Footer />}
                 >
                   {BODY}
                 </ModalCard>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="State"
-                  items={[
-                    { label: "Description", checked: showDescription, onChange: setShowDescription },
-                    { label: "Close", checked: showClose, onChange: setShowClose },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -117,7 +96,7 @@ export function ModalCardDoc() {
                   surface needs the same chrome without an overlay. Use Card for a page tile.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

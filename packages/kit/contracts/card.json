@@ -202,6 +202,7 @@
     "rest": "article"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "border.faint",
     "radius.surfaceMd",
@@ -236,7 +237,8 @@
       "With icon, eyebrow, meta or onDismiss the header row comes before the title; eyebrow and meta are text, not headings; the icon tile is aria-hidden",
       "The X is an IconButton named by KitLabels dismiss",
       "source is referenced by aria-describedby on the article",
-      "Ask is a Button with a visible label; its MessageCircle icon is aria-hidden"
+      "Ask is a Button with a visible label; its MessageCircle icon is aria-hidden",
+      "The resting shadow (shadow.xs) is decorative and a shared default for Card and card frames (Scorecard, InsightCard, DataTable, DataGrid, charts); the border.faint edge keeps the card visible in both themes. Framed pieces inside a Card drop their own shadow."
     ]
   },
   "doNot": [

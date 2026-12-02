@@ -3,7 +3,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { BlurCrossfade, Button, Tag } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import motion from "./MotionDoc.module.css";
 
 type Status = "running" | "done";
@@ -41,7 +40,6 @@ function Frame({ label, children }: { label: string; children: ReactNode }) {
 
 export function BlurCrossfadeDoc() {
   const [status, setStatus] = useState<Status>("running");
-  const [duration, setDuration] = useState<"fast" | "normal">("fast");
   const [thumb, setThumb] = useState<"v1" | "v2">("v1");
   const [playing, setPlaying] = useState(true);
   const next = status === "running" ? "done" : "running";
@@ -68,7 +66,7 @@ export function BlurCrossfadeDoc() {
             {/* No live region while auto-playing: a polite announcement every 1.6s would be noise. */}
             <BlurCrossfade
               contentKey={status}
-              duration={duration}
+              duration="fast"
               label={playing ? undefined : `Status: ${status === "running" ? "Running" : "Done"}`}
             >
               <StatusChip status={status} />
@@ -92,7 +90,6 @@ export function BlurCrossfadeDoc() {
           </div>
         </div>
       }
-      controls={<RadioControl label="Duration" options={["fast", "normal"] as const} value={duration} onChange={setDuration} />}
       usage="Wrap a small value and give it a contentKey; change the key to swap. fast is motion.duration200 (Paper's motion.fast), normal is motion.duration300. The outgoing value fades and blurs to 6px while the new one sharpens in; this blur is the kit's one approved exception to the transform/opacity rule. Under reduced motion there is no blur: the old value goes at once and the new one fades in over motion.duration100."
       code={`<BlurCrossfade contentKey={status} label={\`Status: \${status}\`}>
   <Tag dot={status === "done" ? "success" : "info"}>{label}</Tag>

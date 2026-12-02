@@ -2,19 +2,15 @@
 
 import { useState } from "react";
 import { CurrencyInput, Field } from "agentic-ds-kit";
-import type { NumberInputSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: NumberInputSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 export function CurrencyInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<NumberInputSize>("md");
   const [amount, setAmount] = useState<number | null>(1280);
   const [euro, setEuro] = useState<number | null>(980.5);
 
@@ -41,13 +37,10 @@ export function CurrencyInputDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
                   <Field label="Amount" htmlFor="currency-amount">
-                    <CurrencyInput id="currency-amount" size={size} currency="USD" value={amount} onChange={setAmount} />
+                    <CurrencyInput id="currency-amount" currency="USD" value={amount} onChange={setAmount} />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -86,6 +79,36 @@ export function CurrencyInputDoc() {
                 </p>
               </div>
               <CodeBlock code={'<CurrencyInput id="amount" currency="EUR" locale="de-DE" min={0} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Amount, small" htmlFor="currency-size-sm">
+                    <CurrencyInput id="currency-size-sm" size="sm" currency="USD" defaultValue={1280} />
+                  </Field>
+                  <Field label="Amount, medium" htmlFor="currency-size-md">
+                    <CurrencyInput id="currency-size-md" size="md" currency="USD" defaultValue={1280} />
+                  </Field>
+                  <Field label="Amount, large" htmlFor="currency-size-lg">
+                    <CurrencyInput id="currency-size-lg" size="lg" currency="USD" defaultValue={1280} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm for amounts inside table rows or line items, md in most forms, and lg when the amount
+                  is the main thing on the screen, like a payment form.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<CurrencyInput id="amount-sm" size="sm" currency="USD" defaultValue={1280} />',
+                  '<CurrencyInput id="amount-md" size="md" currency="USD" defaultValue={1280} />',
+                  '<CurrencyInput id="amount-lg" size="lg" currency="USD" defaultValue={1280} />',
+                ].join("\n")}
+              />
             </section>
           </div>
         )}

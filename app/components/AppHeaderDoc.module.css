@@ -1,14 +1,9 @@
-/* Preview: the header on the stage itself (no inner frame), the Structure controls below it. */
+/* Preview: the header on the stage itself (no inner frame). */
 .stacked {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-height: 0;
-}
-
-.stacked > aside {
-  grid-area: auto;
-  align-self: flex-end;
 }
 
 .canvas {

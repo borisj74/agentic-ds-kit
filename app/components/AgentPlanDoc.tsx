@@ -7,7 +7,7 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const STEPS: AgentPlanStep[] = [
   { id: "read", label: "Read invoice module", tool: "read_file", target: "src/billing/invoice.ts" },
@@ -27,8 +27,6 @@ const STEPS: AgentPlanStep[] = [
 const FAILED_STEPS = STEPS.map((step) =>
   step.id === "test" ? { ...step, error: "3 tests failed · exit code 1" } : step,
 );
-
-const STATUSES: AgentPlanStatus[] = ["draft", "accepted", "running", "complete", "failed"];
 
 const FOOTER: Record<AgentPlanStatus, string | undefined> = {
   drafting: undefined,
@@ -199,7 +197,7 @@ export function AgentPlanDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Edit the draft, accept it, run it. Pick a status to see each footer.
+            A draft you can edit, accept and run. Variants shows each status and its footer.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -208,27 +206,33 @@ export function AgentPlanDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentPlan
-                  title="Fix invoice rounding"
-                  status={status}
-                  currentStepId={CURRENT[status]}
-                  steps={status === "failed" ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s)) : steps}
-                  footerNote={FOOTER[status]}
-                  collapsed={collapsed}
-                  onCollapsedChange={setCollapsed}
-                  onChange={setSteps}
-                  onAccept={() => setStatus("accepted")}
-                  onEdit={() => setStatus("draft")}
-                  onRun={() => setStatus("running")}
-                  onSkipStep={noop}
-                  onStop={() => setStatus("failed")}
-                  onRetryStep={() => setStatus("running")}
-                  onViewTrail={noop}
-                />
+                <div className={styles.canvasStack}>
+                  <AgentPlan
+                    title="Fix invoice rounding"
+                    status={status}
+                    currentStepId={CURRENT[status]}
+                    steps={status === "failed" ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s)) : steps}
+                    footerNote={FOOTER[status]}
+                    collapsed={collapsed}
+                    onCollapsedChange={setCollapsed}
+                    onChange={setSteps}
+                    onAccept={() => setStatus("accepted")}
+                    onEdit={() => setStatus("draft")}
+                    onRun={() => setStatus("running")}
+                    onSkipStep={noop}
+                    onStop={() => setStatus("failed")}
+                    onRetryStep={() => setStatus("running")}
+                    onViewTrail={noop}
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      setStatus("draft");
+                      setSteps(STEPS);
+                      setCollapsed(false);
+                    }}
+                  />
+                </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Status" options={STATUSES} value={status} onChange={setStatus} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Button, TextReveal, type TextRevealBy } from "agentic-ds-kit";
+import { Button, TextReveal } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import motion from "./MotionDoc.module.css";
 
 const WORDS = "Agents that ask before they act";
@@ -21,7 +20,6 @@ function Still({ at, label, children }: { at: string; label: string; children: R
 }
 
 export function TextRevealDoc() {
-  const [by, setBy] = useState<TextRevealBy>("word");
   const [replay, setReplay] = useState(0);
 
   return (
@@ -29,12 +27,12 @@ export function TextRevealDoc() {
       id="textreveal"
       name="TextReveal"
       lede="A short heading that rises in by word or by line, for docs heroes and empty states. Not for body copy."
-      summary="Switch word or line and press Replay. The full sentence is always in the DOM; only the visible copy animates."
+      summary="A heading that rises in word by word. Press Replay to see it again; Variants shows the by-line reveal. The full sentence is always in the DOM; only the visible copy animates."
       preview={
         <div className={motion.stage}>
           <div className={motion.bare}>
-            <TextReveal by={by} replayKey={`${by}-${replay}`}>
-              {by === "word" ? WORDS : LINES}
+            <TextReveal replayKey={replay}>
+              {WORDS}
             </TextReveal>
           </div>
           <Button appearance="outline" mode="neutral" size="sm" onClick={() => setReplay((count) => count + 1)}>
@@ -42,11 +40,8 @@ export function TextRevealDoc() {
           </Button>
         </div>
       }
-      controls={<RadioControl label="By" options={["word", "line"] as const} value={by} onChange={setBy} />}
       usage="One per view, on a hero or empty-state heading. Each word or line fades up over motion.duration300 with ease-out, 40ms apart by word and 80ms by line. No bounce, no scale, no loop. Under reduced motion the final text is there at once. Change replayKey to play it again."
-      code={`<TextReveal as="h1">Agents that ask before they act</TextReveal>
-
-<TextReveal by="line">{"Design system for\\nAI agents."}</TextReveal>`}
+      code={`<TextReveal replayKey={replay}>Agents that ask before they act</TextReveal>`}
       variants={[
         {
           title: "By word — frames",

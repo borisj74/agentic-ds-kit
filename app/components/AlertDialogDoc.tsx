@@ -8,10 +8,7 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
-const SIZES: AlertDialogSize[] = ["sm", "md"];
-const ACTION_VARIANTS: AlertDialogActionVariant[] = ["primary", "danger"];
 type Example = AlertDialogActionVariant | "typed";
 const EXAMPLES: Example[] = ["primary", "danger", "typed"];
 
@@ -79,11 +76,9 @@ function dialogCode(example: Example, size: AlertDialogSize) {
 
 export function AlertDialogDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<AlertDialogSize>("sm");
-  const [actionVariant, setActionVariant] = useState<AlertDialogActionVariant>("danger");
   const [open, setOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState<Example | null>(null);
-  const live = COPY[variantOpen ?? actionVariant];
+  const live = COPY[variantOpen ?? "danger"];
   const liveOpen = tab === "preview" ? open : variantOpen !== null;
 
   return (
@@ -99,7 +94,7 @@ export function AlertDialogDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Open the dialog, then switch size and action variant. Escape cancels. Overlay click does not.
+            Small danger dialog. Escape cancels; an overlay click does not. Variants shows primary and type to confirm.
           </p>
           <DocTabList
             value={tab}
@@ -121,10 +116,6 @@ export function AlertDialogDoc() {
                   </Button>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Action variant" options={ACTION_VARIANTS} value={actionVariant} onChange={setActionVariant} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -134,7 +125,7 @@ export function AlertDialogDoc() {
                   must choose. Escape cancels. Overlay does not close.
                 </p>
               </div>
-              <CodeBlock code={dialogCode(actionVariant, size)} />
+              <CodeBlock code={dialogCode("danger", "sm")} />
             </DocNotes>
           </div>
         ) : (
@@ -176,7 +167,7 @@ export function AlertDialogDoc() {
         cancelLabel={live.cancelLabel}
         actionLabel={live.actionLabel}
         actionVariant={live.actionVariant}
-        size={variantOpen === "typed" ? "md" : variantOpen ? "sm" : size}
+        size={variantOpen === "typed" ? "md" : "sm"}
         onCancel={() => {
           setOpen(false);
           setVariantOpen(null);

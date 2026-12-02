@@ -1,19 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Card, Conveyor } from "agentic-ds-kit";
-import type { ConveyorOrientation } from "agentic-ds-kit";
+import { Card, Conveyor } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import doc from "./ConveyorDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
-
-const ORIENTATIONS: ConveyorOrientation[] = ["horizontal", "vertical"];
-const CONTENTS = ["cards", "chips"] as const;
-
-type ContentKind = (typeof CONTENTS)[number];
 
 /** Draft invoices to move through: cards, not KPIs (KPIs belong in Scoreboard, which wraps). */
 const INVOICES = [
@@ -37,63 +30,14 @@ function invoiceCards(limit = INVOICES.length) {
   ));
 }
 
-const CHIPS = [
-  "Open",
-  "Overdue",
-  "Paid",
-  "Disputed",
-  "Credits",
-  "Refunds",
-  "Trials",
-  "Metered",
-  "Collections",
-  "Write-offs",
-  "Pending",
-  "On hold",
-  "Chargebacks",
-  "Settled",
-];
-
-function masterCode(orientation: ConveyorOrientation, content: ContentKind) {
-  const lines = ["<Conveyor"];
-  if (orientation !== "horizontal") lines.push(`  orientation="${orientation}"`);
-  lines.push(`  label="${content === "chips" ? "Filters" : "Draft invoices"}"`);
-  if (content === "chips") {
-    lines.push(">");
-    lines.push("  {chips}");
-    lines.push("</Conveyor>");
-  } else {
-    lines.push(">");
-    lines.push("  <div className=\"row\">{invoices.map((i) => <Card key={i.id} title={i.id} description={i.customer}>…</Card>)}</div>");
-    lines.push("</Conveyor>");
-  }
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Conveyor
+  label="Draft invoices"
+>
+  <div className="row">{invoices.map((i) => <Card key={i.id} title={i.id} description={i.customer}>…</Card>)}</div>
+</Conveyor>`;
 
 export function ConveyorDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [orientation, setOrientation] = useState<ConveyorOrientation>("horizontal");
-  const [content, setContent] = useState<ContentKind>("cards");
-  const vertical = orientation === "vertical";
-  const padClass = vertical
-    ? `${doc.previewPad} ${doc.previewPadVertical}`
-    : content === "chips"
-      ? `${doc.previewPad} ${doc.previewPadChips}`
-      : doc.previewPad;
-  const label = content === "chips" ? "Filters" : "Draft invoices";
-
-  const chips = CHIPS.map((chip) => (
-    <Badge key={chip} tone="neutral">
-      {chip}
-    </Badge>
-  ));
-
-  const run =
-    content === "chips" ? (
-      <div className={vertical ? doc.chipCol : doc.chipRow}>{chips}</div>
-    ) : (
-      <div className={vertical ? doc.scoreStack : doc.cardRow}>{invoiceCards()}</div>
-    );
 
   return (
     <div>
@@ -111,8 +55,8 @@ export function ConveyorDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Switch what is inside and the direction. The arrows show only when there is something
-            to scroll, and turn off at the ends.
+            A row of draft invoices. The arrows show only when there is something to scroll, and
+            turn off at the ends. Variants shows a column.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -121,24 +65,12 @@ export function ConveyorDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={padClass}>
-                  {vertical ? (
-                    <div className={doc.verticalFrame}>
-                      <Conveyor orientation={orientation} label={label}>
-                        {run}
-                      </Conveyor>
-                    </div>
-                  ) : (
-                    <Conveyor orientation={orientation} label={label}>
-                      {run}
-                    </Conveyor>
-                  )}
+                <div className={doc.previewPad}>
+                  <Conveyor label="Draft invoices">
+                    <div className={doc.cardRow}>{invoiceCards()}</div>
+                  </Conveyor>
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
-                <RadioControl label="Content" options={CONTENTS} value={content} onChange={setContent} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -157,7 +89,7 @@ export function ConveyorDoc() {
                   arrow keys still move it.
                 </p>
               </div>
-              <CodeBlock code={masterCode(orientation, content)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

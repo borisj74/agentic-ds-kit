@@ -2,36 +2,13 @@
 
 import { useState } from "react";
 import { Delta } from "agentic-ds-kit";
-import type { DeltaDirection, DeltaSize, DeltaTone } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
-
-const SIZES: DeltaSize[] = ["sm", "md"];
-const DIRECTIONS: DeltaDirection[] = ["up", "down", "flat"];
-const TONES: ("auto" | DeltaTone)[] = ["auto", "success", "danger", "warning", "neutral"];
-
-const VALUE: Record<DeltaDirection, string> = {
-  up: "+$600",
-  down: "−$90",
-  flat: "No change",
-};
-
-function masterCode(direction: DeltaDirection, tone: "auto" | DeltaTone, size: DeltaSize) {
-  const lines = ["<Delta", `  value="${VALUE[direction]}"`, `  direction="${direction}"`];
-  if (tone !== "auto") lines.push(`  tone="${tone}"`);
-  if (size !== "md") lines.push(`  size="${size}"`);
-  lines.push("/>");
-  return lines.join("\n");
-}
 
 export function DeltaDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<DeltaSize>("md");
-  const [direction, setDirection] = useState<DeltaDirection>("up");
-  const [tone, setTone] = useState<"auto" | DeltaTone>("auto");
 
   return (
     <div>
@@ -47,7 +24,7 @@ export function DeltaDoc() {
           <h2 id="delta-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Up $600 against last month. Direction, tone and size live in the panel.</p>
+          <p className={styles.masterSummary}>Up $600 against last month, medium size, tone from direction. Variants shows down, flat and tone overrides.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -55,24 +32,8 @@ export function DeltaDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <Delta
-                  value={VALUE[direction]}
-                  direction={direction}
-                  tone={tone === "auto" ? undefined : tone}
-                  size={size}
-                />
+                <Delta value="+$600" direction="up" />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Direction" options={DIRECTIONS} value={direction} onChange={setDirection} />
-                <RadioControl
-                  label="Tone"
-                  options={TONES}
-                  value={tone}
-                  onChange={setTone}
-                  optionLabel={(option) => (option === "auto" ? "from direction" : option)}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -82,7 +43,12 @@ export function DeltaDoc() {
                   only signal. Tone follows direction; override it when a rise is bad news, like costs.
                 </p>
               </div>
-              <CodeBlock code={masterCode(direction, tone, size)} />
+              <CodeBlock
+                code={`<Delta
+  value="+$600"
+  direction="up"
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (

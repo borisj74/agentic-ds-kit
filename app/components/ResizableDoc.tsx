@@ -2,18 +2,13 @@
 
 import { useState } from "react";
 import { Resizable } from "agentic-ds-kit";
-import type { ResizableOrientation } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
-
-const ORIENTATIONS: ResizableOrientation[] = ["horizontal", "vertical"];
 
 export function ResizableDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [orientation, setOrientation] = useState<ResizableOrientation>("horizontal");
   const [size, setSize] = useState(40);
 
   return (
@@ -36,7 +31,7 @@ export function ResizableDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <Resizable
-                  orientation={orientation}
+                  orientation="horizontal"
                   size={size}
                   onSizeChange={setSize}
                   startLabel="List"
@@ -45,9 +40,6 @@ export function ResizableDoc() {
                   end={<p>Detail</p>}
                 />
               </div>
-              <ControlsPanel>
-                <RadioControl label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

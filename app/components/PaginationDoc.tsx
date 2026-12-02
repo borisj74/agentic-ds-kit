@@ -2,14 +2,10 @@
 
 import { useState } from "react";
 import { Pagination, Table } from "agentic-ds-kit";
-import type { PaginationSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
-
-const SIZES: PaginationSize[] = ["sm", "md"];
 
 const TOTAL_ROWS = 240;
 
@@ -36,17 +32,13 @@ function invoiceRows(page: number, pageSize: number, take: number) {
   });
 }
 
-function masterCode(page: number, size: PaginationSize) {
-  const lines = ["<Pagination", `  page={${page}}`, "  pageCount={10}"];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  lines.push("  onPageChange={() => {}}", "/>");
-  return lines.join("\n");
+function masterCode(page: number) {
+  return ["<Pagination", `  page={${page}}`, "  pageCount={10}", "  onPageChange={() => {}}", "/>"].join("\n");
 }
 
 export function PaginationDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [page, setPage] = useState(2);
-  const [size, setSize] = useState<PaginationSize>("md");
   const [tablePage, setTablePage] = useState(2);
   const [pageSize, setPageSize] = useState(25);
   const [collapsePage, setCollapsePage] = useState(2);
@@ -69,8 +61,7 @@ export function PaginationDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Controlled page 2 of 10. Click pages or Previous/Next to change page. Size lives in the
-            panel.
+            Controlled page 2 of 10, medium size. Click pages or Previous/Next to change page.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -80,12 +71,9 @@ export function PaginationDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Pagination page={page} pageCount={10} size={size} onPageChange={setPage} />
+                  <Pagination page={page} pageCount={10} onPageChange={setPage} />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -95,7 +83,7 @@ export function PaginationDoc() {
                   ButtonGroup. Not Tabs. Do not invent cousins.
                 </p>
               </div>
-              <CodeBlock code={masterCode(page, size)} />
+              <CodeBlock code={masterCode(page)} />
             </DocNotes>
           </div>
         ) : (

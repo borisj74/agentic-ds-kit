@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { BillingSchedule, type BillingScheduleProps, type BillingScheduleView, type Charge } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 
 type State = "ready" | "empty" | "loading" | "error";
 
@@ -71,23 +69,15 @@ const ABOUT: Record<BillingScheduleView, Record<State, string>> = {
 const LABEL: Record<BillingScheduleView, string> = { full: "Full", nextOnly: "Next charge only", failed: "Failed payment" };
 
 export function BillingScheduleDoc() {
-  const [view, setView] = useState<BillingScheduleView>("full");
-  const [state, setState] = useState<State>("ready");
   return (
     <AgentDocFrame
       id="billingschedule"
       name="BillingSchedule"
       lede="One customer's billing schedule in a kit Card: the full table, the next charge only, or the open failed payment."
-      summary="Switch the view and the state. Each view has its own empty, loading and error."
-      preview={<BillingSchedule {...propsFor(view, state)} />}
-      controls={
-        <>
-          <RadioControl label="View" options={VIEWS} value={view} onChange={setView} />
-          <RadioControl label="State" options={STATES} value={state} onChange={setState} />
-        </>
-      }
+      summary="The full schedule, ready. Variants shows each view with its own empty, loading and error."
+      preview={<BillingSchedule {...propsFor("full", "ready")} />}
       usage="view is closed: full for billing settings, nextOnly for a dashboard card, failed for an account page that flags a failed payment. Status is a word in a Badge, money arrives pre-formatted and every date reads 01 Dec 2026. Update card in the failure Alert is the one solid primary."
-      code={CODE[view]}
+      code={CODE.full}
       variants={VIEWS.flatMap((v) =>
         STATES.map((s) => ({
           title: `${LABEL[v]} — ${s}`,

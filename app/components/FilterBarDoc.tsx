@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Combobox, Field, FilterBar, MultiSelect } from "agentic-ds-kit";
-import type { FilterBarFilter, FilterBarSize } from "agentic-ds-kit";
+import type { FilterBarFilter } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: FilterBarSize[] = ["sm", "md", "lg"];
 const NARROW = { maxWidth: "24rem" } as const;
 const CUSTOMERS = [
   { value: "northwind", label: "Northwind Traders" },
@@ -30,7 +28,6 @@ const START: FilterBarFilter[] = [
 
 export function FilterBarDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<FilterBarSize>("md");
   const [filters, setFilters] = useState(START);
   const [openId, setOpenId] = useState<string | undefined>();
 
@@ -55,7 +52,6 @@ export function FilterBarDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <FilterBar
-                  size={size}
                   filters={filters}
                   openId={openId}
                   maxVisible={3}
@@ -64,9 +60,6 @@ export function FilterBarDoc() {
                   onClear={() => setFilters((current) => current.map((filter) => ({ id: filter.id, label: filter.label })))}
                 />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -88,6 +81,30 @@ export function FilterBarDoc() {
                 <p className={styles.usageBody}>Leave maxVisible off to show every chip. Clear all stays a ghost button.</p>
               </div>
               <CodeBlock code={"<FilterBar filters={filters} onClear={clearFilters} />"} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <FilterBar size="sm" ariaLabel="Filters, small" filters={START.slice(0, 2)} onFilterClick={() => undefined} onClear={() => undefined} />
+                  <FilterBar size="md" ariaLabel="Filters, medium" filters={START.slice(0, 2)} onFilterClick={() => undefined} onClear={() => undefined} />
+                  <FilterBar size="lg" ariaLabel="Filters, large" filters={START.slice(0, 2)} onFilterClick={() => undefined} onClear={() => undefined} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm above dense tables, md in most list pages, and lg in roomy dashboards. Match the size
+                  of the search and Buttons in the same toolbar.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<FilterBar size="sm" ariaLabel="Filters, small" filters={filters} onFilterClick={openFilter} onClear={clearFilters} />',
+                  '<FilterBar size="md" ariaLabel="Filters, medium" filters={filters} onFilterClick={openFilter} onClear={clearFilters} />',
+                  '<FilterBar size="lg" ariaLabel="Filters, large" filters={filters} onFilterClick={openFilter} onClear={clearFilters} />',
+                ].join("\n")}
+              />
             </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Leading search and narrow sheet</h2>

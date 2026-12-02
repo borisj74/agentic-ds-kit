@@ -91,7 +91,7 @@
       "doNot": "Do not set a one-off border-radius"
     },
     "--shadow-": {
-      "note": "Elevation: xs inputs, sm cards, md popovers, lg dialogs.",
+      "note": "Elevation: xs resting cards and inputs, sm raised panels, md popovers, lg dialogs.",
       "useWhen": "The matching elevation role",
       "doNot": "Do not invent a local box-shadow"
     },
@@ -393,13 +393,13 @@
       "doNot": "Components use control/surface/media/pill, not the base"
     },
     "--shadow-sm": {
-      "note": "Card shadow. Playground-editable.",
-      "useWhen": "Cards and scorecards",
-      "doNot": "Do not invent a local card shadow"
+      "note": "Raised panels and handles. Playground-editable.",
+      "useWhen": "Table and grid panels, slider thumbs, meter datatips",
+      "doNot": "Do not use sm on a resting card; cards use xs"
     },
     "--shadow-xs": {
-      "note": "Resting inputs and outline controls.",
-      "useWhen": "Fields and outline buttons",
+      "note": "Card rest, resting inputs and outline controls.",
+      "useWhen": "Card and card frames (Scorecard, InsightCard, DataTable, DataGrid, charts), fields and outline buttons",
       "doNot": "Do not use xs on dialogs"
     },
     "--shadow-md": {

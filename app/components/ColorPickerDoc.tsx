@@ -7,7 +7,6 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
 
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
@@ -22,21 +21,9 @@ const BRAND: ColorPickerSwatch[] = [
   { value: "#FFFFFF", label: "White" },
 ];
 
-function masterCode(hex: string, swatches: boolean, alpha: boolean, disabled: boolean) {
-  const lines = ["<ColorPicker", `  value="${hex}"`, "  onChange={setColour}"];
-  if (swatches) lines.push('  swatches={["#2F6FEB", { value: "#0E9F6E", label: "Green" }, …]}');
-  if (alpha) lines.push("  showAlpha");
-  if (disabled) lines.push("  disabled");
-  lines.push("/>");
-  return lines.join("\n");
-}
-
 export function ColorPickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [hex, setHex] = useState("#2F6FEB");
-  const [swatches, setSwatches] = useState(true);
-  const [alpha, setAlpha] = useState(false);
-  const [disabled, setDisabled] = useState(false);
   const [brand, setBrand] = useState("#0E9F6E");
   const [accent, setAccent] = useState<string | undefined>(undefined);
 
@@ -68,25 +55,9 @@ export function ColorPickerDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
-                  <ColorPicker
-                    value={hex}
-                    onChange={setHex}
-                    swatches={swatches ? BRAND : undefined}
-                    showAlpha={alpha}
-                    disabled={disabled}
-                  />
+                  <ColorPicker value={hex} onChange={setHex} swatches={BRAND} />
                 </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Swatches", checked: swatches, onChange: setSwatches },
-                    { label: "Opacity", checked: alpha, onChange: setAlpha },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -98,7 +69,13 @@ export function ColorPickerDoc() {
                   last valid colour. With opacity, onChange returns #RRGGBBAA below 100%.
                 </p>
               </div>
-              <CodeBlock code={masterCode(hex, swatches, alpha, disabled)} />
+              <CodeBlock
+                code={`<ColorPicker
+  value="${hex}"
+  onChange={setColour}
+  swatches={["#2F6FEB", { value: "#0E9F6E", label: "Green" }, …]}
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (

@@ -3,23 +3,13 @@
 import { useState } from "react";
 import { Button } from "agentic-ds-kit";
 import { Spinner } from "agentic-ds-kit";
-import type { SpinnerSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
-
-const SIZES: SpinnerSize[] = ["sm", "md", "lg"];
-
-function masterCode(size: SpinnerSize) {
-  if (size === "md") return "<Spinner />";
-  return `<Spinner size="${size}" />`;
-}
 
 export function SpinnerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SpinnerSize>("md");
 
   return (
     <div>
@@ -36,7 +26,7 @@ export function SpinnerDoc() {
           <h2 id="spinner-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Medium spinner. Size lives in the panel.</p>
+          <p className={styles.masterSummary}>Medium spinner. Variants shows sizes, a label and inverse.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -44,11 +34,8 @@ export function SpinnerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <Spinner size={size} />
+                <Spinner />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -57,7 +44,7 @@ export function SpinnerDoc() {
                   role=status with aria-live polite. Pass label for visible copy beside the spinner.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={"<Spinner />"} />
             </DocNotes>
           </div>
         ) : (

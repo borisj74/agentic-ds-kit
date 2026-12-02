@@ -7,24 +7,17 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: SwitchSize[] = ["sm", "md", "lg"];
 const MASTER_LABEL = "Notifications";
 
-function masterCode(size: SwitchSize, checked: boolean, disabled: boolean) {
-  const lines = ["<Switch", `  label="${MASTER_LABEL}"`, `  size="${size}"`];
-  lines.push(`  checked={${checked}}`);
-  if (disabled) lines.push("  disabled");
-  lines.push("  onChange={() => {}}", "/>");
-  return lines.join("\n");
+function masterCode(checked: boolean) {
+  return ["<Switch", `  label="${MASTER_LABEL}"`, '  size="md"', `  checked={${checked}}`, "  onChange={() => {}}", "/>"].join("\n");
 }
 
 export function SwitchDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SwitchSize>("md");
   const [checked, setChecked] = useState(true);
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -41,7 +34,7 @@ export function SwitchDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle the switch on the canvas. Size and disabled live in the panel.
+            Toggle the medium switch on the canvas. Variants shows sizes and disabled.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -51,19 +44,9 @@ export function SwitchDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
-                  <Switch
-                    label={MASTER_LABEL}
-                    size={size}
-                    checked={checked}
-                    onChange={setChecked}
-                    disabled={disabled}
-                  />
+                  <Switch label={MASTER_LABEL} size="md" checked={checked} onChange={setChecked} />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl label="State" items={[{ label: "Disabled", checked: disabled, onChange: setDisabled }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -73,7 +56,7 @@ export function SwitchDoc() {
                   for one of several. Unlabeled needs ariaLabel.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, checked, disabled)} />
+              <CodeBlock code={masterCode(checked)} />
             </DocNotes>
           </div>
         ) : (

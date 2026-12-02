@@ -2,21 +2,15 @@
 
 import { useState } from "react";
 import { Field, TimePicker } from "agentic-ds-kit";
-import type { HourCycle, TimePickerSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 import { DocTabList } from "./DocTabList";
 
-const SIZES: TimePickerSize[] = ["sm", "md"];
-const CYCLES: HourCycle[] = ["12", "24"];
 const FILL = { maxWidth: "16rem" } as const;
 
 export function TimePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TimePickerSize>("md");
-  const [cycle, setCycle] = useState<HourCycle>("12");
   const [time, setTime] = useState("09:30");
 
   return (
@@ -40,14 +34,10 @@ export function TimePickerDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={FILL}>
                   <Field label="Start time" htmlFor="time-start">
-                    <TimePicker id="time-start" size={size} hourCycle={cycle} value={time} onValueChange={setTime} />
+                    <TimePicker id="time-start" size="md" hourCycle="12" value={time} onValueChange={setTime} />
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Hour cycle" options={CYCLES} value={cycle} onChange={setCycle} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -59,6 +49,24 @@ export function TimePickerDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={FILL}>
+                  <Field label="Start time, small" htmlFor="time-size-sm">
+                    <TimePicker id="time-size-sm" size="sm" hourCycle="12" defaultValue="09:30" />
+                  </Field>
+                  <Field label="Start time, medium" htmlFor="time-size-md">
+                    <TimePicker id="time-size-md" size="md" hourCycle="12" defaultValue="09:30" />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>md fits most forms. Pick sm next to small Inputs and Buttons, like a filter bar or a dense table row.</p>
+              </div>
+              <CodeBlock code={'<TimePicker id="start-sm" size="sm" hourCycle="12" defaultValue="09:30" />\n<TimePicker id="start-md" size="md" hourCycle="12" defaultValue="09:30" />'} />
+            </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>24-hour</h2>
               <div className={styles.exampleCanvas}>

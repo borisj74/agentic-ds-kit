@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { InvoiceDocument, type InvoiceLine, type InvoiceStatus } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const LINES: InvoiceLine[] = [
@@ -32,15 +30,13 @@ const noop = () => {};
 const actions = { onDownload: noop, onSend: noop, onIssue: noop, onRecordPayment: noop };
 
 export function InvoiceDocumentDoc() {
-  const [status, setStatus] = useState<InvoiceStatus>("issued");
   return (
     <AgentDocFrame
       id="invoicedocument"
       name="InvoiceDocument"
       lede="A document view for an invoice or a credit note, not a PDF engine."
-      summary="Switch the status: the badge, the solid primary and the footnote follow it."
-      preview={<InvoiceDocument {...BASE} {...actions} status={status} footnote={FOOT[status]} />}
-      controls={<RadioControl label="Status" options={["draft", "issued", "paid", "overdue", "void"] as const} value={status} onChange={setStatus} />}
+      summary="An issued invoice. Variants shows each status, with its badge, solid primary and footnote."
+      preview={<InvoiceDocument {...BASE} {...actions} status="issued" />}
       usage="One solid primary at most: Issue invoice on a draft, Record payment when issued or overdue. A credit note names the invoice it reduces. Money arrives pre-formatted, so currency and locale stay with the app. All data here is an example."
       code={`<InvoiceDocument
   number="INV-2026-0117"

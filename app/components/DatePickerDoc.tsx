@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 import { DatePicker } from "agentic-ds-kit";
-import type { DatePickerSize } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: DatePickerSize[] = ["sm", "md", "lg"];
 const MASTER_DEFAULT = "2026-08-29";
 /** Weekends off, for the unavailable-days example. */
 function isWeekend(iso: string) {
@@ -20,18 +17,19 @@ function isWeekend(iso: string) {
 }
 const OVERLAY_CANVAS = { minHeight: "28rem", overflow: "visible" } as const;
 
-function masterCode(size: DatePickerSize, disabled: boolean, value: string) {
-  const lines = ["<DatePicker", '  id="start-date"', `  size="${size}"`, `  value="${value}"`];
-  if (disabled) lines.push("  disabled");
-  lines.push("  onValueChange={(date) => setDate(date)}");
-  lines.push("/>");
-  return lines.join("\n");
+function masterCode(value: string) {
+  return [
+    "<DatePicker",
+    '  id="start-date"',
+    '  size="md"',
+    `  value="${value}"`,
+    "  onValueChange={(date) => setDate(date)}",
+    "/>",
+  ].join("\n");
 }
 
 export function DatePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<DatePickerSize>("md");
-  const [disabled, setDisabled] = useState(false);
   const [value, setValue] = useState(MASTER_DEFAULT);
   const [fieldValue, setFieldValue] = useState(MASTER_DEFAULT);
 
@@ -66,17 +64,12 @@ export function DatePickerDoc() {
                 <div className={styles.previewRow}>
                   <DatePicker
                     id="datepicker-master"
-                    size={size}
+                    size="md"
                     value={value}
-                    disabled={disabled}
                     onValueChange={setValue}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl label="States" items={[{ label: "Disabled", checked: disabled, onChange: setDisabled }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -87,7 +80,7 @@ export function DatePickerDoc() {
                   is DateRangePicker; mode=&quot;range&quot; is deprecated.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, disabled, value)} />
+              <CodeBlock code={masterCode(value)} />
             </DocNotes>
           </div>
         ) : (
@@ -189,6 +182,37 @@ export function DatePickerDoc() {
                 <p className={styles.usageBody}>Disabled blocks the trigger and the overlay.</p>
               </div>
               <CodeBlock code={'<DatePicker id="start-date" defaultValue="2026-08-29" disabled />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <Field label="Start date, small" htmlFor="datepicker-size-sm">
+                    <DatePicker id="datepicker-size-sm" size="sm" defaultValue="2026-08-29" />
+                  </Field>
+                  <Field label="Start date, medium" htmlFor="datepicker-size-md">
+                    <DatePicker id="datepicker-size-md" size="md" defaultValue="2026-08-29" />
+                  </Field>
+                  <Field label="Start date, large" htmlFor="datepicker-size-lg">
+                    <DatePicker id="datepicker-size-lg" size="lg" defaultValue="2026-08-29" />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in filter rows and dense tables; its month grid is compact too. Use md in most forms
+                  and lg next to large Inputs and Buttons.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<DatePicker id="start-date-sm" size="sm" defaultValue="2026-08-29" />',
+                  '<DatePicker id="start-date-md" size="md" defaultValue="2026-08-29" />',
+                  '<DatePicker id="start-date-lg" size="lg" defaultValue="2026-08-29" />',
+                ].join("\n")}
+              />
             </section>
 
             <section className={styles.example}>

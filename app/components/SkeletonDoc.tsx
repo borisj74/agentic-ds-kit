@@ -4,35 +4,19 @@ import { useState } from "react";
 import { Avatar } from "agentic-ds-kit";
 import { Card } from "agentic-ds-kit";
 import { Skeleton } from "agentic-ds-kit";
-import type { SkeletonAnimation, SkeletonShape, SkeletonSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: SkeletonSize[] = ["sm", "md", "lg"];
-const SHAPES: SkeletonShape[] = ["text", "circle", "rect"];
-const ANIMATIONS: SkeletonAnimation[] = ["shimmer", "pulse", "none"];
 const STACK = { display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: "20rem" } as const;
 
-function masterCode(shape: SkeletonShape, size: SkeletonSize, animation: SkeletonAnimation, loading: boolean) {
-  const lines = ["<Skeleton"];
-  if (shape !== "text") lines.push(`  shape="${shape}"`);
-  if (shape === "text") lines.push("  lines={3}");
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (animation !== "shimmer") lines.push(`  animation="${animation}"`);
-  if (!loading) lines.push("  loading={false}");
-  lines.push(">", "  <p>Ready summary.</p>", "</Skeleton>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Skeleton lines={3}>
+  <p>Sprint 24 is on track. Three tasks still need an owner.</p>
+</Skeleton>`;
 
 export function SkeletonDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SkeletonSize>("md");
-  const [shape, setShape] = useState<SkeletonShape>("text");
-  const [animation, setAnimation] = useState<SkeletonAnimation>("shimmer");
-  const [loading, setLoading] = useState(true);
 
   return (
     <div>
@@ -50,7 +34,7 @@ export function SkeletonDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Text lines by default. Shape, size, animation, and loading live in the panel.
+            Three shimmering text lines at md, still loading. Variants shows the other shapes and layouts.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -60,23 +44,11 @@ export function SkeletonDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
-                  <Skeleton
-                    shape={shape}
-                    lines={shape === "text" ? 3 : 1}
-                    size={size}
-                    animation={animation}
-                    loading={loading}
-                  >
+                  <Skeleton lines={3}>
                     <p>Sprint 24 is on track. Three tasks still need an owner.</p>
                   </Skeleton>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Shape" options={SHAPES} value={shape} onChange={setShape} />
-                <RadioControl label="Animation" options={ANIMATIONS} value={animation} onChange={setAnimation} />
-                <SwitchControl label="States" items={[{ label: "Loading", checked: loading, onChange: setLoading }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -86,7 +58,7 @@ export function SkeletonDoc() {
                   a group; give the rest an empty label.
                 </p>
               </div>
-              <CodeBlock code={masterCode(shape, size, animation, loading)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -106,6 +78,26 @@ export function SkeletonDoc() {
               </div>
               <CodeBlock
                 code={'<Skeleton shape="text" lines={3} />\n<Skeleton shape="circle" size="lg" />\n<Skeleton shape="rect" />'}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Animation</h2>
+              <div className={styles.exampleCanvas}>
+                <div style={STACK}>
+                  <Skeleton lines={2} animation="shimmer" label="Loading summary" />
+                  <Skeleton lines={2} animation="pulse" label="Loading notes" />
+                  <Skeleton lines={2} animation="none" label="Loading comments" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  shimmer is the default and moves in step across every skeleton. Pick pulse for a calmer
+                  fade, and none for still gray, like a print view or a busy screen.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Skeleton lines={2} animation="shimmer" label="Loading summary" />\n<Skeleton lines={2} animation="pulse" label="Loading notes" />\n<Skeleton lines={2} animation="none" label="Loading comments" />'}
               />
             </section>
             <section className={styles.example}>

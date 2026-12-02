@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import { Alert } from "agentic-ds-kit";
-import type { AlertPlacement, AlertVariant } from "agentic-ds-kit";
+import type { AlertVariant } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
 
 const VARIANTS: AlertVariant[] = ["info", "success", "warning", "danger"];
-const PLACEMENTS: AlertPlacement[] = ["page", "inline"];
 
 const noop = () => {};
 
@@ -61,9 +59,7 @@ const COPY: Record<AlertVariant, { title: string; body: string; about: string }>
 
 export function AlertDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [variant, setVariant] = useState<AlertVariant>("info");
-  const [placement, setPlacement] = useState<AlertPlacement>("page");
-  const current = COPY[variant];
+  const current = COPY.info;
 
   return (
     <div>
@@ -80,7 +76,7 @@ export function AlertDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Switch variant and placement. page keeps the tinted fill; inline sits on the card surface.
+            Info on the page, with the tinted fill. Variants shows each tone.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -90,15 +86,11 @@ export function AlertDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill}>
-                  <Alert variant={variant} placement={placement} title={current.title}>
+                  <Alert variant="info" title={current.title}>
                     {current.body}
                   </Alert>
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-                <RadioControl label="Placement" options={PLACEMENTS} value={placement} onChange={setPlacement} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -110,7 +102,7 @@ export function AlertDoc() {
                 </p>
               </div>
               <CodeBlock
-                code={`<Alert variant="${variant}"${placement === "inline" ? ' placement="inline"' : ""} title="${current.title}">\n  ${current.body}\n</Alert>`}
+                code={`<Alert variant="info" title="${current.title}">\n  ${current.body}\n</Alert>`}
               />
             </DocNotes>
           </div>

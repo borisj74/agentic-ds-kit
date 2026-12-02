@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const REFUNDS = { name: "No refunds over €500", text: "Refunds above €500 need a finance lead to approve them.", owner: "Finance ops" };
 const DISCOUNT = { name: "Discounts capped at 20%", text: "Agents may not offer more than 20% off any plan.", owner: "Revenue team" };
@@ -126,11 +126,10 @@ export function GuardrailLogDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [filters, setFilters] = useState<GuardrailFilters>({ time: "This week" });
   const [status, setStatus] = useState<GuardrailOverrideStatus>("idle");
-  const [failNext, setFailNext] = useState(false);
 
   function request() {
     setStatus("sending");
-    window.setTimeout(() => setStatus(failNext ? "error" : "sent"), 1200);
+    window.setTimeout(() => setStatus("sent"), 1200);
   }
 
   return (
@@ -153,28 +152,25 @@ export function GuardrailLogDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <GuardrailLog
-                    events={EVENTS}
-                    filters={filters}
-                    onFiltersChange={setFilters}
-                    onSelect={() => setStatus("idle")}
-                    overrideStatus={status}
-                    onRequestOverride={request}
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <GuardrailLog
+                      events={EVENTS}
+                      filters={filters}
+                      onFiltersChange={setFilters}
+                      onSelect={() => setStatus("idle")}
+                      overrideStatus={status}
+                      onRequestOverride={request}
+                    />
+                  </div>
+                  <DemoActions
+                    onReset={() => {
+                      setStatus("idle");
+                      setFilters({ time: "This week" });
+                    }}
                   />
                 </div>
               </div>
-              <ControlsPanel
-                onReset={() => {
-                  setStatus("idle");
-                  setFilters({ time: "This week" });
-                }}
-              >
-                <SwitchControl
-                  label="States"
-                  items={[{ label: "Fail the next request", checked: failNext, onChange: setFailNext }]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

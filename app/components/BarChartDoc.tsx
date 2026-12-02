@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 import { BarChart } from "agentic-ds-kit";
-import type { BarChartOrientation } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
 
-const ORIENTATIONS: BarChartOrientation[] = ["vertical", "horizontal"];
 
 const SAMPLE = [
   { label: "Region A", value: 2610 },
@@ -47,29 +44,18 @@ const TRAFFIC = [
   { label: "Social", value: 860 },
 ];
 
-function masterCode(orientation: BarChartOrientation, showGrid: boolean) {
-  const lines = [
-    "<BarChart",
-    '  title="Revenue by region"',
-    '  description="Close values, the right job for this form"',
-  ];
-  if (orientation !== "vertical") lines.push(`  orientation="${orientation}"`);
-  if (!showGrid) lines.push("  showGrid={false}");
-  lines.push(
-    "  data={[",
-    "    { label: 'Region A', value: 2610 },",
-    "    { label: 'Region B', value: 2540 },",
-    "  ]}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<BarChart
+  title="Revenue by region"
+  description="Close values, the right job for this form"
+  data={[
+    { label: 'Region A', value: 2610 },
+    { label: 'Region B', value: 2540 },
+  ]}
+/>`;
 
 export function BarChartDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [replay, setReplay] = useState(0);
-  const [orientation, setOrientation] = useState<BarChartOrientation>("vertical");
-  const [showGrid, setShowGrid] = useState(true);
 
   return (
     <div>
@@ -88,7 +74,7 @@ export function BarChartDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle orientation and grid. One ranked comparison.
+            Vertical bars with a grid. One ranked comparison.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -101,16 +87,10 @@ export function BarChartDoc() {
                   <BarChart
                     title="Revenue by region"
                     description="Close values, the right job for this form"
-                    orientation={orientation}
-                    showGrid={showGrid}
                     data={SAMPLE}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
-                <SwitchControl label="Display" items={[{ label: "Grid", checked: showGrid, onChange: setShowGrid }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -120,7 +100,7 @@ export function BarChartDoc() {
                   categories, horizontal when labels run long. Hover a bar to read it.
                 </p>
               </div>
-              <CodeBlock code={masterCode(orientation, showGrid)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -215,6 +195,34 @@ export function BarChartDoc() {
               <CodeBlock
                 code={`<BarChart
   title="Traffic by source"
+  data={[
+    { label: 'Organic', value: 4820 },
+    { label: 'Direct', value: 2410 },
+    { label: 'Referral', value: 1290 },
+    { label: 'Social', value: 860 },
+  ]}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Horizontal</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <BarChart title="Traffic by source, ranked" orientation="horizontal" data={TRAFFIC} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Go horizontal for ranked lists or long category names that would crowd a vertical axis.
+                  Keep vertical bars for time and other ordered categories.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<BarChart
+  title="Traffic by source, ranked"
+  orientation="horizontal"
   data={[
     { label: 'Organic', value: 4820 },
     { label: 'Direct', value: 2410 },

@@ -5,14 +5,11 @@ import { Button } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { Modal } from "agentic-ds-kit";
-import type { ModalSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: ModalSize[] = ["sm", "md", "lg"];
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
 /* Not positioned: the contained Modal anchors to the whole preview, so its scrim fills it edge to edge. */
 const FRAME: CSSProperties = {
@@ -22,38 +19,28 @@ const FRAME: CSSProperties = {
 
 type VariantKey = "footer" | "noclose" | "large" | "scrollable";
 
-function masterCode(size: ModalSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<Modal",
-    "  open={open}",
-    '  eyebrow="Billing · Invoices"',
-    '  title="Edit invoice INV-2042"',
-  ];
-  if (showDescription) {
-    lines.push('  description="Change the due date or the amount."');
+const MASTER_CODE = `<Modal
+  open={open}
+  eyebrow="Billing · Invoices"
+  title="Edit invoice INV-2042"
+  description="Change the due date or the amount."
+  size="md"
+  onClose={close}
+  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={ask}>Ask about this</Button>}
+  footer={
+    <>
+      <Button appearance="outline" mode="neutral" size="sm" onClick={close}>Cancel</Button>
+      <Button appearance="solid" mode="primary" size="sm" onClick={save}>Save changes</Button>
+    </>
   }
-  lines.push(`  size="${size}"`);
-  if (!showClose) lines.push("  showClose={false}");
-  lines.push(
-    "  onClose={close}",
-    '  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={ask}>Ask about this</Button>}',
-    "  footer={",
-    "    <>",
-    '      <Button appearance="outline" mode="neutral" size="sm" onClick={close}>Cancel</Button>',
-    '      <Button appearance="solid" mode="primary" size="sm" onClick={save}>Save changes</Button>',
-    "    </>",
-    "  }",
-    ">",
-    '  <Field label="Due date" htmlFor="due">',
-    '    <Input id="due" />',
-    "  </Field>",
-    '  <Field label="Amount" htmlFor="amount">',
-    '    <Input id="amount" />',
-    "  </Field>",
-    "</Modal>",
-  );
-  return lines.join("\n");
-}
+>
+  <Field label="Due date" htmlFor="due">
+    <Input id="due" />
+  </Field>
+  <Field label="Amount" htmlFor="amount">
+    <Input id="amount" />
+  </Field>
+</Modal>`;
 
 function Actions({ onClose }: { onClose: () => void }) {
   return (
@@ -116,9 +103,6 @@ function ScrollCopy() {
 
 export function ModalDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ModalSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(true);
   const [open, setOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState<VariantKey | null>(null);
 
@@ -140,8 +124,8 @@ export function ModalDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Open the modal in the preview frame, then switch size, description, and close. The header
-            has the eyebrow and Close; the footer has Ask on the left. Focus starts on the first field.
+            Open the medium modal in the preview frame. The header has the eyebrow, description and
+            Close; the footer has Ask on the left. Focus starts on the first field.
             Scrim click and Escape dismiss.
           </p>
           <DocTabList
@@ -169,9 +153,8 @@ export function ModalDoc() {
                     open={open}
                     eyebrow="Billing · Invoices"
                     title="Edit invoice INV-2042"
-                    description={showDescription ? "Change the due date or the amount." : undefined}
-                    size={size}
-                    showClose={showClose}
+                    description="Change the due date or the amount."
+                    size="md"
                     onClose={close}
                     footerStart={<Ask />}
                     footer={<Actions onClose={close} />}
@@ -180,16 +163,6 @@ export function ModalDoc() {
                   </Modal>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="State"
-                  items={[
-                    { label: "Description", checked: showDescription, onChange: setShowDescription },
-                    { label: "Close", checked: showClose, onChange: setShowClose },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -200,7 +173,7 @@ export function ModalDoc() {
                   without an overlay. Product screens omit contained so Modal portals to the page.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

@@ -7,57 +7,29 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const SIZES: TagSize[] = ["sm", "md", "lg"];
 const DOTS: TagDotTone[] = ["neutral", "success", "warning", "danger", "info"];
-type Leading = "none" | "dot" | "avatar";
-const LEADING: Leading[] = ["none", "dot", "avatar"];
 
 const BADGE_OR_TAG =
   "Badge is read-only status or category the system sets, like Paid, Overdue, or Beta. Tag is a label the user applies or manages: filter chips, keywords, assigned people. If the user can remove or select it, use Tag.";
 
-function masterCode(opts: {
-  size: TagSize;
-  removable: boolean;
-  selectable: boolean;
-  withCount: boolean;
-  leading: Leading;
-  disabled: boolean;
-}) {
-  const lines = ["<Tag", `  size="${opts.size}"`];
-  if (opts.selectable) {
-    lines.push("  selectable");
-    lines.push("  selected={selected}");
-    lines.push("  onSelectedChange={setSelected}");
-  }
-  if (opts.leading === "dot") lines.push('  dot="success"');
-  if (opts.leading === "avatar") lines.push('  avatar={{ name: "Ana Ruiz" }}');
-  if (opts.withCount) lines.push("  count={4}");
-  if (opts.removable) {
-    lines.push("  removable");
-    lines.push("  onRemove={() => {}}");
-  }
-  if (opts.disabled) lines.push("  disabled");
-  lines.push(">", `  ${opts.leading === "avatar" ? "Ana Ruiz" : "Design"}`, "</Tag>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Tag
+  size="md"
+  removable
+  onRemove={() => {}}
+>
+  Design
+</Tag>`;
 
 const FILTERS = ["Design", "Engineering", "Marketing", "Sales"];
 
 export function TagDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TagSize>("md");
-  const [leading, setLeading] = useState<Leading>("none");
-  const [removable, setRemovable] = useState(true);
-  const [selectable, setSelectable] = useState(false);
-  const [withCount, setWithCount] = useState(false);
-  const [disabled, setDisabled] = useState(false);
-  const [selected, setSelected] = useState(true);
   const [removed, setRemoved] = useState(false);
   const [keywords, setKeywords] = useState(["Billing", "Invoices", "Refunds"]);
   const [picked, setPicked] = useState<string[]>(["Design"]);
-  const label = leading === "avatar" ? "Ana Ruiz" : "Design";
 
   return (
     <div>
@@ -71,7 +43,7 @@ export function TagDoc() {
           <h2 id="tag-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Toggle size, leading visual, count, removable, selectable, and disabled.</p>
+          <p className={styles.masterSummary}>A removable Tag at md. Remove it, then Reset to bring it back. Variants shows sizes, selectable, count, dot and avatar.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -79,45 +51,17 @@ export function TagDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewRow}>
-                  {removed ? null : (
-                    <Tag
-                      size={size}
-                      selectable={selectable}
-                      selected={selected}
-                      onSelectedChange={setSelected}
-                      dot={leading === "dot" ? "success" : undefined}
-                      avatar={leading === "avatar" ? { name: "Ana Ruiz" } : undefined}
-                      count={withCount ? 4 : undefined}
-                      removable={removable}
-                      onRemove={() => setRemoved(true)}
-                      disabled={disabled}
-                    >
-                      {label}
-                    </Tag>
-                  )}
+                <div className={styles.canvasStack}>
+                  <div className={styles.previewRow}>
+                    {removed ? null : (
+                      <Tag size="md" removable onRemove={() => setRemoved(true)}>
+                        Design
+                      </Tag>
+                    )}
+                  </div>
+                  {removed ? <DemoActions onReset={() => setRemoved(false)} /> : null}
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Leading" options={LEADING} value={leading} onChange={setLeading} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    {
-                      label: "Removable",
-                      checked: removable,
-                      onChange: (next) => {
-                        setRemovable(next);
-                        setRemoved(false);
-                      },
-                    },
-                    { label: "Selectable", checked: selectable, onChange: setSelectable },
-                    { label: "Count", checked: withCount, onChange: setWithCount },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -131,7 +75,7 @@ export function TagDoc() {
                 <h3 className={styles.usageTitle}>Badge or Tag?</h3>
                 <p className={styles.usageBody}>{BADGE_OR_TAG}</p>
               </div>
-              <CodeBlock code={masterCode({ size, removable, selectable, withCount, leading, disabled })} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -163,13 +107,7 @@ export function TagDoc() {
                     </Tag>
                   ))}
                   {keywords.length === 0 ? (
-                    <button
-                      type="button"
-                      className={styles.sizeTab}
-                      onClick={() => setKeywords(["Billing", "Invoices", "Refunds"])}
-                    >
-                      Reset
-                    </button>
+                    <DemoActions onReset={() => setKeywords(["Billing", "Invoices", "Refunds"])} />
                   ) : null}
                 </div>
               </div>

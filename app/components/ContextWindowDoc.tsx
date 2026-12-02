@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { ContextWindow } from "agentic-ds-kit";
 import { contextSegments as seg } from "@/lib/agent-demo.sample";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const STATES = {
@@ -16,21 +14,19 @@ const STATES = {
 const noop = () => {};
 
 export function ContextWindowDoc() {
-  const [state, setState] = useState<keyof typeof STATES>("normal");
-  const data = STATES[state];
+  const data = STATES.normal;
   return (
     <AgentDocFrame
       id="contextwindow"
       name="ContextWindow"
       lede="How full the prompt context is. Not a usage meter. Not Progress."
-      summary="Pick a fill level: the number rolls, the warning appears at 80% and Trim oldest steps up."
+      summary="Half full, 104k of 200k tokens. Variants shows the warning at 80% and a full window."
       preview={
         <div className={agentDoc.stack}>
           <ContextWindow compact used={data.used} limit={200_000} />
           <ContextWindow used={data.used} limit={200_000} segments={data.segments} onTrim={noop} />
         </div>
       }
-      controls={<RadioControl label="Fill" options={["normal", "warning", "full"] as const} value={state} onChange={setState} />}
       usage="ContextWindow is about one thread's prompt context. Plan usage is a different meter. Near limit and full are said in text and an icon, never colour alone."
       code={`<ContextWindow
   used={104000}

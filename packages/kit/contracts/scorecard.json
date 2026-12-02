@@ -238,6 +238,7 @@
     "rest": "button (onClick) or article"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "border.faint",
     "border.strong",

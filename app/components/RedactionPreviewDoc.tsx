@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 /** Spans for each [value, type] pair, found in the text (first match from the last one on). */
 function find(text: string, pairs: [string, string][]): RedactionSpan[] {
@@ -153,33 +153,35 @@ export function RedactionPreviewDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <div className={agentDoc.stack}>
-                    <RedactionPreview
-                      destination="Claude (Anthropic API)"
-                      region="EU"
-                      payload={TICKET}
-                      spans={TICKET_SPANS}
-                      rules={rules}
-                      status={status}
-                      onRulesChange={setRules}
-                      onSend={(masked) => {
-                        setSentText(masked);
-                        setStatus("sent");
-                      }}
-                      onCancel={() => setStatus("cancelled")}
-                    />
-                    {sentText ? <CodeBlock code={sentText} /> : null}
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <div className={agentDoc.stack}>
+                      <RedactionPreview
+                        destination="Claude (Anthropic API)"
+                        region="EU"
+                        payload={TICKET}
+                        spans={TICKET_SPANS}
+                        rules={rules}
+                        status={status}
+                        onRulesChange={setRules}
+                        onSend={(masked) => {
+                          setSentText(masked);
+                          setStatus("sent");
+                        }}
+                        onCancel={() => setStatus("cancelled")}
+                      />
+                      {sentText ? <CodeBlock code={sentText} /> : null}
+                    </div>
                   </div>
+                  <DemoActions
+                    onReset={() => {
+                      setStatus("pending");
+                      setRules({});
+                      setSentText(null);
+                    }}
+                  />
                 </div>
               </div>
-              <ControlsPanel
-                onReset={() => {
-                  setStatus("pending");
-                  setRules({});
-                  setSentText(null);
-                }}
-              />
             </div>
             <DocNotes>
               <div>

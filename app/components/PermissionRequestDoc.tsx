@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const SCOPES: PermissionScope[] = [
   {
@@ -122,17 +122,19 @@ export function PermissionRequestDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <PermissionRequest
-                    {...BASE}
-                    status={status}
-                    onGrant={grant}
-                    onDeny={() => setStatus("denied")}
-                    resolvedNote={status === "granted" ? "until 17 Nov" : "just now"}
-                  />
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <PermissionRequest
+                      {...BASE}
+                      status={status}
+                      onGrant={grant}
+                      onDeny={() => setStatus("denied")}
+                      resolvedNote={status === "granted" ? "until 17 Nov" : "just now"}
+                    />
+                  </div>
+                  <DemoActions onReset={() => setStatus("pending")} />
                 </div>
               </div>
-              <ControlsPanel onReset={() => setStatus("pending")} />
             </div>
             <DocNotes>
               <div>

@@ -3,12 +3,10 @@
 import { useState } from "react";
 import { DropdownMenu } from "agentic-ds-kit";
 import type { DropdownMenuGroup } from "agentic-ds-kit";
-import type { ButtonSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const ACCOUNT_GROUPS: DropdownMenuGroup[] = [
   {
@@ -104,8 +102,6 @@ const ROW_GROUPS: DropdownMenuGroup[] = [
   { items: [{ id: "delete-project", label: "Delete project", icon: "Trash2", danger: true, shortcut: "⌘⌫" }] },
 ];
 
-const SIZES: ButtonSize[] = ["sm", "md", "lg"];
-
 const MASTER_CODE = `<DropdownMenu
   trigger="Open"
   size="md"
@@ -150,6 +146,20 @@ const DESTRUCTIVE_CODE = `<DropdownMenu
   trigger="Actions"
   groups={[
     { items: [{ id: "edit", label: "Edit", icon: "Pencil" }] },
+    { items: [{ id: "delete", label: "Delete", icon: "Trash2", danger: true }] },
+  ]}
+/>`;
+
+const SMALL_CODE = `<DropdownMenu
+  trigger="Actions"
+  size="sm"
+  groups={[
+    {
+      items: [
+        { id: "edit", label: "Edit", icon: "Pencil" },
+        { id: "share", label: "Share", icon: "Share2" },
+      ],
+    },
     { items: [{ id: "delete", label: "Delete", icon: "Trash2", danger: true }] },
   ]}
 />`;
@@ -353,7 +363,6 @@ type Density = "comfortable" | "compact";
 export function DropdownMenuDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [open, setOpen] = useState(true);
-  const [size, setSize] = useState<ButtonSize>("md");
   const [dark, setDark] = useState(false);
   const [visible, setVisible] = useState({ owner: true, status: true, updated: false });
   const [density, setDensity] = useState<Density>("comfortable");
@@ -438,17 +447,13 @@ export function DropdownMenuDoc() {
                 <div className={styles.previewRow}>
                   <DropdownMenu
                     trigger="Open"
-                    size={size}
+                    size="md"
                     groups={ACCOUNT_GROUPS}
                     open={open}
                     onOpenChange={setOpen}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl label="States" items={[{ label: "Open", checked: open, onChange: setOpen }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -498,6 +503,23 @@ export function DropdownMenuDoc() {
                 </p>
               </div>
               <CodeBlock code={DESTRUCTIVE_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Small</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu trigger="Actions" size="sm" groups={DESTRUCTIVE_GROUPS} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  size=&quot;sm&quot; gives a 28px trigger for dense tables and toolbars. Keep md for most menus
+                  and lg for account cards.
+                </p>
+              </div>
+              <CodeBlock code={SMALL_CODE} />
             </section>
 
             <section className={styles.example}>

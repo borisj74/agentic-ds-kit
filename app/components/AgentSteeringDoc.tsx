@@ -4,7 +4,6 @@ import { useState } from "react";
 import { AgentSteering } from "agentic-ds-kit";
 import type { AgentSteeringStatus } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const BASE = { name: "Billing refactor", meta: "step 6 · editing invoice.ts", elapsed: "02:14" };
@@ -52,17 +51,11 @@ export function AgentSteeringDoc() {
           onOpenTrail={noop}
         />
       }
-      controls={
-        <RadioControl
-          label="Status"
-          options={["running", "paused", "stopped", "done"] as const}
-          value={status}
-          onChange={(next) => {
-            setStatus(next);
-            setApplied(undefined);
-          }}
-        />
-      }
+      onReset={() => {
+        setStatus("running");
+        setApplied(undefined);
+        setText("");
+      }}
       usage="AgentSteering redirects a run in a sentence. Send is the one solid primary; Stop is outline danger and confirms in a kit AlertDialog when work can't be undone."
       code={`<AgentSteering
   name="Billing refactor"

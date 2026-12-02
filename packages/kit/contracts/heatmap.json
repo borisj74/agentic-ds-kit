@@ -76,6 +76,7 @@
     "rest": "figure"
   },
   "tokens": [
+    "shadow.xs",
     "chart.1",
     "surface.card",
     "surface.muted",

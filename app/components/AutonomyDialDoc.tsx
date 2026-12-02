@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AutonomyDial, type AutonomyStop } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { SwitchControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 import styles from "./ComponentDoc.module.css";
 
@@ -26,7 +25,6 @@ export function AutonomyDialDoc() {
   const [value, setValue] = useState("risk");
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | undefined>(undefined);
-  const [locked, setLocked] = useState(false);
 
   function change(next: string) {
     setValue(next);
@@ -51,14 +49,6 @@ export function AutonomyDialDoc() {
           saving={saving}
           savedAt={savedAt}
           appliesTo={APPLIES}
-          disabled={locked}
-          disabledReason="Set by workspace policy"
-        />
-      }
-      controls={
-        <SwitchControl
-          label="State"
-          items={[{ label: "Locked by policy", checked: locked, onChange: setLocked }]}
         />
       }
       usage="AutonomyDial sets how much an agent does before asking. It saves on change, so the view keeps its one primary Button for something else. Built on SegmentedControl."
