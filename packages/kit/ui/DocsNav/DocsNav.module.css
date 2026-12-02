@@ -52,8 +52,7 @@
   text-align: left;
   transition:
     background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+    color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
 .groupToggle:hover,
@@ -64,10 +63,6 @@
 
 .groupToggle:hover {
   background: var(--surface-muted);
-}
-
-.groupToggle:active {
-  transform: scale(var(--motion-press-scale));
 }
 
 .groupToggle:focus-visible {
@@ -114,24 +109,25 @@
   margin-inline: calc(-1 * (var(--border-focus-width) + var(--space-inset-2xs)));
 }
 
+/* Until DocsNav has painted once, groups take their open state without animating (e.g. stored
+   open groups applied right after hydration). */
+.nav:not(:has(> .indicator[data-settled])) :is(.accordion, .accordionInner, .chevron) {
+  transition: none;
+}
+
 .isOpen > .accordion > .accordionInner,
 .accordionInner:focus-within {
   opacity: 1;
 }
 
-/* Expand timing is already 0 under reduced motion (tokens.css); press scale is turned off here.
-   Hover colour fades keep the interaction timing. */
+/* Expand timing is already 0 under reduced motion (tokens.css). Hover colour fades keep the
+   interaction timing. Rows never scale or move on press: a pressed row keeps its box and text. */
 @media (prefers-reduced-motion: reduce) {
   .accordion,
   .accordionInner,
   .chevron,
   .indicator {
     transition: none;
-  }
-
-  .link:active,
-  .groupToggle:active {
-    transform: none;
   }
 }
 
@@ -190,13 +186,9 @@
   border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
   transition:
     background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+    color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
-.link:active {
-  transform: scale(var(--motion-press-scale));
-}
 
 .linkNested {
   padding-left: var(--space-4);

@@ -1,7 +1,7 @@
 ### Added
 
 - **DocsNav `footerLinks`.** An optional list of links under a hairline at the bottom of the nav (repo, package, changes), drawn with kit Link. External ones open a new tab with the external icon and "(opens in a new tab)" for screen readers. Leave it out and the nav renders exactly as before.
-- **DocsNav motion.** Links and group headers fade their hover colour on the interaction timing and sink to `--motion-press-scale` on press. Groups fade as they open and close. The current-page pill slides vertically to the new page; on first load it sits in place, and before scripts run the active link keeps its own fill. Under reduced motion the press scale, pill glide and group height and fade settle at once.
+- **DocsNav motion.** Links and group headers fade their hover colour on the interaction timing; rows keep their size and place when pressed. Groups fade as they open and close, but not on first load, so groups restored from the last visit don't slide shut after the page appears. The current-page pill slides vertically to the new page; on first load it sits in place, and before scripts run the active link keeps its own fill. Under reduced motion the pill glide and group height and fade settle at once.
 
 ### Changed
 

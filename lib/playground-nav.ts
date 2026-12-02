@@ -714,3 +714,17 @@ export const PLAYGROUND_DOCSNAV_DEMO_GROUPS: DocsNavGroup[] = [
 
 /** The site nav's group labels, in order: every one starts open. */
 export const SITE_NAV_GROUP_LABELS = ["Docs", "Design system", "Components", "Blocks", "Screens", "Patterns", "Showcase"] as const;
+
+/** sessionStorage key for the open docs nav groups (see app/_components/useNavOpenGroups). */
+export const NAV_OPEN_STORAGE_KEY = "nistha-docs-nav-open";
+
+/** id of the style tag NAV_OPEN_INIT_SCRIPT adds; useNavOpenGroups removes it once React has the stored state. */
+export const NAV_OPEN_STYLE_ID = "nistha-docs-nav-closed";
+
+/**
+ * Runs in <head> before first paint. The server renders every group open, so on a reload the
+ * groups closed in this session would paint open for a frame and then snap shut. This collapses
+ * them first, matching DocsNav's group panel ids (`nav-group-<label, spaces to dashes, lower case>`)
+ * and their toggles. The style is removed as soon as React renders the same open set.
+ */
+export const NAV_OPEN_INIT_SCRIPT = `(function(){try{var raw=sessionStorage.getItem(${JSON.stringify(NAV_OPEN_STORAGE_KEY)});if(raw===null)return;var open=JSON.parse(raw);if(!Array.isArray(open))return;var labels=${JSON.stringify(SITE_NAV_GROUP_LABELS)};var css="";labels.forEach(function(label){if(open.indexOf(label)!==-1)return;var id="nav-group-"+label.replace(/\\s+/g,"-").toLowerCase();css+="#"+id+"{grid-template-rows:0fr!important}[aria-controls=\\""+id+"\\"] svg{transform:none!important}";});if(!css)return;var style=document.createElement("style");style.id=${JSON.stringify(NAV_OPEN_STYLE_ID)};style.textContent=css;document.head.appendChild(style);}catch(e){}})();`;

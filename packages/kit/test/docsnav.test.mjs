@@ -154,9 +154,15 @@ describe("DocsNav motion", () => {
     }
   });
 
-  test("press scales with --motion-press-scale on links and group toggles", () => {
-    assert.match(css, /\.link:active \{\s*transform: scale\(var\(--motion-press-scale\)\);/);
-    assert.match(css, /\.groupToggle:active \{\s*transform: scale\(var\(--motion-press-scale\)\);/);
+  test("rows never scale or move on press, so a click causes no jump", () => {
+    assert.doesNotMatch(css, /--motion-press-scale|:active|transform: scale/);
+    assert.doesNotMatch(css, /transition:[^;]*transform var\(--motion-interaction/);
+  });
+
+  test("groups do not animate until DocsNav has painted once", () => {
+    assert.match(css, /\.nav:not\(:has\(> \.indicator\[data-settled\]\)\) :is\(\.accordion, \.accordionInner, \.chevron\) \{\s*transition: none;/);
+    const tsx = readFileSync(new URL("../ui/DocsNav/DocsNav.tsx", import.meta.url), "utf8");
+    assert.match(tsx, /requestAnimationFrame\(\(\) => pillRef\.current\?\.setAttribute\("data-settled", ""\)\)/);
   });
 
   test("groups fade and the pill glides on the expand tokens", () => {
@@ -177,11 +183,10 @@ describe("DocsNav motion", () => {
     assert.match(tsx, /link\.closest\("\[inert\]"\)/, "a pill never marks a link hidden in a closed group");
   });
 
-  test("reduced motion zeroes expand timing and turns press scale off; hover fades keep their timing", () => {
+  test("reduced motion zeroes expand timing; hover fades keep their timing", () => {
     assert.match(reduced(tokens), /--motion-expand-duration: var\(--motion-duration-0\);/);
     assert.doesNotMatch(reduced(tokens), /--motion-interaction-duration/);
     const block = reduced(css);
-    assert.match(block, /\.link:active,\s*\.groupToggle:active \{\s*transform: none;/);
     for (const selector of [".accordion", ".accordionInner", ".chevron", ".indicator"]) {
       assert.ok(block.includes(selector), `${selector} has no transition under reduced motion`);
     }

@@ -102,8 +102,7 @@
     "motion.interactionDuration",
     "motion.interactionEasing",
     "motion.expandDuration",
-    "motion.expandEasing",
-    "motion.pressScale"
+    "motion.expandEasing"
   ],
   "a11y": {
     "element": "nav",
@@ -116,7 +115,7 @@
       "All leaves are keyboard-focusable links",
       "Same-page hash links push a history entry via history.pushState (not location.hash), fire hashchange and scroll the target into view, so Back/Forward stay in sync in Next App Router; cross-page and modified (cmd/ctrl/shift/alt, middle) clicks keep default Link behaviour",
       "Footer external links come from kit Link external: new tab, aria-hidden icon, visually hidden \"(opens in a new tab)\"",
-      "Motion: hover and press use --motion-interaction-* and --motion-press-scale; groups open and close on --motion-expand-*. The current-page pill is measured from the active link after mount and slides only vertically (top and height, --motion-expand-*) when the active page changes; first paint and layout shifts place it at once. Under prefers-reduced-motion press scale, the pill slide and group height/opacity settle at once; hover colour fades stay. Closed groups stay inert, a focused item inside a group is always fully opaque, and the pill is aria-hidden while aria-current stays on the link"
+      "Motion: hover fades background and colour on --motion-interaction-*; rows never scale or move on press. Groups open and close on --motion-expand-*, but not before the nav has painted once, so a restored open state lands without a slide. The current-page pill is measured from the active link after mount and slides only vertically (top and height, --motion-expand-*) when the active page changes; first paint and layout shifts place it at once. Under prefers-reduced-motion the pill slide and group height/opacity settle at once; hover colour fades stay. Closed groups stay inert, a focused item inside a group is always fully opaque, and the pill is aria-hidden while aria-current stays on the link"
     ]
   },
   "doNot": [

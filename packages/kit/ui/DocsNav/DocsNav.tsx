@@ -172,7 +172,7 @@ function NavGroup({
 
 /**
  * Puts the current-page pill on the active link, read from offsetTop/offsetHeight (links are
- * positioned, so the nav is their offsetParent and press scale does not skew the box). It glides
+ * positioned, so the nav is their offsetParent). It glides
  * (top and height, on the expand tokens) only when the active link changes after the first
  * placement. First paint, layout shifts (a group opening above it) and a reveal are instant.
  */
@@ -252,6 +252,19 @@ export function DocsNav({
   useLayoutEffect(() => {
     if (navRef.current && pillRef.current) placePill(navRef.current, pillRef.current, lastActive, false);
   });
+
+  // Groups animate only after the first paints, so an open state applied on mount (stored groups
+  // after hydration) lands without a slide.
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => pillRef.current?.setAttribute("data-settled", ""));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, []);
 
   // Groups opening or closing move rows: follow them without a glide.
   useEffect(() => {

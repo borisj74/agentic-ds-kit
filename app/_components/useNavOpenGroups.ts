@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { SITE_NAV_GROUP_LABELS } from "@/lib/playground-nav";
+import { useLayoutEffect, useSyncExternalStore } from "react";
+import { NAV_OPEN_STORAGE_KEY, NAV_OPEN_STYLE_ID, SITE_NAV_GROUP_LABELS } from "@/lib/playground-nav";
 
-const STORAGE_KEY = "nistha-docs-nav-open";
+const STORAGE_KEY = NAV_OPEN_STORAGE_KEY;
 const CHANGE_EVENT = "playground-nav-open-change";
 const ALL_OPEN: string[] = [...SITE_NAV_GROUP_LABELS];
 
@@ -42,6 +42,12 @@ const readServer = () => ALL_OPEN;
  */
 export function useNavOpenGroups(): { openGroups: string[]; setOpenGroups: (next: string[]) => void } {
   const openGroups = useSyncExternalStore(subscribe, readOpen, readServer);
+
+  // The head script collapsed the stored closed groups before paint. Once React renders the same
+  // set (the client snapshot, right after hydration), drop that style before the next paint.
+  useLayoutEffect(() => {
+    if (openGroups === readOpen()) document.getElementById(NAV_OPEN_STYLE_ID)?.remove();
+  }, [openGroups]);
 
   function setOpenGroups(next: string[]) {
     try {
