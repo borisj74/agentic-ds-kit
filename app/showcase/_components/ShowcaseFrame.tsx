@@ -6,6 +6,7 @@ import { STEPS, stepIndex, type ShowcaseMessage } from "@/lib/showcase/billing-f
 import { ThemeScope } from "../../_components/ThemeScope";
 import { arrowStepsAllowed } from "./keys";
 import { ShowcaseStepView } from "./ShowcaseSteps";
+import frame from "../../_components/BlockFrame.module.css";
 import playground from "../../playground.module.css";
 
 function post(message: ShowcaseMessage) {
@@ -71,7 +72,7 @@ export function ShowcaseFrame({ step, mode }: { step?: string; mode?: string }) 
   }
 
   return (
-    <ThemeScope theme={theme} className={playground.frameScreen}>
+    <ThemeScope theme={theme} className={`${playground.frameScreen} ${frame.framePad}`}>
       {/* key: each step starts fresh, so Back shows the step as it first was. */}
       <ShowcaseStepView key={index} index={index} onNext={next} />
     </ThemeScope>

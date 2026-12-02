@@ -4,6 +4,7 @@ import { Breadcrumb, Card, CodeSnippet, Link, Section } from "agentic-ds-kit";
 import { canonical } from "@/lib/site";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 export const metadata: Metadata = {
   ...canonical("/start-here"),
@@ -50,78 +51,76 @@ const ENGINEER = [
 /** For product managers and designers: start a new app from a working screen, then change it in plain words. */
 export default function StartHerePage() {
   return (
-    <div className={playground.page}>
-      <div className={playground.shell}>
-        <div className={playground.stack}>
-          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Start here" }]} />
-          <h1 className={playground.pageTitle}>Start here</h1>
-        </div>
-        <p className={playground.pageLead}>
-          Nistha is a set of ready-made screens and parts for building app pages. It also comes with written rules, so
-          Claude and Cursor build pages that look and work the same way every time.
-        </p>
-
-        <div className={playground.stack}>
-          <Section title="1. Pick a starting screen" description="Each one is a working page you can change. Open one to see it first.">
-            {/* layout-metrics: as many columns as fit, one column on a phone. */}
-            <div className="layout-metrics">
-              {SCREENS.map((screen) => (
-                <Card key={screen.id} size="sm" title={screen.title} description={screen.line}>
-                  <Link href={`/patterns/${screen.id}`} linkAs={NextLink} variant="standalone">
-                    {`See ${screen.title.toLowerCase()}`}
-                  </Link>
-                </Card>
-              ))}
-            </div>
-          </Section>
-
-          <Section
-            title="2. Make the app"
-            description="In Terminal, run this with the name of your screen after --template (dashboard, sign-in, …). Your computer needs Node.js 20 or later."
-          >
-            <div className={playground.stack}>
-              <CodeBlock code={INIT} label="Make the app" />
-              <p className={playground.body}>Then open it on your computer at http://localhost:3000:</p>
-              <CodeBlock code={RUN} label="Run the app" />
-            </div>
-          </Section>
-
-          <Section
-            title="3. Ask for changes in your own words"
-            description="Open the my-app folder in Claude or Cursor and say what you want. The app already holds the rules they follow."
-          >
-            <div className={playground.stack}>
-              {PROMPTS.map((prompt, index) => (
-                <CodeSnippet key={prompt} code={prompt} ariaLabel={`Example request ${index + 1}`} wrap />
-              ))}
-            </div>
-          </Section>
-
-          <Section title="Words we use" description="Pieces from biggest to smallest. Claude and Cursor start from the biggest piece that fits.">
-            <div className="layout-metrics">
-              {WORDS.map((item) => (
-                <Card key={item.word} size="sm" title={item.word}>
-                  <p className={playground.body}>{item.line}</p>
-                </Card>
-              ))}
-            </div>
-          </Section>
-
-          <Section title="When to ask an engineer" description="You can do the steps above on your own. Get help for these.">
-            <div className="layout-metrics">
-              {ENGINEER.map((item) => (
-                <Card key={item.title} size="sm" title={item.title}>
-                  <p className={playground.body}>{item.line}</p>
-                </Card>
-              ))}
-            </div>
-          </Section>
-
-          <Link href="/get-started" linkAs={NextLink} variant="standalone">
-            Setting up Nistha in an existing app? Read Get started
-          </Link>
-        </div>
+    <DocPage>
+      <div className={playground.stack}>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Start here" }]} />
+        <h1 className={playground.pageTitle}>Start here</h1>
       </div>
-    </div>
+      <p className={playground.pageLead}>
+        Nistha is a set of ready-made screens and parts for building app pages. It also comes with written rules, so
+        Claude and Cursor build pages that look and work the same way every time.
+      </p>
+
+      <div className={playground.stack}>
+        <Section title="1. Pick a starting screen" description="Each one is a working page you can change. Open one to see it first.">
+          {/* layout-metrics: as many columns as fit, one column on a phone. */}
+          <div className="layout-metrics">
+            {SCREENS.map((screen) => (
+              <Card key={screen.id} size="sm" title={screen.title} description={screen.line}>
+                <Link href={`/patterns/${screen.id}`} linkAs={NextLink} variant="standalone">
+                  {`See ${screen.title.toLowerCase()}`}
+                </Link>
+              </Card>
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          title="2. Make the app"
+          description="In Terminal, run this with the name of your screen after --template (dashboard, sign-in, …). Your computer needs Node.js 20 or later."
+        >
+          <div className={playground.stack}>
+            <CodeBlock code={INIT} label="Make the app" />
+            <p className={playground.body}>Then open it on your computer at http://localhost:3000:</p>
+            <CodeBlock code={RUN} label="Run the app" />
+          </div>
+        </Section>
+
+        <Section
+          title="3. Ask for changes in your own words"
+          description="Open the my-app folder in Claude or Cursor and say what you want. The app already holds the rules they follow."
+        >
+          <div className={playground.stack}>
+            {PROMPTS.map((prompt, index) => (
+              <CodeSnippet key={prompt} code={prompt} ariaLabel={`Example request ${index + 1}`} wrap />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Words we use" description="Pieces from biggest to smallest. Claude and Cursor start from the biggest piece that fits.">
+          <div className="layout-metrics">
+            {WORDS.map((item) => (
+              <Card key={item.word} size="sm" title={item.word}>
+                <p className={playground.body}>{item.line}</p>
+              </Card>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="When to ask an engineer" description="You can do the steps above on your own. Get help for these.">
+          <div className="layout-metrics">
+            {ENGINEER.map((item) => (
+              <Card key={item.title} size="sm" title={item.title}>
+                <p className={playground.body}>{item.line}</p>
+              </Card>
+            ))}
+          </div>
+        </Section>
+
+        <Link href="/get-started" linkAs={NextLink} variant="standalone">
+          Setting up Nistha in an existing app? Read Get started
+        </Link>
+      </div>
+    </DocPage>
   );
 }

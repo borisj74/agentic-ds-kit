@@ -4,6 +4,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { canonical } from "@/lib/site";
 import { DEFAULT_HEADING_WEIGHT } from "@/lib/playground-theme";
+import { DocPage } from "../_components/DocPage";
 
 const TOKEN_COLUMNS = [
   { key: "token", header: "Token", emphasis: true },
@@ -147,136 +148,134 @@ export const metadata: Metadata = {
 
 export default function ThemingPage() {
   return (
-    <div className={playground.page}>
-      <div className={playground.shell}>
-        <h1 className={playground.pageTitle}>Theming</h1>
-        <p className={playground.pageLead}>
-          Semantic CSS variables. Override those tokens to change the look of the kit without
-          rewriting component classes. The Theme panel and the Theme page share one set of controls
-          for type, heading weight, neutrals, primary, accent, radius, shadow, and mode. They
-          change the preview. The header keeps docs dark mode and the AI prompt.
-        </p>
+    <DocPage>
+      <h1 className={playground.pageTitle}>Theming</h1>
+      <p className={playground.pageLead}>
+        Semantic CSS variables. Override those tokens to change the look of the kit without
+        rewriting component classes. The Theme panel and the Theme page share one set of controls
+        for type, heading weight, neutrals, primary, accent, radius, shadow, and mode. They
+        change the preview. The header keeps docs dark mode and the AI prompt.
+      </p>
 
-        <Section
-          title="CSS variables"
-          description="Importing from agentic-ds-kit loads tokens. Components read semantic vars, not primitive ramps."
-        >
-          <div className={playground.stack}>
-            <p className={playground.body}>
-              Use roles such as --surface-page, --text-primary, and --action-primary. Do not use
-              primitive --color-* ramps in components. Foundations shows the full scale.
-            </p>
-            <CodeBlock code={USAGE} />
-          </div>
-        </Section>
-
-        <Section
-          title="Token convention"
-          description="Primitives are the source ramps. Semantics are the roles components consume."
-        >
+      <Section
+        title="CSS variables"
+        description="Importing from agentic-ds-kit loads tokens. Components read semantic vars, not primitive ramps."
+      >
+        <div className={playground.stack}>
           <p className={playground.body}>
-            Light values live on :root. Dark values live on [data-theme=&quot;dark&quot;]. Brand hues overlay
-            brand, action, focus, and link roles via [data-color]. Hex in tokens.css
-            is generated from tokens.json — components still only see var().
+            Use roles such as --surface-page, --text-primary, and --action-primary. Do not use
+            primitive --color-* ramps in components. Foundations shows the full scale.
           </p>
-        </Section>
+          <CodeBlock code={USAGE} />
+        </div>
+      </Section>
 
-        <Section
-          title="Theme tokens"
-          description="These families live in agentic-ds-kit/tokens.css. Override the role, not the component."
-        >
-          <div className={playground.stack}>
-            <Table
-              size="sm"
-              caption="Surfaces and default text."
-              columns={[...TOKEN_COLUMNS]}
-              rows={[...SURFACE_ROWS]}
-            />
-            <Table
-              size="sm"
-              caption="Actions, focus, and borders."
-              columns={[...TOKEN_COLUMNS]}
-              rows={[...ACTION_ROWS]}
-            />
-            <Table
-              size="sm"
-              caption="Status roles for Badge, Alert, and Toast."
-              columns={[...TOKEN_COLUMNS]}
-              rows={[...STATUS_ROWS]}
-            />
-          </div>
-        </Section>
+      <Section
+        title="Token convention"
+        description="Primitives are the source ramps. Semantics are the roles components consume."
+      >
+        <p className={playground.body}>
+          Light values live on :root. Dark values live on [data-theme=&quot;dark&quot;]. Brand hues overlay
+          brand, action, focus, and link roles via [data-color]. Hex in tokens.css
+          is generated from tokens.json — components still only see var().
+        </p>
+      </Section>
 
-        <Section
-          title="Dark mode"
-          description="Set data-theme on the document element. The kit does not use a .dark class."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={DARK_HTML} />
-            <CodeBlock code={DARK} />
-            <p className={playground.body}>
-              Omit the attribute for light. Pair color-scheme so native controls match. This
-              playground stores the choice in localStorage and applies it before paint.
-            </p>
-          </div>
-        </Section>
+      <Section
+        title="Theme tokens"
+        description="These families live in agentic-ds-kit/tokens.css. Override the role, not the component."
+      >
+        <div className={playground.stack}>
+          <Table
+            size="sm"
+            caption="Surfaces and default text."
+            columns={[...TOKEN_COLUMNS]}
+            rows={[...SURFACE_ROWS]}
+          />
+          <Table
+            size="sm"
+            caption="Actions, focus, and borders."
+            columns={[...TOKEN_COLUMNS]}
+            rows={[...ACTION_ROWS]}
+          />
+          <Table
+            size="sm"
+            caption="Status roles for Badge, Alert, and Toast."
+            columns={[...TOKEN_COLUMNS]}
+            rows={[...STATUS_ROWS]}
+          />
+        </div>
+      </Section>
 
-        <Section
-          title="Brand color"
-          description="Nistha (Electric Blue on Slate) is the default. Ink, blue, violet, and teal ship as data-color overlays."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={BRAND_HTML} />
-            <p className={playground.body}>
-              Shortcuts: Nistha (unset), ink, blue, violet, teal. Custom writes data-color=&quot;custom&quot; and
-              generates primary / hover / active / subtle / focus from any hex. Dark + brand stays
-              a light pair when the picked hex is dark. The Theme page is the live editor.
-            </p>
-          </div>
-        </Section>
+      <Section
+        title="Dark mode"
+        description="Set data-theme on the document element. The kit does not use a .dark class."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={DARK_HTML} />
+          <CodeBlock code={DARK} />
+          <p className={playground.body}>
+            Omit the attribute for light. Pair color-scheme so native controls match. This
+            playground stores the choice in localStorage and applies it before paint.
+          </p>
+        </div>
+      </Section>
 
-        <Section
-          title="Font trio"
-          description="Interface, headings, and mono are separate. The Theme controls write --font-sans, --font-display, and heading weight inside the preview."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={FONT} />
-            <p className={playground.body}>
-              Components use the trio, not per-component font cousins. Geist is the default.
-              Heading weight is 400, 500, 550 (default, --font-weight-heading), 600, or 700 on --type-weight-heading. Copy prompt
-              for AI includes each family, the neutral scale, spacing, and shadow intensity.
-            </p>
-          </div>
-        </Section>
+      <Section
+        title="Brand color"
+        description="Nistha (Electric Blue on Slate) is the default. Ink, blue, violet, and teal ship as data-color overlays."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={BRAND_HTML} />
+          <p className={playground.body}>
+            Shortcuts: Nistha (unset), ink, blue, violet, teal. Custom writes data-color=&quot;custom&quot; and
+            generates primary / hover / active / subtle / focus from any hex. Dark + brand stays
+            a light pair when the picked hex is dark. The Theme page is the live editor.
+          </p>
+        </div>
+      </Section>
 
-        <Section
-          title="Radius scale"
-          description="Semantic radius aliases a primitive scale. Change the primitive to move a whole family."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={RADIUS} />
-            <p className={playground.body}>
-              The scale is fixed on 2 and 4px steps: xs…3xl are 2, 4, 6, 8, 12, 16, 24. Controls use
-              --radius-control-*. Cards and dialogs use --radius-surface-*. Badges use
-              --radius-pill. --radius-base stays 8px and does not move the scale.
-            </p>
-          </div>
-        </Section>
+      <Section
+        title="Font trio"
+        description="Interface, headings, and mono are separate. The Theme controls write --font-sans, --font-display, and heading weight inside the preview."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={FONT} />
+          <p className={playground.body}>
+            Components use the trio, not per-component font cousins. Geist is the default.
+            Heading weight is 400, 500, 550 (default, --font-weight-heading), 600, or 700 on --type-weight-heading. Copy prompt
+            for AI includes each family, the neutral scale, spacing, and shadow intensity.
+          </p>
+        </div>
+      </Section>
 
-        <Section
-          title="Override tokens"
-          description="After tokens.css loads, reassign semantic roles in your stylesheet. Point them at primitive ramps."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={OVERRIDE} />
-            <p className={playground.body}>
-              Prefer data-color when blue, violet, or teal is enough. For another hue, override the
-              brand, action, and focus roles together. Do not put hex in React components. If a
-              role is missing from the kit, stop and ask — do not add a one-off.
-            </p>
-          </div>
-        </Section>
-      </div>
-    </div>
+      <Section
+        title="Radius scale"
+        description="Semantic radius aliases a primitive scale. Change the primitive to move a whole family."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={RADIUS} />
+          <p className={playground.body}>
+            The scale is fixed on 2 and 4px steps: xs…3xl are 2, 4, 6, 8, 12, 16, 24. Controls use
+            --radius-control-*. Cards and dialogs use --radius-surface-*. Badges use
+            --radius-pill. --radius-base stays 8px and does not move the scale.
+          </p>
+        </div>
+      </Section>
+
+      <Section
+        title="Override tokens"
+        description="After tokens.css loads, reassign semantic roles in your stylesheet. Point them at primitive ramps."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={OVERRIDE} />
+          <p className={playground.body}>
+            Prefer data-color when blue, violet, or teal is enough. For another hue, override the
+            brand, action, and focus roles together. Do not put hex in React components. If a
+            role is missing from the kit, stop and ask — do not add a one-off.
+          </p>
+        </div>
+      </Section>
+    </DocPage>
   );
 }

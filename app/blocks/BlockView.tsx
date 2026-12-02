@@ -11,6 +11,7 @@ import { levelLabel } from "@/lib/component-gallery";
 import { componentLabel } from "@/lib/playground-nav";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -31,7 +32,7 @@ export function BlockView({ slug }: { slug: string }) {
   const importLine = `import { ${name} } from "agentic-ds-kit";`;
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Blocks", href: "/blocks" }, { label: title }]} />
         <div className={`${styles.chips} ${playground.screenTag}`}>
@@ -120,6 +121,6 @@ export function BlockView({ slug }: { slug: string }) {
           </ul>
         </section>
       </article>
-    </div>
+    </DocPage>
   );
 }
