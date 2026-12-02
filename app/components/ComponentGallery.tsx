@@ -7,6 +7,7 @@ import { filterGalleryItems, galleryGroups, type GalleryFilter, type GalleryItem
 import { PreviewScope } from "../_components/ThemeScope";
 import { GalleryPreview } from "./GalleryPreview";
 import styles from "./ComponentGallery.module.css";
+import { DocPage } from "../_components/DocPage";
 
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
 
@@ -139,7 +140,7 @@ export function ComponentGallery() {
   }
 
   return (
-    <div className={styles.page}>
+    <DocPage className={styles.page}>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Components" }]} />
       <header className={styles.header}>
         <h1 className={styles.title}>Components</h1>
@@ -175,6 +176,6 @@ export function ComponentGallery() {
           };
         })}
       />
-    </div>
+    </DocPage>
   );
 }

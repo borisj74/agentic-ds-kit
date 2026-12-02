@@ -1,5 +1,29 @@
-/* The block on a frame page: the frame's <main>, padded like layout-content. */
+/* The block on a frame page: the frame's <main>, inset by the one preview padding. */
 .frameMain {
   flex: 1 1 auto;
-  padding: var(--layout-margin-md);
+  padding: var(--space-6);
+}
+
+/* A screen, pattern or showcase step on a frame page: the same preview inset as blocks and
+   components. Page-tall content grows the frame; a viewport-tall shell fills what is left inside
+   the inset instead of the whole viewport. */
+.framePad {
+  box-sizing: border-box;
+  padding: var(--space-6);
+}
+
+.framePad:has(> :global(.layout-shell--viewport)) {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.framePad > :global(.layout-shell--viewport) {
+  height: auto;
+  min-height: 0;
+}
+
+/* Patterns that set their own viewport min-height (Sign in) fit inside the inset. :not(style)
+   lifts this over their own rule. */
+.framePad > :not(style) {
+  min-height: 0;
 }

@@ -1,11 +1,10 @@
-/* Direction A component page. Paper: content inset 24px top, 64px sides, 20px between blocks. */
+/* Direction A component page. The inset and max width come from DocPage; 20px between blocks. */
 
 .page {
   display: grid;
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  padding: var(--space-6) var(--space-16) var(--space-16);
 }
 
 .header {
@@ -25,6 +24,7 @@
 
 .lede {
   margin: 0;
+  max-width: var(--grid-width-sm);
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
@@ -69,7 +69,7 @@
   align-items: center;
   justify-content: center;
   min-height: calc(var(--space-16) * 5 + var(--space-5));
-  padding: var(--space-10) var(--space-6);
+  padding: var(--space-6);
   overflow: auto;
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-surface-md);

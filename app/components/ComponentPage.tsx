@@ -14,6 +14,7 @@ import { COMPONENT_LEADS, componentLead } from "@/lib/component-leads";
 import { levelLabel } from "@/lib/component-gallery";
 import { ComponentStage } from "./ComponentStage";
 import styles from "./ComponentPage.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function RuleList({ items }: { items: string[] }) {
   return (
@@ -81,7 +82,7 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
   ];
 
   return (
-    <div className={styles.page}>
+    <DocPage className={styles.page}>
       <Breadcrumb items={crumbs} />
       <header className={styles.header}>
         <h1 className={styles.title}>{name}</h1>
@@ -131,6 +132,6 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <AgentReadsBlock id={id} />
 
       {footer}
-    </div>
+    </DocPage>
   );
 }
