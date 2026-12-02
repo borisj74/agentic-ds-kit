@@ -2,6 +2,10 @@ import type { KitIcon } from "../Button/lucideName";
 import type { ComponentPropsWithoutRef, DragEventHandler, Ref } from "react";
 import type { ButtonAppearance, ButtonMode, ButtonSize } from "../Button/Button.types";
 import type { AvatarPresence, AvatarShape } from "../Avatar/Avatar.types";
+import type { StatusDotTone } from "../shared/statusDot";
+
+/** Tone of a leading status dot on an item or field trigger. Same values as Tag `dot`. */
+export type DropdownMenuDotTone = StatusDotTone;
 
 export type DropdownMenuAlign = "start" | "end";
 export type DropdownMenuTriggerStyle = "button" | "field" | "nav" | "avatar" | "account";
@@ -42,6 +46,10 @@ export interface DropdownMenuItem {
   id: string;
   label: string;
   icon?: KitIcon;
+  /** Leading kit Avatar named by `label` (aria-hidden). Wins over `dot` and `icon`. */
+  avatar?: DropdownMenuAvatar;
+  /** Leading 8px status dot (aria-hidden). The label or description must say the state. Wins over `icon`. */
+  dot?: DropdownMenuDotTone;
   shortcut?: string;
   disabled?: boolean;
   danger?: boolean;
@@ -58,6 +66,13 @@ export interface DropdownMenuItem {
 export interface DropdownMenuTriggerTag {
   id: string;
   label: string;
+}
+
+/** Leading mark on a field trigger: set one of icon, avatar or dot. Avatar wins, then dot, then icon. */
+export interface DropdownMenuTriggerLeading {
+  icon?: KitIcon;
+  avatar?: DropdownMenuAvatar;
+  dot?: DropdownMenuDotTone;
 }
 
 /** Group selection: radio items, with `selected` on the one chosen. Checkbox items stay per item (`checkbox: true`). */
@@ -118,6 +133,8 @@ export interface DropdownMenuProps extends Omit<ComponentPropsWithoutRef<"button
   triggerMuted?: boolean;
   triggerBadge?: string;
   triggerTags?: DropdownMenuTriggerTag[];
+  /** Field trigger only (not with triggerTags): an icon, avatar or dot before the label. aria-hidden. */
+  triggerLeading?: DropdownMenuTriggerLeading;
   onTriggerTagRemove?: (id: string) => void;
   searchable?: boolean;
   searchPlaceholder?: string;

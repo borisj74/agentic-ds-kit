@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Field } from "agentic-ds-kit";
 import { Select } from "agentic-ds-kit";
-import type { SelectSize, SelectValueDisplay } from "agentic-ds-kit";
+import type { SelectOption, SelectSize, SelectValueDisplay } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
@@ -51,6 +51,25 @@ const TEAMS = [
   { value: "sales", label: "Sales" },
   { value: "support", label: "Support" },
 ];
+const MEMBERS: SelectOption[] = [
+  { value: "ana", label: "Ana Ruiz", description: "ana@acme.com", avatar: {} },
+  { value: "dana", label: "Dana Whit", description: "dana@acme.com", avatar: {} },
+  { value: "lee", label: "Lee Park", description: "lee@acme.com", avatar: {} },
+  { value: "omar", label: "Omar Haddad", description: "omar@acme.com", avatar: {} },
+];
+const ASSIGNEES: SelectOption[] = [
+  { value: "none", label: "Unassigned", icon: "UserMinus" },
+  { value: "ana", label: "Ana Ruiz", description: "Design", avatar: { presence: "online" } },
+  { value: "dana", label: "Dana Whit", description: "Engineering", avatar: { presence: "away" } },
+  { value: "lee", label: "Lee Park", description: "Support", avatar: { presence: "offline" } },
+];
+const STATUSES: SelectOption[] = [
+  { value: "draft", label: "Draft", dot: "neutral" },
+  { value: "sent", label: "Sent", dot: "info" },
+  { value: "due", label: "Due soon", dot: "warning" },
+  { value: "paid", label: "Paid", dot: "success" },
+  { value: "overdue", label: "Overdue", dot: "danger" },
+];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 function masterCode(size: SelectSize, display: SelectValueDisplay) {
@@ -87,6 +106,9 @@ export function SelectDoc() {
     "grapes",
   ]);
   const [city, setCity] = useState<string | string[]>("");
+  const [member, setMember] = useState<string | string[]>("");
+  const [assignee, setAssignee] = useState<string | string[]>("ana");
+  const [status, setStatus] = useState<string | string[]>("paid");
 
   return (
     <div>
@@ -281,6 +303,81 @@ export function SelectDoc() {
               <CodeBlock
                 code={'<Select id="city" searchable placeholder="Select a city" options={cities} />'}
               />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Team member</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Team member" htmlFor="select-member">
+                    <Select
+                      id="select-member"
+                      placeholder="Select a team member"
+                      options={MEMBERS}
+                      value={member}
+                      onChange={setMember}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Option avatar puts a kit Avatar before the label, named by the label and hidden from
+                  screen readers. description is the email, muted after the name. Search and typeahead
+                  match the name only. The picked person&apos;s avatar leads the trigger.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="member" placeholder="Select a team member" options={[{ value: "ana", label: "Ana Ruiz", description: "ana@acme.com", avatar: {} }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Assignee</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Assignee" htmlFor="select-assignee">
+                    <Select
+                      id="select-assignee"
+                      options={ASSIGNEES}
+                      value={assignee}
+                      onChange={setAssignee}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Presence on the avatar is read as a word after the name, on the row and the trigger.
+                  An option without a person, like Unassigned, takes an icon instead. Avatar wins over
+                  dot and icon if more than one is set.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="assignee" options={[{ value: "none", label: "Unassigned", icon: "UserMinus" }, { value: "ana", label: "Ana Ruiz", description: "Design", avatar: { presence: "online" } }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Status</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Status" htmlFor="select-status">
+                    <Select
+                      id="select-status"
+                      options={STATUSES}
+                      value={status}
+                      onChange={setStatus}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Option dot puts an 8px status dot in the icon slot. It is decorative: the label says the
+                  status in words. The picked status&apos;s dot leads the trigger.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="status" options={[{ value: "paid", label: "Paid", dot: "success" }, { value: "overdue", label: "Overdue", dot: "danger" }]} />'} />
             </section>
           </div>
         )}

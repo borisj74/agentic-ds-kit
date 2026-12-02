@@ -7,7 +7,8 @@
     "Choosing one value in a Field",
     "Choosing several values from a list (multiple)",
     "A long fixed list with local search (searchable)",
-    "Short fixed lists such as month, year, timezone, or tags"
+    "Short fixed lists such as month, year, timezone, or tags",
+    "Choosing a person (option avatar, email as description) or a status (option dot with the status word as label)"
   ],
   "doNotUseWhen": [
     "Command palettes — use Command",
@@ -41,7 +42,11 @@
       "type": "array",
       "itemShape": {
         "value": "string",
-        "label": "string"
+        "label": "string",
+        "icon": "KitIcon? Leading icon on the row, and on the trigger when this is the single value",
+        "avatar": "{ src?, initials?, presence?, shape? }? Leading kit Avatar named by label: sm (24) on rows and trigger at sm and md, md (32) at lg. Wins over dot and icon",
+        "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"? Leading status dot. The label or description must say the state. Wins over icon",
+        "description": "string? Muted text after the label on the row, e.g. an email or role. One line. Not searched; typeahead uses the label"
       },
       "required": true
     },
@@ -141,7 +146,10 @@
       "Selected options show a Check, or kit Checkbox when itemCheck=checkbox",
       "Overflow count is kit Badge on the trigger",
       "valueDisplay=tags: Tags are siblings of the trigger button, never inside it (no nested buttons). Each Tag remove is its own button labelled Remove {label}",
-      "valueDisplay=tags: Tab order is each Tag remove button, then the trigger. Removing a Tag moves focus to the next remove button, or the trigger after the last one. Backspace does not remove Tags"
+      "valueDisplay=tags: Tab order is each Tag remove button, then the trigger. Removing a Tag moves focus to the next remove button, or the trigger after the last one. Backspace does not remove Tags",
+      "Option avatar, dot and icon are aria-hidden on the row and the trigger; the label names the option. A presence word joins the name as hidden text",
+      "When not multiple, the picked option's avatar, dot or icon leads the trigger label. multiple shows no leading mark",
+      "Search and typeahead match the label only"
     ]
   },
   "doNot": [
@@ -151,7 +159,9 @@
     "Do not invent a local overflow chip \u2014 overflow count is kit Badge",
     "Do not render Tags inside the trigger button or add a local chip list \u2014 use valueDisplay=tags",
     "Do not use raw hex",
-    "Do not use for navigation \u2014 use AppNav or links"
+    "Do not use for navigation \u2014 use AppNav or links",
+    "Do not add an icon to every option only for decoration",
+    "Do not show a status by dot alone — the label says it"
   ],
-  "snippet": "<Field label=\"Fruit\" htmlFor=\"fruit\">\n  <Select id=\"fruit\" placeholder=\"Select a fruit\" options={[{ value: 'apple', label: 'Apple' }]} />\n</Field>\n<Select id=\"fruits\" multiple itemCheck=\"checkbox\" maxVisible={2} placeholder=\"Select fruits\" options={fruits} />\n<Select id=\"city\" searchable placeholder=\"Select a city\" options={cities} />\n<Select id=\"teams\" multiple valueDisplay=\"tags\" maxVisible={2} placeholder=\"Select teams\" options={teams} />"
+  "snippet": "<Field label=\"Fruit\" htmlFor=\"fruit\">\n  <Select id=\"fruit\" placeholder=\"Select a fruit\" options={[{ value: 'apple', label: 'Apple' }]} />\n</Field>\n<Select id=\"fruits\" multiple itemCheck=\"checkbox\" maxVisible={2} placeholder=\"Select fruits\" options={fruits} />\n<Select id=\"city\" searchable placeholder=\"Select a city\" options={cities} />\n<Select id=\"teams\" multiple valueDisplay=\"tags\" maxVisible={2} placeholder=\"Select teams\" options={teams} />\n<Select id=\"assignee\" placeholder=\"Assign to\" options={[{ value: \"ana\", label: \"Ana Ruiz\", description: \"ana@acme.com\", avatar: { presence: \"online\" } }]} />\n<Select id=\"status\" options={[{ value: \"paid\", label: \"Paid\", dot: \"success\" }, { value: \"overdue\", label: \"Overdue\", dot: \"danger\" }]} />"
 }

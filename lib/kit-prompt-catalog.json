@@ -2521,7 +2521,8 @@
         "Choosing one value in a Field",
         "Choosing several values from a list (multiple)",
         "A long fixed list with local search (searchable)",
-        "Short fixed lists such as month, year, timezone, or tags"
+        "Short fixed lists such as month, year, timezone, or tags",
+        "Choosing a person (option avatar, email as description) or a status (option dot with the status word as label)"
       ],
       "doNotUseWhen": [
         "Command palettes — use Command",
@@ -2538,7 +2539,9 @@
         "Do not invent a local overflow chip — overflow count is kit Badge",
         "Do not render Tags inside the trigger button or add a local chip list — use valueDisplay=tags",
         "Do not use raw hex",
-        "Do not use for navigation — use AppNav or links"
+        "Do not use for navigation — use AppNav or links",
+        "Do not add an icon to every option only for decoration",
+        "Do not show a status by dot alone — the label says it"
       ],
       "props": {
         "describedBy": {
@@ -6935,7 +6938,8 @@
         "Row actions in a DataTable via Cell type=actionMenu",
         "Select composes this with triggerStyle=field",
         "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select.",
-        "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line"
+        "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line",
+        "People or status lists: item avatar for people or workspaces (e.g. Switch account), item dot for a status whose word is the label"
       ],
       "doNotUseWhen": [
         "Choosing one value in a form — use Select (it composes this with triggerStyle=field)",
@@ -6954,7 +6958,11 @@
         "Do not fake a header with a disabled item or a heading-only group — use header",
         "Do not put a kit Switch or Button inside an item — use switch, or footer.action for a full-width button",
         "Do not hand-build an avatar or account menu trigger — use triggerStyle avatar or account with triggerAccount",
-        "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect"
+        "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect",
+        "Do not hand-build an avatar or status dot inside a label or icon — use item avatar or dot",
+        "Do not use a dot without the state in words in the label or description",
+        "Do not mix avatar, dot and icon rows in one group; their labels will not line up",
+        "Do not mix avatar and non-avatar rows in one sm group; avatar rows are 32px and the others 28px"
       ],
       "props": {
         "triggerDraggable": {
@@ -7126,6 +7134,11 @@
           "type": "function",
           "required": false,
           "note": "(id: string) => void. Does not open the menu."
+        },
+        "triggerLeading": {
+          "type": "object",
+          "required": false,
+          "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar sm (24) at sm and md, md (32) at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
         },
         "searchable": {
           "type": "boolean",
