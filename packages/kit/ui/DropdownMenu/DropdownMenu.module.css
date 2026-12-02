@@ -654,3 +654,22 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* Leading avatar or status dot on an item or field trigger. The dot sits in the 16px icon slot. */
+.leadAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.leadDot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+}
+
+.fieldLeadIcon {
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+}

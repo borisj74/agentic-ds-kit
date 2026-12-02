@@ -301,6 +301,36 @@ const WORKSPACE_CODE = `<DropdownMenu
   onSelect={(id) => {}}
 />`;
 
+const SWITCH_ACCOUNT_GROUPS: DropdownMenuGroup[] = [
+  {
+    heading: "Switch account",
+    selection: "radio",
+    items: [
+      { id: "maya", label: "Maya Chen", description: "maya@northwind.com", avatar: { presence: "online" }, selected: true },
+      { id: "sam", label: "Sam Patel", description: "sam@contoso.com", avatar: { presence: "away" }, selected: false },
+      { id: "northwind", label: "Northwind Labs", description: "Workspace", avatar: { shape: "square" }, selected: false },
+    ],
+  },
+  { items: [{ id: "add-account", label: "Add account", icon: "Plus" }] },
+];
+
+const SWITCH_ACCOUNT_CODE = `<DropdownMenu
+  triggerStyle="avatar"
+  triggerAccount={{ name: "Maya Chen", presence: "online" }}
+  groups={[
+    {
+      heading: "Switch account",
+      selection: "radio",
+      items: [
+        { id: "maya", label: "Maya Chen", description: "maya@northwind.com", avatar: { presence: "online" }, selected: true },
+        { id: "sam", label: "Sam Patel", description: "sam@contoso.com", avatar: { presence: "away" }, selected: false },
+        { id: "northwind", label: "Northwind Labs", description: "Workspace", avatar: { shape: "square" }, selected: false },
+      ],
+    },
+    { items: [{ id: "add-account", label: "Add account", icon: "Plus" }] },
+  ]}
+/>`;
+
 const ICON_ONLY_CODE = `<DropdownMenu
   iconStart="Ellipsis"
   ariaLabel="Project actions"
@@ -576,6 +606,29 @@ export function DropdownMenuDoc() {
                 </p>
               </div>
               <CodeBlock code={WORKSPACE_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Switch account with avatars</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu
+                    triggerStyle="avatar"
+                    triggerAccount={{ name: "Maya Chen", presence: "online" }}
+                    groups={SWITCH_ACCOUNT_GROUPS}
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Item avatar puts a kit Avatar before the label: xs in sm and md menus, sm in lg. It is
+                  named by the label and hidden from screen readers; a presence word is read after the
+                  label. The email is the description, after the label on the same line. Square for a
+                  workspace. Keep avatar rows in their own group.
+                </p>
+              </div>
+              <CodeBlock code={SWITCH_ACCOUNT_CODE} />
             </section>
 
             <section className={styles.example}>

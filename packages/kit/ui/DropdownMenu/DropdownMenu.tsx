@@ -25,7 +25,14 @@ import { LucideByName } from "../Button/lucideName";
 import { Keycaps, ariaKeyShortcuts } from "../shared/shortcut";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
-import type { DropdownMenuGroup, DropdownMenuItem, DropdownMenuProps } from "./DropdownMenu.types";
+import { StatusDot } from "../shared/statusDot";
+import type {
+  DropdownMenuAvatar,
+  DropdownMenuDotTone,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuProps,
+} from "./DropdownMenu.types";
 import styles from "./DropdownMenu.module.css";
 
 export type {
@@ -40,6 +47,8 @@ export type {
   DropdownMenuTriggerAccount,
   DropdownMenuHeader,
   DropdownMenuFooter,
+  DropdownMenuDotTone,
+  DropdownMenuTriggerLeading,
 } from "./DropdownMenu.types";
 import { useIsClient } from "../shared/useIsClient";
 import { useKitLabels } from "../shared/labels";
@@ -76,7 +85,47 @@ function warnDangerWithoutIcon(groups: DropdownMenuGroup[]) {
       warnedDanger.add(`toggle:${item.id}`);
       console.warn(`[agentic-ds-kit] DropdownMenu: item "${item.label}" sets both checkbox and switch; switch wins.`);
     }
+    const leadCount = [item.avatar, item.dot, item.icon].filter(Boolean).length;
+    if (leadCount > 1 && !warnedDanger.has(`lead:${item.id}`)) {
+      warnedDanger.add(`lead:${item.id}`);
+      console.warn(
+        `[agentic-ds-kit] DropdownMenu: item "${item.label}" sets more than one of avatar, dot and icon; avatar wins, then dot, then icon.`,
+      );
+    }
   }
+}
+
+/** One leading mark: avatar wins, then dot, then icon. Decorative; the label names the row. */
+function leadingMark(
+  lead: { avatar?: DropdownMenuAvatar; dot?: DropdownMenuDotTone; icon?: DropdownMenuItem["icon"] },
+  name: string,
+  avatarSize: "xs" | "sm",
+  iconPx: number,
+  iconClass: string,
+): ReactNode {
+  if (lead.avatar) {
+    return (
+      <span className={styles.leadAvatar} aria-hidden>
+        <Avatar
+          name={name}
+          size={avatarSize}
+          src={lead.avatar.src}
+          initials={lead.avatar.initials}
+          presence={lead.avatar.presence}
+          shape={lead.avatar.shape}
+        />
+      </span>
+    );
+  }
+  if (lead.dot) {
+    return (
+      <span className={styles.leadDot} aria-hidden>
+        <StatusDot tone={lead.dot} />
+      </span>
+    );
+  }
+  if (lead.icon) return <LucideByName name={lead.icon} size={iconPx} className={iconClass} />;
+  return null;
 }
 
 export function DropdownMenu({
@@ -106,6 +155,7 @@ export function DropdownMenu({
   triggerBadge,
   triggerTags,
   onTriggerTagRemove,
+  triggerLeading,
   searchable = false,
   searchPlaceholder = "Search",
   triggerDraggable,
@@ -611,11 +661,22 @@ export function DropdownMenu({
                     onChange={() => {}}
                   />
                 </span>
-              ) : item.icon ? (
-                <LucideByName name={item.icon} size={16} className={styles.itemIcon} />
               ) : null}
+              {/* A checkbox takes the icon's place; an avatar or dot still shows after it. */}
+              {leadingMark(
+                asCheckbox ? { avatar: item.avatar, dot: item.dot } : item,
+                item.label,
+                size === "lg" ? "sm" : "xs",
+                16,
+                styles.itemIcon,
+              )}
               <span className={styles.itemText}>
-                <span className={styles.itemLabel}>{item.label}</span>
+                <span className={styles.itemLabel}>
+                  {item.label}
+                  {item.avatar?.presence ? (
+                    <span className={styles.srOnly}>, {labels[item.avatar.presence]}</span>
+                  ) : null}
+                </span>
                 {item.description ? (
                   <span className={styles.itemDescription}>{item.description}</span>
                 ) : null}
@@ -958,7 +1019,15 @@ export function DropdownMenu({
           }}
         >
           <span className={styles.fieldMain}>
-            <span className={styles.fieldLabel}>{trigger || "Select"}</span>
+            {triggerLeading
+              ? leadingMark(triggerLeading, trigger || "", size === "lg" ? "sm" : "xs", iconPx, styles.fieldLeadIcon)
+              : null}
+            <span className={styles.fieldLabel}>
+              {trigger || "Select"}
+              {triggerLeading?.avatar?.presence ? (
+                <span className={styles.srOnly}>, {labels[triggerLeading.avatar.presence]}</span>
+              ) : null}
+            </span>
             {triggerBadge ? (
               <Badge size="sm" tone="neutral">
                 {triggerBadge}

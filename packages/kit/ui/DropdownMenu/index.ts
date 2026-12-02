@@ -11,4 +11,6 @@ export type {
   DropdownMenuTriggerAccount,
   DropdownMenuHeader,
   DropdownMenuFooter,
+  DropdownMenuDotTone,
+  DropdownMenuTriggerLeading,
 } from "./DropdownMenu.types";

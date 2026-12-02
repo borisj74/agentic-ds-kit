@@ -8,7 +8,8 @@
     "Row actions in a DataTable via Cell type=actionMenu",
     "Select composes this with triggerStyle=field",
     "Which one: if people type to find it, use Command. If they act on one thing, use DropdownMenu. If they pick a value to save, use Select.",
-    "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line"
+    "Account menu: triggerStyle account or avatar, header with avatar, footer action Sign out and a version line",
+    "People or status lists: item avatar for people or workspaces (e.g. Switch account), item dot for a status whose word is the label"
   ],
   "doNotUseWhen": [
     "Choosing one value in a form — use Select (it composes this with triggerStyle=field)",
@@ -113,6 +114,8 @@
             "id": "string",
             "label": "string",
             "icon": "KitIcon? (from a Server Component: a name or element, not a component reference)",
+            "avatar": "{ src?, initials?, presence?: \"online\" | \"away\" | \"offline\", shape?: \"circle\" | \"square\" }? Leading kit Avatar named by label, aria-hidden. xs (20) in sm and md menus, sm (24) in lg. A presence word joins the row name as hidden text. Wins over dot and icon (dev warning when more than one is set)",
+            "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"? Leading 8px status dot in the 16px icon slot, aria-hidden. The label or description must say the state in words. Wins over icon",
             "shortcut": "string?",
             "disabled": "boolean?",
             "danger": "boolean? Text and icon in the danger tone. Needs an icon (e.g. Trash2) so the tone is not colour alone; a dev warning names items without one. Put it in its own last group with a verb label.",
@@ -215,6 +218,12 @@
       "required": false,
       "note": "(id: string) => void. Does not open the menu."
     },
+    "triggerLeading": {
+      "type": "object",
+      "required": false,
+      "shape": "{ icon?: KitIcon, avatar?: { src?, initials?, presence?, shape? }, dot?: \"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\" }",
+      "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar xs at sm and md, sm at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
+    },
     "searchable": {
       "type": "boolean",
       "default": false,
@@ -288,7 +297,10 @@
       "footer.action is a role=menuitem kit Button, last in arrow order; Home and End include it",
       "Danger items are never colour alone: an icon and a verb label carry the tone; keep them in their own last group",
       "triggerStyle avatar and account: aria-haspopup=menu, aria-expanded, aria-controls; the Avatar is aria-hidden and the presence word joins the accessible name",
-      "Shortcut chip text is muted in menus so the label leads"
+      "Shortcut chip text is muted in menus so the label leads",
+      "Item avatar and dot are aria-hidden; the label names the row. An avatar presence word is hidden text after the label, so presence is never colour alone",
+      "triggerLeading is aria-hidden; the trigger keeps reading its label (plus the presence word when the avatar has one)",
+      "Typeahead and search match the label only, never the description"
     ]
   },
   "doNot": [
@@ -302,7 +314,10 @@
     "Do not fake a header with a disabled item or a heading-only group — use header",
     "Do not put a kit Switch or Button inside an item — use switch, or footer.action for a full-width button",
     "Do not hand-build an avatar or account menu trigger — use triggerStyle avatar or account with triggerAccount",
-    "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect"
+    "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect",
+    "Do not hand-build an avatar or status dot inside a label or icon — use item avatar or dot",
+    "Do not use a dot without the state in words in the label or description",
+    "Do not mix avatar, dot and icon rows in one group; their labels will not line up"
   ],
   "contains": [
     "button",
@@ -313,5 +328,5 @@
     "avatar",
     "switch"
   ],
-  "snippet": "<DropdownMenu\n  trigger=\"Open\"\n  groups={[{\n    heading: \"My Account\",\n    items: [\n      { id: \"profile\", label: \"Profile\", shortcut: \"⇧⌘P\" },\n      { id: \"invite\", label: \"Invite users\", submenu: [{ items: [{ id: \"email\", label: \"Email\" }] }] },\n    ],\n  }]}\n  onSelect={(id) => {}}\n/>"
+  "snippet": "<DropdownMenu\n  trigger=\"Open\"\n  groups={[{\n    heading: \"My Account\",\n    items: [\n      { id: \"profile\", label: \"Profile\", shortcut: \"⇧⌘P\" },\n      { id: \"invite\", label: \"Invite users\", submenu: [{ items: [{ id: \"email\", label: \"Email\" }] }] },\n    ],\n  }]}\n  onSelect={(id) => {}}\n/>\n<DropdownMenu\n  triggerStyle=\"avatar\"\n  triggerAccount={{ name: \"Maya Chen\", presence: \"online\" }}\n  groups={[{\n    heading: \"Switch account\",\n    selection: \"radio\",\n    items: [\n      { id: \"maya\", label: \"Maya Chen\", description: \"maya@northwind.com\", avatar: { presence: \"online\" }, selected: true },\n      { id: \"sam\", label: \"Sam Patel\", description: \"sam@contoso.com\", avatar: {} },\n    ],\n  }]}\n/>"
 }

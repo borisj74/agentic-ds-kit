@@ -88,33 +88,6 @@ label.text {
   margin-block: calc(var(--space-2) * -1);
 }
 
-.dot {
-  flex-shrink: 0;
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-}
-
-.dot-neutral {
-  background-color: var(--text-secondary);
-}
-
-.dot-success {
-  background-color: var(--status-success);
-}
-
-.dot-warning {
-  background-color: var(--status-warning);
-}
-
-.dot-danger {
-  background-color: var(--status-danger);
-}
-
-.dot-info {
-  background-color: var(--status-info);
-}
-
 .disabled {
   opacity: 0.5;
   cursor: not-allowed;
