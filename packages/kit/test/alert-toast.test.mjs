@@ -5,6 +5,7 @@
  * builds first. CSS imports are stubbed.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import { after, before, describe, test } from "node:test";
 
@@ -227,6 +228,133 @@ describe("Toast", { skip }, () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 120)));
     assert.equal(card(), null);
     document.documentElement.style.removeProperty("--motion-exit-duration");
+  });
+
+  test("default toast is unchanged: status icon, one action, no Avatar", async () => {
+    await act(async () =>
+      root.render(h(Toast, { open: true, onClose: noop, title: "Saved successfully", actionLabel: "Undo", onAction: noop })),
+    );
+    const buttons = [...card().querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((b) => b.textContent || b.getAttribute("aria-label")),
+      ["Undo", "Dismiss"],
+    );
+    assert.equal(card().querySelector("img"), null);
+    assert.equal(card().querySelector('[role="img"]'), null);
+    assert.ok(card().querySelector('svg[aria-hidden="true"]'), "status icon shows");
+  });
+
+  test("secondaryAction is a second ghost Button after the action, before Dismiss, and closes the toast", async () => {
+    const calls = [];
+    const onClose = () => calls.push("close");
+    await act(async () =>
+      root.render(
+        h(Toast, {
+          open: true,
+          onClose,
+          title: "Invoice deleted",
+          actionLabel: "Undo",
+          onAction: () => calls.push("undo"),
+          secondaryAction: { label: "View trash", onClick: () => calls.push("trash") },
+        }),
+      ),
+    );
+    const buttons = [...card().querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((b) => b.textContent || b.getAttribute("aria-label")),
+      ["Undo", "View trash", "Dismiss"],
+      "DOM (and tab) order: action, secondaryAction, Dismiss",
+    );
+    assert.equal(buttons[1].className, buttons[0].className, "same Button look as the action");
+    await act(async () => buttons[1].click());
+    assert.deepEqual(calls, ["trash", "close"]);
+  });
+
+  test("secondaryAction without actionLabel renders nothing", async () => {
+    const warn = console.warn;
+    console.warn = noop;
+    try {
+      await act(async () =>
+        root.render(h(Toast, { open: true, onClose: noop, title: "Saved", secondaryAction: { label: "View", onClick: noop } })),
+      );
+    } finally {
+      console.warn = warn;
+    }
+    assert.doesNotMatch(card().textContent, /View/);
+    assert.equal(card().querySelectorAll("button").length, 1, "only Dismiss");
+  });
+
+  test("avatar replaces the status icon, is aria-hidden, and the title names the person", async () => {
+    await act(async () =>
+      root.render(
+        h(Toast, {
+          open: true,
+          onClose: noop,
+          title: "Maya Chen mentioned you",
+          avatar: { name: "Maya Chen" },
+          icon: "Upload",
+          actionLabel: "Reply",
+          onAction: noop,
+          secondaryAction: { label: "View", onClick: noop },
+        }),
+      ),
+    );
+    const avatar = card().querySelector('[role="img"][aria-label="Maya Chen"]');
+    assert.ok(avatar, "kit Avatar renders with the name");
+    assert.ok(avatar.closest('[aria-hidden="true"]'), "Avatar is hidden from the live region");
+    assert.match(avatar.textContent, /MC/);
+    // Avatar wins over icon: no Lucide icon besides Dismiss's X.
+    assert.equal(card().querySelectorAll("svg").length, 1);
+    const title = document.getElementById(card().getAttribute("aria-labelledby"));
+    assert.match(title.textContent, /Maya Chen/, "the title carries the name");
+  });
+
+  test("lg toast uses Avatar lg; sm and md use md", async () => {
+    await act(async () =>
+      root.render(h(Toast, { open: true, onClose: noop, size: "lg", title: "Maya Chen replied", avatar: { name: "Maya Chen" } })),
+    );
+    assert.match(card().querySelector('[role="img"]').className, /_lg_/);
+    await act(async () =>
+      root.render(h(Toast, { open: true, onClose: noop, size: "sm", title: "Maya Chen replied", avatar: { name: "Maya Chen" } })),
+    );
+    assert.match(card().querySelector('[role="img"]').className, /_md_/);
+  });
+
+  test("icon replaces the status mark and keeps the status color class", async () => {
+    await act(async () =>
+      root.render(h(Toast, { open: true, onClose: noop, status: "success", title: "File uploaded", icon: "Upload" })),
+    );
+    assert.match(card().className, /_success_/);
+    assert.ok(card().querySelector('svg.lucide-upload[aria-hidden="true"]'), "Upload icon renders");
+    assert.equal(card().querySelector("svg.lucide-circle-check"), null, "no status check");
+  });
+
+  test("danger keeps role=alert with two actions", async () => {
+    await act(async () =>
+      root.render(
+        h(Toast, {
+          open: true,
+          onClose: noop,
+          status: "danger",
+          title: "Couldn't send reminders",
+          actionLabel: "Try again",
+          onAction: noop,
+          secondaryAction: { label: "View log", onClick: noop },
+        }),
+      ),
+    );
+    assert.equal(card().getAttribute("role"), "alert");
+    assert.equal(card().querySelectorAll("button").length, 3);
+  });
+
+  test("contract: the avatar is aria-hidden, so the title must name the person", () => {
+    const contract = JSON.parse(readFileSync(new URL("../contracts/toast.json", import.meta.url), "utf8"));
+    assert.ok(contract.props.avatar && contract.props.secondaryAction && contract.props.icon);
+    assert.ok(contract.doNot.some((rule) => /name out of the title/.test(rule)));
+    assert.ok(contract.a11y.requirements.some((rule) => /avatar is decorative \(aria-hidden\)/.test(rule)));
+    assert.ok(contract.doNot.some((rule) => /more than two actions/.test(rule)));
+    assert.ok(contract.doNot.some((rule) => /Dismiss action/.test(rule)));
+    assert.ok(contract.doNot.some((rule) => /avatar with status warning or danger/.test(rule)));
   });
 
   test("progress shows a named progressbar instead of the countdown", async () => {

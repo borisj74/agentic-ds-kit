@@ -1,5 +1,6 @@
 "use client";
 
+import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "agentic-ds-kit";
 import { Toast } from "agentic-ds-kit";
@@ -60,6 +61,58 @@ const STAYS_OPEN = {
   about: "duration={null} keeps the toast until it is closed, with no countdown bar.",
 } as const;
 
+type MediaExampleId = "mention" | "uploaded" | "undo";
+
+const MEDIA_EXAMPLES: {
+  id: MediaExampleId;
+  heading: string;
+  status: ToastStatus;
+  title: string;
+  description: string;
+  actionLabel: string;
+  secondaryLabel?: string;
+  avatar?: { name: string };
+  icon?: typeof Upload;
+  about: string;
+  code: string;
+}[] = [
+  {
+    id: "mention",
+    heading: "Mention with avatar",
+    status: "info",
+    title: "Maya Chen mentioned you",
+    description: "Can you check the Q3 totals before Friday?",
+    actionLabel: "Reply",
+    secondaryLabel: "View",
+    avatar: { name: "Maya Chen" },
+    about:
+      "avatar replaces the status icon with a kit Avatar. It is aria-hidden, so the title must name the person. Two ghost actions at most: actionLabel, then secondaryAction.",
+    code: `<Toast\n  open={open}\n  onClose={() => setOpen(false)}\n  avatar={{ name: "Maya Chen", src: mayaPhoto }}\n  title="Maya Chen mentioned you"\n  description="Can you check the Q3 totals before Friday?"\n  timestamp="Now"\n  actionLabel="Reply"\n  onAction={reply}\n  secondaryAction={{ label: "View", onClick: openThread }}\n/>`,
+  },
+  {
+    id: "uploaded",
+    heading: "File uploaded",
+    status: "success",
+    title: "File uploaded",
+    description: "invoices-q3.csv is in Shared files.",
+    actionLabel: "Open",
+    icon: Upload,
+    about: "icon swaps the status mark and keeps the status color. Open is also in Shared files, so the toast is never the only way there.",
+    code: `<Toast\n  open={open}\n  onClose={() => setOpen(false)}\n  status="success"\n  icon={Upload}\n  title="File uploaded"\n  description="invoices-q3.csv is in Shared files."\n  actionLabel="Open"\n  onAction={openFile}\n/>`,
+  },
+  {
+    id: "undo",
+    heading: "Undo delete",
+    status: "info",
+    title: "Invoice deleted",
+    description: "INV-1842 moved to Trash.",
+    actionLabel: "Undo",
+    secondaryLabel: "View trash",
+    about: "Undo, then View trash. No Dismiss action: the X already dismisses. Hover or focus pauses the countdown.",
+    code: `<Toast\n  open={open}\n  onClose={() => setOpen(false)}\n  title="Invoice deleted"\n  description="INV-1842 moved to Trash."\n  actionLabel="Undo"\n  onAction={undo}\n  secondaryAction={{ label: "View trash", onClick: openTrash }}\n/>`,
+  },
+];
+
 function toastCode(
   current: { title: string; description: string; actionLabel?: string },
   status: ToastStatus,
@@ -91,7 +144,7 @@ export function ToastDoc() {
   const [size, setSize] = useState<ToastSize>("md");
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [masterOpen, setMasterOpen] = useState(false);
-  const [variantOpen, setVariantOpen] = useState<Partial<Record<ToastStatus | "stays" | "progress", boolean>>>({});
+  const [variantOpen, setVariantOpen] = useState<Partial<Record<ToastStatus | MediaExampleId | "stays" | "progress", boolean>>>({});
   const current = COPY[status];
 
   // Demo only: advance the export, then hand over to a success countdown.
@@ -191,6 +244,28 @@ export function ToastDoc() {
               </section>
             ))}
 
+            {MEDIA_EXAMPLES.map((example) => (
+              <section key={example.id} className={styles.example}>
+                <h2 className={styles.exampleTitle}>{example.heading}</h2>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.previewRow}>
+                    <Button
+                      appearance="outline" mode="neutral"
+                      size="md"
+                      onClick={() => setVariantOpen((prev) => ({ ...prev, [example.id]: true }))}
+                    >
+                      Show toast
+                    </Button>
+                  </div>
+                </div>
+                <div>
+                  <h3 className={styles.usageTitle}>Usage</h3>
+                  <p className={styles.usageBody}>{example.about}</p>
+                </div>
+                <CodeBlock code={example.code} />
+              </section>
+            ))}
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>{PROGRESS.heading}</h2>
               <div className={styles.exampleCanvas}>
@@ -260,6 +335,25 @@ export function ToastDoc() {
           }
         />
       ))}
+      {MEDIA_EXAMPLES.map((example) => {
+        const close = () => setVariantOpen((prev) => ({ ...prev, [example.id]: false }));
+        return (
+          <Toast
+            key={example.id}
+            open={Boolean(variantOpen[example.id])}
+            onClose={close}
+            title={example.title}
+            description={example.description}
+            status={example.status}
+            avatar={example.avatar}
+            icon={example.icon}
+            timestamp={example.avatar ? "Now" : undefined}
+            actionLabel={example.actionLabel}
+            onAction={close}
+            secondaryAction={example.secondaryLabel ? { label: example.secondaryLabel, onClick: close } : undefined}
+          />
+        );
+      })}
       <Toast
         open={Boolean(variantOpen.progress)}
         onClose={() => {

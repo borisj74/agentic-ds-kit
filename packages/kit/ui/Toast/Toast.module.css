@@ -127,6 +127,12 @@
   color: var(--icon-info);
 }
 
+/* avatar: a decorative kit Avatar in the icon column; the title names the person. */
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+}
+
 .success .icon {
   color: var(--icon-success);
 }
@@ -165,6 +171,9 @@
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
   margin-top: var(--space-1);
 }
 
