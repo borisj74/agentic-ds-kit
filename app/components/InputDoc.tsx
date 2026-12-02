@@ -15,6 +15,11 @@ import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./Contr
 
 const SIZES: InputSize[] = ["sm", "md", "lg"];
 const LABEL_POSITIONS: FieldLabelPosition[] = ["top", "start"];
+const COUNTRY_CODES = [
+  { value: "+1", label: "US +1" },
+  { value: "+44", label: "UK +44" },
+  { value: "+49", label: "DE +49" },
+];
 
 
 export function InputDoc() {
@@ -35,7 +40,8 @@ export function InputDoc() {
         <h2 className={styles.heroTitle}>Input</h2>
         <p className={styles.lede}>
           Single-line text in lg, md, and sm. Field label sits on top or start (left). start and
-          iconStart are prefix slots inside the control. No InputGroup cousin.
+          iconStart are prefix slots inside the control. action and affix join a kit Button or Select to
+          the edge. No InputGroup cousin.
         </p>
       </header>
 
@@ -234,6 +240,75 @@ export function InputDoc() {
               </div>
               <CodeBlock
                 code={'<Field label="Amount" htmlFor="amount"><Input id="amount" start="$" end="USD" placeholder="0.00" /></Field>'}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Copy action</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                  <Field label="Invite link" htmlFor="input-copy" hint="Anyone with the link can join Northwind Studio.">
+                    <Input id="input-copy" readOnly defaultValue="https://nistha.app/join/7f3k" action="copy" />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  action=&quot;copy&quot; joins a kit Button to the end edge. It copies the value and says Copied.
+                  Pass {"{ label, onClick }"} for your own action, like Apply.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Invite link" htmlFor="invite" hint="Anyone with the link can join Northwind Studio."><Input id="invite" readOnly defaultValue="https://nistha.app/join/7f3k" action="copy" /></Field>'}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Country code</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                  <Field label="Phone" htmlFor="input-phone" hint="We text a code to this number.">
+                    <Input
+                      id="input-phone"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      placeholder="555 010 2030"
+                      affix={{ side: "start", ariaLabel: "Country code", options: COUNTRY_CODES, defaultValue: "+1" }}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  affix joins a kit Select to one side, named by its own ariaLabel. For phone and country
+                  codes. Money uses CurrencyInput beside a Select.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Phone" htmlFor="phone" hint="We text a code to this number."><Input id="phone" inputMode="tel" placeholder="555 010 2030" affix={{ side: "start", ariaLabel: "Country code", defaultValue: "+1", options: [{ value: "+1", label: "US +1" }, { value: "+44", label: "UK +44" }, { value: "+49", label: "DE +49" }] }} /></Field>'}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Show password</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                  <Field label="Password" htmlFor="input-password-toggle" hint="At least 12 characters.">
+                    <Input id="input-password-toggle" type="password" autoComplete="new-password" passwordToggle />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  passwordToggle adds an eye button inside the field. It is named Show password and uses
+                  aria-pressed. A click keeps the caret in the field.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Password" htmlFor="password" hint="At least 12 characters."><Input id="password" type="password" passwordToggle /></Field>'}
               />
             </section>
 

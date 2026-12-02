@@ -149,6 +149,8 @@ export interface KitLabels {
   optional: string;
   /** Field: the word beside the label when `changed` is set (a value edited since the last save). */
   edited: string;
+  /** Input passwordToggle: the eye button. Its aria-pressed says whether the password shows. */
+  showPassword: string;
 }
 
 export const DEFAULT_KIT_LABELS: KitLabels = {
@@ -241,6 +243,7 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   skipToMain: "Skip to main content",
   optional: "Optional",
   edited: "Edited",
+  showPassword: "Show password",
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);
