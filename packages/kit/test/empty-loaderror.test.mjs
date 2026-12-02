@@ -70,6 +70,35 @@ describe("Empty", () => {
     const withMedia = render(h(kit.Empty, { kind: "no-data", title: "x", media: h("span", { id: "m" }) }));
     assert.doesNotMatch(withMedia, /<svg/);
   });
+
+  test("tile left out or filled renders today's markup", () => {
+    const plain = render(h(kit.Empty, { kind: "no-results", title: "x" }));
+    const filled = render(h(kit.Empty, { kind: "no-results", title: "x", tile: "filled" }));
+    assert.equal(filled, plain);
+    assert.doesNotMatch(plain, /data-tile/);
+  });
+
+  for (const tile of ["outlined", "circle"]) {
+    test(`tile ${tile} marks the root and keeps the tile aria-hidden and the h3`, () => {
+      const html = render(h(kit.Empty, { kind: "permission", tile, title: "Only Finance admins see revenue" }));
+      assert.match(html, new RegExp(`data-tile="${tile}"`));
+      assert.match(html, /aria-hidden="true"[^>]*><svg/);
+      assert.match(html, /<h3[^>]*>Only Finance admins see revenue<\/h3>/);
+      assert.match(html, /role="status"/);
+    });
+  }
+
+  test("tile does nothing at sm or with media", () => {
+    const sm = render(h(kit.Empty, { size: "sm", kind: "no-data", tile: "circle", title: "x" }));
+    assert.doesNotMatch(sm, /data-tile/);
+    const withMedia = render(h(kit.Empty, { tile: "outlined", title: "x", media: h("svg", { "aria-hidden": true }) }));
+    assert.doesNotMatch(withMedia, /data-tile/);
+  });
+
+  test("decorative media keeps its own aria-hidden", () => {
+    const html = render(h(kit.Empty, { title: "x", media: h("svg", { "aria-hidden": true, id: "art" }) }));
+    assert.match(html, /<svg aria-hidden="true" id="art"/);
+  });
 });
 
 describe("LoadError", () => {
