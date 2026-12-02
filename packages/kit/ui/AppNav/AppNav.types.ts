@@ -27,5 +27,13 @@ export interface AppNavProps extends Omit<ComponentPropsWithoutRef<"nav">, AppNa
   items?: AppNavItem[];
   /** Grouped catalog nav for docs/playground shells. Takes precedence over `items`. */
   groups?: AppNavGroup[];
+  /**
+   * Controlled open groups, by label. Any number can be open at once. When set, the nav never
+   * opens or closes a group itself; pair it with `onOpenGroupsChange`. Leave it out to keep the
+   * accordion (one group open, the one with the active page).
+   */
+  openGroups?: string[];
+  /** Called with the next open labels, in nav order, when a group header is pressed. Used with `openGroups`. */
+  onOpenGroupsChange?: (openGroups: string[]) => void;
   ref?: Ref<HTMLElement>;
 }
