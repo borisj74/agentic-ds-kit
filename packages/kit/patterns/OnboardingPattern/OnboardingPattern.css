@@ -12,11 +12,10 @@
   min-height: 0;
 }
 
-/* Stage: the steps column sits a step in from the canvas edge (24 in all with SideNav's own inset). */
+/* Stage: the steps column; layout-shell--inset sets it space-inset-md in from the canvas edge. */
 .onboarding-pattern__rail {
   display: flex;
   min-height: 0;
-  padding-inline-start: var(--space-4);
 }
 
 /* The step scrolls; the footer bar with Back and the primary stays under it. */

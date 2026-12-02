@@ -380,7 +380,7 @@ export function AppNav({
       <SideNavRoot
         id={inDrawer ? undefined : railId}
         aria-label={label}
-        radius={inDrawer ? "md" : "none"}
+        radius="md"
         variant="single"
         open={inDrawer ? undefined : !collapsed}
         onOpenChange={inDrawer ? undefined : (next) => setCollapsed(!next)}

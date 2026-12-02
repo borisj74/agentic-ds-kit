@@ -288,7 +288,7 @@ export function OnboardingPattern({
       <div className={stage ? "layout-app" : "onboarding-pattern__single"}>
         {stage ? (
           <div className="onboarding-pattern__rail">
-            <SideNavRoot aria-label={`${PRODUCT.name} setup`} radius="none" open>
+            <SideNavRoot aria-label={`${PRODUCT.name} setup`} radius="md" open>
               <SideNavHeader>
                 <SideNavBrand title={PRODUCT.name} mark={PRODUCT.mark} />
               </SideNavHeader>

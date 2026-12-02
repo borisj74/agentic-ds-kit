@@ -62,15 +62,15 @@ function withActive(items: SideNavItemData[], active: NorthwindNavId): SideNavIt
 
 /**
  * The dashboard's Northwind shell (Quick actions, Notifications, nav, account; the workspace
- * switcher in the Drawer) on a single SideNav (flat layout, closed to an icon rail by default), with a Settings row added and `active` as the current row, so every pattern preview reads as
+ * switcher in the Drawer) on a single SideNav (inset layout, closed to an icon rail by default), with a Settings row added and `active` as the current row, so every pattern preview reads as
  * one product. Pass it whole to AppShellPattern, or to a pattern's `shell` prop.
  */
 export function northwindShell(active: NorthwindNavId): Omit<AppShellPatternProps, "children"> {
   const nav = DASHBOARD_DEMO_SHELL.nav as AppShellNav;
   return {
     ...DASHBOARD_DEMO_SHELL,
-    // One content surface: the nav on the surface, the page edge to edge, no raised card around it.
-    layout: "flat",
+    // layout inset (AppShellPattern's default, from DASHBOARD_DEMO_SHELL): the rail and the page panel
+    // sit space-inset-md in from every edge and space-inset-md apart, as in the SideNav preview.
     // The rail starts closed (icons, each named in a Tooltip); the Toggle opens it, remembered for the session.
     defaultCollapsed: true,
     // The app-shell example's logo, as on the dashboard.

@@ -777,6 +777,7 @@ function ShellPropsNav({
   subtitle,
   notifications,
   workspace,
+  framed = false,
 }: {
   nav: AppShellNav;
   placement: AppShellNavPlacement;
@@ -789,6 +790,8 @@ function ShellPropsNav({
   subtitle?: string;
   notifications?: AppShellNotifications;
   workspace?: AppShellWorkspace;
+  /** layout="inset": the rail is its own rounded panel (radius md), space-inset-md from the page. */
+  framed?: boolean;
 }) {
   const inDrawer = placement === "drawer";
   const groups = navGroups(nav, projects);
@@ -801,7 +804,7 @@ function ShellPropsNav({
   return (
     <SideNavRoot
       aria-label={nav["aria-label"] ?? nav.title}
-      radius={inDrawer ? "md" : "none"}
+      radius={inDrawer || framed ? "md" : "none"}
       variant={nav.variant}
       open={open}
       onOpenChange={onOpenChange}
@@ -1154,6 +1157,7 @@ function AppShellPatternRoot({
                       <ShellPropsNav
                         nav={navProps}
                         placement="rail"
+                        framed={layout === "inset"}
                         open={!collapsed}
                         onOpenChange={(open) => setCollapsed(!open)}
                         showHeader={!hasHeader}

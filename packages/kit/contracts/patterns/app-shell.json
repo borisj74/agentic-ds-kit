@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add app-shell",
   "import": "import { AppShellPattern } from \"@/components/patterns/app-shell\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/app-shell/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app, radius none, no gap), in an inset (default) or flat look. The wide rail collapses to icons (labels in tooltips, remembered for the browser session); a props nav can carry a workspace switcher (or a brand with a subtitle; a rail-subnav nav shows the brand mark on the rail and the switcher only in the Drawer), a quick actions field that opens the kit command menu (⌘K), Notifications as its first row with a panel at the sidebar's edge, a Projects group and an account menu at the bottom; an optional right work panel holds Tabs. Narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader, and the work panel opens in a right Drawer (a bottom sheet below 30rem). header is optional: without it the shell is side nav only when wide (SideNav shows its brand header and toggle) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
+  "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app), in an inset (default: the rail and page panel space-inset-md in from every edge and apart) or flat (radius none, no gap) look. The wide rail collapses to icons (labels in tooltips, remembered for the browser session); a props nav can carry a workspace switcher (or a brand with a subtitle; a rail-subnav nav shows the brand mark on the rail and the switcher only in the Drawer), a quick actions field that opens the kit command menu (⌘K), Notifications as its first row with a panel at the sidebar's edge, a Projects group and an account menu at the bottom; an optional right work panel holds Tabs. Narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader, and the work panel opens in a right Drawer (a bottom sheet below 30rem). header is optional: without it the shell is side nav only when wide (SideNav shows its brand header and toggle) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
   "useWhen": [
     "A product app needs persistent chrome: a top bar, a side nav, or both, that adapts to small screens",
     "The nav should collapse to an icon rail to give the page more room",
@@ -65,7 +65,7 @@
         "flat"
       ],
       "default": "inset",
-      "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs) with a small margin. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
+      "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
     },
     "collapsed": {
       "type": "boolean",
@@ -225,7 +225,7 @@
     "Narrow screens: the nav moves into a left kit Drawer behind a Menu Button; another pattern is fine as long as the nav stays reachable",
     "The Menu Button sits at the start of AppHeader, in the brand cell on the rail axis",
     "Below the breakpoint there is no fixed SideNav or collapsed rail; the Drawer holds the nav",
-    "Chrome is layout-shell (AppHeader, radius none) over layout-app (SideNav, radius none, no header), no gap",
+    "Chrome is layout-shell (AppHeader, radius none) over layout-app (SideNav, no header). Flat: SideNav radius none, no gap. Inset: the rail is a radius md panel, and the rail and page panel sit space-inset-md in from every edge and space-inset-md apart",
     "Without header: side nav only when wide (SideNav brand header on), top bar only when narrow",
     "layout-shell--viewport on className when the shell is the whole page",
     "One layout option among many: top bar only, side nav only, both, or neither are all fine",

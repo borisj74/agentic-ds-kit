@@ -54,9 +54,9 @@ describe("no hand-rolled rail", () => {
     assert.match(shell, /<SideNavToggle closeLabel="Collapse sidebar" openLabel="Expand sidebar" aria-expanded=\{open\} \/>/);
   });
 
-  test("the playground's Northwind shell is flat, single and closed by default", () => {
+  test("the playground's Northwind shell is inset (the AppShellPattern default), single and closed by default", () => {
     const shell = readFileSync(new URL("../../../app/_components/northwindShell.tsx", import.meta.url), "utf8");
-    assert.match(shell, /layout: "flat"/);
+    assert.doesNotMatch(shell, /layout: "flat"/);
     assert.match(shell, /defaultCollapsed: true/);
     assert.match(shell, /variant: "single"/);
     assert.doesNotMatch(shell, /variant: "rail-subnav"/);
@@ -73,6 +73,23 @@ describe("no hand-rolled rail", () => {
       assert.doesNotMatch(source, /role="navigation"/, file);
       if (!allowed.has(file)) assert.doesNotMatch(source, /<nav\b/, `${file}: use kit SideNav or AppHeader`);
     }
+  });
+});
+
+describe("inset spacing (as the SideNav preview)", () => {
+  test("layout-shell--inset puts the rail and page space-inset-md in from every edge and apart", () => {
+    const layout = read("lib/layout.css");
+    assert.match(layout, /\.layout-shell--inset \{[^}]*padding: var\(--space-inset-md\);/);
+    assert.match(layout, /\.layout-shell--inset > \.layout-app \{\s*gap: var\(--space-inset-md\);/);
+    assert.doesNotMatch(layout, /\.layout-shell--inset > \.layout-app > :only-child/);
+  });
+
+  test("rails on an inset shell are radius md panels", () => {
+    assert.match(read("ui/shared/appNav.tsx"), /<SideNavRoot[\s\S]*?radius="md"/);
+    assert.match(read("patterns/AppShellPattern/AppShellPattern.tsx"), /radius=\{inDrawer \|\| framed \? "md" : "none"\}/);
+    assert.match(read("patterns/AppShellPattern/AppShellPattern.tsx"), /framed=\{layout === "inset"\}/);
+    assert.match(read("patterns/SettingsPattern/SettingsPattern.tsx"), /<SideNavRoot aria-label="Settings" radius="md" open>/);
+    assert.match(read("patterns/OnboardingPattern/OnboardingPattern.tsx"), /setup`\} radius="md" open>/);
   });
 });
 
