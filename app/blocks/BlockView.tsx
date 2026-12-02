@@ -13,6 +13,7 @@ import { componentLabel } from "@/lib/playground-nav";
 import { relatedFor } from "@/lib/related";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -34,7 +35,7 @@ export function BlockView({ slug }: { slug: string }) {
   const related = relatedFor("block", contract.id);
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Blocks", href: "/blocks" }, { label: title }]} />
         <div className={`${styles.chips} ${playground.screenTag}`}>
@@ -132,6 +133,6 @@ export function BlockView({ slug }: { slug: string }) {
           </section>
         ) : null}
       </article>
-    </div>
+    </DocPage>
   );
 }

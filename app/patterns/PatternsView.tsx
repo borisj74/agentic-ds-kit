@@ -14,6 +14,7 @@ import { PATTERN_CONTRACTS } from "@/lib/pattern-contracts";
 import { relatedFor } from "@/lib/related";
 import styles from "./patterns.module.css";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -33,7 +34,7 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
   if (!isScreenSlug(slug)) {
     // Layouts is not a pattern: kit components composed in place, no add command.
     return (
-      <div className={playground.page}>
+      <DocPage>
         <div className={styles.article}>
           <Breadcrumb items={crumbs} />
           <h1 className={playground.pageTitle}>{title}</h1>
@@ -43,7 +44,7 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
           <CodeBlock code={`import { AppHeader, Button, Drawer, PageHeader, SideNav } from "agentic-ds-kit";`} />
           <LayoutsDemo titleClassName={styles.sectionTitle} />
         </div>
-      </div>
+      </DocPage>
     );
   }
 
@@ -77,7 +78,7 @@ function ScreenPatternView({
   const usage = [contract.import, "", contract.snippet].filter((line) => line !== undefined).join("\n");
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={crumbs} />
         <h1 className={playground.pageTitle}>{title}</h1>
@@ -165,6 +166,6 @@ function ScreenPatternView({
           </section>
         ) : null}
       </article>
-    </div>
+    </DocPage>
   );
 }

@@ -3,7 +3,6 @@
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  padding: var(--space-6) var(--space-16) var(--space-16);
   container-type: inline-size;
   container-name: gallery;
 }
@@ -28,6 +27,7 @@
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
+  max-width: var(--grid-width-sm);
 }
 
 /* The group as a kit Badge, top left on the preview (outside the scaled scene). */

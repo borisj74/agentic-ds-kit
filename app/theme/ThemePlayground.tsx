@@ -15,6 +15,7 @@ import { ContrastList } from "./ContrastList";
 import { ThemeControls } from "./ThemeControls";
 import { ThemePatternPreview, type ThemePatternId } from "./ThemePatternPreview";
 import styles from "./theme.module.css";
+import { DocPage } from "../_components/DocPage";
 
 const PATTERNS: { value: ThemePatternId; label: string }[] = [
   { value: "dashboard", label: "Dashboard" },
@@ -44,7 +45,7 @@ export function ThemePlayground() {
   const pairs = useMemo(() => contrastReport(state), [state]);
 
   return (
-    <div className={`layout-content ${styles.page}`}>
+    <DocPage className={styles.page}>
       <header className={styles.stack}>
         <h1 className={styles.title}>Theme builder</h1>
         <p className={styles.lead}>
@@ -127,6 +128,6 @@ export function ThemePlayground() {
           </div>
         </div>
       </Section>
-    </div>
+    </DocPage>
   );
 }

@@ -1,0 +1,23 @@
+/*
+ * The one wrapper every docs page renders in: the same inset everywhere and one content width,
+ * centred in <main>. The sidebar sits outside it.
+ *
+ * Breakpoint: 40rem is --grid-breakpoint-sm (media queries cannot read var()).
+ */
+
+.page {
+  min-width: 0;
+  padding: var(--space-8) var(--grid-margin-lg) var(--space-16);
+}
+
+.content {
+  min-width: 0;
+  max-width: var(--layout-container-lg);
+  margin-inline: auto;
+}
+
+@media (width < 40rem) {
+  .page {
+    padding: var(--space-6) var(--grid-margin-sm);
+  }
+}
