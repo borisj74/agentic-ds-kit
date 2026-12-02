@@ -616,7 +616,7 @@
   },
   {
     "id": "pagination",
-    "intent": "Page navigation with previous, next, page numbers, and ellipsis. Not ButtonGroup. Not Tabs.",
+    "intent": "Page navigation with previous, next, page numbers, and ellipsis, plus optional first/last, a rows-per-page Select and a page or results status for table footers. Not ButtonGroup. Not Tabs.",
     "group": "component",
     "path": "contracts/pagination.json",
     "status": "stable",

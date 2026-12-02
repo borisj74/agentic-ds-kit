@@ -25,8 +25,19 @@ export interface KitLabels {
   nextPage: string;
   /** Pagination compact: the visible status, e.g. "2 of 10". */
   pageOf: (page: number, count: number) => string;
-  /** Pagination compact: the spoken status, e.g. "Page 2 of 10". */
+  /** Pagination: the spoken status, e.g. "Page 2 of 10". Also the visible text for status="page". */
   pageStatus: (page: number, count: number) => string;
+  /** Pagination: the nav landmark name, when no aria-label is passed. */
+  pagination: string;
+  /** Pagination showFirstLast: the icon-only first and last page buttons. */
+  firstPage: string;
+  lastPage: string;
+  /** Pagination pageSizeOptions: the visible text beside the page-size Select, and its name. */
+  rowsPerPage: string;
+  /** Pagination status="range": the visible text, e.g. "26–50 of 240". */
+  resultRange: (start: number, end: number, total: number) => string;
+  /** Pagination status="range": the spoken text, e.g. "Showing 26 to 50 of 240 results". */
+  resultRangeStatus: (start: number, end: number, total: number) => string;
   /** DatePicker, DateRangePicker, DateTimePicker: month arrows. */
   previousMonth: string;
   nextMonth: string;
@@ -164,6 +175,13 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   nextPage: "Next page",
   pageOf: (page, count) => `${page} of ${count}`,
   pageStatus: (page, count) => `Page ${page} of ${count}`,
+  pagination: "Pagination",
+  firstPage: "First page",
+  lastPage: "Last page",
+  rowsPerPage: "Rows per page",
+  resultRange: (start, end, total) => (total === 0 ? "0 of 0" : `${start}–${end} of ${total}`),
+  resultRangeStatus: (start, end, total) =>
+    total === 0 ? "No results" : `Showing ${start} to ${end} of ${total} results`,
   previousMonth: "Previous month",
   nextMonth: "Next month",
   chooseDate: "Choose date",
