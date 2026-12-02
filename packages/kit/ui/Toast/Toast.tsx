@@ -4,7 +4,9 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from "react";
 import { createPortal } from "react-dom";
+import { Avatar } from "../Avatar";
 import { Button } from "../Button";
+import { LucideByName } from "../Button/lucideName";
 import type { ToastProps, ToastStatus } from "./Toast.types";
 import { cx } from "../shared/cx";
 import styles from "./Toast.module.css";
@@ -15,7 +17,7 @@ import { useKitLabels } from "../shared/labels";
 import { mergeRefs } from "../shared/mergeRefs";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { ToastProps, ToastSize, ToastStatus } from "./Toast.types";
+export type { ToastAvatar, ToastProps, ToastSecondaryAction, ToastSize, ToastStatus } from "./Toast.types";
 
 const ICONS: Record<ToastStatus, typeof Info> = {
   info: Info,
@@ -90,6 +92,9 @@ function ToastCard({
   status = "info",
   actionLabel,
   onAction,
+  secondaryAction,
+  avatar,
+  icon,
   duration: durationProp,
   size = "md",
   progress,
@@ -146,6 +151,15 @@ function ToastCard({
     onClose();
   }
 
+  function handleSecondaryAction() {
+    secondaryAction?.onClick();
+    onClose();
+  }
+
+  if (process.env.NODE_ENV !== "production" && secondaryAction && !actionLabel) {
+    console.warn("[agentic-ds-kit] Toast secondaryAction needs actionLabel; it is not rendered on its own.");
+  }
+
   return (
     <div
       {...rest}
@@ -184,9 +198,21 @@ function ToastCard({
         </span>
       ) : null}
       <div className={styles.body}>
-        <span className={styles.icon}>
-          <Icon aria-hidden="true" size={20} strokeWidth={ICON_STROKE} />
-        </span>
+        {avatar ? (
+          <span className={styles.avatar} aria-hidden="true">
+            <Avatar
+              name={avatar.name}
+              src={avatar.src}
+              initials={avatar.initials}
+              shape={avatar.shape}
+              size={size === "lg" ? "lg" : "md"}
+            />
+          </span>
+        ) : (
+          <span className={styles.icon}>
+            {icon ? <LucideByName name={icon} size={20} /> : <Icon aria-hidden="true" size={20} strokeWidth={ICON_STROKE} />}
+          </span>
+        )}
         <div className={styles.content}>
           <p id={titleId} className={styles.title}>
             {title}
@@ -201,6 +227,11 @@ function ToastCard({
               <Button appearance="ghost" mode="neutral" size="sm" onClick={handleAction}>
                 {actionLabel}
               </Button>
+              {secondaryAction ? (
+                <Button appearance="ghost" mode="neutral" size="sm" onClick={handleSecondaryAction}>
+                  {secondaryAction.label}
+                </Button>
+              ) : null}
             </div>
           ) : null}
         </div>

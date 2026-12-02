@@ -1,2 +1,2 @@
 export { Toast } from "./Toast";
-export type { ToastProps, ToastSize, ToastStatus } from "./Toast.types";
+export type { ToastAvatar, ToastProps, ToastSecondaryAction, ToastSize, ToastStatus } from "./Toast.types";

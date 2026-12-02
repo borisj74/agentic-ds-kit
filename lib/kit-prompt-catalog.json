@@ -8771,7 +8771,8 @@
       "intent": "A short note that floats in after an action, like Saved successfully, and goes away on its own after a few seconds, with an optional Undo.",
       "useWhen": [
         "Confirming an action people just took: saved, sent, deleted",
-        "Offering a quick Undo right after a change"
+        "Offering a quick Undo right after a change",
+        "Telling people someone mentioned or messaged them, with a leading Avatar and Reply or View"
       ],
       "doNotUseWhen": [
         "Errors people must fix or read later — use Alert on the page",
@@ -8782,7 +8783,12 @@
         "Do not invent ToastTitle, ToastDescription, ToastAction, ToastViewport, or Toaster. Render Toast.",
         "Do not use Alert for toast feedback — Alert stays on the page",
         "Do not pass action as a ReactNode slot — use actionLabel",
-        "Do not put more than one action in a toast",
+        "Do not put more than two actions in a toast: actionLabel plus secondaryAction",
+        "Do not use a Dismiss action; the X Button already dismisses",
+        "Do not make a toast action the only way to do something important; offer it on the page too",
+        "Do not use avatar with status warning or danger; the status mark carries the cue there",
+        "Do not leave the person's name out of the title when avatar is set; the avatar is aria-hidden",
+        "Do not pass an image, thumbnail or custom media; use avatar or icon",
         "Do not use appearance=solid mode=primary inside the toast",
         "Do not use status=default, onOpenChange, density, HelpPopover, or Icon",
         "Do not make duration shorter than people need to read it and reach the action",
@@ -8819,17 +8825,32 @@
             "danger"
           ],
           "default": "info",
-          "note": "Colors the icon and the countdown bar. Card stays surface-card. info an i, success a check, warning a triangle, danger an alert mark."
+          "note": "Colors the icon and the countdown bar. Card stays surface-card. info an i, success a check, warning a triangle, danger an alert mark. icon swaps the mark, avatar replaces it."
         },
         "actionLabel": {
           "type": "string",
           "required": false,
-          "note": "One action under the text, like Undo."
+          "note": "The first action under the text, like Undo."
         },
         "onAction": {
           "type": "function",
           "required": false,
           "note": "() => void. Runs when the action is picked; the toast then closes. Required in practice when actionLabel is set."
+        },
+        "secondaryAction": {
+          "type": "object",
+          "required": false,
+          "note": "A second kit Button after the action, ghost neutral sm like the first, such as View or View trash. Renders only with actionLabel; two actions at most. Runs onClick, then the toast closes. Tab order: action, secondaryAction, then Dismiss."
+        },
+        "avatar": {
+          "type": "object",
+          "required": false,
+          "note": "The person (or organisation) the toast is about, as a kit Avatar in place of the status icon: md (32) at sm and md, lg (40) at lg. For info and success only. It is aria-hidden, so the title must name the person, like Maya Chen mentioned you. Wins over icon."
+        },
+        "icon": {
+          "type": "KitIcon",
+          "required": false,
+          "note": "Replaces the status icon and keeps the status color, like Upload on a file uploaded toast. Decorative (aria-hidden). Ignored when avatar is set. A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once. Or pass the Lucide component or an element."
         },
         "duration": {
           "type": "number|null",
