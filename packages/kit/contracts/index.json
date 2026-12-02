@@ -608,7 +608,7 @@
   },
   {
     "id": "pageheader",
-    "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, actions, and page Tabs.",
+    "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, actions, page Tabs, a profile Avatar and a decorative cover.",
     "group": "component",
     "path": "contracts/pageheader.json",
     "status": "stable",

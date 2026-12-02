@@ -2,6 +2,15 @@ import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { BreadcrumbItem, BreadcrumbSeparator } from "../Breadcrumb";
 import type { KitIcon } from "../Button/lucideName";
 
+/** The person or organisation a profile or company page is about. Always rendered as kit Avatar size xl. */
+export interface PageHeaderAvatar {
+  name: string;
+  src?: string;
+  initials?: string;
+  /** circle for people (default), square for organisations. */
+  shape?: "circle" | "square";
+}
+
 /** A secondary page action: an outline Button when there is room, a ⋯ menu item on narrow screens. */
 export interface PageHeaderOverflowAction {
   id: string;
@@ -30,6 +39,16 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<"header">
   overflowActions?: PageHeaderOverflowAction[];
   /** Kit Tabs (size md, line) for the page's views, rendered under the title inside the header. */
   tabs?: ReactNode;
+  /**
+   * Avatar beside the title on a profile or company page, always kit Avatar size xl. When its name
+   * matches the title it is hidden from assistive tech, since the h1 already names the page.
+   */
+  avatar?: PageHeaderAvatar;
+  /**
+   * Decorative cover above the title row: an img, picture or backdrop. PageHeader wraps it in an
+   * aria-hidden box, sets its height and corners, and overlaps the avatar onto its bottom edge.
+   */
+  cover?: ReactNode;
   breadcrumbs?: BreadcrumbItem[];
   breadcrumbSeparator?: BreadcrumbSeparator;
   breadcrumbMaxItems?: number;
