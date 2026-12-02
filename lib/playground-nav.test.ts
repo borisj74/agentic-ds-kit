@@ -46,8 +46,23 @@ describe("docs site nav", () => {
   }
 
   test("Docs and Design system keep their reading order", () => {
-    assert.deepEqual(labels("Docs").slice(0, 2), ["Start here", "Get started"]);
+    assert.deepEqual(labels("Docs").slice(0, 3), ["Home", "Start here", "Get started"]);
     assert.deepEqual(labels("Design system").slice(0, 3), ["Color", "Typography", "Spacing"]);
+    assert.equal(labels("Design system").at(-1), "Studio");
+  });
+
+  test("/studio marks Studio under Design system, not Patterns Overview", () => {
+    const studio = buildSiteNavGroups("/studio");
+    const find = (label: string) => studio.find((item) => item.label === label)!.items;
+    assert.equal(find("Design system").find((item) => item.href === "/studio")?.active, true);
+    assert.equal(find("Patterns")[0].active, false);
+  });
+
+  test("Home is active only on /", () => {
+    const home = buildSiteNavGroups("/").find((item) => item.label === "Docs")!.items[0];
+    assert.equal(home.href, "/");
+    assert.equal(home.active, true);
+    assert.equal(group("Docs").items[0].active, false);
   });
 
   test("prev / next on component pages follow the nav's A–Z order", () => {

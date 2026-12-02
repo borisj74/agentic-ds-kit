@@ -13,7 +13,7 @@ import contract_alert from "../packages/kit/contracts/alert.json";
 import contract_alertdialog from "../packages/kit/contracts/alertdialog.json";
 import contract_anchornav from "../packages/kit/contracts/anchornav.json";
 import contract_appheader from "../packages/kit/contracts/appheader.json";
-import contract_appnav from "../packages/kit/contracts/appnav.json";
+import contract_docsnav from "../packages/kit/contracts/docsnav.json";
 import contract_approvalcard from "../packages/kit/contracts/approvalcard.json";
 import contract_assumptionlog from "../packages/kit/contracts/assumptionlog.json";
 import contract_autonomydial from "../packages/kit/contracts/autonomydial.json";
@@ -167,7 +167,7 @@ const contracts: Record<string, ContractNotes> = {
   "alertdialog": contract_alertdialog,
   "anchornav": contract_anchornav,
   "appheader": contract_appheader,
-  "appnav": contract_appnav,
+  "docsnav": contract_docsnav,
   "approvalcard": contract_approvalcard,
   "assumptionlog": contract_assumptionlog,
   "autonomydial": contract_autonomydial,

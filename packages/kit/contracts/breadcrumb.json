@@ -9,7 +9,7 @@
   ],
   "doNotUseWhen": [
     "page title block — use PageHeader",
-    "sidebar nav — use AppNav",
+    "sidebar nav — use SideNav (product) or DocsNav (docs/catalog)",
     "in-page sections — use Tabs or Section"
   ],
   "props": {

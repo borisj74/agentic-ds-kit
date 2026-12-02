@@ -42,7 +42,7 @@ import { AgentTrail } from "agentic-ds-kit";
 import { Alert } from "agentic-ds-kit";
 import { AnchorNav } from "agentic-ds-kit";
 import { AppHeader } from "agentic-ds-kit";
-import { AppNav } from "agentic-ds-kit";
+import { DocsNav } from "agentic-ds-kit";
 import { ApprovalCard } from "agentic-ds-kit";
 import { PermissionRequest } from "agentic-ds-kit";
 import { TaskBrief } from "agentic-ds-kit";
@@ -140,7 +140,7 @@ import { Timeline } from "agentic-ds-kit";
 import { Tooltip } from "agentic-ds-kit";
 import { TreeView } from "agentic-ds-kit";
 import { UsageList } from "agentic-ds-kit";
-import { PLAYGROUND_APPNAV_DEMO_GROUPS } from "@/lib/playground-nav";
+import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
 import { ToastGalleryTile } from "./ToastDoc";
 import previewStyles from "./GalleryPreview.module.css";
 
@@ -607,10 +607,10 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "appnav":
+    case "docsnav":
       return (
         <Stage variant="sidebar">
-          <AppNav title="Kit" groups={PLAYGROUND_APPNAV_DEMO_GROUPS} />
+          <DocsNav title="Kit" groups={PLAYGROUND_DOCSNAV_DEMO_GROUPS} />
         </Stage>
       );
     case "avatar":

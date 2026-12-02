@@ -13,7 +13,7 @@
   "doNotUseWhen": [
     "Running an action such as save, delete or open a dialog — use Button",
     "A list of related links with descriptions — use LinkList",
-    "Primary site or app navigation — use AppNav, SideNav or NavigationMenu"
+    "Primary site or app navigation — use SideNav (product), DocsNav (docs/catalog) or NavigationMenu"
   ],
   "props": {
     "href": {

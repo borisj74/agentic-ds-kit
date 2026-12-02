@@ -70,7 +70,7 @@ export function BreadcrumbDoc() {
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Breadcrumb</h2>
-        <p className={styles.lede}>Path of links. Not PageHeader. Not AppNav.</p>
+        <p className={styles.lede}>Path of links. Not PageHeader. Not DocsNav.</p>
       </header>
 
       <section className={styles.master} aria-labelledby="breadcrumb-master">
@@ -107,7 +107,7 @@ export function BreadcrumbDoc() {
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   Breadcrumb for the path to this page. PageHeader composes Breadcrumb when the page
-                  also needs a title. AppNav for the sidebar. Last crumb is the current page and is
+                  also needs a title. DocsNav for the sidebar. Last crumb is the current page and is
                   not a link. The nav is named Breadcrumb; set ariaLabel to translate it or when a page
                   has two.
                 </p>

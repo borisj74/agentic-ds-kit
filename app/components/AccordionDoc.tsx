@@ -79,7 +79,7 @@ export function AccordionDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Use for FAQ or short settings groups. Use Tabs for peer views. Use AppNav for the sidebar.
+                  Use for FAQ or short settings groups. Use Tabs for peer views. Use DocsNav for the sidebar.
                 </p>
               </div>
               <CodeBlock code={CODE} />

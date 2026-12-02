@@ -2030,7 +2030,7 @@
       "doNotUseWhen": [
         "Running an action such as save, delete or open a dialog — use Button",
         "A list of related links with descriptions — use LinkList",
-        "Primary site or app navigation — use AppNav, SideNav or NavigationMenu"
+        "Primary site or app navigation — use SideNav (product), DocsNav (docs/catalog) or NavigationMenu"
       ],
       "doNot": [
         "Do not use Link for actions; use Button",
@@ -2083,13 +2083,13 @@
       ],
       "doNotUseWhen": [
         "Actions that change data — use Button or DropdownMenu",
-        "Page navigation across the app — use AppNav, SideNav, or Tabs",
+        "Page navigation across the app — use SideNav (product), DocsNav (docs/catalog), or Tabs",
         "People, files, or other records one per row — use ListView",
         "A single link in text — use an anchor in body copy"
       ],
       "doNot": [
         "Do not use it for actions that change data — use Button or DropdownMenu",
-        "Do not use it for page navigation across the app — use AppNav or Tabs",
+        "Do not use it for page navigation across the app — use SideNav (product), DocsNav (docs/catalog) or Tabs",
         "Do not put it in a Card or draw a box round it yourself — put it in a Section",
         "Do not build a list of Links or a one-column Table for quick links — use LinkList",
         "Do not use ListView for quick links",
@@ -2126,7 +2126,7 @@
         "A list plus a detail pane beside it — use the list-detail pattern",
         "Ordered activity, not a record list — use Timeline",
         "Picking or comparing tiles — use Card",
-        "App navigation — use SideNav or AppNav",
+        "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Only the no-rows state — use Empty",
         "Usage against a plan limit — use UsageList",
         "Quick links in a rail — use LinkList"
@@ -2142,7 +2142,7 @@
         "Do not use LinkList for record rows — LinkList is quick links",
         "Do not invent a local blank slate — empty items render kit Empty",
         "Do not assemble rows from local Cards + Avatars + Buttons; this is the piece",
-        "Do not use SideNav or AppNav for a record list",
+        "Do not use SideNav or DocsNav for a record list",
         "Do not use Timeline for a record list",
         "Do not use Card for picking records in a list",
         "Do not use ListView for usage against a plan limit — use UsageList",
@@ -2583,7 +2583,7 @@
         "Do not invent a local overflow chip — overflow count is kit Badge",
         "Do not render Tags inside the trigger button or add a local chip list — use valueDisplay=tags",
         "Do not use raw hex",
-        "Do not use for navigation — use AppNav or links",
+        "Do not use for navigation — use SideNav (product), DocsNav (docs/catalog) or links",
         "Do not add an icon to every option only for decoration",
         "Do not show a status by dot alone — the label says it"
       ],
@@ -3333,7 +3333,7 @@
       "doNotUseWhen": [
         "Short Field dropdown — use Select",
         "Actions from a button — use DropdownMenu",
-        "Sidebar navigation — use AppNav",
+        "Sidebar navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Overlay chrome — compose Modal; do not add CommandDialog"
       ],
       "doNot": [
@@ -3390,7 +3390,7 @@
       ],
       "doNotUseWhen": [
         "Actions from a visible button — use DropdownMenu",
-        "Navigation — use AppNav or links",
+        "Navigation — use SideNav (product), DocsNav (docs/catalog) or links",
         "A single obvious action — use Button"
       ],
       "doNot": [
@@ -6071,7 +6071,7 @@
         "Money or metric changes — use Delta",
         "Counts and +N overflow — use Count",
         "Primary actions — use Button",
-        "Clickable navigation — use AppNav links (a Badge inside a Link chip is fine; the Link is the control)",
+        "Clickable navigation — use SideNav (product) or DocsNav (docs/catalog) links (a Badge inside a Link chip is fine; the Link is the control)",
         "People or faces — use Avatar",
         "Long sentences — use body text",
         "Labels the user applies, removes, or selects — use Tag"
@@ -6489,7 +6489,7 @@
       ],
       "doNotUseWhen": [
         "page title block — use PageHeader",
-        "sidebar nav — use AppNav",
+        "sidebar nav — use SideNav (product) or DocsNav (docs/catalog)",
         "in-page sections — use Tabs or Section"
       ],
       "doNot": [
@@ -6540,7 +6540,7 @@
         "Essential instructions — put them in visible hint text via Field",
         "A sentence or two of help — use HelpPopover",
         "Large content or forms — use Modal",
-        "Navigation — use AppNav"
+        "Navigation — use SideNav (product) or DocsNav (docs/catalog)"
       ],
       "doNot": [
         "Do not invent local Tooltip",
@@ -6596,7 +6596,7 @@
         "Side tabs that switch panels in place inside one page, Card or Modal, such as a settings card (orientation=\"vertical\")"
       ],
       "doNotUseWhen": [
-        "Top-level app routes — use AppNav",
+        "Top-level app routes — use SideNav (product) or DocsNav (docs/catalog)",
         "Mutually exclusive form values — use RadioGroup",
         "Single panel content — use Section",
         "Sections that are pages with their own URL — use SideNav (see the settings pattern)"
@@ -6604,7 +6604,7 @@
       "doNot": [
         "Do not invent TabsList, TabsTrigger, or TabsContent cousins",
         "Do not use raw hex",
-        "Do not use Tabs for main app navigation — use AppNav",
+        "Do not use Tabs for main app navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Do not nest tabs inside tabs",
         "Do not colour a tab or its count to show status; the number says it",
         "Do not use Tabs to change a value inside one view — use SegmentedControl",
@@ -6895,7 +6895,7 @@
       "doNotUseWhen": [
         "Centered short task — use Modal",
         "Must-choose confirm — use AlertDialog",
-        "Persistent nav list — use AppNav",
+        "Persistent nav list — use SideNav (product) or DocsNav (docs/catalog)",
         "Closeable app chrome — use SideNav",
         "Full page — use a route"
       ],
@@ -7356,14 +7356,14 @@
     {
       "id": "navigationmenu",
       "group": "component",
-      "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not AppNav.",
+      "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not DocsNav.",
       "useWhen": [
         "Top-of-page site navigation with links and dropdowns",
         "A horizontal bar of destinations, some of which open a menu"
       ],
       "doNotUseWhen": [
         "Vertical product chrome — use SideNav",
-        "Playground catalog list — use AppNav",
+        "Playground catalog list — use DocsNav",
         "Path to the current page — use Breadcrumb",
         "In-page panels — use Tabs",
         "Actions from a button — use DropdownMenu",
@@ -7373,7 +7373,7 @@
         "Do not invent NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink, NavigationMenuViewport, or NavigationMenuIndicator",
         "Do not use radix or @base-ui/react navigation-menu",
         "Do not use native select or details for dropdowns — use kit DropdownMenu",
-        "Do not use SideNav or AppNav for horizontal site nav",
+        "Do not use SideNav or DocsNav for horizontal site nav",
         "Do not use raw hex"
       ],
       "props": {
@@ -7440,7 +7440,7 @@
       ],
       "doNotUseWhen": [
         "In-card titles — use Section",
-        "Sidebar — use AppNav or SideNav",
+        "Sidebar — use SideNav (product) or DocsNav (docs/catalog)",
         "Product top chrome with logo and search — use AppHeader",
         "Modal titles — use ModalCard",
         "Path-only without a page title — use Breadcrumb"
@@ -8003,7 +8003,7 @@
         "Compact tiles with image or footer — use Card",
         "Form legends and grouped fields — use FieldSet",
         "Modal body layout — keep content minimal inside Modal",
-        "App-wide navigation — use AppNav",
+        "App-wide navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Exclusive FAQ lists — use Accordion"
       ],
       "doNot": [
@@ -8112,7 +8112,7 @@
       ],
       "doNotUseWhen": [
         "Page title, subtitle, Breadcrumb, or in-page actions — use PageHeader",
-        "Vertical sidebar catalog — use AppNav",
+        "Vertical sidebar catalog — use DocsNav",
         "Closeable product side nav — use SideNav",
         "Horizontal site destinations and dropdowns — use NavigationMenu",
         "Command palette overlay — use Command; AppHeader search is a kit Input"
@@ -8122,7 +8122,7 @@
         "Do not use PageHeader for product chrome",
         "Do not leave a gap between AppHeader and SideNav — compose layout-shell over layout-app, both radius none",
         "Do not pad the mark independently of layout-sidebar-compact — it must stay centered on SideNav icons",
-        "Do not use AppNav, SideNav, or NavigationMenu as a top bar with search",
+        "Do not use DocsNav, SideNav, or NavigationMenu as a top bar with search",
         "Do not bake a product logo SVG into the kit — use logo or mark",
         "Do not add a Copilot, assistant, or sparkle CTA",
         "Do not restyle kit Input internals",
@@ -8228,26 +8228,29 @@
       }
     },
     {
-      "id": "appnav",
+      "id": "docsnav",
       "group": "component",
-      "intent": "Vertical sidebar navigation with title, optional grouped catalog, and active item state.",
+      "intent": "Docs and catalog sidebar only: title, grouped text-only links, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
       "useWhen": [
-        "Playground or product shells with a persistent left sidebar",
+        "Docs, playground or catalog sites with a persistent left sidebar",
         "Grouped docs/catalog IA (foundations, components, patterns)",
-        "List-detail layouts with a small flat list of section links"
+        "List-detail docs layouts with a small flat list of section links",
+        "Text-only rows: small group labels, 14px links, no icons"
       ],
       "doNotUseWhen": [
         "In-page panel switching — use Tabs",
         "Horizontal site nav — use NavigationMenu",
         "Breadcrumb trails — not supported",
-        "Closeable product chrome — use SideNav",
+        "Product chrome of any kind (closeable, icon rail, leading icons, badges, account card) — use SideNav",
         "Product top bar with logo and search — use AppHeader"
       ],
       "doNot": [
-        "Do not invent local Sidebar or AppNav",
+        "Do not invent local Sidebar, AppNav or DocsNav",
         "Do not invent Sidebar, SidebarProvider, or local nav chrome — use SideNav",
+        "Do not import AppNav in new code — it is a deprecated alias of DocsNav; --appnav-* variables are deprecated aliases of --docsnav-*",
+        "Do not use DocsNav as product chrome: no leading icons, collapsing rail, account card or badges — use SideNav",
         "Do not use raw hex",
-        "Do not use AppNav for tab panels — use Tabs",
+        "Do not use DocsNav for tab panels — use Tabs",
         "Do not nest more than one subgroup level",
         "Do not set component variables to raw hex or primitive --color-* ramps — use semantic tokens"
       ],
@@ -8275,6 +8278,11 @@
           "type": "function",
           "required": false,
           "note": "(openGroups: string[]) => void. Called with the next open labels, in nav order, when a group header is pressed. Used with openGroups."
+        },
+        "footerLinks": {
+          "type": "array",
+          "required": false,
+          "note": "Optional links under a hairline at the bottom of the nav (repo, package, changes), rendered with kit Link variant standalone. external opens a new tab with Link's external icon and \"(opens in a new tab)\"; others stay in the same tab. Left out, nothing renders."
         }
       }
     },
@@ -8287,12 +8295,12 @@
         "A reading page where people need to see where they are and jump"
       ],
       "doNotUseWhen": [
-        "App navigation — use AppNav",
+        "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Switching views on one screen — use Tabs",
         "Steps in a flow — use ProgressSteps"
       ],
       "doNot": [
-        "Do not use AnchorNav for app navigation — use AppNav",
+        "Do not use AnchorNav for app navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Do not use it to switch views — use Tabs",
         "Do not use it for steps in a flow — use ProgressSteps",
         "Do not point a row at a section that is not on the page",
@@ -8337,13 +8345,13 @@
     {
       "id": "sidenav",
       "group": "component",
-      "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+      "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not DocsNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
       "useWhen": [
         "Product app chrome",
         "Persistent nav with icons"
       ],
       "doNotUseWhen": [
-        "Docs catalog — use AppNav",
+        "Docs catalog — use DocsNav",
         "Overlay task panel — use Drawer",
         "Centered short task — use Modal",
         "Horizontal site nav — use NavigationMenu",
@@ -8356,9 +8364,9 @@
         "Do not hand-roll nav rows (a, button, li with your own active/hover styles) inside SideNav — use SideNav.Item, which carries aria-current, the disclosure attributes and the closed-rail tooltip",
         "Do not nest SideNav.Item deeper than one level, or put rows outside a SideNav.Section",
         "Do not use SideNav.Root without a SideNav.Toggle or SideNav.Brand in its header when the rail can close — nothing would reopen it",
-        "Do not compose AppNav inside SideNav",
+        "Do not compose DocsNav inside SideNav",
         "Do not use Drawer for persistent app chrome",
-        "Do not use AppNav as closeable product chrome: SideNav is product chrome, AppNav is the docs catalog nav only",
+        "Do not use DocsNav as closeable product chrome: SideNav is product chrome, DocsNav is the docs/catalog nav only",
         "Do not leave a gap between AppHeader and SideNav — radius none, showHeader false, layout-app with no gap",
         "Do not give SideNav itself position:fixed, an overlay, a focus trap, or Escape-to-close; on narrow screens render it inside kit Drawer",
         "Keep the nav reachable on narrow screens: a kit Button that opens it in kit Drawer (as app-shell does), not a hand-rolled overlay or menu",
@@ -8920,7 +8928,7 @@
       ],
       "doNotUseWhen": [
         "In-page peer views — use Tabs",
-        "Sidebar catalog groups — use AppNav",
+        "Sidebar catalog groups — use DocsNav",
         "A single show/hide block — use Collapsible",
         "Page grouping under a heading — use Section (collapsible if it folds)"
       ],
@@ -8961,13 +8969,13 @@
       ],
       "doNotUseWhen": [
         "Page sections that disclose copy — use Accordion or Collapsible",
-        "App navigation — use SideNav or AppNav",
+        "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
         "Flat comparable columns — use Table or DataTable",
         "A short flat choice list — use Select or RadioGroup"
       ],
       "doNot": [
         "Do not use Accordion or Collapsible for a data hierarchy",
-        "Do not use SideNav or AppNav for a data tree",
+        "Do not use SideNav or DocsNav for a data tree",
         "Do not use Table or DataTable for nested browse/pick",
         "Do not use Select or RadioGroup for a nested tree",
         "Do not invent a local nested list, folder row, tree checkbox, or move handle — compose kit Checkbox and DropdownMenu",
@@ -15398,7 +15406,7 @@
       "doNotUseWhen": [
         "A single focused task with no app chrome (sign-in, onboarding) — use the sign-in or onboarding pattern",
         "A temporary side task over the page — use kit Drawer on its own",
-        "Docs or catalog navigation — use AppNav"
+        "Docs or catalog navigation — use DocsNav"
       ],
       "doNot": [
         "Do not hand-build a sidebar, rail, account card, or tab strip; use SideNav, SideNav.Account, DropdownMenu and Tabs",

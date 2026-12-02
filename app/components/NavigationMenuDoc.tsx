@@ -234,7 +234,7 @@ export function NavigationMenuDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>NavigationMenu</h2>
         <p className={styles.lede}>
-          Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not AppNav.
+          Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not DocsNav.
         </p>
       </header>
 

@@ -44,7 +44,7 @@ export const CATEGORIES = {
   ],
   Overlays: ["Modal", "ModalCard", "Drawer", "AlertDialog", "Command", "HelpPopover", "Popover", "ContextMenu"],
   "Navigation & chrome": [
-    "AppHeader", "AppNav", "SideNav", "AnchorNav", "Link", "NavigationMenu", "Breadcrumb", "Tabs",
+    "AppHeader", "DocsNav", "SideNav", "AnchorNav", "Link", "NavigationMenu", "Breadcrumb", "Tabs",
     "Pagination", "PageHeader", "Section",
   ],
   Structure: [

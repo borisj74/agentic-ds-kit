@@ -1,0 +1,274 @@
+/* Component variables (override on :root, a wrapper, className, or style).
+   Defaults are semantic tokens; listed under cssVars in contracts/docsnav.json. */
+
+.nav {
+  position: relative;
+  width: var(--docsnav-width, var(--appnav-width, calc(var(--layout-sidebar) + var(--space-2) * 2)));
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: var(--docsnav-padding, var(--appnav-padding, var(--space-4)));
+  background-color: var(--docsnav-background, var(--appnav-background, var(--surface-card)));
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  padding: 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-primary);
+}
+
+.groupList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--docsnav-item-gap, var(--appnav-item-gap, var(--space-1)));
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--docsnav-item-padding, var(--appnav-item-padding, var(--space-2) var(--space-3)));
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
+    color var(--motion-interaction-duration) var(--motion-interaction-easing),
+    transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.groupToggle:hover,
+.groupToggleOpen,
+.groupToggleActive {
+  color: var(--text-primary);
+}
+
+.groupToggle:hover {
+  background: var(--surface-muted);
+}
+
+.groupToggle:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+.groupToggle:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.groupLabel {
+  font-family: var(--type-family-overline);
+  font-size: var(--type-size-overline);
+  font-weight: var(--type-weight-overline);
+  letter-spacing: var(--type-tracking-overline);
+  text-transform: uppercase;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+  transition: transform var(--motion-expand-duration) var(--motion-ease-out);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+  color: var(--icon-default);
+}
+
+.accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-expand-duration) var(--motion-expand-easing);
+}
+
+.isOpen > .accordion {
+  grid-template-rows: 1fr;
+}
+
+.accordionInner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity var(--motion-expand-duration) var(--motion-expand-easing);
+  /* The collapse clip would cut the focus outline, which sits outside the link. */
+  padding-inline: calc(var(--border-focus-width) + var(--space-inset-2xs));
+  margin-inline: calc(-1 * (var(--border-focus-width) + var(--space-inset-2xs)));
+}
+
+.isOpen > .accordion > .accordionInner,
+.accordionInner:focus-within {
+  opacity: 1;
+}
+
+/* Expand timing is already 0 under reduced motion (tokens.css); press scale is turned off here.
+   Hover colour fades keep the interaction timing. */
+@media (prefers-reduced-motion: reduce) {
+  .accordion,
+  .accordionInner,
+  .chevron,
+  .indicator {
+    transition: none;
+  }
+
+  .link:active,
+  .groupToggle:active {
+    transform: none;
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--docsnav-item-gap, var(--appnav-item-gap, var(--space-1)));
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--docsnav-item-gap, var(--appnav-item-gap, var(--space-1)));
+}
+
+.subgroupToggle {
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.subgroupLabel {
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  color: inherit;
+}
+
+.subList {
+  margin: 0;
+  padding: 0 0 0 var(--space-2);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--docsnav-item-gap, var(--appnav-item-gap, var(--space-1)));
+}
+
+.link {
+  display: block;
+  padding: var(--docsnav-item-padding, var(--appnav-item-padding, var(--space-2) var(--space-3)));
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-body);
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
+  transition:
+    background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
+    color var(--motion-interaction-duration) var(--motion-interaction-easing),
+    transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.link:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+.linkNested {
+  padding-left: var(--space-4);
+}
+
+.link:hover {
+  background-color: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.link:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.active {
+  background-color: var(--docsnav-item-active-background, var(--appnav-item-active-background, var(--surface-brand-subtle)));
+  color: var(--docsnav-item-active-text, var(--appnav-item-active-text, var(--action-primary)));
+}
+
+/* Current-page pill. Without anchor positioning it stays hidden and .active paints its own fill. */
+.indicator {
+  display: none;
+}
+
+@supports (anchor-name: --a) and (anchor-scope: all) {
+  .nav {
+    anchor-scope: --docsnav-active;
+  }
+
+  .active {
+    anchor-name: --docsnav-active;
+    background-color: transparent;
+  }
+
+  /* Links paint over the pill. */
+  .link {
+    position: relative;
+  }
+
+  .indicator {
+    display: block;
+    position: absolute;
+    position-anchor: --docsnav-active;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
+    background-color: var(--docsnav-item-active-background, var(--appnav-item-active-background, var(--surface-brand-subtle)));
+    pointer-events: none;
+    transition-property: top, right, bottom, left, opacity;
+    transition-duration: var(--motion-expand-duration);
+    transition-timing-function: var(--motion-expand-easing);
+  }
+
+  /* No active page, or it sits in a closed group: hide the pill. */
+  .nav:not(:has(.active)) .indicator,
+  .nav:has(:not(.isOpen) > .accordion .active) .indicator {
+    opacity: 0;
+  }
+}
+
+.footer {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4) 0 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--docsnav-item-gap, var(--appnav-item-gap, var(--space-1)));
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.footerLink {
+  padding: var(--docsnav-item-padding, var(--appnav-item-padding, var(--space-2) var(--space-3)));
+}

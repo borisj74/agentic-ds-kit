@@ -31,7 +31,7 @@ before(async () => {
 
 describe("Link", () => {
   test("is exported from the package entry (JS and types)", () => {
-    // Importing the whole entry pulls AppNav's next/link, so read the built files instead.
+    // Importing the whole entry pulls DocsNav's next/link, so read the built files instead.
     const js = readFileSync(new URL("../dist/src/index.js", import.meta.url), "utf8");
     const dts = readFileSync(new URL("../dist/src/index.d.ts", import.meta.url), "utf8");
     assert.match(js, /from "\.\.\/ui\/Link\/Link\.js"/);

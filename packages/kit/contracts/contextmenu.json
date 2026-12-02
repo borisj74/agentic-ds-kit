@@ -9,7 +9,7 @@
   ],
   "doNotUseWhen": [
     "Actions from a visible button — use DropdownMenu",
-    "Navigation — use AppNav or links",
+    "Navigation — use SideNav (product), DocsNav (docs/catalog) or links",
     "A single obvious action — use Button"
   ],
   "props": {

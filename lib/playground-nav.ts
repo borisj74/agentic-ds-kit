@@ -1,4 +1,4 @@
-import type { AppNavGroup, AppNavItem } from "agentic-ds-kit";
+import type { DocsNavGroup, DocsNavItem } from "agentic-ds-kit";
 import { BLOCK_DOCS, blockDoc } from "./blocks";
 import { SCREEN_DOCS, screenDoc } from "./screens";
 
@@ -14,7 +14,7 @@ export const COMPONENT_ITEMS = [
   "alertdialog",
   "anchornav",
   "appheader",
-  "appnav",
+  "docsnav",
   "approvalcard",
   "assumptionlog",
   "autonomydial",
@@ -196,7 +196,7 @@ export function componentLabel(id: string): string {
   if (id === "guardraillog") return "GuardrailLog";
   if (id === "gradienttext") return "GradientText";
   if (id === "anchornav") return "AnchorNav";
-  if (id === "appnav") return "AppNav";
+  if (id === "docsnav") return "DocsNav";
   if (id === "appheader") return "AppHeader";
   if (id === "pageheader") return "PageHeader";
   if (id === "radiogroup") return "RadioGroup";
@@ -347,7 +347,7 @@ export const COMPONENT_GROUPS = [
     ids: [
       "anchornav",
       "appheader",
-      "appnav",
+      "docsnav",
       "breadcrumb",
       "link",
       "linklist",
@@ -553,7 +553,7 @@ function byLabel<T extends { label: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
 }
 
-function componentLeaves(ids: readonly string[], pathname: string): AppNavItem[] {
+function componentLeaves(ids: readonly string[], pathname: string): DocsNavItem[] {
   return byLabel(
     ids.map((id) => ({
       href: `/components/${id}`,
@@ -564,20 +564,23 @@ function componentLeaves(ids: readonly string[], pathname: string): AppNavItem[]
 }
 
 /**
- * Foundation sections in reading order, for the site nav under Foundations. They are hash
- * sections of /foundations; `hash` is null until the client has read it, so none is active then.
+ * Foundation sections in reading order, for the site nav under Design system, then Studio. They are
+ * hash sections of /foundations; `hash` is null until the client has read it, so none is active then.
  */
-function foundationLeaves(pathname: string, hash: string | null): AppNavItem[] {
+function foundationLeaves(pathname: string, hash: string | null): DocsNavItem[] {
   const current = pathname === "/foundations" && hash !== null ? hash.toLowerCase() || "color" : null;
-  return FOUNDATION_ITEMS.map((item) => ({
-    href: `/foundations#${item.slug}`,
-    label: item.label,
-    active: current === item.slug,
-  }));
+  return [
+    ...FOUNDATION_ITEMS.map((item) => ({
+      href: `/foundations#${item.slug}`,
+      label: item.label,
+      active: current === item.slug,
+    })),
+    { href: "/studio", label: "Studio", active: pathname === "/studio" },
+  ];
 }
 
 /** Pattern pages A–Z, for the site nav under Patterns. */
-function patternLeaves(pathname: string): AppNavItem[] {
+function patternLeaves(pathname: string): DocsNavItem[] {
   return byLabel(
     PATTERN_ITEMS.map((item) => ({
       href: `/patterns/${item.slug}`,
@@ -592,6 +595,7 @@ const SHOWCASE_PAGES = [{ href: "/showcase/ship-the-billing-fix", label: "Ship t
 
 /** Docs pages in reading order, for the Docs group. */
 const DOC_PAGES = [
+  { href: "/", label: "Home" },
   { href: "/start-here", label: "Start here" },
   { href: "/get-started", label: "Get started" },
   { href: "/mcp", label: "MCP server" },
@@ -601,29 +605,29 @@ const DOC_PAGES = [
 ] as const;
 
 /**
- * The site nav as seven AppNav groups: Docs, Design system, Components, Blocks, Screens, Patterns
+ * The site nav as seven DocsNav groups: Docs, Design system, Components, Blocks, Screens, Patterns
  * and Showcase. Each opens and closes on its own (the shell passes openGroups; all start open).
  * Docs and Design system keep their reading order; Components is one flat A–Z list, and Blocks,
  * Screens and Patterns put Overview first, then A–Z.
  */
-export function buildSiteNavGroups(pathname: string, hash: string | null = null): AppNavGroup[] {
-  const docs: AppNavItem[] = DOC_PAGES.map((page) => ({
+export function buildSiteNavGroups(pathname: string, hash: string | null = null): DocsNavGroup[] {
+  const docs: DocsNavItem[] = DOC_PAGES.map((page) => ({
     href: page.href,
     label: page.label,
     active: pathname === page.href,
   }));
-  const components: AppNavItem[] = [
+  const components: DocsNavItem[] = [
     { href: "/components", label: "Overview", active: pathname === "/components" },
     ...componentLeaves(
       COMPONENT_GROUPS.flatMap((group) => group.ids),
       pathname,
     ),
   ];
-  const patterns: AppNavItem[] = [
-    { href: "/patterns", label: "Overview", active: pathname === "/patterns" || pathname === "/studio" },
+  const patterns: DocsNavItem[] = [
+    { href: "/patterns", label: "Overview", active: pathname === "/patterns" },
     ...patternLeaves(pathname),
   ];
-  const blocks: AppNavItem[] = [
+  const blocks: DocsNavItem[] = [
     { href: "/blocks", label: "Overview", active: pathname === "/blocks" },
     ...byLabel(
       BLOCK_ITEMS.map((item) => ({
@@ -633,7 +637,7 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
       })),
     ),
   ];
-  const screens: AppNavItem[] = [
+  const screens: DocsNavItem[] = [
     { href: "/screens", label: "Overview", active: pathname === "/screens" },
     ...byLabel(
       SCREEN_ITEMS.map((item) => ({
@@ -643,7 +647,7 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
       })),
     ),
   ];
-  const showcase: AppNavItem[] = SHOWCASE_PAGES.map((page) => ({
+  const showcase: DocsNavItem[] = SHOWCASE_PAGES.map((page) => ({
     href: page.href,
     label: page.label,
     active: pathname === page.href,
@@ -659,14 +663,14 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
   ];
 }
 
-function itemMatches(item: AppNavItem, query: string): boolean {
+function itemMatches(item: DocsNavItem, query: string): boolean {
   const href = item.href.toLowerCase();
   const label = item.label.toLowerCase();
   return label.includes(query) || href.includes(query);
 }
 
 /** Keep groups that match the query, and the leaves inside them that match. */
-export function filterPlaygroundNavGroups(groups: AppNavGroup[], query: string): AppNavGroup[] {
+export function filterPlaygroundNavGroups(groups: DocsNavGroup[], query: string): DocsNavGroup[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return groups;
 
@@ -685,13 +689,13 @@ export function filterPlaygroundNavGroups(groups: AppNavGroup[], query: string):
 }
 
 /** Search results skip the accordion so every match is visible. */
-export function flattenPlaygroundNav(groups: AppNavGroup[]): AppNavItem[] {
+export function flattenPlaygroundNav(groups: DocsNavGroup[]): DocsNavItem[] {
   return groups.flatMap((group) =>
     group.items.flatMap((item) => (item.items && item.items.length > 0 ? item.items : [item])),
   );
 }
 
-export const PLAYGROUND_APPNAV_DEMO_GROUPS: AppNavGroup[] = [
+export const PLAYGROUND_DOCSNAV_DEMO_GROUPS: DocsNavGroup[] = [
   {
     label: "Getting started",
     items: [

@@ -10,7 +10,7 @@
   ],
   "doNotUseWhen": [
     "Page sections that disclose copy — use Accordion or Collapsible",
-    "App navigation — use SideNav or AppNav",
+    "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Flat comparable columns — use Table or DataTable",
     "A short flat choice list — use Select or RadioGroup"
   ],
@@ -130,7 +130,7 @@
   },
   "doNot": [
     "Do not use Accordion or Collapsible for a data hierarchy",
-    "Do not use SideNav or AppNav for a data tree",
+    "Do not use SideNav or DocsNav for a data tree",
     "Do not use Table or DataTable for nested browse/pick",
     "Do not use Select or RadioGroup for a nested tree",
     "Do not invent a local nested list, folder row, tree checkbox, or move handle — compose kit Checkbox and DropdownMenu",

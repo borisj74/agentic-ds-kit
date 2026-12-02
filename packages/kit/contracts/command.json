@@ -11,7 +11,7 @@
   "doNotUseWhen": [
     "Short Field dropdown — use Select",
     "Actions from a button — use DropdownMenu",
-    "Sidebar navigation — use AppNav",
+    "Sidebar navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Overlay chrome — compose Modal; do not add CommandDialog"
   ],
   "props": {

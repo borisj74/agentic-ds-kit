@@ -2,13 +2,13 @@
   "id": "sidenav",
   "status": "stable",
   "level": "organism",
-  "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+  "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not DocsNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
   "useWhen": [
     "Product app chrome",
     "Persistent nav with icons"
   ],
   "doNotUseWhen": [
-    "Docs catalog \u2014 use AppNav",
+    "Docs catalog \u2014 use DocsNav",
     "Overlay task panel \u2014 use Drawer",
     "Centered short task \u2014 use Modal",
     "Horizontal site nav \u2014 use NavigationMenu",
@@ -318,9 +318,9 @@
     "Do not hand-roll nav rows (a, button, li with your own active/hover styles) inside SideNav \u2014 use SideNav.Item, which carries aria-current, the disclosure attributes and the closed-rail tooltip",
     "Do not nest SideNav.Item deeper than one level, or put rows outside a SideNav.Section",
     "Do not use SideNav.Root without a SideNav.Toggle or SideNav.Brand in its header when the rail can close \u2014 nothing would reopen it",
-    "Do not compose AppNav inside SideNav",
+    "Do not compose DocsNav inside SideNav",
     "Do not use Drawer for persistent app chrome",
-    "Do not use AppNav as closeable product chrome: SideNav is product chrome, AppNav is the docs catalog nav only",
+    "Do not use DocsNav as closeable product chrome: SideNav is product chrome, DocsNav is the docs/catalog nav only",
     "Do not leave a gap between AppHeader and SideNav \u2014 radius none, showHeader false, layout-app with no gap",
     "Do not give SideNav itself position:fixed, an overlay, a focus trap, or Escape-to-close; on narrow screens render it inside kit Drawer",
     "Keep the nav reachable on narrow screens: a kit Button that opens it in kit Drawer (as app-shell does), not a hand-rolled overlay or menu",

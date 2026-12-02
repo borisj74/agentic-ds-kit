@@ -97,7 +97,7 @@ export function AnchorNavDoc() {
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   Pass items whose ids match sections on the page. spy follows scroll. offset keeps
-                  the jump clear of a sticky header. Use the menu variant on a narrow screen. AppNav
+                  the jump clear of a sticky header. Use the menu variant on a narrow screen. DocsNav
                   is for the product, Tabs switch views, and ProgressSteps is a flow.
                 </p>
               </div>

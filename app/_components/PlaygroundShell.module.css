@@ -109,12 +109,12 @@
 }
 
 .navHost nav {
-  --appnav-width: 100%;
-  --appnav-padding: 0;
-  --appnav-background: transparent;
-  --appnav-item-gap: var(--space-px);
-  --appnav-item-active-background: var(--primary-subtle-strong);
-  --appnav-item-active-text: var(--primary-fg);
+  --docsnav-width: 100%;
+  --docsnav-padding: 0;
+  --docsnav-background: transparent;
+  --docsnav-item-gap: var(--space-px);
+  --docsnav-item-active-background: var(--primary-subtle-strong);
+  --docsnav-item-active-text: var(--primary-fg);
   border: 0;
   border-radius: 0;
 }

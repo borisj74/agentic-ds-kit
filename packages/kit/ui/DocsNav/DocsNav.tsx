@@ -4,14 +4,25 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
-import type { AppNavGroup, AppNavItem, AppNavLeaf, AppNavProps } from "./AppNav.types";
+import type { DocsNavFooterLink, DocsNavGroup, DocsNavItem, DocsNavLeaf, DocsNavProps } from "./DocsNav.types";
+import { Link as KitLink } from "../Link";
 import { cx } from "../shared/cx";
-import styles from "./AppNav.module.css";
+import styles from "./DocsNav.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { AppNavProps, AppNavItem, AppNavLeaf, AppNavGroup } from "./AppNav.types";
+export type {
+  DocsNavProps,
+  DocsNavItem,
+  DocsNavLeaf,
+  DocsNavGroup,
+  DocsNavFooterLink,
+  AppNavProps,
+  AppNavItem,
+  AppNavLeaf,
+  AppNavGroup,
+} from "./DocsNav.types";
 
-function navKey(item: AppNavLeaf, index: number): string {
+function navKey(item: DocsNavLeaf, index: number): string {
   return `${item.href}::${item.label}::${index}`;
 }
 
@@ -21,7 +32,7 @@ export function toggleOpenGroup(open: readonly string[], label: string, order: r
   return order.filter((item) => next.includes(item));
 }
 
-function groupHasActive(group: AppNavGroup): boolean {
+function groupHasActive(group: DocsNavGroup): boolean {
   return group.items.some((item) => item.active || item.items?.some((child) => child.active));
 }
 
@@ -43,7 +54,7 @@ function pushHash(fragment: string) {
   target?.scrollIntoView({ behavior: reduce ? "instant" : "auto" });
 }
 
-function NavLink({ href, label, active, nested }: AppNavLeaf & { nested?: boolean }) {
+function NavLink({ href, label, active, nested }: DocsNavLeaf & { nested?: boolean }) {
   return (
     <Link
       href={href}
@@ -65,7 +76,7 @@ function NavLink({ href, label, active, nested }: AppNavLeaf & { nested?: boolea
   );
 }
 
-function Subgroup({ item }: { item: AppNavItem }) {
+function Subgroup({ item }: { item: DocsNavItem }) {
   const children = item.items ?? [];
   const childActive = children.some((child) => child.active);
   const [open, setOpen] = useState(childActive);
@@ -109,7 +120,7 @@ function Subgroup({ item }: { item: AppNavItem }) {
   );
 }
 
-function NavItem({ item }: { item: AppNavItem }) {
+function NavItem({ item }: { item: DocsNavItem }) {
   if (item.items && item.items.length > 0) {
     return <Subgroup item={item} />;
   }
@@ -126,7 +137,7 @@ function NavGroup({
   open,
   onToggle,
 }: {
-  group: AppNavGroup;
+  group: DocsNavGroup;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -158,17 +169,38 @@ function NavGroup({
   );
 }
 
-export function AppNav({
+function NavFooter({ links }: { links: DocsNavFooterLink[] }) {
+  return (
+    <ul className={styles.footer}>
+      {links.map((link, index) => (
+        <li key={navKey(link, index)}>
+          <KitLink
+            href={link.href}
+            variant="standalone"
+            external={link.external}
+            linkAs={link.external ? undefined : Link}
+            className={styles.footerLink}
+          >
+            {link.label}
+          </KitLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DocsNav({
   title,
   items = [],
   groups,
   openGroups,
   onOpenGroupsChange,
+  footerLinks,
   "aria-label": ariaLabel = "Application",
   className,
   ref,
   ...rest
-}: AppNavProps) {
+}: DocsNavProps) {
   const useGroups = Boolean(groups && groups.length > 0);
   const activeLabel = useGroups ? groups!.find(groupHasActive)?.label ?? null : null;
   const fallbackLabel = useGroups
@@ -183,7 +215,9 @@ export function AppNav({
   }
 
   return (
-    <nav {...rest} {...nisthaAttr("appnav", rest)} ref={ref} className={cx(styles.nav, className)} aria-label={ariaLabel}>
+    <nav {...rest} {...nisthaAttr("docsnav", rest)} ref={ref} className={cx(styles.nav, className)} aria-label={ariaLabel}>
+      {/* The current-page pill: anchored to the active link where the browser supports it, so it glides between pages. */}
+      <span className={styles.indicator} aria-hidden="true" />
       {title ? <p className={styles.title}>{title}</p> : null}
       {useGroups ? (
         <ul className={styles.groupList}>
@@ -210,6 +244,10 @@ export function AppNav({
           ))}
         </ul>
       )}
+      {footerLinks && footerLinks.length > 0 ? <NavFooter links={footerLinks} /> : null}
     </nav>
   );
 }
+
+/** @deprecated Renamed to DocsNav. Same props and output; kept so existing imports keep working. */
+export const AppNav = DocsNav;

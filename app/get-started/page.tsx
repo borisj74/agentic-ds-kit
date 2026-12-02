@@ -164,7 +164,7 @@ export default function GetStartedPage() {
           </h2>
           <p className={styles.text}>
             Current version is {VERSION}. The package is ESM-only, needs React 19 and supports Next.js 15 or later. You
-            do not clone this repo and you do not need transpilePackages. AppNav uses next/link, so Next is an optional
+            do not clone this repo and you do not need transpilePackages. DocsNav uses next/link, so Next is an optional
             peer for that component only.
           </p>
         </div>

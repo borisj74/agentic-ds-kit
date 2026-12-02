@@ -9,7 +9,7 @@
   ],
   "doNotUseWhen": [
     "In-page peer views — use Tabs",
-    "Sidebar catalog groups — use AppNav",
+    "Sidebar catalog groups — use DocsNav",
     "A single show/hide block — use Collapsible",
     "Page grouping under a heading — use Section (collapsible if it folds)"
   ],

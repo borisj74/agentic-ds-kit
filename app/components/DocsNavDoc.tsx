@@ -1,17 +1,17 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { AppNav } from "agentic-ds-kit";
-import { PLAYGROUND_APPNAV_DEMO_GROUPS } from "@/lib/playground-nav";
-import contract from "agentic-ds-kit/contracts/appnav.json";
+import { DocsNav } from "agentic-ds-kit";
+import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
+import contract from "agentic-ds-kit/contracts/docsnav.json";
 import { CodeBlock } from "./CodeBlock";
 import { CssVarsTable } from "./CssVarsTable";
 import styles from "./ComponentDoc.module.css";
-import demo from "./AppNavDoc.module.css";
+import demo from "./DocsNavDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const CODE = `<AppNav title="Nistha" groups={[{ label: 'Components', items: [{ href: '/components#button', label: 'Button', active: true }] }]} />`;
+const CODE = `<DocsNav title="Nistha" groups={[{ label: 'Components', items: [{ href: '/components#button', label: 'Button', active: true }] }]} />`;
 
 const FLAT_ITEMS = [
   { href: "/patterns/list-detail", label: "Launch brief", active: true },
@@ -19,36 +19,50 @@ const FLAT_ITEMS = [
   { href: "/patterns/list-detail", label: "Release notes" },
 ];
 
+const FOOTER_LINKS = [
+  { href: "https://github.com/borisj74/agentic-ds-kit", label: "GitHub", external: true },
+  { href: "https://www.npmjs.com/package/agentic-ds-kit", label: "npm package", external: true },
+];
+
+const FOOTER_CODE = `<DocsNav
+  title="Sprint 24"
+  items={items}
+  footerLinks={[
+    { href: "https://github.com/acme/kit", label: "GitHub", external: true },
+    { href: "/changes", label: "Changes" },
+  ]}
+/>`;
+
 const THEMED_STYLE = {
-  "--appnav-item-radius": "var(--radius-pill)",
-  "--appnav-item-active-background": "var(--surface-brand-subtle)",
-  "--appnav-item-active-text": "var(--text-brand)",
+  "--docsnav-item-radius": "var(--radius-pill)",
+  "--docsnav-item-active-background": "var(--surface-brand-subtle)",
+  "--docsnav-item-active-text": "var(--text-brand)",
 } as CSSProperties;
 
 const THEMED_CODE = `.myNav {
-  --appnav-item-radius: var(--radius-pill);
-  --appnav-item-active-background: var(--surface-brand-subtle);
-  --appnav-item-active-text: var(--text-brand);
+  --docsnav-item-radius: var(--radius-pill);
+  --docsnav-item-active-background: var(--surface-brand-subtle);
+  --docsnav-item-active-text: var(--text-brand);
 }
 
-<AppNav className="myNav" title="Sprint 24" items={items} />`;
+<DocsNav className="myNav" title="Sprint 24" items={items} />`;
 
-export function AppNavDoc() {
+export function DocsNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
 
   return (
     <div>
       <header className={styles.hero}>
-        <h2 className={styles.heroTitle}>AppNav</h2>
+        <h2 className={styles.heroTitle}>DocsNav</h2>
         <p className={styles.lede}>
-          Vertical sidebar for the docs catalog. Grouped catalog or a flat list. For product
-          chrome use SideNav. Not AppHeader.
+          Vertical sidebar for the docs catalog: text-only rows, a grouped catalog or a flat list.
+          For product chrome use SideNav. Not AppHeader. Formerly AppNav.
         </p>
       </header>
 
-      <section className={styles.master} aria-labelledby="appnav-master">
+      <section className={styles.master} aria-labelledby="docsnav-master">
         <div className={styles.masterHeader}>
-          <h2 id="appnav-master" className={styles.masterTitle}>
+          <h2 id="docsnav-master" className={styles.masterTitle}>
             Master
           </h2>
           <p className={styles.masterSummary}>
@@ -62,7 +76,7 @@ export function AppNavDoc() {
             <div className={styles.layout}>
               <div className={demo.canvas}>
                 <div className={demo.nav}>
-                  <AppNav title="Nistha" groups={PLAYGROUND_APPNAV_DEMO_GROUPS} />
+                  <DocsNav title="Nistha" groups={PLAYGROUND_DOCSNAV_DEMO_GROUPS} />
                 </div>
               </div>
             </div>
@@ -76,7 +90,7 @@ export function AppNavDoc() {
               </div>
               <CodeBlock code={CODE} />
             </DocNotes>
-            <CssVarsTable cssVars={contract.cssVars} selector={'.myNav { --appnav-width: var(--layout-sidebar); }'} />
+            <CssVarsTable cssVars={contract.cssVars} selector={'.myNav { --docsnav-width: var(--layout-sidebar); }'} />
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
@@ -84,7 +98,7 @@ export function AppNavDoc() {
               <h2 className={styles.exampleTitle}>Grouped catalog</h2>
               <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>
                 <div className={demo.nav}>
-                  <AppNav title="Nistha" groups={PLAYGROUND_APPNAV_DEMO_GROUPS} />
+                  <DocsNav title="Nistha" groups={PLAYGROUND_DOCSNAV_DEMO_GROUPS} />
                 </div>
               </div>
               <div>
@@ -98,7 +112,7 @@ export function AppNavDoc() {
               <h2 className={styles.exampleTitle}>Flat list</h2>
               <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>
                 <div className={demo.nav}>
-                  <AppNav title="Sprint 24" items={FLAT_ITEMS} />
+                  <DocsNav title="Sprint 24" items={FLAT_ITEMS} />
                 </div>
               </div>
               <div>
@@ -108,7 +122,7 @@ export function AppNavDoc() {
                 </p>
               </div>
               <CodeBlock
-                code={`<AppNav
+                code={`<DocsNav
   title="Sprint 24"
   items={[
     { href: "/patterns/list-detail", label: "Launch brief", active: true },
@@ -118,10 +132,26 @@ export function AppNavDoc() {
               />
             </section>
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Footer links</h2>
+              <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>
+                <div className={demo.nav}>
+                  <DocsNav title="Sprint 24" items={FLAT_ITEMS} footerLinks={FOOTER_LINKS} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  footerLinks puts outside links under a hairline at the bottom. external ones open a
+                  new tab with the external icon and say so to screen readers. Leave it out for no footer.
+                </p>
+              </div>
+              <CodeBlock code={FOOTER_CODE} />
+            </section>
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Variables</h2>
               <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>
                 <div className={demo.nav}>
-                  <AppNav title="Sprint 24" items={FLAT_ITEMS} style={THEMED_STYLE} />
+                  <DocsNav title="Sprint 24" items={FLAT_ITEMS} style={THEMED_STYLE} />
                 </div>
               </div>
               <div>

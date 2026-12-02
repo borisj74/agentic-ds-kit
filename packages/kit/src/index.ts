@@ -26,7 +26,7 @@ export * from "../ui/AlertDialog";
 export * from "../ui/AnchorNav";
 export * from "../ui/AppDirectory";
 export * from "../ui/AppHeader";
-export * from "../ui/AppNav";
+export * from "../ui/DocsNav";
 export * from "../ui/ApprovalCard";
 export * from "../ui/AssumptionLog";
 export * from "../ui/AutonomyDial";

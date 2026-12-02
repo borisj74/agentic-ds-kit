@@ -138,9 +138,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 Or use another font by overriding the token: `:root { --font-sans: "Inter", system-ui, sans-serif; }`.
 
-**5. `AppNav`**
+**5. `DocsNav`** (formerly `AppNav`, still exported as a deprecated alias)
 
-`AppNav` uses `next/link`. Next.js is an **optional** peer. Other kit pieces do not need Next. If you import `AppNav` outside Next, routing will not resolve.
+`DocsNav` uses `next/link`. Next.js is an **optional** peer. Other kit pieces do not need Next. If you import `DocsNav` outside Next, routing will not resolve.
 
 **6. Agent files (so Cursor / Claude Code follow the kit)**
 
@@ -271,7 +271,7 @@ There is no auto-update. Dependabot or Renovate can open a PR when a new version
 | `No workspaces found: --workspace=agentic-ds-kit` | That flag is for **this** monorepo. In your app use `npm install agentic-ds-kit` |
 | `npm audit fix` prompt | Ignore unless `npm audit` lists a real issue. It is not caused by the kit |
 | Peer React 19 warning | The app is on React 18. Use Next 15/16 with React 19, or wait — the kit does not support 18 |
-| `AppNav` / `next/link` error | You imported `AppNav` in a non-Next bundler. Use another nav or run inside Next |
+| `DocsNav` / `next/link` error | You imported `DocsNav` in a non-Next bundler. Use another nav or run inside Next |
 
 ## Theme the kit
 
@@ -594,7 +594,7 @@ The kit always wins on what it owns: `role`, the `aria-*` it manages, `data-stat
 - `onChange` on form controls passes the value, not the event. With react-hook-form, use `Controller`, or spread `register()` without its `onChange`.
 - `size`, `value` / `defaultValue`, and `pattern` on InputOTP keep their kit meaning.
 - `id` on Tag, Cell and HeaderCell names the inner checkbox; target the root with `data-*`.
-- Navigation landmarks (Pagination, NavigationMenu, AppNav, SideNav) accept your `aria-label` so several navs on one page can be told apart.
+- Navigation landmarks (Pagination, NavigationMenu, DocsNav, SideNav) accept your `aria-label` so several navs on one page can be told apart.
 
 ## Translate built-in labels
 

@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { source: "/frame/patterns/empty", destination: "/frame/patterns/empty-first-run", permanent: true },
       // Installation merged into Get started; old links land on its install section.
       { source: "/installation", destination: "/get-started#installation", permanent: true },
+      // AppNav was renamed DocsNav; its old doc page lands on the new one.
+      { source: "/components/appnav", destination: "/components/docsnav", permanent: true },
     ];
   },
 };

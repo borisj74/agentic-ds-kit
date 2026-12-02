@@ -12,7 +12,7 @@
     "Compact tiles with image or footer \u2014 use Card",
     "Form legends and grouped fields \u2014 use FieldSet",
     "Modal body layout \u2014 keep content minimal inside Modal",
-    "App-wide navigation \u2014 use AppNav",
+    "App-wide navigation \u2014 use SideNav (product) or DocsNav (docs/catalog)",
     "Exclusive FAQ lists \u2014 use Accordion"
   ],
   "props": {

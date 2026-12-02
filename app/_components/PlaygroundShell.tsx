@@ -4,7 +4,7 @@
 import "agentic-ds-kit/icons-on-demand";
 import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { AppNav, Button, Drawer, Input } from "agentic-ds-kit";
+import { DocsNav, Button, Drawer, Input } from "agentic-ds-kit";
 import kitPackage from "agentic-ds-kit/package.json";
 import { buildSiteNavGroups, filterPlaygroundNavGroups, flattenPlaygroundNav } from "@/lib/playground-nav";
 import { useLocationHash } from "@/lib/use-location-hash";
@@ -18,6 +18,13 @@ import { useSidebarOpen } from "./useSidebarOpen";
 import styles from "./PlaygroundShell.module.css";
 
 const GITHUB_URL = "https://github.com/borisj74/agentic-ds-kit";
+
+/** Outside links at the bottom of the site nav: the repo, the npm package and the pending change notes. */
+const NAV_FOOTER_LINKS = [
+  { href: GITHUB_URL, label: "GitHub", external: true },
+  { href: "https://www.npmjs.com/package/agentic-ds-kit", label: "npm package", external: true },
+  { href: `${GITHUB_URL}/tree/main/changes`, label: "Changes", external: true },
+];
 
 function subscribeRootTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -57,8 +64,9 @@ function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuer
             No matches
           </p>
         ) : (
-          <AppNav
+          <DocsNav
             aria-label="Documentation"
+            footerLinks={NAV_FOOTER_LINKS}
             {...(searching ? { items: visible } : { groups, openGroups, onOpenGroupsChange: setOpenGroups })}
           />
         )}

@@ -22,7 +22,7 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Same-page hash navigation, as AppNav does it. Assigning `location.hash` adds an entry
+ * Same-page hash navigation, as DocsNav does it. Assigning `location.hash` adds an entry
  * with no router state, which Next ignores on Back; its patched pushState records one.
  */
 export function pushHash(fragment: string) {
