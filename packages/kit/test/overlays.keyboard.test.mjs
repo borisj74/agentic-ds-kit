@@ -280,6 +280,78 @@ describe("Tabs keyboard", { skip }, () => {
     assert.match(document.querySelector('[role="tabpanel"]:not([inert])').textContent, /Panel D/);
     await view.unmount();
   });
+
+  test("horizontal Tabs still take Up and Down", async () => {
+    const items = [
+      { id: "a", label: "Alpha", content: "Panel A" },
+      { id: "b", label: "Beta", content: "Panel B" },
+    ];
+    const view = await render(h(kit.Tabs, { ariaLabel: "Sections", items }));
+    const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+    document.querySelector('[role="tab"]').focus();
+    await press("ArrowDown");
+    assert.equal(selected(), "Beta");
+    await press("ArrowUp");
+    assert.equal(selected(), "Alpha");
+    await view.unmount();
+  });
+
+  test("vertical: Up and Down move, Left and Right do nothing; Home and End jump", async () => {
+    // jsdom has no layout: give the Tabs a wide box so it stays a column (40rem and up).
+    const descriptor = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 1024 });
+    try {
+      const items = [
+        { id: "a", label: "Alpha", content: "Panel A" },
+        { id: "b", label: "Beta", count: 2, content: "Panel B" },
+        { id: "c", label: "Gamma", disabled: true },
+        { id: "d", label: "Delta", content: "Panel D" },
+      ];
+      const view = await render(h(kit.Tabs, { ariaLabel: "Settings", orientation: "vertical", items }));
+      const list = document.querySelector('[role="tablist"]');
+      const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+      assert.equal(list.getAttribute("aria-orientation"), "vertical");
+
+      document.querySelector('[role="tab"]').focus();
+      await press("ArrowRight");
+      assert.equal(selected(), "Alpha", "Right does nothing in a vertical list");
+      await press("ArrowDown");
+      assert.match(selected(), /^Beta/);
+      await press("ArrowLeft");
+      assert.match(selected(), /^Beta/, "Left does nothing in a vertical list");
+      await press("ArrowDown");
+      assert.equal(selected(), "Delta", "disabled Gamma is skipped");
+      await press("ArrowDown");
+      assert.equal(selected(), "Alpha", "wraps to the first tab");
+      await press("ArrowUp");
+      assert.equal(selected(), "Delta", "wraps to the last tab");
+      await press("Home");
+      assert.equal(selected(), "Alpha");
+      await press("End");
+      assert.equal(selected(), "Delta");
+      await view.unmount();
+    } finally {
+      if (descriptor) Object.defineProperty(window.HTMLElement.prototype, "clientWidth", descriptor);
+      else delete window.HTMLElement.prototype.clientWidth;
+    }
+  });
+
+  test("vertical in a narrow box falls back to a horizontal tablist with horizontal keys", async () => {
+    const items = [
+      { id: "a", label: "Alpha", content: "Panel A" },
+      { id: "b", label: "Beta", content: "Panel B" },
+    ];
+    // jsdom reports clientWidth 0, which is under 40rem.
+    const view = await render(h(kit.Tabs, { ariaLabel: "Settings", orientation: "vertical", items }));
+    const list = document.querySelector('[role="tablist"]');
+    const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+    assert.equal(list.getAttribute("aria-orientation"), null);
+    assert.equal(list.getAttribute("data-axis"), "horizontal");
+    document.querySelector('[role="tab"]').focus();
+    await press("ArrowRight");
+    assert.equal(selected(), "Beta");
+    await view.unmount();
+  });
 });
 
 describe("Escape in more overlays inside a Modal closes only the overlay", { skip }, () => {

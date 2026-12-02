@@ -6566,17 +6566,19 @@
     {
       "id": "tabs",
       "group": "component",
-      "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
+      "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm; horizontal above the panel or vertical side tabs beside it. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
       "useWhen": [
         "Grouped settings or detail sections on one page",
         "Two to five peer views sharing one context",
         "Compact local switching such as preview and code",
-        "Page views joined to PageHeader through its tabs slot (size md, line)"
+        "Page views joined to PageHeader through its tabs slot (size md, line)",
+        "Side tabs that switch panels in place inside one page, Card or Modal, such as a settings card (orientation=\"vertical\")"
       ],
       "doNotUseWhen": [
         "Top-level app routes — use AppNav",
         "Mutually exclusive form values — use RadioGroup",
-        "Single panel content — use Section"
+        "Single panel content — use Section",
+        "Sections that are pages with their own URL — use SideNav (see the settings pattern)"
       ],
       "doNot": [
         "Do not invent TabsList, TabsTrigger, or TabsContent cousins",
@@ -6584,7 +6586,8 @@
         "Do not use Tabs for main app navigation — use AppNav",
         "Do not nest tabs inside tabs",
         "Do not colour a tab or its count to show status; the number says it",
-        "Do not use Tabs to change a value inside one view — use SegmentedControl"
+        "Do not use Tabs to change a value inside one view — use SegmentedControl",
+        "Do not use vertical Tabs as page or app navigation, and do not put them beside a SideNav sub-nav for the same sections"
       ],
       "props": {
         "items": {
@@ -6639,6 +6642,15 @@
           ],
           "default": "automatic",
           "note": "automatic: arrow keys select the tab they land on. manual: arrow keys move focus, Enter or Space selects. Use manual when a panel is slow to load."
+        },
+        "orientation": {
+          "type": "enum",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "note": "horizontal: the tab list sits above the panel. vertical: side tabs, the list in a column on the start side (--layout-sidebar wide, a hairline track with a bar on the selected tab) and the panel beside it. Vertical is always the line look (variant is ignored) and ignores overflow=\"more\": the column grows downwards. When the Tabs is narrower than 40rem (the --grid-breakpoint-sm value) the list falls back to the horizontal row that scrolls sideways, above the panel. Tabs stretch to the column; a count sits at the end of the row."
         },
         "ariaLabel": {
           "type": "string",
@@ -8277,7 +8289,8 @@
         "Overlay task panel — use Drawer",
         "Centered short task — use Modal",
         "Horizontal site nav — use NavigationMenu",
-        "Product top bar with logo and search — use AppHeader"
+        "Product top bar with logo and search — use AppHeader",
+        "Panels switched in place inside one page or Card — use Tabs orientation=\"vertical\""
       ],
       "doNot": [
         "Do not invent Sidebar, SidebarHeader, SidebarNav, SidebarSection, SidebarItem, SidebarSubmenu, SidebarFooter, SidebarProvider, SidebarTrigger, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, or SidebarRail",
