@@ -204,9 +204,9 @@
           "doNot": "Do not use raw px borders"
         },
         "--motion-": {
-          "note": "Duration and easing roles.",
-          "useWhen": "Interaction, overlay, modal and live motion (enter, exit, tick, highlight)",
-          "doNot": "Do not invent timing functions in components"
+          "note": "Duration and easing roles, plus the press scale.",
+          "useWhen": "Interaction, overlay, modal and live motion (enter, exit, tick, highlight), and press feedback",
+          "doNot": "Do not invent timing functions, durations or scale values in components"
         },
         "--opacity-": {
           "note": "Disabled, muted, hover, scrim.",
@@ -589,6 +589,21 @@
           "note": "Heading weight: 550, between Geist medium and semibold. Needs the variable Geist (full wght axis) to render as 550. Every heading role (--type-weight-heading, -title, -display-hero, -title-section) and --type-weight-strong point at it.",
           "useWhen": "Changing how heavy all headings are, in one place",
           "doNot": "Do not use directly in components; use the --type-weight-* role"
+        },
+        "--motion-press-scale": {
+          "note": "Scale a control takes while pressed (0.97).",
+          "useWhen": "transform: scale() on :active for Button and other pressable controls",
+          "doNot": "Do not write a raw scale literal for press feedback"
+        },
+        "--motion-fast": {
+          "note": "Deprecated 150ms alias, kept so existing code keeps working.",
+          "useWhen": "Nowhere new; use --motion-interaction-duration for hover, press and focus",
+          "doNot": "Do not use in new code"
+        },
+        "--motion-normal": {
+          "note": "Deprecated 250ms alias, kept so existing code keeps working.",
+          "useWhen": "Nowhere new; use --motion-overlay-duration for overlays or --motion-expand-duration for expand",
+          "doNot": "Do not use in new code"
         }
       }
     }

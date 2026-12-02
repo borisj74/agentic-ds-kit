@@ -254,6 +254,7 @@
   --primary: var(--primary-base);
   --line: var(--line-default);
 
+  /* Deprecated: use --motion-interaction-* for hover, press and focus, --motion-overlay-* for overlays. Kept as aliases. */
   --motion-fast: 150ms;
   --motion-normal: 250ms;
 
@@ -417,6 +418,8 @@
   --motion-highlight-duration: calc(var(--motion-duration-600) * 2);
   --motion-highlight-easing: var(--motion-ease-out);
   --motion-enter-blur: 4px;
+  /* Press feedback: a pressed control scales to this at once, then settles back. */
+  --motion-press-scale: 0.97;
 
   --opacity-0: 0;
   --opacity-100: 0.08;
@@ -589,13 +592,16 @@
   }
 }
 
-/* Live motion (enter, exit, tick, highlight) settles at once for people who ask for less motion. */
+/* Live, modal and expand motion settles at once for people who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-enter-duration: var(--motion-duration-0);
     --motion-exit-duration: var(--motion-duration-0);
     --motion-tick-duration: var(--motion-duration-0);
     --motion-highlight-duration: var(--motion-duration-0);
+    --motion-modal-duration: var(--motion-duration-0);
+    --motion-modal-exit-duration: var(--motion-duration-0);
+    --motion-expand-duration: var(--motion-duration-0);
     --motion-enter-blur: 0px;
   }
 }
