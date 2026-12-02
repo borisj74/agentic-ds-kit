@@ -56,7 +56,7 @@
   },
   {
     "id": "input",
-    "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field.",
+    "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field; a kit Button or Select can join its edge.",
     "group": "component",
     "path": "contracts/input.json",
     "status": "stable",

@@ -8,31 +8,11 @@ import { cx } from "../shared/cx";
 import styles from "./CodeSnippet.module.css";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
+import { writeClipboard } from "../shared/clipboard";
 
 export type { CodeSnippetProps, CodeSnippetTab } from "./CodeSnippet.types";
 
 const COPIED_MS = 1200;
-
-async function writeClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return;
-  } catch {
-    /* no Clipboard API or permission denied: fall back to execCommand */
-  }
-  const previous = document.activeElement as HTMLElement | null;
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.opacity = "0";
-  document.body.appendChild(area);
-  area.select();
-  const ok = document.execCommand("copy");
-  document.body.removeChild(area);
-  previous?.focus();
-  if (!ok) throw new Error("copy failed");
-}
 
 export function CodeSnippet({
   code = "",
