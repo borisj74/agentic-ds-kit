@@ -79,6 +79,19 @@
   color: var(--icon-brand);
 }
 
+/* tile="outlined": a card square with a faint border and the smallest raised shadow. */
+.outlinedWell {
+  box-sizing: border-box;
+  background: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  box-shadow: var(--shadow-xs);
+}
+
+/* tile="circle": the same fill (tray, or brand for first-use), round. */
+.circleWell {
+  border-radius: var(--radius-full);
+}
+
 .mediaWell svg {
   display: block;
 }

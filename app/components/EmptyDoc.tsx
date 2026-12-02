@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import NextLink from "next/link";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { Empty } from "agentic-ds-kit";
+import { Link } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
@@ -29,6 +31,23 @@ function masterCode() {
   description="${MASTER_DESCRIPTION}"
   actions={<Button size="sm">Connect Stripe</Button>}
 />`;
+}
+
+/** A plain decorative illustration drawn in semantic tokens: an empty inbox tray. */
+function TrayIllustration() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="96" height="64" viewBox="0 0 96 64" fill="none">
+      <rect x="20" y="4" width="56" height="36" rx="4" fill="var(--surface-card)" stroke="var(--border-strong)" />
+      <path d="M30 16h28M30 24h20" stroke="var(--border-strong)" strokeLinecap="round" />
+      <path
+        d="M8 36h22l4 8h28l4-8h22v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V36Z"
+        fill="var(--bg-tray)"
+        stroke="var(--border-strong)"
+        strokeLinejoin="round"
+      />
+      <circle cx="72" cy="12" r="4" fill="var(--icon-brand)" />
+    </svg>
+  );
 }
 
 function neutral(label: string) {
@@ -142,6 +161,64 @@ export function EmptyDoc() {
                 code={`<Empty size="sm" kind="no-data" title="No revenue in 30 days." actions={…} />
 <Empty size="md" kind="no-results" title="No plan matches Annual" description="Clear the filter to see every plan." />
 <Empty size="lg" kind="first-use" title="No invoices yet" description="…" actions={…} />`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Media</h2>
+              <div className={styles.exampleCanvas}>
+                <Empty
+                  kind="no-results"
+                  tile="outlined"
+                  title="No invoice matches these filters"
+                  description="Nothing for Overdue in March. Clear the filters to see every invoice."
+                  actions={neutral("Clear filters")}
+                />
+                <Empty
+                  size="lg"
+                  kind="first-use"
+                  tile="circle"
+                  title="No invoices yet"
+                  description="Send your first invoice to Northwind to see it here."
+                  actions={
+                    <>
+                      <Button size="sm">Create invoice</Button>
+                      {neutral("Import CSV")}
+                    </>
+                  }
+                />
+                <Empty
+                  size="lg"
+                  title="Your inbox is clear"
+                  description="Approvals and agent questions land here when they need you."
+                  media={<TrayIllustration />}
+                />
+                <Empty
+                  kind="permission"
+                  tile="circle"
+                  title="Only Finance admins see revenue"
+                  description="Ask a Finance admin for access to this report."
+                  actions={neutral("Request access")}
+                />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  tile sets the icon tile at md and lg: filled (default), outlined or circle. It does
+                  nothing at sm or when media is set. media takes Avatar, AvatarGroup or a decorative
+                  illustration marked aria-hidden; never a hand-made tile or rings. Something failed to
+                  load? That is not an empty state: use{" "}
+                  <Link href="/components/loaderror" linkAs={NextLink}>
+                    LoadError
+                  </Link>
+                  .
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Empty kind="no-results" tile="outlined" title="No invoice matches these filters" actions={…Clear filters} />
+<Empty size="lg" kind="first-use" tile="circle" title="No invoices yet" actions={<><Button size="sm">Create invoice</Button>…Import CSV</>} />
+<Empty size="lg" title="Your inbox is clear" media={<svg aria-hidden="true" …>…</svg>} />
+<Empty kind="permission" tile="circle" title="Only Finance admins see revenue" actions={…Request access} />`}
               />
             </section>
 

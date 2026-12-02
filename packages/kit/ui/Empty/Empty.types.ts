@@ -7,6 +7,9 @@ export type EmptyKind = "no-data" | "no-results" | "first-use" | "permission";
 /** sm: inside a chart, list or table cell, no heading. md: a card body. lg: a page. */
 export type EmptySize = "sm" | "md" | "lg";
 
+/** The icon tile's look at md and lg. filled is today's tray square; outlined adds a card border; circle is round. */
+export type EmptyTile = "filled" | "outlined" | "circle";
+
 /** Native div attributes the kit sets itself (or replaces with its own prop). */
 type EmptyOwnedKeys = "children" | "title";
 
@@ -20,5 +23,6 @@ export interface EmptyProps extends Omit<ComponentPropsWithoutRef<"div">, EmptyO
   outlined?: boolean;
   kind?: EmptyKind;
   size?: EmptySize;
+  tile?: EmptyTile;
   ref?: Ref<HTMLDivElement>;
 }

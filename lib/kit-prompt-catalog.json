@@ -7201,7 +7201,8 @@
         "A list or table has no rows",
         "A page section has no content yet",
         "A panel needs a centered placeholder with optional actions",
-        "Pick a kind: no-data (nothing in the range), no-results (a filter or search found nothing), first-use (nothing set up yet), permission (the person can't see it)"
+        "Pick a kind: no-data (nothing in the range), no-results (a filter or search found nothing), first-use (nothing set up yet), permission (the person can't see it)",
+        "A featured look for the icon: pick tile outlined (a bordered card square) or circle (round); filled is the default tray square"
       ],
       "doNotUseWhen": [
         "Inline page status — use Alert",
@@ -7213,6 +7214,7 @@
         "Do not invent EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, or EmptyContent",
         "Do not show a failure with Empty — use LoadError",
         "Do not put a primary Button in Empty unless kind is first-use (or size lg on a page)",
+        "Do not draw your own tile or rings in media — use tile; media is for Avatar, AvatarGroup or a decorative illustration",
         "Do not write vague copy like Something went wrong or Nothing here — say what happened, then what to do",
         "Do not use raw hex",
         "Do not use glass, color-mix, or backdrop-blur"
@@ -7236,7 +7238,7 @@
         "media": {
           "type": "slot",
           "required": false,
-          "note": "Custom media slot. Compose kit Avatar or AvatarGroup. Not EmptyMedia."
+          "note": "Custom media slot: kit Avatar/AvatarGroup, or a decorative app illustration marked aria-hidden (an <img alt=\"\"> or an aria-hidden svg in semantic tokens). Replaces the icon tile. Not EmptyMedia."
         },
         "actions": {
           "type": "slot",
@@ -7268,6 +7270,16 @@
           ],
           "default": "md",
           "note": "sm: in a chart, list or table cell. Bare 16px icon and the title as one sentence on one row with no heading, one neutral sm Button. md: a whole card body. 32px icon tile and a title; put card actions in the Card footer. lg: a page. 40px tile, heading-5 title, one primary and up to two neutral Buttons."
+        },
+        "tile": {
+          "type": "enum",
+          "values": [
+            "filled",
+            "outlined",
+            "circle"
+          ],
+          "default": "filled",
+          "note": "The icon tile at md and lg. filled: today's tray square (brand tint for first-use). outlined: surface.card with a border.faint border and shadow.xs. circle: the same fill, round. No effect at sm (no tile) or when media is set."
         }
       }
     },

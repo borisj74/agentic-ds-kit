@@ -6,7 +6,7 @@ import { cx } from "../shared/cx";
 import styles from "./Empty.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { EmptyProps, EmptyKind, EmptySize } from "./Empty.types";
+export type { EmptyProps, EmptyKind, EmptySize, EmptyTile } from "./Empty.types";
 
 const KIND_ICON: Record<EmptyKind, LucideIcon> = {
   "no-data": ChartLine,
@@ -26,6 +26,7 @@ export function Empty({
   outlined = false,
   kind,
   size = "md",
+  tile,
   className,
   ref,
   ...rest
@@ -35,6 +36,8 @@ export function Empty({
   const showIcon = !showMedia && (Boolean(icon) || Boolean(KindIcon));
   const iconSize = ICON_SIZE[size];
   /* first-use is a call to act, not news: it gets no live role. The other kinds are read once. */
+  /* tile only shapes the md and lg tile; sm has no tile and media replaces it. Left out, nothing changes. */
+  const tileLook = showIcon && size !== "sm" && tile && tile !== "filled" ? tile : undefined;
   const role = kind && kind !== "first-use" ? "status" : undefined;
 
   return (
@@ -45,11 +48,20 @@ export function Empty({
       ref={ref}
       data-size={size}
       data-kind={kind}
+      data-tile={tileLook}
       className={cx(styles.root, styles[size], outlined && styles.outlined, className)}
     >
       <div className={styles.lead}>
         {showIcon ? (
-          <div className={cx(styles.mediaWell, kind === "first-use" && styles.brandWell)} aria-hidden>
+          <div
+            className={cx(
+              styles.mediaWell,
+              kind === "first-use" && styles.brandWell,
+              tileLook === "outlined" && styles.outlinedWell,
+              tileLook === "circle" && styles.circleWell,
+            )}
+            aria-hidden
+          >
             {icon ? (
               <LucideByName name={icon} size={iconSize} />
             ) : KindIcon ? (
