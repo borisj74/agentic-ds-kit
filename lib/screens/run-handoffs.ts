@@ -6,7 +6,8 @@ export const runHandoffsDoc: ScreenDoc = {
   label: "Run / Handoffs",
   name: "RunHandoffsScreen",
   contract: contract as ScreenContract,
-  lead:
+  lead: "One multi-agent run as a whole page: a lane per agent, the handoffs between them, and the approval that needs you.",
+  details:
     "One multi-agent run as a whole page: a lane per agent with task cards linked by their handoffs, an approval gate before deploy, and every handoff in a table with Approve on the one that needs you. Import it once, pass the run, its agents and handoffs, and your callbacks; the lanes' popovers, Stop run, loading skeletons and the empty state come with it.",
   usage: `import { RunHandoffsScreen } from "agentic-ds-kit";
 

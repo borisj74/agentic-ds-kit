@@ -32,7 +32,7 @@ export function ShimmerTextDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>ShimmerText</h2>
         <p className={styles.lede}>
-          Animated text for short, indeterminate processing. One piece. Not a Skeleton cousin.
+          Animated text for short, indeterminate processing. Not a Skeleton cousin.
         </p>
       </header>
 

@@ -28,7 +28,7 @@ export function NumberTransitionDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>NumberTransition</h2>
         <p className={styles.lede}>
-          Rolling digits for live metrics and counters. Tabular numerals. One piece. Not a CountUp
+          Rolling digits for live metrics and counters. Tabular numerals. Not a CountUp
           cousin.
         </p>
       </header>

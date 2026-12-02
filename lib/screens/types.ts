@@ -69,7 +69,10 @@ export interface ScreenDoc {
   /** Code name, e.g. "SettingsPreferencesScreen". */
   name: string;
   contract: ScreenContract;
+  /** One or two sentences: what it is. */
   lead: string;
+  /** The rest of what the page says about it, shown under Usage. */
+  details?: string;
   usage: string;
   /** Toolbar names for page states that mean something else on this screen, like empty shown as "Not found". */
   stateLabels?: Partial<Record<ScreenState, string>>;

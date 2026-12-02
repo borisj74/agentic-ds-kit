@@ -161,7 +161,7 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   "app-shell": "Side nav with a workspace switcher, quick actions and a Notifications panel around the page, inset or flat, with a narrow drawer.",
   layouts: "Top bar and side nav, composed from kit components.",
   "billing-schedule": "Next charge, a failed-payment notice, and every charge with its status.",
-  integrations: "Every integration on one page: search and categories, three columns of tiles with a sync switch and a menu, Connect with account, access and permissions, and a Configure panel for mapping, sync rules and activity.",
+  integrations: "Every integration on one page, with Connect, permissions and a Configure panel per tool.",
   "integration-settings": "One integration's status and last sync, the sync error with Retry, sync settings, and Disconnect kept away from Save.",
   settings: "A settings nav in two groups (Workspace, You) beside each section, with a scope line under the title; an index page of two lists at 390.",
   onboarding: "Four setup steps (business, plan, billing, review) with progress, a validation error and a creating state.",

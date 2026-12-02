@@ -80,7 +80,7 @@ export function ScreenView({ slug }: { slug: string }) {
   // ?state=<id> keeps the link shareable; back and forward step through the states picked.
   const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));
   if (!doc) return null;
-  const { label: title, name, contract, lead, usage } = doc;
+  const { label: title, name, contract, lead, details, usage } = doc;
   const related = relatedFor("screen", slug);
   const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}`;
   const propRows = Object.entries(contract.props).map(([prop, spec]) => ({
@@ -140,6 +140,7 @@ export function ScreenView({ slug }: { slug: string }) {
         </Section>
 
         <Section id={`${slug}-usage`} title="Usage">
+          {details ? <p className={playground.body}>{details}</p> : null}
           <CodeBlock code={contract.snippet} />
           <CodeBlock code={usage} />
         </Section>

@@ -286,7 +286,7 @@ export function ChatDoc() {
         <h2 className={styles.heroTitle}>Chat</h2>
         <p className={styles.lede}>
           Assistant panel with a header, a thread, and a composer. Answers can carry figures, a
-          table, a chart, sources and follow-ups. One piece. Not Modal.
+          table, a chart, sources and follow-ups. Not Modal.
         </p>
       </header>
 

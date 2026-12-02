@@ -6,8 +6,9 @@ export const appDirectoryDoc: BlockDoc = {
   label: "App directory",
   name: "AppDirectory",
   contract,
-  lead:
-    "Deprecated: use IntegrationPicker with connectFlow=\"detail\" and showConnected, which this block now renders. Where people find the apps your product works with. Search and filter the catalogue, see what is connected, and open an app to read what it can access before you connect or disconnect it.",
+  lead: "Deprecated: use IntegrationPicker with connectFlow=\"detail\". A catalogue of the apps your product connects to.",
+  details:
+    "Search and filter the catalogue, see what is connected, and open an app to read what it can access before you connect or disconnect it.",
   usage: `import { IntegrationPicker } from "agentic-ds-kit";
 
 // AppDirectory is deprecated; this is what it renders now.

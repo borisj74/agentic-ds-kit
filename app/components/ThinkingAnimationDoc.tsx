@@ -28,7 +28,7 @@ export function ThinkingAnimationDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>ThinkingAnimation</h2>
         <p className={styles.lede}>
-          A calm processing indicator for assistants and short system waits. One piece. Not
+          A calm processing indicator for assistants and short system waits. Not
           LoadingAnimation. Not Spinner.
         </p>
       </header>

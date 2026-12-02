@@ -7,7 +7,8 @@ export const notificationsInboxDoc: ScreenDoc = {
   name: "NotificationsInboxScreen",
   contract: contract as ScreenContract,
   stateLabels: { empty: "All caught up", "needs-attention": "Needs you" },
-  lead:
+  lead: "Every notification on one page, grouped by day, and acted on in place.",
+  details:
     "Every notification on one page: approvals, failed runs, plans, mentions, failed payments and system notes, grouped by day. The header counts what's unread and what needs you, with Mark all read and a settings button. Filter by Needs you, Mentions, Agents or Billing, search, or show unread only. The open notification sits beside the list and you act on it in place: approve or deny, open the run, review the plan, open the customer or reply. Import it once and pass the notifications and your callbacks. Day groups, row menus, the toasts that say what changed, phones, loading, all caught up and filtered empty come with it.",
   usage: `import { NotificationsInboxScreen } from "agentic-ds-kit";
 
