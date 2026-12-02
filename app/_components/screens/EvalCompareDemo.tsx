@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EvalCompareScreen, type EvalCompareScreenProps } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
 import { evalCompareSample } from "../../../packages/kit/ui/EvalCompareScreen/evalCompare.sample";
+import { DEMO_USER } from "./demoUser";
 
 /** The sample props for one page state: the sample stages, loading, empty and error. Default is the results. */
 function frame(state: ScreenState): Partial<EvalCompareScreenProps> {
@@ -28,6 +29,7 @@ export function EvalCompareDemo({ state }: { state: ScreenState }) {
   }, [promoting]);
   return (
     <EvalCompareScreen
+      user={DEMO_USER}
       {...(promoting ? frame("default") : frame(state))}
       onRetry={() => undefined}
       onRunEval={() => undefined}

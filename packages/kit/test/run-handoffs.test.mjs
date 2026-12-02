@@ -149,13 +149,27 @@ describe("RunHandoffsScreen", () => {
     assert.ok(render().includes('aria-label="Show Patch v2 in the lanes"'));
   });
 
-  test("workspace and user reach the app nav brand and account row", () => {
+  test("workspace and user reach the app nav brand and account menu", () => {
     const out = render({ workspace: { name: "Acme Ops" }, user: { name: "Sam Lee", email: "sam@acme.example" } });
     assert.ok(out.includes("Acme Ops"));
-    assert.ok(out.includes("Sam Lee") && out.includes("sam@acme.example"));
+    // The rail's account trigger is the avatar, named by the user; the email shows in the menu header.
+    assert.ok(out.includes("Sam Lee"));
     assert.ok(!out.includes("Alex Morgan"));
     const sample = render();
     assert.ok(sample.includes("Northwind") && sample.includes("Alex Morgan"));
+  });
+
+  test("the app nav is a rail-subnav SideNav with the account menu at its foot", () => {
+    const out = render({ user: { name: "Sam Lee", email: "sam@acme.example" } });
+    assert.match(out, /_railSubnav_/);
+    // Named by the user plus the presence word (the signed-in user reads online).
+    assert.match(out, /aria-label="Sam Lee, Online"[^>]*aria-haspopup="menu"|aria-haspopup="menu"[^>]*aria-label="Sam Lee, Online"/);
+    assert.ok(!out.includes('aria-label="Close"'), "no collapse Toggle on a rail-subnav rail");
+  });
+
+  test("the account trigger shows the user's photo", () => {
+    const out = render({ user: { name: "Sam Lee", email: "sam@acme.example", src: "/faces/sam.jpg" } });
+    assert.ok(out.includes('src="/faces/sam.jpg"'));
   });
 
   test("empty: No handoffs yet, lanes keep the start mark", () => {

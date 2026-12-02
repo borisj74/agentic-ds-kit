@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { WorkflowBuilderScreen, type Workflow } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_WORKFLOW,
   SAMPLE_WORKFLOW_EMPTY,
@@ -23,6 +24,7 @@ export function WorkflowBuilderDemo({ state }: { state: ScreenState }) {
   const [selected, setSelected] = useState<string | null>(state === "detail-open" ? "step_approval" : null);
   return (
     <WorkflowBuilderScreen
+      user={DEMO_USER}
       key={state}
       workflow={workflow}
       onChange={setWorkflow}

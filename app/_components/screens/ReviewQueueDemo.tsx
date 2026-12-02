@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ReviewQueueScreen } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 
 /** Default opens the first item (ready to approve); Blocked opens Globex, whose PO was not found. */
 const OPEN: Partial<Record<ScreenState, string>> = { blocked: "inv-7731" };
@@ -12,6 +13,7 @@ export function ReviewQueueDemo({ state }: { state: ScreenState }) {
   const [open, setOpen] = useState<string | undefined>(OPEN[state]);
   return (
     <ReviewQueueScreen
+      user={DEMO_USER}
       key={state}
       selectedId={open}
       onSelect={setOpen}

@@ -2,6 +2,7 @@
 
 import { RunHandoffsScreen, type RunHandoff, type RunHandoffsRun } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 
 /** Live: the tester reruns the suite; the gate, publish and deploy are still planned. */
 const LIVE_RUN: RunHandoffsRun = {
@@ -54,6 +55,7 @@ export function RunHandoffsDemo({ state }: { state: ScreenState }) {
   const live = state === "live";
   return (
     <RunHandoffsScreen
+      user={DEMO_USER}
       key={state}
       run={live ? LIVE_RUN : undefined}
       handoffs={live ? LIVE_HANDOFFS : undefined}

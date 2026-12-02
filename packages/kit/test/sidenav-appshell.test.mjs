@@ -316,6 +316,30 @@ describe("SideNav closed-rail flyout", { skip }, () => {
   });
 });
 
+describe("SideNav rail-subnav styles", () => {
+  const css = readFile(new URL("../ui/SideNav/SideNav.module.css", import.meta.url), "utf8");
+
+  test("the sub-nav column's start hairline uses border-faint (border-subtle is the canvas colour)", () => {
+    const block = css.slice(css.indexOf(".subnav {"), css.indexOf("}", css.indexOf(".subnav {")));
+    assert.match(block, /border-inline-start: var\(--border-divider\) solid var\(--border-faint\)/);
+  });
+});
+
+describe("screens' shared app nav source", () => {
+  const source = readFile(new URL("../ui/shared/appNav.tsx", import.meta.url), "utf8");
+
+  test("the profile menu: rows with icons, a Switch account radio group, Add account, Sign out in the footer", () => {
+    for (const label of ["View profile", "Account settings", "Documentation", "Add account"]) assert.match(source, new RegExp(`label: "${label}"`));
+    assert.match(source, /heading: "Switch account",\s+selection: "radio"/);
+    assert.match(source, /id: "account-current", label: user\.name, description: user\.email, selected: true/);
+    assert.match(source, /footer=\{\{ action: \{ id: "sign-out", label: "Sign out", icon: "LogOut" \} \}\}/);
+  });
+
+  test("the account trigger carries the photo and the online presence mark", () => {
+    assert.match(source, /src: user\.src, presence: "online"/);
+  });
+});
+
 describe("app-shell pattern source", () => {
   const source = readFile(new URL("../patterns/AppShellPattern/AppShellPattern.tsx", import.meta.url), "utf8");
   const css = readFile(new URL("../patterns/AppShellPattern/AppShellPattern.css", import.meta.url), "utf8");
@@ -335,5 +359,19 @@ describe("app-shell pattern source", () => {
   test("quick actions use the Search icon at md", () => {
     assert.match(source, /size="md"\s+iconStart="Search"/);
     assert.doesNotMatch(source, /iconStart="Zap"/);
+  });
+  test("the account menu is one kit DropdownMenu: avatar trigger on the rail, account card when open", () => {
+    assert.match(source, /triggerStyle=\{rail \? "avatar" : "account"\}/);
+    assert.match(source, /header=\{\{ name, secondary \}\}/);
+    assert.doesNotMatch(source, /app-shell-pattern__account-card/);
+  });
+
+  test("a sign-out menu item becomes the panel footer action", () => {
+    assert.match(source, /const SIGN_OUT = "sign-out"/);
+    assert.match(source, /footer=\{signOut \? \{ action:/);
+  });
+
+  test("a rail-subnav nav shows the brand mark; the workspace switcher stays for the Drawer", () => {
+    assert.match(source, /workspace && nav\.variant !== "rail-subnav"/);
   });
 });

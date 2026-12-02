@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AgentsListScreen, type AgentsListAgent, type AgentsListFilter } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_AGENTS,
   SAMPLE_AGENTS_FAILING,
@@ -45,6 +46,7 @@ export function AgentsListDemo({ state }: { state: ScreenState }) {
   }, [state]);
   return (
     <AgentsListScreen
+      user={DEMO_USER}
       key={state}
       ref={root}
       agents={AGENTS[state] ?? SAMPLE_AGENTS}

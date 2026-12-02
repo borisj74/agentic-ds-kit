@@ -651,7 +651,8 @@
   width: var(--sidenav-width, var(--layout-sidebar));
   min-height: 0;
   padding: var(--space-inset-md) var(--space-inset-sm);
-  border-inline-start: var(--border-divider) solid var(--border-subtle);
+  /* The hairline between the rail and the column: border-faint, the visible rule (border-subtle is the canvas colour). */
+  border-inline-start: var(--border-divider) solid var(--border-faint);
   background: var(--sidenav-background, var(--surface-card));
   color: var(--text-primary);
   overflow-x: hidden;

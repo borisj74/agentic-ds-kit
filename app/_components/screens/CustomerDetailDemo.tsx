@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CustomerDetailScreen, type CustomerDetailTab } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_CUSTOMER,
   SAMPLE_CUSTOMER_PAST_DUE,
@@ -21,6 +22,7 @@ export function CustomerDetailDemo({ state }: { state: ScreenState }) {
   const pastDue = state === "past-due";
   return (
     <CustomerDetailScreen
+      user={DEMO_USER}
       key={state}
       customer={state === "empty" ? null : pastDue ? SAMPLE_CUSTOMER_PAST_DUE : SAMPLE_CUSTOMER}
       invoices={pastDue ? SAMPLE_INVOICES_PAST_DUE : SAMPLE_INVOICES}

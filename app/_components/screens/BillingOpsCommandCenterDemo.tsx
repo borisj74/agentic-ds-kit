@@ -2,6 +2,7 @@
 
 import { BillingOpsCommandCenterScreen } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
+import { DEMO_USER } from "./demoUser";
 import {
   SAMPLE_BILLING_OPS_APPROVALS_CLEARED,
   SAMPLE_BILLING_OPS_INCIDENT,
@@ -12,6 +13,7 @@ export function BillingOpsCommandCenterDemo({ state }: { state: ScreenState }) {
   const allClear = state === "empty";
   return (
     <BillingOpsCommandCenterScreen
+      user={DEMO_USER}
       key={state}
       attention={allClear ? [] : undefined}
       approvals={allClear ? [] : state === "approvals-cleared" ? SAMPLE_BILLING_OPS_APPROVALS_CLEARED : undefined}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuditLogScreen, type AuditLogFilters, type AuditLogRange } from "agentic-ds-kit";
 import type { ScreenState } from "@/lib/screens";
 import { SAMPLE_AUDIT_EVENTS, SAMPLE_AUDIT_RANGE } from "../../../packages/kit/ui/AuditLogScreen/auditLog.sample";
+import { DEMO_USER } from "./demoUser";
 
 const ALL_FILTERS: AuditLogFilters = { actorKind: "all", query: "", actorId: "all", action: "all", resource: "all" };
 
@@ -20,6 +21,7 @@ export function AuditLogDemo({ state }: { state: ScreenState }) {
   const [range, setRange] = useState<AuditLogRange>(SAMPLE_AUDIT_RANGE);
   return (
     <AuditLogScreen
+      user={DEMO_USER}
       key={state}
       events={SAMPLE_AUDIT_EVENTS}
       selectedId={selected}
