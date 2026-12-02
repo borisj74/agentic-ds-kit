@@ -4,63 +4,17 @@ import Link from "next/link";
 import { Breadcrumb } from "agentic-ds-kit";
 import { LayoutsDemo } from "../_components/LayoutsDemo";
 import { PatternPreview } from "../_components/PatternPreview";
+import { RelatedCards } from "../_components/Related";
 import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
 import { patternPrompt } from "@/lib/pattern-prompt";
 import { PATTERN_ITEMS, type PatternSlug } from "@/lib/playground-nav";
-import appShell from "../../packages/kit/contracts/patterns/app-shell.json";
-import billingSchedule from "../../packages/kit/contracts/patterns/billing-schedule.json";
-import dashboard from "../../packages/kit/contracts/patterns/dashboard.json";
-import emptyFirstRun from "../../packages/kit/contracts/patterns/empty-first-run.json";
-import insightStack from "../../packages/kit/contracts/patterns/insight-stack.json";
-import assistantStart from "../../packages/kit/contracts/patterns/assistant-start.json";
-import runDetail from "../../packages/kit/contracts/patterns/run-detail.json";
-import agentActivity from "../../packages/kit/contracts/patterns/agent-activity.json";
-import agentPermissions from "../../packages/kit/contracts/patterns/agent-permissions.json";
-import integrations from "../../packages/kit/contracts/patterns/integrations.json";
-import integrationSettings from "../../packages/kit/contracts/patterns/integration-settings.json";
-import listDetail from "../../packages/kit/contracts/patterns/list-detail.json";
-import onboarding from "../../packages/kit/contracts/patterns/onboarding.json";
-import settings from "../../packages/kit/contracts/patterns/settings.json";
-import settingsForm from "../../packages/kit/contracts/patterns/settings-form.json";
-import signIn from "../../packages/kit/contracts/patterns/sign-in.json";
+import { PATTERN_CONTRACTS } from "@/lib/pattern-contracts";
+import { relatedFor } from "@/lib/related";
 import styles from "./patterns.module.css";
 import playground from "../playground.module.css";
 import { DocPage } from "../_components/DocPage";
-
-interface PatternContract {
-  id: string;
-  add: string;
-  import?: string;
-  intent?: string;
-  copyNote?: string;
-  requires?: string[];
-  contains?: string[];
-  must?: string[];
-  defaults?: string[];
-  snippet?: string;
-}
-
-/** Docs slug → pattern contract. Slugs are the pattern ids. */
-const CONTRACTS: Record<Exclude<PatternSlug, "layouts">, PatternContract> = {
-  dashboard,
-  "settings-form": settingsForm,
-  "list-detail": listDetail,
-  "empty-first-run": emptyFirstRun,
-  "sign-in": signIn,
-  "app-shell": appShell,
-  "billing-schedule": billingSchedule,
-  integrations,
-  "integration-settings": integrationSettings,
-  settings,
-  onboarding,
-  "insight-stack": insightStack,
-  "run-detail": runDetail,
-  "assistant-start": assistantStart,
-  "agent-activity": agentActivity,
-  "agent-permissions": agentPermissions,
-};
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -119,7 +73,8 @@ function ScreenPatternView({
     initialView,
   );
 
-  const contract = CONTRACTS[slug];
+  const contract = PATTERN_CONTRACTS[slug];
+  const related = relatedFor("pattern", slug);
   const usage = [contract.import, "", contract.snippet].filter((line) => line !== undefined).join("\n");
 
   return (
@@ -199,6 +154,15 @@ function ScreenPatternView({
                 </li>
               ))}
             </ul>
+          </section>
+        ) : null}
+
+        {related.length > 0 ? (
+          <section className={styles.section} aria-labelledby={`${slug}-related`}>
+            <h2 id={`${slug}-related`} className={styles.sectionTitle}>
+              Related
+            </h2>
+            <RelatedCards links={related} />
           </section>
         ) : null}
       </article>
