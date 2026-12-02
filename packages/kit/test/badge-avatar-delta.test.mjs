@@ -131,6 +131,13 @@ describe("AvatarGroup", () => {
     assert.match(html, /role="img" aria-label="2 more"|aria-label="2 more"[^>]*role="img"/);
   });
 
+  test("+N shows the whole number, even past one digit at xs", () => {
+    const items = Array.from({ length: 15 }, (_, i) => ({ name: `Person ${i}` }));
+    const html = render(h(kit.AvatarGroup, { items, max: 3, size: "xs" }));
+    assert.match(html, />\+12</);
+    assert.match(html, /aria-label="12 more"/);
+  });
+
   test("xs Avatars in a group show one initial each", () => {
     const items = ["Ana Ruiz", "Ben Cole"].map((name) => ({ name }));
     const html = render(h(kit.AvatarGroup, { items, size: "xs" }));

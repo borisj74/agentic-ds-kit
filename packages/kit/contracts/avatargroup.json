@@ -50,7 +50,7 @@
     "max": {
       "type": "number",
       "default": 3,
-      "note": "how many Avatars to show before +N. If items.length <= max, no count."
+      "note": "how many Avatars to show before +N. If items.length <= max, no count. +N is a circle at the Avatar size and grows into a pill when the number needs more room (e.g. +12 at xs); the full number always shows."
     },
     "ariaLabel": {
       "type": "string",
@@ -78,6 +78,7 @@
     "space.3",
     "space.5",
     "space.6",
+    "space.inset.2xs",
     "type.size.overlineXs",
     "type.size.caption",
     "type.size.bodySm",
