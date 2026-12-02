@@ -17,6 +17,7 @@ export type { SideNavContextValue, SideNavSubNavState } from "./SideNavContext";
 export type {
   SideNavProps,
   SideNavRadius,
+  SideNavMarkSurface,
   SideNavSide,
   SideNavVariant,
   SideNavPresence,

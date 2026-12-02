@@ -12,6 +12,9 @@ export type SideNavSide = "left" | "right";
 
 export type SideNavRadius = "md" | "none";
 
+/** What the brand mark sits on. brand: the filled brand tile (default). none: the rail surface, for a logo in brand colour. */
+export type SideNavMarkSurface = "brand" | "none";
+
 /**
  * `single`: one column that can close to an icon rail. `rail-subnav`: a fixed icon rail plus a
  * second column (`SideNav.SubNav`) with the picked parent's rows. Inside a kit Drawer it is always `single`.
@@ -61,6 +64,8 @@ export interface SideNavProps extends Omit<ComponentPropsWithoutRef<"aside">, Si
   mark?: string;
   /** Icon mark instead of the letter: a Lucide name (e.g. "Receipt"), a Lucide component, or an element. */
   markIcon?: KitIcon;
+  /** What the brand mark sits on. Default brand (the filled tile; pass an onBrand logo). none: the bare logo on the rail surface (pass a logo in brand colour). Goes to SideNav.Brand. */
+  markSurface?: SideNavMarkSurface;
   /** Brand header and close. Default true. Set false when AppHeader already provides brand. */
   showHeader?: boolean;
   /** Rail corners. Default md. Use none when SideNav is flush in an app shell. */
@@ -219,6 +224,8 @@ export interface SideNavBrandProps extends Omit<ComponentPropsWithoutRef<"button
   mark?: ReactNode;
   /** Icon mark: a Lucide name (e.g. "Receipt"), a Lucide component, or an element, on the brand fill. Wins over `mark`. */
   markIcon?: KitIcon;
+  /** What the mark sits on. Default brand: the filled brand tile (pass an onBrand logo). none: the bare logo on the rail surface, no tile (pass a logo in brand colour). */
+  markSurface?: SideNavMarkSurface;
   /** Accessible name of the mark on the closed rail, where it reopens the nav. Default "Open". */
   openLabel?: string;
   ref?: Ref<HTMLButtonElement>;

@@ -26,6 +26,7 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./SideNavDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoLogo } from "../_components/AppShellDemo";
 
 const H = "/components#sidenav";
 
@@ -359,7 +360,8 @@ function masterCode() {
   return [
     "<SideNav",
     '  title="Agentix"',
-    '  mark="A"',
+    "  markIcon={<Logo />}",
+    '  markSurface="none"',
     "  open={open}",
     "  onOpenChange={setOpen}",
     "  groups={groups}",
@@ -367,6 +369,12 @@ function masterCode() {
     "/>",
   ].join("\n");
 }
+
+const SURFACE_CODE = `// none: the bare logo in brand colour on the rail surface
+<SideNav title="Agentix" markIcon={<Logo />} markSurface="none" groups={groups} footer={footer} />
+
+// brand (default): the filled tile, with the logo in the on-brand colour
+<SideNav title="Agentix" markIcon={<Logo onBrand />} markSurface="brand" groups={groups} footer={footer} />`;
 
 const CLOSED_CODE = `<SideNav title="Agentix" mark="A" defaultOpen={false} groups={groups} footer={footer} />`;
 
@@ -620,6 +628,7 @@ function DemoBar({
   defaultOpen,
   showHeader,
   radius,
+  logo,
 }: {
   open?: boolean;
   onOpenChange?: (next: boolean) => void;
@@ -627,11 +636,15 @@ function DemoBar({
   defaultOpen?: boolean;
   showHeader?: boolean;
   radius?: SideNavRadius;
+  /** The product logo: bare (markSurface none) or on the brand tile. Without it the letter mark A. */
+  logo?: SideNavProps["markSurface"];
 }) {
   return (
     <SideNav
       title="Agentix"
       mark="A"
+      markIcon={logo ? <DemoLogo onBrand={logo === "brand"} /> : undefined}
+      markSurface={logo}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
@@ -674,7 +687,7 @@ export function SideNavDoc() {
               <div className={demo.canvas}>
                 <div className={demo.fill}>
                   <Shell side="left">
-                    <DemoBar open={open} onOpenChange={setOpen} side="left" />
+                    <DemoBar open={open} onOpenChange={setOpen} side="left" logo="none" />
                   </Shell>
                 </div>
               </div>
@@ -786,6 +799,35 @@ export function SideNavDoc() {
                 </p>
               </div>
               <CodeBlock code={MOBILE_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Mark surface</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <DemoBar defaultOpen={false} logo="none" />
+                  </Shell>
+                </div>
+              </div>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <DemoBar defaultOpen={false} logo="brand" />
+                  </Shell>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  <code>markSurface=&quot;none&quot;</code> puts the product logo bare on the rail
+                  surface, in brand colour, with no tile behind it. The default{" "}
+                  <code>&quot;brand&quot;</code> keeps the filled brand tile: pass a letter, a Lucide
+                  name or the logo in its on-brand colour. Either way the mark is centred on the icon
+                  axis and reopens the closed rail.
+                </p>
+              </div>
+              <CodeBlock code={SURFACE_CODE} />
             </section>
 
             <section className={styles.example}>

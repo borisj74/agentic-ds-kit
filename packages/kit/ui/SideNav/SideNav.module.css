@@ -91,6 +91,12 @@
   line-height: 1;
 }
 
+/* markSurface="none": the bare logo on the rail surface, no tile. The logo brings its own brand colour. */
+.markSurfaceNone {
+  background: transparent;
+  color: var(--icon-brand);
+}
+
 .markButton {
   appearance: none;
   cursor: pointer;

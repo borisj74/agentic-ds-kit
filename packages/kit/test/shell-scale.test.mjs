@@ -104,6 +104,33 @@ describe("inset spacing (as the SideNav preview)", () => {
   });
 });
 
+describe("bare brand logo (SideNav.Brand markSurface)", () => {
+  test("SideNav.Brand defaults to the brand tile and adds the bare surface only for none", () => {
+    const blocks = read("ui/SideNav/SideNavBlocks.tsx");
+    assert.match(blocks, /markSurface = "brand",/);
+    assert.match(blocks, /markSurface === "none" && styles\.markSurfaceNone/);
+    assert.match(read("ui/SideNav/SideNav.module.css"), /\.markSurfaceNone \{\s*background: transparent;\s*color: var\(--icon-brand\);/);
+    assert.match(read("ui/SideNav/SideNav.tsx"), /markSurface=\{markSurface\}/);
+    const prop = JSON.parse(read("contracts/sidenav.json")).props.markSurface;
+    assert.deepEqual(prop.values, ["brand", "none"]);
+    assert.equal(prop.default, "brand");
+  });
+
+  test("the screens' nav shows the bare Northwind logo, not the onBrand tile", () => {
+    const nav = read("ui/shared/appNav.tsx");
+    assert.match(nav, /markIcon=\{workspace\.icon \?\? <NorthwindLogo \/>\}\s*markSurface="none"/);
+    assert.doesNotMatch(nav, /<NorthwindLogo onBrand/);
+  });
+
+  test("AppShellPattern's closed rail shows the bare workspace logo as the reopen mark", () => {
+    const shell = read("patterns/AppShellPattern/AppShellPattern.tsx");
+    assert.match(shell, /open \? \(\s*<WorkspaceSwitcher workspace=\{workspace\} \/>\s*\) : \(\s*<RailWorkspaceMark/);
+    assert.match(shell, /markSurface=\{workspace\.mark \? "none" : nav\.markSurface\}/);
+    assert.match(shell, /aria-controls=\{shell\?\.railId\}/);
+    assert.match(shell, /markSurface=\{nav\.markSurface\}/);
+  });
+});
+
 describe("no nested surface", () => {
   test("a single-column pattern page is one centred layout-container-md column, no padding of its own", () => {
     for (const [tsx, css, prefix] of [

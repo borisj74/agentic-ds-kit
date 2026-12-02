@@ -606,6 +606,27 @@ function WorkspaceSwitcher({ workspace }: { workspace: AppShellWorkspace }) {
   );
 }
 
+/**
+ * The closed rail's top mark when a workspace is set: the workspace logo, bare on the rail surface
+ * (as in the switcher), centred on the icon axis. SideNav's closed header makes it the one reopen
+ * control and hides the Toggle beside it, as on the screens' nav.
+ */
+function RailWorkspaceMark({ workspace, nav }: { workspace: AppShellWorkspace; nav: AppShellNav }) {
+  const shell = useContext(AppShellContext);
+  const logo = workspace.mark ?? nav.markIcon;
+  return (
+    <SideNavBrand
+      title={workspace.name}
+      mark={logo ? undefined : nav.mark}
+      markIcon={logo}
+      markSurface={workspace.mark ? "none" : nav.markSurface}
+      openLabel="Expand sidebar"
+      aria-expanded={false}
+      aria-controls={shell?.railId}
+    />
+  );
+}
+
 const unreadCount = (items: NotificationItem[]) => items.filter((item) => !item.read).length;
 const NOTIFICATIONS_ROW = "app-shell-notifications";
 
@@ -812,9 +833,20 @@ function ShellPropsNav({
       {showHeader && !inDrawer ? (
         <SideNavHeader>
           {workspace && nav.variant !== "rail-subnav" ? (
-            <WorkspaceSwitcher workspace={workspace} />
+            open ? (
+              <WorkspaceSwitcher workspace={workspace} />
+            ) : (
+              <RailWorkspaceMark workspace={workspace} nav={nav} />
+            )
           ) : (
-            (nav.header ?? <SideNavBrand title={brandTitle(nav.title, subtitle)} mark={nav.mark} markIcon={nav.markIcon} />)
+            (nav.header ?? (
+              <SideNavBrand
+                title={brandTitle(nav.title, subtitle)}
+                mark={nav.mark}
+                markIcon={nav.markIcon}
+                markSurface={nav.markSurface}
+              />
+            ))
           )}
           <NavHeaderToggle />
         </SideNavHeader>

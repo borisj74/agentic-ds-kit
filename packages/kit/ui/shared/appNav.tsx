@@ -244,7 +244,8 @@ function RailHeader({ workspace, railId }: { workspace: AppNavProps["workspace"]
     <SideNavHeader>
       <SideNavBrand
         title={workspace.name}
-        markIcon={workspace.icon ?? <NorthwindLogo onBrand />}
+        markIcon={workspace.icon ?? <NorthwindLogo />}
+        markSurface="none"
         openLabel={EXPAND_LABEL}
         aria-expanded={open ? undefined : false}
         aria-controls={open ? undefined : railId}
