@@ -300,3 +300,40 @@
   line-height: var(--type-line-body);
 }
 
+
+/* Leading mark: a fixed slot so labels line up across cards with or without one. */
+.card .lead {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  color: var(--text-secondary);
+}
+
+.lg.card .lead {
+  min-width: var(--space-8);
+  min-height: var(--space-8);
+}
+
+.card .badge {
+  display: inline-flex;
+}
+
+/* Card focus: the kit canvas-plus-ring on the whole card, like TileGroup, instead of on the circle. */
+.card .radio:has(.input:focus-visible) {
+  box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
+}
+
+.card .radio:has(.input:focus-visible) .control {
+  outline: none;
+}
+
+/* Forced colours drop box-shadow, so keep a system outline there. */
+@media (forced-colors: active) {
+  .card .radio:has(.input:focus-visible) {
+    outline: var(--border-focus-width) solid CanvasText;
+    outline-offset: var(--space-inset-2xs);
+  }
+}

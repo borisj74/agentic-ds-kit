@@ -15,6 +15,42 @@ const PLAN = [
   { value: "pro", label: "Studio Pro" },
 ];
 const PREVIEW = { maxWidth: "20rem", width: "100%", marginInline: "auto" } as const;
+const CARD_PREVIEW = { maxWidth: "var(--grid-width-sm)", width: "100%", marginInline: "auto" } as const;
+
+const ASSIGNEES = [
+  { value: "maya", label: "Maya Chen", description: "maya@northwind.dev", avatar: { src: "/faces/maya-chen.jpg" } },
+  { value: "jordan", label: "Jordan Lee", description: "jordan@northwind.dev", avatar: { src: "/faces/jordan-lee.jpg" } },
+  { value: "iris", label: "Iris Okafor", description: "iris@northwind.dev", avatar: { initials: "IO" } },
+];
+
+const PAYMENT = [
+  {
+    value: "credit",
+    label: "Workspace credit",
+    description: "$240 left",
+    avatar: { src: "/brand/app-icon-512.svg", shape: "square" as const },
+  },
+  {
+    value: "business",
+    label: "Business card ending 4242",
+    description: "Expires 06/28",
+    avatar: { initials: "BC", shape: "square" as const },
+    badge: "Default",
+  },
+  {
+    value: "personal",
+    label: "Personal card ending 1881",
+    description: "Expired 01/26",
+    avatar: { initials: "PC", shape: "square" as const },
+    disabled: true,
+  },
+];
+
+const NOTIFY = [
+  { value: "all", label: "Everything", description: "Every run, comment and mention.", icon: "Bell" },
+  { value: "mentions", label: "Mentions only", description: "When someone names you.", icon: "MessageCircle" },
+  { value: "none", label: "Nothing", description: "Check the inbox yourself.", icon: "Moon" },
+];
 
 function masterCode(size: RadioGroupSize, error: boolean, disabled: boolean) {
   const lines = [
@@ -127,6 +163,69 @@ export function RadioGroupDoc() {
                   (step) =>
                     `<RadioGroup name="plan" legend="Plan (${step})" size="${step}" defaultValue="pro" options={plan} />`,
                 ).join("\n")}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Card with avatars</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                  <RadioGroup name="assignee" legend="Assignee" layout="card" defaultValue="maya" options={ASSIGNEES} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  avatar leads each card with a kit Avatar named by the label. It is decorative: the
+                  label names the option and the description is read after it.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<RadioGroup name="assignee" legend="Assignee" layout="card" defaultValue="maya" options={[\n  { value: "maya", label: "Maya Chen", description: "maya@northwind.dev", avatar: { src: "/faces/maya-chen.jpg" } },\n  { value: "iris", label: "Iris Okafor", description: "iris@northwind.dev", avatar: { initials: "IO" } },\n]} />'
+                }
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Card with brand marks</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                  <RadioGroup name="payment" legend="Payment method" layout="card" defaultValue="business" options={PAYMENT} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  A payment or brand mark is a square Avatar with src. Keep the card type and last
+                  digits in the label so the mark never carries meaning alone.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<RadioGroup name="payment" legend="Payment method" layout="card" defaultValue="business" options={[\n  { value: "business", label: "Business card ending 4242", description: "Expires 06/28", avatar: { src: cardMark, shape: "square" }, badge: "Default" },\n]} />'
+                }
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Card with icons</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                  <RadioGroup name="notify" legend="Notify me about" layout="card" defaultValue="mentions" options={NOTIFY} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  icon takes a Lucide name or component. One leading mark per option: avatar wins
+                  over icon. Need a price? Use TileGroup.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<RadioGroup name="notify" legend="Notify me about" layout="card" defaultValue="mentions" options={[\n  { value: "all", label: "Everything", description: "Every run, comment and mention.", icon: "Bell" },\n  { value: "mentions", label: "Mentions only", description: "When someone names you.", icon: "MessageCircle" },\n]} />'
+                }
               />
             </section>
 

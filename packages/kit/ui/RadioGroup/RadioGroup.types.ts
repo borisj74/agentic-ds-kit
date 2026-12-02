@@ -1,14 +1,27 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { BadgeTone } from "../Badge/Badge.types";
+import type { AvatarShape } from "../Avatar/Avatar.types";
+import type { KitIcon } from "../Button/lucideName";
 
 export type RadioGroupSize = "sm" | "md" | "lg";
 export type RadioGroupOrientation = "vertical" | "horizontal";
 export type RadioGroupLayout = "list" | "card";
 
+/** Leading kit Avatar on a card option. Use shape="square" with src for a brand or payment mark. */
+export interface RadioGroupAvatar {
+  src?: string;
+  initials?: string;
+  shape?: AvatarShape;
+}
+
 export interface RadioGroupOption {
   value: string;
   label: string;
   description?: string;
+  /** layout="card" only. Decorative leading icon; the label names the option. */
+  icon?: KitIcon;
+  /** layout="card" only. Decorative leading kit Avatar named by `label`. Wins over `icon`. */
+  avatar?: RadioGroupAvatar;
   badge?: string;
   badgeTone?: BadgeTone;
   disabled?: boolean;

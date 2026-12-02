@@ -5197,9 +5197,11 @@
       "intent": "Choose exactly one option from a small visible set. Custom circle, not a native radio. One piece.",
       "useWhen": [
         "Two to six mutually exclusive options that should stay visible",
-        "Settings where users compare options side by side"
+        "Settings where users compare options side by side",
+        "A card picker for assignees, payment methods or notification options with a leading avatar, brand mark or icon (layout=card)"
       ],
       "doNotUseWhen": [
+        "A plan or option that needs a price slot — use TileGroup",
         "Long option lists — use Select",
         "Independent booleans — use Checkbox",
         "Instant on/off — use Switch",
@@ -5210,7 +5212,10 @@
         "Do not use a native unstyled radio with accent-color",
         "Do not use raw hex",
         "Do not use for tabbed content — use Tabs",
-        "Do not use for multi-select — use Checkbox"
+        "Do not use for multi-select — use Checkbox",
+        "Do not set both avatar and icon on one option; avatar wins",
+        "Do not put a price in description or badge — use TileGroup",
+        "Do not let a brand mark or avatar carry meaning the label does not say"
       ],
       "props": {
         "describedBy": {
@@ -5288,7 +5293,7 @@
             "card"
           ],
           "default": "list",
-          "note": "card is bordered rows with the radio on the right. Compose Badge via option.badge."
+          "note": "card is bordered rows with the radio on the right, an optional leading avatar or icon, and a kit focus ring on the whole card. Compose Badge via option.badge. Need a price? Use TileGroup."
         }
       }
     },
