@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "../Avatar";
 import { Breadcrumb } from "../Breadcrumb";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
@@ -11,7 +12,7 @@ import { useKitLabels } from "../shared/labels";
 import styles from "./PageHeader.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { PageHeaderProps, PageHeaderOverflowAction } from "./PageHeader.types";
+export type { PageHeaderProps, PageHeaderOverflowAction, PageHeaderAvatar } from "./PageHeader.types";
 
 export function PageHeader({
   title,
@@ -20,6 +21,8 @@ export function PageHeader({
   actions,
   overflowActions,
   tabs,
+  avatar,
+  cover,
   breadcrumbs,
   breadcrumbSeparator,
   breadcrumbMaxItems,
@@ -31,10 +34,17 @@ export function PageHeader({
   const trail = breadcrumbs && breadcrumbs.length >= 2 ? breadcrumbs : undefined;
   // On narrow screens the trail shrinks to one back step: the crumb before the current page.
   const parent = trail ? trail[trail.length - 2] : undefined;
+  // The h1 already names the page, so an avatar of the same name would only repeat it.
+  const avatarRepeatsTitle = avatar ? avatar.name.trim().toLowerCase() === title.trim().toLowerCase() : false;
   const overflow = overflowActions && overflowActions.length > 0 ? overflowActions : undefined;
 
   return (
-    <header {...rest} {...nisthaAttr("pageheader", rest)} ref={ref} className={cx(styles.header, className)}>
+    <header
+      {...rest}
+      {...nisthaAttr("pageheader", rest)}
+      ref={ref}
+      className={cx(styles.header, cover ? styles.withCover : undefined, className)}
+    >
       {trail ? (
         <div className={styles.trail}>
           <div className={styles.trailFull}>
@@ -62,7 +72,20 @@ export function PageHeader({
           ) : null}
         </div>
       ) : null}
+      {cover ? (
+        <div className={styles.cover} aria-hidden="true">
+          {cover}
+        </div>
+      ) : null}
       <div className={styles.row}>
+        {avatar ? (
+          <span
+            className={cx(styles.avatar, avatar.shape === "square" ? styles.avatarSquare : undefined)}
+            aria-hidden={avatarRepeatsTitle ? true : undefined}
+          >
+            <Avatar name={avatar.name} src={avatar.src} initials={avatar.initials} shape={avatar.shape} size="xl" />
+          </span>
+        ) : null}
         <div className={styles.content}>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
           <h1 className={styles.title}>{title}</h1>

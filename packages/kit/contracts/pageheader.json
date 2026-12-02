@@ -2,11 +2,12 @@
   "id": "pageheader",
   "status": "stable",
   "level": "organism",
-  "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, actions, and page Tabs.",
+  "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, actions, page Tabs, a profile Avatar and a decorative cover.",
   "useWhen": [
     "Product page title with optional Breadcrumb trail and actions",
     "Placing primary/secondary Buttons aligned to the page title",
-    "Page title with a search Input and one primary Button on the right"
+    "Page title with a search Input and one primary Button on the right",
+    "Profile or company page title with an Avatar beside it, optionally under a cover image"
   ],
   "doNotUseWhen": [
     "In-card titles — use Section",
@@ -16,6 +17,7 @@
     "Path-only without a page title — use Breadcrumb"
   ],
   "contains": [
+    "avatar",
     "breadcrumb",
     "button",
     "dropdownmenu",
@@ -78,6 +80,17 @@
       "required": false,
       "note": "Kit Tabs, size md, line variant, for the page's views. Rendered under the title row inside the header, so a sticky header keeps them in view."
     },
+    "avatar": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, src?: string, initials?: string, shape?: \"circle\" | \"square\" }",
+      "note": "The person or organisation a profile or company page is about, rendered as kit Avatar size xl (48) beside the title and centred on the title block. circle for people, square for organisations. When name matches the title (trimmed, ignoring case) the Avatar is aria-hidden, since the h1 already names the page; otherwise its name is announced. Below 40rem it stays beside the title; under a cover it keeps its line on the cover edge and the title goes under it."
+    },
+    "cover": {
+      "type": "slot",
+      "required": false,
+      "note": "Decorative image above the title row: an img (alt=\"\"), a picture, or a kit backdrop. PageHeader wraps it in an aria-hidden box three --space-16 tall (two below 40rem) with --radius-media-lg corners and fills it with object-fit cover. With an avatar, the Avatar overlaps the cover's bottom edge by half its height (--space-6) with a --border-width-medium ring in --surface-page. A header inside a Card shows that page-coloured ring against the card."
+    },
     "breadcrumbs": {
       "type": "array",
       "required": false,
@@ -132,7 +145,16 @@
     "type.size.uiXs",
     "type.weight.label",
     "icon.muted",
-    "icon.size.sm"
+    "icon.size.sm",
+    "space.6",
+    "space.12",
+    "space.16",
+    "radius.media.lg",
+    "radius.full",
+    "radius.lg",
+    "border.widthMedium",
+    "surface.page",
+    "surface.muted"
   ],
   "a11y": {
     "element": "header",
@@ -141,7 +163,10 @@
       "Composed Breadcrumb keeps nav aria-label=Breadcrumb",
       "Actions remain keyboard accessible",
       "The narrow back step is a nav named Breadcrumb with a link that names the parent page",
-      "The ⋯ menu trigger is named More actions"
+      "The ⋯ menu trigger is named More actions",
+      "The cover is decorative: its wrapper is aria-hidden and an img in it uses alt=\"\"",
+      "An Avatar whose name repeats the title is aria-hidden; otherwise it keeps its accessible name",
+      "Cover and Avatar are not focusable, so focus order stays trail, actions, more actions, tabs"
     ]
   },
   "doNot": [
@@ -152,7 +177,11 @@
     "Do not put more than one primary Button in actions (an Input or other controls beside it are fine)",
     "Do not put page Tabs under PageHeader by hand — pass them to tabs",
     "Do not uppercase the eyebrow",
-    "Do not put blocks, lists or buttons in subtitle — it is one line of inline content"
+    "Do not put blocks, lists or buttons in subtitle — it is one line of inline content",
+    "Do not put a local avatar or image beside the title — pass avatar",
+    "Do not pick another Avatar size for the page title; PageHeader always uses xl",
+    "Do not put text, links or controls in cover — it is aria-hidden decoration",
+    "Do not use a cover on work pages (lists, settings, dashboards); it is for profile and company pages"
   ],
-  "snippet": "<PageHeader title=\"Invoices\" subtitle=\"Bills sent to customers this quarter.\" breadcrumbs={[{ label: \"Billing\", href: \"#\" }, { label: \"Invoices\" }]} overflowActions={[{ id: \"export\", label: \"Export\", icon: \"Download\", onSelect: () => {} }]} actions={<Button iconStart=\"Plus\">New invoice</Button>} tabs={<Tabs items={[{ id: \"all\", label: \"All\" }, { id: \"overdue\", label: \"Overdue\", count: 3 }]} />} />"
+  "snippet": "<PageHeader title=\"Invoices\" subtitle=\"Bills sent to customers this quarter.\" breadcrumbs={[{ label: \"Billing\", href: \"#\" }, { label: \"Invoices\" }]} overflowActions={[{ id: \"export\", label: \"Export\", icon: \"Download\", onSelect: () => {} }]} actions={<Button iconStart=\"Plus\">New invoice</Button>} tabs={<Tabs items={[{ id: \"all\", label: \"All\" }, { id: \"overdue\", label: \"Overdue\", count: 3 }]} />} />\n<PageHeader title=\"Ana Ruiz\" subtitle=\"@ana · Lisbon\" avatar={{ name: \"Ana Ruiz\", src: \"/ana.jpg\" }} cover={<img src=\"/cover.jpg\" alt=\"\" />} actions={<Button>Message</Button>} />"
 }

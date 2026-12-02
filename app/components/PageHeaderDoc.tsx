@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Users } from "lucide-react";
 import type { BreadcrumbItem } from "agentic-ds-kit";
+import { Badge } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
+import { GridBackground } from "agentic-ds-kit";
 import { PageHeader } from "agentic-ds-kit";
 import type { PageHeaderProps } from "agentic-ds-kit";
 import { Tabs } from "agentic-ds-kit";
@@ -49,6 +51,34 @@ const INVOICES_HEADER: PageHeaderProps = {
         { id: "overdue", label: "Overdue", count: 3 },
         { id: "drafts", label: "Drafts", count: 5 },
         { id: "paid", label: "Paid" },
+      ]}
+    />
+  ),
+};
+
+const PROFILE_HEADER: PageHeaderProps = {
+  title: "Maya Chen",
+  subtitle: "@maya · Product designer · Lisbon",
+  avatar: { name: "Maya Chen", src: "/faces/maya-chen.jpg" },
+  overflowActions: [{ id: "share", label: "Share profile", icon: "Share2", onSelect: () => {} }],
+  actions: <Button iconStart="Pencil">Edit profile</Button>,
+};
+
+const PROFILE_COVER_HEADER: PageHeaderProps = {
+  ...PROFILE_HEADER,
+  breadcrumbs: [
+    { label: "People", href: "#" },
+    { label: "Maya Chen" },
+  ],
+  cover: <GridBackground variant="dots" inverse />,
+  tabs: (
+    <Tabs
+      ariaLabel="Profile views"
+      defaultValue="overview"
+      items={[
+        { id: "overview", label: "Overview" },
+        { id: "activity", label: "Activity" },
+        { id: "settings", label: "Settings" },
       ]}
     />
   ),
@@ -151,6 +181,122 @@ export function PageHeaderDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>User profile</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewPage}>
+                  <PageHeader {...PROFILE_HEADER} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  avatar puts a kit Avatar (always xl) beside the title. Its name matches the title, so
+                  screen readers skip it and hear the h1 once. Put the handle and place in subtitle.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<PageHeader
+  title="Maya Chen"
+  subtitle="@maya · Product designer · Lisbon"
+  avatar={{ name: "Maya Chen", src: "/faces/maya-chen.jpg" }}
+  overflowActions={[{ id: "share", label: "Share profile", icon: "Share2", onSelect: share }]}
+  actions={<Button iconStart="Pencil">Edit profile</Button>}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Profile with cover</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewPage}>
+                  <PageHeader {...PROFILE_COVER_HEADER} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  cover takes a decorative img (alt=&quot;&quot;), picture or backdrop. PageHeader hides it from
+                  screen readers, sets its height and corners, and lifts the avatar onto its bottom edge
+                  with a page-coloured ring. Inside a Card that ring shows in the page colour.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<PageHeader
+  title="Maya Chen"
+  subtitle="@maya · Product designer · Lisbon"
+  breadcrumbs={[{ label: "People", href: "#" }, { label: "Maya Chen" }]}
+  avatar={{ name: "Maya Chen", src: "/faces/maya-chen.jpg" }}
+  cover={<img src="/covers/maya.jpg" alt="" />}
+  actions={<Button iconStart="Pencil">Edit profile</Button>}
+  tabs={<Tabs items={[{ id: "overview", label: "Overview" }, { id: "activity", label: "Activity" }, { id: "settings", label: "Settings" }]} />}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Company page</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewPage}>
+                  <PageHeader
+                    title="Northwind Traders"
+                    subtitle={
+                      <>
+                        <Badge tone="info">Customer</Badge> <Badge>Enterprise</Badge> · Since March 2024
+                      </>
+                    }
+                    avatar={{ name: "Northwind Traders", shape: "square" }}
+                    overflowActions={[{ id: "export", label: "Export", icon: "Download", onSelect: () => {} }]}
+                    actions={
+                      <>
+                        <Button appearance="outline" mode="neutral">Contact</Button>
+                        <Button iconStart="Plus">New invoice</Button>
+                      </>
+                    }
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  An organisation gets shape=&quot;square&quot;. Status Badges go inline in subtitle; keep
+                  one primary Button.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<PageHeader
+  title="Northwind Traders"
+  subtitle={<><Badge tone="info">Customer</Badge> <Badge>Enterprise</Badge> · Since March 2024</>}
+  avatar={{ name: "Northwind Traders", shape: "square" }}
+  overflowActions={[{ id: "export", label: "Export", icon: "Download", onSelect: exportCsv }]}
+  actions={
+    <>
+      <Button appearance="outline" mode="neutral">Contact</Button>
+      <Button iconStart="Plus">New invoice</Button>
+    </>
+  }
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Compact profile on a phone</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewPage} style={{ maxWidth: "24rem" }}>
+                  <PageHeader {...PROFILE_COVER_HEADER} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Below 40rem the cover gets shorter and the title moves under the avatar. The trail
+                  becomes one back step and secondary actions fold into the ⋯ menu. Without a cover the
+                  avatar stays beside the title.
+                </p>
+              </div>
+              <CodeBlock code={"<PageHeader {...profileWithCover} />"} />
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tabs and overflow actions</h2>
               <div className={styles.exampleCanvas}>
