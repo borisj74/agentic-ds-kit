@@ -90,7 +90,16 @@ describe("Avatar", () => {
   test("no presence keeps the plain name", () => {
     const html = render(h(kit.Avatar, { name: "Northwind Traders", shape: "square", size: "xs" }));
     assert.match(html, /aria-label="Northwind Traders"/);
-    assert.match(html, />NT</);
+    assert.match(html, />N</);
+  });
+
+  test("xs shows one initial; sm and up keep two", () => {
+    const xs = render(h(kit.Avatar, { name: "Mary Wu", size: "xs" }));
+    assert.match(xs, /aria-label="Mary Wu"/);
+    assert.match(xs, />M</);
+    assert.ok(!/>MW</.test(xs));
+    assert.match(render(h(kit.Avatar, { name: "Mary Wu", size: "sm" })), />MW</);
+    assert.match(render(h(kit.Avatar, { name: "Wes Wong", initials: "WW", size: "xs" })), />W</);
   });
 
   test("the same name always gets the same tint class", () => {
@@ -120,6 +129,14 @@ describe("AvatarGroup", () => {
     const items = ["A B", "C D", "E F", "G H", "I J"].map((name) => ({ name }));
     const html = render(h(kit.AvatarGroup, { items, max: 3, size: "xs" }));
     assert.match(html, /role="img" aria-label="2 more"|aria-label="2 more"[^>]*role="img"/);
+  });
+
+  test("xs Avatars in a group show one initial each", () => {
+    const items = ["Ana Ruiz", "Ben Cole"].map((name) => ({ name }));
+    const html = render(h(kit.AvatarGroup, { items, size: "xs" }));
+    assert.match(html, />A</);
+    assert.match(html, />B</);
+    assert.ok(!/>AR<|>BC</.test(html));
   });
 });
 

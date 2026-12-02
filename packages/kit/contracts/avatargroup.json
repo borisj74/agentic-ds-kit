@@ -45,7 +45,7 @@
         "xl"
       ],
       "default": "md",
-      "note": "Same scale as Avatar: xs 20, sm 24, md 32, lg 40, xl 48. Breaking: sm, md and lg were 32, 40 and 48."
+      "note": "Same scale as Avatar: xs 20 (one initial per Avatar), sm 24, md 32, lg 40, xl 48. Breaking: sm, md and lg were 32, 40 and 48."
     },
     "max": {
       "type": "number",
