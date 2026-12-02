@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { Badge, Breadcrumb } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
+import { RelatedCards } from "../_components/Related";
 import { CodeBlock } from "../components/CodeBlock";
 import { DocPageExtras } from "../components/DocPageExtras";
 import { blockPrompt } from "@/lib/pattern-prompt";
 import { blockDoc, isDeprecatedBlock } from "@/lib/blocks";
 import { levelLabel } from "@/lib/component-gallery";
 import { componentLabel } from "@/lib/playground-nav";
+import { relatedFor } from "@/lib/related";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
 
@@ -29,6 +31,7 @@ export function BlockView({ slug }: { slug: string }) {
   if (!doc) return null;
   const { label: title, name, contract, lead, usage } = doc;
   const importLine = `import { ${name} } from "agentic-ds-kit";`;
+  const related = relatedFor("block", contract.id);
 
   return (
     <div className={playground.page}>
@@ -119,6 +122,15 @@ export function BlockView({ slug }: { slug: string }) {
             ))}
           </ul>
         </section>
+
+        {related.length > 0 ? (
+          <section className={styles.section} aria-labelledby={`${slug}-related`}>
+            <h2 id={`${slug}-related`} className={styles.sectionTitle}>
+              Related
+            </h2>
+            <RelatedCards links={related} />
+          </section>
+        ) : null}
       </article>
     </div>
   );

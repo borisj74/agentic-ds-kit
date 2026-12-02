@@ -1,0 +1,43 @@
+/* Related pages at the bottom of a component, block, screen or pattern page. */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole card is the link: a kit Card with a link laid over it. */
+.item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border-radius: var(--radius-surface-lg);
+}
+
+.item > :global(article) {
+  width: 100%;
+  min-width: 0;
+  transition: background-color var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.item:hover > :global(article) {
+  background-color: var(--bg-control-hover);
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.hit:focus-visible {
+  outline: var(--border-focus-width) solid var(--line-focus);
+  outline-offset: var(--space-px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item > :global(article) {
+    transition: none;
+  }
+}

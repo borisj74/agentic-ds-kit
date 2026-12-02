@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { Badge, Breadcrumb, Table } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
+import { RelatedCards } from "../_components/Related";
 import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { screenPrompt } from "@/lib/pattern-prompt";
 import { screenDoc, type ScreenState } from "@/lib/screens";
 import { componentLabel } from "@/lib/playground-nav";
+import { relatedFor } from "@/lib/related";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
 
@@ -78,6 +80,7 @@ export function ScreenView({ slug }: { slug: string }) {
   const [state, pickState] = usePreviewState(stateItems.map((item) => item.id));
   if (!doc) return null;
   const { label: title, name, contract, lead, usage } = doc;
+  const related = relatedFor("screen", slug);
   const frameUrl = (id: string, mode: string) => `/frame/screens/${id}?mode=${mode}&state=${state}`;
   const propRows = Object.entries(contract.props).map(([prop, spec]) => ({
     prop: <code>{prop}</code>,
@@ -186,6 +189,12 @@ export function ScreenView({ slug }: { slug: string }) {
             ))}
           </ul>
         </Section>
+
+        {related.length > 0 ? (
+          <Section id={`${slug}-related`} title="Related">
+            <RelatedCards links={related} />
+          </Section>
+        ) : null}
       </article>
     </div>
   );
