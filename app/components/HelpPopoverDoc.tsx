@@ -5,27 +5,20 @@ import { Button } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { HelpPopover } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
-import type { HelpPopoverPlacement } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
-
-const PLACEMENTS: HelpPopoverPlacement[] = ["top", "bottom", "left", "right"];
 
 const HELP =
   "We use this date on the PDF. It does not change when payment is recorded.";
 
-function masterCode(placement: HelpPopoverPlacement) {
-  return `<HelpPopover title="Invoice date" content="${HELP}" placement="${placement}">
+const MASTER_CODE = `<HelpPopover title="Invoice date" content="${HELP}" placement="bottom">
   <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
 </HelpPopover>`;
-}
 
 export function HelpPopoverDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [placement, setPlacement] = useState<HelpPopoverPlacement>("bottom");
 
   return (
     <div>
@@ -43,7 +36,7 @@ export function HelpPopoverDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Hover, focus, or click the help control. Pick a placement side.
+            Hover, focus, or click the help control. The panel opens below it.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -52,13 +45,10 @@ export function HelpPopoverDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <HelpPopover title="Invoice date" content={HELP} placement={placement}>
+                <HelpPopover title="Invoice date" content={HELP} placement="bottom">
                   <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
                 </HelpPopover>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Placement" options={PLACEMENTS} value={placement} onChange={setPlacement} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -69,7 +59,7 @@ export function HelpPopoverDoc() {
                   closes only the help panel, never the Popover or Modal it sits in.
                 </p>
               </div>
-              <CodeBlock code={masterCode(placement)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -88,6 +78,47 @@ export function HelpPopoverDoc() {
               <CodeBlock
                 code={`<HelpPopover content="Turn this on to email a receipt after each payment.">
   <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
+</HelpPopover>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Placement</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <HelpPopover content="Opens above the control." placement="top">
+                    <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens above" />
+                  </HelpPopover>
+                  <HelpPopover content="Opens below the control." placement="bottom">
+                    <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens below" />
+                  </HelpPopover>
+                  <HelpPopover content="Opens to the left of the control." placement="left">
+                    <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens left" />
+                  </HelpPopover>
+                  <HelpPopover content="Opens to the right of the control." placement="right">
+                    <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens right" />
+                  </HelpPopover>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover each control to see its side. Keep bottom by default; pick top near the page
+                  end and left or right beside a label in a tight row. It flips when there is no room.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<HelpPopover content="Opens above the control." placement="top">
+  <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens above" />
+</HelpPopover>
+<HelpPopover content="Opens below the control." placement="bottom">
+  <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens below" />
+</HelpPopover>
+<HelpPopover content="Opens to the left of the control." placement="left">
+  <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens left" />
+</HelpPopover>
+<HelpPopover content="Opens to the right of the control." placement="right">
+  <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help, opens right" />
 </HelpPopover>`}
               />
             </section>

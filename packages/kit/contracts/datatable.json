@@ -110,6 +110,7 @@
     "rest": "div"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "surface.elevated",
     "surface.muted",

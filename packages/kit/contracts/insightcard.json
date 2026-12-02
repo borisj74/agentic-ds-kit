@@ -117,6 +117,7 @@
     "rest": "article"
   },
   "tokens": [
+    "shadow.xs",
     "type.line.uiLg",
     "type.line.uiMd",
     "type.size.uiLg",

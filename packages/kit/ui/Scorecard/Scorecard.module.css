@@ -9,6 +9,8 @@
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   background: var(--surface-card);
+  /* Resting card shadow, decorative only; the border carries the edge. Inside a Card it is none. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   text-align: start;
 }
@@ -51,6 +53,7 @@
 .plain {
   border: 0;
   background: none;
+  box-shadow: none;
 }
 
 .sparkline {

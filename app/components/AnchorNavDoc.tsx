@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { AnchorNav } from "agentic-ds-kit";
-import type { AnchorNavVariant } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import demo from "./AnchorNavDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
-
-const VARIANTS: AnchorNavVariant[] = ["rail", "menu"];
 
 const RAIL = [
   { id: "anchor-demo-details", label: "Details" },
@@ -48,7 +44,6 @@ function Sections({ ids }: { ids: readonly { id: string; label: string }[] }) {
 
 export function AnchorNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [variant, setVariant] = useState<AnchorNavVariant>("rail");
 
   return (
     <div>
@@ -66,8 +61,8 @@ export function AnchorNavDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Scroll the page beside the rail, or open the menu. The current row keeps the caret and
-            the strong line.
+            The rail beside a scrolling page. The current row keeps the caret and the strong line.
+            Variants shows the menu.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -76,21 +71,11 @@ export function AnchorNavDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {variant === "menu" ? (
-                  <div className={demo.stageMenu}>
-                    <AnchorNav variant="menu" items={[...MENU]} offset={8} />
-                    <Sections ids={MENU} />
-                  </div>
-                ) : (
-                  <div className={demo.stage}>
-                    <AnchorNav items={[...RAIL]} offset={8} />
-                    <Sections ids={RAIL} />
-                  </div>
-                )}
+                <div className={demo.stage}>
+                  <AnchorNav items={[...RAIL]} offset={8} />
+                  <Sections ids={RAIL} />
+                </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

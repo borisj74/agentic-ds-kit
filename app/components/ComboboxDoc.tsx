@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Combobox, Field } from "agentic-ds-kit";
-import type { ComboboxSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: ComboboxSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const CITIES = [
   { value: "amsterdam", label: "Amsterdam" },
@@ -23,7 +20,6 @@ const CITIES = [
 
 export function ComboboxDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ComboboxSize>("md");
   const [city, setCity] = useState("");
   const [asyncCity, setAsyncCity] = useState("");
   const [options, setOptions] = useState<typeof CITIES>([]);
@@ -63,7 +59,6 @@ export function ComboboxDoc() {
                   <Field label="City" htmlFor="combobox-city">
                     <Combobox
                       id="combobox-city"
-                      size={size}
                       placeholder="Search cities"
                       options={CITIES}
                       value={city}
@@ -72,9 +67,6 @@ export function ComboboxDoc() {
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -163,6 +155,36 @@ export function ComboboxDoc() {
                 </p>
               </div>
               <CodeBlock code={'<Combobox id="label" allowCustomValue options={labels} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="City, small" htmlFor="combobox-size-sm">
+                    <Combobox id="combobox-size-sm" size="sm" placeholder="Search cities" options={CITIES} />
+                  </Field>
+                  <Field label="City, medium" htmlFor="combobox-size-md">
+                    <Combobox id="combobox-size-md" size="md" placeholder="Search cities" options={CITIES} />
+                  </Field>
+                  <Field label="City, large" htmlFor="combobox-size-lg">
+                    <Combobox id="combobox-size-lg" size="lg" placeholder="Search cities" options={CITIES} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in filter rows and dense tables, md in most forms, and lg in roomy forms. Match the
+                  size of the Buttons and Inputs in the same row.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<Combobox id="city-sm" size="sm" placeholder="Search cities" options={cities} />',
+                  '<Combobox id="city-md" size="md" placeholder="Search cities" options={cities} />',
+                  '<Combobox id="city-lg" size="lg" placeholder="Search cities" options={cities} />',
+                ].join("\n")}
+              />
             </section>
           </div>
         )}

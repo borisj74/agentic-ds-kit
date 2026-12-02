@@ -2,30 +2,17 @@
 
 import { useState } from "react";
 import { ShimmerText } from "agentic-ds-kit";
-import type { ShimmerTextSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
-const SIZES: ShimmerTextSize[] = ["sm", "md", "lg"];
-const SPEEDS = ["slow", "normal", "fast"] as const;
-
-type NamedSpeed = (typeof SPEEDS)[number];
-
-function masterCode(size: ShimmerTextSize, speed: NamedSpeed) {
-  const lines = ["<ShimmerText"];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (speed !== "normal") lines.push(`  speed="${speed}"`);
-  lines.push(">", "  Generating response…", "</ShimmerText>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ShimmerText>
+  Generating response…
+</ShimmerText>`;
 
 export function ShimmerTextDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ShimmerTextSize>("md");
-  const [speed, setSpeed] = useState<NamedSpeed>("normal");
 
   return (
     <div>
@@ -42,7 +29,7 @@ export function ShimmerTextDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size and speed to preview the shimmer treatment.
+            One processing line at md and normal speed. Variants shows sm, md and lg.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -51,14 +38,8 @@ export function ShimmerTextDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ShimmerText size={size} speed={speed}>
-                  Generating response…
-                </ShimmerText>
+                <ShimmerText>Generating response…</ShimmerText>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Speed" options={SPEEDS} value={speed} onChange={setSpeed} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -68,7 +49,7 @@ export function ShimmerTextDoc() {
                   brief. Not a skeleton block.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, speed)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

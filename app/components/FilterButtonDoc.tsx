@@ -2,31 +2,21 @@
 
 import { useState } from "react";
 import { FilterButton } from "agentic-ds-kit";
-import type { FilterButtonSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: FilterButtonSize[] = ["sm", "md", "lg"];
-
-function masterCode(size: FilterButtonSize, applied: boolean, open: boolean, disabled: boolean) {
-  const lines = ["<FilterButton"];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (applied) lines.push("  count={2}");
+function masterCode(open: boolean) {
+  const lines = ["<FilterButton", "  count={2}"];
   if (open) lines.push("  open");
-  if (disabled) lines.push("  disabled");
   lines.push("  onClick={() => {}}", ">", "  Status", "</FilterButton>");
   return lines.join("\n");
 }
 
 export function FilterButtonDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<FilterButtonSize>("md");
-  const [applied, setApplied] = useState(true);
   const [open, setOpen] = useState(false);
-  const [disabled, setDisabled] = useState(false);
   const [statusOn, setStatusOn] = useState(true);
 
   return (
@@ -45,7 +35,7 @@ export function FilterButtonDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Status filter. Size, applied count, open, and disabled live in the panel.
+            Status filter with two values applied. Click it to open. Variants shows the other states.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -55,26 +45,13 @@ export function FilterButtonDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <FilterButton
-                  size={size}
-                  count={applied ? 2 : 0}
+                  count={2}
                   open={open}
-                  disabled={disabled}
                   onClick={() => setOpen((current) => !current)}
                 >
                   Status
                 </FilterButton>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Applied", checked: applied, onChange: setApplied },
-                    { label: "Open", checked: open, onChange: setOpen },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -84,7 +61,7 @@ export function FilterButtonDoc() {
                   Count; do not invent a split button.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, applied, open, disabled)} />
+              <CodeBlock code={masterCode(open)} />
             </DocNotes>
           </div>
         ) : (
@@ -119,6 +96,28 @@ export function FilterButtonDoc() {
                 <p className={styles.usageBody}>Same secondary chrome when applied. Count shows how many, in the primary colour.</p>
               </div>
               <CodeBlock code={'<FilterButton count={1}>Status</FilterButton>\n<FilterButton count={3}>Owner</FilterButton>'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <FilterButton size="sm">Status</FilterButton>
+                  <FilterButton size="md">Status</FilterButton>
+                  <FilterButton size="lg">Status</FilterButton>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the size of the controls beside it. Use sm in dense table toolbars, md for most
+                  lists and lg next to large inputs.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<FilterButton size="sm">Status</FilterButton>\n<FilterButton size="md">Status</FilterButton>\n<FilterButton size="lg">Status</FilterButton>'
+                }
+              />
             </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Value and on/off</h2>

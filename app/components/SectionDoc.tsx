@@ -13,9 +13,7 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
-const SIZES: SectionSize[] = ["sm", "md", "lg"];
 const MASTER_TITLE = "Recent activity";
 const MASTER_DESCRIPTION = "Last 30 days";
 const COLUMNS = [
@@ -47,33 +45,17 @@ const METRICS = [
   },
 ];
 
-function masterCode(
-  size: SectionSize,
-  showDescription: boolean,
-  showActions: boolean,
-  collapsible: boolean,
-) {
-  const buttonSize = size === "lg" ? "md" : "sm";
-  const lines = ["<Section", `  title="${MASTER_TITLE}"`];
-  if (showDescription) lines.push(`  description="${MASTER_DESCRIPTION}"`);
-  lines.push(`  size="${size}"`);
-  if (collapsible) lines.push("  collapsible");
-  if (showActions) {
-    lines.push(`  actions={<Button appearance="outline" mode="neutral" size="${buttonSize}">View all</Button>}`);
-  }
-  lines.push(">");
-  lines.push("  <Table columns={columns} rows={rows} />");
-  lines.push("</Section>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Section
+  title="Recent activity"
+  description="Last 30 days"
+  size="md"
+  actions={<Button appearance="outline" mode="neutral" size="sm">View all</Button>}
+>
+  <Table columns={columns} rows={rows} />
+</Section>`;
 
 export function SectionDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SectionSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showActions, setShowActions] = useState(true);
-  const [collapsible, setCollapsible] = useState(false);
-  const buttonSize = size === "lg" ? "md" : "sm";
 
   return (
     <div>
@@ -92,7 +74,7 @@ export function SectionDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, collapse, description, and actions. Body is kit Table.
+            Medium size with a description and one action. Body is kit Table. Variants shows collapsible and other sizes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -103,31 +85,17 @@ export function SectionDoc() {
               <div className={styles.canvas}>
                 <Section
                   title={MASTER_TITLE}
-                  description={showDescription ? MASTER_DESCRIPTION : undefined}
-                  size={size}
-                  collapsible={collapsible}
+                  description={MASTER_DESCRIPTION}
+                  size="md"
                   actions={
-                    showActions ? (
-                      <Button appearance="outline" mode="neutral" size={buttonSize}>
-                        View all
-                      </Button>
-                    ) : undefined
+                    <Button appearance="outline" mode="neutral" size="sm">
+                      View all
+                    </Button>
                   }
                 >
                   <Table columns={COLUMNS} rows={ROWS} />
                 </Section>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="Structure"
-                  items={[
-                    { label: "Collapsible", checked: collapsible, onChange: setCollapsible },
-                    { label: "Description", checked: showDescription, onChange: setShowDescription },
-                    { label: "Actions", checked: showActions, onChange: setShowActions },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -141,7 +109,7 @@ export function SectionDoc() {
                   Accordion. Actions must be kit Buttons.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showActions, collapsible)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

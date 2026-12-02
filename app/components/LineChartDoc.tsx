@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { LineChart } from "agentic-ds-kit";
-import type { LineChartVariant } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
-
-const VARIANTS: LineChartVariant[] = ["area", "line"];
 
 const SAMPLE = [
   { label: "Mon", value: 1240 },
@@ -57,29 +53,18 @@ const PLAN_SERIES = [
   { label: "Enterprise", data: [0, 0, 40, 60, 90, 120, 160, 190, 240] },
 ];
 
-function masterCode(variant: LineChartVariant, showGrid: boolean) {
-  const lines = [
-    "<LineChart",
-    '  title="Weekly active users"',
-    '  description="Daily average, last 7 days"',
-  ];
-  if (variant !== "area") lines.push(`  variant="${variant}"`);
-  if (!showGrid) lines.push("  showGrid={false}");
-  lines.push(
-    "  data={[",
-    "    { label: 'Mon', value: 1240 },",
-    "    { label: 'Tue', value: 1380 },",
-    "  ]}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<LineChart
+  title="Weekly active users"
+  description="Daily average, last 7 days"
+  data={[
+    { label: 'Mon', value: 1240 },
+    { label: 'Tue', value: 1380 },
+  ]}
+/>`;
 
 export function LineChartDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [replay, setReplay] = useState(0);
-  const [variant, setVariant] = useState<LineChartVariant>("area");
-  const [showGrid, setShowGrid] = useState(true);
   const [compare, setCompare] = useState(false);
 
   return (
@@ -99,7 +84,7 @@ export function LineChartDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle area or line, and grid. One series over time.
+            One series over time, as an area with the grid. Variants shows line, multiple series and more.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -112,21 +97,10 @@ export function LineChartDoc() {
                   <LineChart
                     title="Weekly active users"
                     description="Daily average, last 7 days"
-                    variant={variant}
-                    showGrid={showGrid}
                     data={SAMPLE}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-                <SwitchControl
-                  label="Display"
-                  items={[
-                    { label: "Grid", checked: showGrid, onChange: setShowGrid },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -136,7 +110,7 @@ export function LineChartDoc() {
                   the path; line keeps the stroke only.
                 </p>
               </div>
-              <CodeBlock code={masterCode(variant, showGrid)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

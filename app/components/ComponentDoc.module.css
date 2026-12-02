@@ -123,15 +123,12 @@
 .layout {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(var(--space-16) * 5 + var(--space-10));
   padding: var(--space-6);
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   background: var(--bg-canvas);
-}
-
-.layout:not(:has(.panel)) {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .canvas {
@@ -151,18 +148,21 @@
   min-height: calc(var(--space-16) * 9);
 }
 
-/* With a Controls panel the canvas takes the remaining width and the panel gets its own
-   sidebar-wide column, so the panel never covers the component. */
-.layout:has(.panel) {
-  grid-template-columns: minmax(0, 1fr) var(--layout-sidebar);
-  column-gap: var(--space-6);
-  container-type: inline-size;
+/* The component with its demo actions (DemoActions) under it, centered in the canvas. Wide
+   components still fill the width. */
+.canvasStack {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
 }
 
-/* One track that can shrink below its content, so wide content (Table) scrolls inside its own
-   wrapper instead of spilling into the panel column. */
-.layout:has(.panel) .canvas {
-  grid-template-columns: minmax(0, 1fr);
+.demoActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
 }
 
 .previewFill {
@@ -207,86 +207,6 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-}
-
-.panel {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-  z-index: 1;
-  display: grid;
-  gap: var(--space-4);
-  width: var(--layout-sidebar);
-  margin: 0;
-  padding: var(--space-4);
-  border: var(--border-width-thin) solid color-mix(in srgb, var(--border-faint) 55%, transparent);
-  border-radius: var(--radius-surface-md);
-  background: var(--bg-surface);
-}
-
-.panelGroup {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.panelLabel {
-  font-family: var(--font-sans);
-  font-size: var(--type-size-overline);
-  font-weight: var(--type-weight-overline);
-  letter-spacing: var(--type-tracking-overline);
-  color: var(--text-secondary);
-}
-
-.sizeGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.sizeTab {
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.sizeTabActive {
-  background: var(--surface-muted);
-  color: var(--text-primary);
-}
-
-.sizeTab:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.radioList {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.radio {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-sans);
-  font-size: var(--type-size-body-sm);
-  color: var(--text-primary);
-  text-transform: capitalize;
-  cursor: pointer;
-}
-
-.radio input {
-  accent-color: var(--action-primary);
 }
 
 .docs {
@@ -525,43 +445,6 @@
   border-radius: var(--radius-control-sm);
 }
 
-/* Wraps the master render in the Stage Preview tab. The Controls toggle only shows on small
-   screens. The toggle is a kit Button, whose own `.button { display: inline-flex }` is one class
-   too, so a single-class rule here only wins when this sheet loads later. Production bundles can
-   put the Button sheet last, so both toggle rules carry the host class to win on specificity. */
-.controlsHost {
-  position: relative;
-}
-
-.controlsHost > .controlsToggle {
-  display: none;
-}
-
-/* The doc's panel inside the bottom Drawer: the Drawer is the frame, so the panel drops its own. */
-.controlsDrawer .panel {
-  width: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-
-/* When the preview area itself is narrow (side nav or Theme panel open), the panel drops under
-   the canvas instead of squeezing it. */
-@container (max-width: 48rem) {
-  .canvas {
-    grid-column: 1 / -1;
-  }
-
-  .panel {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: auto;
-    margin-top: var(--space-4);
-  }
-}
-
 @media (max-width: 860px) {
   .layout {
     display: flex;
@@ -577,34 +460,6 @@
     min-height: calc(var(--space-16) * 3);
   }
 
-  /* .layout is a flex column here: the panel sits full width under the canvas. */
-  .panel {
-    align-self: stretch;
-    width: auto;
-    margin-top: var(--space-4);
-  }
-
-  /* In the Stage Preview tab the panel opens in a bottom Drawer from a toggle in the canvas
-     corner. The canvas keeps a toggle-high band clear at the top so the toggle covers nothing. */
-  .controlsHost > .controlsToggle {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    z-index: 2;
-    display: inline-flex;
-  }
-
-  .controlsHost .layout:has(> .panel) > :first-child {
-    padding-top: calc(var(--space-10) + var(--space-3));
-  }
-
-  .controlsHost .panel {
-    display: none;
-  }
-
-  .controlsDrawer .panel {
-    display: grid;
-  }
 }
 
 
@@ -685,7 +540,7 @@
   order: 4;
 }
 
-/* Stage Preview tab: only the doc's master render (canvas, and its controls panel if any). */
+/* Stage Preview tab: only the doc's master render (the centered canvas). */
 .previewHost .masterHeader,
 .previewHost .docs,
 .previewHost .variants,
@@ -716,12 +571,7 @@
   background: var(--surface-card);
 }
 
-/* Open contained overlay (Modal): the scrim fills the rounded preview, and the
-   controls panel stays above it so size and state still change live. */
+/* Open contained overlay (Modal): the scrim fills the rounded preview. */
 .layout:has([aria-modal="true"]) {
   overflow: clip;
-}
-
-.layout:has([aria-modal="true"]) .panel {
-  z-index: calc(var(--z-overlay) + 1);
 }

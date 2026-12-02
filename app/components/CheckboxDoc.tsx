@@ -7,48 +7,25 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: CheckboxSize[] = ["sm", "md", "lg"];
-const LABEL_MODES = ["labeled", "unlabeled"] as const;
-
-type LabelMode = (typeof LABEL_MODES)[number];
 
 const MASTER_LABEL = "Send me product updates";
 const MASTER_ARIA = "Select row";
 
-function masterCode(
-  size: CheckboxSize,
-  checked: boolean,
-  indeterminate: boolean,
-  error: boolean,
-  disabled: boolean,
-  labeled: boolean,
-) {
-  const lines = ["<Checkbox", '  id="updates"', `  size="${size}"`];
-  if (labeled) {
-    lines.push(`  label="${MASTER_LABEL}"`);
-  } else {
-    lines.push(`  ariaLabel="${MASTER_ARIA}"`);
-  }
-  lines.push(`  checked={${checked}}`);
-  if (indeterminate) lines.push("  indeterminate");
-  if (error) lines.push("  error");
-  if (disabled) lines.push("  disabled");
-  lines.push("  onChange={() => {}}");
-  lines.push("/>");
-  return lines.join("\n");
+function masterCode(checked: boolean) {
+  return `<Checkbox
+  id="updates"
+  size="md"
+  label="${MASTER_LABEL}"
+  checked={${checked}}
+  onChange={() => {}}
+/>`;
 }
 
 export function CheckboxDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CheckboxSize>("md");
-  const [labelMode, setLabelMode] = useState<LabelMode>("labeled");
   const [checked, setChecked] = useState(false);
-  const [indeterminate, setIndeterminate] = useState(false);
-  const [error, setError] = useState(false);
-  const [disabled, setDisabled] = useState(false);
-  const labeled = labelMode === "labeled";
 
   return (
     <div>
@@ -65,7 +42,7 @@ export function CheckboxDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, label, and states to preview every Checkbox combination.
+            A medium labeled Checkbox. Click it to check it. Variants shows sizes, unlabeled and every state.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -77,30 +54,13 @@ export function CheckboxDoc() {
                 <div className={styles.previewRow}>
                   <Checkbox
                     id="master-checkbox"
-                    size={size}
+                    size="md"
                     checked={checked}
                     onChange={setChecked}
-                    indeterminate={indeterminate}
-                    error={error}
-                    disabled={disabled}
-                    label={labeled ? MASTER_LABEL : undefined}
-                    ariaLabel={labeled ? undefined : MASTER_ARIA}
+                    label={MASTER_LABEL}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Label" options={LABEL_MODES} value={labelMode} onChange={setLabelMode} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Checked", checked: checked, onChange: setChecked },
-                    { label: "Indeterminate", checked: indeterminate, onChange: setIndeterminate },
-                    { label: "Error", checked: error, onChange: setError },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -110,7 +70,7 @@ export function CheckboxDoc() {
                   parent that reflects mixed children.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, checked, indeterminate, error, disabled, labeled)} />
+              <CodeBlock code={masterCode(checked)} />
             </DocNotes>
           </div>
         ) : (

@@ -204,15 +204,6 @@ export function FieldDoc() {
                   </Card>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Usage">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Compose</span>
-                  <p className={styles.usageBody}>
-                    Field wraps one control. FieldSet is the legend group. Card is the chrome. Do not
-                    add Form or FieldLabel.
-                  </p>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -220,6 +211,11 @@ export function FieldDoc() {
                 <p className={styles.usageBody}>
                   Use Field for a labeled control. Use FieldSet when a legend wraps related fields.
                   settings-form is the page pattern.
+                </p>
+                <h3 className={styles.usageTitle}>Compose</h3>
+                <p className={styles.usageBody}>
+                  Field wraps one control. FieldSet is the legend group. Card is the chrome. Do not
+                  add Form or FieldLabel.
                 </p>
               </div>
               <CodeBlock code={MASTER_CODE} />

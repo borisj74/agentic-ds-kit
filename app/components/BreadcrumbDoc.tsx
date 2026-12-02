@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 import { Breadcrumb } from "agentic-ds-kit";
-import type { BreadcrumbItem, BreadcrumbSeparator } from "agentic-ds-kit";
+import type { BreadcrumbItem } from "agentic-ds-kit";
 import { PageHeader } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
-
-const SEPARATORS: BreadcrumbSeparator[] = ["chevron", "slash"];
 
 const BASIC_ITEMS: BreadcrumbItem[] = [
   { label: "Home", href: "#" },
@@ -23,14 +20,6 @@ const HOME_ICON_ITEMS: BreadcrumbItem[] = [
   { label: "Dashboard" },
 ];
 
-const COLLAPSED_ITEMS: BreadcrumbItem[] = [
-  { label: "Home", href: "#" },
-  { label: "Dashboard", href: "#" },
-  { label: "Projects", href: "#" },
-  { label: "Aurora", href: "#" },
-  { label: "Settings" },
-];
-
 const SIX_ITEMS: BreadcrumbItem[] = [
   { label: "Home", href: "#" },
   { label: "Dashboard", href: "#" },
@@ -40,31 +29,8 @@ const SIX_ITEMS: BreadcrumbItem[] = [
   { label: "Settings" },
 ];
 
-function itemsCode(items: BreadcrumbItem[]): string {
-  const inner = items
-    .map((item) =>
-      item.href
-        ? `{ label: "${item.label}", href: "${item.href}" }`
-        : `{ label: "${item.label}" }`,
-    )
-    .join(", ");
-  return `[${inner}]`;
-}
-
-function masterCode(separator: BreadcrumbSeparator, collapsed: boolean): string {
-  const items = collapsed ? COLLAPSED_ITEMS : BASIC_ITEMS;
-  const lines = ["<Breadcrumb", `  items={${itemsCode(items)}}`];
-  if (separator !== "chevron") lines.push(`  separator="${separator}"`);
-  if (collapsed) lines.push("  maxItems={3}");
-  lines.push("/>");
-  return lines.join("\n");
-}
-
 export function BreadcrumbDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [separator, setSeparator] = useState<BreadcrumbSeparator>("chevron");
-  const [collapsed, setCollapsed] = useState(false);
-  const items = collapsed ? COLLAPSED_ITEMS : BASIC_ITEMS;
 
   return (
     <div>
@@ -79,7 +45,7 @@ export function BreadcrumbDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle separator and collapsed trail. Current page is never a link. Ellipsis is visual only.
+            Three crumbs with chevrons. Current page is never a link. Variants shows slash and collapsed trails.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -89,18 +55,9 @@ export function BreadcrumbDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Breadcrumb
-                    items={items}
-                    separator={separator}
-                    maxItems={collapsed ? 3 : undefined}
-                    ariaLabel="Breadcrumb example"
-                  />
+                  <Breadcrumb items={BASIC_ITEMS} ariaLabel="Breadcrumb example" />
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Separator" options={SEPARATORS} value={separator} onChange={setSeparator} />
-                <SwitchControl label="Trail" items={[{ label: "Collapsed", checked: collapsed, onChange: setCollapsed }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -112,7 +69,12 @@ export function BreadcrumbDoc() {
                   has two.
                 </p>
               </div>
-              <CodeBlock code={masterCode(separator, collapsed)} />
+              <CodeBlock
+                code={`<Breadcrumb
+  items={[{ label: "Home", href: "#" }, { label: "Components", href: "#" }, { label: "Breadcrumb" }]}
+  ariaLabel="Breadcrumb example"
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (

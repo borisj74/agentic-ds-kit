@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ChangeSummary, type ChangeItem } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const MIXED: ChangeItem[] = [
@@ -11,11 +9,6 @@ const MIXED: ChangeItem[] = [
   { id: "churn", label: "Churned accounts", before: "14", after: "9", delta: "−5", direction: "down", sentiment: "good" },
   { id: "response", label: "Avg. response time", before: "2.1h", after: "3.4h", delta: "+1.3h", direction: "up", sentiment: "bad" },
   { id: "trial", label: "Trial conversions", before: "22%", after: "22%", delta: "0 pts", direction: "flat", sentiment: "neutral" },
-];
-const ALL_UP: ChangeItem[] = [
-  { id: "mrr", label: "MRR", before: "$48.2K", after: "$52.9K", delta: "+9.8%", direction: "up", sentiment: "good" },
-  { id: "seats", label: "Active seats", before: "310", after: "342", delta: "+32", direction: "up", sentiment: "good" },
-  { id: "nps", label: "NPS", before: "41", after: "46", delta: "+5", direction: "up", sentiment: "good" },
 ];
 const ALL_DOWN: ChangeItem[] = [
   { id: "churn", label: "Churned accounts", before: "14", after: "9", delta: "−5", direction: "down", sentiment: "good" },
@@ -36,24 +29,17 @@ const NARRATED: ChangeItem[] = [
 const HEADLINE = "Growth came from upgrades and the annual offer; Starter churn doubled after the Oct 28 price change.";
 const QUIET = "No metric moved more than 2%. The biggest change was trial conversion, −0.2 pt.";
 const noop = () => {};
-const SETS = { narrated: NARRATED, mixed: MIXED, "all up": ALL_UP, "all down": ALL_DOWN } as const;
 
 export function ChangeSummaryDoc() {
-  const [set, setSet] = useState<keyof typeof SETS>("narrated");
   return (
     <AgentDocFrame
       id="changesummary"
       name="ChangeSummary"
       lede="A compact “what moved” card: a headline sentence, then before → after, a delta and a why per metric."
-      summary="Switch data sets: colour follows the sentiment set per metric, not the direction."
+      summary="The narrated month, grouped by sentiment. Colour follows the sentiment set per metric, not the direction. Variants shows other data sets."
       preview={
-        set === "narrated" ? (
-          <ChangeSummary title="Revenue · What moved" period="Oct → Nov" summary={HEADLINE} groupBy="sentiment" items={NARRATED} onViewAll={noop} onAsk={noop} />
-        ) : (
-          <ChangeSummary period="Oct → Nov 2026" items={SETS[set]} onViewAll={noop} />
-        )
+        <ChangeSummary title="Revenue · What moved" period="Oct → Nov" summary={HEADLINE} groupBy="sentiment" items={NARRATED} onViewAll={noop} onAsk={noop} />
       }
-      controls={<RadioControl label="Data" options={["narrated", "mixed", "all up", "all down"] as const} value={set} onChange={setSet} />}
       usage="Each metric sets its own sentiment: churn going down is good. The word good, bad or neutral is always visible, and each row reads as one sentence to screen readers. Lead with summary, group with groupBy sentiment and give each row a short why (no trailing period). onAsk adds an Ask in Chat Button. Use Scoreboard for a row of KPIs and LineChart for a series."
       code={`<ChangeSummary
   title="Revenue · What moved"

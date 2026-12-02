@@ -2,17 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Field, FileUpload } from "agentic-ds-kit";
-import type { FileUploadItem, FileUploadVariant } from "agentic-ds-kit";
+import type { FileUploadItem } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
 
 const PREVIEW_FILL = { maxWidth: "28rem" } as const;
 const TICK_MS = 400;
 
-const VARIANTS: FileUploadVariant[] = ["zone", "compact"];
 const LIMITS = "PDF or PNG, max 10 MB, up to 5 files";
 
 const SEED: FileUploadItem[] = [
@@ -82,27 +80,17 @@ function useFakeUploads(initial: FileUploadItem[]) {
   return { files, add, remove, retry };
 }
 
-function masterCode(variant: FileUploadVariant, multiple: boolean, disabled: boolean) {
-  const lines = ["<FileUpload"];
-  if (variant !== "zone") lines.push(`  variant="${variant}"`);
-  lines.push('  accept=".pdf,image/png"', `  maxSizeLabel="${LIMITS}"`);
-  if (!multiple) lines.push("  multiple={false}");
-  if (disabled) lines.push("  disabled");
-  lines.push(
-    "  files={files}",
-    "  onFilesSelected={startUploads}",
-    "  onRemove={removeFile}",
-    "  onRetry={retryFile}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<FileUpload
+  accept=".pdf,image/png"
+  maxSizeLabel="${LIMITS}"
+  files={files}
+  onFilesSelected={startUploads}
+  onRemove={removeFile}
+  onRetry={retryFile}
+/>`;
 
 export function FileUploadDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [variant, setVariant] = useState<FileUploadVariant>("zone");
-  const [multiple, setMultiple] = useState(true);
-  const [disabled, setDisabled] = useState(false);
   const master = useFakeUploads(SEED);
   const inField = useFakeUploads([]);
 
@@ -135,11 +123,8 @@ export function FileUploadDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewFill} style={PREVIEW_FILL}>
                   <FileUpload
-                    variant={variant}
                     accept=".pdf,image/png"
                     maxSizeLabel={LIMITS}
-                    multiple={multiple}
-                    disabled={disabled}
                     files={master.files}
                     onFilesSelected={master.add}
                     onRemove={master.remove}
@@ -147,16 +132,6 @@ export function FileUploadDoc() {
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Multiple", checked: multiple, onChange: setMultiple },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -168,7 +143,7 @@ export function FileUploadDoc() {
                   maxSizeLabel so people see them before they pick.
                 </p>
               </div>
-              <CodeBlock code={masterCode(variant, multiple, disabled)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

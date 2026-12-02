@@ -4,7 +4,6 @@ import { useState } from "react";
 import { DecisionCard } from "agentic-ds-kit";
 import type { DecisionCardStatus, DecisionOption } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const OPTIONS: DecisionOption[] = [
@@ -23,7 +22,6 @@ const DEFAULT_CHOICE = "keep";
 export function DecisionCardDoc() {
   const [value, setValue] = useState(DEFAULT_CHOICE);
   const [status, setStatus] = useState<DecisionCardStatus>("pending");
-  const [mode, setMode] = useState<"choices" | "free text">("choices");
 
   function confirm() {
     setStatus("sending");
@@ -38,30 +36,12 @@ export function DecisionCardDoc() {
       summary="Pick an option, confirm (⌘/Ctrl+Enter), and the card resolves to one line."
       preview={
         <div className={agentDoc.stack}>
-          {mode === "choices" ? (
-            <DecisionCard {...BASE} value={value} onValueChange={setValue} status={status} onConfirm={confirm} onSkip={() => setStatus("skipped")} resolvedAt="14:03" resolvedLabel={status === "skipped" ? "agent used its default: keep v1" : undefined} />
-          ) : (
-            <DecisionCard title="Docs sweep asks" meta="paused · 1:10" question="Which style guide should headings follow?" allowFreeText value={value} onValueChange={setValue} status={status} onConfirm={confirm} onSkip={() => setStatus("skipped")} resolvedAt="14:03" />
-          )}
+          <DecisionCard {...BASE} value={value} onValueChange={setValue} status={status} onConfirm={confirm} onSkip={() => setStatus("skipped")} resolvedAt="14:03" resolvedLabel={status === "skipped" ? "agent used its default: keep v1" : undefined} />
         </div>
-      }
-      controls={
-        <>
-          <RadioControl
-            label="Answer"
-            options={["choices", "free text"] as const}
-            value={mode}
-            onChange={(next) => {
-              setMode(next);
-              setValue(next === "choices" ? DEFAULT_CHOICE : "");
-              setStatus("pending");
-            }}
-          />
-        </>
       }
       onReset={() => {
         setStatus("pending");
-        setValue(mode === "choices" ? DEFAULT_CHOICE : "");
+        setValue(DEFAULT_CHOICE);
       }}
       usage="DecisionCard pauses the agent for a choice. The recommended option comes first, starts selected, and keeps its quiet badge. Confirm is the one solid primary; one action to approve is an ApprovalCard."
       code={`<DecisionCard

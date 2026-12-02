@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import { Field, MultiSelect } from "agentic-ds-kit";
-import type { MultiSelectSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
-const SIZES: MultiSelectSize[] = ["sm", "md", "lg"];
 const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const TEAMS = [
   { value: "design", label: "Design" },
@@ -22,7 +19,6 @@ const TEAMS = [
 
 export function MultiSelectDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<MultiSelectSize>("md");
   const [teams, setTeams] = useState<string[]>(["design", "product"]);
   const [many, setMany] = useState<string[]>(["design", "engineering", "marketing", "product"]);
 
@@ -51,7 +47,7 @@ export function MultiSelectDoc() {
                   <Field label="Teams" htmlFor="multi-teams">
                     <MultiSelect
                       id="multi-teams"
-                      size={size}
+                      size="md"
                       placeholder="Select teams"
                       options={TEAMS}
                       value={teams}
@@ -60,9 +56,6 @@ export function MultiSelectDoc() {
                   </Field>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -101,6 +94,32 @@ export function MultiSelectDoc() {
                 </p>
               </div>
               <CodeBlock code={'<MultiSelect id="teams" maxVisible={2} options={teams} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                  <Field label="Teams (small)" htmlFor="multi-sm">
+                    <MultiSelect id="multi-sm" size="sm" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                  <Field label="Teams (medium)" htmlFor="multi-md">
+                    <MultiSelect id="multi-md" size="md" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                  <Field label="Teams (large)" htmlFor="multi-lg">
+                    <MultiSelect id="multi-lg" size="lg" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm in filter bars and dense forms, and lg beside other large
+                  controls. Wrapped tags grow every size.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Teams (small)" htmlFor="multi-sm"><MultiSelect id="multi-sm" size="sm" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>\n<Field label="Teams (medium)" htmlFor="multi-md"><MultiSelect id="multi-md" size="md" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>\n<Field label="Teams (large)" htmlFor="multi-lg"><MultiSelect id="multi-lg" size="lg" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>'}
+              />
             </section>
           </div>
         )}

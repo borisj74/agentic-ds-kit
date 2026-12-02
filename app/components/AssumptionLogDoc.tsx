@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 /** A fake pricing-update run: what the agent decided without asking. */
 const OPEN: Assumption[] = [
@@ -117,20 +117,22 @@ export function AssumptionLogDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <div className={agentDoc.stack}>
-                    <AssumptionLog compact items={items} />
-                    <AssumptionLog
-                      items={items}
-                      onConfirm={(id) => setItems((list) => list.map((a) => (a.id === id ? { ...a, status: "confirmed" } : a)))}
-                      onCorrect={(id, correction) =>
-                        setItems((list) => list.map((a) => (a.id === id ? { ...a, status: "corrected", correction } : a)))
-                      }
-                    />
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <div className={agentDoc.stack}>
+                      <AssumptionLog compact items={items} />
+                      <AssumptionLog
+                        items={items}
+                        onConfirm={(id) => setItems((list) => list.map((a) => (a.id === id ? { ...a, status: "confirmed" } : a)))}
+                        onCorrect={(id, correction) =>
+                          setItems((list) => list.map((a) => (a.id === id ? { ...a, status: "corrected", correction } : a)))
+                        }
+                      />
+                    </div>
                   </div>
+                  <DemoActions onReset={() => setItems(OPEN)} />
                 </div>
               </div>
-              <ControlsPanel onReset={() => setItems(OPEN)} />
             </div>
             <DocNotes>
               <div>

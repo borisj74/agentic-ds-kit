@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { UsageMeter } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const NORMAL = {
@@ -32,24 +30,21 @@ const BASE = { title: "AI credits · Pro plan", limit: 10000, periodStart: "Nov 
 const noop = () => {};
 
 export function UsageMeterDoc() {
-  const [state, setState] = useState<"normal" | "warning">("warning");
-  const data = state === "normal" ? NORMAL : WARNING;
   return (
     <AgentDocFrame
       id="usagemeter"
       name="UsageMeter"
       lede="Plan usage and AI credits. Built from Meter, UsageList and BarChart."
-      summary="Switch between normal and near limit: the Meter, warning and Upgrade change with it."
+      summary="Near the limit: the Meter turns warning, an Alert says what is left and Upgrade is the primary. Variants shows normal, limit reached and over limit."
       preview={
         <UsageMeter
           {...BASE}
-          {...data}
+          {...WARNING}
           paceNote="At this pace you hit the limit in ~2 days."
           onUpgrade={noop}
           onViewUsage={noop}
         />
       }
-      controls={<RadioControl label="Usage" options={["normal", "warning"] as const} value={state} onChange={setState} />}
       usage="UsageMeter composes kit Meter (total), UsageList (by category), BarChart (daily, toned near and over the cap) and Alert (near limit). Upgrade becomes the solid primary only near or over the limit."
       code={`<UsageMeter
   title="AI credits · Pro plan"
@@ -60,6 +55,7 @@ export function UsageMeterDoc() {
   resetLabel="resets Dec 1"
   daily={daily}
   dailyCap={1000}
+  paceNote="At this pace you hit the limit in ~2 days."
   onUpgrade={upgrade}
   onViewUsage={viewUsage}
 />`}

@@ -14,15 +14,12 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 import {
   SMALL_TABLE_CARD_CODE,
   SmallTableCardExample,
   TABLE_CARD_CODE,
   TableCardExample,
 } from "./TableCardExample";
-
-const SIZES: CardSize[] = ["sm", "md"];
 
 const SAMPLE_SRC =
   "data:image/svg+xml," +
@@ -35,41 +32,39 @@ const SAMPLE_SRC =
     </svg>`,
   );
 
-function masterCode(size: CardSize): string {
-  return [
-    "<Card",
-    '  title="Login to your account"',
-    '  description="Enter your email below to login to your account."',
-    `  size="${size}"`,
-    '  headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}',
-    ">",
-    '  <Field label="Name" htmlFor="card-login-name">',
-    '    <Input id="card-login-name" type="text" placeholder="Boris Jovanovic" />',
-    "  </Field>",
-    '  <Field label="Email" htmlFor="card-login-email">',
-    '    <Input id="card-login-email" type="email" />',
-    "  </Field>",
-    '  <Field label="Password" htmlFor="card-login-password" hint="Forgot your password?">',
-    '    <Input id="card-login-password" type="password" />',
-    "  </Field>",
-    '  <Field label="Workspace" htmlFor="card-login-workspace">',
-    '    <Input id="card-login-workspace" type="text" placeholder="Studio" />',
-    "  </Field>",
-    '  <Button appearance="solid" mode="primary" block>',
-    "    Login",
-    "  </Button>",
-    '  <Divider label="Or continue with" />',
-    '  <div className="layout-split">',
-    '    <Button appearance="outline" mode="neutral" block>',
-    "      Google",
-    "    </Button>",
-    '    <Button appearance="outline" mode="neutral" block>',
-    "      Apple",
-    "    </Button>",
-    "  </div>",
-    "</Card>",
-  ].join("\n");
-}
+const MASTER_CODE = [
+  "<Card",
+  '  title="Login to your account"',
+  '  description="Enter your email below to login to your account."',
+  '  size="md"',
+  '  headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}',
+  ">",
+  '  <Field label="Name" htmlFor="card-login-name">',
+  '    <Input id="card-login-name" type="text" placeholder="Boris Jovanovic" />',
+  "  </Field>",
+  '  <Field label="Email" htmlFor="card-login-email">',
+  '    <Input id="card-login-email" type="email" />',
+  "  </Field>",
+  '  <Field label="Password" htmlFor="card-login-password" hint="Forgot your password?">',
+  '    <Input id="card-login-password" type="password" />',
+  "  </Field>",
+  '  <Field label="Workspace" htmlFor="card-login-workspace">',
+  '    <Input id="card-login-workspace" type="text" placeholder="Studio" />',
+  "  </Field>",
+  '  <Button appearance="solid" mode="primary" block>',
+  "    Login",
+  "  </Button>",
+  '  <Divider label="Or continue with" />',
+  '  <div className="layout-split">',
+  '    <Button appearance="outline" mode="neutral" block>',
+  "      Google",
+  "    </Button>",
+  '    <Button appearance="outline" mode="neutral" block>',
+  "      Apple",
+  "    </Button>",
+  "  </div>",
+  "</Card>",
+].join("\n");
 
 function LoginCard({ idPrefix, size }: { idPrefix: string; size?: CardSize }) {
   return (
@@ -121,7 +116,6 @@ function PlanRows() {
 
 export function CardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CardSize>("md");
 
   return (
     <div>
@@ -146,12 +140,9 @@ export function CardDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewFill}>
-                  <LoginCard idPrefix="card-login" size={size} />
+                  <LoginCard idPrefix="card-login" size="md" />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -161,7 +152,7 @@ export function CardDoc() {
                   metric.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

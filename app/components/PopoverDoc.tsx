@@ -2,14 +2,10 @@
 
 import { useState } from "react";
 import { Button, Popover } from "agentic-ds-kit";
-import type { PopoverPlacement } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
-
-const PLACEMENTS: PopoverPlacement[] = ["bottom", "top", "left", "right"];
 
 const MASTER_CODE = `<Popover
   label="Share INV-1842"
@@ -33,9 +29,21 @@ const TONE_CODE = `<Popover
   Stripe stopped sending events at 09:40.
 </Popover>`;
 
+const PLACEMENT_CODE = `<Popover label="Placement top" placement="top" trigger={<Button appearance="outline" mode="neutral">Top</Button>}>
+  <p>This panel opens above its trigger.</p>
+</Popover>
+<Popover label="Placement bottom" placement="bottom" trigger={<Button appearance="outline" mode="neutral">Bottom</Button>}>
+  <p>This panel opens below its trigger.</p>
+</Popover>
+<Popover label="Placement left" placement="left" trigger={<Button appearance="outline" mode="neutral">Left</Button>}>
+  <p>This panel opens to the left of its trigger.</p>
+</Popover>
+<Popover label="Placement right" placement="right" trigger={<Button appearance="outline" mode="neutral">Right</Button>}>
+  <p>This panel opens to the right of its trigger.</p>
+</Popover>`;
+
 export function PopoverDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [placement, setPlacement] = useState<PopoverPlacement>("bottom");
 
   return (
     <div>
@@ -60,16 +68,12 @@ export function PopoverDoc() {
                   label="Share INV-1842"
                   eyebrow="Billing · Invoices"
                   title="Share INV-1842"
-                  placement={placement}
                   trigger={<Button appearance="outline" mode="neutral">Share</Button>}
                   footer={<Button appearance="solid" mode="primary" size="sm">Copy link</Button>}
                 >
                   Anyone at Northwind with the link can view this invoice.
                 </Popover>
               </div>
-              <ControlsPanel>
-                <RadioControl label="Placement" options={PLACEMENTS} value={placement} onChange={setPlacement} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -121,6 +125,33 @@ export function PopoverDoc() {
                 </p>
               </div>
               <CodeBlock code={TONE_CODE} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Placement</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <Popover label="Placement top" placement="top" trigger={<Button appearance="outline" mode="neutral">Top</Button>}>
+                    <p>This panel opens above its trigger.</p>
+                  </Popover>
+                  <Popover label="Placement bottom" placement="bottom" trigger={<Button appearance="outline" mode="neutral">Bottom</Button>}>
+                    <p>This panel opens below its trigger.</p>
+                  </Popover>
+                  <Popover label="Placement left" placement="left" trigger={<Button appearance="outline" mode="neutral">Left</Button>}>
+                    <p>This panel opens to the left of its trigger.</p>
+                  </Popover>
+                  <Popover label="Placement right" placement="right" trigger={<Button appearance="outline" mode="neutral">Right</Button>}>
+                    <p>This panel opens to the right of its trigger.</p>
+                  </Popover>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Click each trigger to see its side. Keep bottom by default; pick top near the page end
+                  and left or right for a trigger at a page edge. It flips when there is no room.
+                </p>
+              </div>
+              <CodeBlock code={PLACEMENT_CODE} />
             </section>
           </div>
         )}

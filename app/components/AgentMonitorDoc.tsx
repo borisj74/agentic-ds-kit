@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 import { AGENT_MONITOR_AXIS, AGENT_MONITOR_STEPS } from "@/lib/agent-demo.sample";
 
 const STEPS = AGENT_MONITOR_STEPS;
@@ -174,7 +174,9 @@ export function AgentMonitorDoc() {
           <h2 id="agentmonitor-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Click a step in the strip to open its detail. Pick a status to see each state.</p>
+          <p className={styles.masterSummary}>
+            A running agent. Click a step in the strip to open its detail. Variants shows each status.
+          </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -182,48 +184,45 @@ export function AgentMonitorDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentMonitor
-                  {...BASE}
-                  status={status}
-                  headline={
-                    status === "running"
-                      ? "Editing src/billing/invoice.ts"
-                      : status === "paused"
-                        ? "Paused by you after step 5"
-                        : status === "done"
-                          ? "All 6 steps done · tests green"
-                          : undefined
-                  }
-                  headlineNote={status === "running" ? "step 6" : undefined}
-                  elapsed="02:14"
-                  cost="$0.42"
-                  steps={steps}
-                  selectedStepId={stepId}
-                  onSelectStep={setStepId}
-                  pendingAction={PENDING}
-                  onApprove={() => setStatus("running")}
-                  onDeny={() => setStatus("paused")}
-                  collapsed={collapsed}
-                  onCollapsedChange={setCollapsed}
-                  onPause={() => setStatus("paused")}
-                  onResume={() => setStatus("running")}
-                  onCancel={noop}
-                  onStop={() => setStatus("done")}
-                  onViewDiff={noop}
-                  onOpenTrail={noop}
-                />
+                <div className={styles.canvasStack}>
+                  <AgentMonitor
+                    {...BASE}
+                    status={status}
+                    headline={
+                      status === "running"
+                        ? "Editing src/billing/invoice.ts"
+                        : status === "paused"
+                          ? "Paused by you after step 5"
+                          : status === "done"
+                            ? "All 6 steps done · tests green"
+                            : undefined
+                    }
+                    headlineNote={status === "running" ? "step 6" : undefined}
+                    elapsed="02:14"
+                    cost="$0.42"
+                    steps={steps}
+                    selectedStepId={stepId}
+                    onSelectStep={setStepId}
+                    pendingAction={PENDING}
+                    onApprove={() => setStatus("running")}
+                    onDeny={() => setStatus("paused")}
+                    collapsed={collapsed}
+                    onCollapsedChange={setCollapsed}
+                    onPause={() => setStatus("paused")}
+                    onResume={() => setStatus("running")}
+                    onCancel={noop}
+                    onStop={() => setStatus("done")}
+                    onViewDiff={noop}
+                    onOpenTrail={noop}
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      setStepId(null);
+                      setStatus("running");
+                    }}
+                  />
+                </div>
               </div>
-              <ControlsPanel>
-                <RadioControl
-                  label="Status"
-                  options={["running", "waiting", "paused", "done"] as const}
-                  value={status}
-                  onChange={(option) => {
-                    setStepId(null);
-                    setStatus(option);
-                  }}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

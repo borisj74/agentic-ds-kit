@@ -13,7 +13,6 @@
 }
 
 /* 390 phone width. */
-.narrow,
 .phone {
   max-width: min(24.375rem, 100%);
 }

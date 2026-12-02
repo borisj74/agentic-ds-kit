@@ -2,16 +2,11 @@
 
 import { useState } from "react";
 import { ProgressSteps } from "agentic-ds-kit";
-import type { ProgressStepsOrientation, ProgressStepsSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
-
-const SIZES: ProgressStepsSize[] = ["sm", "md"];
-const ORIENTATIONS: ProgressStepsOrientation[] = ["horizontal", "vertical"];
-const CURRENTS = [0, 1, 2, 3, 4] as const;
+import { DemoActions } from "./DemoActions";
 
 const STEPS = [
   { id: "plan", label: "Plan", description: "Starter to Growth" },
@@ -22,10 +17,8 @@ const STEPS = [
 
 const LABELS_ONLY = STEPS.map(({ id, label, optional }) => ({ id, label, optional }));
 
-function masterCode(current: number, size: ProgressStepsSize, orientation: ProgressStepsOrientation) {
+function masterCode(current: number) {
   const lines = ["<ProgressSteps", `  current={${current}}`];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (orientation !== "horizontal") lines.push(`  orientation="${orientation}"`);
   lines.push("  onStepClick={(index) => setCurrent(index)}");
   lines.push("  steps={[");
   lines.push('    { id: "plan", label: "Plan", description: "Starter to Growth" },');
@@ -39,8 +32,6 @@ function masterCode(current: number, size: ProgressStepsSize, orientation: Progr
 
 export function ProgressStepsDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ProgressStepsSize>("md");
-  const [orientation, setOrientation] = useState<ProgressStepsOrientation>("horizontal");
   const [current, setCurrent] = useState(1);
 
   return (
@@ -70,27 +61,13 @@ export function ProgressStepsDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
-                  <ProgressSteps
-                    steps={STEPS}
-                    current={current}
-                    size={size}
-                    orientation={orientation}
-                    onStepClick={(index) => setCurrent(index)}
-                  />
+                <div className={styles.canvasStack}>
+                  <div className={styles.previewFill}>
+                    <ProgressSteps steps={STEPS} current={current} onStepClick={(index) => setCurrent(index)} />
+                  </div>
+                  <DemoActions onReset={() => setCurrent(1)} />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Orientation" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
-                <RadioControl
-                  label="Current"
-                  options={CURRENTS}
-                  value={current}
-                  onChange={setCurrent}
-                  optionLabel={(index) => (index === 4 ? "done" : String(index + 1))}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -102,7 +79,7 @@ export function ProgressStepsDoc() {
                   first-run checklist use SetupGuide.
                 </p>
               </div>
-              <CodeBlock code={masterCode(current, size, orientation)} />
+              <CodeBlock code={masterCode(current)} />
             </DocNotes>
           </div>
         ) : (

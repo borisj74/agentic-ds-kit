@@ -26,7 +26,6 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./SideNavDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
 
 const H = "/components#sidenav";
 
@@ -394,8 +393,6 @@ const SLOTS_CODE = `<SideNav
   }
 />`;
 
-const SIDES: SideNavSide[] = ["left", "right"];
-
 const WORKSPACES = [
   { value: "agentix", label: "Agentix" },
   { value: "northwind", label: "Northwind" },
@@ -650,7 +647,6 @@ function DemoBar({
 export function SideNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [open, setOpen] = useState(true);
-  const [side, setSide] = useState<SideNavSide>("left");
 
   return (
     <div>
@@ -677,15 +673,11 @@ export function SideNavDoc() {
             <div className={styles.layout}>
               <div className={demo.canvas}>
                 <div className={demo.fill}>
-                  <Shell side={side}>
-                    <DemoBar open={open} onOpenChange={setOpen} side={side} />
+                  <Shell side="left">
+                    <DemoBar open={open} onOpenChange={setOpen} side="left" />
                   </Shell>
                 </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl label="States" items={[{ label: "Open", checked: open, onChange: setOpen }]} />
-                <RadioControl label="Side" options={SIDES} value={side} onChange={setSide} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

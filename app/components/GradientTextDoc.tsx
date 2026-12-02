@@ -1,29 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { GradientText, type GradientTextTone } from "agentic-ds-kit";
+import { GradientText } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import motion from "./MotionDoc.module.css";
 
 const COPY = "Ship agents people trust";
 
 export function GradientTextDoc() {
-  const [tone, setTone] = useState<GradientTextTone>("ink");
   return (
     <AgentDocFrame
       id="gradienttext"
       name="GradientText"
       lede="A restrained, token-based gradient fill for one rare heading (a docs hero, an empty-state title). Real text, never an image. No motion."
-      summary="Switch ink or brand. Both ends of the gradient keep 4.5:1 against the surface."
+      summary="The default ink tone on one heading. Both ends of the gradient keep 4.5:1 against the surface. Variants shows brand and inverse."
       preview={
         <div className={motion.bare}>
-          <GradientText tone={tone}>{COPY}</GradientText>
+          <GradientText>{COPY}</GradientText>
         </div>
       }
-      controls={<RadioControl label="Tone" options={["ink", "brand"] as const} value={tone} onChange={setTone} />}
       usage="One heading per view, on a hero or empty state. ink runs text.fg to the brand colour; brand runs the brand colour to primary.fg. Use inverse on surface.inverse. Under forced colours, or where background-clip: text is missing, it is solid text.fg. It does not animate."
-      code={`<GradientText as="h1">Ship agents people trust</GradientText>`}
+      code={`<GradientText>Ship agents people trust</GradientText>`}
       variants={[
         {
           title: "Ink",

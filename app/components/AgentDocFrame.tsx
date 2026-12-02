@@ -5,7 +5,7 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, type ControlAction } from "./ControlsPanel";
+import { DemoActions, type DemoAction } from "./DemoActions";
 
 export interface AgentVariantDoc {
   title: string;
@@ -15,8 +15,8 @@ export interface AgentVariantDoc {
 }
 
 /**
- * Shared frame for the agent pattern docs from batch 3 on: the same hero, Master (Preview with
- * controls) and Variants list as the hand-written docs, so the K79 stage picks them up the same way.
+ * Shared frame for the agent pattern docs from batch 3 on: the same hero, Master (Preview, with
+ * optional demo actions under the component) and Variants list as the hand-written docs, so the K79 stage picks them up the same way.
  */
 export function AgentDocFrame({
   id,
@@ -24,7 +24,6 @@ export function AgentDocFrame({
   lede,
   summary,
   preview,
-  controls,
   onReset,
   actions,
   usage,
@@ -36,11 +35,10 @@ export function AgentDocFrame({
   lede: string;
   summary: string;
   preview: ReactNode;
-  controls?: ReactNode;
-  /** Shows Reset as the last row of the Controls panel. */
+  /** Shows a Reset button under the component, to replay the demo. */
   onReset?: () => void;
-  /** More buttons for the panel's last row, after Reset. */
-  actions?: ControlAction[];
+  /** More demo buttons in the same row, after Reset. */
+  actions?: DemoAction[];
   usage: string;
   code: string;
   variants: AgentVariantDoc[];
@@ -65,12 +63,16 @@ export function AgentDocFrame({
         {tab === "preview" ? (
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
-              <div className={styles.canvas}>{preview}</div>
-              {controls || onReset || actions?.length ? (
-                <ControlsPanel onReset={onReset} actions={actions}>
-                  {controls}
-                </ControlsPanel>
-              ) : null}
+              <div className={styles.canvas}>
+                {onReset || actions?.length ? (
+                  <div className={styles.canvasStack}>
+                    {preview}
+                    <DemoActions onReset={onReset} actions={actions} />
+                  </div>
+                ) : (
+                  preview
+                )}
+              </div>
             </div>
             <DocNotes>
               <div>

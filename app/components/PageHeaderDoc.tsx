@@ -13,7 +13,6 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
 
 const MASTER_TITLE = "Aurora";
 const MASTER_SUBTITLE = "Campaign settings and collaborators.";
@@ -95,27 +94,22 @@ function itemsCode(items: BreadcrumbItem[]): string {
   return `[${inner}]`;
 }
 
-function masterCode(showBreadcrumb: boolean, showActions: boolean): string {
-  const lines = ["<PageHeader", `  title="${MASTER_TITLE}"`, `  subtitle="${MASTER_SUBTITLE}"`];
-  if (showBreadcrumb) lines.push(`  breadcrumbs={${itemsCode(MASTER_BREADCRUMBS)}}`);
-  if (showActions) {
-    lines.push(
-      "  actions={",
-      "    <>",
-      '      <Button appearance="outline" mode="neutral">Edit</Button>',
-      "      <Button>Save</Button>",
-      "    </>",
-      "  }",
-    );
-  }
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = [
+  "<PageHeader",
+  `  title="${MASTER_TITLE}"`,
+  `  subtitle="${MASTER_SUBTITLE}"`,
+  `  breadcrumbs={${itemsCode(MASTER_BREADCRUMBS)}}`,
+  "  actions={",
+  "    <>",
+  '      <Button appearance="outline" mode="neutral">Edit</Button>',
+  "      <Button>Save</Button>",
+  "    </>",
+  "  }",
+  "/>",
+].join("\n");
 
 export function PageHeaderDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [showBreadcrumb, setShowBreadcrumb] = useState(true);
-  const [showActions, setShowActions] = useState(true);
 
   return (
     <div>
@@ -133,7 +127,7 @@ export function PageHeaderDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle the trail and actions. Title stays required. One primary action.
+            Title, subtitle, a Breadcrumb trail and two actions, one of them primary. Title stays required.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -146,27 +140,16 @@ export function PageHeaderDoc() {
                   <PageHeader
                     title={MASTER_TITLE}
                     subtitle={MASTER_SUBTITLE}
-                    breadcrumbs={showBreadcrumb ? MASTER_BREADCRUMBS : undefined}
+                    breadcrumbs={MASTER_BREADCRUMBS}
                     actions={
-                      showActions ? (
-                        <>
-                          <Button appearance="outline" mode="neutral">Edit</Button>
-                          <Button>Save</Button>
-                        </>
-                      ) : undefined
+                      <>
+                        <Button appearance="outline" mode="neutral">Edit</Button>
+                        <Button>Save</Button>
+                      </>
                     }
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl
-                  label="Structure"
-                  items={[
-                    { label: "Breadcrumb", checked: showBreadcrumb, onChange: setShowBreadcrumb },
-                    { label: "Actions", checked: showActions, onChange: setShowActions },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -176,7 +159,7 @@ export function PageHeaderDoc() {
                   block. Path-only still belongs on Breadcrumb alone.
                 </p>
               </div>
-              <CodeBlock code={masterCode(showBreadcrumb, showActions)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

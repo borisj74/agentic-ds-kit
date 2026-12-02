@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { Progress } from "agentic-ds-kit";
-import type { ProgressShape, ProgressSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
-const SIZES: ProgressSize[] = ["sm", "md", "lg"];
-const SHAPES: ProgressShape[] = ["bar", "circle", "semicircle"];
 const MASTER_VALUE = 33;
 const PREVIEW_FILL = { maxWidth: "24rem" } as const;
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
@@ -21,20 +17,12 @@ const ALIGN_STACK = {
   gap: "var(--space-6)",
 } as const;
 
-function masterCode(size: ProgressSize, shape: ProgressShape) {
-  const lines = ["<Progress", `  value={${MASTER_VALUE}}`];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (shape !== "bar") lines.push(`  shape="${shape}"`);
-  if (shape !== "bar") lines.push("  showValue");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Progress
+  value={${MASTER_VALUE}}
+/>`;
 
 export function ProgressDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ProgressSize>("md");
-  const [shape, setShape] = useState<ProgressShape>("bar");
-  const ring = shape !== "bar";
 
   return (
     <div>
@@ -53,8 +41,8 @@ export function ProgressDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Determinate bar at 33. Size and shape live in the panel. Label and percent are a
-            variant.
+            Determinate medium bar at 33. Variants shows the percent, tones, label and the circle
+            and semicircle shapes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -63,23 +51,10 @@ export function ProgressDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {ring ? (
-                  <Progress
-                    value={MASTER_VALUE}
-                    size={size}
-                    shape={shape}
-                    showValue
-                  />
-                ) : (
-                  <div className={styles.previewFill} style={PREVIEW_FILL}>
-                    <Progress value={MASTER_VALUE} size={size} shape={shape} />
-                  </div>
-                )}
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Progress value={MASTER_VALUE} />
+                </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Shape" options={SHAPES} value={shape} onChange={setShape} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -89,7 +64,7 @@ export function ProgressDoc() {
                   ProgressLabel, ProgressValue, ProgressIndicator, or MeterCircle.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, shape)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -158,6 +133,30 @@ export function ProgressDoc() {
               <CodeBlock
                 code={
                   '<Progress value={50} showValue valuePosition="overlay" tone="brand" />\n<Progress value={50} showValue valuePosition="overlay" tone="success" />\n<Progress value={50} showValue valuePosition="overlay" tone="warning" />\n<Progress value={50} showValue valuePosition="overlay" tone="danger" />\n<Progress value={50} showValue valuePosition="overlay" tone="muted" />'
+                }
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <div style={STACK}>
+                    <Progress value={40} size="sm" label="Sync (small)" />
+                    <Progress value={40} size="md" label="Sync (medium)" />
+                    <Progress value={40} size="lg" label="Sync (large)" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm inside table cells and list rows, and lg when the bar is the main
+                  status on a card or page.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<Progress value={40} size="sm" label="Sync (small)" />\n<Progress value={40} size="md" label="Sync (medium)" />\n<Progress value={40} size="lg" label="Sync (large)" />'
                 }
               />
             </section>

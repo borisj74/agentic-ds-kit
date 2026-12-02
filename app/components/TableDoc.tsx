@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import { Badge, Card, Cell, Table } from "agentic-ds-kit";
-import type { TableColumn, TableRow, TableRowAction, TableSize, TableState } from "agentic-ds-kit";
+import type { TableColumn, TableRow, TableRowAction, TableState } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
-
-const SIZES: TableSize[] = ["sm", "md", "lg"];
 
 const MASTER_COLUMNS: TableColumn[] = [
   { key: "invoice", header: "Invoice", emphasis: true },
@@ -84,29 +81,25 @@ const COLUMN_RULES = [
   ["Below 480px rows can stack.", "Opt in with stack: the first column and amount sit on top, the rest below. rowHref links the row."],
 ];
 
-function masterCode(size: TableSize) {
-  const lines = ["<Table", `  caption="${MASTER_CAPTION}"`];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  lines.push(
-    "  columns={[",
-    '    { key: "invoice", header: "Invoice", emphasis: true },',
-    '    { key: "status", header: "Status" },',
-    '    { key: "method", header: "Method" },',
-    '    { key: "amount", header: "Amount", numeric: true, align: "end" },',
-    "  ]}",
-    "  rows={[",
-    '    { invoice: "INV001", status: "Paid", method: "Credit Card", amount: "$250.00" },',
-    '    { invoice: "INV002", status: "Pending", method: "PayPal", amount: "$150.00" },',
-    "  ]}",
-    '  footer={{ label: "Total", value: "$2,500.00" }}',
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = [
+  "<Table",
+  `  caption="${MASTER_CAPTION}"`,
+  "  columns={[",
+  '    { key: "invoice", header: "Invoice", emphasis: true },',
+  '    { key: "status", header: "Status" },',
+  '    { key: "method", header: "Method" },',
+  '    { key: "amount", header: "Amount", numeric: true, align: "end" },',
+  "  ]}",
+  "  rows={[",
+  '    { invoice: "INV001", status: "Paid", method: "Credit Card", amount: "$250.00" },',
+  '    { invoice: "INV002", status: "Pending", method: "PayPal", amount: "$150.00" },',
+  "  ]}",
+  '  footer={{ label: "Total", value: "$2,500.00" }}',
+  "/>",
+].join("\n");
 
 export function TableDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TableSize>("md");
 
   return (
     <div>
@@ -125,7 +118,7 @@ export function TableDoc() {
           </h2>
           <p className={styles.masterSummary}>
             Invoices. Caption sits under the grid. Footer holds the total. Amount hugs the right
-            edge. Size lives in the panel.
+            edge. Medium rows. Variants shows sorting, states and cell values.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -137,16 +130,12 @@ export function TableDoc() {
                 <div className={styles.previewFill}>
                   <Table
                     caption={MASTER_CAPTION}
-                    size={size}
                     columns={MASTER_COLUMNS}
                     rows={MASTER_ROWS}
                     footer={MASTER_FOOTER}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -155,7 +144,7 @@ export function TableDoc() {
                   Caption sits under the grid; footer holds the total; Amount hugs the right edge.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -205,6 +194,29 @@ export function TableDoc() {
     { customer: "Northwind Traders", invoice: "INV-2041", status: <Badge tone="danger" icon="CircleX">Overdue</Badge>, due: "Nov 12", amount: "$12,450.00" },
   ]}
 />`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <Table aria-label="Invoices, small rows" size="sm" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
+                  <Table aria-label="Invoices, medium rows" size="md" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
+                  <Table aria-label="Invoices, large rows" size="lg" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  md fits most tables. Pick sm when many rows share a dense panel, and lg when a short
+                  table is the main content and needs more air. Rows stay one line at every size.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Table aria-label="Invoices, small rows" size="sm" columns={columns} rows={rows} />
+<Table aria-label="Invoices, medium rows" size="md" columns={columns} rows={rows} />
+<Table aria-label="Invoices, large rows" size="lg" columns={columns} rows={rows} />`}
               />
             </section>
 

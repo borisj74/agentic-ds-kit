@@ -9,10 +9,8 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
 
 const STATUSES: ToastStatus[] = ["info", "success", "warning", "danger"];
-const SIZES: ToastSize[] = ["sm", "md", "lg"];
 
 const COPY: Record<
   ToastStatus,
@@ -60,6 +58,20 @@ const STAYS_OPEN = {
   actionLabel: "Download",
   about: "duration={null} keeps the toast until it is closed, with no countdown bar.",
 } as const;
+
+const SIZES: ToastSize[] = ["sm", "md", "lg"];
+
+const SIZE_COPY: Record<ToastSize, { title: string; description?: string; actionLabel?: string }> = {
+  sm: { title: "Link copied" },
+  md: { title: "Saved successfully", description: "Your changes have been saved." },
+  lg: { title: "Invoice deleted", description: "INV-1842 moved to Trash.", actionLabel: "Undo" },
+};
+
+const SIZES_CODE = `<Toast open={open} onClose={() => setOpen(false)} size="sm" title="Link copied" />
+<Toast open={open} onClose={() => setOpen(false)} size="md" title="Saved successfully" description="Your changes have been saved." />
+<Toast open={open} onClose={() => setOpen(false)} size="lg" title="Invoice deleted" description="INV-1842 moved to Trash." actionLabel="Undo" onAction={undo} />`;
+
+type SizeExampleId = `size-${ToastSize}`;
 
 type MediaExampleId = "mention" | "uploaded" | "undo";
 
@@ -140,12 +152,9 @@ function toastCode(
 
 export function ToastDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [status, setStatus] = useState<ToastStatus>("info");
-  const [size, setSize] = useState<ToastSize>("md");
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [masterOpen, setMasterOpen] = useState(false);
-  const [variantOpen, setVariantOpen] = useState<Partial<Record<ToastStatus | MediaExampleId | "stays" | "progress", boolean>>>({});
-  const current = COPY[status];
+  const [variantOpen, setVariantOpen] = useState<Partial<Record<ToastStatus | MediaExampleId | SizeExampleId | "stays" | "progress", boolean>>>({});
 
   // Demo only: advance the export, then hand over to a success countdown.
   useEffect(() => {
@@ -198,14 +207,10 @@ export function ToastDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
                   <Button appearance="outline" mode="neutral" size="md" onClick={() => setMasterOpen(true)}>
-                    {`Show ${status} toast`}
+                    Show info toast
                   </Button>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Status" options={STATUSES} value={status} onChange={setStatus} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -217,7 +222,7 @@ export function ToastDoc() {
                   must stay on the page, use Alert.
                 </p>
               </div>
-              <CodeBlock code={toastCode(current, status, false, { size, timestamp: "Now" })} />
+              <CodeBlock code={toastCode(COPY.info, "info", false, { size: "md", timestamp: "Now" })} />
             </DocNotes>
           </div>
         ) : (
@@ -243,6 +248,33 @@ export function ToastDoc() {
                 <CodeBlock code={toastCode(COPY[option], option)} />
               </section>
             ))}
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  {SIZES.map((size) => (
+                    <Button
+                      key={size}
+                      appearance="outline"
+                      mode="neutral"
+                      size="md"
+                      onClick={() => setVariantOpen((prev) => ({ ...prev, [`size-${size}`]: true }))}
+                    >
+                      {`Show ${size} toast`}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Size sets the padding and title size. Pick sm for a one-line confirmation, md for most
+                  toasts, and lg when there is a description and an action such as Undo.
+                </p>
+              </div>
+              <CodeBlock code={SIZES_CODE} />
+            </section>
 
             {MEDIA_EXAMPLES.map((example) => (
               <section key={example.id} className={styles.example}>
@@ -308,16 +340,15 @@ export function ToastDoc() {
       </section>
 
       <Toast
-        key={status}
         open={masterOpen}
         onClose={() => setMasterOpen(false)}
-        title={current.title}
-        description={current.description}
-        status={status}
-        size={size}
+        title={COPY.info.title}
+        description={COPY.info.description}
+        status="info"
+        size="md"
         timestamp="Now"
-        actionLabel={current.actionLabel}
-        onAction={current.actionLabel ? () => setMasterOpen(false) : undefined}
+        actionLabel={COPY.info.actionLabel}
+        onAction={() => setMasterOpen(false)}
       />
       {STATUSES.map((option) => (
         <Toast
@@ -335,6 +366,21 @@ export function ToastDoc() {
           }
         />
       ))}
+      {SIZES.map((size) => {
+        const close = () => setVariantOpen((prev) => ({ ...prev, [`size-${size}`]: false }));
+        return (
+          <Toast
+            key={size}
+            open={Boolean(variantOpen[`size-${size}`])}
+            onClose={close}
+            size={size}
+            title={SIZE_COPY[size].title}
+            description={SIZE_COPY[size].description}
+            actionLabel={SIZE_COPY[size].actionLabel}
+            onAction={SIZE_COPY[size].actionLabel ? close : undefined}
+          />
+        );
+      })}
       {MEDIA_EXAMPLES.map((example) => {
         const close = () => setVariantOpen((prev) => ({ ...prev, [example.id]: false }));
         return (

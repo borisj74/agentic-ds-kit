@@ -13,28 +13,19 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./AppHeaderDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
 
-function masterCode(showSearch: boolean, showActions: boolean, shortcut: boolean): string {
-  const lines = ['<AppHeader', '  title="Acme"', '  mark="A"'];
-  if (!showSearch) lines.push("  search={false}");
-  if (showSearch) {
-    lines.push('  searchPlaceholder="Search"');
-    if (shortcut) lines.push('  searchShortcut="⌘K"');
+const MASTER_CODE = `<AppHeader
+  title="Acme"
+  mark="A"
+  searchPlaceholder="Search"
+  searchShortcut="⌘K"
+  actions={
+    <>
+      <Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />
+      <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
+    </>
   }
-  if (showActions) {
-    lines.push(
-      "  actions={",
-      "    <>",
-      '      <Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />',
-      '      <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />',
-      "    </>",
-      "  }",
-    );
-  }
-  lines.push("/>");
-  return lines.join("\n");
-}
+/>`;
 
 const SLOTS_CODE = `<AppHeader
   title="Acme"
@@ -77,9 +68,6 @@ function DemoActions() {
 
 export function AppHeaderDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [showSearch, setShowSearch] = useState(true);
-  const [showActions, setShowActions] = useState(true);
-  const [shortcut, setShortcut] = useState(true);
   const [query, setQuery] = useState("");
 
   return (
@@ -111,25 +99,14 @@ export function AppHeaderDoc() {
                   <AppHeader
                     title="Acme"
                     mark="A"
-                    search={showSearch}
                     searchPlaceholder="Search"
-                    searchShortcut={shortcut ? "⌘K" : undefined}
+                    searchShortcut="⌘K"
                     searchValue={query}
                     onSearch={setQuery}
-                    actions={showActions ? <DemoActions /> : undefined}
+                    actions={<DemoActions />}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl
-                  label="Structure"
-                  items={[
-                    { label: "Search", checked: showSearch, onChange: setShowSearch },
-                    { label: "Shortcut", checked: shortcut, onChange: setShortcut },
-                    { label: "Actions", checked: showActions, onChange: setShowActions },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -140,7 +117,7 @@ export function AppHeaderDoc() {
                   or DocsNav.
                 </p>
               </div>
-              <CodeBlock code={masterCode(showSearch, showActions, shortcut)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
             <CssVarsTable cssVars={contract.cssVars} selector={'.myHeader { --appheader-height: var(--space-12); }'} />
           </div>

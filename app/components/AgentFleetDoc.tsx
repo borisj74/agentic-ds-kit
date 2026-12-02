@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const AGENTS: AgentFleetAgent[] = [
   {
@@ -140,7 +140,7 @@ export function AgentFleetDoc() {
           <h2 id="agentfleet-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Open a card to see its sub-agent tree. Collapse it to go back.</p>
+          <p className={styles.masterSummary}>Billing refactor waits for you. Open a card to see its sub-agent tree, Review to clear the wait.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -148,20 +148,22 @@ export function AgentFleetDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentFleet
-                  className={agentDoc.full}
-                  agents={agents}
-                  expandedId={openId}
-                  onExpandedChange={setOpenId}
-                  onReview={() => setWaiting(false)}
-                />
+                <div className={styles.canvasStack}>
+                  <AgentFleet
+                    className={agentDoc.full}
+                    agents={agents}
+                    expandedId={openId}
+                    onExpandedChange={setOpenId}
+                    onReview={() => setWaiting(false)}
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      setWaiting(true);
+                      setOpenId(null);
+                    }}
+                  />
+                </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl
-                  label="State"
-                  items={[{ label: "Waiting for you", checked: waiting, onChange: setWaiting }]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>

@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { Card, Field, FieldSet, Input, Switch, Tabs } from "agentic-ds-kit";
-import type { TabItem, TabsSize, TabsVariant } from "agentic-ds-kit";
+import type { TabItem, TabsSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl } from "./ControlsPanel";
-
-const SIZES: TabsSize[] = ["sm", "md", "lg"];
-const VARIANTS: TabsVariant[] = ["line", "segmented"];
 
 const MASTER_ITEMS: TabItem[] = [
   { id: "overview", label: "Overview", content: "What’s shipping now and how this kit is positioned." },
@@ -83,25 +79,21 @@ function itemsSnippet(entries: { id: string; label: string; content: string; dis
   return `  items={[\n${inner},\n  ]}`;
 }
 
-function masterCode(size: TabsSize, variant: TabsVariant) {
-  return [
-    "<Tabs",
-    `  defaultValue="overview"`,
-    `  size="${size}"`,
-    `  variant="${variant}"`,
-    itemsSnippet([
-      { id: "overview", label: "Overview", content: "…" },
-      { id: "docs", label: "Docs", content: "…" },
-      { id: "api", label: "API", content: "…" },
-    ]),
-    "/>",
-  ].join("\n");
-}
+const MASTER_CODE = [
+  "<Tabs",
+  `  defaultValue="overview"`,
+  `  size="md"`,
+  `  variant="line"`,
+  itemsSnippet([
+    { id: "overview", label: "Overview", content: "…" },
+    { id: "docs", label: "Docs", content: "…" },
+    { id: "api", label: "API", content: "…" },
+  ]),
+  "/>",
+].join("\n");
 
 export function TabsDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TabsSize>("md");
-  const [variant, setVariant] = useState<TabsVariant>("line");
   const [value, setValue] = useState("overview");
 
   return (
@@ -120,7 +112,7 @@ export function TabsDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size and variant to preview every Tabs combination.
+            Line tabs at medium size. Variants shows segmented, other sizes, vertical, icons and counts.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -129,18 +121,8 @@ export function TabsDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <Tabs
-                  items={MASTER_ITEMS}
-                  value={value}
-                  onChange={setValue}
-                  size={size}
-                  variant={variant}
-                />
+                <Tabs items={MASTER_ITEMS} value={value} onChange={setValue} size="md" variant="line" />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Variant" options={VARIANTS} value={variant} onChange={setVariant} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -150,7 +132,7 @@ export function TabsDoc() {
                   tabs inside tabs.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, variant)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

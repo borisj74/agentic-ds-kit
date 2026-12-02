@@ -11,6 +11,9 @@
   background-color: var(--surface-card);
   border: 1px solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  /* Resting card shadow, decorative only; the border keeps the edge in both themes.
+     A Card nested in another Card's content inherits none, so frames never stack shadows. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
 .sm {
@@ -36,6 +39,8 @@
 }
 
 .content {
+  /* Framed kit pieces in the card (Scorecard, InsightCard, DataTable, DataGrid, chart, Card) drop their resting shadow. */
+  --kit-frame-shadow: none;
   display: flex;
   flex-direction: column;
   gap: var(--card-spacing);

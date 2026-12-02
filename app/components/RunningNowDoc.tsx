@@ -2,13 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { RunningNow } from "agentic-ds-kit";
-import type { RunningNowItem, RunningNowLayout } from "agentic-ds-kit";
+import type { RunningNowItem } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl } from "./ControlsPanel";
 import { RUNNING_NOW_ITEMS } from "@/lib/agent-demo.sample";
 
 const ITEMS = RUNNING_NOW_ITEMS;
@@ -85,7 +84,6 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function RunningNowDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [layout, setLayout] = useState<RunningNowLayout>("row");
 
   return (
     <div>
@@ -99,7 +97,7 @@ export function RunningNowDoc() {
           <h2 id="runningnow-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>A row for a header or a stack for a sidebar.</p>
+          <p className={styles.masterSummary}>A row of chips for a header. Variants shows the stack for a sidebar.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -107,11 +105,8 @@ export function RunningNowDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <RunningNow className={layout === "row" ? agentDoc.full : undefined} layout={layout} items={ITEMS} onSelect={noop} onShowAll={noop} />
+                <RunningNow className={agentDoc.full} layout="row" items={ITEMS} onSelect={noop} onShowAll={noop} />
               </div>
-              <ControlsPanel>
-                <RadioControl label="Layout" options={["row", "stack"] as const} value={layout} onChange={setLayout} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -121,7 +116,7 @@ export function RunningNowDoc() {
                   monitor in the strip.
                 </p>
               </div>
-              <CodeBlock code={`<RunningNow layout="${layout}" items={items} onSelect={openAgent} onShowAll={openList} />`} />
+              <CodeBlock code={'<RunningNow layout="row" items={items} onSelect={openAgent} onShowAll={openList} />'} />
             </DocNotes>
           </div>
         ) : (

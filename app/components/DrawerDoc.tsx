@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { Button } from "agentic-ds-kit";
 import { ButtonGroup } from "agentic-ds-kit";
 import { Drawer } from "agentic-ds-kit";
-import type { DrawerSide, DrawerSize } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { DatePicker } from "agentic-ds-kit";
@@ -14,10 +13,6 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
-
-const SIDES: DrawerSide[] = ["right", "left", "bottom", "top"];
-const SIZES: DrawerSize[] = ["sm", "md", "lg"];
 
 const SLOTS = [
   {
@@ -46,39 +41,29 @@ const SLOTS = [
 
 type VariantKey = "right" | "left" | "bottom" | "top" | "footer" | "scrollable" | "large";
 
-function masterCode(side: DrawerSide, size: DrawerSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<Drawer",
-    "  open={open}",
-    '  title="Pick a delivery time"',
-  ];
-  if (showDescription) {
-    lines.push(`  description="We'll prepare your order as soon as possible."`);
+const MASTER_CODE = `<Drawer
+  open={open}
+  title="Pick a delivery time"
+  description="We'll prepare your order as soon as possible."
+  side="bottom"
+  showClose={false}
+  onClose={close}
+  footer={
+    <>
+      <Button appearance="solid" mode="primary" size="lg" shape="pill" block>Confirm Delivery Time</Button>
+      <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={close}>Cancel</Button>
+    </>
   }
-  lines.push(`  side="${side}"`);
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (!showClose) lines.push("  showClose={false}");
-  lines.push(
-    "  onClose={close}",
-    "  footer={",
-    "    <>",
-    '      <Button appearance="solid" mode="primary" size="lg" shape="pill" block>Confirm Delivery Time</Button>',
-    '      <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={close}>Cancel</Button>',
-    "    </>",
-    "  }",
-    ">",
-    "  <RadioGroup",
-    '    name="delivery-time"',
-    '    legend="Delivery time"',
-    "    hideLegend",
-    '    layout="card"',
-    '    defaultValue="standard"',
-    "    options={slots}",
-    "  />",
-    "</Drawer>",
-  );
-  return lines.join("\n");
-}
+>
+  <RadioGroup
+    name="delivery-time"
+    legend="Delivery time"
+    hideLegend
+    layout="card"
+    defaultValue="standard"
+    options={slots}
+  />
+</Drawer>`;
 
 // The one solid primary Button in this file. Both footers render their main
 // action through it, so each open drawer shows exactly one primary.
@@ -165,10 +150,6 @@ function ScrollCopy() {
 
 export function DrawerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [side, setSide] = useState<DrawerSide>("bottom");
-  const [size, setSize] = useState<DrawerSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(false);
   const [open, setOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState<VariantKey | null>(null);
   const [startDate, setStartDate] = useState("2026-03-01");
@@ -191,8 +172,8 @@ export function DrawerDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Bottom sheet for a delivery window. Switch side, size, description, and close. Overlay
-            click and Escape dismiss.
+            Bottom sheet for a delivery window, medium size, no close button. Overlay click and
+            Escape dismiss. Variants shows each side and size.
           </p>
           <DocTabList
             value={tab}
@@ -214,17 +195,6 @@ export function DrawerDoc() {
                   </Button>
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Side" options={SIDES} value={side} onChange={setSide} />
-                <SwitchControl
-                  label="State"
-                  items={[
-                    { label: "Description", checked: showDescription, onChange: setShowDescription },
-                    { label: "Close", checked: showClose, onChange: setShowClose },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -236,17 +206,14 @@ export function DrawerDoc() {
                   footer. Use Modal for a centered short task. Use AlertDialog when they must choose.
                 </p>
               </div>
-              <CodeBlock code={masterCode(side, size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
             <Drawer
               open={open}
               title="Pick a delivery time"
-              description={
-                showDescription ? "We'll prepare your order as soon as possible." : undefined
-              }
-              side={side}
-              size={size}
-              showClose={showClose}
+              description="We'll prepare your order as soon as possible."
+              side="bottom"
+              showClose={false}
               onClose={close}
               footer={<DeliveryFooter onClose={close} />}
             >

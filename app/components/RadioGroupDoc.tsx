@@ -7,7 +7,6 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: RadioGroupSize[] = ["sm", "md", "lg"];
 const PLAN = [
@@ -52,26 +51,18 @@ const NOTIFY = [
   { value: "none", label: "Nothing", description: "Check the inbox yourself.", icon: "Moon" },
 ];
 
-function masterCode(size: RadioGroupSize, error: boolean, disabled: boolean) {
-  const lines = [
-    "<RadioGroup",
-    '  name="plan"',
-    '  legend="Plan"',
-    `  size="${size}"`,
-    '  value="pro"',
-  ];
-  if (error) lines.push('  error="Select a plan to continue."');
-  if (disabled) lines.push("  disabled");
-  lines.push("  options={plan}", "  onChange={() => {}}", "/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<RadioGroup
+  name="plan"
+  legend="Plan"
+  size="lg"
+  value="pro"
+  options={plan}
+  onChange={() => {}}
+/>`;
 
 export function RadioGroupDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<RadioGroupSize>("lg");
   const [plan, setPlan] = useState("pro");
-  const [error, setError] = useState(false);
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -89,7 +80,7 @@ export function RadioGroupDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size and states to preview every RadioGroup combination.
+            Two plans at lg with Studio Pro picked. Variants shows sizes, error, disabled and card layouts.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -102,25 +93,13 @@ export function RadioGroupDoc() {
                   <RadioGroup
                     name="plan-master"
                     legend="Plan"
-                    size={size}
+                    size="lg"
                     options={PLAN}
                     value={plan}
                     onChange={setPlan}
-                    disabled={disabled}
-                    error={error ? "Select a plan to continue." : undefined}
                   />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Error", checked: error, onChange: setError },
-                    { label: "Disabled", checked: disabled, onChange: setDisabled },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -130,7 +109,7 @@ export function RadioGroupDoc() {
                   one selected value per group. Do not invent Radio.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, error, disabled)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

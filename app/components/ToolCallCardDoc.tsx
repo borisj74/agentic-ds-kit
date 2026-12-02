@@ -2,15 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { ToolCallCard } from "agentic-ds-kit";
-import type { ToolCall, ToolCallStatus } from "agentic-ds-kit";
+import type { ToolCall } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
-
-const STATUSES: ToolCallStatus[] = ["running", "done", "error"];
 
 const ARGS = { query: "invoice total", path: "src/billing", limit: 20 };
 const RESULT = [
@@ -83,19 +80,15 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function ToolCallCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [status, setStatus] = useState<ToolCallStatus>("done");
-  const [open, setOpen] = useState(true);
-  const [group, setGroup] = useState(false);
-
-  const code = group
-    ? `<ToolCallCard calls={calls} duration="2.6s" />`
-    : `<ToolCallCard
+  const code = `<ToolCallCard
   name="search_files"
   summary="3 matches in 2 files"
-  status="${status}"
+  status="done"
   duration="0.9s"
   args={args}
-  result={lines}${status === "error" ? "\n  error={errorLines}\n  onRetry={retry}" : ""}
+  result={lines}
+  resultMeta="3 of 3"
+  defaultExpanded
 />`;
 
   return (
@@ -110,7 +103,7 @@ export function ToolCallCardDoc() {
           <h2 id="toolcallcard-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Pick a status, open the detail, or roll calls into a group.</p>
+          <p className={styles.masterSummary}>A finished call, opened to show its arguments and result. Variants shows running, failed and grouped calls.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -118,35 +111,17 @@ export function ToolCallCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {group ? (
-                  <ToolCallCard calls={CALLS} duration="2.6s" expanded={open} onExpandedChange={setOpen} />
-                ) : (
-                  <ToolCallCard
-                    name="search_files"
-                    summary="3 matches in 2 files"
-                    status={status}
-                    duration="0.9s"
-                    args={ARGS}
-                    result={status === "error" ? undefined : RESULT}
-                    resultMeta="3 of 3"
-                    error={status === "error" ? ERROR : undefined}
-                    onRetry={status === "error" ? noop : undefined}
-                    attempt={status === "error" ? { n: 1, max: 3 } : undefined}
-                    expanded={open}
-                    onExpandedChange={setOpen}
-                  />
-                )}
-              </div>
-              <ControlsPanel>
-                <RadioControl label="Status" options={STATUSES} value={status} onChange={setStatus} />
-                <SwitchControl
-                  label="Content"
-                  items={[
-                    { label: "Open", checked: open, onChange: setOpen },
-                    { label: "Group", checked: group, onChange: setGroup },
-                  ]}
+                <ToolCallCard
+                  name="search_files"
+                  summary="3 matches in 2 files"
+                  status="done"
+                  duration="0.9s"
+                  args={ARGS}
+                  result={RESULT}
+                  resultMeta="3 of 3"
+                  defaultExpanded
                 />
-              </ControlsPanel>
+              </div>
             </div>
             <DocNotes>
               <div>

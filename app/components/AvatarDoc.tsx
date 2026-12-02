@@ -2,20 +2,15 @@
 
 import { useState } from "react";
 import { Avatar } from "agentic-ds-kit";
-import type { AvatarPresence, AvatarShape, AvatarSize } from "agentic-ds-kit";
+import type { AvatarPresence, AvatarSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import { FACES } from "./faces";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SizeControl, SwitchControl } from "./ControlsPanel";
 
 const SIZES: AvatarSize[] = ["xs", "sm", "md", "lg", "xl"];
-const SHAPES: AvatarShape[] = ["circle", "square"];
 const PRESENCES: AvatarPresence[] = ["online", "away", "offline"];
-const APPEARANCES = ["photo", "initials"] as const;
-
-type Appearance = (typeof APPEARANCES)[number];
 
 const PEOPLE = [
   { name: "Boris Jovanovic", initials: "BJ" },
@@ -23,20 +18,10 @@ const PEOPLE = [
   { name: "Mira", initials: "MI" },
 ] as const;
 
-function masterCode(size: AvatarSize, appearance: Appearance, shape: AvatarShape, presence: boolean): string {
-  const extra = `${shape === "square" ? ' shape="square"' : ""}${presence ? ' presence="online"' : ""}`;
-  if (appearance === "photo") {
-    return `<Avatar name="Maya Chen" src="${FACES["Maya Chen"]}" size="${size}"${extra} />`;
-  }
-  return `<Avatar name="Maya Chen" size="${size}"${extra} />`;
-}
+const MASTER_CODE = `<Avatar name="Maya Chen" src="${FACES["Maya Chen"]}" size="md" />`;
 
 export function AvatarDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<AvatarSize>("md");
-  const [appearance, setAppearance] = useState<Appearance>("photo");
-  const [shape, setShape] = useState<AvatarShape>("circle");
-  const [presence, setPresence] = useState(false);
 
   return (
     <div>
@@ -53,7 +38,7 @@ export function AvatarDoc() {
           <h2 id="avatar-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Switch size, source, shape and presence. Initials get a tint picked from the name.</p>
+          <p className={styles.masterSummary}>A photo avatar at md, round. Variants shows initials, sizes, shapes and presence.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -62,21 +47,9 @@ export function AvatarDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Avatar
-                    name="Maya Chen"
-                    src={appearance === "photo" ? FACES["Maya Chen"] : undefined}
-                    size={size}
-                    shape={shape}
-                    presence={presence ? "online" : undefined}
-                  />
+                  <Avatar name="Maya Chen" src={FACES["Maya Chen"]} size="md" />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <RadioControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
-                <RadioControl label="Shape" options={SHAPES} value={shape} onChange={setShape} />
-                <SwitchControl label="States" items={[{ label: "Presence", checked: presence, onChange: setPresence }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -87,7 +60,7 @@ export function AvatarDoc() {
                   Lucide User icon appears only if both the image and initials fail.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, appearance, shape, presence)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

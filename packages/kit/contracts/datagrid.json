@@ -104,6 +104,7 @@
     "rest": "div"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "surface.muted",
     "border.faint",

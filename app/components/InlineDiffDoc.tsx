@@ -4,7 +4,6 @@ import { useState } from "react";
 import { InlineDiff } from "agentic-ds-kit";
 import type { DiffLine, InlineDiffStatus } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 import agentDoc from "./AgentDoc.module.css";
 
 const LINES: DiffLine[] = [
@@ -24,7 +23,6 @@ const noop = () => {};
 
 export function InlineDiffDoc() {
   const [status, setStatus] = useState<InlineDiffStatus>("pending");
-  const [mode, setMode] = useState<"unified" | "split">("unified");
   return (
     <AgentDocFrame
       id="inlinediff"
@@ -35,7 +33,6 @@ export function InlineDiffDoc() {
         <InlineDiff
           className={agentDoc.trail}
           {...BASE}
-          mode={mode}
           status={status}
           onAccept={() => setStatus("accepted")}
           onReject={() => setStatus("rejected")}
@@ -44,7 +41,6 @@ export function InlineDiffDoc() {
           resolvedAt="14:03"
         />
       }
-      controls={<RadioControl label="Mode" options={["unified", "split"] as const} value={mode} onChange={setMode} />}
       onReset={() => setStatus("pending")}
       usage="InlineDiff reviews one proposed edit. Changes always carry + / − marks and say Added / Removed to screen readers. Accept is the one solid primary."
       code={`<InlineDiff

@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { Cell } from "agentic-ds-kit";
-import type { CellSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import { FACES } from "./faces";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
-
-const SIZES: CellSize[] = ["sm", "md"];
 
 const PEOPLE = [
   { name: "Maya Chen", src: FACES["Maya Chen"] },
@@ -19,21 +15,8 @@ const PEOPLE = [
   { name: "Jordan Lee", src: FACES["Jordan Lee"] },
 ];
 
-function masterCode(size: CellSize, text: boolean, checkbox: boolean): string {
-  const lines = ["<Cell", '  type="text"', `  size="${size}"`];
-  if (text) lines.push("  text");
-  else lines.push("  text={false}");
-  if (checkbox) lines.push("  checkbox");
-  lines.push('  label="Maya Chen"', "/>");
-  return lines.join("\n");
-}
-
 export function CellDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CellSize>("md");
-  const [showText, setShowText] = useState(true);
-  const [checkbox, setCheckbox] = useState(false);
-  const [checked, setChecked] = useState(false);
 
   return (
     <div>
@@ -51,7 +34,7 @@ export function CellDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Type is text. Toggle size, text, and checkbox.
+            A medium text cell with an avatar and a name. Variants shows the other types.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -61,27 +44,9 @@ export function CellDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
-                    <Cell
-                      type="text"
-                      size={size}
-                      text={showText}
-                      checkbox={checkbox}
-                      label="Maya Chen"
-                      checked={checked}
-                      onCheckedChange={setChecked}
-                    />
+                  <Cell type="text" size="md" text label="Maya Chen" />
                 </div>
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl
-                  label="States"
-                  items={[
-                    { label: "Text", checked: showText, onChange: setShowText },
-                    { label: "Checkbox", checked: checkbox, onChange: setCheckbox },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -91,7 +56,14 @@ export function CellDoc() {
                   invent a local cell, Tag, Trend, or FileIcon.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showText, checkbox)} />
+              <CodeBlock
+                code={`<Cell
+  type="text"
+  size="md"
+  text
+  label="Maya Chen"
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { SetupGuide, type IntegrationItem, type SetupTask } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { RadioControl } from "./ControlsPanel";
 
 // Example providers.
 const PROVIDERS: IntegrationItem[] = [
@@ -33,16 +32,12 @@ const noop = () => {};
 const TITLE = "Set up billing";
 const DESCRIPTION = "Northwind can send its first invoice once payments are connected.";
 
-type State = "first-run" | "no-tiles" | "complete";
-
 export function SetupGuideDoc() {
-  const [state, setState] = useState<State>("first-run");
   const [tasks, setTasks] = useState<SetupTask[]>(FIRST_RUN);
   const [connecting, setConnecting] = useState<string | undefined>();
-  const pick = (next: State) => {
-    setState(next);
+  const reset = () => {
     setConnecting(undefined);
-    setTasks(next === "first-run" ? FIRST_RUN : next === "no-tiles" ? PLAIN : DONE);
+    setTasks(FIRST_RUN);
   };
   const advance = (id: string) =>
     setTasks((current) => {
@@ -80,7 +75,7 @@ export function SetupGuideDoc() {
           onDismiss={noop}
         />
       }
-      controls={<RadioControl label="State" options={["first-run", "no-tiles", "complete"] as const} value={state} onChange={pick} />}
+      onReset={reset}
       usage="Use SetupGuide for onboarding tasks people can do in any order. Every row has an icon and a word: Done, Current, To do, Blocked or Skipped. The current task's action is the one solid primary; give the task integrations and its suggested provider's Connect takes that role instead. A blocked task has no button and says what unlocks it. Use ProgressSteps for a linear wizard."
       code={`<SetupGuide
   title="Set up billing"

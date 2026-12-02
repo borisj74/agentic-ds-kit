@@ -2,15 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { ApprovalCard } from "agentic-ds-kit";
-import type { ApprovalCardAction, ApprovalCardRisk, ApprovalCardStatus } from "agentic-ds-kit";
+import type { ApprovalCardAction, ApprovalCardStatus } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, RadioControl, SwitchControl } from "./ControlsPanel";
-
-const RISKS: ApprovalCardRisk[] = ["low", "medium", "high"];
+import { DemoActions } from "./DemoActions";
 
 const COMMAND: ApprovalCardAction = {
   kind: "command",
@@ -175,19 +173,18 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
 ];
 
-function masterCode(risk: ApprovalCardRisk, diff: boolean, countdown: boolean) {
-  const lines = ["<ApprovalCard", diff ? '  title="Edit invoice.ts?"' : '  title="Run database migration?"'];
-  lines.push(`  risk="${risk}"`, `  ${diff ? DIFF_CODE : COMMAND_CODE}`);
-  if (countdown) lines.push("  countdownSec={60}");
-  lines.push("  onApprove={approve}", "  onDeny={deny}", "/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ApprovalCard
+  title="Run database migration?"
+  description="Agent wants to run a command on staging in acme-demo."
+  risk="high"
+  ${COMMAND_CODE}
+  countdownSec={60}
+  onApprove={approve}
+  onDeny={deny}
+/>`;
 
 export function ApprovalCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [risk, setRisk] = useState<ApprovalCardRisk>("high");
-  const [diff, setDiff] = useState(false);
-  const [countdown, setCountdown] = useState(true);
   const [status, setStatus] = useState<ApprovalCardStatus>("pending");
   const [run, setRun] = useState(0);
 
@@ -204,8 +201,8 @@ export function ApprovalCardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle risk, the preview kind and the countdown. Approve (⌘/Ctrl+Enter) or Deny (Escape) resolves the card to one
-            line.
+            A high-risk command with a 60-second countdown. Approve (⌘/Ctrl+Enter) or Deny (Escape) resolves the card to
+            one line; Reset brings it back.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -214,36 +211,29 @@ export function ApprovalCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ApprovalCard
-                  key={run}
-                  title={diff ? "Edit invoice.ts?" : "Run database migration?"}
-                  description={diff ? "1 file · 2 added, 1 removed" : "Agent wants to run a command on staging in acme-demo."}
-                  risk={risk}
-                  action={diff ? DIFF : COMMAND}
-                  status={status}
-                  countdownSec={countdown ? 60 : undefined}
-                  onApprove={() => setStatus("approved")}
-                  onDeny={() => setStatus("denied")}
-                  onExpire={() => setStatus("expired")}
-                  resolvedBy="you"
-                  resolvedAt="just now"
-                />
+                <div className={styles.canvasStack}>
+                  <ApprovalCard
+                    key={run}
+                    title="Run database migration?"
+                    description="Agent wants to run a command on staging in acme-demo."
+                    risk="high"
+                    action={COMMAND}
+                    status={status}
+                    countdownSec={60}
+                    onApprove={() => setStatus("approved")}
+                    onDeny={() => setStatus("denied")}
+                    onExpire={() => setStatus("expired")}
+                    resolvedBy="you"
+                    resolvedAt="just now"
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      setStatus("pending");
+                      setRun((value) => value + 1);
+                    }}
+                  />
+                </div>
               </div>
-              <ControlsPanel
-                onReset={() => {
-                  setStatus("pending");
-                  setRun((value) => value + 1);
-                }}
-              >
-                <RadioControl label="Risk" options={RISKS} value={risk} onChange={setRisk} />
-                <SwitchControl
-                  label="Content"
-                  items={[
-                    { label: "Diff preview", checked: diff, onChange: setDiff },
-                    { label: "Countdown", checked: countdown, onChange: setCountdown },
-                  ]}
-                />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -253,7 +243,7 @@ export function ApprovalCardDoc() {
                   view&apos;s one solid primary. AgentPlan accepts a whole plan; AlertDialog interrupts the page.
                 </p>
               </div>
-              <CodeBlock code={masterCode(risk, diff, countdown)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

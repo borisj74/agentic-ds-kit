@@ -7,17 +7,11 @@ import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl } from "./ControlsPanel";
 
 const SIZES: LoadingAnimationSize[] = ["sm", "md", "lg"];
 
-function masterCode(size: LoadingAnimationSize) {
-  return `<LoadingAnimation label="Loading" size="${size}" />`;
-}
-
 export function LoadingAnimationDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<LoadingAnimationSize>("md");
 
   return (
     <div>
@@ -34,7 +28,7 @@ export function LoadingAnimationDoc() {
           <h2 id="loadinganimation-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Nine-dot grid with crossfade motion. Size lives in the panel.</p>
+          <p className={styles.masterSummary}>Nine-dot grid with crossfade motion, medium size. Variants shows all three sizes.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -42,11 +36,8 @@ export function LoadingAnimationDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <LoadingAnimation label="Loading" size={size} />
+                <LoadingAnimation label="Loading" size="md" />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -56,7 +47,7 @@ export function LoadingAnimationDoc() {
                   name. Not ThinkingAnimation.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={'<LoadingAnimation label="Loading" size="md" />'} />
             </DocNotes>
           </div>
         ) : (

@@ -8,7 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel } from "./ControlsPanel";
+import { DemoActions } from "./DemoActions";
 
 const TITLE = "Update the EU price list for spring";
 
@@ -120,24 +120,26 @@ export function DoneCheckDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <DoneCheck
-                    title={TITLE}
-                    checkedAt={outcome ?? "Checked 14:02"}
-                    criteria={criteria}
-                    onOverride={override}
-                    onRecheck={recheck}
-                    onAccept={() => setOutcome("Accepted just now")}
-                    onSendBack={() => setOutcome("Sent back to the agent just now")}
+                <div className={styles.canvasStack}>
+                  <div className={agentDoc.trail}>
+                    <DoneCheck
+                      title={TITLE}
+                      checkedAt={outcome ?? "Checked 14:02"}
+                      criteria={criteria}
+                      onOverride={override}
+                      onRecheck={recheck}
+                      onAccept={() => setOutcome("Accepted just now")}
+                      onSendBack={() => setOutcome("Sent back to the agent just now")}
+                    />
+                  </div>
+                  <DemoActions
+                    onReset={() => {
+                      setCriteria(MIXED);
+                      setOutcome(null);
+                    }}
                   />
                 </div>
               </div>
-              <ControlsPanel
-                onReset={() => {
-                  setCriteria(MIXED);
-                  setOutcome(null);
-                }}
-              />
             </div>
             <DocNotes>
               <div>

@@ -2,14 +2,10 @@
 
 import { useState } from "react";
 import { SegmentedControl } from "agentic-ds-kit";
-import type { SegmentedControlSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SizeControl, SwitchControl } from "./ControlsPanel";
-
-const SIZES: SegmentedControlSize[] = ["sm", "md"];
 
 const BILLING = [
   { value: "month", label: "Monthly" },
@@ -22,23 +18,21 @@ const WITH_ICONS = [
   { value: "board", label: "Board", icon: "SquareKanban" as const, disabled: true },
 ];
 
-function masterCode(size: SegmentedControlSize, value: string, disabled: boolean) {
-  const lines = [
+function masterCode(value: string) {
+  return [
     "<SegmentedControl",
     '  ariaLabel="Billing"',
-    `  size="${size}"`,
+    '  size="md"',
     `  value="${value}"`,
-  ];
-  if (disabled) lines.push("  disabled");
-  lines.push("  onChange={() => {}}", "  items={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]}", "/>");
-  return lines.join("\n");
+    "  onChange={() => {}}",
+    "  items={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]}",
+    "/>",
+  ].join("\n");
 }
 
 export function SegmentedControlDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SegmentedControlSize>("md");
   const [value, setValue] = useState("month");
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -56,7 +50,7 @@ export function SegmentedControlDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Click a segment or focus it and use the arrow keys. Size and disabled live in the panel.
+            Click a segment or focus it and use the arrow keys. Variants shows sm, icons and a disabled item.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -67,17 +61,12 @@ export function SegmentedControlDoc() {
               <div className={styles.canvas}>
                 <SegmentedControl
                   ariaLabel="Billing"
-                  size={size}
+                  size="md"
                   items={BILLING}
                   value={value}
                   onChange={setValue}
-                  disabled={disabled}
                 />
               </div>
-              <ControlsPanel>
-                <SizeControl options={SIZES} value={size} onChange={setSize} />
-                <SwitchControl label="States" items={[{ label: "Disabled", checked: disabled, onChange: setDisabled }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
@@ -87,7 +76,7 @@ export function SegmentedControlDoc() {
                   Arrow keys move the checked segment. Disabled segments are skipped.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, value, disabled)} />
+              <CodeBlock code={masterCode(value)} />
             </DocNotes>
           </div>
         ) : (

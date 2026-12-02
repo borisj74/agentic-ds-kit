@@ -8,7 +8,6 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./CollapsibleDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { ControlsPanel, SwitchControl } from "./ControlsPanel";
 
 const MASTER_TRIGGER = "Order #4189";
 
@@ -88,9 +87,6 @@ export function CollapsibleDoc() {
                   </Collapsible>
                 </div>
               </div>
-              <ControlsPanel>
-                <SwitchControl label="States" items={[{ label: "Open", checked: open, onChange: setOpen }]} />
-              </ControlsPanel>
             </div>
             <DocNotes>
               <div>
