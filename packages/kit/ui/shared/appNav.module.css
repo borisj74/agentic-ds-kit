@@ -1,4 +1,4 @@
-/* Shared app nav for the screens: a rail-subnav SideNav (logo mark, Quick actions with the ⌘K hint,
+/* Shared app nav for the screens: a single SideNav closed to an icon rail (logo mark, Toggle, Quick actions with the ⌘K hint,
    icon rows, account menu); the workspace switcher shows in the Drawer. */
 
 .logo {

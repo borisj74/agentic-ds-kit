@@ -433,6 +433,12 @@ function isPropsObject<T extends object>(value: T | ReactNode): value is T {
   return typeof value === "object" && value !== null && !isValidElement(value) && !(Symbol.iterator in value);
 }
 
+/** The nav header's SideNav.Toggle, named like AppShellRailToggle and carrying aria-expanded. */
+function NavHeaderToggle() {
+  const { open } = useSideNav();
+  return <SideNavToggle closeLabel="Collapse sidebar" openLabel="Expand sidebar" aria-expanded={open} />;
+}
+
 /** One SideNavItemData row as a compose-part SideNav.Item (footer rows beside the account menu). */
 function itemNode(item: SideNavItemData) {
   return (
@@ -807,7 +813,7 @@ function ShellPropsNav({
           ) : (
             (nav.header ?? <SideNavBrand title={brandTitle(nav.title, subtitle)} mark={nav.mark} markIcon={nav.markIcon} />)
           )}
-          <SideNavToggle />
+          <NavHeaderToggle />
         </SideNavHeader>
       ) : null}
       {inDrawer && workspace ? (

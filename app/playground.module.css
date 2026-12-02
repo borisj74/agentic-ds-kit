@@ -168,9 +168,15 @@
   flex: 1 1 auto;
 }
 
-/* A page landmark around a pattern that is its own layout-canvas: adds <main>, no box. */
+/* A page landmark around a pattern that is its own layout-canvas. A real box, not display: contents:
+   it is the layout-app page column, so the shell's page rules (the inset card, flat edge) reach it;
+   the pattern's canvas fills it. */
 .landmark {
-  display: contents;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
 }
 
 /* A pattern block (no shell of its own) on a page. */

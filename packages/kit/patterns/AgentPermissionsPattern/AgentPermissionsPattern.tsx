@@ -245,126 +245,129 @@ export function AgentPermissionsPattern({
           ) : null}
         </>
       ) : null}
-      <main className="layout-content agent-permissions-pattern__content">
-        <PageHeader title={PERMISSIONS_PAGE.title} subtitle={subtitle} actions={ask} />
+      <main className="layout-content">
+        {/* One centred column, layout-container-md wide; layout-content gives the page padding. */}
+        <div className="layout-container-md agent-permissions-pattern__column">
+          <PageHeader title={PERMISSIONS_PAGE.title} subtitle={subtitle} actions={ask} />
 
-        <PermissionRequest
-          title={REQUEST.title}
-          description={REQUEST.description}
-          scopes={REQUEST.scopes}
-          warning={REQUEST.warning}
-          badge={REQUEST.badge}
-          summary={narrow ? REQUEST.summaryShort : REQUEST.summary}
-          requestedAt={narrow ? REQUEST.requestedAtShort : REQUEST.requestedAt}
-          status={request}
-          errorMessage={REQUEST.errorMessage}
-          // Below 640 the denied row has room only for the scope and Change level, so the note is left out.
-          resolvedNote={
-            request === "denied" ? (narrow ? undefined : REQUEST.deniedNote) : request === "granted" ? REQUEST.resolvedAt : undefined
-          }
-          resolvedAction={
-            request === "denied" ? (
-              <Button size="sm" appearance="ghost" mode="neutral" onClick={() => openEdit(REQUEST.actionId)}>
-                {REQUEST.changeLevel}
-              </Button>
-            ) : undefined
-          }
-          onGrant={grant}
-          onDeny={deny}
-          onRetry={grant}
-        />
+          <PermissionRequest
+            title={REQUEST.title}
+            description={REQUEST.description}
+            scopes={REQUEST.scopes}
+            warning={REQUEST.warning}
+            badge={REQUEST.badge}
+            summary={narrow ? REQUEST.summaryShort : REQUEST.summary}
+            requestedAt={narrow ? REQUEST.requestedAtShort : REQUEST.requestedAt}
+            status={request}
+            errorMessage={REQUEST.errorMessage}
+            // Below 640 the denied row has room only for the scope and Change level, so the note is left out.
+            resolvedNote={
+              request === "denied" ? (narrow ? undefined : REQUEST.deniedNote) : request === "granted" ? REQUEST.resolvedAt : undefined
+            }
+            resolvedAction={
+              request === "denied" ? (
+                <Button size="sm" appearance="ghost" mode="neutral" onClick={() => openEdit(REQUEST.actionId)}>
+                  {REQUEST.changeLevel}
+                </Button>
+              ) : undefined
+            }
+            onGrant={grant}
+            onDeny={deny}
+            onRetry={grant}
+          />
 
-        {narrow ? (
-          <Card title={PERMISSIONS_PAGE.tableTitle} size="sm" flush headingLevel={2}>
-            <div className="agent-permissions-pattern__lists">
-              <ListView
-                label={PERMISSIONS_PAGE.tableTitle}
-                size="lg"
-                flush
-                interaction="drill"
-                onOpen={openEdit}
-                items={actions.filter((action) => !action.locked).map(listItem)}
-              />
-              {/* Set by workspace policy: the same row without a chevron, since it can't be opened. */}
-              {actions.some((action) => action.locked) ? (
+          {narrow ? (
+            <Card title={PERMISSIONS_PAGE.tableTitle} size="sm" flush headingLevel={2}>
+              <div className="agent-permissions-pattern__lists">
                 <ListView
-                  label={PERMISSIONS_PAGE.lockedShort}
+                  label={PERMISSIONS_PAGE.tableTitle}
                   size="lg"
                   flush
-                  items={actions.filter((action) => action.locked).map(listItem)}
+                  interaction="drill"
+                  onOpen={openEdit}
+                  items={actions.filter((action) => !action.locked).map(listItem)}
                 />
-              ) : null}
-            </div>
-          </Card>
-        ) : (
-          <Card size="sm" flush>
-            {/* Card's meta sits on a row above its title; the board has the count on the title row. */}
-            <div className="agent-permissions-pattern__table-head">
-              <h2 id={tableTitleId} className="agent-permissions-pattern__strong">
-                {PERMISSIONS_PAGE.tableTitle}
-              </h2>
-              <span className="agent-permissions-pattern__caption">{count}</span>
-            </div>
-            <Table
-              aria-label={PERMISSIONS_PAGE.tableTitle}
-              columns={COLUMNS}
-              rows={actions.map((action) => ({
-                id: action.id,
-                action: (
-                  <span className="agent-permissions-pattern__two-line agent-permissions-pattern__cell">
-                    <span id={`${uid}-${action.id}-name`} className="agent-permissions-pattern__strong">
-                      {action.name}
+                {/* Set by workspace policy: the same row without a chevron, since it can't be opened. */}
+                {actions.some((action) => action.locked) ? (
+                  <ListView
+                    label={PERMISSIONS_PAGE.lockedShort}
+                    size="lg"
+                    flush
+                    items={actions.filter((action) => action.locked).map(listItem)}
+                  />
+                ) : null}
+              </div>
+            </Card>
+          ) : (
+            <Card size="sm" flush>
+              {/* Card's meta sits on a row above its title; the board has the count on the title row. */}
+              <div className="agent-permissions-pattern__table-head">
+                <h2 id={tableTitleId} className="agent-permissions-pattern__strong">
+                  {PERMISSIONS_PAGE.tableTitle}
+                </h2>
+                <span className="agent-permissions-pattern__caption">{count}</span>
+              </div>
+              <Table
+                aria-label={PERMISSIONS_PAGE.tableTitle}
+                columns={COLUMNS}
+                rows={actions.map((action) => ({
+                  id: action.id,
+                  action: (
+                    <span className="agent-permissions-pattern__two-line agent-permissions-pattern__cell">
+                      <span id={`${uid}-${action.id}-name`} className="agent-permissions-pattern__strong">
+                        {action.name}
+                      </span>
+                      <span className="agent-permissions-pattern__caption">
+                        {action.agent} · {action.condition}
+                      </span>
                     </span>
-                    <span className="agent-permissions-pattern__caption">
-                      {action.agent} · {action.condition}
-                    </span>
-                  </span>
-                ),
-                level: <LevelCell action={action} requested={requestedFor(action) ? REQUEST.requested : undefined} />,
-                lastUsed: action.lastUsed,
-                edit: action.locked ? null : (
-                  <Button
-                    size="sm"
-                    appearance="ghost"
-                    mode="neutral"
-                    aria-describedby={`${uid}-${action.id}-name`}
-                    onClick={() => openEdit(action.id)}
-                  >
-                    Edit
-                  </Button>
-                ),
-              }))}
-            />
-          </Card>
-        )}
-
-        {/* The switch, then the default for new actions, each full width: side by side the short switch
-            card left a gap under it. Below 640 the switch stands alone; the default is a wide-screen setting. */}
-        <div className="agent-permissions-pattern__controls">
-          <Card size="sm">
-            <div className="agent-permissions-pattern__switch-row">
-              <h2 id={switchTitleId} className="agent-permissions-pattern__strong">
-                {SWITCH_COPY.title}
-              </h2>
-              <span className="agent-permissions-pattern__switch">
-                <span className="agent-permissions-pattern__caption" aria-hidden="true">
-                  {autonomy ? SWITCH_COPY.on : SWITCH_COPY.off}
-                </span>
-                <Switch ariaLabel={SWITCH_COPY.title} checked={autonomy} onChange={setAutonomy} />
-              </span>
-            </div>
-            <p className="agent-permissions-pattern__hint">{narrow ? SWITCH_COPY.hintShort : SWITCH_COPY.hint}</p>
-          </Card>
-          {narrow ? null : (
-            <AutonomyDial
-              label={DEFAULT_COPY.label}
-              appliesTo={DEFAULT_COPY.appliesTo}
-              options={DEFAULT_LEVELS}
-              value={defaultLevel}
-              defaultValue="ask"
-              onValueChange={setDefaultLevel}
-            />
+                  ),
+                  level: <LevelCell action={action} requested={requestedFor(action) ? REQUEST.requested : undefined} />,
+                  lastUsed: action.lastUsed,
+                  edit: action.locked ? null : (
+                    <Button
+                      size="sm"
+                      appearance="ghost"
+                      mode="neutral"
+                      aria-describedby={`${uid}-${action.id}-name`}
+                      onClick={() => openEdit(action.id)}
+                    >
+                      Edit
+                    </Button>
+                  ),
+                }))}
+              />
+            </Card>
           )}
+
+          {/* The switch, then the default for new actions, each full width: side by side the short switch
+              card left a gap under it. Below 640 the switch stands alone; the default is a wide-screen setting. */}
+          <div className="agent-permissions-pattern__controls">
+            <Card size="sm">
+              <div className="agent-permissions-pattern__switch-row">
+                <h2 id={switchTitleId} className="agent-permissions-pattern__strong">
+                  {SWITCH_COPY.title}
+                </h2>
+                <span className="agent-permissions-pattern__switch">
+                  <span className="agent-permissions-pattern__caption" aria-hidden="true">
+                    {autonomy ? SWITCH_COPY.on : SWITCH_COPY.off}
+                  </span>
+                  <Switch ariaLabel={SWITCH_COPY.title} checked={autonomy} onChange={setAutonomy} />
+                </span>
+              </div>
+              <p className="agent-permissions-pattern__hint">{narrow ? SWITCH_COPY.hintShort : SWITCH_COPY.hint}</p>
+            </Card>
+            {narrow ? null : (
+              <AutonomyDial
+                label={DEFAULT_COPY.label}
+                appliesTo={DEFAULT_COPY.appliesTo}
+                options={DEFAULT_LEVELS}
+                value={defaultLevel}
+                defaultValue="ask"
+                onValueChange={setDefaultLevel}
+              />
+            )}
+          </div>
         </div>
       </main>
 

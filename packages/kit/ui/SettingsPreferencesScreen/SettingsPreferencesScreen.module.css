@@ -29,6 +29,14 @@
   display: contents;
 }
 
+/* The form's FieldSets and Dividers, top to bottom, on the inset card (no Card of their own). */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
 /* Controls in one FieldSet, top to bottom. */
 .stack {
   display: flex;

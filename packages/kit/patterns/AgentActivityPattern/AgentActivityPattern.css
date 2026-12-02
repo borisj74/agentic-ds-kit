@@ -6,12 +6,13 @@
   --appheader-title-size: var(--type-size-body-sm);
 }
 
-/* One centred column, as wide as --grid-width-md. */
-.agent-activity-pattern__content {
-  grid-template-columns: minmax(0, var(--grid-width-md));
-  justify-content: center;
-  gap: var(--space-4);
-  padding: var(--layout-margin-md);
+/* The centred column (layout-container-md): header, filters and feed, at layout-content's own gap. */
+.agent-activity-pattern__column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-gap-lg);
+  min-width: 0;
 }
 
 /* The FilterBar, with the step count at the row end. */

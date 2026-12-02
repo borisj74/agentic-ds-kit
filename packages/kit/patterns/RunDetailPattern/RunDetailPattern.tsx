@@ -88,7 +88,7 @@ export function RunDetailPattern({
           actions={<Avatar name={RUN_PAGE.account.name} initials={RUN_PAGE.account.initials} size="sm" />}
         />
       )}
-      <main className="layout-content run-detail-pattern__content">
+      <main className="layout-content">
         <PageHeader
           title={RUN_PAGE.title}
           subtitle={narrow ? RUN_PAGE.metaShort : RUN_PAGE.meta}

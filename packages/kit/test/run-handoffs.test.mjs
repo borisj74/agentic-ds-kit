@@ -159,12 +159,14 @@ describe("RunHandoffsScreen", () => {
     assert.ok(sample.includes("Northwind") && sample.includes("Alex Morgan"));
   });
 
-  test("the app nav is a rail-subnav SideNav with the account menu at its foot", () => {
+  test("the app nav is a single SideNav, closed to an icon rail, with the account menu at its foot", () => {
     const out = render({ user: { name: "Sam Lee", email: "sam@acme.example" } });
-    assert.match(out, /_railSubnav_/);
+    assert.doesNotMatch(out, /_railSubnav_/);
+    assert.match(out, /<aside[^>]*class="[^"]*_rootClosed_/);
+    // The Toggle names its action and carries the state; it controls the rail.
+    assert.match(out, /aria-expanded="false" aria-controls="([^"]+)"[^>]*aria-label="Expand sidebar"/);
     // Named by the user plus the presence word (the signed-in user reads online).
     assert.match(out, /aria-label="Sam Lee, Online"[^>]*aria-haspopup="menu"|aria-haspopup="menu"[^>]*aria-label="Sam Lee, Online"/);
-    assert.ok(!out.includes('aria-label="Close"'), "no collapse Toggle on a rail-subnav rail");
   });
 
   test("the account trigger shows the user's photo", () => {

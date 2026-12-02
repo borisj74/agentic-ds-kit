@@ -259,39 +259,42 @@ export function AgentActivityPattern({ view = "default", onAsk = noop, viewport 
           ) : null}
         </>
       ) : null}
-      <main className="layout-content agent-activity-pattern__content">
-        <PageHeader title={PAGE.title} subtitle={narrow ? subtitle : `Newest first. ${subtitle}.`} actions={ask} />
-        <div className="agent-activity-pattern__filters">
-          <FilterBar
-            size="sm"
-            ariaLabel="Filter steps"
-            filters={chips}
-            maxVisible={narrow ? 2 : undefined}
-            openId={openId}
-            onFilterClick={(id) => setOpenId((current) => (current === id ? undefined : id))}
-            renderOptions={(id) => (
-              <div className="agent-activity-pattern__options" role="group" aria-label={OPTIONS[id as FilterId].label}>
-                {OPTIONS[id as FilterId].options.map((option) => (
-                  <Checkbox
-                    key={option.id}
-                    id={`agent-activity-${id}-${option.id}`}
-                    size="sm"
-                    label={option.label}
-                    checked={filters[id as FilterId].includes(option.id)}
-                    onChange={() => toggle(id as FilterId, option.id)}
-                  />
-                ))}
-              </div>
+      <main className="layout-content">
+        {/* One centred column, layout-container-md wide; layout-content gives the page padding. */}
+        <div className="layout-container-md agent-activity-pattern__column">
+          <PageHeader title={PAGE.title} subtitle={narrow ? subtitle : `Newest first. ${subtitle}.`} actions={ask} />
+          <div className="agent-activity-pattern__filters">
+            <FilterBar
+              size="sm"
+              ariaLabel="Filter steps"
+              filters={chips}
+              maxVisible={narrow ? 2 : undefined}
+              openId={openId}
+              onFilterClick={(id) => setOpenId((current) => (current === id ? undefined : id))}
+              renderOptions={(id) => (
+                <div className="agent-activity-pattern__options" role="group" aria-label={OPTIONS[id as FilterId].label}>
+                  {OPTIONS[id as FilterId].options.map((option) => (
+                    <Checkbox
+                      key={option.id}
+                      id={`agent-activity-${id}-${option.id}`}
+                      size="sm"
+                      label={option.label}
+                      checked={filters[id as FilterId].includes(option.id)}
+                      onChange={() => toggle(id as FilterId, option.id)}
+                    />
+                  ))}
+                </div>
+              )}
+              onClear={narrow ? undefined : clear}
+            />
+            {narrow || failed ? null : (
+              <p className="agent-activity-pattern__count" role="status">
+                {matching.length} of {STEPS.length} steps
+              </p>
             )}
-            onClear={narrow ? undefined : clear}
-          />
-          {narrow || failed ? null : (
-            <p className="agent-activity-pattern__count" role="status">
-              {matching.length} of {STEPS.length} steps
-            </p>
-          )}
+          </div>
+          {content}
         </div>
-        {content}
       </main>
       <Toast open={toast} onClose={() => setToast(false)} status="success" size="sm" title={UNDONE.toast} />
     </Frame>

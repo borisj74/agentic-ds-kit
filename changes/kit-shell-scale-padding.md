@@ -1,0 +1,9 @@
+### Changed
+
+- **Screens open with a closed icon rail you can expand.** The shared screen nav is now a single kit SideNav that starts closed, with each row named in a Tooltip. A Toggle in its header expands it ("Expand sidebar" / "Collapse sidebar", with `aria-expanded`). Open or closed is remembered for the browser session, under the same key as AppShellPattern's rail. Billing-style parent rows are disclosures, shown as a flyout on the closed rail, instead of a sub-nav column.
+- **Agent activity and Agent permissions are one centred column.** Their pages use `layout-container-md` inside `layout-content`, with the layout's own page padding and gap instead of their own (`--layout-margin-md`, `--space-gap-lg`). Integrations and Run detail drop their copies of the same padding and use the layout defaults.
+- **One surface on settings pages.** Settings preferences (screen) and the Settings pattern's General tab no longer wrap the whole form in a Card inside the inset shell's card. The form's FieldSets sit directly on the page.
+
+### Fixed
+
+- **`layout-split--primary` and `--secondary` can no longer overflow.** Their columns are `minmax(0, 2fr) minmax(0, 1fr)` and `minmax(0, 1fr) minmax(0, 2fr)`, so long content wraps instead of pushing the page sideways.
