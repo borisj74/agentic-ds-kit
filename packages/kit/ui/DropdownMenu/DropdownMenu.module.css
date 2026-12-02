@@ -215,6 +215,11 @@
   min-height: var(--space-10);
 }
 
+/* sm row with an avatar: Avatar sm (24) plus 4px padding needs 32. */
+.itemsm.itemsmAvatar {
+  min-height: var(--space-8);
+}
+
 .item:hover:not([aria-disabled="true"]),
 .itemHighlighted {
   background-color: var(--bg-tray);
@@ -655,7 +660,8 @@
   border: 0;
 }
 
-/* Leading avatar or status dot on an item or field trigger. The dot sits in the 16px icon slot. */
+/* Leading avatar or status dot on an item or field trigger. The dot sits in the 16px icon slot.
+   Avatar sm (24) in sm and md rows and sm/md triggers; md (32) in lg. */
 .leadAvatar {
   display: inline-flex;
   flex-shrink: 0;

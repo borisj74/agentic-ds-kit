@@ -622,7 +622,7 @@ export function DropdownMenuDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Item avatar puts a kit Avatar before the label: xs in sm and md menus, sm in lg. It is
+                  Item avatar puts a kit Avatar before the label: sm in sm and md menus, md in lg; an sm avatar row is 32px. It is
                   named by the label and hidden from screen readers; a presence word is read after the
                   label. The email is the description, after the label on the same line. Square for a
                   workspace. Keep avatar rows in their own group.

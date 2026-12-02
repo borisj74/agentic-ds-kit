@@ -114,7 +114,7 @@
             "id": "string",
             "label": "string",
             "icon": "KitIcon? (from a Server Component: a name or element, not a component reference)",
-            "avatar": "{ src?, initials?, presence?: \"online\" | \"away\" | \"offline\", shape?: \"circle\" | \"square\" }? Leading kit Avatar named by label, aria-hidden. xs (20) in sm and md menus, sm (24) in lg. A presence word joins the row name as hidden text. Wins over dot and icon (dev warning when more than one is set)",
+            "avatar": "{ src?, initials?, presence?: \"online\" | \"away\" | \"offline\", shape?: \"circle\" | \"square\" }? Leading kit Avatar named by label, aria-hidden. sm (24) in sm and md menus, md (32) in lg. An sm row with an avatar is 32px tall; other sm rows stay 28. A presence word joins the row name as hidden text. Wins over dot and icon (dev warning when more than one is set)",
             "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"? Leading 8px status dot in the 16px icon slot, aria-hidden. The label or description must say the state in words. Wins over icon",
             "shortcut": "string?",
             "disabled": "boolean?",
@@ -222,7 +222,7 @@
       "type": "object",
       "required": false,
       "shape": "{ icon?: KitIcon, avatar?: { src?, initials?, presence?, shape? }, dot?: \"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\" }",
-      "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar xs at sm and md, sm at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
+      "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar sm (24) at sm and md, md (32) at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
     },
     "searchable": {
       "type": "boolean",
@@ -284,7 +284,7 @@
       "Icon-only trigger needs ariaLabel",
       "Item with submenu has aria-haspopup=menu and ChevronRight; ArrowRight opens. In a submenu, Escape or ArrowLeft closes only the submenu and focuses its parent item; Escape again closes the menu and focuses the trigger",
       "built-in labels (searchOptions) come from KitLabelsProvider; English by default",
-      "Rows follow size: sm 28px (dense tables and toolbars), md 32px (default, Select), lg 40px. Type, gaps and chips stay the same; the highlight is bg tray with a 4px radius and keyboard focus adds the focus ring",
+      "Rows follow size: sm 28px (dense tables and toolbars; 32px when the row has an avatar), md 32px (default, Select), lg 40px. Type, gaps and chips stay the same; the highlight is bg tray with a 4px radius and keyboard focus adds the focus ring",
       "An item with a shortcut sets aria-keyshortcuts for a chord; chips are Geist Mono, one per key, and aria-hidden. A sequence such as G I is read as \"G then I\"; chips are hidden on touch screens and below --grid-breakpoint-sm",
       "Typeahead: typing letters moves to the next item whose label starts with them (500ms buffer); a repeated letter cycles through matches",
       "Placement: below the trigger by default, 4px away; align start, or end for row and account menus",
@@ -317,7 +317,8 @@
     "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect",
     "Do not hand-build an avatar or status dot inside a label or icon — use item avatar or dot",
     "Do not use a dot without the state in words in the label or description",
-    "Do not mix avatar, dot and icon rows in one group; their labels will not line up"
+    "Do not mix avatar, dot and icon rows in one group; their labels will not line up",
+    "Do not mix avatar and non-avatar rows in one sm group; avatar rows are 32px and the others 28px"
   ],
   "contains": [
     "button",

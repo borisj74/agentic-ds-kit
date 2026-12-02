@@ -133,19 +133,36 @@ function avatarIn(el) {
 }
 
 describe("DropdownMenu item avatar", { skip }, () => {
-  test("renders a hidden kit Avatar named by the label, xs in md menus", async () => {
+  test("renders a hidden kit Avatar named by the label, sm in md menus", async () => {
     const { menu } = await openWith({ trigger: "Accounts", groups: people });
     const row = menu.querySelector("[data-id='sam']");
     const avatar = avatarIn(row);
     assert.ok(avatar, "Avatar rendered");
     assert.ok(avatar.closest("[aria-hidden]"), "Avatar is aria-hidden");
-    assert.match(avatar.className, /_xs_/);
+    assert.match(avatar.className, /_sm_/);
     assert.equal(avatar.getAttribute("aria-label"), "Sam Patel");
   });
 
-  test("sm avatar in lg menus", async () => {
+  test("md avatar in lg menus", async () => {
     const { menu } = await openWith({ trigger: "Accounts", size: "lg", groups: people });
-    assert.match(avatarIn(menu.querySelector("[data-id='sam']")).className, /_sm_/);
+    assert.match(avatarIn(menu.querySelector("[data-id='sam']")).className, /_md_/);
+  });
+
+  test("sm menus: sm avatar, and only avatar rows take the 32px row class", async () => {
+    const { menu } = await openWith({
+      trigger: "Accounts",
+      size: "sm",
+      groups: [{ items: [{ id: "sam", label: "Sam Patel", avatar: {} }, { id: "plain", label: "Plain" }] }],
+    });
+    const row = menu.querySelector("[data-id='sam']");
+    assert.match(avatarIn(row).className, /_sm_/);
+    assert.match(row.className, /_itemsmAvatar_/);
+    assert.doesNotMatch(menu.querySelector("[data-id='plain']").className, /_itemsmAvatar_/);
+  });
+
+  test("md menus never take the sm avatar row class", async () => {
+    const { menu } = await openWith({ trigger: "Accounts", groups: people });
+    assert.doesNotMatch(menu.querySelector("[data-id='sam']").className, /_itemsmAvatar_/);
   });
 
   test("presence word follows the label as text; description stays visible", async () => {
@@ -227,8 +244,13 @@ describe("Select option leading", { skip }, () => {
     const trigger = container.querySelector("[aria-haspopup='menu']");
     const avatar = avatarIn(trigger);
     assert.ok(avatar && avatar.closest("[aria-hidden]"));
-    assert.match(avatar.className, /_xs_/);
+    assert.match(avatar.className, /_sm_/);
     assert.match(trigger.textContent, /Ana Ruiz, Online/);
+  });
+
+  test("lg Select: md avatar on the trigger", async () => {
+    const container = await render({ id: "g", size: "lg", options, defaultValue: "ana" }, kit.Select);
+    assert.match(avatarIn(container.querySelector("[aria-haspopup='menu']")).className, /_md_/);
   });
 
   test("single value with a dot leads the trigger with the dot", async () => {

@@ -6961,7 +6961,8 @@
         "Do not build a searchable multi-select of people from this menu — use Select multiple searchable or MultiSelect",
         "Do not hand-build an avatar or status dot inside a label or icon — use item avatar or dot",
         "Do not use a dot without the state in words in the label or description",
-        "Do not mix avatar, dot and icon rows in one group; their labels will not line up"
+        "Do not mix avatar, dot and icon rows in one group; their labels will not line up",
+        "Do not mix avatar and non-avatar rows in one sm group; avatar rows are 32px and the others 28px"
       ],
       "props": {
         "triggerDraggable": {
@@ -7137,7 +7138,7 @@
         "triggerLeading": {
           "type": "object",
           "required": false,
-          "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar xs at sm and md, sm at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
+          "note": "Field trigger only, not with triggerTags. One mark before the label, aria-hidden: avatar wins, then dot, then icon. Avatar sm (24) at sm and md, md (32) at lg. A presence word joins the trigger name as hidden text. Select sets it from the single picked option."
         },
         "searchable": {
           "type": "boolean",

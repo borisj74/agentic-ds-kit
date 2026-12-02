@@ -99,7 +99,7 @@ function warnDangerWithoutIcon(groups: DropdownMenuGroup[]) {
 function leadingMark(
   lead: { avatar?: DropdownMenuAvatar; dot?: DropdownMenuDotTone; icon?: DropdownMenuItem["icon"] },
   name: string,
-  avatarSize: "xs" | "sm",
+  avatarSize: "sm" | "md",
   iconPx: number,
   iconClass: string,
 ): ReactNode {
@@ -638,6 +638,8 @@ export function DropdownMenu({
           const className = [
             styles.item,
             size === "sm" ? styles.itemsm : size === "lg" ? styles.itemlg : "",
+            // A 24px avatar needs a 32px row; other sm rows stay 28.
+            size === "sm" && item.avatar ? styles.itemsmAvatar : "",
             highlighted || openSubId === item.id ? styles.itemHighlighted : "",
             item.disabled ? styles.itemDisabled : "",
             item.danger ? styles.itemDanger : "",
@@ -666,7 +668,7 @@ export function DropdownMenu({
               {leadingMark(
                 asCheckbox ? { avatar: item.avatar, dot: item.dot } : item,
                 item.label,
-                size === "lg" ? "sm" : "xs",
+                size === "lg" ? "md" : "sm",
                 16,
                 styles.itemIcon,
               )}
@@ -1020,7 +1022,7 @@ export function DropdownMenu({
         >
           <span className={styles.fieldMain}>
             {triggerLeading
-              ? leadingMark(triggerLeading, trigger || "", size === "lg" ? "sm" : "xs", iconPx, styles.fieldLeadIcon)
+              ? leadingMark(triggerLeading, trigger || "", size === "lg" ? "md" : "sm", iconPx, styles.fieldLeadIcon)
               : null}
             <span className={styles.fieldLabel}>
               {trigger || "Select"}

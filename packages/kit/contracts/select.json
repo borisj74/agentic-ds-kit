@@ -44,7 +44,7 @@
         "value": "string",
         "label": "string",
         "icon": "KitIcon? Leading icon on the row, and on the trigger when this is the single value",
-        "avatar": "{ src?, initials?, presence?, shape? }? Leading kit Avatar named by label. Wins over dot and icon",
+        "avatar": "{ src?, initials?, presence?, shape? }? Leading kit Avatar named by label: sm (24) on rows and trigger at sm and md, md (32) at lg. Wins over dot and icon",
         "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"? Leading status dot. The label or description must say the state. Wins over icon",
         "description": "string? Muted text after the label on the row, e.g. an email or role. One line. Not searched; typeahead uses the label"
       },
