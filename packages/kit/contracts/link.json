@@ -33,7 +33,7 @@
         "chip"
       ],
       "default": "inline",
-      "note": "inline: underlined and inherits the surrounding font. standalone: body-sm label weight, underlined on hover. chip: announcement pill with a hairline border, surface fill and pill corner, 24px minimum height; put a kit Badge size md first (its tone carries the colour, the pill stays neutral) and an aria-hidden ArrowRight last. Text children become the message, which underlines on hover and ends in an ellipsis when there is no room. With external, leave the arrow off: the external icon replaces it."
+      "note": "inline: underlined and inherits the surrounding font. standalone: body-sm label weight, underlined on hover. chip: announcement pill with a hairline border, surface fill and pill corner, 24px minimum height; put a kit Badge size md first (its tone carries the colour, the pill stays neutral; inside the chip it takes a pill corner and an even --space-1 inset so it nests in the outer pill) and an aria-hidden ArrowRight last. Text children become the message, which underlines on hover and ends in an ellipsis when there is no room. With external, leave the arrow off: the external icon replaces it."
     },
     "external": {
       "type": "boolean",

@@ -120,4 +120,15 @@ describe("Link", () => {
     assert.match(html, /> \(opens in a new tab\)<\/span>/);
     assert.match(html, />Status page<\/span><svg[^>]*aria-hidden="true"/);
   });
+
+  test("chip nests a leading Badge with a pill corner and an even start inset, scoped to the chip", () => {
+    const css = readFileSync(new URL("../ui/Link/Link.module.css", import.meta.url), "utf8");
+    const badgeCss = readFileSync(new URL("../ui/Badge/Badge.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.chip > :first-child:not\(\.message\) \{\s*border-radius: var\(--radius-pill\);/);
+    assert.match(css, /\.chip:has\(> :first-child:not\(\.message\)\) \{\s*padding-inline-start: var\(--space-1\);/);
+    assert.match(css, /\.chip \{[^}]*padding: var\(--space-1\) var\(--space-3\);/);
+    // Badge's own corner stays --radius-sm outside the chip.
+    assert.match(badgeCss, /\.badge \{[^}]*border-radius: var\(--radius-sm\);/);
+  });
 });
+

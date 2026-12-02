@@ -64,9 +64,15 @@
   vertical-align: middle;
 }
 
-/* A leading Badge sits close to the pill's edge, like the text sits from the Badge. */
+/* A leading Badge nests in the pill: the same --space-1 inset on top, bottom and start, and a
+   pill corner so its curve follows the outer one. Scoped to the chip; Badge keeps its own radius
+   everywhere else. */
 .chip:has(> :first-child:not(.message)) {
   padding-inline-start: var(--space-1);
+}
+
+.chip > :first-child:not(.message) {
+  border-radius: var(--radius-pill);
 }
 
 .chip:hover,
