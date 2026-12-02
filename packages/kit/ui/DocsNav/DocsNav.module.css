@@ -178,6 +178,7 @@
 }
 
 .link {
+  position: relative;
   display: block;
   padding: var(--docsnav-item-padding, var(--appnav-item-padding, var(--space-2) var(--space-3)));
   font-family: var(--font-sans);
@@ -216,47 +217,31 @@
   color: var(--docsnav-item-active-text, var(--appnav-item-active-text, var(--action-primary)));
 }
 
-/* Current-page pill. Without anchor positioning it stays hidden and .active paints its own fill. */
+/* Current-page pill. DocsNav places it on the active link after mount (top, left, width, height).
+   Until then it stays hidden and .active paints its own fill. Only top and height glide. */
 .indicator {
   display: none;
+  position: absolute;
+  border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
+  background-color: var(--docsnav-item-active-background, var(--appnav-item-active-background, var(--surface-brand-subtle)));
+  pointer-events: none;
+  transition-property: top, height, opacity;
+  transition-duration: var(--motion-expand-duration);
+  transition-timing-function: var(--motion-expand-easing);
 }
 
-@supports (anchor-name: --a) and (anchor-scope: all) {
-  .nav {
-    anchor-scope: --docsnav-active;
-  }
+.indicator[data-ready] {
+  display: block;
+}
 
-  .active {
-    anchor-name: --docsnav-active;
-    background-color: transparent;
-  }
+.indicator[data-hidden] {
+  opacity: 0;
+}
 
-  /* Links paint over the pill. */
-  .link {
-    position: relative;
-  }
-
-  .indicator {
-    display: block;
-    position: absolute;
-    position-anchor: --docsnav-active;
-    top: anchor(top);
-    right: anchor(right);
-    bottom: anchor(bottom);
-    left: anchor(left);
-    border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
-    background-color: var(--docsnav-item-active-background, var(--appnav-item-active-background, var(--surface-brand-subtle)));
-    pointer-events: none;
-    transition-property: top, right, bottom, left, opacity;
-    transition-duration: var(--motion-expand-duration);
-    transition-timing-function: var(--motion-expand-easing);
-  }
-
-  /* No active page, or it sits in a closed group: hide the pill. */
-  .nav:not(:has(.active)) .indicator,
-  .nav:has(:not(.isOpen) > .accordion .active) .indicator {
-    opacity: 0;
-  }
+/* With the pill live, the active link is see-through, hovered or not, so the pill shows behind its text. */
+.nav:has(> .indicator[data-ready]) .active,
+.nav:has(> .indicator[data-ready]) .active:hover {
+  background-color: transparent;
 }
 
 .footer {

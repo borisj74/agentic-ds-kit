@@ -165,6 +165,18 @@ describe("DocsNav motion", () => {
     assert.match(css, /\.accordionInner:focus-within \{\s*opacity: 1;/, "a focused item is never hidden by the fade");
   });
 
+  test("the pill glides only top and height, starts hidden, and the effect places it without a transition first", () => {
+    const at = css.indexOf("\n.indicator {");
+    const pill = css.slice(at, css.indexOf("}", at));
+    assert.match(pill, /display: none;/, "hidden until DocsNav places it; .active keeps its own fill");
+    assert.match(pill, /transition-property: top, height, opacity;/);
+    assert.doesNotMatch(css, /anchor-name|position-anchor/);
+    const tsx = readFileSync(new URL("../ui/DocsNav/DocsNav.tsx", import.meta.url), "utf8");
+    assert.match(tsx, /if \(!glide\) pill\.style\.transition = "none";/);
+    assert.match(tsx, /link\.offsetTop/);
+    assert.match(tsx, /link\.closest\("\[inert\]"\)/, "a pill never marks a link hidden in a closed group");
+  });
+
   test("reduced motion zeroes expand timing and turns press scale off; hover fades keep their timing", () => {
     assert.match(reduced(tokens), /--motion-expand-duration: var\(--motion-duration-0\);/);
     assert.doesNotMatch(reduced(tokens), /--motion-interaction-duration/);

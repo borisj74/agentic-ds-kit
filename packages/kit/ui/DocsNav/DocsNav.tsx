@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import type { DocsNavFooterLink, DocsNavGroup, DocsNavItem, DocsNavLeaf, DocsNavProps } from "./DocsNav.types";
 import { Link as KitLink } from "../Link";
 import { cx } from "../shared/cx";
+import { mergeRefs } from "../shared/mergeRefs";
 import styles from "./DocsNav.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -169,6 +170,34 @@ function NavGroup({
   );
 }
 
+/**
+ * Puts the current-page pill on the active link, read from offsetTop/offsetHeight (links are
+ * positioned, so the nav is their offsetParent and press scale does not skew the box). It glides
+ * (top and height, on the expand tokens) only when the active link changes after the first
+ * placement. First paint, layout shifts (a group opening above it) and a reveal are instant.
+ */
+function placePill(nav: HTMLElement, pill: HTMLElement, last: { current: HTMLElement | null }, layoutOnly: boolean) {
+  const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!link || link.closest("[inert]") || link.offsetParent !== nav) {
+    pill.setAttribute("data-hidden", "");
+    last.current = null;
+    return;
+  }
+  const glide = !layoutOnly && last.current !== null && last.current !== link && pill.hasAttribute("data-ready");
+  if (!glide) pill.style.transition = "none";
+  pill.style.top = `${link.offsetTop}px`;
+  pill.style.height = `${link.offsetHeight}px`;
+  pill.style.left = `${link.offsetLeft}px`;
+  pill.style.width = `${link.offsetWidth}px`;
+  pill.removeAttribute("data-hidden");
+  if (!glide) {
+    void pill.offsetHeight;
+    pill.style.transition = "";
+  }
+  pill.setAttribute("data-ready", "");
+  last.current = link;
+}
+
 function NavFooter({ links }: { links: DocsNavFooterLink[] }) {
   return (
     <ul className={styles.footer}>
@@ -214,10 +243,31 @@ export function DocsNav({
     if (activeLabel) setOpenLabel(activeLabel);
   }
 
+  const navRef = useRef<HTMLElement | null>(null);
+  const pillRef = useRef<HTMLSpanElement | null>(null);
+  const lastActive = useRef<HTMLElement | null>(null);
+  const navRefs = useMemo(() => mergeRefs<HTMLElement>(navRef, ref), [ref]);
+
+  // After every render: the active link may have changed.
+  useLayoutEffect(() => {
+    if (navRef.current && pillRef.current) placePill(navRef.current, pillRef.current, lastActive, false);
+  });
+
+  // Groups opening or closing move rows: follow them without a glide.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (pillRef.current) placePill(nav, pillRef.current, lastActive, true);
+    });
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <nav {...rest} {...nisthaAttr("docsnav", rest)} ref={ref} className={cx(styles.nav, className)} aria-label={ariaLabel}>
-      {/* The current-page pill: anchored to the active link where the browser supports it, so it glides between pages. */}
-      <span className={styles.indicator} aria-hidden="true" />
+    <nav {...rest} {...nisthaAttr("docsnav", rest)} ref={navRefs} className={cx(styles.nav, className)} aria-label={ariaLabel}>
+      {/* The current-page pill. Placed after mount; until then the active link paints its own fill. */}
+      <span ref={pillRef} className={styles.indicator} aria-hidden="true" />
       {title ? <p className={styles.title}>{title}</p> : null}
       {useGroups ? (
         <ul className={styles.groupList}>

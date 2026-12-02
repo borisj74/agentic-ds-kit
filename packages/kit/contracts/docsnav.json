@@ -116,7 +116,7 @@
       "All leaves are keyboard-focusable links",
       "Same-page hash links push a history entry via history.pushState (not location.hash), fire hashchange and scroll the target into view, so Back/Forward stay in sync in Next App Router; cross-page and modified (cmd/ctrl/shift/alt, middle) clicks keep default Link behaviour",
       "Footer external links come from kit Link external: new tab, aria-hidden icon, visually hidden \"(opens in a new tab)\"",
-      "Motion: hover and press use --motion-interaction-* and --motion-press-scale; group open/close and the current-page pill glide use --motion-expand-*. Under prefers-reduced-motion press scale, pill glide and group height/opacity settle at once; hover colour fades stay. Closed groups stay inert, and a focused item inside a group is always fully opaque. The pill is aria-hidden; aria-current stays on the link"
+      "Motion: hover and press use --motion-interaction-* and --motion-press-scale; groups open and close on --motion-expand-*. The current-page pill is measured from the active link after mount and slides only vertically (top and height, --motion-expand-*) when the active page changes; first paint and layout shifts place it at once. Under prefers-reduced-motion press scale, the pill slide and group height/opacity settle at once; hover colour fades stay. Closed groups stay inert, a focused item inside a group is always fully opaque, and the pill is aria-hidden while aria-current stays on the link"
     ]
   },
   "doNot": [
