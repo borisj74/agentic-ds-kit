@@ -141,7 +141,8 @@
   min-width: 0;
   place-items: center;
   min-height: calc(var(--space-16) * 5);
-  padding: var(--space-6);
+  /* The framed .layout around it holds the one preview inset (--space-6). */
+  padding: 0;
 }
 
 /* Open menus (DropdownMenu): trigger at the top, room below for the whole panel. */

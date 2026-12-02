@@ -3,6 +3,7 @@ import { PageHeader } from "agentic-ds-kit";
 import playground from "../playground.module.css";
 import { StudioShowcase } from "./StudioShowcase";
 import { canonical } from "@/lib/site";
+import { DocPage } from "../_components/DocPage";
 
 export const metadata: Metadata = {
   ...canonical("/studio"),
@@ -11,14 +12,12 @@ export const metadata: Metadata = {
 
 export default function StudioPage() {
   return (
-    <div className={playground.page}>
-      <div className={playground.wideShell}>
-        <PageHeader
-          title="Studio"
-          subtitle="Live type, color, radius, shadow, and theme. The Theme panel and the Theme page share one preview."
-        />
-        <StudioShowcase />
-      </div>
-    </div>
+    <DocPage>
+      <PageHeader
+        title="Studio"
+        subtitle="Live type, color, radius, shadow, and theme. The Theme panel and the Theme page share one preview."
+      />
+      <StudioShowcase />
+    </DocPage>
   );
 }
