@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TileGroup } from "agentic-ds-kit";
+import { Badge, TileGroup } from "agentic-ds-kit";
 import type { TileGroupSelection } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
@@ -13,6 +13,24 @@ const PLANS = [
   { value: "starter", title: "Starter", description: "For drafts and one seat.", meta: "$12" },
   { value: "pro", title: "Pro", description: "For a small team that ships weekly.", meta: "$29" },
   { value: "scale", title: "Scale", description: "SSO and a shared workspace.", meta: "$79", disabled: true },
+];
+
+const PLAN_PICKER = [
+  { value: "solo", title: "Solo", description: "One seat, every core feature.", meta: "$10/mo" },
+  {
+    value: "team",
+    title: "Team",
+    description: "Up to ten seats and shared runs.",
+    meta: (
+      <>
+        <Badge size="sm" tone="highlight">
+          Popular
+        </Badge>{" "}
+        $29/mo
+      </>
+    ),
+  },
+  { value: "business", title: "Business", description: "SSO, audit log and priority support.", meta: "$79/mo" },
 ];
 
 const ADDONS = [
@@ -114,6 +132,24 @@ export function TileGroupDoc() {
                 </p>
               </div>
               <CodeBlock code={'<TileGroup ariaLabel="Plan" defaultValue="starter" items={plans} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Plan picker with a badge</h2>
+              <div className={styles.exampleCanvas}>
+                <TileGroup ariaLabel="Plan" defaultValue="team" items={PLAN_PICKER} />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  meta takes a node, so a kit Badge such as Popular can sit before the price. Keep
+                  the price in text; the badge only highlights.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<TileGroup ariaLabel="Plan" defaultValue="team" items={[\n  { value: "solo", title: "Solo", description: "One seat, every core feature.", meta: "$10/mo" },\n  { value: "team", title: "Team", description: "Up to ten seats and shared runs.", meta: <><Badge size="sm" tone="highlight">Popular</Badge> $29/mo</> },\n]} />'
+                }
+              />
             </section>
           </div>
         )}
