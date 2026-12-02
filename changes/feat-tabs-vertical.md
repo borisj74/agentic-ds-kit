@@ -1,0 +1,3 @@
+### Added
+
+- **Tabs can sit beside their panel as vertical side tabs.** `orientation="vertical"` puts the tab list in a column on the start side (`--layout-sidebar` wide, a hairline track with a bar on the selected tab) and the panel beside it, for settings cards and other in-place panels. Icons and counts work as before, with the count at the end of the row. Vertical is always the line look and ignores `overflow="more"`. The tablist has `aria-orientation="vertical"` and Up/Down move between tabs (Left/Right do nothing); Home and End jump. When the Tabs is narrower than 40rem, the list falls back to the horizontal row that scrolls sideways, with horizontal keys. Without `orientation`, Tabs render and behave exactly as before.

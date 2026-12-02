@@ -154,7 +154,8 @@
   border-bottom: var(--border-divider) solid var(--border-faint);
 }
 
-.line > .list > .indicator {
+/* Horizontal underline. A vertical column's bar has its own rule below. */
+.line > .list:not([data-axis="vertical"]) > .indicator {
   top: auto;
   bottom: 0;
   height: var(--border-control-strong) !important;
@@ -286,6 +287,119 @@
 
 .segmented.more > .list {
   width: fit-content;
+}
+
+/* orientation="vertical": side tabs. The list is a column on the start side (the sidebar width) with
+   a hairline track, the selected tab marked by a bar on that track; the panel takes the rest. Always
+   the line look. Below a 40rem container (the --grid-breakpoint-sm value; @container can't read a
+   custom property) it falls back to the horizontal row that scrolls sideways. */
+.vertical {
+  container: tabs-vertical / inline-size;
+  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+  column-gap: var(--space-inline-xl);
+  align-items: start;
+  width: 100%;
+}
+
+.vertical.listOnly {
+  grid-template-columns: var(--layout-sidebar);
+  width: 100%;
+  max-width: none;
+}
+
+.vertical > .list {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-stack-2xs);
+  width: 100%;
+  border-bottom: 0;
+  border-inline-start: var(--border-divider) solid var(--border-faint);
+}
+
+.vertical > .content {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* The bar's height is the inline 1px that scaleY stretches to the tab; nothing here overrides it. */
+.vertical > .list[data-axis="vertical"] > .indicator {
+  left: auto;
+  inset-inline-start: calc(-1 * var(--border-divider));
+  width: var(--border-control-strong);
+  background: var(--text-primary);
+  transform-origin: center top;
+}
+
+.vertical.line > .list > .trigger {
+  justify-content: flex-start;
+  margin-bottom: 0;
+  padding: var(--space-inset-sm) var(--space-inset-md);
+  white-space: normal;
+  text-align: start;
+}
+
+.vertical.sm.line > .list > .trigger {
+  padding: var(--space-inset-xs) var(--space-inset-sm);
+}
+
+.vertical.lg.line > .list > .trigger {
+  padding: var(--space-inset-md) var(--space-inset-md);
+}
+
+.vertical > .list > .trigger:focus-visible {
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+/* The label takes the free width so a count sits at the end of the row. */
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@container tabs-vertical (width < 40rem) {
+  .vertical > .list {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-inline-md);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-inline-start: 0;
+    border-bottom: var(--border-divider) solid var(--border-faint);
+  }
+
+  .vertical > .list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vertical > .content {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .vertical.line > .list > .trigger {
+    flex-shrink: 0;
+    margin-bottom: calc(-1 * var(--border-divider));
+    padding: var(--space-inset-sm) var(--space-inset-2xs);
+    white-space: nowrap;
+  }
+
+  .vertical.sm.line > .list > .trigger {
+    padding: var(--space-inset-xs) var(--space-inset-2xs);
+  }
+
+  .vertical.lg.line > .list > .trigger {
+    padding: var(--space-inset-md) var(--space-inset-xs);
+  }
+
+  .vertical.listOnly {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Every visited panel stays mounted. The shown one fades in (opacity only) each time its tab is

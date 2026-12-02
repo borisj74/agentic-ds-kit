@@ -12,7 +12,8 @@
     "Overlay task panel \u2014 use Drawer",
     "Centered short task \u2014 use Modal",
     "Horizontal site nav \u2014 use NavigationMenu",
-    "Product top bar with logo and search \u2014 use AppHeader"
+    "Product top bar with logo and search \u2014 use AppHeader",
+    "Panels switched in place inside one page or Card \u2014 use Tabs orientation=\"vertical\""
   ],
   "props": {
     "title": {

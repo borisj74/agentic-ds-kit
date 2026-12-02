@@ -536,7 +536,7 @@
   },
   {
     "id": "tabs",
-    "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
+    "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm; horizontal above the panel or vertical side tabs beside it. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
     "group": "component",
     "path": "contracts/tabs.json",
     "status": "stable",

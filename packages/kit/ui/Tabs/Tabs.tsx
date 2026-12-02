@@ -11,7 +11,7 @@ import { useKitLabels } from "../shared/labels";
 import styles from "./Tabs.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { TabsProps, TabItem, TabsSize, TabsVariant, TabsOverflow, TabsActivation } from "./Tabs.types";
+export type { TabsProps, TabItem, TabsSize, TabsVariant, TabsOverflow, TabsActivation, TabsOrientation } from "./Tabs.types";
 
 function firstEnabledId(items: TabsProps["items"], preferred?: string) {
   if (preferred && items.some((item) => item.id === preferred && !item.disabled)) {
@@ -19,6 +19,9 @@ function firstEnabledId(items: TabsProps["items"], preferred?: string) {
   }
   return items.find((item) => !item.disabled)?.id;
 }
+
+/** Vertical tabs fold back into the horizontal row below this container width (rem), as the CSS @container does. */
+const VERTICAL_MIN_REM = 40;
 
 function px(value: string) {
   const parsed = Number.parseFloat(value);
@@ -45,6 +48,7 @@ export function Tabs({
   variant = "line",
   overflow = "scroll",
   activation = "automatic",
+  orientation = "horizontal",
   fill = false,
   ariaLabel = "Tabs",
   className,
@@ -70,12 +74,20 @@ export function Tabs({
   const tabWidths = useRef(new Map<string, number>());
   const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false, glide: false });
   const [visibleCount, setVisibleCount] = useState(items.length);
+  const placedAxis = useRef<string | null>(null);
 
-  const isMore = overflow === "more";
+  const isVertical = orientation === "vertical";
+  // Vertical tabs are the line look only and never fold into a More menu.
+  const look = isVertical ? "line" : variant;
+  const isMore = overflow === "more" && !isVertical;
+  // A vertical list in a narrow container shows as the horizontal row (CSS @container); this keeps
+  // aria-orientation, the arrow keys and the indicator on the axis the user sees.
+  const [stacked, setStacked] = useState(false);
+  const axis = isVertical && !stacked ? "vertical" : "horizontal";
   const shown = isMore ? visibleTabs(items, visibleCount, selectedItem?.id) : items;
   const hidden = isMore ? items.filter((item) => !shown.includes(item)) : [];
   // Re-measure tab widths when anything that changes them changes.
-  const signature = `${size}|${variant}|${items
+  const signature = `${size}|${look}|${items
     .map((item) => `${item.id}:${item.label}:${item.count ?? ""}:${item.icon ? 1 : 0}`)
     .join(",")}`;
 
@@ -90,6 +102,24 @@ export function Tabs({
   useLayoutEffect(() => {
     tabWidths.current.clear();
   }, [signature]);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!isVertical || !root) {
+      setStacked(false);
+      return;
+    }
+    const node = root;
+    function measure() {
+      const rem = px(getComputedStyle(document.documentElement).fontSize) || 16;
+      const next = node.clientWidth < VERTICAL_MIN_REM * rem;
+      setStacked((current) => (current === next ? current : next));
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isVertical]);
 
   // overflow="more": fit as many tabs as the row holds and move the rest into the More menu.
   useLayoutEffect(() => {
@@ -140,14 +170,17 @@ export function Tabs({
         setIndicator((current) => ({ ...current, ready: false, glide: false }));
         return;
       }
-      // The first placement lands in place; after that the underline glides between tabs.
+      // The first placement lands in place; after that the underline glides between tabs. A switch
+      // between the column and the row lands in place too, so the bar never sweeps across axes.
+      const sameAxis = placedAxis.current === axis;
+      placedAxis.current = axis;
       setIndicator((current) => ({
         left: active.offsetLeft,
         top: active.offsetTop,
         width: active.offsetWidth,
         height: active.offsetHeight,
         ready: true,
-        glide: current.ready,
+        glide: current.ready && sameAxis,
       }));
     }
 
@@ -160,7 +193,7 @@ export function Tabs({
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [selected, size, variant, items, visibleCount]);
+  }, [selected, size, look, axis, items, visibleCount]);
 
   function onListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const enabled = shown.filter((item) => !item.disabled);
@@ -169,8 +202,11 @@ export function Tabs({
     const index = enabled.findIndex((item) => item.id === from);
     const current = index < 0 ? 0 : index;
     let next = current;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % enabled.length;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + enabled.length) % enabled.length;
+    // Vertical: Up and Down only. Horizontal keeps Left/Right and also takes Up/Down, as before.
+    const nextKeys = axis === "vertical" ? ["ArrowDown"] : ["ArrowRight", "ArrowDown"];
+    const prevKeys = axis === "vertical" ? ["ArrowUp"] : ["ArrowLeft", "ArrowUp"];
+    if (nextKeys.includes(event.key)) next = (current + 1) % enabled.length;
+    else if (prevKeys.includes(event.key)) next = (current - 1 + enabled.length) % enabled.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = enabled.length - 1;
     else return;
@@ -192,8 +228,8 @@ export function Tabs({
       className={cx(
         styles.tabs,
         styles[size],
-        styles[variant],
-        styles[overflow],
+        styles[look],
+        isVertical ? styles.vertical : styles[overflow],
         !showPanel && styles.listOnly,
         fill && showPanel && styles.fill,
         className,
@@ -203,6 +239,8 @@ export function Tabs({
         ref={listRef}
         role="tablist"
         aria-label={ariaLabel}
+        aria-orientation={axis === "vertical" ? "vertical" : undefined}
+        data-axis={isVertical ? axis : undefined}
         className={styles.list}
         onKeyDown={onListKeyDown}
       >
@@ -212,7 +250,13 @@ export function Tabs({
           data-glide={indicator.glide ? "" : undefined}
           aria-hidden
           style={
-            variant === "line"
+            look === "line" && axis === "vertical"
+              ? {
+                  // Vertical: a one-pixel bar on the start edge scaled to the tab's height.
+                  transform: `translateY(${indicator.top}px) scaleY(${indicator.height})`,
+                  height: 1,
+                }
+              : look === "line"
               ? {
                   // A one-pixel bar scaled to the tab's width, so moving between tabs is transform only.
                   transform: `translate(${indicator.left}px, ${indicator.top}px) scaleX(${indicator.width})`,
@@ -249,7 +293,7 @@ export function Tabs({
               onClick={() => select(item.id)}
             >
               {item.icon ? <LucideByName name={item.icon} size={16} className={styles.icon} /> : null}
-              {item.label}
+              {isVertical ? <span className={styles.label}>{item.label}</span> : item.label}
               {typeof item.count === "number" ? (
                 <Count count={item.count} intent="neutral" subtle size={size === "lg" ? "md" : "sm"} disabled={item.disabled} />
               ) : null}

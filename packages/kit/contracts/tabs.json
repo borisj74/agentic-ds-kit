@@ -2,17 +2,19 @@
   "id": "tabs",
   "status": "stable",
   "level": "molecule",
-  "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
+  "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm; horizontal above the panel or vertical side tabs beside it. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
   "useWhen": [
     "Grouped settings or detail sections on one page",
     "Two to five peer views sharing one context",
     "Compact local switching such as preview and code",
-    "Page views joined to PageHeader through its tabs slot (size md, line)"
+    "Page views joined to PageHeader through its tabs slot (size md, line)",
+    "Side tabs that switch panels in place inside one page, Card or Modal, such as a settings card (orientation=\"vertical\")"
   ],
   "doNotUseWhen": [
     "Top-level app routes — use AppNav",
     "Mutually exclusive form values — use RadioGroup",
-    "Single panel content — use Section"
+    "Single panel content — use Section",
+    "Sections that are pages with their own URL — use SideNav (see the settings pattern)"
   ],
   "props": {
     "items": {
@@ -77,6 +79,15 @@
       "default": "automatic",
       "note": "automatic: arrow keys select the tab they land on. manual: arrow keys move focus, Enter or Space selects. Use manual when a panel is slow to load."
     },
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "note": "horizontal: the tab list sits above the panel. vertical: side tabs, the list in a column on the start side (--layout-sidebar wide, a hairline track with a bar on the selected tab) and the panel beside it. Vertical is always the line look (variant is ignored) and ignores overflow=\"more\": the column grows downwards. When the Tabs is narrower than 40rem (the --grid-breakpoint-sm value) the list falls back to the horizontal row that scrolls sideways, above the panel. Tabs stretch to the column; a count sits at the end of the row."
+    },
     "ariaLabel": {
       "type": "string",
       "required": false,
@@ -106,14 +117,17 @@
     "shadow.raisedSm",
     "focus.ring",
     "bg.tray",
-    "icon.muted"
+    "icon.muted",
+    "layout.sidebar"
   ],
   "a11y": {
     "element": "tablist",
     "requirements": [
       "Tab buttons control tabpanels",
       "Active tab indicated visually and with aria-selected",
-      "Roving tabindex with arrow keys",
+      "Roving tabindex with arrow keys: Left/Right (and Up/Down) when horizontal; Up/Down only when vertical. Home and End jump to the first and last tab",
+      "vertical: the tablist has aria-orientation=\"vertical\" while it shows as a column; in the narrow fallback it is a horizontal tablist again, with horizontal keys",
+      "vertical: the selected tab has the start-edge bar and aria-selected, never colour alone",
       "Disabled tabs stay visible and are not selectable",
       "A count is read as part of the tab's name",
       "The More menu trigger sits outside the tablist and lists hidden tabs as menu items",
@@ -126,9 +140,10 @@
     "Do not use Tabs for main app navigation — use AppNav",
     "Do not nest tabs inside tabs",
     "Do not colour a tab or its count to show status; the number says it",
-    "Do not use Tabs to change a value inside one view — use SegmentedControl"
+    "Do not use Tabs to change a value inside one view — use SegmentedControl",
+    "Do not use vertical Tabs as page or app navigation, and do not put them beside a SideNav sub-nav for the same sections"
   ],
-  "snippet": "<Tabs defaultValue=\"overview\" variant=\"line\" items={[{ id: 'overview', label: 'Overview', content: '…' }, { id: 'docs', label: 'Docs', content: '…' }]} />",
+  "snippet": "<Tabs defaultValue=\"overview\" variant=\"line\" items={[{ id: 'overview', label: 'Overview', content: '…' }, { id: 'docs', label: 'Docs', content: '…' }]} />\n<Tabs orientation=\"vertical\" ariaLabel=\"Settings\" items={[{ id: 'general', label: 'General', icon: 'Settings', content: '…' }, { id: 'notifications', label: 'Notifications', icon: 'Bell', count: 3, content: '…' }, { id: 'security', label: 'Security', icon: 'Shield', content: '…' }]} />",
   "contains": [
     "count",
     "dropdownmenu"
