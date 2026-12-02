@@ -8264,7 +8264,17 @@
         "groups": {
           "type": "array",
           "required": false,
-          "note": "Grouped catalog nav. Takes precedence over items when present. Groups collapse; only one is open at a time. defaultOpen sets the initial group when no leaf is active."
+          "note": "Grouped catalog nav. Takes precedence over items when present. Groups collapse. Without openGroups it is an accordion: one group open at a time, the one holding the active page, or the first with defaultOpen. defaultOpen sets the initial group when no leaf is active."
+        },
+        "openGroups": {
+          "type": "string[]",
+          "required": false,
+          "note": "Controlled open groups, by label. Any number can be open at once, and the nav never opens or closes a group itself. Pair it with onOpenGroupsChange. Leave it out for the accordion."
+        },
+        "onOpenGroupsChange": {
+          "type": "function",
+          "required": false,
+          "note": "(openGroups: string[]) => void. Called with the next open labels, in nav order, when a group header is pressed. Used with openGroups."
         }
       }
     },
