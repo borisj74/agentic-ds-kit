@@ -18,7 +18,7 @@ const SETTINGS_ROW: SideNavItemData = { id: "settings", label: "Settings", icon:
 /**
  * The profile menu: profile, settings and docs, then Switch account (Maya's account selected,
  * a second sample account) and Add account; the "sign-out" item becomes the panel footer.
- * Each account row leads with the person's photo (kit Avatar; Maya's shows her online mark) and
+ * Each account row leads with the person's photo (kit Avatar with a presence mark: Maya online, Jordan away) and
  * puts the email in its description. Every pick is a sample.
  */
 const PROFILE_MENU: AppShellAccount["menu"] = [
@@ -44,7 +44,7 @@ const PROFILE_MENU: AppShellAccount["menu"] = [
         id: "account-jordan",
         label: "Jordan Lee",
         description: "jordan@northwind.example",
-        avatar: { src: "/faces/jordan-lee.jpg", initials: "JL" },
+        avatar: { src: "/faces/jordan-lee.jpg", initials: "JL", presence: "away" },
       },
     ],
   },
