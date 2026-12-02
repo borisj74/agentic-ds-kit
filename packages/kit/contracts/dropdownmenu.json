@@ -209,7 +209,9 @@
       "required": false,
       "itemShape": {
         "id": "string",
-        "label": "string"
+        "label": "string",
+        "avatar": "{ name: string; src?: string }? Leading kit Avatar on the Tag. Wins over dot",
+        "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"? Leading status dot on the Tag"
       },
       "note": "Field trigger only. Removable kit Tags in a field wrapper beside the trigger button (not inside it); the button fills the field behind them. Empty array shows the trigger text as a muted placeholder. Select valueDisplay=tags uses this."
     },
@@ -278,6 +280,7 @@
       "error shows the danger border and Field's error text via aria-describedby; no aria-invalid on the trigger button (button does not support it)",
       "Trigger has aria-haspopup=menu, aria-expanded, aria-controls. button is kit Button; field is a field control; nav is a ghost text control",
       "With triggerTags, each Tag remove is a sibling button before the trigger in Tab order; the trigger keeps aria-haspopup, aria-expanded, aria-controls",
+      "Tag avatar and dot are decorative (aria-hidden); the Tag label names it and the trigger name stays the joined labels",
       "Panel is role=menu",
       "Items are role=menuitem, menuitemcheckbox when checkbox or switch is set, or menuitemradio in a selection=\"radio\" group (aria-checked from selected). A switch item is menuitemcheckbox, never role=switch inside the menu; its kit Switch is aria-hidden and inert. aria-disabled when disabled. With href and not disabled, the item is an a",
       "Escape and outside click close; Escape closes only the menu, not a parent Modal, Drawer or AlertDialog; arrows move; Tab closes. Search Input is focused first when searchable",

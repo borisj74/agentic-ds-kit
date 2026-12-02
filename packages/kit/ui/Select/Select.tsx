@@ -96,7 +96,17 @@ export function Select({
         triggerMuted={muted}
         triggerBadge={overflow > 0 ? `+${overflow}` : undefined}
         triggerLeading={leading}
-        triggerTags={showTags ? shown.map((option) => ({ id: optionId(option.value), label: option.label })) : undefined}
+        triggerTags={
+          showTags
+            ? shown.map((option) => ({
+                id: optionId(option.value),
+                label: option.label,
+                // Tag avatars are named by the label; presence, shape and custom initials stay on the rows.
+                avatar: option.avatar ? { name: option.label, src: option.avatar.src } : undefined,
+                dot: option.dot,
+              }))
+            : undefined
+        }
         onTriggerTagRemove={(tagId) => {
           emit(values.filter((value) => optionId(value) !== tagId));
         }}

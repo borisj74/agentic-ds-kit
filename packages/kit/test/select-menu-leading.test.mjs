@@ -277,3 +277,90 @@ describe("Select option leading", { skip }, () => {
     assert.equal(row.querySelector("[class*='_dot_']"), null);
   });
 });
+
+function tagsIn(container) {
+  return [...container.querySelectorAll("[data-nistha='tag'], [class*='_tag_']")].filter(
+    (el, i, all) => all.indexOf(el) === i && !all.some((other) => other !== el && other.contains(el)),
+  );
+}
+
+describe("DropdownMenu triggerTags avatar and dot", { skip }, () => {
+  const base = { trigger: "Pick", triggerStyle: "field", groups: statuses, onTriggerTagRemove() {} };
+
+  test("avatar renders a kit Avatar on that Tag, hidden when named like the label", async () => {
+    const container = await render({ ...base, triggerTags: [{ id: "ana", label: "Ana Ruiz", avatar: { name: "Ana Ruiz" } }] });
+    const [tag] = tagsIn(container);
+    const avatar = avatarIn(tag);
+    assert.ok(avatar, "Avatar on the Tag");
+    assert.ok(avatar.closest("[aria-hidden='true']"), "Avatar is aria-hidden");
+  });
+
+  test("dot renders a hidden status dot on that Tag", async () => {
+    const container = await render({ ...base, triggerTags: [{ id: "paid", label: "Paid", dot: "success" }] });
+    const dot = tagsIn(container)[0].querySelector("[class*='_dot_']");
+    assert.ok(dot && dot.getAttribute("aria-hidden") !== null);
+    assert.match(dot.className, /_success_/);
+  });
+
+  test("avatar wins over dot; plain items stay plain", async () => {
+    const container = await render({
+      ...base,
+      triggerTags: [
+        { id: "x", label: "Xena", avatar: { name: "Xena" }, dot: "info" },
+        { id: "p", label: "Plain" },
+      ],
+    });
+    const [both, plain] = tagsIn(container);
+    assert.ok(avatarIn(both));
+    assert.equal(both.querySelector("[class*='_dot_']"), null);
+    assert.equal(avatarIn(plain), null);
+    assert.equal(plain.querySelector("[class*='_dot_']"), null);
+  });
+});
+
+describe("Select valueDisplay=tags leading", { skip }, () => {
+  const options = [
+    { value: "ana", label: "Ana Ruiz", avatar: { presence: "online", src: "/ana.png" } },
+    { value: "lee", label: "Lee Park", avatar: {} },
+    { value: "paid", label: "Paid", dot: "success" },
+    { value: "none", label: "Unassigned", icon: "UserMinus" },
+  ];
+
+  async function renderTags(props) {
+    const container = await render(
+      { id: "t", options, multiple: true, valueDisplay: "tags", ...props },
+      kit.Select,
+    );
+    return { container, tags: tagsIn(container), trigger: container.querySelector("[aria-haspopup='menu']") };
+  }
+
+  test("option avatar leads its Tag, named by the label, with the option src", async () => {
+    const { tags } = await renderTags({ defaultValue: ["lee", "ana"] });
+    const ana = tags.find((tag) => tag.textContent.includes("Ana Ruiz"));
+    const lee = tags.find((tag) => tag.textContent.includes("Lee Park"));
+    assert.ok(ana.querySelector("img[src='/ana.png'][alt='Ana Ruiz']"), "src passes through, named by the label");
+    assert.equal(avatarIn(lee).getAttribute("aria-label"), "Lee Park");
+    assert.match(avatarIn(lee).textContent, /LP/);
+    assert.ok(avatarIn(ana).closest("[aria-hidden='true']"), "Avatar named like the Tag is hidden");
+  });
+
+  test("option dot leads its Tag; option icon is not shown on a Tag", async () => {
+    const { tags } = await renderTags({ defaultValue: ["paid", "none"] });
+    const paid = tags.find((tag) => tag.textContent.includes("Paid"));
+    const none = tags.find((tag) => tag.textContent.includes("Unassigned"));
+    assert.ok(paid.querySelector("[class*='_dot_']"));
+    assert.equal(none.querySelector("svg:not([class*='lucide-x'])"), null);
+  });
+
+  test("trigger name stays the joined labels with no presence word", async () => {
+    const { trigger } = await renderTags({ defaultValue: ["ana", "paid"] });
+    assert.equal(trigger.textContent.trim(), "Ana Ruiz, Paid");
+  });
+
+  test("maxVisible: only shown Tags carry marks and the +N Badge stays", async () => {
+    const { container, tags } = await renderTags({ defaultValue: ["ana", "lee", "paid"], maxVisible: 2 });
+    assert.equal(tags.length, 2);
+    assert.equal(container.querySelectorAll("[class*='_dot_']").length, 0);
+    assert.match(container.textContent, /\+1/);
+  });
+});

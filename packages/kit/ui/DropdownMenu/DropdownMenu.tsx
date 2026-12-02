@@ -959,6 +959,8 @@ export function DropdownMenu({
                   key={tag.id}
                   size={size === "sm" ? "sm" : "md"}
                   removable
+                  avatar={tag.avatar}
+                  dot={tag.avatar ? undefined : tag.dot}
                   disabled={disabled}
                   onRemove={(event) => {
                     event.stopPropagation();

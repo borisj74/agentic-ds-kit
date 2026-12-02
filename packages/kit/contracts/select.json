@@ -113,7 +113,7 @@
         "tags"
       ],
       "default": "text",
-      "note": "multiple only. text lists labels in the trigger. tags shows each pick as a removable kit Tag (sm Select: Tag sm; md: Tag md) that wraps onto more lines. Removing a Tag deselects that value without opening the menu. maxVisible still caps Tags with the +N Badge."
+      "note": "multiple only. text lists labels in the trigger. tags shows each pick as a removable kit Tag (sm Select: Tag sm; md: Tag md) that wraps onto more lines. Removing a Tag deselects that value without opening the menu. maxVisible still caps Tags with the +N Badge. Each Tag leads with the option's avatar (named by label; presence, shape and initials stay on the rows) or dot; avatar wins. Option icon is not shown on Tags."
     },
     "searchable": {
       "type": "boolean",
@@ -148,7 +148,8 @@
       "valueDisplay=tags: Tags are siblings of the trigger button, never inside it (no nested buttons). Each Tag remove is its own button labelled Remove {label}",
       "valueDisplay=tags: Tab order is each Tag remove button, then the trigger. Removing a Tag moves focus to the next remove button, or the trigger after the last one. Backspace does not remove Tags",
       "Option avatar, dot and icon are aria-hidden on the row and the trigger; the label names the option. A presence word joins the name as hidden text",
-      "When not multiple, the picked option's avatar, dot or icon leads the trigger label. multiple shows no leading mark",
+      "When not multiple, the picked option's avatar, dot or icon leads the trigger label. multiple with valueDisplay=text shows no leading mark",
+      "valueDisplay=tags: each Tag's avatar or dot is aria-hidden; the Tag label names the option. No presence word is added on Tags",
       "Search and typeahead match the label only"
     ]
   },

@@ -109,6 +109,8 @@ export function SelectDoc() {
   const [member, setMember] = useState<string | string[]>("");
   const [assignee, setAssignee] = useState<string | string[]>("ana");
   const [status, setStatus] = useState<string | string[]>("paid");
+  const [reviewers, setReviewers] = useState<string | string[]>(["ana", "lee"]);
+  const [statusFilter, setStatusFilter] = useState<string | string[]>(["due", "overdue"]);
 
   return (
     <div>
@@ -378,6 +380,61 @@ export function SelectDoc() {
                 </p>
               </div>
               <CodeBlock code={'<Select id="status" options={[{ value: "paid", label: "Paid", dot: "success" }, { value: "overdue", label: "Overdue", dot: "danger" }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Tags with avatars</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Reviewers" htmlFor="select-reviewers">
+                    <Select
+                      id="select-reviewers"
+                      multiple
+                      valueDisplay="tags"
+                      placeholder="Select reviewers"
+                      options={MEMBERS}
+                      value={reviewers}
+                      onChange={setReviewers}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  With valueDisplay=&quot;tags&quot;, each Tag leads with the option&apos;s avatar, named by
+                  the label and hidden from screen readers. Presence, shape and custom initials stay on
+                  the menu rows.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="reviewers" multiple valueDisplay="tags" placeholder="Select reviewers" options={members} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Tags with dots</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Statuses" htmlFor="select-status-tags">
+                    <Select
+                      id="select-status-tags"
+                      multiple
+                      valueDisplay="tags"
+                      placeholder="Select statuses"
+                      options={STATUSES}
+                      value={statusFilter}
+                      onChange={setStatusFilter}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Each Tag leads with the option&apos;s status dot. The label says the status. Avatar wins
+                  over dot; an option icon is not shown on a Tag.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="statuses" multiple valueDisplay="tags" options={[{ value: "due", label: "Due soon", dot: "warning" }, { value: "overdue", label: "Overdue", dot: "danger" }]} />'} />
             </section>
           </div>
         )}
