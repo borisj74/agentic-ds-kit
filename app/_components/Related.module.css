@@ -12,6 +12,21 @@
   align-items: stretch;
 }
 
+/* Four across on wide screens (the kit's quarters split), two on medium, one on narrow. By the
+   viewport, not the column: with the sidebar shown at 1024px the column is narrower than at 768px,
+   where the sidebar is a drawer. Media queries cannot read var(), so the widths name their tokens. */
+@media (width < 80rem) /* --grid-breakpoint-lg */ {
+  .list:global(.layout-split--quarters) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) /* --grid-breakpoint-sm */ {
+  .list:global(.layout-split--quarters) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The whole card is the link: a kit Card with a link laid over it. */
 .item {
   position: relative;
