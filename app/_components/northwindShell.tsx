@@ -18,7 +18,8 @@ const SETTINGS_ROW: SideNavItemData = { id: "settings", label: "Settings", icon:
 /**
  * The profile menu: profile, settings and docs, then Switch account (Maya's account selected,
  * a second sample account) and Add account; the "sign-out" item becomes the panel footer.
- * Menu items take no avatar, so the account rows are text only. Every pick is a sample.
+ * Each account row leads with the person's photo (kit Avatar with a presence mark: Maya online, Jordan away) and
+ * puts the email in its description. Every pick is a sample.
  */
 const PROFILE_MENU: AppShellAccount["menu"] = [
   {
@@ -32,8 +33,19 @@ const PROFILE_MENU: AppShellAccount["menu"] = [
     heading: "Switch account",
     selection: "radio",
     items: [
-      { id: "account-maya", label: "Maya Chen", description: "maya@northwind.example", selected: true },
-      { id: "account-jordan", label: "Jordan Lee", description: "jordan@northwind.example" },
+      {
+        id: "account-maya",
+        label: "Maya Chen",
+        description: "maya@northwind.example",
+        avatar: { src: "/faces/maya-chen.jpg", initials: "MC", presence: "online" },
+        selected: true,
+      },
+      {
+        id: "account-jordan",
+        label: "Jordan Lee",
+        description: "jordan@northwind.example",
+        avatar: { src: "/faces/jordan-lee.jpg", initials: "JL", presence: "away" },
+      },
     ],
   },
   { items: [{ id: "add-account", label: "Add account", icon: "Plus" }] },
