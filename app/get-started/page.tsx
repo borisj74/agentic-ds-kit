@@ -5,6 +5,7 @@ import { FileText, MessageSquare } from "lucide-react";
 import kitPackage from "agentic-ds-kit/package.json";
 import styles from "./get-started.module.css";
 import { canonical } from "@/lib/site";
+import { DocPage } from "../_components/DocPage";
 
 export const metadata: Metadata = {
   ...canonical("/get-started"),
@@ -84,7 +85,7 @@ function Step({ index, id, title, children }: { index: number; id: string; title
 
 export default function GetStartedPage() {
   return (
-    <div className={styles.page}>
+    <DocPage className={styles.page}>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Get started" }]} />
       <header className={styles.header}>
         <h1 className={styles.title}>Get started</h1>
@@ -264,6 +265,6 @@ export default function GetStartedPage() {
           </p>
         </div>
       </section>
-    </div>
+    </DocPage>
   );
 }

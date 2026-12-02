@@ -9,6 +9,7 @@ import { SHOWCASE_FRAME_PATH, STEPS, stepIndex, type ShowcaseMessage } from "@/l
 import { arrowStepsAllowed } from "./keys";
 import playground from "../../playground.module.css";
 import styles from "./showcase.module.css";
+import { DocPage } from "../../_components/DocPage";
 
 const REPO_URL = "https://github.com/borisj74/agentic-ds-kit";
 
@@ -87,7 +88,7 @@ export function ShowcaseView() {
   const next = STEPS[index + 1];
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article>
         <header className={styles.hero}>
           <div>
@@ -201,6 +202,6 @@ export function ShowcaseView() {
           </p>
         </section>
       </article>
-    </div>
+    </DocPage>
   );
 }

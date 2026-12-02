@@ -4,6 +4,7 @@ import kitPackage from "agentic-ds-kit/package.json";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { canonical } from "@/lib/site";
+import { DocPage } from "../_components/DocPage";
 
 const VERSION = kitPackage.version;
 
@@ -84,45 +85,43 @@ export const metadata: Metadata = {
 
 export default function McpPage() {
   return (
-    <div className={playground.page}>
-      <div className={playground.shell}>
-        <h1 className={playground.pageTitle}>MCP</h1>
-        <p className={playground.pageLead}>
-          A local MCP server ships in the kit, version {VERSION}. Agents query the installed
-          contracts, tokens, patterns, and rules over stdio. Answers come from that install, so they
-          match the version you have.
-        </p>
+    <DocPage>
+      <h1 className={playground.pageTitle}>MCP</h1>
+      <p className={playground.pageLead}>
+        A local MCP server ships in the kit, version {VERSION}. Agents query the installed
+        contracts, tokens, patterns, and rules over stdio. Answers come from that install, so they
+        match the version you have.
+      </p>
 
-        <Section
-          title="Cursor"
-          description="Save this as .cursor/mcp.json in the app. Run it from the app root so npx uses the installed copy."
-        >
-          <div className={playground.stack}>
-            <CodeBlock code={CURSOR} />
-            <p className={playground.body}>
-              The command is npx -y agentic-ds-kit mcp. The server is read-only. It does not edit
-              files, and only inspect_ui calls the network, to fetch the page URL you give it.
-            </p>
-          </div>
-        </Section>
+      <Section
+        title="Cursor"
+        description="Save this as .cursor/mcp.json in the app. Run it from the app root so npx uses the installed copy."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={CURSOR} />
+          <p className={playground.body}>
+            The command is npx -y agentic-ds-kit mcp. The server is read-only. It does not edit
+            files, and only inspect_ui calls the network, to fetch the page URL you give it.
+          </p>
+        </div>
+      </Section>
 
-        <Section title="Claude Code" description="From the app root, register the same command.">
-          <div className={playground.stack}>
-            <CodeBlock code={CLAUDE} />
-            <p className={playground.body}>
-              Claude Code starts npx -y agentic-ds-kit mcp on stdio. Upgrade the package and the
-              next session reads the new contracts.
-            </p>
-          </div>
-        </Section>
+      <Section title="Claude Code" description="From the app root, register the same command.">
+        <div className={playground.stack}>
+          <CodeBlock code={CLAUDE} />
+          <p className={playground.body}>
+            Claude Code starts npx -y agentic-ds-kit mcp on stdio. Upgrade the package and the
+            next session reads the new contracts.
+          </p>
+        </div>
+      </Section>
 
-        <Section
-          title="Tools"
-          description="Ten read-only tools. questions takes the same options as the CLI: only, group, overlay, none, useWhen, notWhen, askStyle, and enums. Pass the overlay as an object, not a file path."
-        >
-          <Table columns={[...TOOL_COLUMNS]} rows={TOOL_ROWS} caption="MCP tools" />
-        </Section>
-      </div>
-    </div>
+      <Section
+        title="Tools"
+        description="Ten read-only tools. questions takes the same options as the CLI: only, group, overlay, none, useWhen, notWhen, askStyle, and enums. Pass the overlay as an object, not a file path."
+      >
+        <Table columns={[...TOOL_COLUMNS]} rows={TOOL_ROWS} caption="MCP tools" />
+      </Section>
+    </DocPage>
   );
 }

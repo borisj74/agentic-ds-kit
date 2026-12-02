@@ -10,6 +10,7 @@ import { screenDoc, type ScreenState } from "@/lib/screens";
 import { componentLabel } from "@/lib/playground-nav";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 const STATE_ITEMS: { value: ScreenState; label: string }[] = [
   { value: "default", label: "Default" },
@@ -87,7 +88,7 @@ export function ScreenView({ slug }: { slug: string }) {
   }));
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Screens", href: "/screens" }, { label: title }]} />
         <div className={`${styles.chips} ${playground.screenTag}`}>
@@ -187,6 +188,6 @@ export function ScreenView({ slug }: { slug: string }) {
           </ul>
         </Section>
       </article>
-    </div>
+    </DocPage>
   );
 }

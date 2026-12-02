@@ -1,49 +1,3 @@
-.page {
-  min-height: 100vh;
-  min-width: 0;
-  max-width: 100%;
-  padding: var(--space-8) var(--space-10) var(--space-4);
-}
-
-/* Wide screens: more room either side of the docs content. 80rem is --grid-breakpoint-lg. */
-@media (min-width: 80rem) {
-  .page {
-    padding-inline: var(--space-16);
-  }
-}
-
-@media (max-width: 767px) {
-  .page {
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
-.shell {
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.wideShell {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.docPage {
-  min-width: 0;
-  max-width: 100%;
-  padding: var(--space-8);
-}
-
-.docShell {
-  width: 100%;
-  max-width: none;
-}
-
-.opsShell {
-  max-width: 90rem;
-  margin: 0 auto;
-}
-
 /* Playground-only device chrome. Not a kit Browser component. */
 .browser {
   display: flex;
@@ -157,7 +111,7 @@
 
 .pageLead {
   margin: 0 0 var(--space-8);
-  max-width: 40rem;
+  max-width: var(--grid-width-sm);
   font-family: var(--font-sans);
   font-size: var(--type-size-body);
   line-height: var(--type-line-body);
@@ -181,7 +135,7 @@
 
 .body {
   margin: 0;
-  max-width: 40rem;
+  max-width: var(--grid-width-sm);
   font-family: var(--font-sans);
   font-size: var(--type-size-body);
   line-height: var(--type-line-body);
@@ -192,18 +146,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-@media (max-width: 767px) {
-  .docPage {
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
-@media (min-width: 1024px) {
-  .wideShell {
-    max-width: none;
-  }
 }
 
 /* Sign-in pattern frame: no app shell, the page scrolls inside the browser. */

@@ -5,6 +5,7 @@ import { DEFAULT_THEME, readStoredTheme, type ThemeState } from "@/lib/theme-pla
 import type { ScreenState } from "@/lib/screens";
 import { SCREEN_DEMOS } from "./screens";
 import { ThemeScope } from "./ThemeScope";
+import frame from "./BlockFrame.module.css";
 import styles from "../playground.module.css";
 
 /**
@@ -31,7 +32,7 @@ export function ScreenFrame({ slug, mode, state }: { slug: string; mode?: string
   }, [theme.mode]);
 
   return (
-    <ThemeScope theme={theme} className={styles.frameScreen}>
+    <ThemeScope theme={theme} className={`${styles.frameScreen} ${frame.framePad}`}>
       {Demo ? <Demo key={state} state={state} /> : null}
     </ThemeScope>
   );

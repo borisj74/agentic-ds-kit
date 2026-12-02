@@ -1,4 +1,7 @@
 .page {
+  display: grid;
+  gap: var(--space-gap-lg);
+  align-content: start;
   min-width: 0;
 }
 
@@ -17,6 +20,7 @@
   color: var(--text-secondary);
   font-size: var(--type-size-body);
   line-height: var(--type-line-body);
+  max-width: var(--grid-width-sm);
 }
 
 .controls,
