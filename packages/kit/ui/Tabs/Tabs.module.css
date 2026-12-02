@@ -154,7 +154,8 @@
   border-bottom: var(--border-divider) solid var(--border-faint);
 }
 
-.line > .list > .indicator {
+/* Horizontal underline. A vertical column's bar has its own rule below. */
+.line > .list:not([data-axis="vertical"]) > .indicator {
   top: auto;
   bottom: 0;
   height: var(--border-control-strong) !important;
@@ -323,12 +324,12 @@
   grid-row: 1;
 }
 
+/* The bar's height is the inline 1px that scaleY stretches to the tab; nothing here overrides it. */
 .vertical > .list[data-axis="vertical"] > .indicator {
   left: auto;
   inset-inline-start: calc(-1 * var(--border-divider));
-  bottom: auto;
   width: var(--border-control-strong);
-  height: 1px !important;
+  background: var(--text-primary);
   transform-origin: center top;
 }
 
