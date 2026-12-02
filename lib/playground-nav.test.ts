@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { SITE_NAV_GROUP_LABELS, buildSiteNavGroups, componentNavLinks } from "./playground-nav";
 
@@ -56,5 +57,19 @@ describe("docs site nav", () => {
   test("the current page is marked active", () => {
     const combobox = group("Components").items.find((item) => item.href === "/components/combobox");
     assert.equal(combobox?.active, true);
+  });
+
+  test("the sidebar search is the kit Input, with its icon and ⌘K hint", () => {
+    const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+    const shell = read("app/_components/PlaygroundShell.tsx");
+    assert.match(shell, /import \{[^}]*\bInput\b[^}]*\} from "agentic-ds-kit"/);
+    const search = shell.slice(shell.indexOf('role="search"'), shell.indexOf("</div>", shell.indexOf('role="search"')));
+    assert.match(search, /<Input\b/);
+    assert.match(search, /type="search"/);
+    assert.match(search, /iconStart="Search"/);
+    assert.match(search, /end="⌘K"/);
+    assert.doesNotMatch(shell, /<input\b/, "no raw <input> in the shell");
+    // The shell's own CSS must not restyle the kit field's input.
+    assert.doesNotMatch(read("app/_components/PlaygroundShell.module.css"), /(^|[\s,>])input\b/m);
   });
 });
