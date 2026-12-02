@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, DragEventHandler, Ref } from "react";
 import type { ButtonAppearance, ButtonMode, ButtonSize } from "../Button/Button.types";
 import type { AvatarPresence, AvatarShape } from "../Avatar/Avatar.types";
 import type { StatusDotTone } from "../shared/statusDot";
+import type { TagAvatar } from "../Tag/Tag.types";
 
 /** Tone of a leading status dot on an item or field trigger. Same values as Tag `dot`. */
 export type DropdownMenuDotTone = StatusDotTone;
@@ -66,6 +67,10 @@ export interface DropdownMenuItem {
 export interface DropdownMenuTriggerTag {
   id: string;
   label: string;
+  /** Leading kit Avatar on the Tag. Wins over `dot`. aria-hidden; the label names the Tag. */
+  avatar?: TagAvatar;
+  /** Leading status dot on the Tag. aria-hidden; the label must say the state. */
+  dot?: DropdownMenuDotTone;
 }
 
 /** Leading mark on a field trigger: set one of icon, avatar or dot. Avatar wins, then dot, then icon. */

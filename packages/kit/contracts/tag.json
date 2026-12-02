@@ -136,6 +136,7 @@
       "Removable: the X is a button with aria-label Remove {children}",
       "disabled sets aria-disabled and disables both the checkbox and the remove button",
       "Dot is aria-hidden; never the only signal",
+      "Avatar is aria-hidden when its name matches the Tag text, so the name is read once",
       "Checkbox and remove button show a focus-visible ring using --border-focus",
       "built-in labels (remove) come from KitLabelsProvider; English by default"
     ]

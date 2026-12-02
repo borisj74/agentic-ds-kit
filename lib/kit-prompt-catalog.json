@@ -2630,7 +2630,7 @@
             "tags"
           ],
           "default": "text",
-          "note": "multiple only. text lists labels in the trigger. tags shows each pick as a removable kit Tag (sm Select: Tag sm; md: Tag md) that wraps onto more lines. Removing a Tag deselects that value without opening the menu. maxVisible still caps Tags with the +N Badge."
+          "note": "multiple only. text lists labels in the trigger. tags shows each pick as a removable kit Tag (sm Select: Tag sm; md: Tag md) that wraps onto more lines. Removing a Tag deselects that value without opening the menu. maxVisible still caps Tags with the +N Badge. Each Tag leads with the option's avatar (named by label; presence, shape and initials stay on the rows) or dot; avatar wins. Option icon is not shown on Tags."
         },
         "searchable": {
           "type": "boolean",

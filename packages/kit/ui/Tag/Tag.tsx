@@ -68,7 +68,8 @@ export function Tag({
       ) : null}
       {dot ? <StatusDot tone={dot} /> : null}
       {avatar ? (
-        <span className={styles.avatarSlot}>
+        // Same name as the Tag text: the avatar is decorative, so it is not read twice.
+        <span className={styles.avatarSlot} aria-hidden={avatar.name === children || undefined}>
           <Avatar
             name={avatar.name}
             src={avatar.src}
