@@ -104,7 +104,7 @@
   },
   {
     "id": "link",
-    "intent": "Text that navigates to another page or place: inline inside a sentence, or standalone on its own line, with an external variant that opens a new tab.",
+    "intent": "Text that navigates to another page or place: inline inside a sentence, standalone on its own line, or an announcement chip, with an external variant that opens a new tab.",
     "group": "component",
     "path": "contracts/link.json",
     "status": "stable",

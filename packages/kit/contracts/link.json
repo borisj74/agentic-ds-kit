@@ -2,12 +2,13 @@
   "id": "link",
   "status": "stable",
   "level": "atom",
-  "intent": "Text that navigates to another page or place: inline inside a sentence, or standalone on its own line, with an external variant that opens a new tab.",
+  "intent": "Text that navigates to another page or place: inline inside a sentence, standalone on its own line, or an announcement chip, with an external variant that opens a new tab.",
   "useWhen": [
     "Navigating to another page, section or site",
     "A link inside running text (inline)",
     "A link on its own line, under a card or in a short list (standalone)",
-    "A link that leaves the app (external)"
+    "A link that leaves the app (external)",
+    "An announcement chip above a hero title or in a banner (\"New: Dashboard 2.0\"): variant chip with a leading Badge md and a trailing aria-hidden ArrowRight"
   ],
   "doNotUseWhen": [
     "Running an action such as save, delete or open a dialog — use Button",
@@ -28,10 +29,11 @@
       "type": "enum",
       "values": [
         "inline",
-        "standalone"
+        "standalone",
+        "chip"
       ],
       "default": "inline",
-      "note": "inline: underlined and inherits the surrounding font. standalone: body-sm label weight, underlined on hover."
+      "note": "inline: underlined and inherits the surrounding font. standalone: body-sm label weight, underlined on hover. chip: announcement pill with a hairline border, surface fill and pill corner, 24px minimum height; put a kit Badge size md first (its tone carries the colour, the pill stays neutral) and an aria-hidden ArrowRight last. Text children become the message, which underlines on hover and ends in an ellipsis when there is no room. With external, leave the arrow off: the external icon replaces it."
     },
     "external": {
       "type": "boolean",
@@ -62,7 +64,15 @@
     "type.weight.label",
     "type.line.uiSm",
     "space.1",
-    "space.inset.2xs"
+    "space.inset.2xs",
+    "line.default",
+    "bg.surface",
+    "text.fg",
+    "radius.pill",
+    "border.width.thin",
+    "space.2",
+    "space.3",
+    "space.6"
   ],
   "a11y": {
     "element": "a",
@@ -70,14 +80,20 @@
       "A native a with href, so it is announced as a link and opens with Enter",
       "Inline links are underlined so they are not told apart by colour alone",
       "external adds target=_blank, rel=noopener noreferrer and visually hidden \"(opens in a new tab)\"; the icon is aria-hidden",
-      "focus-visible kit ring"
+      "focus-visible kit ring",
+      "chip is one native a and one tab stop; the Badge inside is a span and never focusable, and the trailing arrow is aria-hidden",
+      "chip takes its accessible name from its content; when the visible words do not say where it goes, pass aria-label that starts with the visible text (e.g. \"New: Dashboard 2.0 is here, read the changelog\")",
+      "chip keeps a 24px minimum hit target; use Badge size md, not sm"
     ]
   },
   "doNot": [
     "Do not use Link for actions; use Button",
     "Do not style a Button to look like a link, or an a to look like a Button",
     "Do not set target=_blank by hand; use external",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not put a Button, a second link or any other control inside a chip",
+    "Do not tint the chip pill; the tone lives on the Badge inside it",
+    "Do not build a local announcement pill; use Link variant chip"
   ],
-  "snippet": "<p>Read the <Link href=\"/docs/billing\">billing guide</Link> first.</p>\n<Link href=\"/settings/team\" variant=\"standalone\">Manage team</Link>\n<Link href=\"https://status.example.com\" external>Status page</Link>"
+  "snippet": "<p>Read the <Link href=\"/docs/billing\">billing guide</Link> first.</p>\n<Link href=\"/settings/team\" variant=\"standalone\">Manage team</Link>\n<Link href=\"https://status.example.com\" external>Status page</Link>\n<Link href=\"/changelog\" variant=\"chip\" aria-label=\"New: Dashboard 2.0 is here, read the changelog\">\n  <Badge tone=\"brand\" size=\"md\">New</Badge>\n  Dashboard 2.0 is here\n  <ArrowRight size={16} aria-hidden=\"true\" />\n</Link>"
 }

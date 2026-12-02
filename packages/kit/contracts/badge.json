@@ -6,13 +6,14 @@
   "useWhen": [
     "Which mark: Badge is status the system sets (tone icon and word, subtle fill, 4px corner). If it is a number, it is never a Badge.",
     "Status badges on table rows or cards",
-    "Category markers set by the system (user-managed labels use Tag)"
+    "Category markers set by the system (user-managed labels use Tag)",
+    "Leading marker inside an announcement chip (Link variant chip, Badge size md); the Link is the only control"
   ],
   "doNotUseWhen": [
     "Money or metric changes — use Delta",
     "Counts and +N overflow — use Count",
     "Primary actions — use Button",
-    "Clickable navigation — use AppNav links",
+    "Clickable navigation — use AppNav links (a Badge inside a Link chip is fine; the Link is the control)",
     "People or faces — use Avatar",
     "Long sentences — use body text",
     "Labels the user applies, removes, or selects — use Tag"
