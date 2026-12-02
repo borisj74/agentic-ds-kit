@@ -13,6 +13,7 @@ import { NisthaLogo } from "./NisthaLogo";
 import { PlaygroundCommand, openPlaygroundCommand } from "./PlaygroundCommand";
 import { ThemeActions, ThemePanel } from "./ThemePanel";
 import { useCustomizeOpen } from "./useCustomizeOpen";
+import { useNavOpenGroups } from "./useNavOpenGroups";
 import { useSidebarOpen } from "./useSidebarOpen";
 import styles from "./PlaygroundShell.module.css";
 
@@ -29,6 +30,7 @@ const readServerTheme = (): PlaygroundTheme => "light";
 function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuery: (value: string) => void; pathname: string; searchId: string }) {
   const hash = useLocationHash();
   const groups = buildSiteNavGroups(pathname, hash);
+  const { openGroups, setOpenGroups } = useNavOpenGroups();
   const searching = query.trim().length > 0;
   // Searching skips the accordion so every hit shows, flat.
   const visible = searching ? flattenPlaygroundNav(filterPlaygroundNavGroups(groups, query)) : [];
@@ -55,7 +57,10 @@ function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuer
             No matches
           </p>
         ) : (
-          <AppNav aria-label="Documentation" {...(searching ? { items: visible } : { groups })} />
+          <AppNav
+            aria-label="Documentation"
+            {...(searching ? { items: visible } : { groups, openGroups, onOpenGroupsChange: setOpenGroups })}
+          />
         )}
       </div>
     </>
