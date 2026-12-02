@@ -32,7 +32,7 @@
 
 /* Press: the button sinks a little at once and settles back over the exit timing. */
 .button:active:not(:disabled):not([aria-busy='true']):not([aria-disabled='true']) {
-  transform: scale(0.97);
+  transform: scale(var(--motion-press-scale));
   transition-duration: var(--motion-interaction-duration);
 }
 
