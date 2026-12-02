@@ -1,6 +1,7 @@
 "use client";
 
-import { Link } from "agentic-ds-kit";
+import { Badge, Link } from "agentic-ds-kit";
+import { ArrowRight } from "lucide-react";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
@@ -11,8 +12,8 @@ export function LinkDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Link</h2>
         <p className={styles.lede}>
-          Text that navigates. Inline inside a sentence, standalone on its own line, or external
-          when it leaves the app. For actions, use Button.
+          Text that navigates. Inline inside a sentence, standalone on its own line, a chip for an
+          announcement, or external when it leaves the app. For actions, use Button.
         </p>
       </header>
 
@@ -67,6 +68,86 @@ export function LinkDoc() {
         <CodeBlock
           code={
             '<Link href="https://status.example.com" external>status page</Link>\n<Link href="https://example.com/changelog" variant="standalone" external>Changelog</Link>'
+          }
+        />
+      </section>
+
+      <section className={styles.example}>
+        <h2 className={styles.exampleTitle}>Chip above a hero title</h2>
+        <div className={styles.exampleCanvas}>
+          <div className={styles.previewPage}>
+            <Link
+              href="#changelog"
+              variant="chip"
+              aria-label="New: Dashboard 2.0 is here, read the changelog"
+            >
+              <Badge tone="brand" size="md">
+                New
+              </Badge>
+              Dashboard 2.0 is here
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <p className={styles.heroTitle}>Every billing run, in one place</p>
+          </div>
+        </div>
+        <CodeBlock
+          code={
+            '<Link href="/changelog" variant="chip" aria-label="New: Dashboard 2.0 is here, read the changelog">\n  <Badge tone="brand" size="md">New</Badge>\n  Dashboard 2.0 is here\n  <ArrowRight size={16} aria-hidden="true" />\n</Link>\n<h1>Every billing run, in one place</h1>'
+          }
+        />
+      </section>
+
+      <section className={styles.example}>
+        <h2 className={styles.exampleTitle}>Chip: changelog</h2>
+        <div className={styles.exampleCanvas}>
+          <Link href="#changelog" variant="chip">
+            <Badge tone="neutral" size="md">
+              v0.31
+            </Badge>
+            See what changed
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <CodeBlock
+          code={
+            '<Link href="/changelog" variant="chip">\n  <Badge tone="neutral" size="md">v0.31</Badge>\n  See what changed\n  <ArrowRight size={16} aria-hidden="true" />\n</Link>'
+          }
+        />
+      </section>
+
+      <section className={styles.example}>
+        <h2 className={styles.exampleTitle}>Chip: external</h2>
+        <div className={styles.exampleCanvas}>
+          <Link href="https://example.com/status" variant="chip" external>
+            <Badge tone="success" size="md" icon="CircleCheck">
+              Live
+            </Badge>
+            Status page
+          </Link>
+        </div>
+        <CodeBlock
+          code={
+            '<Link href="https://status.example.com" variant="chip" external>\n  <Badge tone="success" size="md" icon="CircleCheck">Live</Badge>\n  Status page\n</Link>'
+          }
+        />
+      </section>
+
+      <section className={styles.example}>
+        <h2 className={styles.exampleTitle}>Chip in a narrow space</h2>
+        <div className={styles.exampleCanvas}>
+          <div className={styles.previewNarrow}>
+            <Link href="#usage-billing" variant="chip">
+              <Badge tone="brand" size="md">
+                New
+              </Badge>
+              Usage-based billing now supports tiered and volume pricing
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <CodeBlock
+          code={
+            '<Link href="/changelog/usage-billing" variant="chip">\n  <Badge tone="brand" size="md">New</Badge>\n  Usage-based billing now supports tiered and volume pricing\n  <ArrowRight size={16} aria-hidden="true" />\n</Link>'
           }
         />
       </section>

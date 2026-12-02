@@ -41,6 +41,61 @@
   text-decoration-line: underline;
 }
 
+/* Chip: an announcement pill. A leading Badge md sets the 24px floor; the message between the
+   Badge and the arrow takes the hover underline and truncates. */
+.chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-thin) solid var(--line-default);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  color: var(--text-fg);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  text-decoration-line: none;
+  vertical-align: middle;
+}
+
+/* A leading Badge nests in the pill: the same --space-1 inset on top, bottom and start, and a
+   pill corner so its curve follows the outer one. Scoped to the chip; Badge keeps its own radius
+   everywhere else. */
+.chip:has(> :first-child:not(.message)) {
+  padding-inline-start: var(--space-1);
+}
+
+.chip > :first-child:not(.message) {
+  border-radius: var(--radius-pill);
+}
+
+.chip:hover,
+.chip:active {
+  color: var(--text-fg);
+}
+
+.chip > * {
+  flex-shrink: 0;
+}
+
+.chip > .message {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip:hover > .message {
+  text-decoration-line: underline;
+}
+
 .icon {
   display: inline-block;
   flex-shrink: 0;
@@ -48,7 +103,8 @@
   vertical-align: -0.125em;
 }
 
-.standalone .icon {
+.standalone .icon,
+.chip .icon {
   margin-inline-start: 0;
 }
 

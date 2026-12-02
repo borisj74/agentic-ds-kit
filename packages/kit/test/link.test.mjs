@@ -19,12 +19,14 @@ export async function load(url, context, next) {
 let h;
 let render;
 let Link;
+let Badge;
 
 before(async () => {
   const React = await import("react");
   h = React.createElement;
   ({ renderToStaticMarkup: render } = await import("react-dom/server"));
   ({ Link } = await import("../dist/ui/Link/Link.js"));
+  ({ Badge } = await import("../dist/ui/Badge/Badge.js"));
 });
 
 describe("Link", () => {
@@ -70,4 +72,63 @@ describe("Link", () => {
     assert.match(html, /aria-current="page"/);
     assert.match(html, /class="[^"]*extra/);
   });
+
+  test("default output is byte-identical to the pre-chip markup", () => {
+    // Pinned from main before the chip variant: inline and standalone must not change. The build
+    // hashes CSS module names (_link_<hash>_<line>), so only that hash is folded back to the local name.
+    const plain = (html) => html.replace(/_([A-Za-z]+)_[a-z0-9]{5}_\d+/g, "$1");
+    assert.equal(
+      plain(render(h(Link, { href: "/docs/billing" }, "billing guide"))),
+      '<a href="/docs/billing" class="link inline">billing guide</a>',
+    );
+    assert.equal(
+      plain(render(h(Link, { href: "/team", variant: "standalone" }, "Manage", " ", h("b", null, "team")))),
+      '<a href="/team" class="link standalone">Manage <b>team</b></a>',
+    );
+  });
+
+  test("chip renders one a, one tab stop, a non-focusable Badge and an aria-hidden arrow", () => {
+    const arrow = h("svg", { "aria-hidden": "true", "data-arrow": "" });
+    const html = render(
+      h(
+        Link,
+        { href: "/changelog", variant: "chip", "aria-label": "New: Dashboard 2.0 is here, read the changelog" },
+        h(Badge, { tone: "brand", size: "md" }, "New"),
+        "Dashboard 2.0 is here",
+        arrow,
+      ),
+    );
+    assert.equal((html.match(/<a\b/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /<(button|input|select|textarea)\b/);
+    assert.doesNotMatch(html, /tabindex=/);
+    assert.match(html, /^<a [^>]*class="[^"]*chip/);
+    assert.match(html, /aria-label="New: Dashboard 2\.0 is here, read the changelog"/);
+    assert.match(html, /<svg[^>]*aria-hidden="true"[^>]*data-arrow=""/);
+    // Badge first, then the message in its own span, then the arrow.
+    assert.match(html, />New<\/span>.*<span class="[^"]*message[^"]*">Dashboard 2\.0 is here<\/span><svg/);
+  });
+
+  test("chip joins a text run into one message and leaves element children alone", () => {
+    const html = render(h(Link, { href: "/a", variant: "chip" }, "Version ", 2, " is out"));
+    assert.equal((html.match(/class="[^"]*message/g) ?? []).length, 1);
+    assert.match(html, />Version 2 is out<\/span>/);
+  });
+
+  test("external chip keeps the external icon and the hidden hint", () => {
+    const html = render(h(Link, { href: "https://status.example.com", variant: "chip", external: true }, "Status page"));
+    assert.match(html, /target="_blank"/);
+    assert.match(html, /> \(opens in a new tab\)<\/span>/);
+    assert.match(html, />Status page<\/span><svg[^>]*aria-hidden="true"/);
+  });
+
+  test("chip nests a leading Badge with a pill corner and an even start inset, scoped to the chip", () => {
+    const css = readFileSync(new URL("../ui/Link/Link.module.css", import.meta.url), "utf8");
+    const badgeCss = readFileSync(new URL("../ui/Badge/Badge.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.chip > :first-child:not\(\.message\) \{\s*border-radius: var\(--radius-pill\);/);
+    assert.match(css, /\.chip:has\(> :first-child:not\(\.message\)\) \{\s*padding-inline-start: var\(--space-1\);/);
+    assert.match(css, /\.chip \{[^}]*padding: var\(--space-1\) var\(--space-3\);/);
+    // Badge's own corner stays --radius-sm outside the chip.
+    assert.match(badgeCss, /\.badge \{[^}]*border-radius: var\(--radius-sm\);/);
+  });
 });
+
