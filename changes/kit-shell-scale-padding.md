@@ -8,4 +8,6 @@
 
 ### Fixed
 
+- **Rails on an inset shell are white again.** `layout-shell--inset` no longer sets `--sidenav-background: transparent`, so the rail keeps SideNav's own `--surface-card` panel with its border and `--radius-surface-md`, as in the SideNav preview. The header divider now shows on it.
+- **AppShellPattern's workspace mark lines up with the nav icons.** The workspace switcher in the expanded rail starts on the same axis as the row icons, set from `--sidenav-item-padding`, `--space-3` and `--border-control`.
 - **`layout-split--primary` and `--secondary` can no longer overflow.** Their columns are `minmax(0, 2fr) minmax(0, 1fr)` and `minmax(0, 1fr) minmax(0, 2fr)`, so long content wraps instead of pushing the page sideways.

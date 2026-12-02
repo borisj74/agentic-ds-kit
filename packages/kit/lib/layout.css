@@ -43,12 +43,11 @@
   height: 100dvh;
 }
 
-/* Stage (the Nistha site's chrome): the canvas is the frame, the side nav sits on it, and
-   the page floats on an inset card panel. Put it on the shell; the page column is
-   layout-app's last child. The nav keeps the canvas (no panel fill, no divider). The rail
-   and the page sit space-inset-md in from every edge and space-inset-md apart. */
+/* Stage (the Nistha site's chrome): the canvas is the frame, and the side nav and the page
+   sit on it as two panels. Put it on the shell; the page column is layout-app's last child.
+   The nav keeps SideNav's own surface (--sidenav-background, surface-card) and no flush
+   divider. The rail and the page sit space-inset-md in from every edge and space-inset-md apart. */
 .layout-shell--inset {
-  --sidenav-background: transparent;
   --sidenav-divider: none;
   box-sizing: border-box;
   padding: var(--space-inset-md);

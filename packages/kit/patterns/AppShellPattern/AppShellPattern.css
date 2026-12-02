@@ -181,11 +181,14 @@
   min-width: 0;
 }
 
-/* Workspace switcher in the top row: takes the room before the collapse Toggle. */
+/* Workspace switcher in the top row: takes the room before the collapse Toggle. Its trigger is a
+   sm Button (border-control, then --space-3 padding), so it starts that much less a nav row's own
+   padding (--sidenav-item-padding) before the header edge: the mark lines up with the row icons. */
 .app-shell-pattern__workspace {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
+  margin-inline-start: calc(var(--sidenav-item-padding, var(--space-inset-sm)) - var(--space-3) - var(--border-control));
 }
 
 /* Notifications row while its panel is open: SideNav's own active fill and colours (no aria-current). */

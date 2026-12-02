@@ -84,6 +84,17 @@ describe("inset spacing (as the SideNav preview)", () => {
     assert.doesNotMatch(layout, /\.layout-shell--inset > \.layout-app > :only-child/);
   });
 
+  test("an inset rail keeps SideNav's own surface (surface-card), not a transparent one", () => {
+    assert.doesNotMatch(read("lib/layout.css"), /--sidenav-background:\s*transparent/);
+  });
+
+  test("the AppShell workspace switcher's mark starts on the row icons' axis, from tokens only", () => {
+    assert.match(
+      read("patterns/AppShellPattern/AppShellPattern.css"),
+      /\.app-shell-pattern__workspace \{[^}]*margin-inline-start: calc\(var\(--sidenav-item-padding, var\(--space-inset-sm\)\) - var\(--space-3\) - var\(--border-control\)\);/,
+    );
+  });
+
   test("rails on an inset shell are radius md panels", () => {
     assert.match(read("ui/shared/appNav.tsx"), /<SideNavRoot[\s\S]*?radius="md"/);
     assert.match(read("patterns/AppShellPattern/AppShellPattern.tsx"), /radius=\{inDrawer \|\| framed \? "md" : "none"\}/);
