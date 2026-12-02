@@ -15,6 +15,12 @@ function navKey(item: AppNavLeaf, index: number): string {
   return `${item.href}::${item.label}::${index}`;
 }
 
+/** Next open set after a group header is pressed: removes the label if open, else adds it in nav order. */
+export function toggleOpenGroup(open: readonly string[], label: string, order: readonly string[]): string[] {
+  const next = open.includes(label) ? open.filter((item) => item !== label) : [...open, label];
+  return order.filter((item) => next.includes(item));
+}
+
 function groupHasActive(group: AppNavGroup): boolean {
   return group.items.some((item) => item.active || item.items?.some((child) => child.active));
 }
@@ -156,6 +162,8 @@ export function AppNav({
   title,
   items = [],
   groups,
+  openGroups,
+  onOpenGroupsChange,
   "aria-label": ariaLabel = "Application",
   className,
   ref,
@@ -183,8 +191,15 @@ export function AppNav({
             <NavGroup
               key={group.label}
               group={group}
-              open={openLabel === group.label}
-              onToggle={() => setOpenLabel((current) => (current === group.label ? null : group.label))}
+              open={openGroups ? openGroups.includes(group.label) : openLabel === group.label}
+              onToggle={() => {
+                if (openGroups) {
+                  const order = groups!.map((item) => item.label);
+                  onOpenGroupsChange?.(toggleOpenGroup(openGroups, group.label, order));
+                  return;
+                }
+                setOpenLabel((current) => (current === group.label ? null : group.label));
+              }}
             />
           ))}
         </ul>

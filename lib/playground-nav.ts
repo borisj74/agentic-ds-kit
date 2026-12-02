@@ -522,13 +522,16 @@ export function playgroundCommandSections(): PlaygroundCommandSection[] {
   ];
 }
 
+/** Every component in the nav's A–Z order (also prev / next on component pages). */
 export function componentNavLinks(): ComponentNavLink[] {
-  return COMPONENT_GROUPS.flatMap((group) =>
-    group.ids.map((id) => ({
-      id,
-      href: `/components/${id}`,
-      label: componentLabel(id),
-    })),
+  return byLabel(
+    COMPONENT_GROUPS.flatMap((group) =>
+      group.ids.map((id) => ({
+        id,
+        href: `/components/${id}`,
+        label: componentLabel(id),
+      })),
+    ),
   );
 }
 
@@ -545,14 +548,19 @@ export function componentNeighbors(id: string): {
   };
 }
 
-function componentLeaves(ids: readonly string[], pathname: string) {
-  return ids
-    .map((id) => ({
+/** A–Z by label, ignoring case: the order of every catalog list in the site nav. */
+function byLabel<T extends { label: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+}
+
+function componentLeaves(ids: readonly string[], pathname: string): AppNavItem[] {
+  return byLabel(
+    ids.map((id) => ({
       href: `/components/${id}`,
       label: componentLabel(id),
       active: pathname === `/components/${id}`,
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+    })),
+  );
 }
 
 /**
@@ -570,11 +578,13 @@ function foundationLeaves(pathname: string, hash: string | null): AppNavItem[] {
 
 /** Pattern pages A–Z, for the site nav under Patterns. */
 function patternLeaves(pathname: string): AppNavItem[] {
-  return PATTERN_ITEMS.map((item) => ({
-    href: `/patterns/${item.slug}`,
-    label: item.label,
-    active: pathname === `/patterns/${item.slug}`,
-  })).sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+  return byLabel(
+    PATTERN_ITEMS.map((item) => ({
+      href: `/patterns/${item.slug}`,
+      label: item.label,
+      active: pathname === `/patterns/${item.slug}`,
+    })),
+  );
 }
 
 /** Showcase pages: whole product flows built from kit pieces (docs pages, not kit screens). */
@@ -591,9 +601,10 @@ const DOC_PAGES = [
 ] as const;
 
 /**
- * The site nav as seven collapsible AppNav groups: Docs, Design system, Components, Blocks, Screens, Patterns and Showcase.
- * The group holding the current page opens (AppNav opens a group with an active leaf); Components
- * keeps its category subgroups, which open on their own when a component in them is active.
+ * The site nav as seven AppNav groups: Docs, Design system, Components, Blocks, Screens, Patterns
+ * and Showcase. Each opens and closes on its own (the shell passes openGroups; all start open).
+ * Docs and Design system keep their reading order; Components is one flat A–Z list, and Blocks,
+ * Screens and Patterns put Overview first, then A–Z.
  */
 export function buildSiteNavGroups(pathname: string, hash: string | null = null): AppNavGroup[] {
   const docs: AppNavItem[] = DOC_PAGES.map((page) => ({
@@ -602,12 +613,11 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     active: pathname === page.href,
   }));
   const components: AppNavItem[] = [
-    { href: "/components", label: "All components", active: pathname === "/components" },
-    ...COMPONENT_GROUPS.map((group) => ({
-      href: `/components?group=${encodeURIComponent(group.label)}`,
-      label: `${group.label} · ${group.ids.length}`,
-      items: componentLeaves(group.ids, pathname),
-    })),
+    { href: "/components", label: "Overview", active: pathname === "/components" },
+    ...componentLeaves(
+      COMPONENT_GROUPS.flatMap((group) => group.ids),
+      pathname,
+    ),
   ];
   const patterns: AppNavItem[] = [
     { href: "/patterns", label: "Overview", active: pathname === "/patterns" || pathname === "/studio" },
@@ -615,19 +625,23 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
   ];
   const blocks: AppNavItem[] = [
     { href: "/blocks", label: "Overview", active: pathname === "/blocks" },
-    ...BLOCK_ITEMS.map((item) => ({
-      href: `/blocks/${item.slug}`,
-      label: item.label,
-      active: pathname === `/blocks/${item.slug}`,
-    })),
+    ...byLabel(
+      BLOCK_ITEMS.map((item) => ({
+        href: `/blocks/${item.slug}`,
+        label: item.label,
+        active: pathname === `/blocks/${item.slug}`,
+      })),
+    ),
   ];
   const screens: AppNavItem[] = [
     { href: "/screens", label: "Overview", active: pathname === "/screens" },
-    ...SCREEN_ITEMS.map((item) => ({
-      href: `/screens/${item.slug}`,
-      label: item.label,
-      active: pathname === `/screens/${item.slug}`,
-    })),
+    ...byLabel(
+      SCREEN_ITEMS.map((item) => ({
+        href: `/screens/${item.slug}`,
+        label: item.label,
+        active: pathname === `/screens/${item.slug}`,
+      })),
+    ),
   ];
   const showcase: AppNavItem[] = SHOWCASE_PAGES.map((page) => ({
     href: page.href,
@@ -635,9 +649,8 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     active: pathname === page.href,
   }));
   return [
-    // /foundations opens Design system before its hash is read (no flash of Docs); else Docs.
-    { label: "Docs", items: docs, defaultOpen: pathname !== "/foundations" },
-    { label: "Design system", items: foundationLeaves(pathname, hash), defaultOpen: pathname === "/foundations" },
+    { label: "Docs", items: docs },
+    { label: "Design system", items: foundationLeaves(pathname, hash) },
     { label: "Components", items: components },
     { label: "Blocks", items: blocks },
     { label: "Screens", items: screens },
@@ -694,3 +707,6 @@ export const PLAYGROUND_APPNAV_DEMO_GROUPS: AppNavGroup[] = [
     ],
   },
 ];
+
+/** The site nav's group labels, in order: every one starts open. */
+export const SITE_NAV_GROUP_LABELS = ["Docs", "Design system", "Components", "Blocks", "Screens", "Patterns", "Showcase"] as const;

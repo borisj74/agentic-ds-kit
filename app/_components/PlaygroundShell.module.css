@@ -128,7 +128,7 @@
   font-weight: var(--type-weight-label);
 }
 
-/* Component groups read as overlines with their count, indented under Components. */
+/* Group headers read as overlines; every group's links sit at the same indent. */
 .navHost nav button[aria-expanded] {
   margin-left: var(--space-3);
   width: calc(100% - var(--space-3));
@@ -137,12 +137,6 @@
 
 .navHost nav button[aria-expanded] + div a {
   margin-left: var(--space-3);
-}
-
-/* Pattern pages sit flat under Patterns, indented like the component groups. */
-.navHost nav a[href^="/patterns/"] {
-  margin-left: var(--space-3);
-  width: calc(100% - var(--space-3));
 }
 
 .navHost nav button[aria-expanded] > span:first-child {

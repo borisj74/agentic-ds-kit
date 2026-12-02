@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { SITE_NAV_GROUP_LABELS, buildSiteNavGroups, componentNavLinks } from "./playground-nav";
+
+const groups = buildSiteNavGroups("/components/combobox");
+const group = (label: string) => {
+  const found = groups.find((item) => item.label === label);
+  assert.ok(found, `${label} group exists`);
+  return found;
+};
+const labels = (label: string) => group(label).items.map((item) => item.label);
+const isAtoZ = (list: string[]) =>
+  list.every((label, index) => index === 0 || list[index - 1].localeCompare(label, "en", { sensitivity: "base" }) <= 0);
+
+describe("docs site nav", () => {
+  test("has the seven groups, in order, and every one starts open", () => {
+    assert.deepEqual(
+      groups.map((item) => item.label),
+      [...SITE_NAV_GROUP_LABELS],
+    );
+  });
+
+  test("no group asks to be the only open one", () => {
+    // The shell passes openGroups, so several groups stay open at once; defaultOpen would only
+    // matter to the accordion.
+    assert.ok(groups.every((item) => item.defaultOpen === undefined));
+  });
+
+  test("Components is one flat list: Overview, then every component A–Z", () => {
+    const items = group("Components").items;
+    assert.ok(items.every((item) => !item.items), "no category subgroups");
+    assert.equal(items[0].label, "Overview");
+    assert.equal(items[0].href, "/components");
+    assert.ok(isAtoZ(labels("Components").slice(1)));
+    assert.equal(items.length - 1, componentNavLinks().length);
+  });
+
+  for (const label of ["Blocks", "Screens", "Patterns"]) {
+    test(`${label}: Overview first, then A–Z`, () => {
+      const list = labels(label);
+      assert.equal(list[0], "Overview");
+      assert.ok(list.length > 2);
+      assert.ok(isAtoZ(list.slice(1)), list.join(", "));
+    });
+  }
+
+  test("Docs and Design system keep their reading order", () => {
+    assert.deepEqual(labels("Docs").slice(0, 2), ["Start here", "Get started"]);
+    assert.deepEqual(labels("Design system").slice(0, 3), ["Color", "Typography", "Spacing"]);
+  });
+
+  test("prev / next on component pages follow the nav's A–Z order", () => {
+    assert.ok(isAtoZ(componentNavLinks().map((link) => link.label)));
+  });
+
+  test("the current page is marked active", () => {
+    const combobox = group("Components").items.find((item) => item.href === "/components/combobox");
+    assert.equal(combobox?.active, true);
+  });
+});
