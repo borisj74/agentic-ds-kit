@@ -1,2 +1,2 @@
 export { Pagination } from "./Pagination";
-export type { PaginationProps, PaginationSize } from "./Pagination.types";
+export type { PaginationProps, PaginationSize, PaginationStatus, PaginationCollapse } from "./Pagination.types";

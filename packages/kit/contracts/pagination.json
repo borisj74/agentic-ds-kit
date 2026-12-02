@@ -2,24 +2,27 @@
   "id": "pagination",
   "status": "stable",
   "level": "molecule",
-  "intent": "Page navigation with previous, next, page numbers, and ellipsis. Not ButtonGroup. Not Tabs.",
+  "intent": "Page navigation with previous, next, page numbers, and ellipsis, plus optional first/last, a rows-per-page Select and a page or results status for table footers. Not ButtonGroup. Not Tabs.",
   "useWhen": [
     "tables",
+    "table footer with page size and results",
     "long lists",
     "search results"
   ],
   "doNotUseWhen": [
     "in-page panels — Tabs",
-    "a pair of sibling actions — ButtonGroup"
+    "a pair of sibling actions — ButtonGroup",
+    "infinite scroll or Load more — a kit Button below the list"
   ],
   "contains": [
-    "button"
+    "button",
+    "select"
   ],
   "props": {
     "compact": {
       "type": "boolean",
       "default": false,
-      "note": "Narrow layout for small screens: icon-only Previous and Next (\"Previous page\", \"Next page\") around a \"2 of 10\" status. Ignores showPages and showLabels. The default layout wraps instead of overflowing."
+      "note": "Narrow layout for small screens: icon-only Previous and Next (\"Previous page\", \"Next page\") around a \"2 of 10\" status. Ignores showPages, showLabels, showFirstLast, status and the page-size picker. The default layout wraps instead of overflowing. For an automatic switch use collapse=\"narrow\"."
     },
     "page": {
       "type": "number",
@@ -64,6 +67,51 @@
       ],
       "default": "md",
       "note": "passed to kit Button"
+    },
+    "showFirstLast": {
+      "type": "boolean",
+      "default": false,
+      "note": "Icon-only ghost Buttons (ChevronsLeft, ChevronsRight) outside Previous and Next, named \"First page\" and \"Last page\". Disabled on the first and last page."
+    },
+    "pageSizeOptions": {
+      "type": "array",
+      "itemShape": "number",
+      "required": false,
+      "note": "Shows \"Rows per page\" and a kit Select of these sizes, e.g. [10, 25, 50], at the start of the row. Omit for no picker."
+    },
+    "pageSize": {
+      "type": "number",
+      "required": false,
+      "note": "The current page size. Controlled: the parent recomputes pageCount. Also used by status=\"range\"."
+    },
+    "onPageSizeChange": {
+      "type": "function",
+      "required": false,
+      "note": "(pageSize: number) => void. After it, Pagination calls onPageChange(1) (and resets an uncontrolled page to 1), because a new size reflows every page."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "none",
+        "page",
+        "range"
+      ],
+      "default": "none",
+      "note": "Text at the start of the row. page: \"Page 2 of 10\". range: \"26–50 of 240\", needs totalCount and pageSize, and falls back to page without them."
+    },
+    "totalCount": {
+      "type": "number",
+      "required": false,
+      "note": "Total number of rows, for status=\"range\". 0 shows \"0 of 0\"."
+    },
+    "collapse": {
+      "type": "enum",
+      "values": [
+        "never",
+        "narrow"
+      ],
+      "default": "never",
+      "note": "narrow: under 480px of container width (the same as Table stack) the nav shows the compact layout. The nav becomes an inline-size container, so give it a width (block flow, not a shrink-to-fit parent). compact wins when both are set."
     }
   },
   "passthrough": {
@@ -71,29 +119,38 @@
     "ref": "nav",
     "className": "root",
     "rest": "nav",
-    "note": "aria-label defaults to \"Pagination\" and can be overridden."
+    "note": "aria-label defaults to the pagination kit label (\"Pagination\") and can be overridden."
   },
   "tokens": [
     "space.1",
-    "icon.muted"
+    "space.2",
+    "space.4",
+    "icon.muted",
+    "text.fgMuted"
   ],
   "a11y": {
     "element": "nav",
     "requirements": [
-      "nav with aria-label=\"Pagination\"",
-      "Previous disabled on page 1",
-      "Next disabled on last page",
-      "current page uses kit Button appearance=outline mode=neutral and aria-current=page",
+      "nav with aria-label from the pagination kit label (\"Pagination\"), or the aria-label prop",
+      "Previous and First page disabled on page 1",
+      "Next and Last page disabled on the last page",
+      "current page uses kit Button appearance=outline mode=neutral, with aria-current=page on that button",
       "ellipsis is a span with Lucide Ellipsis, aria-hidden, not a Button",
-      "icon-only Previous/Next set ariaLabel", "compact: the status shows \"2 of 10\" (pageOf, aria-hidden) and reads \"Page 2 of 10\" (pageStatus, visually hidden) in an aria-live=polite span",
-      "built-in labels (previous, next, previousPage, nextPage, pageOf, pageStatus) come from KitLabelsProvider; English by default"
+      "icon-only Previous/Next/First/Last set ariaLabel",
+      "compact: the status shows \"2 of 10\" (pageOf, aria-hidden) and reads \"Page 2 of 10\" (pageStatus, visually hidden) in an aria-live=polite span",
+      "page-size picker is kit Select named \"Rows per page\" (rowsPerPage), with the same words visible beside it",
+      "status is one role=status aria-live=polite aria-atomic span. page shows pageStatus. range shows resultRange (aria-hidden) and reads resultRangeStatus (visually hidden), e.g. \"Showing 26 to 50 of 240 results\"",
+      "collapse=narrow hides the unused layout with display:none, so only one live region is ever announced",
+      "built-in labels (pagination, previous, next, previousPage, nextPage, firstPage, lastPage, pageOf, pageStatus, rowsPerPage, resultRange, resultRangeStatus) come from KitLabelsProvider; English by default"
     ]
   },
   "doNot": [
     "no PaginationContent/Item/Link/Previous/Next/Ellipsis cousins",
     "do not use raw hex",
     "do not use ButtonGroup for paging",
-    "page numbers are kit Button"
+    "page numbers are kit Button",
+    "no native select or local cousin for page size — use pageSizeOptions (kit Select)",
+    "do not repeat the results range in the Table caption or a second status line"
   ],
-  "snippet": "<Pagination page={2} pageCount={10} onPageChange={() => {}} />"
+  "snippet": "<Pagination page={2} pageCount={10} pageSize={25} pageSizeOptions={[10, 25, 50]} totalCount={240} status=\"range\" onPageChange={setPage} onPageSizeChange={setPageSize} />"
 }

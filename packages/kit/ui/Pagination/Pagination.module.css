@@ -41,14 +41,73 @@
   white-space: nowrap;
 }
 
-.page {
-  display: inline-flex;
-}
-
 .ellipsis {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-inline-size: var(--space-8);
   color: var(--icon-muted);
+}
+
+/* Bar: page-size picker and status at the start, the pager at the end. Wraps when tight. */
+.bar {
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+
+.meta,
+.pager,
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.meta {
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+
+.pager {
+  gap: var(--space-1);
+}
+
+.picker {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
+/* Keep the Select as wide as its value, not the row. */
+.select {
+  display: inline-flex;
+  inline-size: max-content;
+}
+
+.metaText {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
+  white-space: nowrap;
+}
+
+/* collapse="narrow": the full layout, then the compact one below 480px of container width. */
+.collapsible {
+  container: pagination / inline-size;
+  max-inline-size: 100%;
+}
+
+.narrow {
+  display: none;
+}
+
+/* 30rem (480px), the same as Table stack: container queries cannot read var(). */
+@container pagination (max-width: 30rem) {
+  .full {
+    display: none;
+  }
+
+  .narrow {
+    display: flex;
+  }
 }
