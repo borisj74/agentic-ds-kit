@@ -66,7 +66,7 @@ export function EmptyDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Empty</h2>
         <p className={styles.lede}>
-          Placeholder when a list, page, or region has nothing to show. One piece. Not
+          Placeholder when a list, page, or region has nothing to show. Not
           EmptyHeader, EmptyMedia, or EmptyContent. Pick a kind and a size; failures use LoadError.
         </p>
       </header>

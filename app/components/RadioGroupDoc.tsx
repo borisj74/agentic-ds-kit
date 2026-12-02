@@ -78,7 +78,7 @@ export function RadioGroupDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>RadioGroup</h2>
         <p className={styles.lede}>
-          Single-select choices for settings and forms. Each in lg, md, and sm. One piece. Not a
+          Single-select choices for settings and forms. Each in lg, md, and sm. Not a
           Radio cousin.
         </p>
       </header>

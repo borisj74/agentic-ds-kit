@@ -88,7 +88,7 @@ export function LineChartDoc() {
         <p className={styles.heroKicker}>Chart</p>
         <h2 className={styles.heroTitle}>Line</h2>
         <p className={styles.lede}>
-          Change over time. Follow a trajectory, not unrelated magnitudes. One piece. Not a Chart
+          Change over time. Follow a trajectory, not unrelated magnitudes. Not a Chart
           cousin.
         </p>
       </header>

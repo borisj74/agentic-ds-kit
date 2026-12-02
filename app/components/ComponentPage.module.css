@@ -123,6 +123,15 @@
 
 /* When to use */
 
+.detail {
+  margin: 0;
+  max-width: var(--grid-width-sm);
+  padding-top: var(--space-2);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+}
+
 .rules {
   padding-top: var(--space-2);
 }

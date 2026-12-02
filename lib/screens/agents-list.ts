@@ -6,7 +6,8 @@ export const agentsListDoc: ScreenDoc = {
   label: "Agents list",
   name: "AgentsListScreen",
   contract: contract as ScreenContract,
-  lead:
+  lead: "Every agent in the workspace on one page: status, owner, recent runs and cost, with a drawer per agent.",
+  details:
     "Every agent in the workspace on one page: a status filter with counts, search and owner, then each agent's status, owner, last run, success over 7 days and cost this month, with an on/off switch and a row menu. A row opens a detail drawer with its stats, recent runs, a plan that waits and what it may do, linking to Run / Handoffs, Plan review and Agent permissions. Import it once and pass the agents and your callbacks; the failing-agent alert, the no-match state, cards on phones, loading skeletons and the empty state come with it.",
   usage: `import { AgentsListScreen } from "agentic-ds-kit";
 

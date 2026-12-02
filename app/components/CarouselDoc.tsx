@@ -44,7 +44,7 @@ export function CarouselDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Carousel</h2>
         <p className={styles.lede}>
-          Swipe through slides. Prev and next are kit Buttons. One piece. Not Content, Item,
+          Swipe through slides. Prev and next are kit Buttons. Not Content, Item,
           Previous, or Next cousins.
         </p>
       </header>

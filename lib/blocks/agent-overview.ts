@@ -6,8 +6,9 @@ export const agentOverviewDoc: BlockDoc = {
   label: "Agent overview",
   name: "AgentOverview",
   contract,
-  lead:
-    "The first screen of an agent workspace. The oldest request that needs you comes first, then every agent with an icon-and-word status, one fact, its cost and one action, then what happened since your last visit. Timeline shows the same agents on one time axis on wide screens. It replaces AgentFleet and AgentLanes.",
+  lead: "The first screen of an agent workspace: what needs you, every agent's status, and what changed since your last visit.",
+  details:
+    "The oldest request that needs you comes first, then every agent with an icon-and-word status, one fact, its cost and one action, then what happened since your last visit. Timeline shows the same agents on one time axis on wide screens. It replaces AgentFleet and AgentLanes.",
   usage: `import { AgentOverview } from "agentic-ds-kit";
 
 export function Home({ agents, events, lastVisit }) {

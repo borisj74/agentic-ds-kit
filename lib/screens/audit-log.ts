@@ -7,7 +7,8 @@ export const auditLogDoc: ScreenDoc = {
   name: "AuditLogScreen",
   contract: contract as ScreenContract,
   stateLabels: { empty: "No events yet" },
-  lead:
+  lead: "Every action by people and agents in the workspace, filterable, with before and after for each change.",
+  details:
     "Every action by people and agents in the workspace on one page: sign-ins, changes, deletes, approvals, permission changes and agent runs. Pick a date range, export a CSV, and filter by People, Agents or System, by actor, action type or resource, or search. Each row says when, who (and who an agent acted for), what in a Badge with a word, and which record, with a link to it. Open a row for what changed as Before and After, the request and the linked run. Import it once and pass the events and your callbacks. The frozen time column, row menus, Load more, the toasts, phones, loading, empty and filtered empty come with it.",
   usage: `import { AuditLogScreen } from "agentic-ds-kit";
 

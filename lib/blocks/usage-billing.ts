@@ -6,8 +6,9 @@ export const usageBillingDoc: BlockDoc = {
   label: "Usage & billing",
   name: "UsageBilling",
   contract,
-  lead:
-    "Plan usage and what it costs. The main allowance sits beside the plan, then the next invoice as an estimate beside the other limits, then the latest invoices to download. Upgrade turns solid only once usage reaches the warning line.",
+  lead: "Plan usage and what it costs, with the next invoice estimate and past invoices.",
+  details:
+    "The main allowance sits beside the plan, then the next invoice as an estimate beside the other limits, then the latest invoices to download. Upgrade turns solid only once usage reaches the warning line.",
   usage: `import { UsageBilling } from "agentic-ds-kit";
 
 export function Billing({ plan, credits, nextInvoice, limits, invoices }) {

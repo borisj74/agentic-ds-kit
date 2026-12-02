@@ -6,8 +6,9 @@ export const changeReviewDoc: BlockDoc = {
   label: "Change review",
   name: "ChangeReview",
   contract,
-  lead:
-    "Review what an agent changed, file by file. What the change does leads; the changed files with their +/− counts sit beside the selected file's diff and its comments. Mark files reviewed, accept or reject each one, or accept the rest in one go. J and K move between files, R marks one reviewed, and ⌘/Ctrl+Enter accepts the rest.",
+  lead: "Review an agent's change file by file, then accept or reject each file, or the rest at once.",
+  details:
+    "What the change does leads; the changed files with their +/− counts sit beside the selected file's diff and its comments. Mark files reviewed, accept or reject each one, or accept the rest in one go. J and K move between files, R marks one reviewed, and ⌘/Ctrl+Enter accepts the rest.",
   usage: `import { ChangeReview } from "agentic-ds-kit";
 
 export function ReviewPage({ change, me }) {

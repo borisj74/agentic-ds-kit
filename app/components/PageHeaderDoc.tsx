@@ -122,7 +122,7 @@ export function PageHeaderDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>PageHeader</h2>
         <p className={styles.lede}>
-          Page title block. Optional Breadcrumb trail above. Actions take kit Buttons or other controls, such as a search Input; one primary at most. One piece. Not
+          Page title block. Optional Breadcrumb trail above. Actions take kit Buttons or other controls, such as a search Input; one primary at most. Not
           a Breadcrumb cousin.
         </p>
       </header>

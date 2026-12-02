@@ -24,7 +24,7 @@ export function LoadingAnimationDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>LoadingAnimation</h2>
         <p className={styles.lede}>
-          Square dot-grid wait for compact panels and cards. One piece. Not Spinner. Not
+          Square dot-grid wait for compact panels and cards. Not Spinner. Not
           ThinkingAnimation.
         </p>
       </header>
