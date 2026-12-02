@@ -34,7 +34,7 @@
 }
 
 .outlined {
-  border: var(--border-100) solid var(--border-faint);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
   background: var(--surface-card);
 }
