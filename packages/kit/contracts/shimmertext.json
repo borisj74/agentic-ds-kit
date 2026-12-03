@@ -2,10 +2,11 @@
   "id": "shimmertext",
   "status": "stable",
   "level": "atom",
-  "intent": "Animated text for short indeterminate processing copy.",
+  "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text stays at full opacity in its own colour; only the highlight animates.",
   "useWhen": [
+    "A status word or line while its step is running; render plain text for queued, waiting, done and failed",
     "Generating or loading message placeholders",
-    "Swap to real content when ready"
+    "When the step stops running, swap it for plain text with BlurCrossfade, keyed on status and label"
   ],
   "doNotUseWhen": [
     "Static headings or body copy",
@@ -34,7 +35,7 @@
   "tokens": ["text.primary", "text.muted"],
   "a11y": {
     "element": "span",
-    "requirements": ["Visually hidden text carries the text; the animated characters are aria-hidden. No aria-label on the span", "Respect prefers-reduced-motion"]
+    "requirements": ["Visually hidden text carries the text; the animated characters are aria-hidden, so screen readers hear the label once. No aria-label on the span", "Respect prefers-reduced-motion: no highlight, plain text", "The text never dims: only the highlight layer animates, by opacity"]
   },
   "doNot": ["Do not use raw hex"],
   "snippet": "<ShimmerText speed=\"normal\">Generating response…</ShimmerText>"

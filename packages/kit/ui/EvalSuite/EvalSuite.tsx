@@ -36,6 +36,7 @@ import {
 } from "./evalSuite.logic";
 import type { EvalCase, EvalResult, EvalSuiteProps, EvalView } from "./EvalSuite.types";
 import styles from "./EvalSuite.module.css";
+import { ShimmerText } from "../ShimmerText";
 
 export type {
   EvalSuiteProps,
@@ -222,7 +223,9 @@ export function EvalSuite({
       {running ? (
         <div className={styles.progress}>
           <Progress size="sm" value={Math.round(progress * 100)} ariaLabel="Eval progress" />
-          <span className={styles.progressText} role="status">{`Running ${done} of ${cases.length} cases`}</span>
+          <span className={styles.progressText} role="status">
+            <ShimmerText className={styles.liveWord}>{`Running ${done} of ${cases.length} cases`}</ShimmerText>
+          </span>
         </div>
       ) : null}
       {status === "error" ? <Alert variant="danger" title="Run failed">{errorMessage}</Alert> : null}

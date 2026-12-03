@@ -184,7 +184,7 @@
   },
   {
     "id": "shimmertext",
-    "intent": "Animated text for short indeterminate processing copy.",
+    "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text stays at full opacity in its own colour; only the highlight animates.",
     "group": "component",
     "path": "contracts/shimmertext.json",
     "status": "stable",

@@ -8,6 +8,8 @@ import { Button } from "../Button";
 import { cx } from "../shared/cx";
 import type { ToolCall, ToolCallCardProps, ToolCallStatus } from "./ToolCallCard.types";
 import styles from "./ToolCallCard.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import motion from "../shared/motion.module.css";
 import { useExit } from "../shared/useExit";
 import { nisthaAttr } from "../shared/inspect";
@@ -164,8 +166,16 @@ export function ToolCallCard({
     <>
       {headIcon}
       <span className={cx(styles.name, group && styles.groupName)}>{headName}</span>
-      {panel && status === "running" ? (
-        <span className={styles.summary}>Running</span>
+      {panel ? (
+        <span className={styles.summary}>
+          {status === "running" || headSummary ? (
+            <BlurCrossfade className={styles.summaryFade} contentKey={`${status}|${status === "running" ? "Running" : headSummary}`}>
+              <span className={styles.summaryText}>
+                {status === "running" ? <ShimmerText className={styles.liveWord}>Running</ShimmerText> : headSummary}
+              </span>
+            </BlurCrossfade>
+          ) : null}
+        </span>
       ) : headSummary ? (
         <span className={styles.summary}>{headSummary}</span>
       ) : (

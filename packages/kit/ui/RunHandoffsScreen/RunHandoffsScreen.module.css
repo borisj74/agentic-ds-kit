@@ -79,3 +79,10 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

@@ -163,3 +163,10 @@
 .workspace:global(.layout-workspace--start-rail) {
   grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-auto-min);
 }
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

@@ -47,3 +47,10 @@
   max-width: var(--layout-container-sm);
   min-width: 0;
 }
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

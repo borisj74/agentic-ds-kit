@@ -51,6 +51,8 @@ import type {
   AgentChatWorkspaceScreenProps,
 } from "./AgentChatWorkspaceScreen.types";
 import styles from "./AgentChatWorkspaceScreen.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 
 export type {
   AgentChatWorkspaceApproval,
@@ -545,11 +547,23 @@ export function AgentChatWorkspaceScreen({
         : planStatus
           ? STATUS_WORD[planStatus]
           : undefined;
-  const subtitle = loading
-    ? undefined
-    : noChats
-      ? "No chats yet"
-      : [agentName, context.name, state].filter(Boolean).join(" · ");
+  // The plan's running word shimmers (kit ShimmerText) and crossfades to plain text when the state moves on.
+  const stateRunning = state !== undefined && !thinking && !approvalPending && !error && planStatus === "running";
+  const subtitle = loading ? undefined : noChats ? (
+    "No chats yet"
+  ) : (
+    <>
+      {[agentName, context.name].filter(Boolean).join(" · ")}
+      {state ? (
+        <>
+          {" · "}
+          <BlurCrossfade contentKey={`${stateRunning ? "running" : "rest"}|${state}`}>
+            {stateRunning ? <ShimmerText className={styles.liveWord}>{state}</ShimmerText> : state}
+          </BlurCrossfade>
+        </>
+      ) : null}
+    </>
+  );
 
   const centre = (
     <section ref={frameRef} className={cx(styles.frame, styles.threadFrame, showDock && styles.withDock)} aria-label={`Chat: ${title}`}>

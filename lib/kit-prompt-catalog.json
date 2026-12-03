@@ -2881,10 +2881,11 @@
     {
       "id": "shimmertext",
       "group": "component",
-      "intent": "Animated text for short indeterminate processing copy.",
+      "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text stays at full opacity in its own colour; only the highlight animates.",
       "useWhen": [
+        "A status word or line while its step is running; render plain text for queued, waiting, done and failed",
         "Generating or loading message placeholders",
-        "Swap to real content when ready"
+        "When the step stops running, swap it for plain text with BlurCrossfade, keyed on status and label"
       ],
       "doNotUseWhen": [
         "Static headings or body copy",
