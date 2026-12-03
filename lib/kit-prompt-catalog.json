@@ -10757,7 +10757,7 @@
             "ready",
             "failed"
           ],
-          "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check and a secondary word, green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent on its own line under the name and detail, which grows in when indexing starts and folds away when it ends; failed shows the reason in place of the detail, in secondary text, so only the status is red."
+          "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check alone, with Ready as hidden text and a Tooltip; green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent on its own line under the name and detail, which grows in when indexing starts and folds away when it ends; failed shows the reason in place of the detail, in secondary text, so only the status is red."
         },
         "onUpload": {
           "type": "function",
@@ -10797,7 +10797,7 @@
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}). Set the source back to queued or indexing at 0; its bar fills again."
+          "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}) just before the status, which stays right beside Remove. Set the source back to queued or indexing at 0; its bar fills again."
         },
         "onRemove": {
           "type": "function",

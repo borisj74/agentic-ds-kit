@@ -51,6 +51,14 @@ describe("KnowledgeSources", () => {
     assert.match(html, /4 sources · 1 indexing · 1 failed/, "the header status line");
   });
 
+  test("Ready is the check alone: its word is visually hidden; other statuses keep the word visible", () => {
+    const html = render(h(KnowledgeSources, { sources: SOURCES }));
+    assert.match(html, /<span class="[^"]*srOnly[^"]*">Ready<\/span>/);
+    for (const word of ["Queued", "Failed"]) {
+      assert.match(html, new RegExp(`<span class="[^"]*word[^"]*">${word}</span>`), word);
+    }
+  });
+
   test("the detail line says the type and size or count; failed shows the reason instead", () => {
     const html = render(h(KnowledgeSources, { sources: SOURCES }));
     assert.match(html, /File · 2\.4 MB/);

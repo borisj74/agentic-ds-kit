@@ -123,39 +123,45 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             </span>
           </span>
         </span>
+        {/* Retry sits before the status on failed rows only, so the status always ends right beside
+            Remove and no row keeps an empty button slot. */}
+        {failed && onRetry ? (
+          <Tooltip content={labels.retry}>
+            <IconButton
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              icon={RETRY_ICON}
+              ariaLabel={labels.retryFile(source.name)}
+              onClick={() => onRetry(source.id)}
+            />
+          </Tooltip>
+        ) : null}
         <span className={cx(styles.state, styles[status])}>
-          <BlurCrossfade contentKey={status} className={styles.mark}>
-            {indexing ? (
-              <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
-            ) : (
-              <AgentStatusIcon
-                status={MARK[status]}
-                size={16}
-                className={cx(status === "ready" && styles.readyMark, draw && motion.strokeDraw, draw && status === "ready" && styles.readySettle)}
-              />
-            )}
-          </BlurCrossfade>
+          {/* Ready shows its check alone; the word is visually hidden and comes back as a tooltip. The
+              Tooltip stays in the tree for every status (off unless ready) so the mark still crossfades. */}
+          <Tooltip content={labels.ready} disabled={status !== "ready"}>
+            <BlurCrossfade contentKey={status} className={styles.mark}>
+              {indexing ? (
+                <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
+              ) : (
+                <AgentStatusIcon
+                  status={MARK[status]}
+                  size={16}
+                  className={cx(status === "ready" && styles.readyMark, draw && motion.strokeDraw, draw && status === "ready" && styles.readySettle)}
+                />
+              )}
+            </BlurCrossfade>
+          </Tooltip>
           {indexing ? (
             <ShimmerText size="sm" className={styles.word}>
               {labels.indexing}
             </ShimmerText>
           ) : (
-            <span className={styles.word}>{statusWord(labels, status)}</span>
+            <span className={status === "ready" ? styles.srOnly : styles.word}>{statusWord(labels, status)}</span>
           )}
         </span>
-        <span className={cx(styles.actions, onRetry && (onRemove ? styles.actionsPair : styles.actionsRetry))}>
-          {failed && onRetry ? (
-            <Tooltip content={labels.retry}>
-              <IconButton
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                icon={RETRY_ICON}
-                ariaLabel={labels.retryFile(source.name)}
-                onClick={() => onRetry(source.id)}
-              />
-            </Tooltip>
-          ) : null}
+        <span className={styles.actions}>
           {onRemove ? (
             <Tooltip content={labels.removeFile(source.name)}>
               <IconButton
@@ -373,7 +379,7 @@ export function KnowledgeSources({
           </ul>
         ) : (
           <div className={styles.empty}>
-            <Empty kind="first-use" size="sm" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
+            <Empty kind="first-use" size="sm" icon="FilePlus" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
           </div>
         )}
         {canAdd && rows.length > 0 ? <div className={styles.add}>{addMenu("quiet")}</div> : null}
