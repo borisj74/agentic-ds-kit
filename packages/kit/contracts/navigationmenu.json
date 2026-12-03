@@ -56,7 +56,8 @@
       "nav with aria-label",
       "Link items are a with aria-current=page when active",
       "Dropdowns are kit DropdownMenu with triggerStyle=nav",
-      "Only one dropdown open at a time"
+      "Only one dropdown open at a time",
+      "Hover: the fill is one decorative layer (aria-hidden) that glides to the link or dropdown trigger on hover and keyboard focus (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-current, aria-expanded and focus order are unchanged and the focus ring stays on the link. The current link and an open trigger keep their own fill"
     ]
   },
   "doNot": [

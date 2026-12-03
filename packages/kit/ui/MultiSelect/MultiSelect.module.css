@@ -140,6 +140,7 @@
 }
 
 .list {
+  position: relative;
   max-height: calc(var(--space-16) * 4);
   margin: 0;
   padding: 0;
@@ -159,6 +160,8 @@
 /* Inline padding plus the popup's border and padding equals the input's border and padding,
    so option text starts where the typed text does. md here; sm and lg follow the field below. */
 .option {
+  /* Positioned so the option paints above the gliding highlight layer. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -178,6 +181,16 @@
 
 .option[data-active],
 .option:hover:not([aria-disabled="true"]) {
+  background-color: var(--surface-muted);
+}
+
+/* With the gliding highlight live (shared/glide), one layer paints the option fill and glides
+   between options; the options stay clear. Without script the option fill above still shows. */
+.list[data-glide] .option {
+  background-color: transparent;
+}
+
+.glide {
   background-color: var(--surface-muted);
 }
 

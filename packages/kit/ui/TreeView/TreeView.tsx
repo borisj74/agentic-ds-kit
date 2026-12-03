@@ -16,6 +16,9 @@ import { DropdownMenu } from "../DropdownMenu";
 import type { TreeViewItem, TreeViewProps } from "./TreeView.types";
 import { cx } from "../shared/cx";
 import styles from "./TreeView.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
+import { mergeRefs } from "../shared/mergeRefs";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -285,6 +288,17 @@ export function TreeView({
 }: TreeViewProps) {
   const uid = useId();
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const rootRefs = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
+  // The hover fill is one layer that glides between rows on hover and keyboard focus. Pointer
+  // hover follows the row itself; keyboard focus lands on the treeitem and paints its own row.
+  useGlide({
+    containerRef: rootRef,
+    layerRef: glideRef,
+    follow: `.${styles.row}, [role="treeitem"]:focus-visible`,
+    paint: `:scope > .${styles.row}`,
+  });
   const [innerItems, setInnerItems] = useState(itemsProp);
   const items = onItemsChange ? itemsProp : innerItems;
 
@@ -690,13 +704,14 @@ export function TreeView({
   return (
     <div
       {...rest} {...nisthaAttr("treeview", rest)}
-      ref={ref}
+      ref={rootRefs}
       className={rootClass}
       role="tree"
       aria-label={label}
       aria-multiselectable={selection === "multiple" || undefined}
       tabIndex={shown.length === 0 ? 0 : undefined}
     >
+      <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {renderNodes(items, 1)}
     </div>
   );

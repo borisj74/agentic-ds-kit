@@ -145,6 +145,21 @@ export function ListViewDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <ListView label="Glide demo" items={PEOPLE} interaction="drill" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the rows or move with the arrow keys: the hover wash glides from row to row instead of jumping. Keyboard focus moves it the same way and the focus ring stays on the row. With reduced motion turned on, the wash jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Icon</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewFill}>

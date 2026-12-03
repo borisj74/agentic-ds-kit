@@ -12,6 +12,9 @@ import type { ListViewAction, ListViewGroup, ListViewItem, ListViewProps } from 
 import { cx } from "../shared/cx";
 import styles from "./ListView.module.css";
 import motion from "../shared/motion.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
+import { mergeRefs } from "../shared/mergeRefs";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -133,6 +136,11 @@ export function ListView({
   const truncatePrimary = truncate === "both";
   const truncateSecondary = truncate === "secondary" || truncate === "both";
   const itemRefs = useRef(new Map<string, HTMLElement>());
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const rootRefs = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
+  // The hover wash is one layer that glides between rows on hover and keyboard focus.
+  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.item}`, paint: `.${styles.row}` });
   const selectedControlled = selectedProp !== undefined;
   const [selectedUncontrolled, setSelectedUncontrolled] = useState<string[]>(defaultSelected ?? []);
   const selectedIds = selectedControlled ? selectedProp : selectedUncontrolled;
@@ -507,12 +515,13 @@ export function ListView({
   return (
     <div
       {...rest} {...nisthaAttr("listview", rest)}
-      ref={ref}
+      ref={rootRefs}
       className={rootClass}
       role={listRole}
       aria-label={label}
       aria-multiselectable={selection === "multiple" || undefined}
     >
+      <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {sections.map((section) => {
         const group = section.group;
         const groupKey = group ? `${GROUP_PREFIX}${group.id}` : null;

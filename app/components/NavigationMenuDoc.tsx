@@ -272,6 +272,21 @@ export function NavigationMenuDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.bar}>
+                  <NavigationMenu items={SIMPLE_LINKS} aria-label="Glide demo" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the links or tab through them: the hover fill glides along the bar instead of jumping. The current link and an open dropdown keep their fill. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Simple links only</h2>
               <div className={demo.exampleCanvas}>
                 <div className={demo.bar}>

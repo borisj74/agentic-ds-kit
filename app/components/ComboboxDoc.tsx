@@ -25,6 +25,7 @@ export function ComboboxDoc() {
   const [options, setOptions] = useState<typeof CITIES>([]);
   const [loading, setLoading] = useState(false);
   const [custom, setCustom] = useState("");
+  const [glideCity, setGlideCity] = useState("");
   const timer = useRef<number | null>(null);
 
   useEffect(
@@ -84,6 +85,23 @@ export function ComboboxDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="City" htmlFor="combobox-glide">
+                    <Combobox id="combobox-glide" placeholder="Search cities" options={CITIES} value={glideCity} onChange={setGlideCity} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Open the list, then hover the options or move with the arrow keys: one fill glides from option to option instead of jumping. Focus stays in the field (aria-activedescendant). With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Async</h2>
               <div className={styles.exampleCanvas}>

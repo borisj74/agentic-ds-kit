@@ -32,7 +32,8 @@
       "Menu is role=menu. Each action is role=menuitem",
       "Arrow keys, Home, and End move. Enter and Space choose. Escape closes",
       "Disabled items are aria-disabled and are skipped",
-      "Choosing an item closes the menu"
+      "Choosing an item closes the menu",
+      "Highlight: the fill is one decorative layer (aria-hidden) that glides to the active row on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, tabIndex and focus order are unchanged and the focus ring stays on the row"
     ]
   },
   "doNot": [

@@ -92,6 +92,22 @@ export function AnchorNavDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={demo.stage}>
+                  <AnchorNav items={[...RAIL]} offset={8} ariaLabel="Glide demo" />
+                  <Sections ids={RAIL} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the links or tab through them: the hover fill glides from link to link instead of jumping. The current section keeps its bar. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Menu</h2>
               <div className={styles.exampleCanvas}>
                 <div className={demo.stageMenu}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { Spinner } from "../Spinner";
 import { Keycaps, ariaKeyShortcuts } from "../shared/shortcut";
@@ -8,6 +8,8 @@ import { useKitLabels } from "../shared/labels";
 import type { CommandItem, CommandProps } from "./Command.types";
 import { cx } from "../shared/cx";
 import styles from "./Command.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { CommandProps, CommandGroup, CommandItem } from "./Command.types";
@@ -37,6 +39,14 @@ export function Command({
   ...rest
 }: CommandProps) {
   const labels = useKitLabels();
+  const listRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  // The highlighted row's fill glides between rows (hover and arrow keys both set the highlight).
+  useGlide({
+    containerRef: listRef,
+    layerRef: glideRef,
+    target: () => listRef.current?.querySelector<HTMLElement>(`.${styles.itemHighlighted}`) ?? null,
+  });
   const uid = useId();
   const listboxId = `${uid}-list`;
   const [query, setQuery] = useState("");
@@ -145,12 +155,14 @@ export function Command({
         {trimmed && !loading ? labels.resultCount(resultCount) : ""}
       </div>
       <div
+        ref={listRef}
         id={listboxId}
         role="listbox"
         className={styles.list}
         aria-label={label}
         aria-busy={loading || undefined}
       >
+        <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
         {showEmpty ? <div className={styles.empty}>{empty}</div> : null}
         {visibleGroups.map((group, index) => (
           <div key={group.heading ?? `group-${index}`} className={styles.group} role="group" aria-label={group.heading}>

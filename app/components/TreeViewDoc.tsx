@@ -153,6 +153,21 @@ export function TreeViewDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewSurface}>
+                  <TreeView label="Glide demo" items={WORKSPACE} defaultExpanded={MASTER_EXPANDED} showLines />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the rows or move with the arrow keys: the hover fill glides from row to row instead of jumping. Selected rows keep their own fill. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Simple</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewSurface}>

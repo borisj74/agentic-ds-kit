@@ -12,6 +12,8 @@ import { useOverlayDismiss } from "../shared/useOverlayDismiss";
 import controlStyles from "../shared/controls.module.css";
 import type { MultiSelectProps } from "./MultiSelect.types";
 import styles from "./MultiSelect.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 import { useKitLabels } from "../shared/labels";
 
@@ -46,6 +48,14 @@ export function MultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const listRef = useRef<HTMLUListElement>(null);
+  const glideRef = useRef<HTMLLIElement>(null);
+  // The active option's fill glides between options (hover and arrow keys both set the active one).
+  useGlide({
+    containerRef: listRef,
+    layerRef: glideRef,
+    target: () => listRef.current?.querySelector<HTMLElement>('[role="option"][data-active]') ?? null,
+  });
   const shown = filterOptions(options, query);
   const selected = options.filter((option) => values.includes(option.value));
   const overflow = maxVisible !== undefined && selected.length > maxVisible ? selected.length - maxVisible : 0;
@@ -184,7 +194,8 @@ export function MultiSelect({
               {emptyLabel}
             </p>
           ) : null}
-          <ul id={listId} role="listbox" aria-multiselectable="true" aria-label={ariaLabel ?? "Options"} className={styles.list}>
+          <ul ref={listRef} id={listId} role="listbox" aria-multiselectable="true" aria-label={ariaLabel ?? "Options"} className={styles.list}>
+            <li ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
             {shown.map((option, index) => {
               const isSelected = values.includes(option.value);
               return (

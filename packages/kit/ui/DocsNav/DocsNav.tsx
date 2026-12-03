@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
@@ -10,6 +10,8 @@ import { Link as KitLink } from "../Link";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import styles from "./DocsNav.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -197,34 +199,6 @@ function NavGroup({
   );
 }
 
-/**
- * Puts the current-page pill on the active link, read from offsetTop/offsetHeight (links are
- * positioned, so the nav is their offsetParent). It glides
- * (top and height, on the expand tokens) only when the active link changes after the first
- * placement. First paint, layout shifts (a group opening above it) and a reveal are instant.
- */
-function placePill(nav: HTMLElement, pill: HTMLElement, last: { current: HTMLElement | null }, layoutOnly: boolean) {
-  const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
-  if (!link || link.closest("[inert]") || link.offsetParent !== nav) {
-    pill.setAttribute("data-hidden", "");
-    last.current = null;
-    return;
-  }
-  const glide = !layoutOnly && last.current !== null && last.current !== link && pill.hasAttribute("data-ready");
-  if (!glide) pill.style.transition = "none";
-  pill.style.top = `${link.offsetTop}px`;
-  pill.style.height = `${link.offsetHeight}px`;
-  pill.style.left = `${link.offsetLeft}px`;
-  pill.style.width = `${link.offsetWidth}px`;
-  pill.removeAttribute("data-hidden");
-  if (!glide) {
-    void pill.offsetHeight;
-    pill.style.transition = "";
-  }
-  pill.setAttribute("data-ready", "");
-  last.current = link;
-}
-
 function NavFooter({ links }: { links: DocsNavFooterLink[] }) {
   return (
     <ul className={styles.footer}>
@@ -272,13 +246,18 @@ export function DocsNav({
 
   const navRef = useRef<HTMLElement | null>(null);
   const pillRef = useRef<HTMLSpanElement | null>(null);
-  const lastActive = useRef<HTMLElement | null>(null);
+  const hoverRef = useRef<HTMLSpanElement | null>(null);
   const navRefs = useMemo(() => mergeRefs<HTMLElement>(navRef, ref), [ref]);
 
-  // After every render: the active link may have changed.
-  useLayoutEffect(() => {
-    if (navRef.current && pillRef.current) placePill(navRef.current, pillRef.current, lastActive, false);
+  // The current-page pill: on the active link after mount, gliding when the active page changes.
+  // First paint, a reveal and layout shifts (a group opening above it) land in place.
+  useGlide({
+    containerRef: navRef,
+    layerRef: pillRef,
+    target: () => navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null,
   });
+  // The hover fill: one layer that glides between rows on hover and keyboard focus.
+  useGlide({ containerRef: navRef, layerRef: hoverRef, follow: `.${styles.link}, .${styles.groupToggle}` });
 
   // Groups animate only after the first paints, so an open state applied on mount (stored groups
   // after hydration) lands without a slide.
@@ -293,21 +272,11 @@ export function DocsNav({
     };
   }, []);
 
-  // Groups opening or closing move rows: follow them without a glide.
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      if (pillRef.current) placePill(nav, pillRef.current, lastActive, true);
-    });
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <nav {...rest} {...nisthaAttr("docsnav", rest)} ref={navRefs} className={cx(styles.nav, className)} aria-label={ariaLabel}>
-      {/* The current-page pill. Placed after mount; until then the active link paints its own fill. */}
-      <span ref={pillRef} className={styles.indicator} aria-hidden="true" />
+      {/* Hover fill and current-page pill. Placed after mount; until then rows paint their own fill. */}
+      <span ref={hoverRef} className={cx(glideStyles.layer, styles.hoverLayer)} aria-hidden="true" />
+      <span ref={pillRef} className={cx(glideStyles.layer, styles.indicator)} aria-hidden="true" />
       {title ? <p className={styles.title}>{title}</p> : null}
       {useGroups ? (
         <ul className={styles.groupList}>

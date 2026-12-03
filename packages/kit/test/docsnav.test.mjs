@@ -165,31 +165,33 @@ describe("DocsNav motion", () => {
     assert.match(tsx, /requestAnimationFrame\(\(\) => pillRef\.current\?\.setAttribute\("data-settled", ""\)\)/);
   });
 
-  test("groups fade and the pill glides on the expand tokens", () => {
+  test("groups fade on the expand tokens; the pill and hover fill are shared glide layers", () => {
     assert.match(css, /\.accordionInner \{[^}]*transition: opacity var\(--motion-expand-duration\) var\(--motion-expand-easing\);/);
-    assert.match(css, /\.indicator \{[^}]*transition-duration: var\(--motion-expand-duration\);/);
     assert.match(css, /\.accordionInner:focus-within \{\s*opacity: 1;/, "a focused item is never hidden by the fade");
+    const tsx = readFileSync(new URL("../ui/DocsNav/DocsNav.tsx", import.meta.url), "utf8");
+    assert.match(tsx, /useGlide\(\{\s*containerRef: navRef,\s*layerRef: pillRef,/);
+    assert.match(tsx, /useGlide\(\{ containerRef: navRef, layerRef: hoverRef, follow:/);
+    assert.match(tsx, /'\[aria-current="page"\]'/, "the pill follows the current page");
+    assert.match(tsx, /className=\{cx\(glideStyles\.layer, styles\.indicator\)\} aria-hidden="true"/);
+    assert.doesNotMatch(tsx, /placePill|offsetTop/, "one shared glide, no local copy");
   });
 
-  test("the pill glides only top and height, starts hidden, and the effect places it without a transition first", () => {
-    const at = css.indexOf("\n.indicator {");
-    const pill = css.slice(at, css.indexOf("}", at));
-    assert.match(pill, /display: none;/, "hidden until DocsNav places it; .active keeps its own fill");
-    assert.match(pill, /transition-property: top, height, opacity;/);
+  test("until the layers are live, .active and :hover paint the row's own fill", () => {
+    assert.match(css, /\.active \{\s*background-color: var\(--docsnav-item-active-background/);
+    assert.match(css, /\.nav\[data-glide\] \.active,\s*\.nav\[data-glide\] \.link:hover,/);
     assert.doesNotMatch(css, /anchor-name|position-anchor/);
-    const tsx = readFileSync(new URL("../ui/DocsNav/DocsNav.tsx", import.meta.url), "utf8");
-    assert.match(tsx, /if \(!glide\) pill\.style\.transition = "none";/);
-    assert.match(tsx, /link\.offsetTop/);
-    assert.match(tsx, /link\.closest\("\[inert\]"\)/, "a pill never marks a link hidden in a closed group");
+    assert.doesNotMatch(css, /transition-property: top/, "no top/height glide any more");
   });
 
   test("reduced motion zeroes expand timing; hover fades keep their timing", () => {
     assert.match(reduced(tokens), /--motion-expand-duration: var\(--motion-duration-0\);/);
     assert.doesNotMatch(reduced(tokens), /--motion-interaction-duration/);
     const block = reduced(css);
-    for (const selector of [".accordion", ".accordionInner", ".chevron", ".indicator"]) {
+    for (const selector of [".accordion", ".accordionInner", ".chevron"]) {
       assert.ok(block.includes(selector), `${selector} has no transition under reduced motion`);
     }
+    const glide = readFileSync(new URL("../ui/shared/glide.module.css", import.meta.url), "utf8");
+    assert.match(reduced(glide), /\.layer \{\s*transition: none;/, "the glide layers jump under reduced motion");
   });
 
   test("old --appnav-* overrides still apply through the alias chain", () => {

@@ -114,7 +114,8 @@
       "Placement: Command stays put. It always opens in a kit Modal, so it never flips or floats",
       "built-in labels (navigate, openItem, close, resultCount) come from KitLabelsProvider; English by default",
       "loading sets aria-busy on the listbox and shows kit Spinner (role=status)",
-      "The onAsk row is a role=option at the end of the list, reachable with the arrows like any item"
+      "The onAsk row is a role=option at the end of the list, reachable with the arrows like any item",
+      "Highlight: the fill is one decorative layer (aria-hidden) that glides to the highlighted row on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected, aria-activedescendant and focus order are unchanged and the focus ring stays on the search field"
     ]
   },
   "doNot": [

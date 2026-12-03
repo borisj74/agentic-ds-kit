@@ -472,6 +472,21 @@ export function DropdownMenuDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill}>
+                  <DropdownMenu trigger="Open" groups={ICON_GROUPS} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Open the menu, then hover the rows or move with the arrow keys: one fill glides from row to row instead of jumping. Keyboard focus moves it the same way and the focus ring stays on the row. With reduced motion turned on, the fill jumps with no slide. Submenus glide the same way.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Icons and shortcuts</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewFill}>

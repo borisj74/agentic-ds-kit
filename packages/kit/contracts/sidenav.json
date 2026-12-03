@@ -318,7 +318,8 @@
       "rail-subnav: every rail row names itself in a kit Tooltip (labels stay in the DOM); there is no Toggle and the brand mark is not a control",
       "rail-subnav keys: Up, Down, Home and End move within the rail or within the column, never across; Right on a rail parent picks it and moves focus to the column's first row; Left in the column returns to that parent. Right and Left swap in rtl",
       "Presence on SideNav.Account is never colour alone: the word joins the name for screen readers and the closed-rail tooltip, and the mark has its own shape",
-      "Closed rail: a caption turns into a divider but its text stays in the DOM; a collapsed Slot is inert, so nothing hidden can take focus"
+      "Closed rail: a caption turns into a divider but its text stays in the DOM; a collapsed Slot is inert, so nothing hidden can take focus",
+      "Open rail: the hover fill and the current-page fill are two decorative layers (aria-hidden) inside SideNav.Nav that glide between rows on hover, keyboard focus and a change of the active row (clip-path only, --motion-expand-*); they land in place on first show, after the pointer leaves and on resize or scroll, and jump with no slide under prefers-reduced-motion. The closed rail and the flyout keep their per-row fills. aria-current, roles and focus order are unchanged and the focus ring stays on the row"
     ]
   },
   "doNot": [

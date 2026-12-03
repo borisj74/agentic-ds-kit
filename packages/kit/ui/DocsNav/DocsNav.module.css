@@ -37,6 +37,8 @@
 }
 
 .groupToggle {
+  /* Positioned so the row paints above the gliding hover layer. */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,8 +161,7 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion,
   .accordionInner,
-  .chevron,
-  .indicator {
+  .chevron {
     transition: none;
   }
 }
@@ -243,30 +244,20 @@
   color: var(--docsnav-item-active-text, var(--appnav-item-active-text, var(--action-primary)));
 }
 
-/* Current-page pill. DocsNav places it on the active link after mount (top, left, width, height).
-   Until then it stays hidden and .active paints its own fill. Only top and height glide. */
+/* Current-page pill and hover fill: shared/glide layers (clip-path only, expand tokens; no slide
+   under reduced motion). Until they are live, .active and :hover paint the row's own fill. */
 .indicator {
-  display: none;
-  position: absolute;
-  border-radius: var(--docsnav-item-radius, var(--appnav-item-radius, var(--radius-control-md)));
   background-color: var(--docsnav-item-active-background, var(--appnav-item-active-background, var(--surface-brand-subtle)));
-  pointer-events: none;
-  transition-property: top, height, opacity;
-  transition-duration: var(--motion-expand-duration);
-  transition-timing-function: var(--motion-expand-easing);
 }
 
-.indicator[data-ready] {
-  display: block;
+.hoverLayer {
+  background-color: var(--surface-muted);
 }
 
-.indicator[data-hidden] {
-  opacity: 0;
-}
-
-/* With the pill live, the active link is see-through, hovered or not, so the pill shows behind its text. */
-.nav:has(> .indicator[data-ready]) .active,
-.nav:has(> .indicator[data-ready]) .active:hover {
+/* With the layers live, rows are see-through, hovered or not, so the layers show behind the text. */
+.nav[data-glide] .active,
+.nav[data-glide] .link:hover,
+.nav[data-glide] .groupToggle:hover {
   background-color: transparent;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { DocsNav } from "agentic-ds-kit";
 import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
 import contract from "agentic-ds-kit/contracts/docsnav.json";
@@ -46,6 +46,27 @@ const THEMED_CODE = `.myNav {
 }
 
 <DocsNav className="myNav" title="Sprint 24" items={items} />`;
+
+const GLIDE_PAGES = ["Launch brief", "QA checklist", "Release notes", "Retro"];
+
+/** Same-page hash links, so a click moves the current page without leaving the docs. */
+function GlideDemo() {
+  const [current, setCurrent] = useState(GLIDE_PAGES[0]);
+  useEffect(() => {
+    function onHash() {
+      const hit = GLIDE_PAGES.find((label) => window.location.hash === `#glide-${label.toLowerCase().replace(/ /g, "-")}`);
+      if (hit) setCurrent(hit);
+    }
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const items = GLIDE_PAGES.map((label) => ({
+    href: `#glide-${label.toLowerCase().replace(/ /g, "-")}`,
+    label,
+    active: label === current,
+  }));
+  return <DocsNav title="Sprint 24" items={items} aria-label="Glide demo" />;
+}
 
 export function DocsNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -94,6 +115,21 @@ export function DocsNavDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>
+                <div className={demo.nav}>
+                  <GlideDemo />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the links: the hover fill glides between them. Click a link: the current-page pill glides to it. Keyboard focus moves the hover fill the same way. With reduced motion turned on, both jump with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Grouped catalog</h2>
               <div className={`${styles.exampleCanvas} ${demo.exampleCanvas}`}>

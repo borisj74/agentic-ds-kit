@@ -11,6 +11,8 @@ import { useOverlayDismiss } from "../shared/useOverlayDismiss";
 import controlStyles from "../shared/controls.module.css";
 import type { ComboboxOption, ComboboxProps } from "./Combobox.types";
 import styles from "./Combobox.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { ComboboxOption, ComboboxProps, ComboboxSize } from "./Combobox.types";
@@ -47,6 +49,14 @@ export function Combobox({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const listRef = useRef<HTMLUListElement>(null);
+  const glideRef = useRef<HTMLLIElement>(null);
+  // The active option's fill glides between options (hover and arrow keys both set the active one).
+  useGlide({
+    containerRef: listRef,
+    layerRef: glideRef,
+    target: () => listRef.current?.querySelector<HTMLElement>('[role="option"][data-active]') ?? null,
+  });
   const remote = onQueryChange !== undefined;
   const shown = remote ? options : filterOptions(options, query);
   const selected = options.find((option) => option.value === current);
@@ -194,12 +204,14 @@ export function Combobox({
             </p>
           ) : null}
           <ul
+            ref={listRef}
             id={listId}
             role="listbox"
             aria-label={ariaLabel ?? "Suggestions"}
             className={styles.list}
             hidden={popupState !== "list"}
           >
+            <li ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
             {shown.map((option, index) => {
               const isSelected = option.value === current;
               return (

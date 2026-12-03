@@ -20,6 +20,7 @@ const TEAMS = [
 export function MultiSelectDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [teams, setTeams] = useState<string[]>(["design", "product"]);
+  const [glideTeams, setGlideTeams] = useState<string[]>([]);
   const [many, setMany] = useState<string[]>(["design", "engineering", "marketing", "product"]);
 
   return (
@@ -70,6 +71,23 @@ export function MultiSelectDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                  <Field label="Teams" htmlFor="multi-glide">
+                    <MultiSelect id="multi-glide" placeholder="Select teams" options={TEAMS} value={glideTeams} onChange={setGlideTeams} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Open the list, then hover the options or move with the arrow keys: one fill glides from option to option instead of jumping. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overflow</h2>
               <div className={styles.exampleCanvas}>

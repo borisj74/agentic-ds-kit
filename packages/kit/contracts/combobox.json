@@ -75,7 +75,8 @@
       "Suggestions are role=listbox and each row is role=option with aria-selected",
       "Arrow keys, Home, and End move the active option. Enter selects it. Escape closes and returns focus to the input",
       "The popup shows one state at a time: loading (kit Spinner), the start hint, no results, or the list",
-      "Must have a Field label or ariaLabel"
+      "Must have a Field label or ariaLabel",
+      "Highlight: the fill is one decorative layer (aria-hidden) that glides to the active option on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected, aria-activedescendant and focus order are unchanged and the focus ring stays on the row"
     ]
   },
   "doNot": [

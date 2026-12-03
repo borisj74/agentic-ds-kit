@@ -50,6 +50,8 @@ import type {
   SideNavToggleProps,
 } from "./SideNav.types";
 import styles from "./SideNav.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 const ICON_SIZE = 16;
@@ -360,8 +362,24 @@ export function SideNavSlot({
 /** The scrolling `<nav>` landmark. */
 export function SideNavNav({ className, children, ref, ...rest }: SideNavNavProps) {
   const context = useContext(SideNavContext);
+  const navRef = useRef<HTMLElement | null>(null);
+  const hoverRef = useRef<HTMLSpanElement | null>(null);
+  const activeRef = useRef<HTMLSpanElement | null>(null);
+  const navRefs = useMemo(() => mergeRefs<HTMLElement>(navRef, ref), [ref]);
+  // Open rail only: the hover fill and the current-page fill each glide between rows. The closed
+  // rail keeps its per-row icon chips (a square chip, not a row), so the layers switch off there.
+  const glide = context ? context.open : true;
+  useGlide({ containerRef: navRef, layerRef: hoverRef, follow: `.${styles.item}`, enabled: glide });
+  useGlide({
+    containerRef: navRef,
+    layerRef: activeRef,
+    target: () => navRef.current?.querySelector<HTMLElement>(`.${styles.itemActive}`) ?? null,
+    enabled: glide,
+  });
   return (
-    <nav aria-label={context?.label} {...rest} ref={ref} className={cx(styles.nav, className)}>
+    <nav aria-label={context?.label} {...rest} ref={navRefs} className={cx(styles.nav, className)}>
+      <span ref={hoverRef} className={cx(glideStyles.layer, styles.hoverLayer)} aria-hidden="true" />
+      <span ref={activeRef} className={cx(glideStyles.layer, styles.activeLayer)} aria-hidden="true" />
       {children}
     </nav>
   );

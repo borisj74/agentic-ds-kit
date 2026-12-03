@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { DropdownMenu } from "../DropdownMenu";
 import type {
   NavigationMenuDropdownItem,
@@ -9,6 +9,9 @@ import type {
 } from "./NavigationMenu.types";
 import { cx } from "../shared/cx";
 import styles from "./NavigationMenu.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
+import { mergeRefs } from "../shared/mergeRefs";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -31,9 +34,15 @@ export function NavigationMenu({
   ...rest
 }: NavigationMenuProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const rootRefs = useMemo(() => mergeRefs<HTMLElement>(rootRef, ref), [ref]);
+  // The hover fill glides between links and dropdown triggers on hover and keyboard focus.
+  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.link}, button[aria-haspopup="menu"]` });
 
   return (
-    <nav {...rest} {...nisthaAttr("navigationmenu", rest)} ref={ref} className={cx(styles.root, className)} aria-label={ariaLabel}>
+    <nav {...rest} {...nisthaAttr("navigationmenu", rest)} ref={rootRefs} className={cx(styles.root, className)} aria-label={ariaLabel}>
+      <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {items.map((item) => {
         if (isDropdown(item)) {
           return (

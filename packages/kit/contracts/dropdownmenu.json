@@ -303,7 +303,8 @@
       "Shortcut chip text is muted in menus so the label leads",
       "Item avatar and dot are aria-hidden; the label names the row. An avatar presence word is hidden text after the label, so presence is never colour alone",
       "triggerLeading is aria-hidden; the trigger keeps reading its label (plus the presence word when the avatar has one)",
-      "Typeahead and search match the label only, never the description"
+      "Typeahead and search match the label only, never the description",
+      "Highlight: the fill is one decorative layer (aria-hidden) that glides to the highlighted row on hover and arrow keys (submenus follow hover and focus) (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-checked, tabIndex and focus order are unchanged and the focus ring stays on the row"
     ]
   },
   "doNot": [
