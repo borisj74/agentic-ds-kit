@@ -86,7 +86,7 @@ export function DoneCheck({
               className={styles.progress}
               size="sm"
               value={metPercent(criteria)}
-              tone={done ? "brand" : "muted"}
+              tone="brand"
               ariaLabel={`${met} of ${criteria.length} checks met`}
             />
           </div>
