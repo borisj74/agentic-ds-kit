@@ -127,6 +127,7 @@ export const COMPONENT_ITEMS = [
   "runlanes",
   "runningnow",
   "scheduledruns",
+  "terminalstream",
   "savebar",
   "scorecard",
   "scoreboard",
@@ -180,6 +181,7 @@ export function componentLabel(id: string): string {
   if (id === "redactionpreview") return "RedactionPreview";
   if (id === "runningnow") return "RunningNow";
   if (id === "scheduledruns") return "ScheduledRuns";
+  if (id === "terminalstream") return "TerminalStream";
   if (id === "runlanes") return "RunLanes";
   if (id === "documentpreview") return "DocumentPreview";
   if (id === "toolcallcard") return "ToolCallCard";
@@ -285,7 +287,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
+    ids: ["agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",

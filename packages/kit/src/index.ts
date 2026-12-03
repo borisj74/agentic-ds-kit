@@ -140,6 +140,7 @@ export * from "../ui/Table";
 export * from "../ui/Tabs";
 export * from "../ui/Tag";
 export * from "../ui/TagInput";
+export * from "../ui/TerminalStream";
 export * from "../ui/Textarea";
 export * from "../ui/TimePicker";
 export * from "../ui/TileGroup";

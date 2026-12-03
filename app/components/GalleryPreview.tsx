@@ -52,6 +52,7 @@ import { RedactionPreview } from "agentic-ds-kit";
 import { GuardrailLog } from "agentic-ds-kit";
 import { RunningNow } from "agentic-ds-kit";
 import { ScheduledRuns } from "agentic-ds-kit";
+import { TerminalStream } from "agentic-ds-kit";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
@@ -286,6 +287,17 @@ export function GalleryPreview({ id }: { id: string }) {
             runs={[
               { id: "a", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: GALLERY_NOW + 4 * 60_000, lastRun: { result: "done", at: GALLERY_NOW - 3 * 3_600_000 } },
               { id: "b", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun: { result: "failed", at: GALLERY_NOW - 2 * 3_600_000 } },
+            ]}
+          />
+        </Stage>
+      );
+    case "terminalstream":
+      return (
+        <Stage variant="wide">
+          <TerminalStream
+            commands={[
+              { id: "a", command: "npm ci", status: "done", duration: "4.1s" },
+              { id: "b", command: "npm test", status: "failed", exitCode: 1, duration: "1.9s", output: ["✗ src/billing/refund.test.ts (5 tests | 1 failed)", "  → expected 41.67 to be 41.66"] },
             ]}
           />
         </Stage>
