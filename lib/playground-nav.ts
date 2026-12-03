@@ -92,6 +92,7 @@ export const COMPONENT_ITEMS = [
   "guardraillog",
   "headercell",
   "helppopover",
+  "hovercard",
   "inlinediff",
   "input",
   "inputotp",
@@ -238,6 +239,7 @@ export function componentLabel(id: string): string {
   if (id === "datatable") return "DataTable";
   if (id === "headercell") return "HeaderCell";
   if (id === "helppopover") return "HelpPopover";
+  if (id === "hovercard") return "HoverCard";
   if (id === "combobox") return "Combobox";
   if (id === "contextmenu") return "ContextMenu";
   if (id === "currencyinput") return "CurrencyInput";
@@ -363,7 +365,7 @@ export const COMPONENT_GROUPS = [
   },
   {
     label: "Overlays",
-    ids: ["alertdialog", "command", "contextmenu", "drawer", "dropdownmenu", "helppopover", "modal", "modalcard", "popover"],
+    ids: ["alertdialog", "command", "contextmenu", "drawer", "dropdownmenu", "helppopover", "hovercard", "modal", "modalcard", "popover"],
   },
   {
     label: "Navigation",

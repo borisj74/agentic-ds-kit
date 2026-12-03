@@ -7,7 +7,12 @@ export interface Citation {
   href?: string;
   /** Where it came from, e.g. "docs.example.com/billing/rounding" or "repo · src/billing". */
   origin?: string;
+  /** The passage the answer leans on. Shown in the citation's hover card and its source row. */
   snippet?: string;
+  /** The exact words inside snippet that were cited; they are marked in the card and the row. */
+  highlight?: string;
+  /** Site icon URL. Without it, a square tile shows the site's first letter. */
+  favicon?: string;
   /** The source could not be found: the mark reads "[n] missing" and the list opens on first render. */
   missing?: boolean;
   /** Why it is missing. */

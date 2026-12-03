@@ -2,7 +2,7 @@
   "id": "citedanswer",
   "status": "stable",
   "level": "organism",
-  "intent": "An assistant reply with inline citation marks and a source list. Marks are real links; a missing source shows as a broken cite.",
+  "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
   "useWhen": [
     "an assistant answer that cites documents, pages or files",
     "let people jump from a mark to its source",
@@ -14,7 +14,9 @@
     "a single recommendation card — InsightCard"
   ],
   "contains": [
+    "avatar",
     "button",
+    "hovercard",
     "shimmertext",
     "skeleton"
   ],
@@ -27,7 +29,7 @@
     "citations": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, href?, origin?, snippet?, missing?, missingReason? }[]; id matches the mark. A missing mark reads \"[n] missing\" and the list opens on first render."
+      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a neutral letter tile from the origin host). A missing mark reads \"[n] missing\" and the list opens on first render."
     },
     "author": {
       "type": "string",
@@ -50,7 +52,7 @@
     "onCitationClick": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. The list opens, the source highlights and takes focus."
+      "note": "(id) => void. On click the list opens, the source highlights and takes focus."
     },
     "loading": {
       "type": "boolean",
@@ -102,18 +104,24 @@
     "primary.subtle",
     "primary.fg",
     "status.dangerSubtle",
-    "status.dangerText"
+    "status.dangerText",
+    "primary.subtleStrong",
+    "motion.highlight",
+    "motion.enter",
+    "motion.interaction",
+    "bg.tray"
   ],
   "a11y": {
     "element": "article",
     "requirements": [
-      "marks are links named \"Source N: title\" (\"Source N: missing, title\" when missing) and move focus to the source; each has a 24px hit area",
-      "the sources toggle is a button with aria-expanded and aria-controls",
+      "marks are buttons named \"Source N: title\" (\"Source N: missing, title\" when missing), with a 24px hit area. Hover or focus opens a HoverCard with the site, title and passage, the cited words marked; Enter and Space toggle it, Escape closes it. A mouse click (or a second tap) opens the list and moves focus to the source",
+      "the sources pill is a button with aria-expanded and aria-controls; its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative",
       "external source links say they open a new tab",
       "a missing source is said in text (\"[n] missing\", \"Missing: title\"), not colour alone",
       "loading uses kit ShimmerText; error is role=alert",
-      "the clicked source stays tinted until another mark is clicked; no motion",
-      "a missing source keeps its danger tint when its mark is clicked, so the warning stays visible"
+      "the clicked source stays tinted until another mark is clicked. One decorative fill (the shared gliding highlight, aria-hidden) glides between source rows: it follows the row under the pointer, else the row whose mark is pointed at or focused, else the clicked row; the mark glows with it. A missing row keeps its danger tint",
+      "a missing source keeps its danger tint when its mark is clicked, so the warning stays visible",
+      "the list glides open with rows rising in turn and the pill's icons fan on hover; under prefers-reduced-motion it all shows and hides with no motion"
     ]
   },
   "doNot": [
@@ -122,5 +130,5 @@
     "Do not hide missing sources",
     "Do not use raw hex"
   ],
-  "snippet": "<CitedAnswer time=\"14:02\" content=\"Store totals as integer cents[1]. Floats are not allowed for money[2].\" citations={[{ id: \"1\", title: \"Billing API · Rounding rules\", href: \"https://docs.example.com/billing/rounding\", origin: \"docs.example.com/billing/rounding\" }, { id: \"2\", title: \"RFC 017 · Money types\" }]} />"
+  "snippet": "<CitedAnswer time=\"14:02\" content=\"Store totals as integer cents[1]. Floats are not allowed for money[2].\" citations={[{ id: \"1\", title: \"Billing API · Rounding rules\", href: \"https://docs.example.com/billing/rounding\", origin: \"docs.example.com/billing/rounding\", snippet: \"Totals are stored as integer cents and rounded half-even.\", highlight: \"integer cents\" }, { id: \"2\", title: \"RFC 017 · Money types\" }]} />"
 }

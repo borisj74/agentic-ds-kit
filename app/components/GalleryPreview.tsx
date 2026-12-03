@@ -103,6 +103,7 @@ import { FieldSet } from "agentic-ds-kit";
 import { SaveBar } from "agentic-ds-kit";
 import { HeaderCell } from "agentic-ds-kit";
 import { HelpPopover } from "agentic-ds-kit";
+import { HoverCard } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { InputOTP } from "agentic-ds-kit";
 import { InsightCard } from "agentic-ds-kit";
@@ -1087,6 +1088,12 @@ export function GalleryPreview({ id }: { id: string }) {
         <HelpPopover content="We use this date on the PDF.">
           <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
         </HelpPopover>
+      );
+    case "hovercard":
+      return (
+        <HoverCard content="Billing API · Rounding rules">
+          <Button appearance="ghost" mode="neutral" size="sm">[1]</Button>
+        </HoverCard>
       );
     case "input":
       return (

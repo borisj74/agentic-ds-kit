@@ -343,6 +343,14 @@
     "level": "molecule"
   },
   {
+    "id": "hovercard",
+    "intent": "A read-only preview card on hover or focus of one trigger, like the passage behind a citation. Fades and rises in.",
+    "group": "component",
+    "path": "contracts/hovercard.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
     "id": "popover",
     "intent": "A panel anchored to a trigger. Click opens it. Escape and a click outside close it.",
     "group": "component",
@@ -992,7 +1000,7 @@
   },
   {
     "id": "citedanswer",
-    "intent": "An assistant reply with inline citation marks and a source list. Marks are real links; a missing source shows as a broken cite.",
+    "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
     "group": "component",
     "path": "contracts/citedanswer.json",
     "status": "stable",

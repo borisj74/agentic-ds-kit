@@ -4439,7 +4439,7 @@
         "Always-visible helper under a control — use Field hint"
       ],
       "doNot": [
-        "A panel with actions or arbitrary content — use Popover. Do not invent HoverCard, InfoTip, or a one-off ?",
+        "A panel with actions — use Popover; a rich read-only preview — use HoverCard. Do not invent InfoTip or a one-off ?",
         "Do not use Tooltip for a sentence or two",
         "Do not put help on Input, Textarea, Select, or DatePicker — Field owns it",
         "Do not put links, buttons, or forms in the panel",
@@ -4489,6 +4489,71 @@
           "type": "slot",
           "required": true,
           "note": "One focusable trigger. Gets aria-describedby. Typical: kit Button appearance=ghost mode=neutral size=sm iconStart=CircleHelp ariaLabel=Help. Field help composes this."
+        }
+      }
+    },
+    {
+      "id": "hovercard",
+      "group": "component",
+      "intent": "A read-only preview card on hover or focus of one trigger, like the passage behind a citation. Fades and rises in.",
+      "useWhen": [
+        "Preview what a mark, mention or link points to without leaving the text",
+        "Rich read-only content (a title, a site icon, a quoted passage) that is more than HelpPopover's plain sentences",
+        "Which one: Tooltip names a control; HelpPopover explains it in plain text; HoverCard previews what a trigger points to; Popover holds fields or actions and takes focus."
+      ],
+      "doNotUseWhen": [
+        "A name on an icon — use Tooltip",
+        "Help text for a setting — use HelpPopover",
+        "Links, buttons or fields — use Popover",
+        "The only place information lives — keep it reachable without hover, e.g. in a list on the page"
+      ],
+      "doNot": [
+        "Do not put buttons, links or fields in the card — use Popover",
+        "Do not make the card the only way to reach its content",
+        "Do not invent a local HoverCard or preview tooltip",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "content": {
+          "type": "slot",
+          "required": true,
+          "note": "The card body: compose kit text and Avatar. Read-only: no buttons, links or fields. Also rendered hidden as the trigger's description."
+        },
+        "children": {
+          "type": "slot",
+          "required": true,
+          "note": "One focusable trigger. Gets aria-describedby."
+        },
+        "placement": {
+          "type": "enum",
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "default": "top",
+          "note": "Preferred side. Flips when there is no room and stays inside the viewport."
+        },
+        "delay": {
+          "type": "number",
+          "default": 150,
+          "note": "Hover waits; focus, Enter, Space and a tap show at once. Leaving waits 100ms so the pointer can reach the card."
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "note": "Controlled visibility."
+        },
+        "onOpenChange": {
+          "type": "function",
+          "required": false,
+          "note": "(open) => void, controlled or not."
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "note": "No card; the trigger still renders."
         }
       }
     },
@@ -11643,7 +11708,7 @@
     {
       "id": "citedanswer",
       "group": "component",
-      "intent": "An assistant reply with inline citation marks and a source list. Marks are real links; a missing source shows as a broken cite.",
+      "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
       "useWhen": [
         "an assistant answer that cites documents, pages or files",
         "let people jump from a mark to its source",
@@ -11669,7 +11734,7 @@
         "citations": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, href?, origin?, snippet?, missing?, missingReason? }[]; id matches the mark. A missing mark reads \"[n] missing\" and the list opens on first render."
+          "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a neutral letter tile from the origin host). A missing mark reads \"[n] missing\" and the list opens on first render."
         },
         "author": {
           "type": "string",
@@ -11692,7 +11757,7 @@
         "onCitationClick": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. The list opens, the source highlights and takes focus."
+          "note": "(id) => void. On click the list opens, the source highlights and takes focus."
         },
         "loading": {
           "type": "boolean",
