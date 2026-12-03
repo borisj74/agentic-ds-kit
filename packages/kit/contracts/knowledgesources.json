@@ -50,7 +50,7 @@
         "ready",
         "failed"
       ],
-      "note": "Each source's status, always an icon plus a word. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
+      "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check and a secondary word, green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
     },
     "onUpload": {
       "type": "function",
@@ -118,7 +118,7 @@
     "text.muted",
     "text.fgMuted",
     "icon.muted",
-    "status.successText",
+    "icon.success",
     "status.dangerText",
     "radius.controlSm",
     "type.size.bodySm",
@@ -126,7 +126,6 @@
     "type.weight.label",
     "type.line.uiSm",
     "type.line.uiXs",
-    "type.line.body",
     "icon.size.sm",
     "focus.ring",
     "motion.enter",

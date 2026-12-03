@@ -361,7 +361,8 @@ export function AddSourceMenu({
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = "";
             if (files.length === 0) return;
-            const limit = maxFileSize !== undefined ? formatSize(maxFileSize) : "";
+            // "20 MB", not "20.0 MB".
+            const limit = maxFileSize !== undefined ? formatSize(maxFileSize).replace(/\.0 /, " ") : "";
             const { accepted, rejected } = sortUploads(files, accept, maxFileSize, {
               tooLarge: labels.fileTooLarge(limit),
               wrongType: labels.fileTypeNotAccepted,

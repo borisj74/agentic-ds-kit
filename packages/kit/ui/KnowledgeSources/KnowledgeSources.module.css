@@ -28,7 +28,7 @@
   flex-shrink: 0;
   height: calc(var(--space-6) + var(--space-1));
   border-radius: var(--radius-control-sm);
-  background: var(--surface-muted);
+  background: var(--bg-tray);
   color: var(--icon-muted);
 }
 
@@ -142,7 +142,7 @@
 .detail {
   overflow: hidden;
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-secondary);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -170,7 +170,7 @@
   flex-shrink: 0;
   width: var(--space-10);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -183,7 +183,7 @@
   flex-shrink: 0;
   min-width: calc(var(--space-10) * 2);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -198,8 +198,26 @@
   color: var(--icon-brand);
 }
 
+/* Ready is the settled state, so it stays quiet: a muted check and a secondary word. Colour is kept
+   for what needs a look (failed) and what is moving (indexing). */
 .ready {
-  color: var(--status-success-text);
+  color: var(--text-secondary);
+}
+
+/* Beats the shared done-icon colour (.done.icon). */
+.state.ready .readyMark {
+  color: var(--icon-muted);
+}
+
+/* A row that turns ready live shows green once, while its check draws, then settles to muted. */
+.state.ready .readySettle {
+  animation: knowledge-sources-settle var(--motion-duration-600) var(--motion-ease-out) var(--motion-duration-500) both;
+}
+
+@keyframes knowledge-sources-settle {
+  from {
+    color: var(--icon-success);
+  }
 }
 
 .failed {
@@ -401,7 +419,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rowLeaving,
-  .menuPanel[role="dialog"] {
+  .menuPanel[role="dialog"],
+  .state.ready .readySettle {
     animation: none;
   }
 }

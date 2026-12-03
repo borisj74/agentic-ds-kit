@@ -138,7 +138,11 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             {indexing ? (
               <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
             ) : (
-              <AgentStatusIcon status={MARK[status]} size={16} className={draw ? motion.strokeDraw : undefined} />
+              <AgentStatusIcon
+                status={MARK[status]}
+                size={16}
+                className={cx(status === "ready" && styles.readyMark, draw && motion.strokeDraw, draw && status === "ready" && styles.readySettle)}
+              />
             )}
           </BlurCrossfade>
           {indexing ? (
