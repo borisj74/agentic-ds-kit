@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronDown, CircleX, ExternalLink, Info, LoaderCircle, Sparkles } from "lucide-react";
+import { Bot, ChevronDown, CircleX, ExternalLink, Info, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
 import { Button } from "../Button";
@@ -34,17 +34,17 @@ function siteOf(citation: Citation): string {
   return citation.title;
 }
 
-/** A square site icon, or the site's first letter. Decorative: the site is always said in text nearby. */
+/** A square site icon, or the site's first letter on a neutral tile. Decorative: the site is always said in text nearby. */
 function SiteIcon({ citation }: { citation: Citation }) {
   return (
     <span className={styles.siteIcon} aria-hidden="true">
-      <Avatar size="xs" shape="square" name={siteOf(citation)} src={citation.favicon} />
+      <Avatar size="xs" shape="square" tone="neutral" name={siteOf(citation)} src={citation.favicon} />
     </span>
   );
 }
 
-/** The snippet with its cited words marked. */
-function Passage({ citation, className }: { citation: Citation; className?: string }) {
+/** The snippet with its cited words marked. quiet keeps the mark in place but without its tint. */
+function Passage({ citation, className, quiet = false }: { citation: Citation; className?: string; quiet?: boolean }) {
   const { snippet, highlight } = citation;
   if (!snippet) return null;
   const at = highlight ? snippet.indexOf(highlight) : -1;
@@ -52,7 +52,7 @@ function Passage({ citation, className }: { citation: Citation; className?: stri
   return (
     <span className={className}>
       {snippet.slice(0, at)}
-      <mark className={styles.cited}>{highlight}</mark>
+      <mark className={cx(styles.cited, quiet && styles.citedQuiet)}>{highlight}</mark>
       {snippet.slice(at + highlight.length)}
     </span>
   );
@@ -177,7 +177,7 @@ export function CitedAnswer({
     <article {...rest} {...nisthaAttr("citedanswer", rest)} ref={ref} className={cx(styles.answer, className)} aria-busy={loading || undefined}>
       <header className={styles.header}>
         <span className={styles.authorIcon} aria-hidden="true">
-          <Sparkles size={14} strokeWidth={ICON_STROKE} />
+          <Bot size={14} strokeWidth={ICON_STROKE} />
         </span>
         <span className={styles.author}>{author}</span>
         {time ? <span className={styles.time}>· {time}</span> : null}
@@ -263,13 +263,13 @@ export function CitedAnswer({
                               ) : (
                                 <span className={styles.title}>{citation.title}</span>
                               )}
-                              {citation.origin ? (
-                                <span className={styles.origin}>
-                                  <SiteIcon citation={citation} />
-                                  {citation.origin}
-                                </span>
-                              ) : null}
-                              <Passage citation={citation} className={styles.snippet} />
+                              {citation.origin ? <span className={styles.origin}>{citation.origin}</span> : null}
+                              {/* Only the lit or clicked row tints its cited words, so the list never shouts. */}
+                              <Passage
+                                citation={citation}
+                                className={styles.snippet}
+                                quiet={active !== citation.id && highlight !== citation.id}
+                              />
                             </>
                           )}
                         </div>

@@ -90,7 +90,6 @@
 
 .mark:hover {
   color: var(--link-hover);
-  text-decoration: underline;
 }
 
 .mark:focus-visible,
@@ -166,9 +165,14 @@
   transform: translateX(calc(var(--cited-fan) * var(--space-1))) rotate(calc(var(--cited-fan) * 6deg));
 }
 
+/* One material for every site: a neutral tile with a hairline, whether it holds an icon or a letter. */
 .siteIcon {
   display: inline-flex;
   flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-tray);
+  outline: var(--border-width-thin) solid var(--line-default);
+  outline-offset: calc(var(--border-width-thin) * -1);
 }
 
 .chevron {
@@ -289,9 +293,6 @@
 }
 
 .origin {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -306,11 +307,21 @@
 }
 
 /* The cited words inside a passage. */
+/* The tint reaches past the words with a spread, not padding, so a quiet mark leaves no gap. */
 .cited {
-  padding: 0 var(--space-px);
   background-color: var(--primary-subtle-strong);
   border-radius: var(--radius-control-sm);
+  box-shadow: 0 0 0 var(--space-px) var(--primary-subtle-strong);
   color: var(--text-fg);
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
+}
+
+.citedQuiet {
+  background-color: transparent;
+  box-shadow: none;
+  color: inherit;
 }
 
 /* Hover card body: site, title, passage. */
@@ -439,6 +450,7 @@
   }
 
   .mark,
+  .cited,
   .source,
   .face,
   .chevron {

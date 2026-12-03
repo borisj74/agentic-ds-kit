@@ -11734,7 +11734,7 @@
         "citations": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a letter tile from the origin host). A missing mark reads \"[n] missing\" and the list opens on first render."
+          "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a neutral letter tile from the origin host). A missing mark reads \"[n] missing\" and the list opens on first render."
         },
         "author": {
           "type": "string",
