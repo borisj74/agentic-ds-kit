@@ -83,6 +83,12 @@ export interface ListViewItem {
    */
   metaHint?: string;
   /**
+   * Which kind of meta this is, like "next", "paused" or "running". When set, meta keeps a one-line slot in the
+   * trail even while empty, clips with an ellipsis, and crossfades (kit BlurCrossfade) only when the key changes,
+   * so a ticking countdown never fades. With live, meta (not note) shows in ShimmerText.
+   */
+  metaKey?: string;
+  /**
    * Short text at the end of the secondary line, after " · ", e.g. "$500 asked". Read after the secondary line.
    * Use it with noteTone when one part of the line needs weight.
    */
@@ -91,7 +97,7 @@ export interface ListViewItem {
   noteTone?: ListViewTone;
   /**
    * The note is live status copy, like "Running": it shows in kit ShimmerText (plain text under reduced motion).
-   * Default false.
+   * With metaKey, meta is the live copy instead. Default false.
    */
   live?: boolean;
   /** neutral (default) or danger for the leading Lucide icon, e.g. a declined payment. The row text must still say it. */

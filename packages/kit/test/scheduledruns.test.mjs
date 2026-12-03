@@ -196,3 +196,69 @@ describe("ScheduledRuns", () => {
     assert.match(html, /Failed, Angehalten/);
   });
 });
+
+describe("ListView metaKey", () => {
+  test("a keyed meta keeps its slot while empty and sits in one BlurCrossfade cell", () => {
+    const empty = render(h(ListView, { label: "Runs", items: [{ id: "a", primary: "Daily digest", metaKey: "next" }] }));
+    assert.match(empty, /metaSlot/);
+    const full = render(h(ListView, { label: "Runs", items: [{ id: "a", primary: "Daily digest", meta: "Paused", metaKey: "paused" }] }));
+    assert.match(full, /metaSlot[\s\S]*>Paused</);
+    assert.doesNotMatch(render(h(ListView, { label: "Runs", items: [{ id: "a", primary: "Daily digest" }] })), /metaSlot/, "no metaKey, no slot");
+  });
+
+  test("with metaKey, live shimmers meta and leaves note plain", () => {
+    const html = render(h(ListView, { label: "Runs", items: [{ id: "a", primary: "Digest", note: "Done 2 h ago", meta: "Running…", metaKey: "running", live: true }] }));
+    assert.match(html, /--shimmer-phase/);
+    assert.match(html, />Done 2 h ago</, "note stays plain text");
+    assert.ok(html.indexOf("--shimmer-phase") > html.indexOf("metaSlot"), "the shimmer is inside the meta slot");
+  });
+});
+
+describe("ScheduledRuns rows keep their shape across states", () => {
+  const base = { id: "digest", name: "Daily digest", schedule: "Weekdays at 9:00", lastRun: { result: "done", at: NOW - HOUR } };
+  const row = (run) => {
+    const html = render(h(ScheduledRuns, { runs: [run], onPause() {}, onResume() {} }));
+    return html.slice(html.indexOf('role="listitem"'));
+  };
+
+  test("idle, running, failed and paused rows have the same slots: icon cell, two lines, meta slot, Switch", () => {
+    const states = [
+      { ...base, state: "active", nextRunAt: NOW + HOUR },
+      { ...base, state: "running" },
+      { ...base, state: "active", nextRunAt: NOW + HOUR, lastRun: { result: "failed", at: NOW } },
+      { ...base, state: "paused" },
+    ].map(row);
+    const slots = (html) => ["_leading_", "_primary_", "_secondary_", "metaSlot", 'role="switch"'].map((slot) => html.split(slot).length - 1);
+    const first = slots(states[0]);
+    assert.ok(first.every((n) => n >= 1), `every slot is there: ${first}`);
+    for (const html of states) assert.deepEqual(slots(html), first);
+  });
+
+  test("names and lines are truncated, never wrapped", () => {
+    assert.match(row({ ...base, state: "active" }), /truncate|title="Daily digest/);
+  });
+});
+
+describe("ScheduledRuns layout CSS", () => {
+  const css = readFileSync(new URL("../ui/ScheduledRuns/ScheduledRuns.module.css", import.meta.url), "utf8");
+  const list = readFileSync(new URL("../ui/ListView/ListView.module.css", import.meta.url), "utf8");
+  const rule = (src, selector) => {
+    const at = src.indexOf(`${selector} {`);
+    assert.ok(at >= 0, `missing ${selector}`);
+    return src.slice(at, src.indexOf("}", at));
+  };
+
+  test("the status icon cell is a fixed icon-size grid cell (BlurCrossfade stacks the layers)", () => {
+    const mark = rule(css, ".mark");
+    assert.match(mark, /width: var\(--icon-size-sm\)/);
+    assert.match(mark, /height: var\(--icon-size-sm\)/);
+    assert.doesNotMatch(mark, /display:/, "must not override BlurCrossfade's inline-grid");
+  });
+
+  test("the keyed meta is one line with a fixed height and an ellipsis", () => {
+    assert.match(rule(list, ".metaSlot"), /height: calc\(var\(--type-size-caption\) \* var\(--type-line-body\)\)/);
+    const text = rule(list, ".metaText");
+    assert.match(text, /white-space: nowrap/);
+    assert.match(text, /text-overflow: ellipsis/);
+  });
+});

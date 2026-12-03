@@ -1,6 +1,11 @@
 /* ScheduledRuns: a kit Card around a flush kit ListView. Rows, hover, actions and the Switch are ListView's own. */
+/* The status mark: a fixed icon-size cell. BlurCrossfade stacks the old and new icon in it (grid-area 1 / 1),
+   so a state change fades in place and never moves the row. */
 .mark {
-  display: inline-flex;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+  place-items: center;
 }
 
 /* Skipped is not an AgentStatus: a quiet minus ring, the word says it. */

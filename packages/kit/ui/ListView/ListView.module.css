@@ -345,6 +345,41 @@ button.body:focus {
   white-space: nowrap;
 }
 
+/* item.metaKey: one line, always there, clipped with an ellipsis; the old and new text share one cell and sit
+   at the end of it, so the swap fades in place and nothing beside it moves. */
+.metaSlot {
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
+  height: calc(var(--type-size-caption) * var(--type-line-body));
+  overflow: hidden;
+}
+
+.metaFade {
+  justify-items: end;
+  min-width: 0;
+}
+
+.metaFade > * {
+  justify-content: flex-end;
+}
+
+.metaText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Running… in the meta slot takes meta's own caption size and line, so the slot never grows. */
+.metaText .live {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* item.metaHint: the Tooltip wrapper around meta keeps meta's place in the trail. */
 .metaHint {
   flex-shrink: 0;

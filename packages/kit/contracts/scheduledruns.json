@@ -29,7 +29,7 @@
     "runs": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, schedule, state, nextRunAt?, lastRun? }[]. schedule is plain words shown as given (the kit does not parse cron). state is active | running | paused. nextRunAt is epoch ms and shows only on active rows. lastRun is { result: done | failed | skipped, at: epoch ms }."
+      "note": "{ id, name, schedule, state, nextRunAt?, lastRun? }[]. schedule is plain words shown as given (the kit does not parse cron). state is active | running | paused. nextRunAt is epoch ms and shows only on active rows. lastRun is { result: done | failed | skipped, at: epoch ms }. Rows keep one line per text (ellipsis, full text in the row name and title), so a state change never changes row height."
     },
     "now": {
       "type": "number",
@@ -44,7 +44,7 @@
     "onResume": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. The row Switch turned on: resume the schedule and start a run right away. Set the run to running, then to its result with the new nextRunAt: the note shimmers Running…, then the check or cross draws in."
+      "note": "(id) => void. The row Switch turned on: resume the schedule and start a run right away. Set the run to running, then to its result with the new nextRunAt: the meta slot shimmers Running… (the last result stays on the second line), then the check or cross draws in."
     },
     "onCreate": {
       "type": "function",
@@ -82,7 +82,8 @@
   "tokens": [
     "text.fgMuted",
     "status.dangerText",
-    "motion.fast"
+    "motion.fast",
+    "icon.size.sm"
   ],
   "a11y": {
     "element": "article",
@@ -93,7 +94,7 @@
       "while a row has focus, Tab reaches its Switch (\"<name> on schedule\"), then leaves the list; arrow keys move between rows",
       "result and pause changes are announced once in a polite live region; the countdown is never announced",
       "status is an icon plus a word, never colour alone; failed is also said in words",
-      "motion: pausing fades the row to muted and crossfades its mark, Running… shimmers, a check or cross draws in when a run finishes live (a first load stays still); all off under prefers-reduced-motion"
+      "motion: the status icon swaps in a fixed icon-size cell and Running…, Paused or the next run swap in one meta slot, both by crossfade in place; row height, the name and the Switch never move. Pausing fades the row to muted, Running… shimmers, a check or cross draws in when a run finishes live (a first load stays still); all off under prefers-reduced-motion"
     ]
   },
   "doNot": [

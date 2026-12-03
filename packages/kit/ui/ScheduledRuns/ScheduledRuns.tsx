@@ -116,12 +116,18 @@ export function ScheduledRuns({
 
     const paused = run.state === "paused";
     const running = run.state === "running";
-    const note = running ? labels.running : lastText;
-
-    // A paused row says Paused where the next run was; a running row shows neither.
-    let meta: string | undefined = paused ? labels.paused : undefined;
+    // The last result stays on the second line; the meta slot says Running…, Paused or the next run, and
+    // crossfades in place when that changes (metaKey), never on a countdown tick.
+    let meta: string | undefined;
+    let metaKey = "next";
     let metaHint: string | undefined;
-    if (now !== null && showsNextRun(run)) {
+    if (running) {
+      meta = labels.running;
+      metaKey = "running";
+    } else if (paused) {
+      meta = labels.paused;
+      metaKey = "paused";
+    } else if (now !== null && showsNextRun(run)) {
       const { amount, unit } = relativeParts(run.nextRunAt - now);
       meta = labels.nextRun(labels.relativeIn(amount, unit));
       metaHint = exactTime(run.nextRunAt);
@@ -138,10 +144,11 @@ export function ScheduledRuns({
           {icon}
         </BlurCrossfade>
       ),
-      note,
-      noteTone: !running && last?.result === "failed" ? "danger" : undefined,
+      note: lastText,
+      noteTone: last?.result === "failed" ? "danger" : undefined,
       live: running || undefined,
       meta,
+      metaKey,
       metaHint,
       muted: toggleable ? paused : undefined,
       toggle: toggleable ? { checked: !paused, label: labels.scheduleOn(run.name) } : undefined,
@@ -174,6 +181,7 @@ export function ScheduledRuns({
         label={heading}
         size={size}
         flush
+        truncate="both"
         items={items}
         onToggle={onToggle}
         empty={empty}

@@ -3,6 +3,7 @@
 import { Fragment, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { LucideByName } from "../Button/lucideName";
 import { Checkbox } from "../Checkbox";
@@ -469,7 +470,7 @@ export function ListView({
     const secondary = secondaryOf(item);
     const note = item.note ? (
       <span className={cx(styles.note, toneClass(item.noteTone))}>
-        {item.live ? (
+        {item.live && item.metaKey === undefined ? (
           <ShimmerText size="sm" className={styles.live}>
             {item.note}
           </ShimmerText>
@@ -530,8 +531,29 @@ export function ListView({
   }
 
   function renderMeta(item: ListViewItem): ReactNode {
-    if (!item.meta) return null;
-    const meta = <span className={cx(styles.meta, toneClass(item.metaTone))}>{item.meta}</span>;
+    let meta: ReactNode;
+    if (item.metaKey !== undefined) {
+      // A keyed meta keeps its one-line slot while empty and crossfades in place when its kind changes.
+      meta = (
+        <span className={cx(styles.meta, styles.metaSlot, toneClass(item.metaTone))}>
+          <BlurCrossfade contentKey={item.metaKey} className={styles.metaFade}>
+            <span className={styles.metaText}>
+              {item.live && item.meta ? (
+                <ShimmerText size="sm" className={styles.live}>
+                  {item.meta}
+                </ShimmerText>
+              ) : (
+                item.meta
+              )}
+            </span>
+          </BlurCrossfade>
+        </span>
+      );
+    } else if (!item.meta) {
+      return null;
+    } else {
+      meta = <span className={cx(styles.meta, toneClass(item.metaTone))}>{item.meta}</span>;
+    }
     if (!item.metaHint) return meta;
     // The row is the trigger: the Tooltip only follows its hover and focus, so meta adds no tab stop.
     return (
