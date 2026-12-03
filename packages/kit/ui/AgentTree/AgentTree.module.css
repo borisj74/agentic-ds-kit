@@ -163,12 +163,16 @@
 }
 
 /* Row join (see useRowJoin): a new row waits out of the layout until its turn, then its space
-   opens with its content hidden until the lines reach it and it rises in. */
-.item[data-join="pending"] {
-  display: none;
+   opens with its content hidden until the lines reach it and it rises in. The wait state is in the
+   markup, server render included, so a row never shows and then hides. It only applies where
+   scripts run and motion is welcome: without JS, or under reduced motion, rows show at once. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .item[data-join-wait] {
+    display: none;
+  }
 }
 
-.item[data-join="joining"] > .row {
+.item[data-joining] > .row {
   opacity: 0;
 }
 
@@ -432,11 +436,7 @@
   }
 
   /* Everything shows at once: rows in place, lines drawn. */
-  .item[data-join="pending"] {
-    display: flex;
-  }
-
-  .item[data-join="joining"] > .row {
+  .item[data-joining] > .row {
     opacity: 1;
   }
 

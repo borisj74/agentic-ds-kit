@@ -239,13 +239,11 @@ describe("AgentTree connectors render", () => {
     assert.match(css, /\.connectors \.connectorQueued \{\s*stroke: var\(--line-default\);/);
     assert.match(css, /\.connectors \.connectorStarted \{\s*stroke: var\(--status-info-border\);/);
     assert.match(css, /\.connectors \.connectorFailed \{\s*stroke: var\(--status-danger-border\);/);
-    assert.match(css, /\.item\[data-join="pending"\] \{\s*display: none;/);
-    assert.match(css, /\.item\[data-join="joining"\] > \.row \{\s*opacity: 0;/);
+    assert.match(css, /\.item\[data-joining\] > \.row \{\s*opacity: 0;/);
     // The old mount fade on every row is gone: only joining rows move.
     assert.ok(!/@keyframes tree-(in|draw)\b|animation: tree-(in|draw)\b/.test(css));
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    assert.match(reduced, /\.item\[data-join="pending"\] \{\s*display: flex;/);
-    assert.match(reduced, /\.item\[data-join="joining"\] > \.row \{\s*opacity: 1;/);
+    assert.match(reduced, /\.item\[data-joining\] > \.row \{\s*opacity: 1;/);
     assert.match(reduced, /\.connectors \.connectorLine \{\s*stroke-dashoffset: 0;/);
     assert.match(reduced, /\.connectorDot \{\s*display: none;/);
   });
@@ -325,14 +323,31 @@ describe("AgentTree row join", () => {
   test("the next row waits for the one before it; first load plays every shown row, then only new rows", () => {
     const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
     assert.match(source, /while \(queue\.current\.length && alive\.current\) \{\s*await joinRow\(/);
-    assert.match(source, /const fresh = all\.filter\(\(id\) => !join\.seen\.has\(id\)\);/);
-    assert.match(source, /undrawn: new Set\(\[\.\.\.join\.undrawn, \.\.\.fresh\.filter\(\(id\) => shown\.has\(id\)\)\]\)/);
+    assert.match(source, /const fresh = treeOrder\(root\)\.filter\(\(id\) => !prev\.seen\.has\(id\)\);/);
+    assert.match(source, /undrawn: new Set\(\[\.\.\.prev\.undrawn, \.\.\.fresh\.filter\(\(id\) => shown\.has\(id\)\)\]\)/);
     assert.match(source, /return reduced \? new Set\(\) : join\.undrawn;/);
   });
 
-  test("rows render visible on the server: hiding them is client-only", () => {
+  test("first server render: every row is already in its wait state, so none shows and then hides", () => {
     const out = renderToStaticMarkup(React.createElement(AgentTree, { root: tree }));
-    assert.ok(!out.includes("data-join"));
+    const items = out.match(/<li\b[^>]*>/g) ?? [];
+    assert.equal(items.length, logic.treeOrder(tree).length);
+    for (const item of items) assert.match(item, /data-join-wait=""/, item);
+    // Folded rows aren't rendered, so only shown rows wait.
+    const folded = renderToStaticMarkup(React.createElement(AgentTree, { root: tree, folded: ["b"] }));
+    assert.equal((folded.match(/data-join-wait=""/g) ?? []).length, logic.treeOrder(tree, new Set(["b"])).length);
+    // The client never hides a row itself: it only takes rows out of the wait state.
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    assert.ok(!/setAttribute\("data-join-wait"/.test(source));
+    assert.match(source, /data-join-wait=\{ctx\.waiting\.has\(node\.id\) \? "" : undefined\}/);
+    assert.match(source, /useState<JoinState>\(\(\) => \(root \? nextJoin\(root, folded, sig, NO_JOIN\) : NO_JOIN\)\)/);
+  });
+
+  test("the wait state hides rows only where scripts run and motion is welcome; otherwise rows show at once", () => {
+    const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
+    assert.match(css, /@media \(scripting: enabled\) and \(prefers-reduced-motion: no-preference\) \{\s*\.item\[data-join-wait\] \{\s*display: none;\s*\}\s*\}/);
+    // No other rule hides a waiting row.
+    assert.equal((css.match(/data-join-wait/g) ?? []).length, 1);
   });
 });
 

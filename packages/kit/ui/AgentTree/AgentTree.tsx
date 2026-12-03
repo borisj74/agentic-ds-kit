@@ -59,6 +59,8 @@ function allDone(node: AgentTreeNode): boolean {
 
 interface RowContext {
   folded: Set<string>;
+  /** Rows waiting to join (useRowJoin). */
+  waiting: ReadonlySet<string>;
   toggle?: (id: string) => void;
   onApprove?: (id: string) => void;
   onRetry?: (id: string) => void;
@@ -271,18 +273,20 @@ async function joinRow(body: HTMLElement, id: string, onDrawn: (id: string) => v
   const item = itemOf(body, id);
   const row = item?.firstElementChild as HTMLElement | null;
   if (!item || !row || typeof item.animate !== "function") {
+    item?.removeAttribute("data-join-wait");
     onDrawn(id);
-    item?.removeAttribute("data-join");
     return;
   }
   const ease = tokenOf(body, "--motion-ease-out", "ease-out");
 
   // 1. Its space opens: height from 0 on --motion-duration-400 (320ms). A row below another also
   //    eases in the list gap, so nothing jumps.
-  item.setAttribute("data-join", "joining");
+  // The row leaves the wait state (rendered in the markup) for the joining state (content hidden).
+  item.setAttribute("data-joining", "");
+  item.removeAttribute("data-join-wait");
   const height = item.offsetHeight;
   const above = item.previousElementSibling;
-  const gap = above && above.getAttribute("data-join") !== "pending" ? lengthOf(body, "--space-1") : 0;
+  const gap = above && !above.hasAttribute("data-join-wait") ? lengthOf(body, "--space-1") : 0;
   item.style.overflow = "hidden";
   await settle(
     item.animate(
@@ -325,7 +329,7 @@ async function joinRow(body: HTMLElement, id: string, onDrawn: (id: string) => v
     ],
     { duration: msOf(body, "--motion-enter-duration"), easing: tokenOf(body, "--motion-enter-easing", "ease-out") },
   );
-  item.removeAttribute("data-join");
+  item.removeAttribute("data-joining");
   await settle(rise);
 }
 
@@ -338,26 +342,33 @@ interface JoinState {
   undrawn: ReadonlySet<string>;
 }
 
+/** The join state for a tree: every id it has is seen; shown ids that are new wait to join. */
+function nextJoin(root: AgentTreeNode, folded: Set<string>, sig: string, prev: JoinState): JoinState {
+  const fresh = treeOrder(root).filter((id) => !prev.seen.has(id));
+  const shown = new Set(treeOrder(root, folded));
+  return {
+    sig,
+    seen: new Set([...prev.seen, ...fresh]),
+    undrawn: new Set([...prev.undrawn, ...fresh.filter((id) => shown.has(id))]),
+  };
+}
+
+const NO_JOIN: JoinState = { sig: "", seen: new Set(), undrawn: new Set() };
+
 /**
  * Rows join one at a time, in tree order: on first load every shown row, after that only new rows.
  * Rows that are new but inside a folded branch are just shown when it opens. Under reduced motion
- * everything shows at once. Returns the ids whose lines are not drawn yet.
+ * everything shows at once. Returns the ids waiting to join: their rows render with
+ * data-join-wait (in the server markup too) and their lines stay hidden until drawn.
  */
 function useRowJoin(body: HTMLElement | null, root: AgentTreeNode | null | undefined, folded: Set<string>, reduced: boolean): ReadonlySet<string> {
   const all = root ? treeOrder(root) : [];
   const foldedKey = [...folded].sort().join("|");
   const sig = `${all.join("|")}#${foldedKey}`;
-  const [join, setJoin] = useState<JoinState>({ sig: "", seen: new Set(), undrawn: new Set() });
-  if (root && join.sig !== sig) {
-    // Worked out while rendering, so new rows' lines are hidden in the very first paint.
-    const fresh = all.filter((id) => !join.seen.has(id));
-    const shown = new Set(treeOrder(root, folded));
-    setJoin({
-      sig,
-      seen: new Set([...join.seen, ...fresh]),
-      undrawn: new Set([...join.undrawn, ...fresh.filter((id) => shown.has(id))]),
-    });
-  }
+  // The first state is worked out up front, so the very first render (on the server too) already
+  // marks every row as waiting: nothing shows and then hides.
+  const [join, setJoin] = useState<JoinState>(() => (root ? nextJoin(root, folded, sig, NO_JOIN) : NO_JOIN));
+  if (root && join.sig !== sig) setJoin(nextJoin(root, folded, sig, join));
 
   const taken = useRef(new Set<string>());
   const queue = useRef<string[]>([]);
@@ -373,15 +384,14 @@ function useRowJoin(body: HTMLElement | null, root: AgentTreeNode | null | undef
   useLayoutEffect(() => {
     if (!body) return;
     if (reduced) {
-      body.querySelectorAll("[data-join]").forEach((item) => item.removeAttribute("data-join"));
+      body.querySelectorAll("[data-joining]").forEach((item) => item.removeAttribute("data-joining"));
       return;
     }
-    // New rows wait hidden, before the first paint, until their turn.
+    // Waiting rows are already hidden by their markup; queue them in tree order.
     for (const id of join.undrawn) {
       if (taken.current.has(id)) continue;
       taken.current.add(id);
       queue.current.push(id);
-      itemOf(body, id)?.setAttribute("data-join", "pending");
     }
     if (busy.current) return;
     busy.current = true;
@@ -415,7 +425,7 @@ function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; c
   const Chevron = isFolded ? ChevronRight : ChevronDown;
 
   return (
-    <li className={styles.item} style={{ ["--tree-depth" as string]: depth }}>
+    <li className={styles.item} style={{ ["--tree-depth" as string]: depth }} data-join-wait={ctx.waiting.has(node.id) ? "" : undefined}>
       <div
         data-tree-node={node.id}
         className={cx(
@@ -518,6 +528,7 @@ export function AgentTree({
   const undrawn = useRowJoin(body, root, foldedSet, reduced);
   const ctx: RowContext = {
     folded: foldedSet,
+    waiting: undrawn,
     toggle: onFoldedChange
       ? (id) => onFoldedChange(foldedSet.has(id) ? folded.filter((item) => item !== id) : [...folded, id])
       : undefined,
