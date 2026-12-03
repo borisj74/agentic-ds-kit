@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { NAV_OPEN_INIT_SCRIPT, NAV_OPEN_STORAGE_KEY, NAV_OPEN_STYLE_ID, SITE_NAV_GROUP_LABELS, buildSiteNavGroups, componentNavLinks } from "./playground-nav";
+import {
+  COMPONENT_GROUPS,
+  COMPONENT_GROUP_ICONS,
+  NAV_OPEN_INIT_SCRIPT,
+  NAV_OPEN_STORAGE_KEY,
+  NAV_OPEN_STYLE_ID,
+  SITE_NAV_GROUP_LABELS,
+  buildSiteNavGroups,
+  componentLabel,
+  componentNavLinks,
+} from "./playground-nav";
 
 const groups = buildSiteNavGroups("/components/combobox");
 const group = (label: string) => {
@@ -27,13 +37,36 @@ describe("docs site nav", () => {
     assert.ok(groups.every((item) => item.defaultOpen === undefined));
   });
 
-  test("Components is one flat list: Overview, then every component A–Z", () => {
+  test("Components: Overview, then each subcategory in registry order, A–Z inside each", () => {
     const items = group("Components").items;
-    assert.ok(items.every((item) => !item.items), "no category subgroups");
     assert.equal(items[0].label, "Overview");
     assert.equal(items[0].href, "/components");
-    assert.ok(isAtoZ(labels("Components").slice(1)));
-    assert.equal(items.length - 1, componentNavLinks().length);
+    assert.equal(items[0].items, undefined);
+    const subgroups = items.slice(1);
+    assert.deepEqual(
+      subgroups.map((item) => item.label),
+      COMPONENT_GROUPS.map((entry) => entry.label),
+    );
+    subgroups.forEach((subgroup, index) => {
+      const entry = COMPONENT_GROUPS[index];
+      const children = subgroup.items ?? [];
+      assert.equal(subgroup.count, entry.ids.length, `${subgroup.label} count comes from the registry`);
+      assert.equal(children.length, entry.ids.length);
+      assert.ok(isAtoZ(children.map((child) => child.label)), `${subgroup.label}: ${children.map((child) => child.label).join(", ")}`);
+      assert.ok(children.every((child) => !("icon" in child) && !("count" in child)), "leaf links stay text-only");
+    });
+    assert.equal(subgroups.reduce((sum, item) => sum + (item.items?.length ?? 0), 0), componentNavLinks().length);
+  });
+
+  test("every group and component subcategory has an icon; leaves have none", () => {
+    for (const navGroup of groups) {
+      assert.ok(navGroup.icon, `${navGroup.label} has an icon`);
+      for (const item of navGroup.items) {
+        if (item.items) assert.ok(item.icon, `${item.label} has an icon`);
+        else assert.equal(item.icon, undefined, `${item.label} leaf has no icon`);
+      }
+    }
+    assert.deepEqual(Object.keys(COMPONENT_GROUP_ICONS), COMPONENT_GROUPS.map((entry) => entry.label));
   });
 
   for (const label of ["Blocks", "Screens", "Patterns"]) {
@@ -65,12 +98,20 @@ describe("docs site nav", () => {
     assert.equal(group("Docs").items[0].active, false);
   });
 
-  test("prev / next on component pages follow the nav's A–Z order", () => {
-    assert.ok(isAtoZ(componentNavLinks().map((link) => link.label)));
+  test("prev / next on component pages follow the nav: group order, then A–Z inside each group", () => {
+    const expected = COMPONENT_GROUPS.flatMap((entry) =>
+      entry.ids.map((id) => componentLabel(id)).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
+    );
+    assert.deepEqual(
+      componentNavLinks().map((link) => link.label),
+      expected,
+    );
   });
 
   test("the current page is marked active", () => {
-    const combobox = group("Components").items.find((item) => item.href === "/components/combobox");
+    const combobox = group("Components")
+      .items.flatMap((item) => item.items ?? [item])
+      .find((item) => item.href === "/components/combobox");
     assert.equal(combobox?.active, true);
   });
 

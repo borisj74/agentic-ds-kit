@@ -1,4 +1,23 @@
 import type { DocsNavGroup, DocsNavItem } from "agentic-ds-kit";
+import {
+  BellRing,
+  Blocks,
+  BookOpen,
+  ChartColumn,
+  Compass,
+  Component,
+  Layers,
+  LayoutDashboard,
+  LayoutTemplate,
+  type LucideIcon,
+  Monitor,
+  Palette,
+  Presentation,
+  Sparkles,
+  Table,
+  TextCursorInput,
+  Waves,
+} from "lucide-react";
 import { BLOCK_DOCS, blockDoc } from "./blocks";
 import { SCREEN_DOCS, screenDoc } from "./screens";
 
@@ -522,10 +541,13 @@ export function playgroundCommandSections(): PlaygroundCommandSection[] {
   ];
 }
 
-/** Every component in the nav's A–Z order (also prev / next on component pages). */
+/**
+ * Every component in the nav's order (also prev / next on component pages): COMPONENT_GROUPS in
+ * registry order, then A–Z inside each group.
+ */
 export function componentNavLinks(): ComponentNavLink[] {
-  return byLabel(
-    COMPONENT_GROUPS.flatMap((group) =>
+  return COMPONENT_GROUPS.flatMap((group) =>
+    byLabel(
       group.ids.map((id) => ({
         id,
         href: `/components/${id}`,
@@ -604,11 +626,36 @@ const DOC_PAGES = [
   { href: "/contract-fit", label: "Contract fit" },
 ] as const;
 
+/** Decorative icon per site nav group (DocsNav renders it aria-hidden, left of the label). */
+const SITE_NAV_GROUP_ICONS: Record<(typeof SITE_NAV_GROUP_LABELS)[number], LucideIcon> = {
+  Docs: BookOpen,
+  "Design system": Palette,
+  Components: Component,
+  Blocks: Blocks,
+  Screens: Monitor,
+  Patterns: LayoutTemplate,
+  Showcase: Presentation,
+};
+
+/** Decorative icon per component subgroup, keyed by COMPONENT_GROUPS label. */
+export const COMPONENT_GROUP_ICONS: Record<(typeof COMPONENT_GROUPS)[number]["label"], LucideIcon> = {
+  AI: Sparkles,
+  SaaS: LayoutDashboard,
+  Motion: Waves,
+  Forms: TextCursorInput,
+  "Data display": Table,
+  Overlays: Layers,
+  Navigation: Compass,
+  Feedback: BellRing,
+  Charts: ChartColumn,
+};
+
 /**
  * The site nav as seven DocsNav groups: Docs, Design system, Components, Blocks, Screens, Patterns
  * and Showcase. Each opens and closes on its own (the shell passes openGroups; all start open).
- * Docs and Design system keep their reading order; Components is one flat A–Z list, and Blocks,
- * Screens and Patterns put Overview first, then A–Z.
+ * Docs and Design system keep their reading order. Components is Overview, then one subgroup per
+ * COMPONENT_GROUPS entry (registry order, A–Z inside, count from the registry); Blocks, Screens and
+ * Patterns put Overview first, then A–Z. Every group and component subgroup has a decorative icon.
  */
 export function buildSiteNavGroups(pathname: string, hash: string | null = null): DocsNavGroup[] {
   const docs: DocsNavItem[] = DOC_PAGES.map((page) => ({
@@ -618,10 +665,13 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
   }));
   const components: DocsNavItem[] = [
     { href: "/components", label: "Overview", active: pathname === "/components" },
-    ...componentLeaves(
-      COMPONENT_GROUPS.flatMap((group) => group.ids),
-      pathname,
-    ),
+    ...COMPONENT_GROUPS.map((group) => ({
+      href: `/components?group=${encodeURIComponent(group.label)}`,
+      label: group.label,
+      icon: COMPONENT_GROUP_ICONS[group.label],
+      count: group.ids.length,
+      items: componentLeaves(group.ids, pathname),
+    })),
   ];
   const patterns: DocsNavItem[] = [
     { href: "/patterns", label: "Overview", active: pathname === "/patterns" },
@@ -653,13 +703,13 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     active: pathname === page.href,
   }));
   return [
-    { label: "Docs", items: docs },
-    { label: "Design system", items: foundationLeaves(pathname, hash) },
-    { label: "Components", items: components },
-    { label: "Blocks", items: blocks },
-    { label: "Screens", items: screens },
-    { label: "Patterns", items: patterns },
-    { label: "Showcase", items: showcase },
+    { label: "Docs", icon: SITE_NAV_GROUP_ICONS.Docs, items: docs },
+    { label: "Design system", icon: SITE_NAV_GROUP_ICONS["Design system"], items: foundationLeaves(pathname, hash) },
+    { label: "Components", icon: SITE_NAV_GROUP_ICONS.Components, items: components },
+    { label: "Blocks", icon: SITE_NAV_GROUP_ICONS.Blocks, items: blocks },
+    { label: "Screens", icon: SITE_NAV_GROUP_ICONS.Screens, items: screens },
+    { label: "Patterns", icon: SITE_NAV_GROUP_ICONS.Patterns, items: patterns },
+    { label: "Showcase", icon: SITE_NAV_GROUP_ICONS.Showcase, items: showcase },
   ];
 }
 

@@ -8248,7 +8248,7 @@
         "Do not invent local Sidebar, AppNav or DocsNav",
         "Do not invent Sidebar, SidebarProvider, or local nav chrome — use SideNav",
         "Do not import AppNav in new code — it is a deprecated alias of DocsNav; --appnav-* variables are deprecated aliases of --docsnav-*",
-        "Do not use DocsNav as product chrome: no leading icons, collapsing rail, account card or badges — use SideNav",
+        "Decorative icons and muted counts only on group/subgroup headers; no icons or badges on leaf items",
         "Do not use raw hex",
         "Do not use DocsNav for tab panels — use Tabs",
         "Do not nest more than one subgroup level",

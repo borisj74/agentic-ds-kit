@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { KitIcon } from "../Button/lucideName";
 
 export interface DocsNavLeaf {
   href: string;
@@ -9,11 +10,17 @@ export interface DocsNavLeaf {
 /** A nav link, optionally with one nested subgroup of leaves. */
 export interface DocsNavItem extends DocsNavLeaf {
   items?: DocsNavLeaf[];
+  /** Decorative icon left of a subgroup header (only used when `items` is set). Lucide name or component; aria-hidden. */
+  icon?: KitIcon;
+  /** Muted count after a subgroup header label (only used when `items` is set). */
+  count?: number;
 }
 
 export interface DocsNavGroup {
   label: string;
   defaultOpen?: boolean;
+  /** Decorative icon left of the group label. Lucide name or component; aria-hidden. */
+  icon?: KitIcon;
   items: DocsNavItem[];
 }
 

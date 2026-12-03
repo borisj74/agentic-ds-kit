@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import type { DocsNavFooterLink, DocsNavGroup, DocsNavItem, DocsNavLeaf, DocsNavProps } from "./DocsNav.types";
+import { LucideByName, type KitIcon } from "../Button/lucideName";
 import { Link as KitLink } from "../Link";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -77,6 +78,17 @@ function NavLink({ href, label, active, nested }: DocsNavLeaf & { nested?: boole
   );
 }
 
+/** Header icon at --icon-size-sm (16px). Decorative: the label stays the accessible name. */
+const HEADER_ICON_SIZE = 16;
+
+function HeaderIcon({ icon, current }: { icon: KitIcon; current: boolean }) {
+  return (
+    <span className={cx(styles.headerIcon, current && styles.headerIconCurrent)} aria-hidden>
+      <LucideByName name={icon} size={HEADER_ICON_SIZE} />
+    </span>
+  );
+}
+
 function Subgroup({ item }: { item: DocsNavItem }) {
   const children = item.items ?? [];
   const childActive = children.some((child) => child.active);
@@ -98,7 +110,15 @@ function Subgroup({ item }: { item: DocsNavItem }) {
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
       >
-        <span className={styles.subgroupLabel}>{item.label}</span>
+        {item.icon || item.count !== undefined ? (
+          <span className={styles.headerMain}>
+            {item.icon ? <HeaderIcon icon={item.icon} current={childActive} /> : null}
+            <span className={styles.subgroupLabel}>{item.label}</span>
+            {item.count !== undefined ? <span className={styles.count}>{item.count}</span> : null}
+          </span>
+        ) : (
+          <span className={styles.subgroupLabel}>{item.label}</span>
+        )}
         <ChevronRight
           className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
           size={14}
@@ -154,7 +174,14 @@ function NavGroup({
         aria-controls={groupId}
         onClick={onToggle}
       >
-        <span className={styles.groupLabel}>{group.label}</span>
+        {group.icon ? (
+          <span className={styles.headerMain}>
+            <HeaderIcon icon={group.icon} current={hasActive} />
+            <span className={styles.groupLabel}>{group.label}</span>
+          </span>
+        ) : (
+          <span className={styles.groupLabel}>{group.label}</span>
+        )}
         <ChevronRight className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} size={14} strokeWidth={ICON_STROKE} aria-hidden />
       </button>
       <div className={styles.accordion} id={groupId} aria-hidden={!open} inert={open ? undefined : true}>

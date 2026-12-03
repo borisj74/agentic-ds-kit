@@ -199,6 +199,59 @@ describe("DocsNav motion", () => {
   });
 });
 
+describe("DocsNav header icons and counts", () => {
+  const Mark = (props) => h("svg", { "data-mark": "", ...props });
+  const ICON_GROUPS = [
+    {
+      label: "Components",
+      icon: Mark,
+      items: [
+        { href: "/components", label: "Overview" },
+        {
+          href: "/components?group=Forms",
+          label: "Forms",
+          icon: Mark,
+          count: 2,
+          items: [
+            { href: "/components/input", label: "Input", active: true },
+            { href: "/components/select", label: "Select" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  test("left out, nothing changes: same markup as before", () => {
+    const html = render(h(DocsNav, { groups: GROUPS }));
+    assert.doesNotMatch(html, /data-mark|_headerIcon_|_headerMain_|_count_/);
+  });
+
+  test("icons sit left of group and subgroup labels, aria-hidden; leaves get none", () => {
+    const html = render(h(DocsNav, { groups: ICON_GROUPS }));
+    assert.equal((html.match(/data-mark/g) ?? []).length, 2);
+    assert.match(html, /<span class="_headerIcon_[^"]* _headerIconCurrent_[^"]*" aria-hidden="true"><svg data-mark=""[^>]*><\/svg><\/span><span class="_groupLabel_[^"]*">Components<\/span>/);
+    assert.match(html, /<span class="_headerIcon_[^"]* _headerIconCurrent_[^"]*" aria-hidden="true"><svg data-mark=""[^>]*><\/svg><\/span><span class="_subgroupLabel_[^"]*">Forms<\/span>/);
+    assert.doesNotMatch(html, /<a[^>]*>[^<]*<svg/);
+  });
+
+  test("the count follows the subgroup label, muted", () => {
+    const html = render(h(DocsNav, { groups: ICON_GROUPS }));
+    assert.match(html, /<span class="_subgroupLabel_[^"]*">Forms<\/span><span class="_count_[^"]*">2<\/span>/);
+    const css = readFileSync(new URL("../ui/DocsNav/DocsNav.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.count \{[^}]*color: var\(--text-muted\)/);
+    assert.match(css, /\.headerIcon \{[^}]*width: var\(--icon-size-sm\)[^}]*color: var\(--text-muted\)/);
+    assert.match(css, /\.headerIconCurrent \{[^}]*color: var\(--text-primary\)/);
+  });
+
+  test("contract: icons and counts only on headers", () => {
+    const contract = JSON.parse(readFileSync(new URL("../contracts/docsnav.json", import.meta.url), "utf8"));
+    assert.ok(contract.props.groups.itemShape.icon);
+    assert.ok(contract.props.items.itemShape.icon);
+    assert.ok(contract.props.items.itemShape.count);
+    assert.ok(contract.doNot.includes("Decorative icons and muted counts only on group/subgroup headers; no icons or badges on leaf items"));
+  });
+});
+
 describe("DocsNav contract", () => {
   const read = (path) => JSON.parse(readFileSync(new URL(`../contracts/${path}`, import.meta.url), "utf8"));
 
