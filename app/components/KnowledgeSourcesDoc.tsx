@@ -192,7 +192,7 @@ export function KnowledgeSourcesDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={agentDoc.trail}>
+                  <div className={agentDoc.narrow}>
                     <KnowledgeSources
                       sources={demo.sources}
                       onAddWebsite={(address) => add({ name: address, type: "site", count: 24 }, { rate: 5 })}
@@ -249,7 +249,7 @@ export function KnowledgeSourcesDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={agentDoc.narrow}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

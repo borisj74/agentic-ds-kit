@@ -65,7 +65,7 @@ describe("KnowledgeSources", () => {
     assert.equal((html.match(/role="progressbar"/g) ?? []).length, 1);
     assert.match(html, /role="progressbar"[^>]*aria-label="docs\.example\.com"|aria-label="docs\.example\.com"[^>]*role="progressbar"/);
     assert.match(html, /64%/);
-    assert.equal((html.match(/class="[^"]*meter[^"]*"/g) ?? []).length, 4, "every row has the bar slot, so bars line up");
+    assert.ok(/aria-label="docs\.example\.com"[\s\S]*Website · 142 pages[\s\S]*role="progressbar"|Website · 142 pages[\s\S]*role="progressbar"/.test(html), "the bar sits under the name and detail");
     const unknown = render(h(KnowledgeSources, { sources: [{ ...SOURCES[1], progress: undefined }] }));
     assert.doesNotMatch(unknown, /64%/);
   });

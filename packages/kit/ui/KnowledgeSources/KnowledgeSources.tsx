@@ -110,28 +110,18 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
           <span className={styles.detail} title={detail}>
             {detail}
           </span>
-        </span>
-        {/* One fixed slot on every row: the bar and percent while indexing, Retry when failed. Bars line
-            up in a column, and the status words line up on every row. */}
-        <span className={cx(styles.meter, failed && styles.meterEnd)}>
-          {indexing ? (
-            <>
-              <Progress className={styles.bar} size="sm" value={progress ?? 0} indeterminate={progress === undefined} ariaLabel={source.name} />
-              <span className={styles.percent}>{progress !== undefined ? `${Math.round(progress)}%` : ""}</span>
-            </>
-          ) : null}
-          {failed && onRetry ? (
-            <Tooltip content={labels.retry}>
-              <IconButton
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                icon={RETRY_ICON}
-                ariaLabel={labels.retryFile(source.name)}
-                onClick={() => onRetry(source.id)}
-              />
-            </Tooltip>
-          ) : null}
+          {/* The bar and its percent sit under the name and detail while indexing. The line grows in
+              when indexing starts and folds away when it ends, so the row height changes smoothly. */}
+          <span className={cx(styles.meter, motion.glide, indexing && motion.glideOpen)}>
+            <span className={cx(motion.glideInner, styles.meterInner)}>
+              {indexing ? (
+                <span className={styles.meterLine}>
+                  <Progress className={styles.bar} size="sm" value={progress ?? 0} indeterminate={progress === undefined} ariaLabel={source.name} />
+                  <span className={styles.percent}>{progress !== undefined ? `${Math.round(progress)}%` : ""}</span>
+                </span>
+              ) : null}
+            </span>
+          </span>
         </span>
         <span className={cx(styles.state, styles[status])}>
           <BlurCrossfade contentKey={status} className={styles.mark}>
@@ -153,7 +143,19 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             <span className={styles.word}>{statusWord(labels, status)}</span>
           )}
         </span>
-        <span className={styles.actions}>
+        <span className={cx(styles.actions, onRetry && (onRemove ? styles.actionsPair : styles.actionsRetry))}>
+          {failed && onRetry ? (
+            <Tooltip content={labels.retry}>
+              <IconButton
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                icon={RETRY_ICON}
+                ariaLabel={labels.retryFile(source.name)}
+                onClick={() => onRetry(source.id)}
+              />
+            </Tooltip>
+          ) : null}
           {onRemove ? (
             <Tooltip content={labels.removeFile(source.name)}>
               <IconButton
