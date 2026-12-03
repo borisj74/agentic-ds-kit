@@ -205,6 +205,34 @@ export interface KitLabels {
   sourceCount: (count: number) => string;
   /** CitedAnswer: added to the sources pill when some are gone, e.g. "1 missing". */
   missingSourceCount: (count: number) => string;
+  /** KnowledgeSources: the Card title and list name. */
+  knowledgeSources: string;
+  /** KnowledgeSources: the Empty title when there are no sources. */
+  noSources: string;
+  /** KnowledgeSources: the Button that opens the website field. */
+  addWebsite: string;
+  /** KnowledgeSources: the website field label. */
+  websiteUrl: string;
+  /** KnowledgeSources: the Button joined to the website field. */
+  add: string;
+  /** KnowledgeSources: the website field error when the address does not parse. */
+  invalidUrl: string;
+  /** KnowledgeSources: the website field error when the site is already a source. */
+  sourceExists: (address: string) => string;
+  /** KnowledgeSources: a source being indexed. */
+  indexing: string;
+  /** KnowledgeSources: a source that is indexed and in use. */
+  ready: string;
+  /** KnowledgeSources: the type word for a file source. */
+  sourceFile: string;
+  /** KnowledgeSources: the type word for a website source. */
+  sourceWebsite: string;
+  /** KnowledgeSources: the type word for a folder source. */
+  sourceFolder: string;
+  /** KnowledgeSources: a website's indexed pages, e.g. "142 pages". */
+  pageCount: (count: number) => string;
+  /** KnowledgeSources: a folder's files, e.g. "38 files". */
+  fileCount: (count: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -333,6 +361,20 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   exitCode: (code) => `Exit ${code}`,
   sourceCount: (count) => `${count} ${count === 1 ? "source" : "sources"}`,
   missingSourceCount: (count) => `${count} missing`,
+  knowledgeSources: "Knowledge sources",
+  noSources: "No sources yet",
+  addWebsite: "Add website",
+  websiteUrl: "Website address",
+  add: "Add",
+  invalidUrl: "Enter a web address, like example.com/docs",
+  sourceExists: (address) => `${address} is already a source`,
+  indexing: "Indexing…",
+  ready: "Ready",
+  sourceFile: "File",
+  sourceWebsite: "Website",
+  sourceFolder: "Folder",
+  pageCount: (count) => `${count} ${count === 1 ? "page" : "pages"}`,
+  fileCount: (count) => `${count} ${count === 1 ? "file" : "files"}`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

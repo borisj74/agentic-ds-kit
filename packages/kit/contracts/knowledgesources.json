@@ -1,0 +1,133 @@
+{
+  "id": "knowledgesources",
+  "status": "stable",
+  "level": "organism",
+  "intent": "The files, websites and folders an agent knows, each with its index progress and status. Add a website or files, retry a failed source, remove one.",
+  "useWhen": [
+    "showing what an agent's knowledge base or retrieval index holds",
+    "indexing progress per source, with failures people can retry",
+    "adding a website by address or files in the same place"
+  ],
+  "doNotUseWhen": [
+    "attaching files to a form or message — FileUpload",
+    "usage against a plan limit — UsageList",
+    "connecting apps and accounts — IntegrationPicker",
+    "the sources behind one answer — CitedAnswer"
+  ],
+  "contains": [
+    "card",
+    "avatar",
+    "progress",
+    "shimmertext",
+    "blurcrossfade",
+    "button",
+    "iconbutton",
+    "tooltip",
+    "field",
+    "input",
+    "fileupload",
+    "empty"
+  ],
+  "props": {
+    "sources": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, name, type, status, progress?, size?, count?, error?, iconSrc? }[], in the order to show; rows are keyed by id. progress is 0 to 100 while indexing (left out, the bar is indeterminate). size is bytes for a file; count is pages for a site, files for a folder. error is the plain-words reason on a failed source. iconSrc is a favicon or logo; left out, the type icon shows. Empty renders a kit Empty."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "file",
+        "site",
+        "folder"
+      ],
+      "note": "Each source's type. Shown as an icon and a word (File, Website, Folder)."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "queued",
+        "indexing",
+        "ready",
+        "failed"
+      ],
+      "note": "Each source's status, always an icon plus a word. indexing shows a Progress bar on the detail line and a shimmering Indexing…; failed shows the reason in place of the detail."
+    },
+    "onAddWebsite": {
+      "type": "function",
+      "required": false,
+      "note": "(url) => void. Shows Add website, which opens an inline address field. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
+    },
+    "onAddFiles": {
+      "type": "function",
+      "required": false,
+      "note": "(files: File[]) => void. Shows the compact kit FileUpload (Choose files and drag and drop). accept and maxSizeLabel pass through to it."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Failed rows show a labelled sm Retry Button. Set the source back to queued or indexing at 0; its bar fills again."
+    },
+    "onRemove": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Every row shows a Remove icon Button (X while queued or indexing, Trash2 after). Drop the source from sources; its row folds away in place."
+    },
+    "title": {
+      "type": "string",
+      "required": false,
+      "note": "Card title and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
+    }
+  },
+  "passthrough": {
+    "root": "article",
+    "ref": "article",
+    "className": "root",
+    "rest": "article"
+  },
+  "tokens": [
+    "surface.muted",
+    "border.divider",
+    "border.width.thin",
+    "text.primary",
+    "text.secondary",
+    "text.muted",
+    "text.fgMuted",
+    "icon.muted",
+    "status.successText",
+    "status.dangerText",
+    "radius.controlSm",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.weight.label",
+    "type.line.uiSm",
+    "type.line.body",
+    "icon.size.sm",
+    "focus.ring",
+    "motion.enter",
+    "motion.exit"
+  ],
+  "a11y": {
+    "element": "article",
+    "requirements": [
+      "a kit Card named by its title; sources are a list named like the Card",
+      "status is an icon plus a word, never colour alone; the icon is aria-hidden",
+      "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"); progress ticks are never announced",
+      "each indexing bar is a kit Progress named by its source",
+      "Remove is named \"Remove {name}\"; Retry shows the word Retry and is named \"Retry {name}\" with aria-labelledby",
+      "a leaving row is inert and aria-hidden while it folds; after Remove, focus moves to the next row's Remove, else to Add website or Choose files",
+      "the address field is a kit Field with Input: Enter adds, Escape closes and returns focus to Add website, and an error is Field error text that keeps the value",
+      "motion: new rows rise in (a first load stays still), progress fills smoothly, Indexing… shimmers, ready draws a check and failed draws a cross when they change live, and a removed row fades and folds its height so the rows below close up without a jump. All off under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local SourceList, SourceRow, IndexProgress or UrlField; this is the piece",
+    "Do not wrap it in another Card; it brings its own",
+    "Do not index, crawl or upload inside the component; the app does it and passes each status in",
+    "Do not announce progress ticks; only status changes are announced",
+    "Do not use a native progress element; rows compose kit Progress",
+    "Do not use raw hex or primitive --color-* ramps",
+    "Do not put a solid primary Button on a row"
+  ],
+  "snippet": "<KnowledgeSources sources={sources} onAddWebsite={addSite} onAddFiles={uploadFiles} onRetry={retry} onRemove={remove} />"
+}
