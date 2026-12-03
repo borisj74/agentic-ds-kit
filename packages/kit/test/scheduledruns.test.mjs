@@ -341,3 +341,21 @@ describe("ScheduledRuns status icons share one silhouette and one centred slot",
     assert.match(css.slice(at, css.indexOf("}", at)), /place-items: center/);
   });
 });
+
+describe("Pressing the Switch never moves the row", () => {
+  const list = readFileSync(new URL("../ui/ListView/ListView.module.css", import.meta.url), "utf8");
+  const own = readFileSync(new URL("../ui/ScheduledRuns/ScheduledRuns.module.css", import.meta.url), "utf8");
+  const rule = (src, selector) => {
+    const at = src.indexOf(`${selector} {`);
+    assert.ok(at >= 0, `missing ${selector}`);
+    return src.slice(at, src.indexOf("}", at));
+  };
+
+  test("a ListView row does not sink while its toggle Switch is pressed", () => {
+    assert.match(rule(list, ".row:has(.toggle:active)"), /transform: none/);
+  });
+
+  test("ScheduledRuns rows never sink on press (a row does nothing on click)", () => {
+    assert.match(rule(own, '.list [role="listitem"] > :first-child:active'), /transform: none/);
+  });
+});

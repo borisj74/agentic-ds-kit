@@ -395,6 +395,11 @@ button.body:focus {
   align-items: center;
 }
 
+/* Pressing the Switch is not a press on the row: the row stays put (no press scale), so nothing in it moves. */
+.row:has(.toggle:active) {
+  transform: none;
+}
+
 /* item.muted: the row's words fade to muted, e.g. a paused schedule; the words still say why. */
 .mutable .primary,
 .mutable .secondary,

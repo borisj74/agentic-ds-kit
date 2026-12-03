@@ -82,6 +82,29 @@ function check(frames, what) {
   console.log(`ok  ${what}: ${frames.length} frames, row ${first.row.h}px; ${labels.join(" → ")}`);
 }
 
+/** Holds the mouse down on a row's Switch and checks the icon cell, name and meta stay where they rest. */
+async function checkPress(page, name, what) {
+  const row = page.locator(`[role=listitem][aria-label^="${name},"]`);
+  const read = () =>
+    row.evaluate((r) => {
+      const at = (s) => {
+        const b = r.querySelector(s).getBoundingClientRect();
+        return [Math.round(b.x * 10) / 10, Math.round(b.y * 10) / 10];
+      };
+      return { cell: at("[class*=_leading_] > *"), name: at("[class*=_primary_]"), meta: at("[class*=_metaSlot_]") };
+    });
+  const sw = await page.getByRole("switch", { name: `${name} on schedule` }).boundingBox();
+  const rest = await read();
+  await page.mouse.move(sw.x + sw.width / 2, sw.y + sw.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  const pressed = await read();
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  if (JSON.stringify(pressed) !== JSON.stringify(rest)) throw new Error(`${what}: moved while pressed: ${JSON.stringify(rest)} → ${JSON.stringify(pressed)}`);
+  console.log(`ok  ${what}: held 250 ms, nothing moved`);
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of VIEWPORTS) {
@@ -92,6 +115,8 @@ try {
     // Lead scoring starts paused: on runs and fails, then off pauses again.
     check(await sample(page, "Lead scoring", 4000), `${viewport.width} Lead scoring on`);
     check(await sample(page, "Lead scoring", 800), `${viewport.width} Lead scoring off`);
+    // A real mouse press held on the Switch: the row must not sink (no press scale), so nothing moves.
+    await checkPress(page, "Backup check", `${viewport.width} Backup check press`);
     // Daily digest: off pauses, on runs and finishes done; off again while running stops it.
     check(await sample(page, "Daily digest", 800), `${viewport.width} Daily digest off`);
     check(await sample(page, "Daily digest", 4000), `${viewport.width} Daily digest on`);
