@@ -116,22 +116,58 @@ describe("travelling dot", () => {
   });
 });
 
+describe("AgentTree connector geometry", () => {
+  const link = { id: "c", x: 16, top: 40, y: 76, end: 56 };
+
+  test("the rail drops from the parent, then turns on a rounded corner into the child", () => {
+    const d = logic.linkPaths(link, 8);
+    assert.equal(d.rail, "M 16 40 V 68");
+    assert.equal(d.branch, "M 16 68 Q 16 76 24 76 H 56");
+    assert.equal(d.whole, "M 16 40 V 68 Q 16 76 24 76 H 56");
+  });
+
+  test("the turn stays inside a short link", () => {
+    assert.equal(logic.turnOf({ ...link, end: 20 }, 8), 4);
+    assert.equal(logic.turnOf({ ...link, y: 43 }, 8), 3);
+  });
+
+  test("the dot's route follows rails, rounded turns and branches, down to the running node", () => {
+    const links = new Map([
+      ["b", { id: "b", x: 16, top: 40, y: 76, end: 28 }],
+      ["api", { id: "api", x: 36, top: 92, y: 116, end: 56 }],
+    ]);
+    const points = logic.routeOf(["root", "b", "api"], links, 8);
+    assert.deepEqual(points[0], [16, 40]);
+    assert.deepEqual(points[1], [16, 68]);
+    assert.deepEqual(points[5], [24, 76]);
+    // Along b's branch to api's rail, then down it.
+    assert.deepEqual(points[6], [36, 76]);
+    assert.deepEqual(points[7], [36, 92]);
+    assert.deepEqual(points.at(-1), [56, 116]);
+    // Turn samples sit between the corner's ends.
+    for (const [x, y] of points.slice(2, 5)) assert.ok(x > 16 && x < 24 && y > 68 && y < 76);
+  });
+
+  test("a missing link gives no route", () => {
+    assert.deepEqual(logic.routeOf(["root", "gone"], new Map(), 8), []);
+  });
+});
+
 describe("AgentTree connectors render", () => {
   const html = () => renderToStaticMarkup(React.createElement(AgentTree, { root: tree }));
 
-  test("every child has a rail in and a branch tick; the root has none", () => {
+  test("every row has an aria-hidden anchor and chevron slot to measure from", () => {
     const out = html();
-    for (const id of ["r", "scan", "b", "api", "ui", "docs", "t"]) {
-      assert.ok(out.includes(`data-tree-rail-of="${id}"`), `rail ${id}`);
-      assert.ok(out.includes(`data-tree-tick-of="${id}"`), `tick ${id}`);
+    for (const id of ["root", "r", "scan", "b", "api", "ui", "docs", "t"]) {
+      assert.match(out, new RegExp(`data-tree-anchor="${id}" aria-hidden="true"`), id);
+      assert.ok(out.includes(`data-tree-toggle="${id}"`), id);
     }
-    assert.ok(!out.includes('data-tree-rail-of="root"'));
   });
 
-  test("connectors are aria-hidden and the dot is not in the server markup", () => {
+  test("connectors and the dot are drawn after layout, not in the server markup", () => {
     const out = html();
-    assert.ok(!/data-tree-(rail|tick)-of="[^"]*"(?![^>]*aria-hidden="true")/.test(out));
     assert.ok(!/<circle[^>]*r="3"/.test(out));
+    assert.ok(!out.includes("pathLength"));
   });
 
   test("status keeps its text, so running and done read without the motion", () => {
@@ -141,18 +177,17 @@ describe("AgentTree connectors render", () => {
     assert.ok(out.includes(">Queued<"));
   });
 
-  test("CSS: transform and opacity only, motion tokens, off under reduced motion", () => {
+  test("CSS: stroke-dashoffset draw-in, soft tint, motion tokens, off under reduced motion", () => {
     const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
-    for (const name of ["tree-rail", "tree-branch"]) {
-      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))[1];
-      assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["transform"], name);
-    }
-    assert.match(css, /animation: tree-rail var\(--motion-duration-300\) var\(--motion-ease-out\)/);
-    assert.match(css, /animation: tree-branch var\(--motion-duration-150\) var\(--motion-ease-out\)/);
-    assert.match(css, /transition: opacity var\(--motion-duration-400\)/);
+    const body = css.match(/@keyframes tree-draw \{([\s\S]*?)\n\}/)[1];
+    assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"]);
+    assert.match(css, /\.rail\.drawn \{\s*animation: tree-draw var\(--motion-duration-300\) var\(--motion-ease-out\)/);
+    assert.match(css, /\.branch\.drawn \{\s*animation: tree-draw var\(--motion-duration-150\) var\(--motion-ease-out\) var\(--motion-duration-300\)/);
+    assert.match(css, /\.tint \{\s*stroke: var\(--status-info-border\);/);
+    assert.match(css, /\.tint\.onPath \{\s*opacity: 1;\s*animation: tree-draw var\(--motion-duration-400\)/);
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    assert.match(reduced, /\.rail\.drawn,\s*\.tick\.drawn \{\s*animation: none;/);
-    assert.match(reduced, /\.dots \{\s*display: none;/);
+    assert.match(reduced, /\.rail\.drawn,\s*\.branch\.drawn,\s*\.tint\.onPath \{\s*animation: none;/);
+    assert.match(reduced, /\.dot \{\s*display: none;/);
   });
 });
 

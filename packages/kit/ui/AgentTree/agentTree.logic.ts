@@ -41,3 +41,53 @@ export function onRunningPath(paths: readonly string[][]): Set<string> {
 export function hasStarted(node: AgentTreeNode): boolean {
   return node.status !== "queued";
 }
+
+/** One child's connector, measured in the tree body's px. */
+export interface TreeLink {
+  id: string;
+  /** The parent's rail: x of its chevron (or the root icon) centre. */
+  x: number;
+  /** Top of the parent's group, where the rail starts. */
+  top: number;
+  /** Centre of the child's first row line, where the branch runs in. */
+  y: number;
+  /** Where the branch stops: the child's chevron, or just before a leaf's icon. */
+  end: number;
+}
+
+/** The turn's radius, kept inside the link so short rails and branches stay clean. */
+export function turnOf(link: TreeLink, radius: number): number {
+  return Math.max(0, Math.min(radius, link.y - link.top, link.end - link.x));
+}
+
+/** SVG path data: the rail down from the parent, then the rounded turn and branch into the child. */
+export function linkPaths(link: TreeLink, radius: number): { rail: string; branch: string; whole: string } {
+  const r = turnOf(link, radius);
+  const { x, top, y, end } = link;
+  const rail = `M ${x} ${top} V ${y - r}`;
+  const turn = `Q ${x} ${y} ${x + r} ${y} H ${end}`;
+  return { rail, branch: `M ${x} ${y - r} ${turn}`, whole: `${rail} ${turn}` };
+}
+
+/**
+ * The dot's route along one running path (ids, root first): down each rail, round each turn
+ * (sampled from the same curve), along each branch, then down the next rail.
+ */
+export function routeOf(path: readonly string[], links: ReadonlyMap<string, TreeLink>, radius: number): [number, number][] {
+  const points: [number, number][] = [];
+  for (let index = 1; index < path.length; index += 1) {
+    const link = links.get(path[index]);
+    if (!link) return [];
+    const r = turnOf(link, radius);
+    points.push([link.x, link.top], [link.x, link.y - r]);
+    for (const t of [0.25, 0.5, 0.75]) {
+      // Quadratic from (x, y - r) through control (x, y) to (x + r, y).
+      const u = 1 - t;
+      points.push([link.x + t * t * r, u * u * (link.y - r) + 2 * u * t * link.y + t * t * link.y]);
+    }
+    points.push([link.x + r, link.y]);
+    const next = links.get(path[index + 1] ?? "");
+    points.push(next ? [next.x, link.y] : [link.end, link.y]);
+  }
+  return points.length > 1 ? points : [];
+}

@@ -11,8 +11,8 @@ import { cx } from "../shared/cx";
 import type { AgentTreeNode, AgentTreeProps, AgentTreeStatus } from "./AgentTree.types";
 import styles from "./AgentTree.module.css";
 import { nisthaAttr } from "../shared/inspect";
-import { TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
-import { hasStarted, onRunningPath, runningPaths } from "./agentTree.logic";
+import { TravelDot, useReducedMotion } from "../shared/travel";
+import { hasStarted, linkPaths, onRunningPath, routeOf, runningPaths, type TreeLink } from "./agentTree.logic";
 
 export type { AgentTreeProps, AgentTreeNode, AgentTreeStatus } from "./AgentTree.types";
 
@@ -53,11 +53,9 @@ interface RowContext {
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   currency: string;
-  /** Ids on a running path: their connectors take the running tint. */
-  active: Set<string>;
 }
 
-/** Where `node` sits inside `stop`, in layout px: transforms (draw-in, entry) are left out. */
+/** Where `node` sits inside `stop`, in layout px: transforms (entry motion) are left out. */
 function offsetIn(node: HTMLElement, stop: HTMLElement): [number, number] | null {
   let x = 0;
   let y = 0;
@@ -75,72 +73,105 @@ function offsetIn(node: HTMLElement, stop: HTMLElement): [number, number] | null
   return current === stop ? [x, y] : null;
 }
 
-/**
- * The dot's route for one running path, read from the drawn connectors: from the top of the root's
- * group down each rail and along each branch tick, ending at the running node's tick.
- */
-function routeOf(body: HTMLElement, path: string[]): TravelPoint[] | null {
-  const find = (attr: string, id: string) => body.querySelector<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`);
-  const group = find("data-tree-group-of", path[0]);
-  const start = group && offsetIn(group, body);
-  if (!start) return null;
-  const points: TravelPoint[] = [];
-  for (let index = 1; index < path.length; index += 1) {
-    const rail = find("data-tree-rail-of", path[index]);
-    const tick = find("data-tree-tick-of", path[index]);
-    const railAt = rail && offsetIn(rail, body);
-    const tickAt = tick && offsetIn(tick, body);
-    if (!rail || !tick || !railAt || !tickAt) return null;
-    const x = railAt[0] + rail.offsetWidth / 2;
-    const y = tickAt[1] + tick.offsetHeight / 2;
-    if (index === 1) points.push([x, start[1]]);
-    points.push([x, y]);
-    const next = path[index + 1] ? find("data-tree-rail-of", path[index + 1]) : null;
-    const nextAt = next && offsetIn(next, body);
-    points.push(next && nextAt ? [nextAt[0] + next.offsetWidth / 2, y] : [tickAt[0] + tick.offsetWidth, y]);
-  }
-  return points.length > 1 ? points : null;
+/** A length custom property on `node` in px (tokens are px; rem is turned into px). */
+function lengthOf(node: HTMLElement, name: string): number {
+  const raw = getComputedStyle(node).getPropertyValue(name).trim();
+  const value = parseFloat(raw);
+  if (Number.isNaN(value)) return 0;
+  if (raw.endsWith("rem")) return value * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  return value;
 }
 
-/** One soft dot per running path, looping toward the running node. None under reduced motion. */
+/** Every open child's link, read from the rendered rows: chevron slots, icon anchors and group tops. */
+function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string>): Map<string, TreeLink> {
+  const find = (attr: string, id: string) => body.querySelector<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`);
+  const gap = lengthOf(body, "--space-1");
+  const links = new Map<string, TreeLink>();
+  const centreX = (node: HTMLElement | null) => {
+    const at = node && offsetIn(node, body);
+    return node && at ? at[0] + node.offsetWidth / 2 : null;
+  };
+  const walk = (node: AgentTreeNode, isRoot: boolean) => {
+    const children = node.children ?? [];
+    if (!children.length || (!isRoot && folded.has(node.id))) return;
+    const group = find("data-tree-group-of", node.id);
+    const groupAt = group && offsetIn(group, body);
+    const x = isRoot ? centreX(find("data-tree-anchor", node.id)) : centreX(find("data-tree-toggle", node.id));
+    if (!groupAt || x === null) return;
+    for (const child of children) {
+      const anchor = find("data-tree-anchor", child.id);
+      const toggle = find("data-tree-toggle", child.id);
+      const anchorAt = anchor && offsetIn(anchor, body);
+      const toggleAt = toggle && offsetIn(toggle, body);
+      if (!anchorAt || !toggleAt) continue;
+      const branch = (child.children?.length ?? 0) > 0;
+      links.set(child.id, { id: child.id, x, top: groupAt[1], y: anchorAt[1], end: branch ? toggleAt[0] : anchorAt[0] - gap });
+      walk(child, false);
+    }
+  };
+  walk(root, true);
+  return links;
+}
+
+/**
+ * Connectors, drawn in one svg over the rows from measured positions. Each child's rail drops from its
+ * parent, turns on a rounded corner (--radius-lg) and runs in. It draws in (stroke-dashoffset) once
+ * the step starts. A running path draws a soft tint along itself and carries a travelling dot.
+ */
 // body is state, not a ref: a child's layout effect runs before its parent's ref is set.
-function RunningDots({ root, folded, body }: { root: AgentTreeNode; folded: Set<string>; body: HTMLDivElement | null }) {
+function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<string>; body: HTMLDivElement | null }) {
   const reduced = useReducedMotion();
-  // Routes are kept with the paths they were measured for, so stale ones never show.
-  const [measured, setMeasured] = useState<{ for: string; routes: { key: string; points: TravelPoint[] }[] }>({ for: "", routes: [] });
-  const paths = reduced ? [] : runningPaths(root, folded);
-  const pathsKey = paths.map((path) => path.join(">")).join("|");
+  const [measured, setMeasured] = useState<{ links: Map<string, TreeLink>; radius: number }>({ links: new Map(), radius: 0 });
+  const foldedKey = [...folded].sort().join("|");
 
   useLayoutEffect(() => {
-    if (!body || !pathsKey) return undefined;
-    const measure = () => {
-      setMeasured({
-        for: pathsKey,
-        routes: pathsKey.split("|").flatMap((key) => {
-          const points = routeOf(body, key.split(">"));
-          return points ? [{ key, points }] : [];
-        }),
-      });
-    };
+    if (!body) return undefined;
+    const measure = () => setMeasured({ links: measureLinks(body, root, folded), radius: lengthOf(body, "--radius-lg") });
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(body);
     return () => observer.disconnect();
-  }, [pathsKey, body]);
+    // folded is rebuilt every render; foldedKey stands for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [body, root, foldedKey]);
 
-  const routes = measured.for === pathsKey ? measured.routes : [];
-  if (!routes.length) return null;
+  const { links, radius } = measured;
+  if (!links.size) return null;
+  const paths = runningPaths(root, folded);
+  const active = onRunningPath(paths);
+  const nodes = new Map<string, AgentTreeNode>();
+  const index = (node: AgentTreeNode) => {
+    nodes.set(node.id, node);
+    node.children?.forEach(index);
+  };
+  index(root);
+
   return (
-    <svg className={styles.dots} aria-hidden="true" focusable="false">
-      {routes.map((route) => (
-        <TravelDot key={route.key} className={styles.dot} points={route.points} />
-      ))}
+    <svg className={styles.connectors} aria-hidden="true" focusable="false">
+      {[...links.values()].map((link) => {
+        const node = nodes.get(link.id);
+        const d = linkPaths(link, radius);
+        const drawn = node && hasStarted(node) && styles.drawn;
+        return (
+          <g key={link.id}>
+            <path className={cx(styles.rail, drawn)} d={d.rail} pathLength={1} />
+            <path className={cx(styles.branch, drawn)} d={d.branch} pathLength={1} />
+            <path className={cx(styles.tint, active.has(link.id) && styles.onPath)} d={d.whole} pathLength={1} />
+          </g>
+        );
+      })}
+      {reduced
+        ? null
+        : paths.map((path) => {
+            const points = routeOf(path, links, radius);
+            return points.length ? <TravelDot key={path.join(">")} className={styles.dot} points={points} /> : null;
+          })}
     </svg>
   );
 }
 
-function Row({ node, depth, ctx, root, last }: { node: AgentTreeNode; depth: number; ctx: RowContext; root?: boolean; last?: boolean }) {
+function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; ctx: RowContext; root?: boolean }) {
   const groupId = useId();
   const hasChildren = (node.children?.length ?? 0) > 0;
   const isFolded = ctx.folded.has(node.id);
@@ -149,14 +180,9 @@ function Row({ node, depth, ctx, root, last }: { node: AgentTreeNode; depth: num
   const rolled = hasChildren && node.cost === undefined;
   const cost = costOf(node);
   const Chevron = isFolded ? ChevronRight : ChevronDown;
-  // Connector to the parent: a rail down from the parent and a branch tick in. It draws in once the step starts.
-  const drawn = hasStarted(node) && styles.drawn;
-  const tint = ctx.active.has(node.id) && styles.onPath;
 
   return (
     <li className={styles.item} style={{ ["--tree-depth" as string]: depth }}>
-      {/* A middle child's rail runs the whole item, so it carries on past this child's own branches to the next sibling. */}
-      {!root && !last ? <span className={cx(styles.rail, styles.railThrough, drawn)} aria-hidden="true" /> : null}
       <div
         data-tree-node={node.id}
         className={cx(
@@ -170,13 +196,9 @@ function Row({ node, depth, ctx, root, last }: { node: AgentTreeNode; depth: num
         )}
       >
         <div className={styles.main}>
-          {!root ? (
-            <>
-              <span className={cx(styles.rail, styles.railIn, drawn, tint)} data-tree-rail-of={node.id} aria-hidden="true" />
-              <span className={cx(styles.tick, hasChildren && styles.tickBranch, drawn, tint)} data-tree-tick-of={node.id} aria-hidden="true" />
-            </>
-          ) : null}
-          <span className={styles.toggleSlot}>
+          {/* Connector anchors: the icon's box on the row's centre line, and the chevron slot. */}
+          <span className={styles.anchor} data-tree-anchor={node.id} aria-hidden="true" />
+          <span className={styles.toggleSlot} data-tree-toggle={node.id}>
             {hasChildren && !root && ctx.toggle ? (
               <button
                 type="button"
@@ -231,8 +253,8 @@ function Row({ node, depth, ctx, root, last }: { node: AgentTreeNode; depth: num
       </div>
       {hasChildren && !isFolded ? (
         <ul id={groupId} className={styles.group} data-tree-group-of={node.id}>
-          {node.children?.map((child, index, all) => (
-            <Row key={child.id} node={child} depth={depth + 1} ctx={ctx} last={index === all.length - 1} />
+          {node.children?.map((child) => (
+            <Row key={child.id} node={child} depth={depth + 1} ctx={ctx} />
           ))}
         </ul>
       ) : null}
@@ -269,7 +291,6 @@ export function AgentTree({
     selectedId,
     onSelect,
     currency,
-    active: root ? onRunningPath(runningPaths(root, foldedSet)) : new Set(),
   };
 
   return (
@@ -304,7 +325,7 @@ export function AgentTree({
           <ul className={styles.list}>
             <Row node={root} depth={0} ctx={ctx} root />
           </ul>
-          <RunningDots root={root} folded={foldedSet} body={body} />
+          <Connectors root={root} folded={foldedSet} body={body} />
         </div>
       ) : (
         <Empty icon="Network" title="No sub-agents yet" description="The orchestrator hasn't started any sub-agents. The tree grows here as it does." />

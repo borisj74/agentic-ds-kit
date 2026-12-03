@@ -73,11 +73,9 @@
   gap: var(--space-1);
 }
 
-/* Connectors: each child draws its own link to the parent. A rail drops from the parent's chevron
-   (or the root icon) to the child's row centre, and a branch tick runs in to the child's chevron (a
-   branch) or icon (a leaf). A middle child's rail also runs the rest of its item, on to the next
-   sibling. Tinted rows cover the through rail where they sit, as the old indent guide did.
-   The rail sits on the parent's toggle centre: --space-4 + (depth - 1) * indent from the item edge. */
+/* Connectors: one svg over the rows, drawn from measured positions (see Connectors). Each child's
+   rail drops from its parent's chevron (or the root icon), turns on a --radius-lg corner and runs in
+   to the child's chevron or, for a leaf, to just before its icon. */
 .group,
 .item,
 .main,
@@ -85,74 +83,21 @@
   position: relative;
 }
 
-.rail,
-.tick {
+/* The icon's box on the row's centre line: what the connectors measure. */
+.anchor {
   position: absolute;
-  background-color: var(--line-default);
+  top: 50%;
+  inset-inline-start: calc(var(--space-4) + var(--space-3));
+  width: var(--space-4);
+  height: 0;
   pointer-events: none;
 }
 
-.rail {
-  width: var(--border-width-thin);
-  transform-origin: top;
+.root .anchor {
+  inset-inline-start: 0;
 }
 
-.railThrough {
-  top: calc(var(--space-1) * -1);
-  bottom: 0;
-  inset-inline-start: calc(var(--space-4) + (var(--tree-depth, 1) - 1) * var(--tree-indent));
-}
-
-/* In .main (stretched to the first grid row): the same x, from the item's top to the row centre. */
-.railIn {
-  top: calc((var(--border-width-thin) + var(--space-1) * 2) * -1);
-  bottom: 50%;
-  inset-inline-start: calc(var(--space-2) - var(--tree-indent) - var(--border-width-thin));
-}
-
-/* A leaf's tick stops one step before its icon; a branch's stops at its chevron. */
-.tick {
-  top: calc(50% - var(--border-width-thin) / 2);
-  inset-inline-start: calc(var(--space-2) - var(--tree-indent) - var(--border-width-thin));
-  width: calc(var(--space-4) + var(--tree-indent) + var(--border-width-thin));
-  height: var(--border-width-thin);
-  transform-origin: left;
-}
-
-.tick:dir(rtl) {
-  transform-origin: right;
-}
-
-.tickBranch {
-  width: calc(var(--tree-indent) + var(--border-width-thin) - var(--space-2));
-}
-
-/* Running path: the rail in and the tick take the running tint, crossfaded on opacity. */
-.railIn::after,
-.tick::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--status-info);
-  opacity: 0;
-  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
-}
-
-.onPath::after {
-  opacity: 1;
-}
-
-/* Draw-in once the step starts: the rail grows down, then the tick grows in. */
-.rail.drawn {
-  animation: tree-rail var(--motion-duration-300) var(--motion-ease-out) both;
-}
-
-.tick.drawn {
-  animation: tree-branch var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
-}
-
-/* The travelling dot: one per running path, over the rows; its route is measured, its motion is transform and opacity. */
-.dots {
+.connectors {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -162,6 +107,43 @@
   pointer-events: none;
 }
 
+.rail,
+.branch,
+.tint {
+  fill: none;
+  stroke-width: var(--border-width-thin);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.rail,
+.branch {
+  stroke: var(--line-default);
+}
+
+/* Draw-in once the step starts: the rail grows down, then the turn and branch run in. */
+.rail.drawn {
+  animation: tree-draw var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+.branch.drawn {
+  animation: tree-draw var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
+}
+
+/* Running path: a soft tint draws along the whole link, from the parent down and in, so it flows
+   toward the running agent rather than appearing at once. Leaving the path, it fades out. */
+.tint {
+  stroke: var(--status-info-border);
+  opacity: 0;
+  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.tint.onPath {
+  opacity: 1;
+  animation: tree-draw var(--motion-duration-400) var(--motion-ease-out) both;
+}
+
+/* The travelling dot: its route is measured, its motion is transform and opacity (shared/travel). */
 .dot {
   fill: var(--status-info);
   opacity: 0;
@@ -425,21 +407,12 @@
   }
 }
 
-@keyframes tree-rail {
+@keyframes tree-draw {
   from {
-    transform: scaleY(0);
+    stroke-dashoffset: 1;
   }
   to {
-    transform: none;
-  }
-}
-
-@keyframes tree-branch {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -453,16 +426,16 @@
   .item,
   .running .icon,
   .rail.drawn,
-  .tick.drawn {
+  .branch.drawn,
+  .tint.onPath {
     animation: none;
   }
 
-  .railIn::after,
-  .tick::after {
+  .tint {
     transition: none;
   }
 
-  .dots {
+  .dot {
     display: none;
   }
 }
