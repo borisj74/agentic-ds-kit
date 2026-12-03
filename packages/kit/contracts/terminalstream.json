@@ -1,0 +1,119 @@
+{
+  "id": "terminalstream",
+  "status": "stable",
+  "level": "organism",
+  "intent": "Shell commands an agent runs, one row each: prompt, command, status, duration and the exit code on failure. Output streams in below, folds after N lines, and can be stopped or copied.",
+  "useWhen": [
+    "an agent runs shell commands and people watch the output come in",
+    "build, test or install output that can run long and fail",
+    "letting the person stop a command that is still running",
+    "copying a command or its whole output"
+  ],
+  "doNotUseWhen": [
+    "a call to a non-shell tool — ToolCallCard",
+    "code or a command to copy, with no run behind it — CodeSnippet",
+    "the step list for a whole task — AgentTrail",
+    "what runs right now across agents — RunningNow"
+  ],
+  "contains": [
+    "card",
+    "button",
+    "iconbutton",
+    "tooltip",
+    "shimmertext",
+    "blurcrossfade"
+  ],
+  "props": {
+    "commands": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, command, status, output?, duration?, startedAt?, exitCode?, cwd? }[], in run order. output is string[], oldest first; append lines to stream. duration is the final time (\"4.2s\"); a running command with startedAt (epoch ms) ticks a live timer instead. exitCode shows as \"Exit N\" on a failed command. cwd shows before the prompt in muted mono."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "queued",
+        "running",
+        "done",
+        "failed",
+        "stopped"
+      ],
+      "note": "Per command, inside commands. queued waits its turn; running streams output (Running… shimmers); done exited 0; failed exited non-zero; stopped was stopped by the person. Each is an icon plus a word."
+    },
+    "foldAfter": {
+      "type": "number",
+      "default": 12,
+      "note": "Output taller than this many lines folds to that height and shows \"Show all N lines\". A folded log renders only its newest 200 lines until opened; copy always takes all of it."
+    },
+    "maxHeight": {
+      "type": "string | number",
+      "required": false,
+      "note": "Open output scrolls inside past this height (a CSS length, or px). Left out, open output grows to fit."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Shows a Stop icon Button (SquareStop mark, Tooltip \"Stop\") on running commands only, beside the copy buttons and the same size. Stop the process, then set the command to stopped."
+    },
+    "prompt": {
+      "type": "string",
+      "default": "$",
+      "note": "Mark before each command. Decorative: never copied, not read out."
+    },
+    "label": {
+      "type": "string",
+      "required": false,
+      "note": "Card title and list name. Default KitLabels terminal (\"Terminal\")."
+    }
+  },
+  "passthrough": {
+    "root": "article",
+    "ref": "article",
+    "className": "root",
+    "rest": "article"
+  },
+  "tokens": [
+    "surface.muted",
+    "border.faint",
+    "border.divider",
+    "text.primary",
+    "text.secondary",
+    "text.muted",
+    "text.fgMuted",
+    "status.dangerText",
+    "radius.surfaceMd",
+    "type.family.code",
+    "type.size.code",
+    "type.weight.code",
+    "type.size.caption",
+    "type.line.body",
+    "icon.size.sm",
+    "focus.ring",
+    "motion.enter",
+    "motion.exit"
+  ],
+  "a11y": {
+    "element": "article",
+    "requirements": [
+      "a kit Card named by its title; commands are a list named like the Card",
+      "each row's output is a pre region named by its command; it takes focus (tabIndex 0) only when it scrolls",
+      "one polite live region announces status changes only (\"npm test, Failed, Exit 1\"); output lines and the live timer are never announced",
+      "status is an icon plus a word, never colour alone; the icon is aria-hidden",
+      "the prompt and cwd are not selectable; the prompt is aria-hidden",
+      "Stop, Copy command and Copy output are kit icon Buttons with a Tooltip, named by their action and described by their command (aria-describedby) (Stop shows SquareStop, Copy command a code mark, Copy output the copy mark), and Copied is announced politely",
+      "Show all is a Button with aria-expanded and aria-controls on the output",
+      "while running, output follows the newest line until the person scrolls up; scrolling back to the foot follows again",
+      "motion: new rows and new output lines rise in (a first load stays still), Running… shimmers, the status mark crossfades in a fixed cell and a check or cross draws in when a command ends live, the copy check draws in, and fold and unfold glide the box height on the enter and exit timings so the rows below move with it. All off under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local Terminal, Console, LogView or CommandRow; this is the piece",
+    "Do not wrap it in another Card; it brings its own",
+    "Do not parse ANSI colour codes or add a highlighting dependency; strip codes before passing output",
+    "Do not announce output lines; only status changes are announced",
+    "Do not show Stop on a command that is not running",
+    "Do not use raw hex or a local monospace font; use type.family.code",
+    "Do not put secrets in output unmasked; mask them before passing lines"
+  ],
+  "snippet": "<TerminalStream commands={[{ id: \"test\", command: \"npm test\", status: \"running\", startedAt, output: [\"> vitest run\", \"✓ billing (12)\"] }]} onStop={stop} />"
+}

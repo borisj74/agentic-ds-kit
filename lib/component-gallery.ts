@@ -65,6 +65,7 @@ const AGENT_IDS = new Set([
   "scheduledruns",
   "shimmertext",
   "taskbrief",
+  "terminalstream",
   "thinkinganimation",
   "toolcallcard",
   "tracewaterfall",

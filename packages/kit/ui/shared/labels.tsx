@@ -185,6 +185,22 @@ export interface KitLabels {
   relativeIn: (amount: number, unit: RelativeUnit) => string;
   /** A time behind, e.g. "2 h ago". amount is a whole number of unit; 0 means just now. */
   relativeAgo: (amount: number, unit: RelativeUnit) => string;
+  /** TerminalStream: the Card title and list name. */
+  terminal: string;
+  /** TerminalStream: the icon button that copies a command (its Tooltip too). */
+  copyCommand: string;
+  /** TerminalStream: the icon button that copies a command's whole output (its Tooltip too). */
+  copyOutput: string;
+  /** TerminalStream: opens folded output, e.g. "Show all 48 lines". */
+  showAllLines: (count: number) => string;
+  /** TerminalStream: folds open output back. */
+  showLess: string;
+  /** TerminalStream: a command waiting its turn. */
+  queued: string;
+  /** TerminalStream: a command the person stopped. */
+  stopped: string;
+  /** TerminalStream: a failed command's exit code, e.g. "Exit 1". */
+  exitCode: (code: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -303,6 +319,14 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   lastRunAt: (result, relative) => `${result} ${relative}`,
   relativeIn: (amount, unit) => (amount <= 0 ? "any moment" : `in ${amount} ${RELATIVE_UNIT[unit]}`),
   relativeAgo: (amount, unit) => (amount <= 0 ? "just now" : `${amount} ${RELATIVE_UNIT[unit]} ago`),
+  terminal: "Terminal",
+  copyCommand: "Copy command",
+  copyOutput: "Copy output",
+  showAllLines: (count) => `Show all ${count} lines`,
+  showLess: "Show less",
+  queued: "Queued",
+  stopped: "Stopped",
+  exitCode: (code) => `Exit ${code}`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);
