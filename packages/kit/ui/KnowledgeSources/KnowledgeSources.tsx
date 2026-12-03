@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { FileText, Folder, Globe, Trash2, X, type LucideIcon } from "lucide-react";
+import { CircleDotDashed, FileText, Folder, Globe, Trash2, X, type LucideIcon } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
@@ -9,7 +9,7 @@ import { Button } from "../Button";
 import { Card } from "../Card";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
-import { FileUpload } from "../FileUpload";
+import { DropdownMenu } from "../DropdownMenu";
 import { IconButton } from "../IconButton";
 import { Input } from "../Input";
 import { Progress } from "../Progress";
@@ -29,7 +29,8 @@ export type { KnowledgeSource, KnowledgeSourceStatus, KnowledgeSourceType, Knowl
 
 const TYPE_ICON: Record<KnowledgeSourceType, LucideIcon> = { file: FileText, site: Globe, folder: Folder };
 
-const MARK: Record<KnowledgeSourceStatus, AgentStatus> = { queued: "queued", indexing: "running", ready: "done", failed: "failed" };
+/** Indexing has its own still mark: the bar and the shimmering word already carry the motion. */
+const MARK: Record<Exclude<KnowledgeSourceStatus, "indexing">, AgentStatus> = { queued: "queued", ready: "done", failed: "failed" };
 
 const TRASH_ICON = <Trash2 aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
 const X_ICON = <X aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
@@ -109,37 +110,19 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
           <span className={styles.name} id={nameId} title={source.name}>
             {source.name}
           </span>
-          <span className={cx(styles.detail, failed && styles.detailFailed)}>
-            <span className={styles.detailText} title={detail}>
-              {detail}
-            </span>
-            {indexing ? (
-              <>
-                <Progress
-                  className={styles.bar}
-                  size="sm"
-                  value={progress ?? 0}
-                  indeterminate={progress === undefined}
-                  ariaLabel={source.name}
-                />
-                {progress !== undefined ? <span className={styles.percent}>{Math.round(progress)}%</span> : null}
-              </>
-            ) : null}
+          <span className={styles.detail} title={detail}>
+            {detail}
           </span>
         </span>
-        <span className={cx(styles.state, styles[status])}>
-          <BlurCrossfade contentKey={status} className={styles.mark}>
-            <AgentStatusIcon status={MARK[status]} size={16} className={draw ? motion.strokeDraw : undefined} />
-          </BlurCrossfade>
+        {/* One fixed slot on every row: the bar and percent while indexing, Retry when failed. Bars line
+            up in a column, and the status words line up on every row. */}
+        <span className={cx(styles.meter, failed && styles.meterEnd)}>
           {indexing ? (
-            <ShimmerText size="sm" className={styles.word}>
-              {labels.indexing}
-            </ShimmerText>
-          ) : (
-            <span className={styles.word}>{statusWord(labels, status)}</span>
-          )}
-        </span>
-        <span className={styles.actions}>
+            <>
+              <Progress className={styles.bar} size="sm" value={progress ?? 0} indeterminate={progress === undefined} ariaLabel={source.name} />
+              <span className={styles.percent}>{progress !== undefined ? `${Math.round(progress)}%` : ""}</span>
+            </>
+          ) : null}
           {failed && onRetry ? (
             <Button
               id={retryId}
@@ -153,6 +136,24 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
               {labels.retry}
             </Button>
           ) : null}
+        </span>
+        <span className={cx(styles.state, styles[status])}>
+          <BlurCrossfade contentKey={status} className={styles.mark}>
+            {indexing ? (
+              <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
+            ) : (
+              <AgentStatusIcon status={MARK[status]} size={16} className={draw ? motion.strokeDraw : undefined} />
+            )}
+          </BlurCrossfade>
+          {indexing ? (
+            <ShimmerText size="sm" className={styles.word}>
+              {labels.indexing}
+            </ShimmerText>
+          ) : (
+            <span className={styles.word}>{statusWord(labels, status)}</span>
+          )}
+        </span>
+        <span className={styles.actions}>
           {onRemove ? (
             <Tooltip content={labels.removeFile(source.name)}>
               <IconButton
@@ -176,7 +177,7 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
  * The files, websites and folders an agent knows, in a kit Card: one row per source with its type,
  * size or count, index progress and status. Failed rows show the reason and Retry; every row can be
  * removed and folds away in place. Add a website by address (validated inline) or files with the
- * compact kit FileUpload. Presentational: the app indexes and passes each status in. Only status
+ * file picker, both from one Add source menu. Presentational: the app indexes and passes each status in. Only status
  * changes are announced.
  */
 export function KnowledgeSources({
@@ -249,8 +250,8 @@ export function KnowledgeSources({
   // Focus after Remove: once the source has left, the next live row's Remove, else the Add controls.
   const listRef = useRef<HTMLUListElement>(null);
   const removeButtons = useRef(new Map<string, HTMLButtonElement>());
-  const addWebsiteRef = useRef<HTMLButtonElement>(null);
-  const chooseFilesRef = useRef<HTMLButtonElement>(null);
+  const addSourceRef = useRef<HTMLButtonElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
     const removed = pendingFocus.current;
@@ -261,7 +262,7 @@ export function KnowledgeSources({
     const root = listRef.current?.closest("article");
     if (active && active !== document.body && root && !root.contains(active)) return;
     const next = focusAfterRemove(rows, removed);
-    const target = (next && removeButtons.current.get(next)) || addWebsiteRef.current || chooseFilesRef.current || listRef.current;
+    const target = (next && removeButtons.current.get(next)) || addSourceRef.current || listRef.current;
     target?.focus();
   }, [rows]);
 
@@ -279,7 +280,7 @@ export function KnowledgeSources({
 
   useLayoutEffect(() => {
     if (adding) inputRef.current?.focus();
-    else if (restoreFocus.current) addWebsiteRef.current?.focus();
+    else if (restoreFocus.current) addSourceRef.current?.focus();
     restoreFocus.current = false;
   }, [adding]);
 
@@ -327,6 +328,11 @@ export function KnowledgeSources({
     .join(". ");
 
   const canAdd = Boolean(onAddWebsite || onAddFiles);
+  // The Add source menu: a website by address, or files from the picker (with the limits line under it).
+  const addItems = [
+    ...(onAddWebsite ? [{ id: "website", label: labels.addWebsite, icon: "Globe" as const }] : []),
+    ...(onAddFiles ? [{ id: "files", label: labels.uploadFiles, icon: "Upload" as const, description: maxSizeLabel }] : []),
+  ];
 
   return (
     <Card
@@ -335,7 +341,6 @@ export function KnowledgeSources({
       ref={ref}
       className={className}
       title={heading}
-      meta={live.length > 0 ? labels.sourceCount(live.length) : undefined}
       flush
     >
       {rows.length > 0 ? (
@@ -391,16 +396,39 @@ export function KnowledgeSources({
               </div>
             </div>
           ) : null}
-          <div className={styles.addActions}>
-            {onAddWebsite && !adding ? (
-              <Button ref={addWebsiteRef} size="sm" appearance="outline" mode="neutral" iconStart="Globe" onClick={() => setAdding(true)}>
-                {labels.addWebsite}
-              </Button>
-            ) : null}
-            {onAddFiles ? (
-              <FileUpload ref={chooseFilesRef} variant="compact" accept={accept} maxSizeLabel={maxSizeLabel} onFilesSelected={onAddFiles} />
-            ) : null}
-          </div>
+          {!adding ? (
+            <div className={styles.addActions}>
+              <DropdownMenu
+                ref={addSourceRef}
+                trigger={labels.addSource}
+                iconStart="Plus"
+                appearance="outline"
+                mode="neutral"
+                size="sm"
+                groups={[{ items: addItems }]}
+                onSelect={(id) => {
+                  if (id === "website") setAdding(true);
+                  if (id === "files") fileInputRef.current?.click();
+                }}
+              />
+            </div>
+          ) : null}
+          {onAddFiles ? (
+            <input
+              ref={fileInputRef}
+              type="file"
+              className={styles.fileInput}
+              accept={accept}
+              multiple
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => {
+                const files = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = "";
+                if (files.length > 0) onAddFiles(files);
+              }}
+            />
+          ) : null}
         </div>
       ) : null}
       <p className={styles.srOnly} aria-live="polite">

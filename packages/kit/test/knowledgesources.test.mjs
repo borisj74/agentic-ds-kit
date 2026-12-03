@@ -46,7 +46,7 @@ describe("KnowledgeSources", () => {
     assert.match(html, /<ul[^>]*aria-label="Knowledge sources"/);
     assert.equal((html.match(/<li /g) ?? []).length, 4);
     for (const word of ["Ready", "Indexing…", "Queued", "Failed"]) assert.ok(html.includes(word), word);
-    assert.match(html, /4 sources/);
+    assert.doesNotMatch(html, /4 sources/, "no count row above the title");
   });
 
   test("the detail line says the type and size or count; failed shows the reason instead", () => {
@@ -63,6 +63,7 @@ describe("KnowledgeSources", () => {
     assert.equal((html.match(/role="progressbar"/g) ?? []).length, 1);
     assert.match(html, /role="progressbar"[^>]*aria-label="docs\.example\.com"|aria-label="docs\.example\.com"[^>]*role="progressbar"/);
     assert.match(html, /64%/);
+    assert.equal((html.match(/class="[^"]*meter[^"]*"/g) ?? []).length, 4, "every row has the bar slot, so bars line up");
     const unknown = render(h(KnowledgeSources, { sources: [{ ...SOURCES[1], progress: undefined }] }));
     assert.doesNotMatch(unknown, /64%/);
   });
@@ -78,13 +79,15 @@ describe("KnowledgeSources", () => {
     assert.doesNotMatch(bare, /Retry|Remove /);
   });
 
-  test("Add website and the compact FileUpload show only with their callbacks", () => {
-    const both = render(h(KnowledgeSources, { sources: SOURCES, onAddWebsite: noop, onAddFiles: noop, maxSizeLabel: "PDF, max 20 MB" }));
-    assert.match(both, /Add website/);
-    assert.match(both, /Choose files/);
-    assert.match(both, /PDF, max 20 MB/);
+  test("one Add source menu button shows with either add callback; the file input stays hidden", () => {
+    const both = render(h(KnowledgeSources, { sources: SOURCES, onAddWebsite: noop, onAddFiles: noop, accept: ".pdf" }));
+    assert.equal((both.match(/>Add source</g) ?? []).length, 1);
+    assert.match(both, /<input[^>]*type="file"[^>]*tabindex="-1"[^>]*aria-hidden="true"|<input[^>]*type="file"[^>]*aria-hidden="true"/);
+    const sites = render(h(KnowledgeSources, { sources: SOURCES, onAddWebsite: noop }));
+    assert.match(sites, />Add source</);
+    assert.doesNotMatch(sites, /type="file"/);
     const none = render(h(KnowledgeSources, { sources: SOURCES }));
-    assert.doesNotMatch(none, /Add website|Choose files/);
+    assert.doesNotMatch(none, /Add source/);
   });
 
   test("an empty list renders a kit Empty, and the live region starts empty", () => {
@@ -157,7 +160,7 @@ describe("KitLabels and contract", () => {
     assert.equal(DEFAULT_KIT_LABELS.pageCount(1), "1 page");
     assert.equal(DEFAULT_KIT_LABELS.fileCount(38), "38 files");
     assert.equal(DEFAULT_KIT_LABELS.sourceExists("example.com"), "example.com is already a source");
-    for (const key of ["noSources", "addWebsite", "websiteUrl", "add", "invalidUrl", "indexing", "ready", "sourceFile", "sourceWebsite", "sourceFolder"]) {
+    for (const key of ["noSources", "addSource", "uploadFiles", "addWebsite", "websiteUrl", "add", "invalidUrl", "indexing", "ready", "sourceFile", "sourceWebsite", "sourceFolder"]) {
       assert.equal(typeof DEFAULT_KIT_LABELS[key], "string", key);
     }
   });

@@ -25,7 +25,7 @@
     "tooltip",
     "field",
     "input",
-    "fileupload",
+    "dropdownmenu",
     "empty"
   ],
   "props": {
@@ -51,17 +51,17 @@
         "ready",
         "failed"
       ],
-      "note": "Each source's status, always an icon plus a word. indexing shows a Progress bar on the detail line and a shimmering Indexing…; failed shows the reason in place of the detail."
+      "note": "Each source's status, always an icon plus a word. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
     },
     "onAddWebsite": {
       "type": "function",
       "required": false,
-      "note": "(url) => void. Shows Add website, which opens an inline address field. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
+      "note": "(url) => void. Adds Add website to the Add source menu; it opens an inline address field with an Add button. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
     },
     "onAddFiles": {
       "type": "function",
       "required": false,
-      "note": "(files: File[]) => void. Shows the compact kit FileUpload (Choose files and drag and drop). accept and maxSizeLabel pass through to it."
+      "note": "(files: File[]) => void. Adds Upload files to the Add source menu; it opens the file picker (accept applies) and maxSizeLabel shows under the item."
     },
     "onRetry": {
       "type": "function",
@@ -115,9 +115,10 @@
       "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"); progress ticks are never announced",
       "each indexing bar is a kit Progress named by its source",
       "Remove is named \"Remove {name}\"; Retry shows the word Retry and is named \"Retry {name}\" with aria-labelledby",
-      "a leaving row is inert and aria-hidden while it folds; after Remove, focus moves to the next row's Remove, else to Add website or Choose files",
-      "the address field is a kit Field with Input: Enter adds, Escape closes and returns focus to Add website, and an error is Field error text that keeps the value",
-      "motion: new rows rise in (a first load stays still), progress fills smoothly, Indexing… shimmers, ready draws a check and failed draws a cross when they change live, and a removed row fades and folds its height so the rows below close up without a jump. All off under prefers-reduced-motion"
+      "a leaving row is inert and aria-hidden while it folds; after Remove, focus moves to the next row's Remove, else to Add source",
+      "adding goes through one Add source kit DropdownMenu (Add website, Upload files); the file input is hidden and out of the tab order, and the menu item is the control",
+      "the address field is a kit Field with Input: Enter adds, Escape closes and returns focus to Add source, and an error is Field error text that keeps the value",
+      "motion: new rows rise in (a first load stays still), progress fills smoothly, Indexing… shimmers (its mark stays still), ready draws a check and failed draws a cross when they change live, and a removed row fades and folds its height so the rows below close up without a jump. All off under prefers-reduced-motion"
     ]
   },
   "doNot": [

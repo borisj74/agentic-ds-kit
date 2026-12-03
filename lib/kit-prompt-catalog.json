@@ -10756,17 +10756,17 @@
             "ready",
             "failed"
           ],
-          "note": "Each source's status, always an icon plus a word. indexing shows a Progress bar on the detail line and a shimmering Indexing…; failed shows the reason in place of the detail."
+          "note": "Each source's status, always an icon plus a word. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
         },
         "onAddWebsite": {
           "type": "function",
           "required": false,
-          "note": "(url) => void. Shows Add website, which opens an inline address field. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
+          "note": "(url) => void. Adds Add website to the Add source menu; it opens an inline address field with an Add button. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
         },
         "onAddFiles": {
           "type": "function",
           "required": false,
-          "note": "(files: File[]) => void. Shows the compact kit FileUpload (Choose files and drag and drop). accept and maxSizeLabel pass through to it."
+          "note": "(files: File[]) => void. Adds Upload files to the Add source menu; it opens the file picker (accept applies) and maxSizeLabel shows under the item."
         },
         "onRetry": {
           "type": "function",

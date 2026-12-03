@@ -100,7 +100,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "No sources yet",
-    about: "An empty list shows a kit Empty above the Add controls.",
+    about: "An empty list shows a kit Empty above the Add source menu.",
     code: `<KnowledgeSources sources={[]} onAddWebsite={addSite} onAddFiles={upload} />`,
     render: <KnowledgeSources sources={[]} onAddWebsite={noop} onAddFiles={noop} maxSizeLabel="PDF, DOCX or MD, max 20 MB" />,
   },
@@ -147,8 +147,8 @@ export function KnowledgeSourcesDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Four sources index two at a time. The scanned PDF fails partway; Retry it and it runs to the end. Add a website or
-            files, remove a row, or Replay.
+            Four sources index two at a time. The scanned PDF fails partway; Retry it and it runs to the end. Use Add source for a
+            website or files, remove a row, or Replay.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>

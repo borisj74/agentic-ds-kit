@@ -77,38 +77,42 @@
   text-overflow: ellipsis;
 }
 
-/* Type and size, or the failure reason. While indexing the bar fills the rest of this line. */
+/* Type and size, or the failure reason (secondary, so the red shows once, on the status). */
 .detail {
-  display: flex;
-  align-items: center;
-  gap: var(--space-inline-sm);
-  min-width: 0;
+  overflow: hidden;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body);
   color: var(--text-secondary);
-}
-
-.detailText {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.detailFailed {
-  color: var(--status-danger-text);
+/* The bar slot: the same width on every row, empty unless indexing. */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  flex-shrink: 0;
+  width: calc(var(--space-12) * 2 + var(--space-inline-sm) + var(--space-10));
+}
+
+.meterEnd {
+  justify-content: flex-end;
 }
 
 .bar {
-  flex: 1 1 var(--space-16);
-  min-width: var(--space-8);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .percent {
   flex-shrink: 0;
+  width: var(--space-10);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .state {
@@ -116,6 +120,7 @@
   align-items: center;
   gap: var(--space-1);
   flex-shrink: 0;
+  min-width: calc(var(--space-10) * 2);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body);
   color: var(--text-secondary);
@@ -124,6 +129,12 @@
 
 .queued {
   color: var(--text-fg-muted);
+}
+
+.indexingIcon {
+  display: block;
+  flex-shrink: 0;
+  color: var(--icon-brand);
 }
 
 .ready {
@@ -190,6 +201,11 @@
   flex-shrink: 0;
   font-size: var(--type-size-label);
   margin-top: calc(1lh + var(--space-2));
+}
+
+/* The file picker the Upload files item opens. Out of sight and out of the tab order; the menu item is the control. */
+.fileInput {
+  display: none;
 }
 
 .srOnly {

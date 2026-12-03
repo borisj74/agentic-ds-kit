@@ -209,7 +209,11 @@ export interface KitLabels {
   knowledgeSources: string;
   /** KnowledgeSources: the Empty title when there are no sources. */
   noSources: string;
-  /** KnowledgeSources: the Button that opens the website field. */
+  /** KnowledgeSources: the Button that opens the Add source menu. */
+  addSource: string;
+  /** KnowledgeSources: the Add source menu item that opens the file picker. */
+  uploadFiles: string;
+  /** KnowledgeSources: the Add source menu item that opens the website field. */
   addWebsite: string;
   /** KnowledgeSources: the website field label. */
   websiteUrl: string;
@@ -363,6 +367,8 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   missingSourceCount: (count) => `${count} missing`,
   knowledgeSources: "Knowledge sources",
   noSources: "No sources yet",
+  addSource: "Add source",
+  uploadFiles: "Upload files",
   addWebsite: "Add website",
   websiteUrl: "Website address",
   add: "Add",

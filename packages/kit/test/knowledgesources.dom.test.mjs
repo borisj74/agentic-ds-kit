@@ -147,7 +147,7 @@ describe("KnowledgeSources remove", { skip }, () => {
 
     await act(async () => removeButton(container, "c").click());
     await rerender(view(sources));
-    assert.equal(document.activeElement?.textContent?.trim(), "Add website");
+    assert.equal(document.activeElement?.textContent?.trim(), "Add source");
   });
 });
 
@@ -162,13 +162,21 @@ describe("KnowledgeSources add website", { skip }, () => {
   async function press(target, key) {
     await act(async () => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
   }
-  const addButton = (container) => Array.from(container.querySelectorAll("button")).find((b) => b.textContent.trim() === "Add website");
+  const addButton = (container) => Array.from(container.querySelectorAll("button")).find((b) => b.textContent.trim() === "Add source");
+  async function openWebsiteField(container) {
+    assert.equal(addButton(container).getAttribute("aria-haspopup"), "menu");
+    await act(async () => addButton(container).click());
+    const item = Array.from(document.querySelectorAll("[role='menuitem']")).find((el) => el.textContent.trim() === "Add website");
+    assert.ok(item, "Add website menu item");
+    await act(async () => item.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 5)));
+  }
 
   test("a bad address shows an inline error and keeps the value; a good one is added with https", async () => {
     const added = [];
     const sources = [{ id: "s", name: "docs.example.com", type: "site", status: "ready" }];
     const { container } = await mount(h(KnowledgeSources, { sources, onAddWebsite: (url) => added.push(url) }));
-    await act(async () => addButton(container).click());
+    await openWebsiteField(container);
     const input = container.querySelector("input[type='text'], input:not([type])");
     assert.equal(document.activeElement, input, "the field takes focus");
 
@@ -186,12 +194,31 @@ describe("KnowledgeSources add website", { skip }, () => {
     await press(input, "Enter");
     assert.deepEqual(added, ["https://help.example.com/"]);
     assert.equal(container.querySelector("input"), null, "the field closes");
-    assert.equal(document.activeElement, addButton(container), "focus returns to Add website");
+    assert.equal(document.activeElement, addButton(container), "focus returns to Add source");
+  });
+
+  test("Upload files opens the hidden file picker, and picked files go to onAddFiles", async () => {
+    const picked = [];
+    const { container } = await mount(h(KnowledgeSources, { sources: [], onAddFiles: (files) => picked.push(...files), maxSizeLabel: "PDF, max 20 MB" }));
+    const input = container.querySelector("input[type='file']");
+    let opened = 0;
+    input.click = () => {
+      opened += 1;
+    };
+    await act(async () => addButton(container).click());
+    const item = Array.from(document.querySelectorAll("[role='menuitem']")).find((el) => el.textContent.includes("Upload files"));
+    assert.match(item.textContent, /PDF, max 20 MB/, "the limits line sits under the item");
+    await act(async () => item.click());
+    assert.equal(opened, 1);
+    const file = new window.File(["x"], "notes.md", { type: "text/markdown" });
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+    assert.deepEqual(picked.map((f) => f.name), ["notes.md"]);
   });
 
   test("Escape closes the field and returns focus", async () => {
     const { container } = await mount(h(KnowledgeSources, { sources: [], onAddWebsite: () => {} }));
-    await act(async () => addButton(container).click());
+    await openWebsiteField(container);
     await press(container.querySelector("input"), "Escape");
     assert.equal(container.querySelector("input"), null);
     assert.equal(document.activeElement, addButton(container));
