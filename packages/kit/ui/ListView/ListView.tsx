@@ -3,11 +3,15 @@
 import { Fragment, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { LucideByName } from "../Button/lucideName";
 import { Checkbox } from "../Checkbox";
 import { DropdownMenu } from "../DropdownMenu";
 import { Empty } from "../Empty";
+import { ShimmerText } from "../ShimmerText";
+import { Switch } from "../Switch";
+import { Tooltip } from "../Tooltip";
 import type { ListViewAction, ListViewGroup, ListViewItem, ListViewProps } from "./ListView.types";
 import { cx } from "../shared/cx";
 import styles from "./ListView.module.css";
@@ -19,6 +23,7 @@ import { nisthaAttr } from "../shared/inspect";
 
 export type {
   ListViewAction,
+  ListViewToggle,
   ListViewEmpty,
   ListViewGroup,
   ListViewInteraction,
@@ -47,6 +52,18 @@ function bindInertControls(el: HTMLElement | null) {
   el?.querySelectorAll("button, input").forEach((node) => {
     (node as HTMLElement).tabIndex = -1;
   });
+}
+
+/**
+ * A row with a toggle: its trailing controls are in the tab order only while that row is the list's
+ * focused row, so Tab goes row, then its Switch and actions, then out of the list; arrows still move rows.
+ */
+function bindRowControls(reachable: boolean) {
+  return (el: HTMLElement | null) => {
+    el?.querySelectorAll("button, input").forEach((node) => {
+      (node as HTMLElement).tabIndex = reachable ? 0 : -1;
+    });
+  };
 }
 
 function sectionsOf(items: ListViewItem[], groups?: ListViewGroup[]): { group: ListViewGroup | null; items: ListViewItem[] }[] {
@@ -104,9 +121,10 @@ const DOT_NAME: Record<NonNullable<ListViewItem["dot"]>, string> = {
 /**
  * A row's accessible name: primary, then secondary, then value, then meta, then the badge, so a status
  * shown only as a Badge is read too. A dot adds its tone after the badge (the dot is aria-hidden).
+ * metaHint follows meta, so the exact text behind a short meta is read without a tab stop of its own.
  */
 function rowName(item: ListViewItem): string {
-  return [item.primary, secondaryOf(item), item.note, item.value, item.meta, item.badge, item.dot ? DOT_NAME[item.dot] : undefined]
+  return [item.primary, secondaryOf(item), item.note, item.value, item.meta, item.metaHint, item.badge, item.dot ? DOT_NAME[item.dot] : undefined]
     .filter(Boolean)
     .join(", ");
 }
@@ -122,6 +140,7 @@ export function ListView({
   interaction = "none",
   onOpen,
   onAction,
+  onToggle,
   groups,
   collapsibleGroups = false,
   empty,
@@ -159,6 +178,11 @@ export function ListView({
     return keys;
   }, [sections, collapsibleGroups, collapsedSet]);
   const [focusedKey, setFocusedKey] = useState<string | null>(shown[0] ?? null);
+  // The row whose metaHint Tooltip shows: the row under the pointer, else the row with focus.
+  const [hoverHint, setHoverHint] = useState<string | null>(null);
+  const [focusHint, setFocusHint] = useState<string | null>(null);
+  const hasHint = (id: string | null) => id !== null && items.some((item) => item.id === id && Boolean(item.metaHint));
+  const hintId = hasHint(hoverHint) ? hoverHint : hasHint(focusHint) ? focusHint : null;
   const selectable = selection !== "none";
   const drill = interaction === "drill";
   const listRole = selectable ? "listbox" : "list";
@@ -444,7 +468,17 @@ export function ListView({
 
   function renderCopy(item: ListViewItem): ReactNode {
     const secondary = secondaryOf(item);
-    const note = item.note ? <span className={cx(styles.note, toneClass(item.noteTone))}>{item.note}</span> : null;
+    const note = item.note ? (
+      <span className={cx(styles.note, toneClass(item.noteTone))}>
+        {item.live && item.metaKey === undefined ? (
+          <ShimmerText size="sm" className={styles.live}>
+            {item.note}
+          </ShimmerText>
+        ) : (
+          item.note
+        )}
+      </span>
+    ) : null;
     return (
       <span className={styles.copy}>
         <span
@@ -496,8 +530,47 @@ export function ListView({
     );
   }
 
+  function renderMeta(item: ListViewItem): ReactNode {
+    let meta: ReactNode;
+    if (item.metaKey !== undefined) {
+      // A keyed meta keeps its one-line slot while empty and crossfades in place when its kind changes.
+      meta = (
+        <span className={cx(styles.meta, styles.metaSlot, toneClass(item.metaTone))}>
+          <BlurCrossfade contentKey={item.metaKey} className={styles.metaFade}>
+            <span className={styles.metaText}>
+              {item.live && item.meta ? (
+                <ShimmerText size="sm" className={styles.live}>
+                  {item.meta}
+                </ShimmerText>
+              ) : (
+                item.meta
+              )}
+            </span>
+          </BlurCrossfade>
+        </span>
+      );
+    } else if (!item.meta) {
+      return null;
+    } else {
+      meta = <span className={cx(styles.meta, toneClass(item.metaTone))}>{item.meta}</span>;
+    }
+    if (!item.metaHint) return meta;
+    // The row is the trigger: the Tooltip only follows its hover and focus, so meta adds no tab stop.
+    return (
+      <Tooltip content={item.metaHint} open={hintId === item.id} className={styles.metaHint}>
+        {meta}
+      </Tooltip>
+    );
+  }
+
   const hasPrimaryLane = items.some((item) => Boolean(item.primaryAction));
-  const rootClass = cx(styles.root, styles[size], flush && styles.flush, drill && !flush && styles.drill, className);
+  const rootClass = cx(
+    styles.root,
+    styles[size],
+    flush && styles.flush,
+    drill && !flush && styles.drill,
+    className,
+  );
 
   if (items.length === 0) {
     return (
@@ -582,12 +655,24 @@ export function ListView({
                       aria-label={rowName(item)}
                       aria-selected={selectable ? isSelected : undefined}
                       aria-disabled={item.disabled || undefined}
-                      onFocus={() => setFocusedKey(item.id)}
-                      onKeyDown={(event) => onListKeyDown(event, item.id)}
+                      onFocus={(event) => {
+                        setFocusedKey(item.id);
+                        if (item.metaHint && event.target === event.currentTarget) setFocusHint(item.id);
+                      }}
+                      onBlur={item.metaHint ? () => setFocusHint((current) => (current === item.id ? null : current)) : undefined}
+                      onPointerEnter={item.metaHint ? () => setHoverHint(item.id) : undefined}
+                      onPointerLeave={item.metaHint ? () => setHoverHint((current) => (current === item.id ? null : current)) : undefined}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape" && hintId === item.id) {
+                          setHoverHint(null);
+                          setFocusHint(null);
+                        }
+                        onListKeyDown(event, item.id);
+                      }}
                       onClick={(event) => onRowClick(event, item)}
                     >
                       <div
-                        className={cx(styles.row, motion.hoverTint, !item.disabled && motion.press)}
+                        className={cx(styles.row, motion.hoverTint, !item.disabled && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
                       >
@@ -612,7 +697,10 @@ export function ListView({
                           </span>
                         ) : null}
                         {renderBody(item)}
-                        <span className={styles.trail} ref={bindInertControls}>
+                        <span
+                          className={styles.trail}
+                          ref={item.toggle ? bindRowControls(focusedKey === item.id || (focusedKey === null && shown[0] === item.id)) : bindInertControls}
+                        >
                           {item.value ? (
                             <span className={styles.valueStack}>
                               <span className={cx(styles.value, item.valueIcon && styles.valueWithIcon)}>
@@ -623,16 +711,27 @@ export function ListView({
                                 ) : null}
                                 {item.value}
                               </span>
-                              {item.meta ? <span className={cx(styles.meta, toneClass(item.metaTone))}>{item.meta}</span> : null}
+                              {renderMeta(item)}
                               {renderBadge(item)}
                             </span>
                           ) : (
                             <>
-                              {item.meta ? <span className={cx(styles.meta, toneClass(item.metaTone))}>{item.meta}</span> : null}
+                              {renderMeta(item)}
                               {renderBadge(item)}
                             </>
                           )}
                           {renderActions(item)}
+                          {item.toggle ? (
+                            <span className={styles.toggle} onClick={(event) => event.stopPropagation()}>
+                              <Switch
+                                size="sm"
+                                ariaLabel={item.toggle.label}
+                                checked={item.toggle.checked}
+                                disabled={item.disabled || item.toggle.disabled}
+                                onChange={(checked) => onToggle?.(item.id, checked)}
+                              />
+                            </span>
+                          ) : null}
                           {drill ? (
                             <span className={styles.chevron} aria-hidden>
                               <LucideByName name="ChevronRight" size={iconPx} />

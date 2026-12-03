@@ -35,6 +35,14 @@ export interface ListViewAction {
   disabled?: boolean;
 }
 
+/** An on/off kit Switch at the row's end. Its on/off state is the Switch's own; label is its accessible name. */
+export interface ListViewToggle {
+  checked: boolean;
+  /** The Switch's accessible name, e.g. "Daily digest on schedule". */
+  label: string;
+  disabled?: boolean;
+}
+
 /** A small status dot as the leading mark, when there is no avatar or icon. Colour only; the text carries the meaning. */
 export type ListViewDotTone = "neutral" | "success" | "warning" | "danger" | "info";
 
@@ -70,12 +78,28 @@ export interface ListViewItem {
   /** neutral (default) or danger, e.g. "17 days late". The words must still say the problem; colour is never the only signal. */
   metaTone?: ListViewTone;
   /**
+   * The full text behind a short meta, like the exact time behind "in 4 min". Shows in a kit Tooltip while the
+   * row is hovered or has focus (no extra tab stop), and is added to the row's accessible name after meta.
+   */
+  metaHint?: string;
+  /**
+   * Which kind of meta this is, like "next", "paused" or "running". When set, meta keeps a one-line slot in the
+   * trail even while empty, clips with an ellipsis, and crossfades (kit BlurCrossfade) only when the key changes,
+   * so a ticking countdown never fades. With live, meta (not note) shows in ShimmerText.
+   */
+  metaKey?: string;
+  /**
    * Short text at the end of the secondary line, after " · ", e.g. "$500 asked". Read after the secondary line.
    * Use it with noteTone when one part of the line needs weight.
    */
   note?: string;
   /** neutral (default), warning or danger for note. The words must still say it. */
   noteTone?: ListViewTone;
+  /**
+   * The note is live status copy, like "Running": it shows in kit ShimmerText (plain text under reduced motion).
+   * With metaKey, meta is the live copy instead. Default false.
+   */
+  live?: boolean;
   /** neutral (default) or danger for the leading Lucide icon, e.g. a declined payment. The row text must still say it. */
   iconTone?: ListViewTone;
   badge?: string;
@@ -88,6 +112,13 @@ export interface ListViewItem {
    * When set, every entry in actions goes in the kit DropdownMenu after it.
    */
   primaryAction?: ListViewAction;
+  /**
+   * A kit Switch at the row's very end, after the actions; list onToggle gets (itemId, checked). While the
+   * row has focus, Tab reaches its Switch and actions; other rows' controls stay out of the tab order.
+   */
+  toggle?: ListViewToggle;
+  /** The row's text fades to muted, e.g. a paused schedule. The words must still say it. Default false. */
+  muted?: boolean;
 }
 
 export interface ListViewGroup {
@@ -110,7 +141,8 @@ type ListViewOwnedKeys =
   | "role"
   | "tabIndex"
   | "aria-label"
-  | "aria-multiselectable";
+  | "aria-multiselectable"
+  | "onToggle";
 
 /** `ref`, `className` and other attributes land on the root list `<div>` (`role="listbox"`/`"list"`, `aria-label` from `label`). */
 export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, ListViewOwnedKeys> {
@@ -124,6 +156,8 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   interaction?: ListViewInteraction;
   onOpen?: (id: string) => void;
   onAction?: (itemId: string, actionId: string) => void;
+  /** (itemId, checked) => void. Called when a row's toggle Switch changes. */
+  onToggle?: (itemId: string, checked: boolean) => void;
   groups?: ListViewGroup[];
   collapsibleGroups?: boolean;
   empty?: ListViewEmpty;

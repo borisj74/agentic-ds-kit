@@ -1,0 +1,46 @@
+/* ScheduledRuns: a kit Card around a flush kit ListView. Rows, hover, actions and the Switch are ListView's own. */
+/* The status mark: a fixed icon-size cell. BlurCrossfade stacks the old and new icon in it (grid-area 1 / 1),
+   so a state change fades in place and never moves the row. */
+.mark {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+  place-items: center;
+}
+
+/* The Card does not clip (its menus open past its edge), so the last row meets the Card's rounded bottom
+   itself: it takes the Card's inner radius there. The hover wash (row ::before and the gliding layer, which
+   reads the row's radius) and the inset focus ring follow those corners, so nothing paints past the Card
+   and the ring stays whole. */
+.list [role="listitem"]:last-child > :first-child {
+  border-bottom-left-radius: var(--card-inner-radius);
+  border-bottom-right-radius: var(--card-inner-radius);
+}
+
+/* A row does nothing on click (its Switch is its only control), so it never sinks on press: icon, name and
+   meta stay exactly where they are while the Switch is held. */
+.list [role="listitem"] > :first-child:active {
+  transform: none;
+}
+
+/* The focused row draws the kit ring on its inner row (which follows those corners); the browser's own
+   square outline on the item would sit on top of it and poke past the Card's rounded corner. */
+.list [role="listitem"]:focus-visible {
+  outline: none;
+}
+
+/* Skipped is not an AgentStatus: a quiet minus ring, the word says it. */
+.skipped {
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-fg-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

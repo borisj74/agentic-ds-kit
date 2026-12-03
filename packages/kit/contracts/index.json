@@ -887,6 +887,14 @@
     "level": "organism"
   },
   {
+    "id": "scheduledruns",
+    "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result and an on/off Switch, the row's only control. Paused rows say Paused instead of a next run.",
+    "group": "component",
+    "path": "contracts/scheduledruns.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "agentmonitor",
     "intent": "One agent at work: a live clock and running cost lead; finished steps sit in a time strip you can open. Waiting shows the exact action as an ApprovalCard.",
     "group": "component",

@@ -345,6 +345,89 @@ button.body:focus {
   white-space: nowrap;
 }
 
+/* item.metaKey: one line, always there, clipped with an ellipsis; the old and new text share one cell and sit
+   at the end of it, so the swap fades in place and nothing beside it moves. --listview-meta-width (set on the
+   list, e.g. in ch from the longest label) gives every keyed meta one fixed width, so the name column never
+   changes with the state. */
+.metaSlot {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: var(--listview-meta-width, auto);
+  min-width: 0;
+  max-width: 100%;
+  height: calc(var(--type-size-caption) * var(--type-line-body));
+  overflow: hidden;
+}
+
+.metaFade {
+  justify-items: end;
+  min-width: 0;
+}
+
+.metaFade > * {
+  justify-content: flex-end;
+}
+
+.metaText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Running… in the meta slot takes meta's own caption size and line, so the slot never grows. */
+.metaText .live {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* item.metaHint: the Tooltip wrapper around meta keeps meta's place in the trail. */
+.metaHint {
+  flex-shrink: 0;
+}
+
+/* item.toggle: the Switch sits last in the trail, always shown. */
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Pressing the Switch is not a press on the row: the row stays put (no press scale), so nothing in it moves. */
+.row:has(.toggle:active) {
+  transform: none;
+}
+
+/* item.muted: the row's words fade to muted, e.g. a paused schedule; the words still say why. */
+.mutable .primary,
+.mutable .secondary,
+.mutable .leading {
+  transition: color var(--motion-duration-200) var(--motion-interaction-easing);
+}
+
+.muted .primary,
+.muted .secondary,
+.muted .leading {
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mutable .primary,
+  .mutable .secondary,
+  .mutable .leading {
+    transition: none;
+  }
+}
+
+/* item.live: ShimmerText takes the note's own size, line and colour. */
+.note .live {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* item.value: the row's amount on the primary line, with meta and badge under it, right-aligned. */
 .valueStack {
   display: inline-flex;

@@ -162,7 +162,35 @@ export interface KitLabels {
   edited: string;
   /** Input passwordToggle: the eye button. Its aria-pressed says whether the password shows. */
   showPassword: string;
+  /** ScheduledRuns: the Card title and list name. */
+  scheduledRuns: string;
+  /** ScheduledRuns: the count Badge under the title, e.g. "5 schedules". */
+  scheduleCount: (count: number) => string;
+  /** ScheduledRuns: the header Button that calls onCreate. */
+  newSchedule: string;
+  /** ScheduledRuns: the row Switch's accessible name, e.g. "Daily digest on schedule"; on/off is its checked state. */
+  scheduleOn: (name: string) => string;
+  /** ScheduledRuns: the state words on a paused row and on a run in progress. */
+  paused: string;
+  running: string;
+  /** ScheduledRuns: the last result words. */
+  runDone: string;
+  runFailed: string;
+  runSkipped: string;
+  /** ScheduledRuns: the next run at the row end, e.g. "Next in 4 min". `relative` comes from relativeIn. */
+  nextRun: (relative: string) => string;
+  /** ScheduledRuns: the last result with its time, e.g. "Failed 2 h ago". `relative` comes from relativeAgo. */
+  lastRunAt: (result: string, relative: string) => string;
+  /** A time ahead, e.g. "in 4 min". amount is a whole number of unit; 0 means it is due now. */
+  relativeIn: (amount: number, unit: RelativeUnit) => string;
+  /** A time behind, e.g. "2 h ago". amount is a whole number of unit; 0 means just now. */
+  relativeAgo: (amount: number, unit: RelativeUnit) => string;
 }
+
+/** The unit relativeIn and relativeAgo count in. */
+export type RelativeUnit = "second" | "minute" | "hour" | "day";
+
+const RELATIVE_UNIT: Record<RelativeUnit, string> = { second: "s", minute: "min", hour: "h", day: "d" };
 
 export const DEFAULT_KIT_LABELS: KitLabels = {
   close: "Close",
@@ -262,6 +290,19 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   optional: "Optional",
   edited: "Edited",
   showPassword: "Show password",
+  scheduledRuns: "Scheduled runs",
+  scheduleCount: (count) => (count === 1 ? "1 schedule" : `${count} schedules`),
+  newSchedule: "New schedule",
+  scheduleOn: (name) => `${name} on schedule`,
+  paused: "Paused",
+  running: "Running…",
+  runDone: "Done",
+  runFailed: "Failed",
+  runSkipped: "Skipped",
+  nextRun: (relative) => `Next ${relative}`,
+  lastRunAt: (result, relative) => `${result} ${relative}`,
+  relativeIn: (amount, unit) => (amount <= 0 ? "any moment" : `in ${amount} ${RELATIVE_UNIT[unit]}`),
+  relativeAgo: (amount, unit) => (amount <= 0 ? "just now" : `${amount} ${RELATIVE_UNIT[unit]} ago`),
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

@@ -545,7 +545,7 @@ Clients with Skills over MCP (MCP 2026-07-28, such as Claude Code) also get the 
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `list_components` | `detail`, `kind` (`component`, `block`), `level` (`atom`, `molecule`, `organism`, `block`), `limit`, `offset`; all optional | Summary rows (id, name, kind, level, first sentence of the purpose) by default; `detail: "full"` adds the category and the whole purpose |
+| `list_components` | `detail`, `kind` (`component`, `block`), `level` (`atom`, `molecule`, `organism`, `block`), `limit`, `offset`; all optional | Summary rows (id, name, kind for blocks and screens only, level, first sentence of the purpose) by default; `detail: "full"` adds the category and the whole purpose |
 | `get_component` | `name` | Kind, level, props, variants, must and doNot rules, tokens used, an import line, and a usage example |
 | `search_components` | `query` | Components whose name, purpose, or contract keywords match (rows include level) |
 | `get_tokens` | `group` (`color`, `type`, `space`, `radius`, `grid`), `detail`, `limit`, `offset`; all optional | Name, group and value (dark too for color) by default; `detail: "full"` adds the usage note, useWhen and doNot |

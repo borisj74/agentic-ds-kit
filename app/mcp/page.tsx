@@ -29,7 +29,7 @@ const TOOL_ROWS = [
   {
     tool: "list_components",
     args: "detail, kind, limit, offset; all optional",
-    returns: "Summary rows (id, name, kind, short purpose) by default; detail full adds category and the whole purpose",
+    returns: "Summary rows (id, name, kind for blocks and screens, level, short purpose) by default; detail full adds category and the whole purpose",
   },
   {
     tool: "get_component",

@@ -27,7 +27,11 @@
     "checkbox",
     "button",
     "empty",
-    "dropdownmenu"
+    "dropdownmenu",
+    "tooltip",
+    "shimmertext",
+    "switch",
+    "blurcrossfade"
   ],
   "props": {
     "items": {
@@ -51,14 +55,18 @@
         "valueIcon": "KitIcon?",
         "meta": "string?",
         "metaTone": "\"neutral\" | \"warning\" | \"danger\"?",
+        "metaHint": "string?",
         "note": "string?",
         "noteTone": "\"neutral\" | \"warning\" | \"danger\"?",
+        "live": "boolean?",
         "iconTone": "\"neutral\" | \"warning\" | \"danger\"?",
         "priority": "\"high\" | \"medium\" | \"low\"?",
-        "primaryAction": "{ id, label, actionLabel?, icon?, danger?, disabled? }?"
+        "primaryAction": "{ id, label, actionLabel?, icon?, danger?, disabled? }?",
+        "toggle": "{ checked, label, disabled? }?",
+        "muted": "boolean?"
       },
       "required": true,
-      "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element. dot is a small status dot as the leading mark when there is no avatar or icon; it is aria-hidden and its tone is added to the row name (Note, Good, Warning, Problem, Info). The primary or secondary text must still say the status. meta is short muted text at the row end, like a relative time, read after the secondary line. priority shows a three-bar marker in the leading slot when there is no avatar or icon (it wins over dot), is aria-hidden, and starts the secondary line with High, Medium or Low, so the word is always visible and in the row name. primaryAction is the row's one verb: an outline kit Button in a fixed 96 lane at the row end; once any row has one, rows without one keep the empty lane, so badges, values and verbs line up across rows. When primaryAction is set, every entry in actions goes in the kit DropdownMenu. At size lg below --grid-breakpoint-sm the primaryAction drops to a full-width line under its row, and below --grid-breakpoint-sm the empty lane on rows without one is hidden at every size. actionLabel on an action is the button's accessible name when the visible label is not enough on its own: visible \"Review\", accessible name \"Review Tax checker\". Start it with the visible label. Leave it out and the button keeps its visible text. value is the row's amount or figure, like \"$2,418.00\", on the right of the primary line in tabular figures; meta and badge stack under it, right-aligned. Format it yourself (currency, units). metaTone danger colours meta, like \"17 days late\"; iconTone danger colours the leading Lucide icon, like a declined payment. warning is for something waiting on someone. valueIcon is a quiet aria-hidden Lucide icon before value, like a level icon next to \"Up to $250\". note ends the secondary line after \" · \", like \"$500 asked\", and noteTone colours only that part. Tones default to neutral, and the words must still say it. avatarTone is passed to the leading Avatar as tone (its fallback tint); left out, the tint is picked from the name."
+      "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element. dot is a small status dot as the leading mark when there is no avatar or icon; it is aria-hidden and its tone is added to the row name (Note, Good, Warning, Problem, Info). The primary or secondary text must still say the status. meta is short muted text at the row end, like a relative time, read after the secondary line. priority shows a three-bar marker in the leading slot when there is no avatar or icon (it wins over dot), is aria-hidden, and starts the secondary line with High, Medium or Low, so the word is always visible and in the row name. primaryAction is the row's one verb: an outline kit Button in a fixed 96 lane at the row end; once any row has one, rows without one keep the empty lane, so badges, values and verbs line up across rows. When primaryAction is set, every entry in actions goes in the kit DropdownMenu. At size lg below --grid-breakpoint-sm the primaryAction drops to a full-width line under its row, and below --grid-breakpoint-sm the empty lane on rows without one is hidden at every size. actionLabel on an action is the button's accessible name when the visible label is not enough on its own: visible \"Review\", accessible name \"Review Tax checker\". Start it with the visible label. Leave it out and the button keeps its visible text. value is the row's amount or figure, like \"$2,418.00\", on the right of the primary line in tabular figures; meta and badge stack under it, right-aligned. Format it yourself (currency, units). metaTone danger colours meta, like \"17 days late\"; iconTone danger colours the leading Lucide icon, like a declined payment. warning is for something waiting on someone. valueIcon is a quiet aria-hidden Lucide icon before value, like a level icon next to \"Up to $250\". note ends the secondary line after \" · \", like \"$500 asked\", and noteTone colours only that part. Tones default to neutral, and the words must still say it. avatarTone is passed to the leading Avatar as tone (its fallback tint); left out, the tint is picked from the name. metaHint is the full text behind a short meta, like the exact time behind \"in 4 min\": it shows in a kit Tooltip while the row is hovered or has focus, with no tab stop of its own, and is read in the row name after meta. live shows note in kit ShimmerText for live status copy like \"Running\" (plain text under prefers-reduced-motion). metaKey names which kind of meta this is (\"next\", \"paused\", \"running\"): the meta keeps a one-line slot even while empty, clips with an ellipsis, and crossfades (kit BlurCrossfade) only when the key changes, so a ticking countdown never fades and the row never moves; set --listview-meta-width on the list to give every keyed meta one fixed width, so the name column never changes with the state; with metaKey, live shimmers meta instead of note. All three are off by default and change nothing when left out. toggle puts a kit Switch (sm) at the row end, after the actions, named by toggle.label; onToggle gets (itemId, checked). While a row with a toggle is the focused row, Tab reaches its Switch and actions and then leaves the list; other rows keep their controls out of the tab order, and arrow keys still move between rows. Pressing the Switch does not press the row, so the row never sinks under it. muted fades the row text to muted (a paused schedule); the words must still say it."
     },
     "label": {
       "type": "string",
@@ -119,6 +127,11 @@
       "type": "function",
       "required": false,
       "note": "(itemId: string, actionId: string) => void"
+    },
+    "onToggle": {
+      "type": "function",
+      "required": false,
+      "note": "(itemId, checked) => void. A row's toggle Switch changed."
     },
     "groups": {
       "type": "array",
@@ -211,7 +224,7 @@
       "interaction=drill makes the row body a button and exposes a trailing chevron; Enter opens, Space selects when selection is on",
       "Grouped rows sit in role=group labelled by the header; collapsible headers are buttons with aria-expanded",
       "When items is empty, kit Empty is rendered (title required) and the list keeps its accessible name",
-      "Keyboard: Up/Down move among visible rows and collapsible headers; Home/End; Space/Enter activate; trailing actions and checkboxes are not in the tab order",
+      "Keyboard: Up/Down move among visible rows and collapsible headers; Home/End; Space/Enter activate; trailing actions and checkboxes are not in the tab order, except in a row with a toggle: while it is the focused row, Tab moves to its Switch and actions, then out of the list",
       "truncate clips visually only: the row's accessible name and the title attribute keep the full primary and secondary text",
       "dot is aria-hidden and its tone (Note, Good, Warning, Problem, Info) joins the row name; meta is part of the row name",
       "priority bars are aria-hidden; the priority word is visible at the start of the secondary line and in the row name",
@@ -246,7 +259,10 @@
     "Do not put an amount in meta or badge; use value",
     "Do not use metaTone or iconTone danger as the only sign of a problem; the words must say it",
     "Do not use valueIcon without value, or as the only way to tell values apart; the value words must say it",
-    "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it"
+    "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it",
+    "Do not use metaHint for text the row does not already sum up in meta, or live for anything but a status that is happening now",
+    "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection",
+    "Do not change metaKey on every tick; key the kind of meta, not its text"
   ],
   "snippet": "<ListView label=\"Agents\" items={[{ id: 'tax', primary: 'Tax checker', secondary: 'Failed · 3 of 44 timed out', primaryAction: { id: 'review', label: 'Review', actionLabel: 'Review Tax checker' } }]} onAction={(id, action) => open(id, action)} />"
 }

@@ -123,6 +123,7 @@ export * from "../ui/RunDetail";
 export * from "../ui/RunHandoffsScreen";
 export * from "../ui/RunLanes";
 export * from "../ui/RunningNow";
+export * from "../ui/ScheduledRuns";
 export * from "../ui/Scoreboard";
 export * from "../ui/Scorecard";
 export * from "../ui/Section";
@@ -190,5 +191,5 @@ export { ICON_STROKE, ICON_STROKE_STRONG } from "../lib/icon";
 export { ThemeScopeProvider, useThemeScopeMarker } from "../ui/shared/themeScope";
 export type { ThemeScopeValue } from "../ui/shared/themeScope";
 export { KitLabelsProvider, useKitLabels, DEFAULT_KIT_LABELS } from "../ui/shared/labels";
-export type { KitLabels, KitLabelsProviderProps } from "../ui/shared/labels";
+export type { KitLabels, KitLabelsProviderProps, RelativeUnit } from "../ui/shared/labels";
 
