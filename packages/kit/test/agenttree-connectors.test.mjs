@@ -74,10 +74,6 @@ describe("AgentTree running paths", () => {
     const done = { ...tree, status: "done", children: tree.children.map((child) => ({ ...child, status: "done", children: undefined })) };
     assert.deepEqual(logic.runningPaths(done), []);
   });
-
-  test("tint goes to every node on a running path, root left out", () => {
-    assert.deepEqual([...logic.onRunningPath(logic.runningPaths(tree))].sort(), ["api", "b", "ui"]);
-  });
 });
 
 describe("travelling dot", () => {
@@ -179,13 +175,12 @@ describe("dots on every started path", () => {
     assert.match(source, /iterations: opts\.once \? 1 : Infinity/);
   });
 
-  test("dots start one after another, a --motion-duration-150 step apart", () => {
-    const tree = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
-    const lanes = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
-    assert.match(tree, /stagger: msOf\(body, "--motion-duration-150"\)/);
-    assert.equal((tree.match(/delay=\{order\.get\([a-z.]+\)! \* stagger\}/g) ?? []).length, 2);
-    assert.match(lanes, /msOf\(board, "--motion-duration-150"\)/);
-    assert.match(lanes, /<EdgeDot edge=\{edge\} delay=\{index \* stagger\}/);
+  test("dots start only once their whole route is drawn, with no stagger delay", () => {
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    assert.match(source, /const drawn = \(id: string\) => links\.has\(id\) && !undrawn\.has\(id\);/);
+    assert.match(source, /runningPaths\(root, folded\)\.filter\(\(path\) => path\.slice\(1\)\.every\(drawn\)\)/);
+    assert.match(source, /!landsOn\(node\) \|\| !drawn\(link\.id\)/);
+    assert.ok(!/delay=\{/.test(source));
   });
 
   test("done checks wait for the dot, then draw in once; reduced motion shows them", () => {
@@ -237,17 +232,107 @@ describe("AgentTree connectors render", () => {
     assert.ok(out.includes(">Queued<"));
   });
 
-  test("CSS: stroke-dashoffset draw-in, soft tint, motion tokens, off under reduced motion", () => {
+  test("CSS: lines hide on stroke-dashoffset until drawn, take their tone, and show at once under reduced motion", () => {
     const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
-    const body = css.match(/@keyframes tree-draw \{([\s\S]*?)\n\}/)[1];
-    assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"]);
-    assert.match(css, /\.connectorRail\.connectorDrawn \{\s*animation: tree-draw var\(--motion-duration-300\) var\(--motion-ease-out\)/);
-    assert.match(css, /\.connectorBranch\.connectorDrawn \{\s*animation: tree-draw var\(--motion-duration-150\) var\(--motion-ease-out\) var\(--motion-duration-300\)/);
-    assert.match(css, /\.connectorTint \{\s*stroke: var\(--status-info-border\);/);
-    assert.match(css, /\.connectorTint\.connectorOnPath \{\s*opacity: 1;\s*animation: tree-draw var\(--motion-duration-400\)/);
+    assert.match(css, /\.connectors \.connectorLine \{[^}]*stroke-dasharray: 1;\s*stroke-dashoffset: 1;/);
+    assert.match(css, /\.connectors \.connectorDrawn \{\s*stroke-dashoffset: 0;/);
+    assert.match(css, /\.connectors \.connectorQueued \{\s*stroke: var\(--line-default\);/);
+    assert.match(css, /\.connectors \.connectorStarted \{\s*stroke: var\(--status-info-border\);/);
+    assert.match(css, /\.connectors \.connectorFailed \{\s*stroke: var\(--status-danger-border\);/);
+    assert.match(css, /\.item\[data-join="pending"\] \{\s*display: none;/);
+    assert.match(css, /\.item\[data-join="joining"\] > \.row \{\s*opacity: 0;/);
+    // The old mount fade on every row is gone: only joining rows move.
+    assert.ok(!/@keyframes tree-(in|draw)\b|animation: tree-(in|draw)\b/.test(css));
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    assert.match(reduced, /\.connectorRail\.connectorDrawn,\s*\.connectors \.connectorBranch\.connectorDrawn,\s*\.connectors \.connectorTint\.connectorOnPath \{\s*animation: none;/);
+    assert.match(reduced, /\.item\[data-join="pending"\] \{\s*display: flex;/);
+    assert.match(reduced, /\.item\[data-join="joining"\] > \.row \{\s*opacity: 1;/);
+    assert.match(reduced, /\.connectors \.connectorLine \{\s*stroke-dashoffset: 0;/);
     assert.match(reduced, /\.connectorDot \{\s*display: none;/);
+  });
+});
+
+describe("AgentTree row join", () => {
+  test("rows join in tree order, root first; folded branches are not entered", () => {
+    assert.deepEqual(logic.treeOrder(tree), ["root", "r", "scan", "b", "api", "ui", "docs", "t"]);
+    assert.deepEqual(logic.treeOrder(tree, new Set(["b"])), ["root", "r", "scan", "b", "t"]);
+  });
+
+  test("a rail draws at 520px/s, kept between 100ms and 260ms", () => {
+    assert.equal(logic.railDuration(52), 100);
+    assert.equal(logic.railDuration(104), 200);
+    assert.equal(logic.railDuration(1000), 260);
+  });
+
+  test("line tones per segment: each child's rail segment and branch take its own state", () => {
+    const tones = logic.linkTones({
+      id: "root",
+      name: "root",
+      status: "running",
+      children: [
+        { id: "a", name: "a", status: "queued" },
+        { id: "f", name: "f", status: "failed" },
+        { id: "d", name: "d", status: "done" },
+        { id: "q", name: "q", status: "queued" },
+      ],
+    });
+    assert.deepEqual(tones.get("a"), { rail: "queued", branch: "queued" });
+    // A failed child's rail segment is the error colour, even with a started sibling below it.
+    assert.deepEqual(tones.get("f"), { rail: "failed", branch: "failed" });
+    assert.deepEqual(tones.get("d"), { rail: "started", branch: "started" });
+    assert.deepEqual(tones.get("q"), { rail: "queued", branch: "queued" });
+  });
+
+  test("a failed child's rail segment renders with the error colour class", () => {
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    assert.match(source, /failed: styles\.connectorFailed/);
+    assert.match(source, /data-part="rail" className=\{cx\(styles\.connectorLine, TONE\[tone\.rail\]/);
+    const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.connectors \.connectorFailed \{\s*stroke: var\(--status-danger-border\);/);
+  });
+
+  test("colour changes crossfade on a motion token, off under reduced motion", () => {
+    const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.connectors \.connectorLine \{[^}]*transition: stroke var\(--motion-duration-400\) var\(--motion-ease-out\);/);
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    assert.match(reduced, /\.connectors \.connectorLine \{\s*stroke-dashoffset: 0;\s*transition: none;/);
+  });
+
+  test("a child's rail segment starts where the sibling above turns off", () => {
+    const d = logic.linkPaths({ id: "b", x: 16, top: 40, from: 68, y: 116, end: 28, icon: 40 }, 8);
+    assert.equal(d.rail, "M 16 68 V 108");
+    assert.ok(d.whole.startsWith("M 16 40 V 108"));
+  });
+
+  test("each row: space opens on --motion-duration-400 ease-out, rail then branch draw, then the kit blur-rise", () => {
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    const join = source.slice(source.indexOf("async function joinRow"), source.indexOf("interface JoinState"));
+    const at = (text) => {
+      const index = join.indexOf(text);
+      assert.ok(index >= 0, text);
+      return index;
+    };
+    const open = at('{ height: "0px"');
+    const rail = at('for (const part of ["rail", "branch"])');
+    const drawn = at("onDrawn(id);\n  if (!alive()) return;");
+    const rise = at("--motion-enter-blur");
+    assert.ok(open < rail && rail < drawn && drawn < rise);
+    assert.match(join, /duration: msOf\(body, "--motion-duration-400"\), easing: ease/);
+    assert.match(join, /tokenOf\(body, "--motion-ease-out", "ease-out"\)/);
+    assert.match(join, /duration: railDuration\(path\.getTotalLength\(\)\)/);
+    assert.match(join, /duration: msOf\(body, "--motion-enter-duration"\), easing: tokenOf\(body, "--motion-enter-easing"/);
+  });
+
+  test("the next row waits for the one before it; first load plays every shown row, then only new rows", () => {
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    assert.match(source, /while \(queue\.current\.length && alive\.current\) \{\s*await joinRow\(/);
+    assert.match(source, /const fresh = all\.filter\(\(id\) => !join\.seen\.has\(id\)\);/);
+    assert.match(source, /undrawn: new Set\(\[\.\.\.join\.undrawn, \.\.\.fresh\.filter\(\(id\) => shown\.has\(id\)\)\]\)/);
+    assert.match(source, /return reduced \? new Set\(\) : join\.undrawn;/);
+  });
+
+  test("rows render visible on the server: hiding them is client-only", () => {
+    const out = renderToStaticMarkup(React.createElement(AgentTree, { root: tree }));
+    assert.ok(!out.includes("data-join"));
   });
 });
 

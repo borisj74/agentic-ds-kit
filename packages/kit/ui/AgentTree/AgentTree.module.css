@@ -109,38 +109,34 @@
 
 /* Every connector rule is scoped to the overlay svg and its own connector* classes: nothing here
    can match a row or an icon (rows already use .branch, and stroke styles inherit into icons). */
+/* A line is hidden (dash offset 1 of a unit-length path) until its row joins and draws it in
+   (stroke-dashoffset, see joinRow); then it stays drawn. */
 .connectors .connectorLine {
   fill: none;
   stroke-width: var(--border-width-thin);
   stroke-linecap: round;
   stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* A status change crossfades the line to its new colour. */
+  transition: stroke var(--motion-duration-400) var(--motion-ease-out);
 }
 
-.connectors .connectorRail,
-.connectors .connectorBranch {
+.connectors .connectorDrawn {
+  stroke-dashoffset: 0;
+}
+
+/* Colour, per segment: each child's rail segment and branch are grey while it is queued, the pale
+   info tint once it has started, the error border when it failed. */
+.connectors .connectorQueued {
   stroke: var(--line-default);
 }
 
-/* Draw-in once the step starts: the rail grows down, then the turn and branch run in. */
-.connectors .connectorRail.connectorDrawn {
-  animation: tree-draw var(--motion-duration-300) var(--motion-ease-out) both;
-}
-
-.connectors .connectorBranch.connectorDrawn {
-  animation: tree-draw var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
-}
-
-/* Running path: a soft tint draws along the whole link, from the parent down and in, so it flows
-   toward the running agent rather than appearing at once. Leaving the path, it fades out. */
-.connectors .connectorTint {
+.connectors .connectorStarted {
   stroke: var(--status-info-border);
-  opacity: 0;
-  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
 }
 
-.connectors .connectorTint.connectorOnPath {
-  opacity: 1;
-  animation: tree-draw var(--motion-duration-400) var(--motion-ease-out) both;
+.connectors .connectorFailed {
+  stroke: var(--status-danger-border);
 }
 
 /* A done step's check waits for its landing dot, then draws in. Set on the icon by the dot (only on a
@@ -166,8 +162,14 @@
   position: relative;
 }
 
-.item {
-  animation: tree-in var(--motion-duration-200) var(--motion-ease-out);
+/* Row join (see useRowJoin): a new row waits out of the layout until its turn, then its space
+   opens with its content hidden until the lines reach it and it rises in. */
+.item[data-join="pending"] {
+  display: none;
+}
+
+.item[data-join="joining"] > .row {
+  opacity: 0;
 }
 
 .row {
@@ -409,26 +411,6 @@
   }
 }
 
-@keyframes tree-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes tree-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes tree-check {
   from {
     stroke-dashoffset: -12;
@@ -445,15 +427,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item,
-  .running .icon,
-  .connectors .connectorRail.connectorDrawn,
-  .connectors .connectorBranch.connectorDrawn,
-  .connectors .connectorTint.connectorOnPath {
+  .running .icon {
     animation: none;
   }
 
-  .connectors .connectorTint {
+  /* Everything shows at once: rows in place, lines drawn. */
+  .item[data-join="pending"] {
+    display: flex;
+  }
+
+  .item[data-join="joining"] > .row {
+    opacity: 1;
+  }
+
+  .connectors .connectorLine {
+    stroke-dashoffset: 0;
     transition: none;
   }
 

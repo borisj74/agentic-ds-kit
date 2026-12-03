@@ -32,14 +32,52 @@ export function runningPaths(root: AgentTreeNode, folded: ReadonlySet<string> = 
   return paths;
 }
 
-/** Ids on any running path, root left out: their connectors take the running tint. */
-export function onRunningPath(paths: readonly string[][]): Set<string> {
-  return new Set(paths.flatMap((path) => path.slice(1)));
-}
-
-/** A child step has started once it leaves the queue: its connector draws in then. */
+/** A child step has started once it leaves the queue: its line turns from grey to the info tint. */
 export function hasStarted(node: AgentTreeNode): boolean {
   return node.status !== "queued";
+}
+
+/** Node ids in tree order (the order rows join), root first. With `folded`, folded branches are not entered. */
+export function treeOrder(root: AgentTreeNode, folded?: ReadonlySet<string>): string[] {
+  const ids: string[] = [];
+  const walk = (node: AgentTreeNode, isRoot: boolean) => {
+    ids.push(node.id);
+    if (!isRoot && folded?.has(node.id)) return;
+    for (const child of node.children ?? []) walk(child, false);
+  };
+  walk(root, true);
+  return ids;
+}
+
+/** A rail draws down at this pace, in px per second, kept between RAIL_MIN_MS and RAIL_MAX_MS. */
+export const RAIL_SPEED = 520;
+export const RAIL_MIN_MS = 100;
+export const RAIL_MAX_MS = 260;
+
+/** How long a line of `distance` px takes to draw: RAIL_SPEED, clamped. */
+export function railDuration(distance: number): number {
+  return Math.round(Math.min(RAIL_MAX_MS, Math.max(RAIL_MIN_MS, (distance / RAIL_SPEED) * 1000)));
+}
+
+/** A line's colour: grey while its child is queued, the info tint once started, the error border on a failure. */
+export type LinkTone = "queued" | "started" | "failed";
+
+/**
+ * Tones for every child's rail segment and branch. A rail is made of segments, one per child, from
+ * the sibling above's branch point (or the parent's chevron) down to this child's. The segment and
+ * the branch both take the child's own tone.
+ */
+export function linkTones(root: AgentTreeNode): Map<string, { rail: LinkTone; branch: LinkTone }> {
+  const tones = new Map<string, { rail: LinkTone; branch: LinkTone }>();
+  const walk = (node: AgentTreeNode) => {
+    for (const child of node.children ?? []) {
+      const tone: LinkTone = child.status === "failed" ? "failed" : hasStarted(child) ? "started" : "queued";
+      tones.set(child.id, { rail: tone, branch: tone });
+      walk(child);
+    }
+  };
+  walk(root);
+  return tones;
 }
 
 /** One child's connector, measured in the tree body's px. */
@@ -49,6 +87,8 @@ export interface TreeLink {
   x: number;
   /** Bottom of the parent's chevron (or root icon) box, where the rail starts. */
   top: number;
+  /** Where this child's own rail segment starts: the parent's mark, or where the sibling above turns off. */
+  from?: number;
   /** Centre of the child's first row line, where the branch runs in. */
   y: number;
   /** Where the branch stops: inside the child's chevron box, or just before a leaf's icon. */
@@ -62,13 +102,16 @@ export function turnOf(link: TreeLink, radius: number): number {
   return Math.max(0, Math.min(radius, link.y - link.top, link.end - link.x));
 }
 
-/** SVG path data: the rail down from the parent, then the rounded turn and branch into the child. */
+/**
+ * SVG path data: this child's rail segment (down from `from`, or the parent's mark), the rounded turn
+ * and branch into the child, and the whole link from the parent's mark.
+ */
 export function linkPaths(link: TreeLink, radius: number): { rail: string; branch: string; whole: string } {
   const r = turnOf(link, radius);
   const { x, top, y, end } = link;
-  const rail = `M ${x} ${top} V ${y - r}`;
+  const rail = `M ${x} ${link.from ?? top} V ${y - r}`;
   const turn = `Q ${x} ${y} ${x + r} ${y} H ${end}`;
-  return { rail, branch: `M ${x} ${y - r} ${turn}`, whole: `${rail} ${turn}` };
+  return { rail, branch: `M ${x} ${y - r} ${turn}`, whole: `M ${x} ${top} V ${y - r} ${turn}` };
 }
 
 /**
