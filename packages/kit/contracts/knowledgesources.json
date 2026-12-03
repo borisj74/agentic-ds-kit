@@ -50,7 +50,7 @@
         "ready",
         "failed"
       ],
-      "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check and a secondary word, green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent on its own line under the name and detail, which grows in when indexing starts and folds away when it ends; failed shows the reason in place of the detail, in secondary text, so only the status is red."
+      "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check alone, with Ready as hidden text and a Tooltip; green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent on its own line under the name and detail, which grows in when indexing starts and folds away when it ends; failed shows the reason in place of the detail, in secondary text, so only the status is red."
     },
     "onUpload": {
       "type": "function",
@@ -138,10 +138,10 @@
     "element": "article",
     "requirements": [
       "a small kit Card (one even padding) named by its title (aria-label); the compact header row holds an h2 title and a muted status line (\"4 sources · 1 indexing\"); sources are a list named like the Card",
-      "status is an icon plus a word, never colour alone; the icon is aria-hidden",
+      "status is never colour alone: queued, indexing and failed show an icon plus a word; ready shows its muted check only, with \"Ready\" as visually hidden text and as a Tooltip on the check. Status icons are aria-hidden",
       "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"), plus the status line when it changes; progress ticks and the first load are never announced",
       "each indexing bar is a kit Progress named by its source",
-      "Remove is named \"Remove {name}\"; Retry is an icon Button (RotateCcw) with a Retry Tooltip, named \"Retry {name}\"",
+      "row actions are icon-only Buttons, each with an aria-label and a Tooltip: Remove (X while queued or indexing, Trash2 after) is named \"Remove {name}\"; Retry (RotateCcw, Tooltip Retry) is named \"Retry {name}\"",
       "a leaving row is inert and aria-hidden while it folds; after Remove, focus moves to the next row's Remove, else to Add source",
       "adding goes through one Add source Button (quiet at the foot of the list, outline under the Empty) that opens a kit Popover with menu rows (role menu and menuitem; arrow keys, Home, End and Enter). Upload files, Add a website and Connect a folder each show only when their handler is passed. The file input is hidden and out of the tab order; the menu row is the control",
       "Add a website and Connect a folder switch the same panel to a step with a Back icon Button (named Previous); Escape in a step goes back, a second Escape closes. The address field is a kit Input named Website address: Enter adds, an error is text under the field (aria-describedby) that keeps the value, and focus stays in the field",

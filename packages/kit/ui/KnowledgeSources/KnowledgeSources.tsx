@@ -138,23 +138,27 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
           </Tooltip>
         ) : null}
         <span className={cx(styles.state, styles[status])}>
-          <BlurCrossfade contentKey={status} className={styles.mark}>
-            {indexing ? (
-              <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
-            ) : (
-              <AgentStatusIcon
-                status={MARK[status]}
-                size={16}
-                className={cx(status === "ready" && styles.readyMark, draw && motion.strokeDraw, draw && status === "ready" && styles.readySettle)}
-              />
-            )}
-          </BlurCrossfade>
+          {/* Ready shows its check alone; the word is visually hidden and comes back as a tooltip. The
+              Tooltip stays in the tree for every status (off unless ready) so the mark still crossfades. */}
+          <Tooltip content={labels.ready} disabled={status !== "ready"}>
+            <BlurCrossfade contentKey={status} className={styles.mark}>
+              {indexing ? (
+                <CircleDotDashed aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.indexingIcon} />
+              ) : (
+                <AgentStatusIcon
+                  status={MARK[status]}
+                  size={16}
+                  className={cx(status === "ready" && styles.readyMark, draw && motion.strokeDraw, draw && status === "ready" && styles.readySettle)}
+                />
+              )}
+            </BlurCrossfade>
+          </Tooltip>
           {indexing ? (
             <ShimmerText size="sm" className={styles.word}>
               {labels.indexing}
             </ShimmerText>
           ) : (
-            <span className={styles.word}>{statusWord(labels, status)}</span>
+            <span className={status === "ready" ? styles.srOnly : styles.word}>{statusWord(labels, status)}</span>
           )}
         </span>
         <span className={styles.actions}>
