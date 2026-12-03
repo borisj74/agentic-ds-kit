@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -109,6 +110,16 @@ button.groupHeader:focus-visible {
 /* Hover is the shared motion.hoverTint wash (it fades in); a disabled row gets none. */
 .row[data-disabled]:hover::before {
   opacity: 0;
+}
+
+/* With the gliding layer live (shared/glide), it paints the hover wash and glides between rows on
+   hover and keyboard focus; the rows' own wash stays off. Without script the wash above shows. */
+.root[data-glide] .row::before {
+  opacity: 0;
+}
+
+.glide {
+  background-color: var(--surface-muted);
 }
 
 /* Selected: the fill plus a heavier name, so the state never rests on colour alone. Focus keeps its outline ring. */

@@ -220,7 +220,7 @@
       "A selected row shows the fill and a heavier name (flush adds a 2px brand edge), and still sets aria-selected; focus keeps the outline ring",
       "metaTone and iconTone danger are colour only; meta text and the row text must say the problem",
       "valueIcon is aria-hidden; note is part of the row name, after the secondary line, and noteTone is colour only",
-      "Rows fade a hover wash in and sink a little on press (transform and opacity only). No motion under prefers-reduced-motion"
+      "Hover wash: the fill is one decorative layer (aria-hidden) that glides to the row under the pointer or with keyboard focus on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected and focus order are unchanged and the focus ring stays on the row. Rows sink a little on press (transform only). No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

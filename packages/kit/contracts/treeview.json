@@ -125,7 +125,8 @@
       "selection=single uses aria-selected; selection=multiple sets aria-multiselectable and aria-checked (including mixed on branches)",
       "Disabled nodes set aria-disabled and are not selectable",
       "Keyboard: Up/Down move among visible nodes; Left/Right collapse, expand, or move to parent/child; Home/End; Space/Enter select or toggle",
-      "reorderable: drag grip to reorder; Alt+Up/Down swap siblings; Alt+Right nest into folder above; Alt+Left move out; Shift+F10 or grip opens Move menu"
+      "reorderable: drag grip to reorder; Alt+Up/Down swap siblings; Alt+Right nest into folder above; Alt+Left move out; Shift+F10 or grip opens Move menu",
+      "Hover: the fill is one decorative layer (aria-hidden) that glides to the row under the pointer or the treeitem with keyboard focus on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected, aria-expanded and focus order are unchanged and the focus ring stays on the treeitem. Selected and drop-target rows keep their own fill"
     ]
   },
   "doNot": [

@@ -32,6 +32,8 @@
   line-height: var(--type-line-body);
   text-align: start;
   cursor: pointer;
+  /* Positioned so the row paints above the gliding highlight layer. */
+  position: relative;
 }
 
 .item[data-danger] {
@@ -40,6 +42,16 @@
 
 .item[data-active],
 .item:hover:not([aria-disabled="true"]) {
+  background-color: var(--surface-muted);
+}
+
+/* With the gliding highlight live (shared/glide), one layer paints the row fill and glides between
+   rows; the rows stay clear. Without script the row fill above still shows. */
+.menu[data-glide] .item {
+  background-color: transparent;
+}
+
+.glide {
   background-color: var(--surface-muted);
 }
 

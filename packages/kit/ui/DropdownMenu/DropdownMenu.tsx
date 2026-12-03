@@ -34,6 +34,8 @@ import type {
   DropdownMenuProps,
 } from "./DropdownMenu.types";
 import styles from "./DropdownMenu.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 
 export type {
   DropdownMenuProps,
@@ -180,6 +182,8 @@ export function DropdownMenu({
   const panelRef = useRef<HTMLDivElement>(null);
   const subPanelRef = useRef<HTMLDivElement>(null);
   const tagsLayerRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const subGlideRef = useRef<HTMLSpanElement>(null);
   const pendingTagFocus = useRef<number | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [openSubId, setOpenSubId] = useState<string | null>(null);
@@ -838,11 +842,21 @@ export function DropdownMenu({
     onKeyDown: onMenuKeyDown,
   };
 
+  // The highlighted row's fill glides between rows (hover and arrow keys both move the highlight).
+  useGlide({
+    containerRef: panelRef,
+    layerRef: glideRef,
+    target: () => panelRef.current?.querySelector<HTMLElement>(`.${styles.itemHighlighted}`) ?? null,
+  });
+  useGlide({ containerRef: subPanelRef, layerRef: subGlideRef, follow: "[data-id]" });
+  const glideLayer = <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />;
+
   const panel =
     open && mounted && coords
       ? createPortal(
           chrome ? (
             <div {...panelShared}>
+              {glideLayer}
               {header ? (
                 <div id={headerId} className={styles.header}>
                   {header.avatar ? (
@@ -896,6 +910,7 @@ export function DropdownMenu({
             </div>
           ) : (
             <div {...panelShared} id={menuId} role="menu" aria-label={menuLabel}>
+              {glideLayer}
               {menuBody}
             </div>
           ),
@@ -917,6 +932,7 @@ export function DropdownMenu({
             onKeyDown={onSubKeyDown}
             onMouseEnter={() => setOpenSubId(openSubId)}
           >
+            <span ref={subGlideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
             {renderItems(subGroups, true)}
           </div>,
           document.body,

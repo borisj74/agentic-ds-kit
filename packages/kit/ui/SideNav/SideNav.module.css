@@ -242,6 +242,7 @@
 }
 
 .nav {
+  position: relative;
   flex: 1;
   display: grid;
   align-content: start;
@@ -385,12 +386,28 @@
   color: var(--sidenav-item-active-text, var(--text-primary));
 }
 
+/* Open rail with the gliding layers live (shared/glide): the hover fill and the current-page fill
+   are layers that glide between rows, so the rows stay clear. Without script the row fills below
+   still show; the closed rail and the flyout keep their own fills. */
+.hoverLayer {
+  background-color: var(--sidenav-item-hover-background, var(--surface-muted));
+}
+
+.activeLayer {
+  background-color: var(--sidenav-item-active-background, var(--bg-tray));
+}
+
 .root:not(.rootClosed) .itemActive:not(.rootClosed .item),
 .root:not(.rootClosed) .itemActive:not(.rootClosed .item):hover:not(:disabled):not(.itemDisabled),
 .flyout .itemActive,
 .flyout .itemActive:hover:not(:disabled):not(.itemDisabled) {
   background: var(--sidenav-item-active-background, var(--bg-tray));
   color: var(--sidenav-item-active-text, var(--text-primary));
+}
+
+/* After the fills above (same specificity), so the layers win while live. */
+.root:not(.rootClosed) .nav[data-glide] .item:not(.rootClosed .item):is(:hover, .itemActive) {
+  background: transparent;
 }
 
 /* rail-subnav: the parent whose rows fill the sub-nav column takes the hover chip (with aria-expanded). */

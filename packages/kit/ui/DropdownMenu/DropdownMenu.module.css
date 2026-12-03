@@ -205,6 +205,8 @@
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
+  /* Positioned so the row paints above the gliding highlight layer. */
+  position: relative;
 }
 
 .itemsm {
@@ -222,6 +224,16 @@
 
 .item:hover:not([aria-disabled="true"]),
 .itemHighlighted {
+  background-color: var(--bg-tray);
+}
+
+/* With the gliding highlight live (shared/glide), one layer paints the row fill and glides between
+   rows; the rows themselves stay clear. Without script the row fill above still shows. */
+.panel[data-glide] .item {
+  background-color: transparent;
+}
+
+.glide {
   background-color: var(--bg-tray);
 }
 

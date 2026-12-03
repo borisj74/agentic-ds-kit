@@ -657,6 +657,40 @@ function DemoBar({
   );
 }
 
+const GLIDE_ROWS = [
+  { id: "home", label: "Home", icon: "House" },
+  { id: "inbox", label: "Inbox", icon: "Inbox" },
+  { id: "projects", label: "Projects", icon: "Folder" },
+  { id: "reports", label: "Reports", icon: "ChartBar" },
+  { id: "settings", label: "Settings", icon: "Settings" },
+] as const;
+
+/** Rows select in place (onClick), so the current-page fill can glide between them. */
+function GlideBar() {
+  const [current, setCurrent] = useState<string>("home");
+  return (
+    <SideNav.Root aria-label="Glide demo">
+      <SideNav.Header>
+        <SideNav.Brand title="Acme" markIcon="Layers" />
+        <SideNav.Toggle />
+      </SideNav.Header>
+      <SideNav.Nav>
+        <SideNav.Section>
+          {GLIDE_ROWS.map((row) => (
+            <SideNav.Item
+              key={row.id}
+              label={row.label}
+              icon={row.icon}
+              active={row.id === current}
+              onClick={() => setCurrent(row.id)}
+            />
+          ))}
+        </SideNav.Section>
+      </SideNav.Nav>
+    </SideNav.Root>
+  );
+}
+
 export function SideNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [open, setOpen] = useState(true);
@@ -718,6 +752,23 @@ export function SideNavDoc() {
         ) : (
           <DocSearch>
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.fill}>
+                  <Shell side="left">
+                    <GlideBar />
+                  </Shell>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  On the open rail, hover the rows: the hover fill glides between them. Click a row: the current-page fill glides to it. Keyboard focus moves the hover fill the same way and the focus ring stays on the row. The closed rail keeps its icon chips. With reduced motion turned on, both fills jump with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Full nav</h2>
               <div className={demo.exampleCanvas}>

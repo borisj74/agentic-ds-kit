@@ -58,7 +58,8 @@
       "Backspace on an empty query removes the last tag. Each tag remove button removes that value",
       "One trailing chevron button, named Show options or Hide options, opens and closes the list",
       "Escape closes and returns focus to the input",
-      "Must have a Field label or ariaLabel"
+      "Must have a Field label or ariaLabel",
+      "Highlight: the fill is one decorative layer (aria-hidden) that glides to the active option on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected, aria-activedescendant and focus order are unchanged and the focus ring stays on the row"
     ]
   },
   "doNot": [

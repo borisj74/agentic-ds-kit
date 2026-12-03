@@ -51,7 +51,8 @@
       "Clicking a row scrolls to the section and moves focus to it",
       "Arrow keys, Home, and End move between rows",
       "Menu variant: the trigger is a button with aria-expanded. Escape closes and returns focus to the trigger",
-      "Do not point a row at a section that is not on the page"
+      "Do not point a row at a section that is not on the page",
+      "Hover: the fill is one decorative layer (aria-hidden) that glides to the link on hover and keyboard focus (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-current and focus order are unchanged and the focus ring stays on the link. The current section keeps its bar and brand text"
     ]
   },
   "doNot": [

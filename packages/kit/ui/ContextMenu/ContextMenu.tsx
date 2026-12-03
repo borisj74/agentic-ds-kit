@@ -7,6 +7,8 @@ import { useIsClient } from "../shared/useIsClient";
 import { useThemeScopeMarker } from "../shared/themeScope";
 import type { ContextMenuItem, ContextMenuProps } from "./ContextMenu.types";
 import styles from "./ContextMenu.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { ContextMenuItem, ContextMenuProps } from "./ContextMenu.types";
@@ -30,6 +32,13 @@ export function ContextMenu({ items, onSelect, children, ariaLabel = "Actions", 
   const [open, setOpen] = useState(false);
   const [point, setPoint] = useState({ x: 0, y: 0 });
   const [active, setActive] = useState(0);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  // The active row's fill glides between rows (hover and arrow keys both set the active row).
+  useGlide({
+    containerRef: panelRef,
+    layerRef: glideRef,
+    target: () => panelRef.current?.querySelector<HTMLElement>("[data-active]") ?? null,
+  });
   const enabled = items.filter((item) => !item.disabled);
 
   const close = useCallback(() => setOpen(false), []);
@@ -109,6 +118,7 @@ export function ContextMenu({ items, onSelect, children, ariaLabel = "Actions", 
             className={cx(styles.menu, className, scope.fontClassName)}
             onKeyDown={onMenuKey}
           >
+            <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
             {items.map((item) => {
               const index = enabled.findIndex((entry) => entry.id === item.id);
               const isActive = index === active && !item.disabled;

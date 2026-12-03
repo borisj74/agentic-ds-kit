@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -6,6 +7,8 @@
 }
 
 .link {
+  /* Positioned so the link paints above the gliding hover layer. */
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 2.25rem;
@@ -22,6 +25,17 @@
 
 .link:hover,
 .linkActive {
+  background-color: var(--surface-muted);
+}
+
+/* With the gliding hover layer live (shared/glide), hovered links and closed dropdown triggers stay
+   clear and the layer glides between them. The current link and an open trigger keep their fill. */
+.root[data-glide] .link:hover:not(.linkActive),
+.root[data-glide] button[aria-haspopup="menu"]:not([aria-expanded="true"]):hover {
+  background-color: transparent;
+}
+
+.glide {
   background-color: var(--surface-muted);
 }
 

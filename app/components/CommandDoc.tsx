@@ -215,6 +215,21 @@ export function CommandDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                  <Command groups={MASTER_GROUPS} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the rows or press the arrow keys in the search field: one fill glides from row to row instead of jumping. Focus stays in the search field (aria-activedescendant). With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Inline</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewFill} style={PREVIEW_MAX}>
