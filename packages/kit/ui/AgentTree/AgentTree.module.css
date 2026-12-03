@@ -107,44 +107,44 @@
   pointer-events: none;
 }
 
-.rail,
-.branch,
-.tint {
+/* Every connector rule is scoped to the overlay svg and its own connector* classes: nothing here
+   can match a row or an icon (rows already use .branch, and stroke styles inherit into icons). */
+.connectors .connectorLine {
   fill: none;
   stroke-width: var(--border-width-thin);
   stroke-linecap: round;
   stroke-dasharray: 1;
 }
 
-.rail,
-.branch {
+.connectors .connectorRail,
+.connectors .connectorBranch {
   stroke: var(--line-default);
 }
 
 /* Draw-in once the step starts: the rail grows down, then the turn and branch run in. */
-.rail.drawn {
+.connectors .connectorRail.connectorDrawn {
   animation: tree-draw var(--motion-duration-300) var(--motion-ease-out) both;
 }
 
-.branch.drawn {
+.connectors .connectorBranch.connectorDrawn {
   animation: tree-draw var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
 }
 
 /* Running path: a soft tint draws along the whole link, from the parent down and in, so it flows
    toward the running agent rather than appearing at once. Leaving the path, it fades out. */
-.tint {
+.connectors .connectorTint {
   stroke: var(--status-info-border);
   opacity: 0;
   transition: opacity var(--motion-duration-400) var(--motion-ease-out);
 }
 
-.tint.onPath {
+.connectors .connectorTint.connectorOnPath {
   opacity: 1;
   animation: tree-draw var(--motion-duration-400) var(--motion-ease-out) both;
 }
 
 /* The travelling dot: its route is measured, its motion is transform and opacity (shared/travel). */
-.dot {
+.connectors .connectorDot {
   fill: var(--status-info);
   opacity: 0;
 }
@@ -425,17 +425,17 @@
 @media (prefers-reduced-motion: reduce) {
   .item,
   .running .icon,
-  .rail.drawn,
-  .branch.drawn,
-  .tint.onPath {
+  .connectors .connectorRail.connectorDrawn,
+  .connectors .connectorBranch.connectorDrawn,
+  .connectors .connectorTint.connectorOnPath {
     animation: none;
   }
 
-  .tint {
+  .connectors .connectorTint {
     transition: none;
   }
 
-  .dot {
+  .connectors .connectorDot {
     display: none;
   }
 }

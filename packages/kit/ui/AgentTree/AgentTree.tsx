@@ -157,12 +157,12 @@ function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<s
       {[...links.values()].map((link) => {
         const node = nodes.get(link.id);
         const d = linkPaths(link, radius);
-        const drawn = node && hasStarted(node) && styles.drawn;
+        const drawn = node && hasStarted(node) && styles.connectorDrawn;
         return (
           <g key={link.id}>
-            <path className={cx(styles.rail, drawn)} d={d.rail} pathLength={1} />
-            <path className={cx(styles.branch, drawn)} d={d.branch} pathLength={1} />
-            <path className={cx(styles.tint, active.has(link.id) && styles.onPath)} d={d.whole} pathLength={1} />
+            <path className={cx(styles.connectorLine, styles.connectorRail, drawn)} d={d.rail} pathLength={1} />
+            <path className={cx(styles.connectorLine, styles.connectorBranch, drawn)} d={d.branch} pathLength={1} />
+            <path className={cx(styles.connectorLine, styles.connectorTint, active.has(link.id) && styles.connectorOnPath)} d={d.whole} pathLength={1} />
           </g>
         );
       })}
@@ -170,7 +170,7 @@ function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<s
         ? null
         : paths.map((path) => {
             const points = routeOf(path, links, radius);
-            return points.length ? <TravelDot key={path.join(">")} className={styles.dot} points={points} /> : null;
+            return points.length ? <TravelDot key={path.join(">")} className={styles.connectorDot} points={points} /> : null;
           })}
     </svg>
   );

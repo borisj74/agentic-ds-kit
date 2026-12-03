@@ -317,59 +317,59 @@
 
 /* The base line is neutral; the tone rides on a second line that crossfades in on opacity, so a
    handoff turning running (or waiting) tints over --motion-duration-400 instead of snapping. */
-.edge,
-.edgeTint {
+.connectors .edge,
+.connectors .edgeTint {
   fill: none;
   stroke-width: var(--border-width-thin);
 }
 
-.edge {
+.connectors .edge {
   stroke: var(--text-fg-subtle);
 }
 
-.edgeTint {
+.connectors .edgeTint {
   stroke: currentColor;
   opacity: 0;
   transition: opacity var(--motion-duration-400) var(--motion-ease-out);
 }
 
-.active .edgeTint,
-.attention .edgeTint {
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
   opacity: 1;
 }
 
 /* Draw-in: once the target step starts (it leaves planned), the line draws from the source on a
    unit pathLength, and the arrow tip arrives after it. */
-.default .edge,
-.active .edge,
-.attention .edge,
-.edgeTint {
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .edgeTint {
   stroke-dasharray: 1;
 }
 
-.default .edge,
-.active .edge,
-.attention .edge,
-.active .edgeTint,
-.attention .edgeTint {
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
   animation: run-draw var(--motion-duration-300) var(--motion-ease-out) both;
 }
 
 /* A handoff into running work takes the soft running tint (as AgentTree does) and draws it along the
    line over --motion-duration-400, so the blue flows toward the running step instead of appearing. */
-.active .edgeTint {
+.connectors .active .edgeTint {
   stroke: var(--status-info-border);
   animation: run-draw var(--motion-duration-400) var(--motion-ease-out) both;
 }
 
-.default .edgeTip,
-.active .edgeTip,
-.attention .edgeTip {
+.connectors .default .edgeTip,
+.connectors .active .edgeTip,
+.connectors .attention .edgeTip {
   animation: run-tip var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
 }
 
 /* The travelling dot on a handoff into running work: transform and opacity only (see shared/travel). */
-.travelDot {
+.connectors .travelDot {
   fill: currentColor;
   opacity: 0;
 }
@@ -393,54 +393,54 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .default .edge,
-  .active .edge,
-  .attention .edge,
-  .active .edgeTint,
-  .attention .edgeTint,
-  .default .edgeTip,
-  .active .edgeTip,
-  .attention .edgeTip {
+  .connectors .default .edge,
+  .connectors .active .edge,
+  .connectors .attention .edge,
+  .connectors .active .edgeTint,
+  .connectors .attention .edgeTint,
+  .connectors .default .edgeTip,
+  .connectors .active .edgeTip,
+  .connectors .attention .edgeTip {
     animation: none;
   }
 
-  .edgeTint {
+  .connectors .edgeTint {
     transition: none;
   }
 
-  .travelDot {
+  .connectors .travelDot {
     display: none;
   }
 }
 
-.edgeDot {
+.connectors .edgeDot {
   fill: var(--surface-card);
   stroke: currentColor;
   stroke-width: var(--border-width-thin);
 }
 
-.edgeTip {
+.connectors .edgeTip {
   fill: currentColor;
 }
 
-.default {
+.connectors .default {
   color: var(--text-fg-subtle);
 }
 
-.planned {
+.connectors .planned {
   color: var(--line-strong);
 }
 
-.planned .edge {
+.connectors .planned .edge {
   stroke: currentColor;
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 
-.attention {
+.connectors .attention {
   color: var(--icon-warning);
 }
 
-.active {
+.connectors .active {
   color: var(--icon-brand);
 }
 

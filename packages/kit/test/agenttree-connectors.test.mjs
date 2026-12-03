@@ -181,13 +181,13 @@ describe("AgentTree connectors render", () => {
     const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
     const body = css.match(/@keyframes tree-draw \{([\s\S]*?)\n\}/)[1];
     assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"]);
-    assert.match(css, /\.rail\.drawn \{\s*animation: tree-draw var\(--motion-duration-300\) var\(--motion-ease-out\)/);
-    assert.match(css, /\.branch\.drawn \{\s*animation: tree-draw var\(--motion-duration-150\) var\(--motion-ease-out\) var\(--motion-duration-300\)/);
-    assert.match(css, /\.tint \{\s*stroke: var\(--status-info-border\);/);
-    assert.match(css, /\.tint\.onPath \{\s*opacity: 1;\s*animation: tree-draw var\(--motion-duration-400\)/);
+    assert.match(css, /\.connectorRail\.connectorDrawn \{\s*animation: tree-draw var\(--motion-duration-300\) var\(--motion-ease-out\)/);
+    assert.match(css, /\.connectorBranch\.connectorDrawn \{\s*animation: tree-draw var\(--motion-duration-150\) var\(--motion-ease-out\) var\(--motion-duration-300\)/);
+    assert.match(css, /\.connectorTint \{\s*stroke: var\(--status-info-border\);/);
+    assert.match(css, /\.connectorTint\.connectorOnPath \{\s*opacity: 1;\s*animation: tree-draw var\(--motion-duration-400\)/);
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    assert.match(reduced, /\.rail\.drawn,\s*\.branch\.drawn,\s*\.tint\.onPath \{\s*animation: none;/);
-    assert.match(reduced, /\.dot \{\s*display: none;/);
+    assert.match(reduced, /\.connectorRail\.connectorDrawn,\s*\.connectors \.connectorBranch\.connectorDrawn,\s*\.connectors \.connectorTint\.connectorOnPath \{\s*animation: none;/);
+    assert.match(reduced, /\.connectorDot \{\s*display: none;/);
   });
 });
 
@@ -229,5 +229,47 @@ describe("RunLanes connectors", () => {
   test("contract says what moves", () => {
     const contract = JSON.parse(readFileSync(new URL("../contracts/runlanes.json", import.meta.url), "utf8"));
     assert.ok(contract.a11y.requirements.some((line) => line.startsWith("connectors draw in and the active dot moves, off under prefers-reduced-motion")));
+  });
+});
+
+describe("connector CSS stays on the connector svg", () => {
+  /** Top-level and @media rules as [selector list, declarations]; keyframes are left out. */
+  function rulesOf(css) {
+    const rules = [];
+    const clean = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+    const re = /([^{}]+)\{([^{}]*)\}/g;
+    let match;
+    while ((match = re.exec(clean))) {
+      const selector = match[1].replace(/@media[^{]*\{/g, "").trim();
+      if (selector) rules.push([selector, match[2]]);
+    }
+    return rules;
+  }
+
+  for (const file of ["../ui/AgentTree/AgentTree.module.css", "../ui/RunLanes/RunLanes.module.css"]) {
+    const css = readFileSync(new URL(file, import.meta.url), "utf8");
+    const rules = rulesOf(css);
+
+    test(`${file}: no selector names svg, path, circle, line, polyline or g`, () => {
+      for (const [selector] of rules) {
+        assert.ok(!/(^|[\s>+~,(])(svg|path|circle|line|polyline|g)(?=$|[\s.:>+~,\[)#])/.test(selector), selector);
+      }
+    });
+
+    test(`${file}: every stroke rule is scoped to .connectors`, () => {
+      const strokeRules = rules.filter(([, body]) => /(^|;|\s)stroke(-[a-z]+)?\s*:/.test(body));
+      assert.ok(strokeRules.length > 0);
+      for (const [selector] of strokeRules) {
+        for (const part of selector.split(",")) assert.match(part.trim(), /^\.connectors\s+\./, part.trim());
+      }
+    });
+  }
+
+  test("AgentTree connector paths only use connector* classes, so no row class can style them (or leak into icons)", () => {
+    const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    const connector = source.slice(source.indexOf("<svg className={styles.connectors}"), source.indexOf("</svg>"));
+    const used = [...connector.matchAll(/styles\.([A-Za-z]+)/g)].map((m) => m[1]);
+    assert.ok(used.length > 0);
+    for (const name of used) assert.match(name, /^connector/, name);
   });
 });
