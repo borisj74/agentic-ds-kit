@@ -374,28 +374,6 @@
   opacity: 0;
 }
 
-/* A done card's check waits for its landing dot, then draws in. Set on the card's status icon by the
-   dot (only on a CircleCheck), never by markup, so under reduced motion or without JS the check simply
-   shows. The check is the icon's last child; it draws from its short end (12 covers its length). */
-.checkWait > :last-child {
-  stroke-dasharray: 12;
-  stroke-dashoffset: -12;
-}
-
-.checkDraw > :last-child {
-  stroke-dasharray: 12;
-  animation: run-check var(--motion-duration-300) var(--motion-ease-out) both;
-}
-
-@keyframes run-check {
-  from {
-    stroke-dashoffset: -12;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes run-draw {
   from {
     stroke-dashoffset: 1;
@@ -432,12 +410,6 @@
 
   .connectors .travelDot {
     display: none;
-  }
-
-  .checkWait > :last-child,
-  .checkDraw > :last-child {
-    stroke-dashoffset: 0;
-    animation: none;
   }
 }
 

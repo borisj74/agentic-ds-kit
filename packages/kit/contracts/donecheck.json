@@ -95,7 +95,7 @@
       "the row menu trigger is named \"More actions for check <n>\"",
       "the met-over-total bar has an accessible name (\"2 of 5 checks met\")",
       "verdict changes are announced in a polite live region; checking sets aria-busy",
-      "motion is opacity and transform only, off under prefers-reduced-motion"
+      "motion is opacity and transform, plus a stroke draw when a check turns met or not met live (a first load stays still), off under prefers-reduced-motion"
     ]
   },
   "doNot": [

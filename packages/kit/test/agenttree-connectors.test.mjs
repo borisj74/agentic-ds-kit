@@ -183,18 +183,23 @@ describe("dots on every started path", () => {
     assert.ok(!/delay=\{/.test(source));
   });
 
-  test("done checks wait for the dot, then draw in once; reduced motion shows them", () => {
-    for (const [file, name] of [
-      ["../ui/AgentTree/AgentTree.module.css", "tree-check"],
-      ["../ui/RunLanes/RunLanes.module.css", "run-check"],
-    ]) {
-      const css = readFileSync(new URL(file, import.meta.url), "utf8");
-      assert.match(css, /\.checkWait > :last-child \{\s*stroke-dasharray: 12;\s*stroke-dashoffset: -12;/, file);
-      assert.match(css, new RegExp(`\\.checkDraw > :last-child \\{\\s*stroke-dasharray: 12;\\s*animation: ${name} var\\(--motion-duration-300\\) var\\(--motion-ease-out\\) both;`), file);
-      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))[1];
-      assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"], file);
-      const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-      assert.match(reduced, /\.checkWait > :last-child,\s*\.checkDraw > :last-child \{\s*stroke-dashoffset: 0;\s*animation: none;/, file);
+  test("done checks wait for the dot, then draw in once through the shared stroke draw; reduced motion shows them", () => {
+    const motion = readFileSync(new URL("../ui/shared/motion.module.css", import.meta.url), "utf8");
+    assert.match(motion, /\.strokeWait > :not\(circle\) \{\s*stroke-dasharray: 12;\s*stroke-dashoffset: -12;/);
+    assert.match(motion, /\.strokeDraw > :not\(circle\) \{\s*stroke-dasharray: 12;\s*animation: kit-stroke-draw var\(--motion-duration-300\) var\(--motion-ease-out\) both;/);
+    // The cross's second line starts a beat later.
+    assert.match(motion, /\.strokeDraw > :not\(circle\) ~ :not\(circle\) \{\s*animation-delay: var\(--motion-duration-100\);/);
+    const body = motion.match(/@keyframes kit-stroke-draw \{([\s\S]*?)\n\}/)[1];
+    assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"]);
+    const reduced = motion.slice(motion.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+    assert.match(reduced, /\.strokeWait > :not\(circle\),\s*\.strokeDraw > :not\(circle\) \{\s*stroke-dashoffset: 0;\s*animation: none;/);
+    // AgentTree and RunLanes use the shared classes; no local copy of the draw is left.
+    for (const name of ["AgentTree", "RunLanes"]) {
+      const source = readFileSync(new URL(`../ui/${name}/${name}.tsx`, import.meta.url), "utf8");
+      const css = readFileSync(new URL(`../ui/${name}/${name}.module.css`, import.meta.url), "utf8");
+      assert.match(source, /classList\.add\(motion\.strokeWait\)/, name);
+      assert.match(source, /classList\.replace\(motion\.strokeWait, motion\.strokeDraw\)/, name);
+      assert.doesNotMatch(css, /checkWait|checkDraw|stroke-dashoffset: -12/, name);
     }
   });
 

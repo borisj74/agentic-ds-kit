@@ -173,6 +173,37 @@
   transition-duration: var(--motion-duration-500);
 }
 
+/*
+ * Stroke draw: the inner strokes of a Lucide status mark (the check of CircleCheck, the two lines of
+ * CircleX) draw in like a pen, once, when .strokeDraw is added after a live change. The ring
+ * (circle) stays. Each stroke draws from its short end; 12 covers every stroke's length. A second
+ * stroke starts a beat later. .strokeWait holds the strokes hidden until a draw starts (AgentTree
+ * and RunLanes set it while a dot travels). Add either class only from script on a live change,
+ * never in markup, so a first render, no JS or reduced motion shows the mark at once.
+ */
+.strokeWait > :not(circle) {
+  stroke-dasharray: 12;
+  stroke-dashoffset: -12;
+}
+
+.strokeDraw > :not(circle) {
+  stroke-dasharray: 12;
+  animation: kit-stroke-draw var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+.strokeDraw > :not(circle) ~ :not(circle) {
+  animation-delay: var(--motion-duration-100);
+}
+
+@keyframes kit-stroke-draw {
+  from {
+    stroke-dashoffset: -12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glide,
   .glideOpen,
@@ -200,5 +231,11 @@
 
   .press:active {
     transform: none;
+  }
+
+  .strokeWait > :not(circle),
+  .strokeDraw > :not(circle) {
+    stroke-dashoffset: 0;
+    animation: none;
   }
 }

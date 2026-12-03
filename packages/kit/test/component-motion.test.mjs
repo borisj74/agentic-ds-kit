@@ -39,6 +39,8 @@ let Progress;
 let Tabs;
 let ApprovalCard;
 let NotificationStack;
+let DoneCheck;
+let AgentTrail;
 const mounted = [];
 
 before(async () => {
@@ -57,6 +59,8 @@ before(async () => {
   ({ Tabs } = await import("../dist/ui/Tabs/Tabs.js"));
   ({ ApprovalCard } = await import("../dist/ui/ApprovalCard/ApprovalCard.js"));
   ({ NotificationStack } = await import("../dist/ui/NotificationStack/NotificationStack.js"));
+  ({ DoneCheck } = await import("../dist/ui/DoneCheck/DoneCheck.js"));
+  ({ AgentTrail } = await import("../dist/ui/AgentTrail/AgentTrail.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -443,6 +447,52 @@ describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
     const arrivedRows = [...container.querySelectorAll("[data-arrived]")];
     assert.equal(arrivedRows.length, 1);
     assert.match(arrivedRows[0].textContent, /Invoice paid/);
+  });
+});
+
+describe("Check and cross draw in on a live change", () => {
+  const drawn = (container) => [...container.querySelectorAll("svg")].filter((svg) => /_strokeDraw_/.test(svg.getAttribute("class") ?? ""));
+
+  test("DoneCheck: first load is still; a check that turns met or not met draws its mark once", { skip }, async () => {
+    const at = (a, b) => [
+      { id: "a", text: "Every SKU priced", status: a },
+      { id: "b", text: "Totals match", status: b },
+    ];
+    assert.doesNotMatch(renderToStaticMarkup(h(DoneCheck, { title: "EU prices", criteria: at("met", "not_met") })), /_strokeDraw_/);
+    const container = await mount(h(DoneCheck, { title: "EU prices", criteria: at("met", "checking") }));
+    assert.equal(drawn(container).length, 0);
+    await act(async () => mountedRoot().render(h(DoneCheck, { title: "EU prices", criteria: at("met", "not_met") })));
+    assert.equal(drawn(container).length, 1, "only the row that changed draws");
+    // The next change resets it: the earlier row does not replay.
+    await act(async () => mountedRoot().render(h(DoneCheck, { title: "EU prices", criteria: at("unverified", "not_met") })));
+    assert.equal(drawn(container).length, 0, "unverified has no mark to draw");
+  });
+
+  test("AgentTrail: done and failed markers draw only on a live change, in both variants; rows that arrive rise in", { skip }, async () => {
+    for (const variant of ["rail", "list"]) {
+      const steps = (s2) => [
+        { id: "1", label: "Read auth module", status: "done", duration: "4.1s" },
+        { id: "2", label: "Run unit tests", status: s2 },
+      ];
+      assert.doesNotMatch(renderToStaticMarkup(h(AgentTrail, { title: "Login limit", steps: steps("failed"), variant })), /_strokeDraw_/);
+      const container = await mount(h(AgentTrail, { title: "Login limit", steps: steps("running"), variant }));
+      assert.equal(drawn(container).length, 0, variant);
+      await act(async () => mountedRoot().render(h(AgentTrail, { title: "Login limit", steps: steps("failed"), variant })));
+      assert.equal(drawn(container).length, 1, variant);
+      // A new row that arrives already done rises in, but has no change to draw.
+      const more = [...steps("failed"), { id: "3", label: "Retry tests", status: "done" }];
+      await act(async () => mountedRoot().render(h(AgentTrail, { title: "Login limit", steps: more, variant })));
+      assert.equal(drawn(container).length, 0, variant);
+      assert.equal(container.querySelectorAll("[data-arrived]").length, 1, variant);
+    }
+  });
+
+  test("AgentTrail rows that arrive rise out of the enter blur; reduced motion turns it off", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/AgentTrail/AgentTrail.module.css", import.meta.url), "utf8");
+    const frames = css.match(/@keyframes trail-arrive \{([\s\S]*?)\n\}/)[1];
+    assert.match(frames, /opacity: 0;\s*filter: blur\(var\(--motion-enter-blur\)\);\s*transform: translateY\(var\(--space-1\)\);/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.step\[data-arrived\],\s*\.listStep\[data-arrived\] \{\s*animation: none;/);
   });
 });
 
