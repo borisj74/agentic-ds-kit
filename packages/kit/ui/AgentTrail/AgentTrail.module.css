@@ -418,3 +418,10 @@
   --blur-crossfade-duration: var(--motion-enter-duration);
   --blur-crossfade-easing: var(--motion-enter-easing);
 }
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

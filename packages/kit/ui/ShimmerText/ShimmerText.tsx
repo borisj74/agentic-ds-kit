@@ -50,6 +50,7 @@ export function ShimmerText({
             key={`${character}-${index}`}
           >
             {character}
+            <span className={styles.glint}>{character}</span>
           </span>
         ))}
       </span>

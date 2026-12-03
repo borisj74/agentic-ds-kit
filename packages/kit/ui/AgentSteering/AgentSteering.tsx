@@ -10,6 +10,8 @@ import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
 import styles from "./AgentSteering.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
@@ -67,7 +69,9 @@ export function AgentSteering({
       </div>
       <span className={cx(styles.status, styles[`status-${status}`])}>
         <span className={styles.dot} aria-hidden="true" />
-        {STATUS_LABEL[status]}
+        <BlurCrossfade contentKey={`${status}|${STATUS_LABEL[status]}`}>
+          {status === "running" ? <ShimmerText className={styles.liveWord}>{STATUS_LABEL[status]}</ShimmerText> : STATUS_LABEL[status]}
+        </BlurCrossfade>
       </span>
       {elapsed ? (
         <span className={styles.elapsed} role="timer" aria-live="off">

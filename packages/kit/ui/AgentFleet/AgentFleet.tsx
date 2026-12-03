@@ -16,6 +16,8 @@ import type {
   AgentFleetSubAgentStatus,
 } from "./AgentFleet.types";
 import styles from "./AgentFleet.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -87,7 +89,9 @@ function StatusDot({ status }: { status: AgentFleetStatus }) {
   return (
     <span className={cx(styles.status, styles[`status-${status}`])}>
       <span className={styles.dot} aria-hidden="true" />
-      {AGENT_LABEL[status]}
+      <BlurCrossfade contentKey={`${status}|${AGENT_LABEL[status]}`}>
+        {status === "running" ? <ShimmerText className={styles.liveWord}>{AGENT_LABEL[status]}</ShimmerText> : AGENT_LABEL[status]}
+      </BlurCrossfade>
     </span>
   );
 }
@@ -295,7 +299,15 @@ function ExpandedCard({
                     Review
                   </Button>
                 ) : null}
-                <span className={styles.subStatus}>{SUB_LABEL[sub.status]}</span>
+                <span className={styles.subStatus}>
+                  <BlurCrossfade contentKey={`${sub.status}|${SUB_LABEL[sub.status]}`}>
+                    {sub.status === "running" ? (
+                      <ShimmerText className={styles.liveWord}>{SUB_LABEL[sub.status]}</ShimmerText>
+                    ) : (
+                      SUB_LABEL[sub.status]
+                    )}
+                  </BlurCrossfade>
+                </span>
                 <span className={styles.subElapsed}>{sub.elapsed ?? ""}</span>
                 <span className={styles.subCost}>{sub.cost ?? ""}</span>
               </li>

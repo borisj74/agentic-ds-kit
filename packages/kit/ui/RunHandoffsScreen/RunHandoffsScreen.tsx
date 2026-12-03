@@ -43,6 +43,8 @@ import type {
   RunHandoffsScreenProps,
 } from "./RunHandoffsScreen.types";
 import styles from "./RunHandoffsScreen.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 
 export type {
   RunHandoff,
@@ -288,11 +290,19 @@ export function RunHandoffsScreen({
         <PageHeader
           title={run.title}
           subtitle={
-            loading
-              ? undefined
-              : noHandoffs
-                ? `${RUN_WORD[run.status]} · Nothing handed on yet`
-                : `${RUN_WORD[run.status]} · ${doneSteps} of ${steps.length} steps done`
+            loading ? undefined : (
+              <>
+                {/* The run word shimmers while it runs (kit ShimmerText) and crossfades to plain text after. */}
+                <BlurCrossfade contentKey={`${run.status}|${RUN_WORD[run.status]}`}>
+                  {run.status === "running" ? (
+                    <ShimmerText className={styles.liveWord}>{RUN_WORD[run.status]}</ShimmerText>
+                  ) : (
+                    RUN_WORD[run.status]
+                  )}
+                </BlurCrossfade>
+                {noHandoffs ? " · Nothing handed on yet" : ` · ${doneSteps} of ${steps.length} steps done`}
+              </>
+            )
           }
           actions={
             <>

@@ -11,10 +11,22 @@
   white-space: pre-wrap;
 }
 
+/* The text itself stays at full opacity in its own colour, so it reads at every frame. */
 .character {
+  position: relative;
   display: inline-block;
-  opacity: 0.45;
-  animation: shimmer-wave var(--shimmer-text-duration) var(--motion-expand-easing) infinite;
+}
+
+/* A brand-coloured copy of each character fades in and out on top, one after another: the sweep.
+   Only this layer's opacity animates. */
+.glint {
+  position: absolute;
+  inset: 0;
+  color: var(--text-brand);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: shimmer-glint var(--shimmer-text-duration) var(--motion-expand-easing) infinite;
   animation-delay: calc(var(--shimmer-text-duration) * var(--shimmer-phase) * -1);
 }
 
@@ -28,10 +40,10 @@
   letter-spacing: var(--type-tracking-heading);
 }
 
-@keyframes shimmer-wave {
+@keyframes shimmer-glint {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0;
   }
 
   50% {
@@ -40,8 +52,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .character {
-    opacity: 1;
+  .glint {
+    display: none;
     animation: none;
   }
 }

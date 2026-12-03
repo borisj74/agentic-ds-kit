@@ -10,6 +10,8 @@ import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { AgentTreeNode, AgentTreeProps, AgentTreeStatus } from "./AgentTree.types";
 import styles from "./AgentTree.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
 import { msOf, tokenOf, TravelDot, useReducedMotion } from "../shared/travel";
 import {
@@ -471,7 +473,15 @@ function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; c
           )}
           {hasChildren && isFolded ? <span className={styles.foldedCount}>{count(node)} agents</span> : null}
         </div>
-        <span className={styles.status}>{STATUS_TEXT[node.status]}</span>
+        <span className={styles.status}>
+          <BlurCrossfade contentKey={`${node.status}|${STATUS_TEXT[node.status]}`}>
+            {node.status === "running" ? (
+              <ShimmerText className={styles.liveWord}>{STATUS_TEXT[node.status]}</ShimmerText>
+            ) : (
+              STATUS_TEXT[node.status]
+            )}
+          </BlurCrossfade>
+        </span>
         <span className={styles.time}>{node.elapsed ?? ""}</span>
         <span className={styles.cost}>
           {rolled ? <span aria-label="total">Σ </span> : null}

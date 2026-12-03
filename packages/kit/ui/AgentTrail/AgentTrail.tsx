@@ -6,6 +6,7 @@ import { AGENT_STATUS_WORD, AgentStatusIcon, type AgentStatus } from "../shared/
 import { cx } from "../shared/cx";
 import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import type { AgentTrailProps, AgentTrailStep, AgentTrailStepStatus } from "./AgentTrail.types";
 import styles from "./AgentTrail.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -20,6 +21,16 @@ const MARK_STATUS: Record<AgentTrailStepStatus, AgentStatus> = {
   pending: "queued",
   failed: "failed",
 };
+
+/** The status word; while the step runs it shimmers (kit ShimmerText) and crossfades to plain text when it stops. */
+function statusWord(status: AgentTrailStepStatus, flipClass: string, liveClass: string) {
+  const word = AGENT_STATUS_WORD[MARK_STATUS[status]];
+  return (
+    <BlurCrossfade className={flipClass} contentKey={`${status}|${word}`}>
+      {status === "running" ? <ShimmerText className={liveClass}>{word}</ShimmerText> : word}
+    </BlurCrossfade>
+  );
+}
 
 // Pending steps leave the time column empty: the queued marker and muted label already say it.
 function meta(step: AgentTrailStep): string | undefined {
@@ -100,8 +111,8 @@ export function AgentTrail({
                 {shown ? (
                   <span className={step.status === "done" ? styles.meta : styles.listWord}>
                     <span className={styles.srOnly}>, </span>
-                    <BlurCrossfade className={styles.flip} contentKey={step.status}>
-                      {shown}
+                    <BlurCrossfade className={styles.flip} contentKey={`${step.status}|${shown}`}>
+                      {step.status === "running" ? <ShimmerText className={styles.liveWord}>{shown}</ShimmerText> : shown}
                     </BlurCrossfade>
                   </span>
                 ) : null}
@@ -166,7 +177,7 @@ export function AgentTrail({
                     </span>
                     <span className={cx(styles.status, styles.statusBlock)}>
                       <span className={styles.srOnly}>, </span>
-                      {AGENT_STATUS_WORD[MARK_STATUS[step.status]]}
+                      {statusWord(step.status, styles.flip, styles.liveWord)}
                     </span>
                     {step.sublabel ? <span className={cx(styles.sublabel, styles.sublabelBlock)}>{step.sublabel}</span> : null}
                   </button>
@@ -178,9 +189,7 @@ export function AgentTrail({
                     {value ? <span className={styles.meta}>{value}</span> : null}
                   </div>
                   <p className={styles.status}>
-                    <BlurCrossfade className={styles.flip} contentKey={step.status}>
-                      {AGENT_STATUS_WORD[MARK_STATUS[step.status]]}
-                    </BlurCrossfade>
+                    {statusWord(step.status, styles.flip, styles.liveWord)}
                   </p>
                   {step.sublabel ? <p className={styles.sublabel}>{step.sublabel}</p> : null}
                 </div>

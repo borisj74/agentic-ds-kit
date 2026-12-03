@@ -134,3 +134,10 @@
     flex-basis: 100%;
   }
 }
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}

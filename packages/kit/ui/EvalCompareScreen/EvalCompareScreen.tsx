@@ -22,6 +22,8 @@ import { nisthaAttr } from "../shared/inspect";
 import { SAMPLE_EVAL_RUN, SAMPLE_EVAL_USER, SAMPLE_EVAL_WORKSPACE } from "./evalCompare.sample";
 import type { EvalCompareDestination, EvalCompareScreenProps } from "./EvalCompareScreen.types";
 import styles from "./EvalCompareScreen.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 
 export type {
   EvalCompareDestination,
@@ -180,15 +182,27 @@ export function EvalCompareScreen({
 
   const liveLabel = promoted ? candidate.label : baseline.label;
   const subtitleParts = [run.dataset, `${baseline.label} live now, ${candidate.label} new`];
-  if (!blocked) subtitleParts.push(running ? "Running" : `${plural(disagree, "case")} disagree`);
   if (promoted) subtitleParts[1] = `${candidate.label} live, ${baseline.label} before`;
+  // While the run runs its word shimmers (kit ShimmerText), then crossfades to the disagreement count.
+  const runWord = running ? "Running" : `${plural(disagree, "case")} disagree`;
+  const subtitle = blocked ? (
+    subtitleParts.join(" · ")
+  ) : (
+    <>
+      {subtitleParts.join(" · ")}
+      {" · "}
+      <BlurCrossfade contentKey={`${running ? "running" : "rest"}|${runWord}`}>
+        {running ? <ShimmerText className={styles.liveWord}>{runWord}</ShimmerText> : runWord}
+      </BlurCrossfade>
+    </>
+  );
 
   const header = (
     <div className={cx("layout-header", styles.header)}>
       <PageHeader
         className={styles.pageHeader}
         title={run.title}
-        subtitle={subtitleParts.join(" · ")}
+        subtitle={subtitle}
         breadcrumbs={[{ label: "Agents", onClick: () => go("agents") }, { label: run.agent }]}
         actions={
           <>

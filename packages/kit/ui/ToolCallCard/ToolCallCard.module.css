@@ -424,3 +424,24 @@ button.head:focus-visible {
     display: flex;
   }
 }
+
+/* Panel summary: Running (shimmer) crossfades to the summary; the text still ellipsizes inside the layer. */
+.summaryFade {
+  display: grid;
+  min-width: 0;
+}
+
+.summaryText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
