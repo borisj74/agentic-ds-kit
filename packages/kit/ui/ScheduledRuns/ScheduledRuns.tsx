@@ -222,6 +222,7 @@ export function ScheduledRuns({
         flush
         truncate="both"
         ref={listRef}
+        className={styles.list}
         style={metaWidth === undefined ? undefined : ({ "--listview-meta-width": `${metaWidth}px` } as CSSProperties)}
         items={items}
         onToggle={onToggle}

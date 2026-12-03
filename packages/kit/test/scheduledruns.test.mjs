@@ -285,3 +285,59 @@ describe("ScheduledRuns layout CSS", () => {
     assert.match(text, /text-overflow: ellipsis/);
   });
 });
+
+describe("ScheduledRuns rows stay inside the Card's corners", () => {
+  const css = readFileSync(new URL("../ui/ScheduledRuns/ScheduledRuns.module.css", import.meta.url), "utf8");
+  const rule = (selector) => {
+    const at = css.indexOf(`${selector} {`);
+    assert.ok(at >= 0, `missing ${selector}`);
+    return css.slice(at, css.indexOf("}", at));
+  };
+
+  test("the last row takes the Card's inner radius at the bottom, so the hover wash and ring follow it", () => {
+    const last = rule('.list [role="listitem"]:last-child > :first-child');
+    assert.match(last, /border-bottom-left-radius: var\(--card-inner-radius\)/);
+    assert.match(last, /border-bottom-right-radius: var\(--card-inner-radius\)/);
+  });
+
+  test("only the kit ring shows on a focused row, not the browser's square outline", () => {
+    assert.match(rule('.list [role="listitem"]:focus-visible'), /outline: none/);
+  });
+
+  test("the list is not clipped (the fix is the corner radius, so focus rings and menus are never cut)", () => {
+    assert.doesNotMatch(rule('.list [role="listitem"]:last-child > :first-child'), /overflow/);
+    assert.doesNotMatch(css.slice(0, css.indexOf(".srOnly")), /overflow: (hidden|clip)/);
+  });
+});
+
+describe("ScheduledRuns status icons share one silhouette and one centred slot", () => {
+  const states = {
+    idle: { state: "active", nextRunAt: NOW + HOUR },
+    paused: { state: "paused" },
+    running: { state: "running" },
+    done: { state: "active", lastRun: { result: "done", at: NOW } },
+    failed: { state: "active", lastRun: { result: "failed", at: NOW } },
+    skipped: { state: "active", lastRun: { result: "skipped", at: NOW } },
+  };
+  const icon = (extra) => {
+    const html = render(h(ScheduledRuns, { runs: [{ id: "a", name: "Digest", schedule: "Daily", ...extra }], onPause() {}, onResume() {} }));
+    const svg = html.match(/<svg[^>]*>/)[0];
+    return { cls: svg.match(/lucide-([a-z-]+)/g)?.find((c) => c !== "lucide-icon"), w: svg.match(/width="(\d+)"/)[1], h: svg.match(/height="(\d+)"/)[1] };
+  };
+
+  test("every state is a circled 16px Lucide icon (pause is CirclePause, not a bare Pause)", () => {
+    const seen = Object.fromEntries(Object.entries(states).map(([name, extra]) => [name, icon(extra)]));
+    for (const [name, { cls, w, h }] of Object.entries(seen)) {
+      assert.equal(w, "16", name);
+      assert.equal(h, "16", name);
+      assert.match(cls, /^lucide-(circle|loader-circle)/, `${name}: ${cls}`);
+    }
+    assert.equal(seen.paused.cls, "lucide-circle-pause");
+  });
+
+  test("the slot centres whatever icon it holds", () => {
+    const css = readFileSync(new URL("../ui/ScheduledRuns/ScheduledRuns.module.css", import.meta.url), "utf8");
+    const at = css.indexOf(".mark {");
+    assert.match(css.slice(at, css.indexOf("}", at)), /place-items: center/);
+  });
+});

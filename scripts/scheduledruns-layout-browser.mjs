@@ -1,6 +1,7 @@
 /**
- * ScheduledRuns rows never move when the Switch toggles: row height, the status icon cell, the name column
- * (its width too), the meta slot and the Switch stay put through idle → running → done/failed → paused, at 1440 and 390 wide. Only the crossfade
+ * ScheduledRuns rows never move when the Switch toggles: row height, the leading slot and status icon cell,
+ * every status icon's centre (pause, spinner, check, cross), the name and second line (x, y and width), the
+ * meta slot and the Switch stay put through idle → running → done/failed → paused, at 1440 and 390 wide. Only the crossfade
  * changes. The old and new status icons share one cell while they swap.
  * Requires the docs app at SCHEDULED_RUNS_URL (default http://127.0.0.1:43123).
  *
@@ -33,6 +34,9 @@ async function sample(page, name, ms) {
           row: box(r),
           cell: box(cell),
           layers: [...cell.children].filter((c) => c.getAttribute("aria-live") === null).map(box),
+          lead: box(lead),
+          icons: [...cell.querySelectorAll("svg")].map(box),
+          second: box(r.querySelector("[class*=_secondary_]")),
           name: box(r.querySelector("[class*=_primary_]")),
           meta: box(r.querySelector("[class*=_metaSlot_]")),
           sw: box(r.querySelector("[role=switch]")),
@@ -58,8 +62,17 @@ function check(frames, what) {
   for (const [i, f] of frames.entries()) {
     if (f.row.h !== first.row.h) throw new Error(`${what}: row height ${first.row.h} → ${f.row.h} at frame ${i} (${f.label})`);
     // Row height, the icon cell, the name column (width included), the meta slot and the Switch never change.
-    for (const key of ["row", "cell", "name", "meta", "sw"]) {
+    for (const key of ["row", "lead", "cell", "name", "second", "meta", "sw"]) {
       if (!same(f[key], first[key])) throw new Error(`${what}: ${key} moved at frame ${i} (${f.label}): ${JSON.stringify(first[key])} → ${JSON.stringify(f[key])}`);
+    }
+    // Every status icon (check, cross, pause, spinner, skipped) is centred on the same point of its cell,
+    // whatever its own box; a spinning icon's box grows while it turns, its centre does not move.
+    const cx = f.cell.x + f.cell.w / 2;
+    const cy = f.cell.y + f.cell.h / 2;
+    for (const icon of f.icons) {
+      if (Math.abs(icon.x + icon.w / 2 - cx) > 0.5 || Math.abs(icon.y + icon.h / 2 - cy) > 0.5) {
+        throw new Error(`${what}: a status icon is off centre at frame ${i} (${f.label}): ${JSON.stringify(icon)} in ${JSON.stringify(f.cell)}`);
+      }
     }
     for (const layer of f.layers) {
       if (layer.x !== f.cell.x || layer.y !== f.cell.y) throw new Error(`${what}: an icon layer sits outside its cell at frame ${i}`);

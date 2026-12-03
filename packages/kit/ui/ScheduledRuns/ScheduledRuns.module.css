@@ -8,6 +8,21 @@
   place-items: center;
 }
 
+/* The Card does not clip (its menus open past its edge), so the last row meets the Card's rounded bottom
+   itself: it takes the Card's inner radius there. The hover wash (row ::before and the gliding layer, which
+   reads the row's radius) and the inset focus ring follow those corners, so nothing paints past the Card
+   and the ring stays whole. */
+.list [role="listitem"]:last-child > :first-child {
+  border-bottom-left-radius: var(--card-inner-radius);
+  border-bottom-right-radius: var(--card-inner-radius);
+}
+
+/* The focused row draws the kit ring on its inner row (which follows those corners); the browser's own
+   square outline on the item would sit on top of it and poke past the Card's rounded corner. */
+.list [role="listitem"]:focus-visible {
+  outline: none;
+}
+
 /* Skipped is not an AgentStatus: a quiet minus ring, the word says it. */
 .skipped {
   display: block;
