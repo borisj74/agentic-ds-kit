@@ -82,7 +82,11 @@ function lengthOf(node: HTMLElement, name: string): number {
   return value;
 }
 
-/** Every open child's link, read from the rendered rows: chevron slots, icon anchors and group tops. */
+/**
+ * Every open child's link, read from the rendered rows. A rail starts at the bottom of the parent's
+ * chevron (or root icon) box, so it meets the mark. A branch runs to a step inside a child's chevron
+ * box (the glyph's arms start there), or to half a step before a leaf's icon.
+ */
 function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string>): Map<string, TreeLink> {
   const find = (attr: string, id: string) => body.querySelector<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`);
   const gap = lengthOf(body, "--space-1");
@@ -94,10 +98,11 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
   const walk = (node: AgentTreeNode, isRoot: boolean) => {
     const children = node.children ?? [];
     if (!children.length || (!isRoot && folded.has(node.id))) return;
-    const group = find("data-tree-group-of", node.id);
-    const groupAt = group && offsetIn(group, body);
-    const x = isRoot ? centreX(find("data-tree-anchor", node.id)) : centreX(find("data-tree-toggle", node.id));
-    if (!groupAt || x === null) return;
+    const own = find("data-tree-anchor", node.id);
+    const ownAt = own && offsetIn(own, body);
+    const x = isRoot ? centreX(own) : centreX(find("data-tree-toggle", node.id));
+    if (!own || !ownAt || x === null) return;
+    const top = ownAt[1] + own.offsetWidth / 2;
     for (const child of children) {
       const anchor = find("data-tree-anchor", child.id);
       const toggle = find("data-tree-toggle", child.id);
@@ -105,7 +110,7 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
       const toggleAt = toggle && offsetIn(toggle, body);
       if (!anchorAt || !toggleAt) continue;
       const branch = (child.children?.length ?? 0) > 0;
-      links.set(child.id, { id: child.id, x, top: groupAt[1], y: anchorAt[1], end: branch ? toggleAt[0] : anchorAt[0] - gap });
+      links.set(child.id, { id: child.id, x, top, y: anchorAt[1], end: branch ? toggleAt[0] + gap : anchorAt[0] - gap / 2 });
       walk(child, false);
     }
   };
@@ -252,7 +257,7 @@ function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; c
         ) : null}
       </div>
       {hasChildren && !isFolded ? (
-        <ul id={groupId} className={styles.group} data-tree-group-of={node.id}>
+        <ul id={groupId} className={styles.group}>
           {node.children?.map((child) => (
             <Row key={child.id} node={child} depth={depth + 1} ctx={ctx} />
           ))}

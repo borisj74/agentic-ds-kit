@@ -47,11 +47,11 @@ export interface TreeLink {
   id: string;
   /** The parent's rail: x of its chevron (or the root icon) centre. */
   x: number;
-  /** Top of the parent's group, where the rail starts. */
+  /** Bottom of the parent's chevron (or root icon) box, where the rail starts. */
   top: number;
   /** Centre of the child's first row line, where the branch runs in. */
   y: number;
-  /** Where the branch stops: the child's chevron, or just before a leaf's icon. */
+  /** Where the branch stops: inside the child's chevron box, or just before a leaf's icon. */
   end: number;
 }
 
