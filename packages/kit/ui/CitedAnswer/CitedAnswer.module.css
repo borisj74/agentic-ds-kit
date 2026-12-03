@@ -188,7 +188,17 @@
   width: 100%;
 }
 
+/* Positioned so the gliding fill (shared glide layer, first child) sits under the rows. */
+.listWrap {
+  position: relative;
+}
+
+.glide {
+  background-color: var(--primary-subtle);
+}
+
 .list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -218,6 +228,19 @@
 .sourceActive {
   background-color: var(--primary-subtle);
   box-shadow: inset 0 0 0 var(--border-width-thin) var(--primary-subtle-strong);
+}
+
+/* With the gliding fill live, rows drop their own lit and clicked fills; the layer paints them.
+   The clicked row asks the layer for the stronger tint. A missing row keeps its own danger tint over
+   the layer. Without script the fills above show. */
+.listWrap[data-glide] .sourceActive:not(.missing),
+.listWrap[data-glide] .highlight:not(.missing) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.highlight {
+  --glide-fill: var(--primary-subtle-strong);
 }
 
 /* The clicked source keeps the strong primary tint until another mark is clicked; no motion. */

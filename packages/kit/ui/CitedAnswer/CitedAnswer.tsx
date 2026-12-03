@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Bot, ChevronDown, CircleX, ExternalLink, Info, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
@@ -13,12 +13,16 @@ import { useKitLabels } from "../shared/labels";
 import type { Citation, CitedAnswerProps } from "./CitedAnswer.types";
 import styles from "./CitedAnswer.module.css";
 import motion from "../shared/motion.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { CitedAnswerProps, Citation } from "./CitedAnswer.types";
 
 /** The pill shows at most this many site icons. */
 const MAX_FACES = 4;
+/** Leaving a mark or row waits this long before the glow lets go, so moving to the next one glides. */
+const LEAVE_GRACE_MS = 120;
 
 /** The site a source came from: the host part of origin, else the href's host. */
 function siteOf(citation: Citation): string {
@@ -102,8 +106,22 @@ export function CitedAnswer({
   const [innerOpen, setInnerOpen] = useState(() => missingCount > 0);
   const [highlight, setHighlight] = useState<string | null>(null);
   // The citation being pointed at or focused, as a mark or as a row: both glow together.
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActiveNow] = useState<string | null>(null);
+  const leaveTimer = useRef<number | null>(null);
   const open = openSources ?? innerOpen;
+  const listWrapRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  // One fill glides between source rows: it follows the row under the pointer, and otherwise sits on
+  // the row whose mark is pointed at or focused, then on the clicked row. Closed (inert), it hides.
+  useGlide({
+    containerRef: listWrapRef,
+    layerRef: glideRef,
+    follow: `.${styles.source}`,
+    target: () => {
+      const id = active ?? highlight;
+      return id ? document.getElementById(`${base}-cite-${id}`) : null;
+    },
+  });
   const byId = new Map(citations.map((citation) => [citation.id, citation]));
 
   // One icon per site, in citation order.
@@ -129,9 +147,26 @@ export function CitedAnswer({
     onCitationClick?.(id);
   }
 
-  function leave(id: string) {
-    setActive((current) => (current === id ? null : current));
+  function setActive(id: string) {
+    if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = null;
+    setActiveNow(id);
   }
+
+  function leave(id: string) {
+    if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => {
+      leaveTimer.current = null;
+      setActiveNow((current) => (current === id ? null : current));
+    }, LEAVE_GRACE_MS);
+  }
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
 
   // Split "text[1] more[2]" into text and citation marks.
   const parts: ReactNode[] = [];
@@ -226,56 +261,59 @@ export function CitedAnswer({
               </button>
               <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
                 <div className={motion.glideInner}>
-                  <ol id={listId} className={cx(styles.list, open && styles.listOpen)}>
-                    {citations.map((citation: Citation, index) => (
-                      <li
-                        key={citation.id}
-                        id={`${base}-cite-${citation.id}`}
-                        tabIndex={-1}
-                        className={cx(
-                          styles.source,
-                          citation.missing && styles.missing,
-                          highlight === citation.id && styles.highlight,
-                          active === citation.id && styles.sourceActive,
-                        )}
-                        style={{ "--cited-row": index } as CSSProperties}
-                        onPointerEnter={() => setActive(citation.id)}
-                        onPointerLeave={() => leave(citation.id)}
-                      >
-                        <span className={styles.number}>[{citation.id}]</span>
-                        <div className={styles.sourceBody}>
-                          {citation.missing ? (
-                            <>
-                              <span className={cx(styles.title, styles.missingTitle)}>
-                                <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                                Missing: {citation.title}
-                              </span>
-                              <span className={styles.snippet}>{citation.missingReason ?? "Moved or removed after this answer was written."}</span>
-                            </>
-                          ) : (
-                            <>
-                              {citation.href ? (
-                                <a className={cx(styles.title, styles.link)} href={citation.href} target="_blank" rel="noreferrer">
-                                  {citation.title}
-                                  <ExternalLink size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                                  <span className={styles.srOnly}> (opens in a new tab)</span>
-                                </a>
-                              ) : (
-                                <span className={styles.title}>{citation.title}</span>
-                              )}
-                              {citation.origin ? <span className={styles.origin}>{citation.origin}</span> : null}
-                              {/* Only the lit or clicked row tints its cited words, so the list never shouts. */}
-                              <Passage
-                                citation={citation}
-                                className={styles.snippet}
-                                quiet={active !== citation.id && highlight !== citation.id}
-                              />
-                            </>
+                  <div ref={listWrapRef} className={styles.listWrap}>
+                    <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
+                    <ol id={listId} className={cx(styles.list, open && styles.listOpen)}>
+                      {citations.map((citation: Citation, index) => (
+                        <li
+                          key={citation.id}
+                          id={`${base}-cite-${citation.id}`}
+                          tabIndex={-1}
+                          className={cx(
+                            styles.source,
+                            citation.missing && styles.missing,
+                            highlight === citation.id && styles.highlight,
+                            active === citation.id && styles.sourceActive,
                           )}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                          style={{ "--cited-row": index } as CSSProperties}
+                          onPointerEnter={() => setActive(citation.id)}
+                          onPointerLeave={() => leave(citation.id)}
+                        >
+                          <span className={styles.number}>[{citation.id}]</span>
+                          <div className={styles.sourceBody}>
+                            {citation.missing ? (
+                              <>
+                                <span className={cx(styles.title, styles.missingTitle)}>
+                                  <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                  Missing: {citation.title}
+                                </span>
+                                <span className={styles.snippet}>{citation.missingReason ?? "Moved or removed after this answer was written."}</span>
+                              </>
+                            ) : (
+                              <>
+                                {citation.href ? (
+                                  <a className={cx(styles.title, styles.link)} href={citation.href} target="_blank" rel="noreferrer">
+                                    {citation.title}
+                                    <ExternalLink size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                    <span className={styles.srOnly}> (opens in a new tab)</span>
+                                  </a>
+                                ) : (
+                                  <span className={styles.title}>{citation.title}</span>
+                                )}
+                                {citation.origin ? <span className={styles.origin}>{citation.origin}</span> : null}
+                                {/* Only the lit or clicked row tints its cited words, so the list never shouts. */}
+                                <Passage
+                                  citation={citation}
+                                  className={styles.snippet}
+                                  quiet={active !== citation.id && highlight !== citation.id}
+                                />
+                              </>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </div>
               </div>
             </div>

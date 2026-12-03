@@ -199,7 +199,7 @@ describe("CitedAnswer citation hover card and source stack", { skip }, () => {
     assert.doesNotMatch(html, /href="#/, "marks are no longer in-page links");
     assert.match(html, /aria-expanded="false"/);
     assert.match(html, />3 sources · 1 missing</);
-    assert.match(html, /inert=""[^>]*><div[^>]*><ol id="[^"]+-sources"/);
+    assert.match(html, /inert=""[^>]*><div[^>]*><div[^>]*><span[^>]*aria-hidden="true"><\/span><ol id="[^"]+-sources"/, "closed list mounted and inert, gliding fill first");
     assert.match(html, /<mark[^>]*>prorated by the day<\/mark>/);
     assert.match(html, /<img[^>]*src="\/favicon.svg"/);
   });

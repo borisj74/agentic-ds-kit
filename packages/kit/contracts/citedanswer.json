@@ -119,7 +119,7 @@
       "external source links say they open a new tab",
       "a missing source is said in text (\"[n] missing\", \"Missing: title\"), not colour alone",
       "loading uses kit ShimmerText; error is role=alert",
-      "the clicked source stays tinted until another mark is clicked. A mark and its row glow together while either is pointed at or focused",
+      "the clicked source stays tinted until another mark is clicked. One decorative fill (the shared gliding highlight, aria-hidden) glides between source rows: it follows the row under the pointer, else the row whose mark is pointed at or focused, else the clicked row; the mark glows with it. A missing row keeps its danger tint",
       "a missing source keeps its danger tint when its mark is clicked, so the warning stays visible",
       "the list glides open with rows rising in turn and the pill's icons fan on hover; under prefers-reduced-motion it all shows and hides with no motion"
     ]
