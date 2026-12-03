@@ -285,7 +285,10 @@ describe("mcp server", { timeout: 20_000 }, () => {
     assert.equal(summary.page.total, componentIds.length);
     assert.equal(summary.page.next, null);
     for (const row of summary.components) {
-      assert.deepEqual(Object.keys(row).sort(), ["id", "kind", "level", "name", "purpose"]);
+      // kind is left out for plain components, so only blocks and screens carry it.
+      const keys = row.kind ? ["id", "kind", "level", "name", "purpose"] : ["id", "level", "name", "purpose"];
+      assert.deepEqual(Object.keys(row).sort(), keys);
+      assert.notEqual(row.kind, "component");
       assert.ok(row.purpose.length <= 80);
     }
     const blocks = await call("list_components", { kind: "block" });

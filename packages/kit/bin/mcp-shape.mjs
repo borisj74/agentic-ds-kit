@@ -28,7 +28,7 @@ export function paginate(items, { offset = 0, limit } = {}) {
   };
 }
 
-/** list_components: summary rows by default; full keeps every field (category included). Filter by kind and/or level. */
+/** list_components: summary rows by default (kind only when it is block or screen); full keeps every field (category included). Filter by kind and/or level. */
 export function shapeComponents(listed, { detail = "summary", kind, level, offset, limit } = {}) {
   let rows = listed.components;
   if (kind) rows = rows.filter((row) => row.kind === kind);
@@ -37,7 +37,7 @@ export function shapeComponents(listed, { detail = "summary", kind, level, offse
     rows = rows.map(({ id, name, kind: rowKind, level: rowLevel, purpose }) => ({
       id,
       name,
-      kind: rowKind,
+      ...(rowKind && rowKind !== "component" ? { kind: rowKind } : {}),
       level: rowLevel,
       purpose: shortPurpose(purpose),
     }));

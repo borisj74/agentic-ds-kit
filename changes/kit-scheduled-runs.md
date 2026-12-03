@@ -7,3 +7,4 @@
 ### Changed
 
 - **ListView no longer passes a native `onToggle` to its root.** The name now means a row's toggle Switch, `(itemId, checked)`.
+- **MCP `list_components` summary rows leave out `kind` for plain components.** Only blocks and screens carry it; the `kind` filter and `detail: "full"` are unchanged.
