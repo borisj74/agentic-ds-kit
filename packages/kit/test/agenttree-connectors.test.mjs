@@ -202,6 +202,13 @@ describe("RunLanes connectors", () => {
     assert.match(reduced, /\.travelDot \{\s*display: none;/);
   });
 
+  test("a running handoff takes the soft tint and draws it along the line, like AgentTree", () => {
+    const css = readFileSync(new URL("../ui/RunLanes/RunLanes.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.active \.edgeTint \{\s*stroke: var\(--status-info-border\);\s*animation: run-draw var\(--motion-duration-400\) var\(--motion-ease-out\) both;/);
+    // Leaving the running path, the tint fades out on opacity.
+    assert.match(css, /\.edgeTint \{\s*stroke: currentColor;\s*opacity: 0;\s*transition: opacity var\(--motion-duration-400\)/);
+  });
+
   test("planned handoffs keep their dashes: only started lines get a unit pathLength", () => {
     const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     assert.match(source, /pathLength=\{edge\.tone === "planned" \? undefined : 1\}/);

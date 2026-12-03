@@ -355,6 +355,13 @@
   animation: run-draw var(--motion-duration-300) var(--motion-ease-out) both;
 }
 
+/* A handoff into running work takes the soft running tint (as AgentTree does) and draws it along the
+   line over --motion-duration-400, so the blue flows toward the running step instead of appearing. */
+.active .edgeTint {
+  stroke: var(--status-info-border);
+  animation: run-draw var(--motion-duration-400) var(--motion-ease-out) both;
+}
+
 .default .edgeTip,
 .active .edgeTip,
 .attention .edgeTip {
