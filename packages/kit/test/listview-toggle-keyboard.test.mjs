@@ -1,7 +1,7 @@
 /**
  * ListView rows with a toggle: only the focused row's Switch and actions are in the tab order, arrow
  * keys still move between rows, and lists without toggle keep every trailing control out of the tab
- * order. Also ScheduledRuns' Switch and Run now call back. jsdom drives it. Runs against the built kit.
+ * order. Also ScheduledRuns: its Switch is the only row control and calls back. jsdom drives it. Runs against the built kit.
  */
 import assert from "node:assert/strict";
 import { register } from "node:module";
@@ -102,10 +102,10 @@ const ITEMS = [
 
 describe("ListView toggle rows: keyboard", { skip }, () => {
   test("only the focused row's Switch and actions are in the tab order", async () => {
-    await mount(h(ListView, { label: "Runs", items: ITEMS, actionsReveal: "hover" }));
+    await mount(h(ListView, { label: "Runs", items: ITEMS }));
     const [a, b, c] = rows();
     assert.deepEqual([a, b, c].map((row) => row.tabIndex), [0, -1, -1]);
-    assert.deepEqual(tabs(a), [0, 0], "first row: Run now and Switch reachable by Tab");
+    assert.deepEqual(tabs(a), [0, 0], "first row: its action and Switch reachable by Tab");
     assert.deepEqual(tabs(b), [-1, -1]);
     assert.deepEqual(tabs(c), [-1, -1]);
 
@@ -154,27 +154,42 @@ describe("ListView toggle rows: keyboard", { skip }, () => {
   });
 });
 
-describe("ScheduledRuns: Switch and Run now", { skip }, () => {
-  test("Switch pauses and resumes, Run now runs, New schedule calls onCreate", async () => {
+describe("ScheduledRuns: the Switch is the only row control", { skip }, () => {
+  const now = Date.now();
+  const RUNS = [
+    { id: "digest", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: now + 60_000 },
+    { id: "triage", name: "Inbox triage", schedule: "Every 15 seconds", state: "running" },
+    { id: "sweep", name: "Invoice sweep", schedule: "Every hour", state: "paused" },
+  ];
+
+  test("off pauses (also a running row), on resumes; New schedule calls onCreate", async () => {
     const calls = [];
-    const now = Date.now();
     await mount(
       h(ScheduledRuns, {
-        runs: [
-          { id: "digest", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: now + 60_000 },
-          { id: "sweep", name: "Invoice sweep", schedule: "Every hour", state: "paused" },
-        ],
+        runs: RUNS,
         onPause: (id) => calls.push(["pause", id]),
         onResume: (id) => calls.push(["resume", id]),
-        onRunNow: (id) => calls.push(["run", id]),
         onCreate: () => calls.push(["create"]),
       }),
     );
     const byLabel = (label) => document.querySelector(`[aria-label="${label}"]`);
+    assert.equal(byLabel("Inbox triage on schedule").getAttribute("aria-checked"), "true", "a running row is on schedule");
     await act(async () => byLabel("Daily digest on schedule").click());
+    await act(async () => byLabel("Inbox triage on schedule").click());
     await act(async () => byLabel("Invoice sweep on schedule").click());
-    await act(async () => byLabel("Run Daily digest now").click());
     await act(async () => Array.from(document.querySelectorAll("button")).find((b) => b.textContent.trim() === "New schedule").click());
-    assert.deepEqual(calls, [["pause", "digest"], ["resume", "sweep"], ["run", "digest"], ["create"]]);
+    assert.deepEqual(calls, [["pause", "digest"], ["pause", "triage"], ["resume", "sweep"], ["create"]]);
+  });
+
+  test("each row holds one control, the Switch, reachable by Tab only in the focused row", async () => {
+    await mount(h(ScheduledRuns, { runs: RUNS, onPause() {}, onResume() {} }));
+    const [a, b, c] = rows();
+    for (const row of [a, b, c]) {
+      assert.equal(controls(row).length, 1);
+      assert.equal(controls(row)[0].getAttribute("role"), "switch");
+    }
+    assert.deepEqual([a, b, c].map((row) => tabs(row)), [[0], [-1], [-1]]);
+    await act(async () => c.focus());
+    assert.deepEqual([a, b, c].map((row) => tabs(row)), [[-1], [-1], [0]]);
   });
 });

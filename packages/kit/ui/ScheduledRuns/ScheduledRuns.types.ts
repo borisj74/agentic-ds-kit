@@ -35,12 +35,13 @@ export interface ScheduledRunsProps extends Omit<ComponentPropsWithoutRef<"artic
    * times show only after the list mounts in the browser, so server and client render the same markup.
    */
   now?: number;
-  /** (id) => void. The row Switch turned off. With onResume, every row gets a Switch (on = on schedule). */
+  /**
+   * (id) => void. The row Switch turned off: stop any run in progress and set the row to paused. With
+   * onResume, every row gets a Switch (on = on schedule), the row's only control.
+   */
   onPause?: (id: string) => void;
-  /** (id) => void. The row Switch turned on. */
+  /** (id) => void. The row Switch turned on: resume the schedule and start a run now (state running). */
   onResume?: (id: string) => void;
-  /** (id) => void. Each row gets a Run now icon Button, shown on row hover and focus (always on touch). */
-  onRunNow?: (id: string) => void;
   /** () => void. The Card header gets a New schedule Button. */
   onCreate?: () => void;
   /** Card title and list name. Default: KitLabels scheduledRuns ("Scheduled runs"). */

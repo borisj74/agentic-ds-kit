@@ -370,29 +370,10 @@ button.body:focus {
   color: var(--text-muted);
 }
 
-/* actionsReveal hover: inline actions fade in on row hover and on focus in the row, and always show on
-   touch screens. Opacity only, so the lane keeps its width and rows do not shift. */
-.revealActions .actions {
-  opacity: 0;
-  transition: opacity var(--motion-duration-200) var(--motion-interaction-easing);
-}
-
-.revealActions .item:hover .actions,
-.revealActions .item:focus-within .actions {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .revealActions .actions {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mutable .primary,
   .mutable .secondary,
-  .mutable .leading,
-  .revealActions .actions {
+  .mutable .leading {
     transition: none;
   }
 }

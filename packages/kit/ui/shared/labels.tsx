@@ -168,9 +168,6 @@ export interface KitLabels {
   scheduleCount: (count: number) => string;
   /** ScheduledRuns: the header Button that calls onCreate. */
   newSchedule: string;
-  /** ScheduledRuns: the Run now icon Button's tooltip word and its accessible name, e.g. "Run Daily digest now". */
-  runNow: string;
-  runNowFor: (name: string) => string;
   /** ScheduledRuns: the row Switch's accessible name, e.g. "Daily digest on schedule"; on/off is its checked state. */
   scheduleOn: (name: string) => string;
   /** ScheduledRuns: the state words on a paused row and on a run in progress. */
@@ -296,8 +293,6 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   scheduledRuns: "Scheduled runs",
   scheduleCount: (count) => (count === 1 ? "1 schedule" : `${count} schedules`),
   newSchedule: "New schedule",
-  runNow: "Run now",
-  runNowFor: (name) => `Run ${name} now`,
   scheduleOn: (name) => `${name} on schedule`,
   paused: "Paused",
   running: "Running…",

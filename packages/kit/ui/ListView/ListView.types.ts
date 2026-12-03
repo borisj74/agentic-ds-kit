@@ -43,9 +43,6 @@ export interface ListViewToggle {
   disabled?: boolean;
 }
 
-/** always: inline actions always show. hover: they show on row hover and focus, and always on touch. */
-export type ListViewActionsReveal = "always" | "hover";
-
 /** A small status dot as the leading mark, when there is no avatar or icon. Colour only; the text carries the meaning. */
 export type ListViewDotTone = "neutral" | "success" | "warning" | "danger" | "info";
 
@@ -155,11 +152,6 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   onAction?: (itemId: string, actionId: string) => void;
   /** (itemId, checked) => void. Called when a row's toggle Switch changes. */
   onToggle?: (itemId: string, checked: boolean) => void;
-  /**
-   * always (default): inline actions always show. hover: they fade in on row hover and row focus (focus inside
-   * the row too), and always show on touch screens (hover: none). The Switch of item.toggle always shows.
-   */
-  actionsReveal?: ListViewActionsReveal;
   groups?: ListViewGroup[];
   collapsibleGroups?: boolean;
   empty?: ListViewEmpty;

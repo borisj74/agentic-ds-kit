@@ -49,8 +49,7 @@ function startRuns(now: number): ScheduledRun[] {
       id: "scoring",
       name: "Lead scoring",
       schedule: "Every day at 18:00",
-      state: "active",
-      nextRunAt: now + 5 * HOUR + 12 * MINUTE,
+      state: "paused",
       lastRun: { result: "failed", at: now - 40 * MINUTE },
     },
     {
@@ -64,10 +63,13 @@ function startRuns(now: number): ScheduledRun[] {
   ];
 }
 
-/** Lead scoring fails whenever it runs, so the demo shows the cross draw in too. */
+/** Lead scoring fails whenever it runs, so turning it on shows the cross draw in too. */
 const FAILS = "scoring";
 
-/** A run in progress: when it ends, and the next run to go back to (a Run now keeps the schedule). */
+/** How far apart each row's runs are, so a finished run can set the next one. */
+const EVERY: Record<string, number> = { digest: DAY, [LIVE_ID]: LOOP, sweep: HOUR, scoring: DAY, backup: 7 * DAY };
+
+/** A run in progress: when it ends, and the next run it sets. */
 type InFlight = Record<string, { endsAt: number; nextRunAt?: number }>;
 
 /**
@@ -107,7 +109,7 @@ const RUNS_CODE = `runs={[
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
-    title: "Paused — no next run",
+    title: "Paused: no next run",
     about: "A paused row's Switch is off, its text is muted, and it says Paused where the next run was. It keeps its last result.",
     code: `<ScheduledRuns runs={[{ id: "sweep", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun }]} onPause={pause} onResume={resume} />`,
     render: <ScheduledRuns now={FIXED_NOW} runs={FIXED.filter((run) => run.id === "sweep")} onPause={noop} onResume={noop} />,
@@ -119,7 +121,9 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     render: (
       <ScheduledRuns
         now={FIXED_NOW}
-        runs={FIXED.filter((run) => run.id === "scoring" || run.id === "backup")}
+        runs={FIXED.filter((run) => run.id === "scoring" || run.id === "backup").map((run) =>
+          run.id === "scoring" ? { ...run, state: "active" as const, nextRunAt: FIXED_NOW + 9 * HOUR + 4 * MINUTE } : run,
+        )}
         onPause={noop}
         onResume={noop}
       />
@@ -127,21 +131,20 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Running",
-    about: "A run in progress says Running… in ShimmerText, shows no next run and disables its Run now. When it finishes live, its check draws in.",
-    code: `<ScheduledRuns runs={[{ ...run, state: "running" }]} onPause={pause} onResume={resume} onRunNow={runNow} />`,
+    about: "A run in progress says Running… in ShimmerText and shows no next run. When it finishes live, its check or cross draws in. Turning the Switch off stops it.",
+    code: `<ScheduledRuns runs={[{ ...run, state: "running" }]} onPause={pause} onResume={resume} />`,
     render: (
       <ScheduledRuns
         now={FIXED_NOW}
         runs={[{ ...FIXED[1], state: "running" }]}
         onPause={noop}
         onResume={noop}
-        onRunNow={noop}
       />
     ),
   },
   {
     title: "Read only and empty",
-    about: "Without onPause, onResume, onRunNow and onCreate the Card is read only: no Switch, no buttons. With no runs the list shows a kit Empty; pass empty to word it.",
+    about: "Without onPause, onResume and onCreate the Card is read only: no Switch, no buttons. With no runs the list shows a kit Empty; pass empty to word it.",
     code: `<ScheduledRuns runs={runs} />
 <ScheduledRuns runs={[]} empty={{ title: "No scheduled runs", description: "Schedule a task to see it here." }} />`,
     render: (
@@ -169,33 +172,22 @@ export function ScheduledRunsDoc() {
     return () => window.clearInterval(id);
   }, []);
 
-  function update(id: string, change: (run: ScheduledRun, now: number) => ScheduledRun) {
-    const now = Date.now();
-    setDemo((d) => ({ ...d, runs: d.runs.map((run) => (run.id === id ? change(run, now) : run)) }));
-  }
-
+  // Switch off: a run in progress stops with no result, and the row pauses.
   function pause(id: string) {
-    update(id, (run) => ({ ...run, state: "paused" }));
-  }
-
-  function resume(id: string) {
-    update(id, (run, now) => ({
-      ...run,
-      state: "active",
-      nextRunAt: run.nextRunAt && run.nextRunAt > now ? run.nextRunAt : now + (id === LIVE_ID ? LOOP : HOUR),
-    }));
-  }
-
-  function runNow(id: string) {
-    const now = Date.now();
     setDemo((d) => {
-      const run = d.runs.find((r) => r.id === id);
-      if (!run || run.state === "running") return d;
-      return {
-        runs: d.runs.map((r) => (r.id === id ? { ...r, state: "running" as const } : r)),
-        flight: { ...d.flight, [id]: { endsAt: now + RUN_FOR, nextRunAt: run.state === "paused" ? undefined : run.nextRunAt } },
-      };
+      const flight = { ...d.flight };
+      delete flight[id];
+      return { runs: d.runs.map((run) => (run.id === id ? { ...run, state: "paused" as const } : run)), flight };
     });
+  }
+
+  // Switch on: the schedule resumes and a run starts right away.
+  function resume(id: string) {
+    const now = Date.now();
+    setDemo((d) => ({
+      runs: d.runs.map((run) => (run.id === id ? { ...run, state: "running" as const } : run)),
+      flight: { ...d.flight, [id]: { endsAt: now + RUN_FOR, nextRunAt: now + (EVERY[id] ?? HOUR) } },
+    }));
   }
 
   return (
@@ -211,8 +203,8 @@ export function ScheduledRunsDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Inbox triage runs every 15 seconds. Run now on any row (Lead scoring fails), switch a schedule off and on, and
-            hover or focus a row for the exact time.
+            Inbox triage runs every 15 seconds. Switch a schedule on and it runs right away (Lead scoring fails); switch
+            it off and any run stops. Hover or focus a row for the exact time.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -227,7 +219,6 @@ export function ScheduledRunsDoc() {
                       runs={runs}
                       onPause={pause}
                       onResume={resume}
-                      onRunNow={runNow}
                       onCreate={() => setCreated((n) => n + 1)}
                     />
                   </div>
@@ -257,7 +248,6 @@ export function ScheduledRunsDoc() {
   ${RUNS_CODE}
   onPause={pause}
   onResume={resume}
-  onRunNow={runNow}
   onCreate={openNewSchedule}
 />`}
               />

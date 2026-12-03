@@ -132,15 +132,6 @@
       "required": false,
       "note": "(itemId, checked) => void. A row's toggle Switch changed."
     },
-    "actionsReveal": {
-      "type": "enum",
-      "values": [
-        "always",
-        "hover"
-      ],
-      "default": "always",
-      "note": "hover: inline actions fade in on row hover and when focus is in the row, and always show on touch screens (hover: none). The toggle Switch always shows. Opacity only, so rows never shift; no fade under prefers-reduced-motion."
-    },
     "groups": {
       "type": "array",
       "required": false,
@@ -241,8 +232,7 @@
       "A selected row shows the fill and a heavier name (flush adds a 2px brand edge), and still sets aria-selected; focus keeps the outline ring",
       "metaTone and iconTone danger are colour only; meta text and the row text must say the problem",
       "valueIcon is aria-hidden; note is part of the row name, after the secondary line, and noteTone is colour only",
-      "Hover wash: the fill is one decorative layer (aria-hidden) that glides to the row under the pointer or with keyboard focus on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected and focus order are unchanged and the focus ring stays on the row. Rows sink a little on press (transform only). No motion under prefers-reduced-motion",
-      "actionsReveal hover never hides an action from keyboard or touch: focus inside the row and (hover: none) show it"
+      "Hover wash: the fill is one decorative layer (aria-hidden) that glides to the row under the pointer or with keyboard focus on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected and focus order are unchanged and the focus ring stays on the row. Rows sink a little on press (transform only). No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [
@@ -270,8 +260,7 @@
     "Do not use valueIcon without value, or as the only way to tell values apart; the value words must say it",
     "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it",
     "Do not use metaHint for text the row does not already sum up in meta, or live for anything but a status that is happening now",
-    "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection",
-    "Do not use actionsReveal hover for the row's only way to do something people need often; the action must still be in the row name or reachable by Tab"
+    "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection"
   ],
   "snippet": "<ListView label=\"Agents\" items={[{ id: 'tax', primary: 'Tax checker', secondary: 'Failed · 3 of 44 timed out', primaryAction: { id: 'review', label: 'Review', actionLabel: 'Review Tax checker' } }]} onAction={(id, action) => open(id, action)} />"
 }

@@ -2156,8 +2156,7 @@
         "Do not use valueIcon without value, or as the only way to tell values apart; the value words must say it",
         "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it",
         "Do not use metaHint for text the row does not already sum up in meta, or live for anything but a status that is happening now",
-        "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection",
-        "Do not use actionsReveal hover for the row's only way to do something people need often; the action must still be in the row name or reachable by Tab"
+        "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection"
       ],
       "props": {
         "items": {
@@ -2229,15 +2228,6 @@
           "type": "function",
           "required": false,
           "note": "(itemId, checked) => void. A row's toggle Switch changed."
-        },
-        "actionsReveal": {
-          "type": "enum",
-          "values": [
-            "always",
-            "hover"
-          ],
-          "default": "always",
-          "note": "hover: inline actions fade in on row hover and when focus is in the row, and always show on touch screens (hover: none). The toggle Switch always shows. Opacity only, so rows never shift; no fade under prefers-reduced-motion."
         },
         "groups": {
           "type": "array",
@@ -10511,7 +10501,7 @@
     {
       "id": "scheduledruns",
       "group": "component",
-      "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result, Run now and an on/off Switch. Paused rows say Paused instead of a next run.",
+      "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result and an on/off Switch, the row's only control. Paused rows say Paused instead of a next run.",
       "useWhen": [
         "agents or jobs that run on a schedule (\"Weekdays at 9:00\") and people look over, pause or resume",
         "see when each runs next and how its last run ended",
@@ -10532,7 +10522,8 @@
         "Do not use colour as the only sign of a failed or skipped run",
         "Do not render times on the server; pass now or let the list's clock run after mount",
         "Do not use raw hex for status colours",
-        "Do not make New schedule a solid primary Button; it is a ghost header action"
+        "Do not make New schedule a solid primary Button; it is a ghost header action",
+        "Do not add a Run now or other per-row button; turning the Switch on starts a run"
       ],
       "props": {
         "runs": {
@@ -10548,17 +10539,12 @@
         "onPause": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. The row Switch turned off. With onPause or onResume, every row gets a kit Switch named \"<name> on schedule\"; on means on schedule."
+          "note": "(id) => void. The row Switch turned off: stop any run in progress and set the row to paused (it crossfades to Paused, no next run). With onPause or onResume, every row gets a kit Switch named \"<name> on schedule\"; on means on schedule. The Switch is the row's only control."
         },
         "onResume": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. The row Switch turned on."
-        },
-        "onRunNow": {
-          "type": "function",
-          "required": false,
-          "note": "(id) => void. Each row gets a ghost icon Button named \"Run <name> now\", shown on row hover and focus and always on touch; disabled while that run is running. Set the run to running, then to its result: the note shimmers Running…, then the check or cross draws in."
+          "note": "(id) => void. The row Switch turned on: resume the schedule and start a run right away. Set the run to running, then to its result with the new nextRunAt: the note shimmers Running…, then the check or cross draws in."
         },
         "onCreate": {
           "type": "function",

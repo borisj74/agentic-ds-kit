@@ -22,7 +22,6 @@ import { nisthaAttr } from "../shared/inspect";
 
 export type {
   ListViewAction,
-  ListViewActionsReveal,
   ListViewToggle,
   ListViewEmpty,
   ListViewGroup,
@@ -141,7 +140,6 @@ export function ListView({
   onOpen,
   onAction,
   onToggle,
-  actionsReveal = "always",
   groups,
   collapsibleGroups = false,
   empty,
@@ -549,7 +547,6 @@ export function ListView({
     styles[size],
     flush && styles.flush,
     drill && !flush && styles.drill,
-    actionsReveal === "hover" && styles.revealActions,
     className,
   );
 

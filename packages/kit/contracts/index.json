@@ -888,7 +888,7 @@
   },
   {
     "id": "scheduledruns",
-    "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result, Run now and an on/off Switch. Paused rows say Paused instead of a next run.",
+    "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result and an on/off Switch, the row's only control. Paused rows say Paused instead of a next run.",
     "group": "component",
     "path": "contracts/scheduledruns.json",
     "status": "stable",

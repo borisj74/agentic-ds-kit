@@ -115,7 +115,6 @@ describe("scheduledRuns logic", () => {
     assert.equal(l.lastRunAt(l.runFailed, l.relativeAgo(2, "hour")), "Failed 2 h ago");
     assert.equal(l.relativeIn(0, "second"), "any moment");
     assert.equal(l.relativeAgo(0, "second"), "just now");
-    assert.equal(l.runNowFor("Daily digest"), "Run Daily digest now");
     assert.equal(l.scheduleOn("Daily digest"), "Daily digest on schedule");
     assert.equal(l.scheduleCount(1), "1 schedule");
     assert.equal(l.scheduleCount(5), "5 schedules");
@@ -124,7 +123,7 @@ describe("scheduledRuns logic", () => {
 });
 
 describe("ScheduledRuns", () => {
-  const props = { runs: RUNS, onPause() {}, onResume() {}, onRunNow() {}, onCreate() {} };
+  const props = { runs: RUNS, onPause() {}, onResume() {}, onCreate() {} };
 
   test("server markup has no times, whatever now is (no hydration mismatch)", () => {
     const a = render(h(ScheduledRuns, { ...props, now: NOW }));
@@ -163,10 +162,13 @@ describe("ScheduledRuns", () => {
     ]);
   });
 
-  test("Run now per row, named per run, disabled while that run is running", () => {
+  test("the Switch is the only row control: no Run now or other row button", () => {
     const html = render(h(ScheduledRuns, props));
-    for (const name of ["Daily digest", "Invoice sweep", "Backup check"]) assert.match(html, new RegExp(`aria-label="Run ${name} now"`));
-    assert.match(html, /<button[^>]*disabled=""[^>]*aria-label="Run Inbox triage now"|<button[^>]*aria-label="Run Inbox triage now"[^>]*disabled=""/);
+    assert.doesNotMatch(html, /Run .* now|aria-label="Run now"/);
+    const list = html.slice(html.indexOf('role="list"'));
+    const buttons = [...list.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
+    assert.ok(buttons.length > 0);
+    for (const b of buttons) assert.match(b, /role="switch"/, "every button in the rows is a Switch");
   });
 
   test("no handlers: read only, no Switch, no buttons", () => {
@@ -185,40 +187,12 @@ describe("ScheduledRuns", () => {
     const html = render(
       h(
         KitLabelsProvider,
-        { labels: { scheduledRuns: "Geplante Läufe", runNowFor: (n) => `${n} jetzt ausführen`, scheduleOn: (n) => `${n} geplant`, paused: "Angehalten" } },
+        { labels: { scheduledRuns: "Geplante Läufe", scheduleOn: (n) => `${n} geplant`, paused: "Angehalten" } },
         h(ScheduledRuns, props),
       ),
     );
     assert.match(html, />Geplante Läufe</);
-    assert.match(html, /aria-label="Daily digest jetzt ausführen"/);
     assert.match(html, /aria-label="Daily digest geplant"/);
     assert.match(html, /Failed, Angehalten/);
-  });
-});
-
-describe("ListView actionsReveal hover (CSS)", () => {
-  const css = readFileSync(new URL("../ui/ListView/ListView.module.css", import.meta.url), "utf8");
-  const rule = (selector) => {
-    const at = css.indexOf(selector);
-    assert.ok(at >= 0, `missing ${selector}`);
-    return css.slice(at, css.indexOf("}", at));
-  };
-
-  test("actions are hidden only until the row is hovered or has focus inside it", () => {
-    assert.match(rule(".revealActions .actions {"), /opacity: 0/);
-    const shown = rule(".revealActions .item:hover .actions,\n.revealActions .item:focus-within .actions {");
-    assert.match(shown, /opacity: 1/);
-  });
-
-  test("touch screens (hover: none) always show them", () => {
-    const at = css.indexOf("@media (hover: none)");
-    assert.ok(at >= 0);
-    assert.match(css.slice(at, at + 120), /\.revealActions \.actions \{\s*opacity: 1;/);
-  });
-
-  test("reduced motion drops the fade and the muted transition", () => {
-    const at = css.lastIndexOf("@media (prefers-reduced-motion: reduce) {\n  .mutable");
-    assert.ok(at >= 0);
-    assert.match(css.slice(at, at + 200), /\.revealActions \.actions \{\s*transition: none;/);
   });
 });

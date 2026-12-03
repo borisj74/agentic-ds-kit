@@ -26,8 +26,6 @@ export type {
   ScheduledRunsProps,
 } from "./ScheduledRuns.types";
 
-const ACTION_RUN = "run";
-
 /** The list's clock: the controlled `now`, else its own, ticking faster while a run is under two minutes away. */
 function useClock(controlled: number | undefined, runs: readonly ScheduledRun[]): number {
   const [tick, setTick] = useState(() => controlled ?? Date.now());
@@ -67,7 +65,7 @@ function exactTime(at: number): string {
 /**
  * Recurring agent runs in a kit Card: title, count and New schedule in the header, one kit ListView
  * row per run with the schedule in plain words, the next run (exact time on hover or focus of the
- * row), the last result, a Run now icon Button and an on/off Switch. Times render only after mount,
+ * row), the last result and an on/off Switch, the row's only control. Times render only after mount,
  * so server and first client render match.
  */
 export function ScheduledRuns({
@@ -75,7 +73,6 @@ export function ScheduledRuns({
   now: nowProp,
   onPause,
   onResume,
-  onRunNow,
   onCreate,
   label,
   size = "sm",
@@ -147,16 +144,9 @@ export function ScheduledRuns({
       meta,
       metaHint,
       muted: toggleable ? paused : undefined,
-      actions: onRunNow
-        ? [{ id: ACTION_RUN, label: labels.runNow, actionLabel: labels.runNowFor(run.name), icon: "Play", disabled: running }]
-        : undefined,
       toggle: toggleable ? { checked: !paused, label: labels.scheduleOn(run.name) } : undefined,
     };
   });
-
-  function onAction(id: string, actionId: string) {
-    if (actionId === ACTION_RUN) onRunNow?.(id);
-  }
 
   function onToggle(id: string, checked: boolean) {
     if (checked) onResume?.(id);
@@ -185,9 +175,7 @@ export function ScheduledRuns({
         size={size}
         flush
         items={items}
-        onAction={onAction}
         onToggle={onToggle}
-        actionsReveal="hover"
         empty={empty}
       />
       <p className={styles.srOnly} aria-live="polite">
