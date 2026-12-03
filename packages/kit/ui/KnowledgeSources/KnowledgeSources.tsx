@@ -123,6 +123,20 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             </span>
           </span>
         </span>
+        {/* Retry sits before the status on failed rows only, so the status always ends right beside
+            Remove and no row keeps an empty button slot. */}
+        {failed && onRetry ? (
+          <Tooltip content={labels.retry}>
+            <IconButton
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              icon={RETRY_ICON}
+              ariaLabel={labels.retryFile(source.name)}
+              onClick={() => onRetry(source.id)}
+            />
+          </Tooltip>
+        ) : null}
         <span className={cx(styles.state, styles[status])}>
           <BlurCrossfade contentKey={status} className={styles.mark}>
             {indexing ? (
@@ -143,19 +157,7 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             <span className={styles.word}>{statusWord(labels, status)}</span>
           )}
         </span>
-        <span className={cx(styles.actions, onRetry && (onRemove ? styles.actionsPair : styles.actionsRetry))}>
-          {failed && onRetry ? (
-            <Tooltip content={labels.retry}>
-              <IconButton
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                icon={RETRY_ICON}
-                ariaLabel={labels.retryFile(source.name)}
-                onClick={() => onRetry(source.id)}
-              />
-            </Tooltip>
-          ) : null}
+        <span className={styles.actions}>
           {onRemove ? (
             <Tooltip content={labels.removeFile(source.name)}>
               <IconButton

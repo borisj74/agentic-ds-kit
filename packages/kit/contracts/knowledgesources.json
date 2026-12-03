@@ -90,7 +90,7 @@
     "onRetry": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}). Set the source back to queued or indexing at 0; its bar fills again."
+      "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}) just before the status, which stays right beside Remove. Set the source back to queued or indexing at 0; its bar fills again."
     },
     "onRemove": {
       "type": "function",
