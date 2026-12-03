@@ -300,10 +300,6 @@ describe("ScheduledRuns rows stay inside the Card's corners", () => {
     assert.match(last, /border-bottom-right-radius: var\(--card-inner-radius\)/);
   });
 
-  test("only the kit ring shows on a focused row, not the browser's square outline", () => {
-    assert.match(rule('.list [role="listitem"]:focus-visible'), /outline: none/);
-  });
-
   test("the list is not clipped (the fix is the corner radius, so focus rings and menus are never cut)", () => {
     assert.doesNotMatch(rule('.list [role="listitem"]:last-child > :first-child'), /overflow/);
     assert.doesNotMatch(css.slice(0, css.indexOf(".srOnly")), /overflow: (hidden|clip)/);

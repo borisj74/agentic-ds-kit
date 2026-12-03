@@ -23,12 +23,6 @@
   transform: none;
 }
 
-/* The focused row draws the kit ring on its inner row (which follows those corners); the browser's own
-   square outline on the item would sit on top of it and poke past the Card's rounded corner. */
-.list [role="listitem"]:focus-visible {
-  outline: none;
-}
-
 /* Skipped is not an AgentStatus: a quiet minus ring, the word says it. */
 .skipped {
   display: block;
