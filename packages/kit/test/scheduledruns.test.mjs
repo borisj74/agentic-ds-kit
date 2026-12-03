@@ -239,6 +239,25 @@ describe("ScheduledRuns rows keep their shape across states", () => {
   });
 });
 
+describe("ScheduledRuns meta width", () => {
+  test("the slot is sized from Running…, Paused and a next run at its widest", () => {
+    const texts = logic.metaTexts(DEFAULT_KIT_LABELS);
+    for (const text of ["Running…", "Paused", "Next any moment", "Next in 59 min", "Next in 59 s", "Next in 23 h", "Next in 99 d"]) {
+      assert.ok(texts.includes(text), text);
+    }
+  });
+
+  test("follows KitLabels", () => {
+    const texts = logic.metaTexts({ ...DEFAULT_KIT_LABELS, paused: "Vorübergehend angehalten" });
+    assert.ok(texts.includes("Vorübergehend angehalten"));
+  });
+
+  test("no width on the server, so server and first client markup match", () => {
+    const html = render(h(ScheduledRuns, { runs: RUNS, onPause() {}, onResume() {} }));
+    assert.doesNotMatch(html, /--listview-meta-width/);
+  });
+});
+
 describe("ScheduledRuns layout CSS", () => {
   const css = readFileSync(new URL("../ui/ScheduledRuns/ScheduledRuns.module.css", import.meta.url), "utf8");
   const list = readFileSync(new URL("../ui/ListView/ListView.module.css", import.meta.url), "utf8");
@@ -253,6 +272,10 @@ describe("ScheduledRuns layout CSS", () => {
     assert.match(mark, /width: var\(--icon-size-sm\)/);
     assert.match(mark, /height: var\(--icon-size-sm\)/);
     assert.doesNotMatch(mark, /display:/, "must not override BlurCrossfade's inline-grid");
+  });
+
+  test("the keyed meta slot takes one fixed width from --listview-meta-width", () => {
+    assert.match(rule(list, ".metaSlot"), /width: var\(--listview-meta-width, auto\)/);
   });
 
   test("the keyed meta is one line with a fixed height and an ellipsis", () => {

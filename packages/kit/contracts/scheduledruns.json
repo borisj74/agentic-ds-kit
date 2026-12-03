@@ -94,7 +94,7 @@
       "while a row has focus, Tab reaches its Switch (\"<name> on schedule\"), then leaves the list; arrow keys move between rows",
       "result and pause changes are announced once in a polite live region; the countdown is never announced",
       "status is an icon plus a word, never colour alone; failed is also said in words",
-      "motion: the status icon swaps in a fixed icon-size cell and Running…, Paused or the next run swap in one meta slot, both by crossfade in place; row height, the name and the Switch never move. Pausing fades the row to muted, Running… shimmers, a check or cross draws in when a run finishes live (a first load stays still); all off under prefers-reduced-motion"
+      "motion: the status icon swaps in a fixed icon-size cell and Running…, Paused or the next run swap in one meta slot, both by crossfade in place. The meta slot is as wide as the widest of those texts in every row (measured after mount), so row height, the name column and the Switch never move. Pausing fades the row to muted, Running… shimmers, a check or cross draws in when a run finishes live (a first load stays still); all off under prefers-reduced-motion"
     ]
   },
   "doNot": [

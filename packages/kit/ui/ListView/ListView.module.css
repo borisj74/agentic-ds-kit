@@ -346,10 +346,13 @@ button.body:focus {
 }
 
 /* item.metaKey: one line, always there, clipped with an ellipsis; the old and new text share one cell and sit
-   at the end of it, so the swap fades in place and nothing beside it moves. */
+   at the end of it, so the swap fades in place and nothing beside it moves. --listview-meta-width (set on the
+   list, e.g. in ch from the longest label) gives every keyed meta one fixed width, so the name column never
+   changes with the state. */
 .metaSlot {
   display: inline-flex;
   justify-content: flex-end;
+  width: var(--listview-meta-width, auto);
   min-width: 0;
   max-width: 100%;
   height: calc(var(--type-size-caption) * var(--type-line-body));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { CircleMinus } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
@@ -15,7 +15,7 @@ import { useKitLabels, type KitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
 import styles from "./ScheduledRuns.module.css";
-import { markOf, relativeParts, showsNextRun, tickInterval, type ScheduledRunMark } from "./scheduledRuns.logic";
+import { markOf, metaTexts, relativeParts, showsNextRun, tickInterval, type ScheduledRunMark } from "./scheduledRuns.logic";
 import type { ScheduledRun, ScheduledRunsProps } from "./ScheduledRuns.types";
 
 export type {
@@ -36,6 +36,43 @@ function useClock(controlled: number | undefined, runs: readonly ScheduledRun[])
     return () => window.clearInterval(id);
   }, [controlled, interval]);
   return controlled ?? tick;
+}
+
+/**
+ * The widest meta text in px, measured in the list's own meta font after mount (and again once web fonts
+ * load). Undefined on the server and the first client render, so both match; the slot then takes this one
+ * width in every row and keeps it through every state change.
+ */
+function useMetaWidth(list: RefObject<HTMLDivElement | null>, texts: readonly string[]): number | undefined {
+  const [width, setWidth] = useState<number>();
+  const key = texts.join("\u0000");
+  useLayoutEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const probe = document.createElement("span");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText =
+        "position:absolute;visibility:hidden;white-space:nowrap;font-size:var(--type-size-caption);line-height:var(--type-line-body);font-variant-numeric:tabular-nums";
+      root.appendChild(probe);
+      let widest = 0;
+      for (const text of key.split("\u0000")) {
+        probe.textContent = text;
+        widest = Math.max(widest, probe.getBoundingClientRect().width);
+      }
+      probe.remove();
+      // No layout (a test DOM, a hidden list): leave the slot at its own width.
+      if (widest > 0) setWidth(Math.ceil(widest) + 1);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+    };
+  }, [list, key]);
+  return width;
 }
 
 function resultWord(labels: KitLabels, result: NonNullable<ScheduledRun["lastRun"]>["result"]): string {
@@ -86,6 +123,8 @@ export function ScheduledRuns({
   const clock = useClock(nowProp, runs);
   const now = mounted ? clock : null;
   const heading = label ?? labels.scheduledRuns;
+  const listRef = useRef<HTMLDivElement>(null);
+  const metaWidth = useMetaWidth(listRef, metaTexts(labels));
 
   const marks = useMemo(() => runs.map((run) => [run.id, markOf(run)] as const), [runs]);
   const changed = useStatusChanges(marks);
@@ -182,6 +221,8 @@ export function ScheduledRuns({
         size={size}
         flush
         truncate="both"
+        ref={listRef}
+        style={metaWidth === undefined ? undefined : ({ "--listview-meta-width": `${metaWidth}px` } as CSSProperties)}
         items={items}
         onToggle={onToggle}
         empty={empty}

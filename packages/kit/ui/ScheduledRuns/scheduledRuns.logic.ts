@@ -1,4 +1,4 @@
-import type { RelativeUnit } from "../shared/labels";
+import type { KitLabels, RelativeUnit } from "../shared/labels";
 import type { ScheduledRun } from "./ScheduledRuns.types";
 
 const SECOND = 1000;
@@ -40,4 +40,21 @@ export function markOf(run: ScheduledRun): ScheduledRunMark {
   if (run.state === "running") return "running";
   if (run.state === "paused") return "paused";
   return run.lastRun?.result ?? "queued";
+}
+
+/**
+ * Every text the meta slot can show: Running…, Paused and a next run at its widest, in the reader's own
+ * KitLabels. The list measures the widest once and gives every row's slot that width, so the name column
+ * never changes when a row's state does.
+ */
+export function metaTexts(labels: KitLabels): string[] {
+  return [
+    labels.running,
+    labels.paused,
+    labels.nextRun(labels.relativeIn(0, "second")),
+    labels.nextRun(labels.relativeIn(59, "second")),
+    labels.nextRun(labels.relativeIn(59, "minute")),
+    labels.nextRun(labels.relativeIn(23, "hour")),
+    labels.nextRun(labels.relativeIn(99, "day")),
+  ];
 }

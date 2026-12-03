@@ -1,6 +1,6 @@
 /**
- * ScheduledRuns rows never move when the Switch toggles: row height, the status icon cell, the name and the
- * Switch stay put through idle → running → done/failed → paused, at 1440 and 390 wide. Only the crossfade
+ * ScheduledRuns rows never move when the Switch toggles: row height, the status icon cell, the name column
+ * (its width too), the meta slot and the Switch stay put through idle → running → done/failed → paused, at 1440 and 390 wide. Only the crossfade
  * changes. The old and new status icons share one cell while they swap.
  * Requires the docs app at SCHEDULED_RUNS_URL (default http://127.0.0.1:43123).
  *
@@ -34,6 +34,7 @@ async function sample(page, name, ms) {
           cell: box(cell),
           layers: [...cell.children].filter((c) => c.getAttribute("aria-live") === null).map(box),
           name: box(r.querySelector("[class*=_primary_]")),
+          meta: box(r.querySelector("[class*=_metaSlot_]")),
           sw: box(r.querySelector("[role=switch]")),
           label: r.getAttribute("aria-label"),
         };
@@ -56,11 +57,8 @@ function check(frames, what) {
   const same = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
   for (const [i, f] of frames.entries()) {
     if (f.row.h !== first.row.h) throw new Error(`${what}: row height ${first.row.h} → ${f.row.h} at frame ${i} (${f.label})`);
-    // The name column may narrow while meta is wider; its text must not move or change height.
-    if (f.name.x !== first.name.x || f.name.y !== first.name.y || f.name.h !== first.name.h) {
-      throw new Error(`${what}: name moved at frame ${i} (${f.label}): ${JSON.stringify(first.name)} → ${JSON.stringify(f.name)}`);
-    }
-    for (const key of ["row", "cell", "sw"]) {
+    // Row height, the icon cell, the name column (width included), the meta slot and the Switch never change.
+    for (const key of ["row", "cell", "name", "meta", "sw"]) {
       if (!same(f[key], first[key])) throw new Error(`${what}: ${key} moved at frame ${i} (${f.label}): ${JSON.stringify(first[key])} → ${JSON.stringify(f[key])}`);
     }
     for (const layer of f.layers) {
