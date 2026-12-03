@@ -43,15 +43,18 @@
   height: 100dvh;
 }
 
-/* Stage (the Nistha site's chrome): the canvas is the frame, the side nav sits on it, and
-   the page floats on an inset card panel. Put it on the shell; the page column is
-   layout-app's last child. The nav keeps the canvas (no panel of its own, no divider). */
+/* Stage (the Nistha site's chrome): the canvas is the frame, and the side nav and the page
+   sit on it as two panels. Put it on the shell; the page column is layout-app's last child.
+   The nav keeps SideNav's own surface (--sidenav-background, surface-card) and no flush
+   divider. The rail and the page sit space-inset-md in from every edge and space-inset-md apart. */
 .layout-shell--inset {
-  --sidenav-background: transparent;
   --sidenav-divider: none;
   box-sizing: border-box;
-  padding-block: var(--space-2);
-  padding-inline-end: var(--space-2);
+  padding: var(--space-inset-md);
+}
+
+.layout-shell--inset > .layout-app {
+  gap: var(--space-inset-md);
 }
 
 .layout-shell--inset > .layout-app > :last-child {
@@ -60,11 +63,6 @@
   background: var(--surface-card);
   box-shadow: var(--shadow-xs);
   overflow: hidden;
-}
-
-/* No side nav in the row (narrow, nav in a Drawer): inset the panel on both sides. */
-.layout-shell--inset > .layout-app > :only-child {
-  margin-inline-start: var(--space-2);
 }
 
 .layout-app {
@@ -298,14 +296,14 @@
 
 .layout-split--primary {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--layout-gutter-md);
   align-items: start;
 }
 
 .layout-split--secondary {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--layout-gutter-md);
   align-items: start;
 }

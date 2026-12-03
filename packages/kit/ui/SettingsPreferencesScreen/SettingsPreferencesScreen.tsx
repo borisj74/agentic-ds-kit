@@ -125,7 +125,7 @@ function ControlSkeleton({ first = false, tall = false }: { first?: boolean; tal
 
 /**
  * Screen: one person's chat preferences as a whole page. A settings SideNav (in a Drawer below
- * --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language,
+ * --grid-breakpoint-md), a PageHeader, the FieldSets (default model with Auto, language,
  * appearance, chat tools, custom instructions), a Memory card, and a SaveBar. Renders its own
  * `<main>`; loading and empty are built in.
  */
@@ -379,8 +379,9 @@ export function SettingsPreferencesScreen({
         />
       </div>
       <div className={cx("layout-content", styles.body)}>
+        {/* The inset shell already frames the page: the sections sit on it, with no Card around the form. */}
         <form className={styles.form} onSubmit={submit} noValidate aria-label="Preferences">
-          <Card>
+          <div className={styles.sections}>
             <FieldSet legend="Chats" description="Your defaults for new chats. Auto picks a model for each message." layout="side">
               {general}
             </FieldSet>
@@ -400,7 +401,7 @@ export function SettingsPreferencesScreen({
             >
               {instructions}
             </FieldSet>
-          </Card>
+          </div>
         </form>
         {memory}
       </div>

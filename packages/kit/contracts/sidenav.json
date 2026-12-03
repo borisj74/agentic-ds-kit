@@ -31,6 +31,15 @@
       "required": false,
       "note": "Icon mark instead of the letter, on the same brand fill: a Lucide name (e.g. Receipt), a Lucide component, or an element. Wins over mark. AppHeader takes the same prop."
     },
+    "markSurface": {
+      "type": "enum",
+      "values": [
+        "brand",
+        "none"
+      ],
+      "default": "brand",
+      "note": "What the brand mark sits on; goes to SideNav.Brand. brand: the filled brand tile (fill-brand); use a letter, a Lucide name or an onBrand logo. none: the bare logo on the rail surface, no tile; use an element logo in brand colour (icon-brand). Same on the open and the closed rail."
+    },
     "showHeader": {
       "type": "boolean",
       "default": true,
@@ -143,7 +152,7 @@
       "SideNav.Brand": {
         "export": "SideNavBrand",
         "element": "button.mark + p.title (direct children of SideNav.Header, no wrapper)",
-        "props": "title (node), mark (letter or node; defaults to the first character of a string title), markIcon (Lucide name, component or element on the brand fill; wins over mark), openLabel (default Open)",
+        "props": "title (node), mark (letter or node; defaults to the first character of a string title), markIcon (Lucide name, component or element on the brand fill; wins over mark), markSurface (brand | none, default brand: the filled tile; none: the bare logo on the rail surface), openLabel (default Open)",
         "note": "The preset's brand. On the closed rail the title fades and the mark stays at the start edge, centred on the icon axis; clicking it reopens the rail (aria-label openLabel). While open the mark is disabled and aria-hidden. A SideNav.Toggle in the same header hides on the closed rail instead of moving, so the mark is the one reopen control. ref/className/rest go to the mark button. Reopening via the mark moves focus to the header's Toggle (else the first nav row); closing with that Toggle moves focus to the mark. In a rail-subnav nav the rail never closes, so the mark stays disabled and aria-hidden."
       },
       "SideNav.Toggle": {
@@ -313,6 +322,7 @@
     ]
   },
   "doNot": [
+    "Do not put an onBrand (white) logo on markSurface=\"none\", or a brand-colour logo on the default brand tile: none takes a logo in brand colour, brand takes a letter, a Lucide name or an onBrand logo",
     "Do not invent Sidebar, SidebarHeader, SidebarNav, SidebarSection, SidebarItem, SidebarSubmenu, SidebarFooter, SidebarProvider, SidebarTrigger, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, or SidebarRail",
     "Do not hand-build a closed-rail flyout or menu for a parent's children; nested SideNav.Item children already open one on the closed rail",
     "Do not hand-roll nav rows (a, button, li with your own active/hover styles) inside SideNav \u2014 use SideNav.Item, which carries aria-current, the disclosure attributes and the closed-rail tooltip",

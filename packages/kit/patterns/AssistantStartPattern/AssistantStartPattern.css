@@ -9,7 +9,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-8);
-  width: min(100%, var(--grid-width-sm));
+  width: min(100%, var(--layout-container-sm));
   min-width: 0;
   margin-inline: auto;
 }

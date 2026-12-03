@@ -203,7 +203,7 @@ describe("integrations data", () => {
 describe("integrations page", () => {
   test("header: title, counts with the example note, API keys and one solid primary", () => {
     const html = ssr();
-    assert.match(html, /<main[^>]*class="layout-content integrations-pattern__content"/);
+    assert.match(html, /<main[^>]*class="layout-content"/);
     assert.match(html, /<h1[^>]*>Integrations<\/h1>/);
     assert.match(html, /6 connected · 12 available · example providers/);
     assert.match(html, />API keys</);

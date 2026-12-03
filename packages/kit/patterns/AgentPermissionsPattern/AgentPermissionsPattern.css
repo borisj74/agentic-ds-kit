@@ -1,9 +1,13 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app) turns modules into
    global CSS with no class map. The agent-permissions-pattern__ prefix keeps names unique. */
 
-.agent-permissions-pattern__content {
-  gap: var(--space-4);
-  padding: var(--layout-margin-md);
+/* The centred column (layout-container-md): header, request and table, at layout-content's own gap. */
+.agent-permissions-pattern__column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-gap-lg);
+  min-width: 0;
 }
 
 .agent-permissions-pattern__table-head {

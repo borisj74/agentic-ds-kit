@@ -254,7 +254,7 @@ export function SettingsPattern({
   return (
     <div className="layout-shell layout-shell--inset layout-shell--viewport settings-pattern__shell">
       <div className="layout-app">
-        <SideNavRoot aria-label="Settings" radius="none" open>
+        <SideNavRoot aria-label="Settings" radius="md" open>
           {/* Back to app sits at the very top, above the workspace. */}
           <SideNavSlot placement="before" className="settings-pattern__back">
             <SideNavSection>

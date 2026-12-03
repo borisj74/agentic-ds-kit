@@ -44,6 +44,6 @@
   flex-direction: column;
   gap: var(--space-gap-md);
   width: 100%;
-  max-width: var(--grid-width-sm);
+  max-width: var(--layout-container-sm);
   min-width: 0;
 }

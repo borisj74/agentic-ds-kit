@@ -8359,6 +8359,7 @@
         "Panels switched in place inside one page or Card — use Tabs orientation=\"vertical\""
       ],
       "doNot": [
+        "Do not put an onBrand (white) logo on markSurface=\"none\", or a brand-colour logo on the default brand tile: none takes a logo in brand colour, brand takes a letter, a Lucide name or an onBrand logo",
         "Do not invent Sidebar, SidebarHeader, SidebarNav, SidebarSection, SidebarItem, SidebarSubmenu, SidebarFooter, SidebarProvider, SidebarTrigger, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, or SidebarRail",
         "Do not hand-build a closed-rail flyout or menu for a parent's children; nested SideNav.Item children already open one on the closed rail",
         "Do not hand-roll nav rows (a, button, li with your own active/hover styles) inside SideNav — use SideNav.Item, which carries aria-current, the disclosure attributes and the closed-rail tooltip",
@@ -8393,6 +8394,15 @@
           "type": "KitIcon",
           "required": false,
           "note": "Icon mark instead of the letter, on the same brand fill: a Lucide name (e.g. Receipt), a Lucide component, or an element. Wins over mark. AppHeader takes the same prop."
+        },
+        "markSurface": {
+          "type": "enum",
+          "values": [
+            "brand",
+            "none"
+          ],
+          "default": "brand",
+          "note": "What the brand mark sits on; goes to SideNav.Brand. brand: the filled brand tile (fill-brand); use a letter, a Lucide name or an onBrand logo. none: the bare logo on the rail surface, no tile; use an element logo in brand colour (icon-brand). Same on the open and the closed rail."
         },
         "showHeader": {
           "type": "boolean",
@@ -15397,7 +15407,7 @@
     {
       "id": "app-shell",
       "group": "pattern",
-      "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app, radius none, no gap), in an inset (default) or flat look. The wide rail collapses to icons (labels in tooltips, remembered for the browser session); a props nav can carry a workspace switcher (or a brand with a subtitle; a rail-subnav nav shows the brand mark on the rail and the switcher only in the Drawer), a quick actions field that opens the kit command menu (⌘K), Notifications as its first row with a panel at the sidebar's edge, a Projects group and an account menu at the bottom; an optional right work panel holds Tabs. Narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader, and the work panel opens in a right Drawer (a bottom sheet below 30rem). header is optional: without it the shell is side nav only when wide (SideNav shows its brand header and toggle) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
+      "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app), in an inset (default: the rail and page panel space-inset-md in from every edge and apart) or flat (radius none, no gap) look. The wide rail collapses to icons (labels in tooltips, remembered for the browser session); a props nav can carry a workspace switcher (or a brand with a subtitle; a rail-subnav nav shows the brand mark on the rail and the switcher only in the Drawer), a quick actions field that opens the kit command menu (⌘K), Notifications as its first row with a panel at the sidebar's edge, a Projects group and an account menu at the bottom; an optional right work panel holds Tabs. Narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader, and the work panel opens in a right Drawer (a bottom sheet below 30rem). header is optional: without it the shell is side nav only when wide (SideNav shows its brand header and toggle) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
       "useWhen": [
         "A product app needs persistent chrome: a top bar, a side nav, or both, that adapts to small screens",
         "The nav should collapse to an icon rail to give the page more room",
@@ -15458,7 +15468,7 @@
             "flat"
           ],
           "default": "inset",
-          "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs) with a small margin. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
+          "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
         },
         "collapsed": {
           "type": "boolean",

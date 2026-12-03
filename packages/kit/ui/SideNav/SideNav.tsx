@@ -98,6 +98,7 @@ function SideNavPreset({
   title,
   mark,
   markIcon,
+  markSurface,
   showHeader = true,
   radius = "md",
   variant = "single",
@@ -139,7 +140,7 @@ function SideNavPreset({
             </>
           ) : (
             <>
-              <SideNavBrand title={title} mark={mark || undefined} markIcon={markIcon} />
+              <SideNavBrand title={title} mark={mark || undefined} markIcon={markIcon} markSurface={markSurface} />
               <SideNavToggle />
             </>
           )}

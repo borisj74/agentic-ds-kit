@@ -336,7 +336,7 @@ export function IntegrationsPattern({
   );
 
   const main = (
-    <main className="layout-content integrations-pattern__content">
+    <main className="layout-content">
       <PageHeader title={PAGE.title} subtitle={subtitle} actions={headerActions} />
 
       {showAttention ? (

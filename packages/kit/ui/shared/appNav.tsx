@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { KitIcon } from "../Button/lucideName";
 import { Command } from "../Command";
 import type { CommandGroup } from "../Command";
@@ -17,17 +17,18 @@ import {
   SideNavRoot,
   SideNavSection,
   SideNavSlot,
-  SideNavSubNav,
+  SideNavToggle,
   useSideNav,
 } from "../SideNav";
 import { cx } from "./cx";
 import styles from "./appNav.module.css";
 
 /**
- * The shared app nav the screens render: a kit SideNav with variant rail-subnav. The rail holds the
- * logo mark, Quick actions (⌘K) and the icon rows; a group fills the SideNav.SubNav column with its
- * rows; the account menu sits at the foot. In the narrow Drawer it is one expanded column with the
- * workspace switcher. Internal: each screen passes its own rows, its active row and its workspace
+ * The shared app nav the screens render: a kit SideNav with variant single that starts closed as an
+ * icon rail (each row named in a kit Tooltip). The header holds the logo mark and the collapse Toggle;
+ * a parent row (Billing) is a disclosure, a flyout on the closed rail; the account menu sits at the
+ * foot. Open or closed is remembered for the browser session, under the same key as AppShellPattern's
+ * rail. In the narrow Drawer it is one expanded column with the workspace switcher. Internal: each screen passes its own rows, its active row and its workspace
  * and user props; the sample values below are only defaults.
  */
 
@@ -191,6 +192,74 @@ function AccountMenu({
   );
 }
 
+/*
+ * Rail collapse is remembered for the browser session (sessionStorage), under AppShellPattern's key so
+ * screens and patterns agree. The server render and first paint use the default (closed), so
+ * hydration matches; the stored value applies after.
+ */
+const COLLAPSED_KEY = "agentic-ds-kit:app-shell:collapsed";
+const collapsedListeners = new Set<() => void>();
+
+function readCollapsed(): string | null {
+  try {
+    return window.sessionStorage.getItem(COLLAPSED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function subscribeCollapsed(onChange: () => void) {
+  collapsedListeners.add(onChange);
+  return () => {
+    collapsedListeners.delete(onChange);
+  };
+}
+
+function useStoredCollapsed(fallback: boolean): [boolean, (next: boolean) => void] {
+  const stored = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => null);
+  // Storage can be blocked; keep an in-memory copy so the Toggle still works.
+  const [memory, setMemory] = useState<boolean | null>(null);
+  const value = stored != null ? stored === "1" : (memory ?? fallback);
+  return [
+    value,
+    (next) => {
+      setMemory(next);
+      try {
+        window.sessionStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // Storage blocked (private mode, sandbox): the state still changes for this page.
+      }
+      collapsedListeners.forEach((listener) => listener());
+    },
+  ];
+}
+
+const EXPAND_LABEL = "Expand sidebar";
+const COLLAPSE_LABEL = "Collapse sidebar";
+
+/** Logo mark and the collapse Toggle. On the closed rail the mark reopens the nav; both carry aria-expanded. */
+function RailHeader({ workspace, railId }: { workspace: AppNavProps["workspace"]; railId: string }) {
+  const { open } = useSideNav();
+  return (
+    <SideNavHeader>
+      <SideNavBrand
+        title={workspace.name}
+        markIcon={workspace.icon ?? <NorthwindLogo />}
+        markSurface="none"
+        openLabel={EXPAND_LABEL}
+        aria-expanded={open ? undefined : false}
+        aria-controls={open ? undefined : railId}
+      />
+      <SideNavToggle
+        closeLabel={COLLAPSE_LABEL}
+        openLabel={EXPAND_LABEL}
+        aria-expanded={open}
+        aria-controls={railId}
+      />
+    </SideNavHeader>
+  );
+}
+
 /** Quick actions: a read-only field with the ⌘K hint; one icon row on the closed rail. */
 function QuickActions({ onOpen }: { onOpen: () => void }) {
   const { rail } = useSideNav();
@@ -248,6 +317,8 @@ export function AppNav({
   inDrawer = false,
 }: AppNavProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [collapsed, setCollapsed] = useStoredCollapsed(true);
+  const railId = useId();
   const commandRef = useRef<HTMLDivElement>(null);
 
   // ⌘K / Ctrl+K anywhere on the page opens Quick actions.
@@ -307,12 +378,15 @@ export function AppNav({
 
   return (
     <>
-      <SideNavRoot aria-label={label} radius={inDrawer ? "md" : "none"} variant="rail-subnav">
-        {inDrawer ? null : (
-          <SideNavHeader>
-            <SideNavBrand title={workspace.name} markIcon={workspace.icon ?? <NorthwindLogo onBrand />} />
-          </SideNavHeader>
-        )}
+      <SideNavRoot
+        id={inDrawer ? undefined : railId}
+        aria-label={label}
+        radius="md"
+        variant="single"
+        open={inDrawer ? undefined : !collapsed}
+        onOpenChange={inDrawer ? undefined : (next) => setCollapsed(!next)}
+      >
+        {inDrawer ? null : <RailHeader workspace={workspace} railId={railId} />}
         {inDrawer ? (
           <SideNavSlot className={styles.slot}>
             <Switcher workspace={workspace} />
@@ -341,7 +415,6 @@ export function AppNav({
             onNavigate={onNavigate}
           />
         </SideNavFooter>
-        <SideNavSubNav />
       </SideNavRoot>
       <Modal
         open={searchOpen}

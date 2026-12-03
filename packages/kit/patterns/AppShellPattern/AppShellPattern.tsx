@@ -433,6 +433,12 @@ function isPropsObject<T extends object>(value: T | ReactNode): value is T {
   return typeof value === "object" && value !== null && !isValidElement(value) && !(Symbol.iterator in value);
 }
 
+/** The nav header's SideNav.Toggle, named like AppShellRailToggle and carrying aria-expanded. */
+function NavHeaderToggle() {
+  const { open } = useSideNav();
+  return <SideNavToggle closeLabel="Collapse sidebar" openLabel="Expand sidebar" aria-expanded={open} />;
+}
+
 /** One SideNavItemData row as a compose-part SideNav.Item (footer rows beside the account menu). */
 function itemNode(item: SideNavItemData) {
   return (
@@ -597,6 +603,27 @@ function WorkspaceSwitcher({ workspace }: { workspace: AppShellWorkspace }) {
         onSelect={workspace.onSelect}
       />
     </span>
+  );
+}
+
+/**
+ * The closed rail's top mark when a workspace is set: the workspace logo, bare on the rail surface
+ * (as in the switcher), centred on the icon axis. SideNav's closed header makes it the one reopen
+ * control and hides the Toggle beside it, as on the screens' nav.
+ */
+function RailWorkspaceMark({ workspace, nav }: { workspace: AppShellWorkspace; nav: AppShellNav }) {
+  const shell = useContext(AppShellContext);
+  const logo = workspace.mark ?? nav.markIcon;
+  return (
+    <SideNavBrand
+      title={workspace.name}
+      mark={logo ? undefined : nav.mark}
+      markIcon={logo}
+      markSurface={workspace.mark ? "none" : nav.markSurface}
+      openLabel="Expand sidebar"
+      aria-expanded={false}
+      aria-controls={shell?.railId}
+    />
   );
 }
 
@@ -771,6 +798,7 @@ function ShellPropsNav({
   subtitle,
   notifications,
   workspace,
+  framed = false,
 }: {
   nav: AppShellNav;
   placement: AppShellNavPlacement;
@@ -783,6 +811,8 @@ function ShellPropsNav({
   subtitle?: string;
   notifications?: AppShellNotifications;
   workspace?: AppShellWorkspace;
+  /** layout="inset": the rail is its own rounded panel (radius md), space-inset-md from the page. */
+  framed?: boolean;
 }) {
   const inDrawer = placement === "drawer";
   const groups = navGroups(nav, projects);
@@ -795,7 +825,7 @@ function ShellPropsNav({
   return (
     <SideNavRoot
       aria-label={nav["aria-label"] ?? nav.title}
-      radius={inDrawer ? "md" : "none"}
+      radius={inDrawer || framed ? "md" : "none"}
       variant={nav.variant}
       open={open}
       onOpenChange={onOpenChange}
@@ -803,11 +833,22 @@ function ShellPropsNav({
       {showHeader && !inDrawer ? (
         <SideNavHeader>
           {workspace && nav.variant !== "rail-subnav" ? (
-            <WorkspaceSwitcher workspace={workspace} />
+            open ? (
+              <WorkspaceSwitcher workspace={workspace} />
+            ) : (
+              <RailWorkspaceMark workspace={workspace} nav={nav} />
+            )
           ) : (
-            (nav.header ?? <SideNavBrand title={brandTitle(nav.title, subtitle)} mark={nav.mark} markIcon={nav.markIcon} />)
+            (nav.header ?? (
+              <SideNavBrand
+                title={brandTitle(nav.title, subtitle)}
+                mark={nav.mark}
+                markIcon={nav.markIcon}
+                markSurface={nav.markSurface}
+              />
+            ))
           )}
-          <SideNavToggle />
+          <NavHeaderToggle />
         </SideNavHeader>
       ) : null}
       {inDrawer && workspace ? (
@@ -1148,6 +1189,7 @@ function AppShellPatternRoot({
                       <ShellPropsNav
                         nav={navProps}
                         placement="rail"
+                        framed={layout === "inset"}
                         open={!collapsed}
                         onOpenChange={(open) => setCollapsed(!open)}
                         showHeader={!hasHeader}

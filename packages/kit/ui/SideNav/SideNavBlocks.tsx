@@ -241,6 +241,7 @@ export function SideNavBrand({
   title,
   mark,
   markIcon,
+  markSurface = "brand",
   openLabel = "Open",
   onClick,
   className,
@@ -264,7 +265,7 @@ export function SideNavBrand({
         {...rest}
         ref={ref}
         type="button"
-        className={cx(styles.mark, styles.markButton, className)}
+        className={cx(styles.mark, styles.markButton, markSurface === "none" && styles.markSurfaceNone, className)}
         aria-label={inert ? undefined : openLabel}
         aria-hidden={inert ? true : undefined}
         tabIndex={inert ? -1 : 0}

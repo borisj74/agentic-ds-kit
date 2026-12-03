@@ -168,7 +168,7 @@
 /* The main path: one centred column, as wide as a readable card. */
 .canvas > .flow,
 .canvas > .flowLoading {
-  max-width: var(--grid-width-sm);
+  max-width: var(--layout-container-sm);
   margin-inline: auto;
 }
 

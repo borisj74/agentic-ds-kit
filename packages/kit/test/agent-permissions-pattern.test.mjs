@@ -164,7 +164,7 @@ const row = (root, name) => [...root.querySelectorAll("tr")].find((tr) => tr.tex
 describe("agent-permissions page", () => {
   test("request first, then the table: title, scope, requestedAt, one solid primary (Grant)", () => {
     const html = ssr();
-    assert.match(html, /<main[^>]*class="layout-content agent-permissions-pattern__content"/);
+    assert.match(html, /<main[^>]*class="layout-content"/);
     assert.match(html, />Agent permissions</);
     assert.match(html, /What each billing agent may do on its own · 1 request waiting/);
     assert.ok(html.indexOf("Refund up to $500 without asking") < html.indexOf("What agents may do"), "request before the table");

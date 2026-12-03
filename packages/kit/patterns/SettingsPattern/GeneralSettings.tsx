@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Card } from "../../ui/Card";
 import { Field } from "../../ui/Field";
 import { FieldSet } from "../../ui/FieldSet";
 import { Input } from "../../ui/Input";
@@ -31,7 +30,7 @@ export interface GeneralSettingsProps {
 
 /**
  * General: the workspace's name, URL, currency, invoice prefix and time zone in one FieldSet (legend
- * left when wide) in a Card, and the one SaveBar. Delete workspace lives on Security. Copy it in
+ * left when wide) on the page, and the one SaveBar. Delete workspace lives on Security. Copy it in
  * and replace the fields and the save call.
  */
 export function GeneralSettings({ narrow = false, onSave, onCancel }: GeneralSettingsProps) {
@@ -106,8 +105,8 @@ export function GeneralSettings({ narrow = false, onSave, onCancel }: GeneralSet
     <>
       <div className="layout-content settings-pattern__body">
         <form onSubmit={submit} onKeyDown={saveShortcut} noValidate>
-          {/* Narrow: the group loses its Card frame, as in settings-form. */}
-          {narrow ? fields : <Card size="md">{fields}</Card>}
+          {/* The inset shell already frames the page, so the group has no Card of its own. */}
+          {fields}
         </form>
       </div>
 

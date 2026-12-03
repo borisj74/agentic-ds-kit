@@ -1,10 +1,6 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app) turns modules into
    global CSS with no class map. The integrations-pattern__ prefix keeps names unique. */
 
-.integrations-pattern__content {
-  gap: var(--space-4);
-  padding: var(--layout-margin-md);
-}
 
 /* The product name stays quiet, as in the app-shell example (AppHeader's own size token). */
 .integrations-pattern__header {
