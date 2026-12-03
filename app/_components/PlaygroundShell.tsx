@@ -124,153 +124,155 @@ function DocsShell({ children, pathname }: { children: React.ReactNode; pathname
   const themePanel = <ThemePanel onClose={customize.pinned ? undefined : closeThemePanel} />;
 
   return (
-    <div className={styles.frame}>
-      <a className={styles.skip} href="#main">
-        Skip to content
-      </a>
+    <div className={styles.stage}>
+      <div className={styles.frame}>
+        <a className={styles.skip} href="#main">
+          Skip to content
+        </a>
 
-      <header className={styles.mobileHeader}>
-        <NisthaLogo />
-        <div className={styles.mobileTools}>
-          <Button size="lg" appearance="ghost" mode="neutral" iconStart="Search" ariaLabel="Search" onClick={openPlaygroundCommand} />
-          <Button
-            size="lg"
-            appearance="ghost"
-            mode="neutral"
-            iconStart="SlidersHorizontal"
-            ariaLabel="Theme"
-            aria-haspopup="dialog"
-            aria-expanded={sheetOpen}
-            onClick={() => setSheetOpen(true)}
-          />
-          <Button
-            size="lg"
-            appearance="ghost"
-            mode="neutral"
-            iconStart="Menu"
-            ariaLabel="Open navigation"
-            aria-haspopup="dialog"
-            aria-expanded={navOpen}
-            onClick={() => setNavOpenOn(pathname)}
-          />
-        </div>
-      </header>
-
-      {/* An aside, so the brand mark sits inside a landmark (axe "region"); the site nav stays inside it. */}
-      <aside id="site-sidebar" className={styles.sidebar} aria-label="Site">
-        <div className={styles.brandRow}>
-          <div className={styles.brand}>
-            <NisthaLogo />
-            <span className={styles.version}>{kitPackage.version}</span>
-          </div>
-          <Button
-            id="sidebar-close"
-            size="sm"
-            appearance="ghost"
-            mode="neutral"
-            iconStart="PanelLeftClose"
-            ariaLabel="Hide sidebar"
-            aria-controls="site-sidebar"
-            aria-expanded={sidebar.open}
-            onClick={hideSidebar}
-          />
-        </div>
-        <SiteNav query={query} onQuery={setQuery} pathname={pathname} searchId="site-nav-search" />
-      </aside>
-
-      {customize.docked ? (
-        <aside id="customize-panel" className={styles.themeColumn} aria-label="Theme" tabIndex={-1}>
-          {themePanel}
-        </aside>
-      ) : null}
-
-      <div className={styles.panel}>
-        <header className={styles.topbar}>
-          {/* Shown (by CSS, from html[data-sidebar]) only while the sidebar is hidden. */}
-          <span className={styles.sidebarOpen}>
+        <header className={styles.mobileHeader}>
+          <NisthaLogo />
+          <div className={styles.mobileTools}>
+            <Button size="lg" appearance="ghost" mode="neutral" iconStart="Search" ariaLabel="Search" onClick={openPlaygroundCommand} />
             <Button
-              id="sidebar-open"
+              size="lg"
+              appearance="ghost"
+              mode="neutral"
+              iconStart="SlidersHorizontal"
+              ariaLabel="Theme"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen(true)}
+            />
+            <Button
+              size="lg"
+              appearance="ghost"
+              mode="neutral"
+              iconStart="Menu"
+              ariaLabel="Open navigation"
+              aria-haspopup="dialog"
+              aria-expanded={navOpen}
+              onClick={() => setNavOpenOn(pathname)}
+            />
+          </div>
+        </header>
+
+        {/* An aside, so the brand mark sits inside a landmark (axe "region"); the site nav stays inside it. */}
+        <aside id="site-sidebar" className={styles.sidebar} aria-label="Site">
+          <div className={styles.brandRow}>
+            <div className={styles.brand}>
+              <NisthaLogo />
+              <span className={styles.version}>{kitPackage.version}</span>
+            </div>
+            <Button
+              id="sidebar-close"
               size="sm"
               appearance="ghost"
               mode="neutral"
-              iconStart="PanelLeftOpen"
-              ariaLabel="Show sidebar"
+              iconStart="PanelLeftClose"
+              ariaLabel="Hide sidebar"
               aria-controls="site-sidebar"
               aria-expanded={sidebar.open}
-              onClick={showSidebar}
-            />
-          </span>
-          <Button
-            id="theme-toggle"
-            size="sm"
-            appearance={customize.open ? "soft" : "outline"}
-            mode={customize.open ? "primary" : "neutral"}
-            iconStart="SlidersHorizontal"
-            ariaLabel="Theme"
-            aria-expanded={customize.docked}
-            aria-controls={customize.docked ? "customize-panel" : undefined}
-            onClick={toggleThemePanel}
-          />
-          <div className={styles.modeGroup} role="group" aria-label="Site colour mode">
-            <Button
-              size="sm"
-              appearance={siteMode === "light" ? "soft" : "ghost"}
-              mode="neutral"
-              iconStart="Sun"
-              ariaLabel="Light"
-              aria-pressed={siteMode === "light"}
-              onClick={() => applyPlaygroundTheme("light")}
-            />
-            <Button
-              size="sm"
-              appearance={siteMode === "dark" ? "soft" : "ghost"}
-              mode="neutral"
-              iconStart="Moon"
-              ariaLabel="Dark"
-              aria-pressed={siteMode === "dark"}
-              onClick={() => applyPlaygroundTheme("dark")}
+              onClick={hideSidebar}
             />
           </div>
-          {/* The kit has no link Button, so the GitHub link is an anchor styled with tokens. */}
-          <a className={styles.github} href={GITHUB_URL} target="_blank" rel="noreferrer">
-            GitHub
-            <span aria-hidden="true">↗</span>
-            <span className={styles.srOnly}> (opens in a new tab)</span>
-          </a>
-        </header>
-        <main id="main" className={styles.main} tabIndex={-1}>
-          {children}
-        </main>
-      </div>
+          <SiteNav query={query} onQuery={setQuery} pathname={pathname} searchId="site-nav-search" />
+        </aside>
 
-      <Drawer open={navOpen} title="Navigation" side="left" size="sm" onClose={() => setNavOpenOn(null)}>
-        {navOpen ? (
-          <div className={styles.drawerNav}>
-            <SiteNav query={query} onQuery={setQuery} pathname={pathname} searchId="drawer-nav-search" />
-            <div className={styles.drawerFooter}>
-              <span className={styles.version}>agentic-ds-kit {kitPackage.version}</span>
-              <a className={styles.github} href={GITHUB_URL} target="_blank" rel="noreferrer">
-                GitHub
-                <span aria-hidden="true">↗</span>
-                <span className={styles.srOnly}> (opens in a new tab)</span>
-              </a>
-            </div>
-          </div>
+        {customize.docked ? (
+          <aside id="customize-panel" className={styles.themeColumn} aria-label="Theme" tabIndex={-1}>
+            {themePanel}
+          </aside>
         ) : null}
-      </Drawer>
 
-      <Drawer
-        open={sheetOpen}
-        title="Theme"
-        side="bottom"
-        size="md"
-        onClose={() => setSheetOpen(false)}
-        footer={sheetOpen ? <ThemeActions compact /> : undefined}
-      >
-        {sheetOpen ? <ThemePanel showHeader={false} showActions={false} /> : null}
-      </Drawer>
+        <div className={styles.panel}>
+          <header className={styles.topbar}>
+            {/* Shown (by CSS, from html[data-sidebar]) only while the sidebar is hidden. */}
+            <span className={styles.sidebarOpen}>
+              <Button
+                id="sidebar-open"
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                iconStart="PanelLeftOpen"
+                ariaLabel="Show sidebar"
+                aria-controls="site-sidebar"
+                aria-expanded={sidebar.open}
+                onClick={showSidebar}
+              />
+            </span>
+            <Button
+              id="theme-toggle"
+              size="sm"
+              appearance={customize.open ? "soft" : "outline"}
+              mode={customize.open ? "primary" : "neutral"}
+              iconStart="SlidersHorizontal"
+              ariaLabel="Theme"
+              aria-expanded={customize.docked}
+              aria-controls={customize.docked ? "customize-panel" : undefined}
+              onClick={toggleThemePanel}
+            />
+            <div className={styles.modeGroup} role="group" aria-label="Site colour mode">
+              <Button
+                size="sm"
+                appearance={siteMode === "light" ? "soft" : "ghost"}
+                mode="neutral"
+                iconStart="Sun"
+                ariaLabel="Light"
+                aria-pressed={siteMode === "light"}
+                onClick={() => applyPlaygroundTheme("light")}
+              />
+              <Button
+                size="sm"
+                appearance={siteMode === "dark" ? "soft" : "ghost"}
+                mode="neutral"
+                iconStart="Moon"
+                ariaLabel="Dark"
+                aria-pressed={siteMode === "dark"}
+                onClick={() => applyPlaygroundTheme("dark")}
+              />
+            </div>
+            {/* The kit has no link Button, so the GitHub link is an anchor styled with tokens. */}
+            <a className={styles.github} href={GITHUB_URL} target="_blank" rel="noreferrer">
+              GitHub
+              <span aria-hidden="true">↗</span>
+              <span className={styles.srOnly}> (opens in a new tab)</span>
+            </a>
+          </header>
+          <main id="main" className={styles.main} tabIndex={-1}>
+            {children}
+          </main>
+        </div>
 
-      <PlaygroundCommand />
+        <Drawer open={navOpen} title="Navigation" side="left" size="sm" onClose={() => setNavOpenOn(null)}>
+          {navOpen ? (
+            <div className={styles.drawerNav}>
+              <SiteNav query={query} onQuery={setQuery} pathname={pathname} searchId="drawer-nav-search" />
+              <div className={styles.drawerFooter}>
+                <span className={styles.version}>agentic-ds-kit {kitPackage.version}</span>
+                <a className={styles.github} href={GITHUB_URL} target="_blank" rel="noreferrer">
+                  GitHub
+                  <span aria-hidden="true">↗</span>
+                  <span className={styles.srOnly}> (opens in a new tab)</span>
+                </a>
+              </div>
+            </div>
+          ) : null}
+        </Drawer>
+
+        <Drawer
+          open={sheetOpen}
+          title="Theme"
+          side="bottom"
+          size="md"
+          onClose={() => setSheetOpen(false)}
+          footer={sheetOpen ? <ThemeActions compact /> : undefined}
+        >
+          {sheetOpen ? <ThemePanel showHeader={false} showActions={false} /> : null}
+        </Drawer>
+
+        <PlaygroundCommand />
+      </div>
     </div>
   );
 }
