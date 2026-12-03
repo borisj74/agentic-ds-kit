@@ -73,29 +73,107 @@
   gap: var(--space-1);
 }
 
-/* Indent guides: an open branch drops a hairline from its chevron (or the root icon) down the left
-   of its children. The group inherits its parent's --tree-depth, so the line lands on the parent's
-   toggle centre. Tinted rows cover it where they sit. */
-.group {
+/* Connectors: one svg over the rows, drawn from measured positions (see Connectors). Each child's
+   rail drops from its parent's chevron (or the root icon), turns on a --radius-lg corner and runs in
+   to the child's chevron or, for a leaf, to just before its icon. */
+.group,
+.item,
+.main,
+.body {
   position: relative;
 }
 
-.group::before {
-  content: "";
+/* The icon's box on the row's centre line: what the connectors measure. */
+.anchor {
   position: absolute;
-  top: 0;
-  bottom: var(--space-4);
-  inset-inline-start: calc(var(--space-2) * 2 + var(--tree-depth, 0) * var(--tree-indent));
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  top: 50%;
+  inset-inline-start: calc(var(--space-4) + var(--space-3));
+  width: var(--space-4);
+  height: 0;
   pointer-events: none;
+}
+
+.root .anchor {
+  inset-inline-start: 0;
+}
+
+.connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Every connector rule is scoped to the overlay svg and its own connector* classes: nothing here
+   can match a row or an icon (rows already use .branch, and stroke styles inherit into icons). */
+/* A line is hidden (dash offset 1 of a unit-length path) until its row joins and draws it in
+   (stroke-dashoffset, see joinRow); then it stays drawn. */
+.connectors .connectorLine {
+  fill: none;
+  stroke-width: var(--border-width-thin);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* A status change crossfades the line to its new colour. */
+  transition: stroke var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.connectors .connectorDrawn {
+  stroke-dashoffset: 0;
+}
+
+/* Colour, per segment: each child's rail segment and branch are grey while it is queued, the pale
+   info tint once it has started, the error border when it failed. */
+.connectors .connectorQueued {
+  stroke: var(--line-default);
+}
+
+.connectors .connectorStarted {
+  stroke: var(--status-info-border);
+}
+
+.connectors .connectorFailed {
+  stroke: var(--status-danger-border);
+}
+
+/* A done step's check waits for its landing dot, then draws in. Set on the icon by the dot (only on a
+   CircleCheck), never by markup, so under reduced motion or without JS the check simply shows. The
+   check is the icon's last child; it draws from its short end, like a pen (12 covers its length). */
+.checkWait > :last-child {
+  stroke-dasharray: 12;
+  stroke-dashoffset: -12;
+}
+
+.checkDraw > :last-child {
+  stroke-dasharray: 12;
+  animation: tree-check var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+/* The travelling dot: its route is measured, its motion is transform and opacity (shared/travel). */
+.connectors .connectorDot {
+  fill: var(--status-info);
+  opacity: 0;
 }
 
 .row {
   position: relative;
 }
 
-.item {
-  animation: tree-in var(--motion-duration-200) var(--motion-ease-out);
+/* Row join (see useRowJoin): a new row waits out of the layout until its turn, then its space
+   opens with its content hidden until the lines reach it and it rises in. The wait state is in the
+   markup, server render included, so a row never shows and then hides. It only applies where
+   scripts run and motion is welcome: without JS, or under reduced motion, rows show at once. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .item[data-join-wait] {
+    display: none;
+  }
+}
+
+.item[data-joining] > .row {
+  opacity: 0;
 }
 
 .row {
@@ -110,6 +188,7 @@
 }
 
 .main {
+  align-self: stretch;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -336,14 +415,12 @@
   }
 }
 
-@keyframes tree-in {
+@keyframes tree-check {
   from {
-    opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
+    stroke-dashoffset: -12;
   }
   to {
-    opacity: 1;
-    transform: none;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -354,8 +431,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item,
   .running .icon {
+    animation: none;
+  }
+
+  /* Everything shows at once: rows in place, lines drawn. */
+  .item[data-joining] > .row {
+    opacity: 1;
+  }
+
+  .connectors .connectorLine {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .connectors .connectorDot {
+    display: none;
+  }
+
+  .checkWait > :last-child,
+  .checkDraw > :last-child {
+    stroke-dashoffset: 0;
     animation: none;
   }
 }

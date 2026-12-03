@@ -119,7 +119,7 @@
       "Approve and Reject are named by what they approve (\"Approve deploy\", \"Reject deploy\")",
       "connectors are aria-hidden; From and To in the popover say the same in words",
       "the board is a focusable region that scrolls sideways; lane headers stay in view",
-      "no motion of its own; the running icon stops under prefers-reduced-motion"
+      "connectors draw in and the active dot moves, off under prefers-reduced-motion; the running icon stops under prefers-reduced-motion"
     ]
   },
   "doNot": [

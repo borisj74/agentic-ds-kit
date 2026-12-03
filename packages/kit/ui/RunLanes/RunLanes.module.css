@@ -315,39 +315,160 @@
   pointer-events: none;
 }
 
-.edge {
+/* The base line is neutral; the tone rides on a second line that crossfades in on opacity, so a
+   handoff turning running (or waiting) tints over --motion-duration-400 instead of snapping. */
+.connectors .edge,
+.connectors .edgeTint {
   fill: none;
-  stroke: currentColor;
   stroke-width: var(--border-width-thin);
 }
 
-.edgeDot {
+.connectors .edge {
+  stroke: var(--text-fg-subtle);
+}
+
+.connectors .edgeTint {
+  stroke: currentColor;
+  opacity: 0;
+  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
+  opacity: 1;
+}
+
+/* Draw-in: once the target step starts (it leaves planned), the line draws from the source on a
+   unit pathLength, and the arrow tip arrives after it. */
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .edgeTint {
+  stroke-dasharray: 1;
+}
+
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
+  animation: run-draw var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+/* A handoff into running work takes the soft running tint (as AgentTree does) and draws it along the
+   line over --motion-duration-400, so the blue flows toward the running step instead of appearing. */
+.connectors .active .edgeTint {
+  stroke: var(--status-info-border);
+  animation: run-draw var(--motion-duration-400) var(--motion-ease-out) both;
+}
+
+.connectors .default .edgeTip,
+.connectors .active .edgeTip,
+.connectors .attention .edgeTip {
+  animation: run-tip var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
+}
+
+/* The travelling dot on a handoff into running work: transform and opacity only (see shared/travel). */
+.connectors .travelDot {
+  fill: currentColor;
+  opacity: 0;
+}
+
+/* A done card's check waits for its landing dot, then draws in. Set on the card's status icon by the
+   dot (only on a CircleCheck), never by markup, so under reduced motion or without JS the check simply
+   shows. The check is the icon's last child; it draws from its short end (12 covers its length). */
+.checkWait > :last-child {
+  stroke-dasharray: 12;
+  stroke-dashoffset: -12;
+}
+
+.checkDraw > :last-child {
+  stroke-dasharray: 12;
+  animation: run-check var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+@keyframes run-check {
+  from {
+    stroke-dashoffset: -12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes run-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes run-tip {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connectors .default .edge,
+  .connectors .active .edge,
+  .connectors .attention .edge,
+  .connectors .active .edgeTint,
+  .connectors .attention .edgeTint,
+  .connectors .default .edgeTip,
+  .connectors .active .edgeTip,
+  .connectors .attention .edgeTip {
+    animation: none;
+  }
+
+  .connectors .edgeTint {
+    transition: none;
+  }
+
+  .connectors .travelDot {
+    display: none;
+  }
+
+  .checkWait > :last-child,
+  .checkDraw > :last-child {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+.connectors .edgeDot {
   fill: var(--surface-card);
   stroke: currentColor;
   stroke-width: var(--border-width-thin);
 }
 
-.edgeTip {
+.connectors .edgeTip {
   fill: currentColor;
 }
 
-.default {
+.connectors .default {
   color: var(--text-fg-subtle);
 }
 
-.planned {
+.connectors .planned {
   color: var(--line-strong);
 }
 
-.planned .edge {
+.connectors .planned .edge {
+  stroke: currentColor;
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 
-.attention {
+.connectors .attention {
   color: var(--icon-warning);
 }
 
-.active {
+.connectors .active {
   color: var(--icon-brand);
 }
 

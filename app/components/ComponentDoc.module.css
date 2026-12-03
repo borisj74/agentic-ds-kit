@@ -138,6 +138,9 @@
   min-width: 0;
   place-items: center;
   min-height: calc(var(--space-16) * 5);
+  /* An even width, so full-width previews centre their own content on whole pixels; a centred
+     preview's offset is snapped by CanvasPixelSnap. (round() falls back to the full width.) */
+  width: round(down, 100%, calc(var(--space-1) / 2));
   /* The framed .layout around it holds the one preview inset (--space-6). */
   padding: 0;
 }
