@@ -139,7 +139,9 @@
   margin-left: var(--space-3);
 }
 
-.navHost nav button[aria-expanded] > span:first-child {
+/* The label is the first span, or, when a header has an icon or count, the text spans inside it. */
+.navHost nav button[aria-expanded] > span:first-child:not(:has(> span)),
+.navHost nav button[aria-expanded] > span:first-child > span:not([aria-hidden]) {
   font-family: var(--type-family-overline);
   font-size: var(--type-size-overline-xs);
   font-weight: var(--type-weight-overline);

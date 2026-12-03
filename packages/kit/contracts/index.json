@@ -672,7 +672,7 @@
   },
   {
     "id": "docsnav",
-    "intent": "Docs and catalog sidebar only: title, grouped text-only links, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
+    "intent": "Docs and catalog sidebar only: title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
     "group": "component",
     "path": "contracts/docsnav.json",
     "status": "stable",

@@ -8230,12 +8230,12 @@
     {
       "id": "docsnav",
       "group": "component",
-      "intent": "Docs and catalog sidebar only: title, grouped text-only links, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
+      "intent": "Docs and catalog sidebar only: title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
       "useWhen": [
         "Docs, playground or catalog sites with a persistent left sidebar",
         "Grouped docs/catalog IA (foundations, components, patterns)",
         "List-detail docs layouts with a small flat list of section links",
-        "Text-only rows: small group labels, 14px links, no icons"
+        "Text-only links: small group labels and 14px links; optional decorative icons and muted counts on group and subgroup headers only"
       ],
       "doNotUseWhen": [
         "In-page panel switching — use Tabs",
@@ -8248,7 +8248,7 @@
         "Do not invent local Sidebar, AppNav or DocsNav",
         "Do not invent Sidebar, SidebarProvider, or local nav chrome — use SideNav",
         "Do not import AppNav in new code — it is a deprecated alias of DocsNav; --appnav-* variables are deprecated aliases of --docsnav-*",
-        "Do not use DocsNav as product chrome: no leading icons, collapsing rail, account card or badges — use SideNav",
+        "Decorative icons and muted counts only on group/subgroup headers; no icons or badges on leaf items",
         "Do not use raw hex",
         "Do not use DocsNav for tab panels — use Tabs",
         "Do not nest more than one subgroup level",
