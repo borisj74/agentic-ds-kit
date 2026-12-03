@@ -70,7 +70,7 @@ describe("AgentTree running paths", () => {
     assert.deepEqual(logic.runningPaths({ id: "solo", name: "solo", status: "running" }), []);
   });
 
-  test("no dot once done", () => {
+  test("a done tree has no running path, so no looping dot", () => {
     const done = { ...tree, status: "done", children: tree.children.map((child) => ({ ...child, status: "done", children: undefined })) };
     assert.deepEqual(logic.runningPaths(done), []);
   });
@@ -153,6 +153,66 @@ describe("AgentTree connector geometry", () => {
   });
 });
 
+describe("dots on every started path", () => {
+  test("done, failed and waiting steps get a landing dot; running loops instead; queued has none", () => {
+    const at = (status) => logic.landsOn({ id: status, name: status, status });
+    assert.equal(at("done"), true);
+    assert.equal(at("failed"), true);
+    assert.equal(at("waiting"), true);
+    assert.equal(at("running"), false);
+    assert.equal(at("queued"), false);
+  });
+
+  test("a landing route runs down the rail, round the turn and ends on the step's icon", () => {
+    const link = { id: "scan", x: 16, top: 40, y: 76, end: 28, icon: 40 };
+    const points = logic.landingRouteOf(link, 8);
+    assert.deepEqual(points[0], [16, 40]);
+    assert.deepEqual(points[1], [16, 68]);
+    assert.deepEqual(points.at(-2), [24, 76]);
+    assert.deepEqual(points.at(-1), [40, 76]);
+    for (const [x, y] of points.slice(2, 5)) assert.ok(x > 16 && x < 24 && y > 68 && y < 76);
+  });
+
+  test("a landing trip runs once and is keyed to the status, so it plays again only when the status changes", () => {
+    const source = readFileSync(new URL("../ui/shared/travel.tsx", import.meta.url), "utf8");
+    assert.match(source, /`once:\$\{options\.playKey \?\? ""\}/);
+    assert.match(source, /iterations: opts\.once \? 1 : Infinity/);
+  });
+
+  test("dots start one after another, a --motion-duration-150 step apart", () => {
+    const tree = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    const lanes = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
+    assert.match(tree, /stagger: msOf\(body, "--motion-duration-150"\)/);
+    assert.equal((tree.match(/delay=\{order\.get\([a-z.]+\)! \* stagger\}/g) ?? []).length, 2);
+    assert.match(lanes, /msOf\(board, "--motion-duration-150"\)/);
+    assert.match(lanes, /<EdgeDot edge=\{edge\} delay=\{index \* stagger\}/);
+  });
+
+  test("done checks wait for the dot, then draw in once; reduced motion shows them", () => {
+    for (const [file, name] of [
+      ["../ui/AgentTree/AgentTree.module.css", "tree-check"],
+      ["../ui/RunLanes/RunLanes.module.css", "run-check"],
+    ]) {
+      const css = readFileSync(new URL(file, import.meta.url), "utf8");
+      assert.match(css, /\.checkWait > :last-child \{\s*stroke-dasharray: 12;\s*stroke-dashoffset: -12;/, file);
+      assert.match(css, new RegExp(`\\.checkDraw > :last-child \\{\\s*stroke-dasharray: 12;\\s*animation: ${name} var\\(--motion-duration-300\\) var\\(--motion-ease-out\\) both;`), file);
+      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))[1];
+      assert.deepEqual([...new Set(body.match(/[a-z-]+(?=:)/g))], ["stroke-dashoffset"], file);
+      const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+      assert.match(reduced, /\.checkWait > :last-child,\s*\.checkDraw > :last-child \{\s*stroke-dashoffset: 0;\s*animation: none;/, file);
+    }
+  });
+
+  test("only done steps draw a check; dots are not rendered under reduced motion", () => {
+    const tree = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
+    const lanes = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
+    assert.match(tree, /const done = node\.status === "done";/);
+    assert.match(tree, /\{reduced \? null : \(/);
+    assert.match(lanes, /status === "done" \? board\(\)/);
+    assert.match(lanes, /\{reduced \? null : <EdgeDot/);
+  });
+});
+
 describe("AgentTree connectors render", () => {
   const html = () => renderToStaticMarkup(React.createElement(AgentTree, { root: tree }));
 
@@ -212,7 +272,14 @@ describe("RunLanes connectors", () => {
   test("planned handoffs keep their dashes: only started lines get a unit pathLength", () => {
     const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     assert.match(source, /pathLength=\{edge\.tone === "planned" \? undefined : 1\}/);
-    assert.match(source, /edge\.tone === "active" && !reduced \? <TravelDot/);
+  });
+
+  test("pending handoffs get no dot; running ones loop; the rest land once", () => {
+    const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
+    const dot = source.slice(source.indexOf("function EdgeDot"), source.indexOf("\n}\n", source.indexOf("function EdgeDot")));
+    assert.match(dot, /if \(status === "pending"\) return null;/);
+    assert.match(dot, /if \(status === "running"\) return <TravelDot className=\{styles\.travelDot\} points=\{edge\.route\} delay=\{delay\} \/>;/);
+    assert.match(dot, /points=\{icon \? \[\.\.\.edge\.route, icon\] : edge\.route\}\s*once/);
   });
 
   test("still renders on the server with no dot", () => {
@@ -256,11 +323,15 @@ describe("connector CSS stays on the connector svg", () => {
       }
     });
 
-    test(`${file}: every stroke rule is scoped to .connectors`, () => {
+    test(`${file}: every stroke rule is scoped to .connectors, or to a done check the dot has landed on`, () => {
       const strokeRules = rules.filter(([, body]) => /(^|;|\s)stroke(-[a-z]+)?\s*:/.test(body));
       assert.ok(strokeRules.length > 0);
       for (const [selector] of strokeRules) {
-        for (const part of selector.split(",")) assert.match(part.trim(), /^\.connectors\s+\./, part.trim());
+        for (const part of selector.split(",")) {
+          // The check classes are only ever set by the landing dot, on a CircleCheck, and touch only its check path.
+          if (/^\.check(Wait|Draw) > :last-child$/.test(part.trim())) continue;
+          assert.match(part.trim(), /^\.connectors\s+\./, part.trim());
+        }
       }
     });
   }
@@ -268,7 +339,8 @@ describe("connector CSS stays on the connector svg", () => {
   test("AgentTree connector paths only use connector* classes, so no row class can style them (or leak into icons)", () => {
     const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
     const connector = source.slice(source.indexOf("<svg className={styles.connectors}"), source.indexOf("</svg>"));
-    const used = [...connector.matchAll(/styles\.([A-Za-z]+)/g)].map((m) => m[1]);
+    // Classes on the svg's own elements; the check classes go on the row's icon, through the landing dot.
+    const used = [...connector.matchAll(/className=\{(?:cx\()?([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/styles\.([A-Za-z]+)/g)].map((n) => n[1]));
     assert.ok(used.length > 0);
     for (const name of used) assert.match(name, /^connector/, name);
   });

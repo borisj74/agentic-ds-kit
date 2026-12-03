@@ -58,33 +58,80 @@ export function useReducedMotion(): boolean {
   return useMediaQuery(REDUCED_MOTION_QUERY);
 }
 
+/** A duration token's value on `node` in ms (tokens are "160ms"; seconds are turned into ms). */
+export function msOf(node: Element, name: string): number {
+  const raw = getComputedStyle(node).getPropertyValue(name).trim();
+  const value = parseFloat(raw);
+  if (Number.isNaN(value)) return 0;
+  return raw.endsWith("ms") ? value : raw.endsWith("s") ? value * 1000 : value;
+}
+
+export interface TravelOptions {
+  /**
+   * One trip that lands, instead of a loop. The trip plays once per `playKey`; a new path with the
+   * same key (a resize) does not replay it.
+   */
+  once?: boolean;
+  /** Changes when the trip should play again (e.g. the target's status). Only read with `once`. */
+  playKey?: string;
+  /** Wait this many ms before the first trip, so dots don't move in step. */
+  delay?: number;
+  /** A one-off trip is about to wait and travel (e.g. hide the mark it will land on). */
+  onStart?: () => void;
+  /** A one-off trip landed. */
+  onLand?: () => void;
+  /** A one-off trip stopped before it landed (unmounted, or a new key). */
+  onStop?: () => void;
+}
+
 /**
- * Loops a dot along `points` with the Web Animations API: transform and opacity only, eased with
- * --motion-ease-in-out. A new path restarts the trip; no path (or reduced motion) stops it.
+ * Moves a dot along `points` with the Web Animations API: transform and opacity only, eased with
+ * --motion-ease-in-out. By default it loops, and a new path restarts the trip. With `once` it makes
+ * one trip per `playKey` and lands. Under reduced motion it does nothing, and no callback runs.
  */
-export function useTravel<T extends Element>(points: readonly TravelPoint[] | null) {
+export function useTravel<T extends Element>(points: readonly TravelPoint[] | null, options: TravelOptions = {}) {
   const ref = useRef<T>(null);
-  const key = points ? points.map((point) => `${Math.round(point[0])},${Math.round(point[1])}`).join(" ") : "";
+  const latest = useRef({ points, options });
+  useEffect(() => {
+    latest.current = { points, options };
+  });
+  const shape = points ? points.map((point) => `${Math.round(point[0])},${Math.round(point[1])}`).join(" ") : "";
+  const key = options.once ? `once:${options.playKey ?? ""}:${points ? "on" : "off"}` : `loop:${shape}`;
   useEffect(() => {
     const node = ref.current;
-    if (!node || !points || typeof node.animate !== "function") return undefined;
+    const { points: route, options: opts } = latest.current;
+    if (!node || !route || typeof node.animate !== "function") return undefined;
     if (window.matchMedia?.(REDUCED_MOTION_QUERY).matches) return undefined;
-    const frames = travelKeyframes(points);
+    const frames = travelKeyframes(route);
     if (!frames.length) return undefined;
+    let landed = false;
+    if (opts.once) opts.onStart?.();
     const animation = node.animate(frames, {
-      duration: travelDuration(travelLength(points)),
+      duration: travelDuration(travelLength(route)),
+      delay: opts.delay ?? 0,
       easing: tokenOf(node, "--motion-ease-in-out", "ease-in-out"),
-      iterations: Infinity,
+      iterations: opts.once ? 1 : Infinity,
     });
-    return () => animation.cancel();
-    // key stands for points: a new array with the same corners keeps the trip going.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (opts.once) {
+      animation.finished.then(
+        () => {
+          landed = true;
+          latest.current.options.onLand?.();
+        },
+        () => undefined,
+      );
+    }
+    return () => {
+      animation.cancel();
+      if (opts.once && !landed) latest.current.options.onStop?.();
+    };
+    // key stands for the path (loop) or the play key (once): see TravelOptions.
   }, [key]);
   return ref;
 }
 
-/** A soft dot (an SVG circle) looping along `points`. Render it inside an aria-hidden svg overlay. */
-export function TravelDot({ points, className }: { points: readonly TravelPoint[]; className?: string }) {
-  const ref = useTravel<SVGCircleElement>(points);
+/** A soft dot (an SVG circle) travelling `points`. Render it inside an aria-hidden svg overlay. */
+export function TravelDot({ points, className, ...options }: { points: readonly TravelPoint[]; className?: string } & TravelOptions) {
+  const ref = useTravel<SVGCircleElement>(points, options);
   return <circle ref={ref} className={className} cx={0} cy={0} r={3} />;
 }

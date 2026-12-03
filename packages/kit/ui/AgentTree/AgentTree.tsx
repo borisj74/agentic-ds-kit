@@ -11,8 +11,8 @@ import { cx } from "../shared/cx";
 import type { AgentTreeNode, AgentTreeProps, AgentTreeStatus } from "./AgentTree.types";
 import styles from "./AgentTree.module.css";
 import { nisthaAttr } from "../shared/inspect";
-import { TravelDot, useReducedMotion } from "../shared/travel";
-import { hasStarted, linkPaths, onRunningPath, routeOf, runningPaths, type TreeLink } from "./agentTree.logic";
+import { msOf, TravelDot, useReducedMotion } from "../shared/travel";
+import { hasStarted, landingRouteOf, landsOn, linkPaths, onRunningPath, routeOf, runningPaths, type TreeLink } from "./agentTree.logic";
 
 export type { AgentTreeProps, AgentTreeNode, AgentTreeStatus } from "./AgentTree.types";
 
@@ -110,7 +110,14 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
       const toggleAt = toggle && offsetIn(toggle, body);
       if (!anchorAt || !toggleAt) continue;
       const branch = (child.children?.length ?? 0) > 0;
-      links.set(child.id, { id: child.id, x, top, y: anchorAt[1], end: branch ? toggleAt[0] + gap : anchorAt[0] - gap / 2 });
+      links.set(child.id, {
+        id: child.id,
+        x,
+        top,
+        y: anchorAt[1],
+        end: branch ? toggleAt[0] + gap : anchorAt[0] - gap / 2,
+        icon: anchorAt[0] + anchor.offsetWidth / 2,
+      });
       walk(child, false);
     }
   };
@@ -126,12 +133,13 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
 // body is state, not a ref: a child's layout effect runs before its parent's ref is set.
 function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<string>; body: HTMLDivElement | null }) {
   const reduced = useReducedMotion();
-  const [measured, setMeasured] = useState<{ links: Map<string, TreeLink>; radius: number }>({ links: new Map(), radius: 0 });
+  const [measured, setMeasured] = useState<{ links: Map<string, TreeLink>; radius: number; stagger: number }>({ links: new Map(), radius: 0, stagger: 0 });
   const foldedKey = [...folded].sort().join("|");
 
   useLayoutEffect(() => {
     if (!body) return undefined;
-    const measure = () => setMeasured({ links: measureLinks(body, root, folded), radius: lengthOf(body, "--radius-lg") });
+    const measure = () =>
+      setMeasured({ links: measureLinks(body, root, folded), radius: lengthOf(body, "--radius-lg"), stagger: msOf(body, "--motion-duration-150") });
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(measure);
@@ -141,7 +149,7 @@ function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [body, root, foldedKey]);
 
-  const { links, radius } = measured;
+  const { links, radius, stagger } = measured;
   if (!links.size) return null;
   const paths = runningPaths(root, folded);
   const active = onRunningPath(paths);
@@ -151,6 +159,8 @@ function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<s
     node.children?.forEach(index);
   };
   index(root);
+  // Dots start one --motion-duration-150 apart, in tree order, so they don't move in step.
+  const order = new Map([...links.keys()].map((id, at) => [id, at]));
 
   return (
     <svg className={styles.connectors} aria-hidden="true" focusable="false">
@@ -166,12 +176,38 @@ function Connectors({ root, folded, body }: { root: AgentTreeNode; folded: Set<s
           </g>
         );
       })}
-      {reduced
-        ? null
-        : paths.map((path) => {
+      {reduced ? null : (
+        <>
+          {/* Running paths: a dot loops from the root to each running leaf. */}
+          {paths.map((path) => {
             const points = routeOf(path, links, radius);
-            return points.length ? <TravelDot key={path.join(">")} className={styles.connectorDot} points={points} /> : null;
+            const target = path[path.length - 1];
+            return points.length ? (
+              <TravelDot key={path.join(">")} className={styles.connectorDot} points={points} delay={order.get(target)! * stagger} />
+            ) : null;
           })}
+          {/* Finished or stopped steps: one trip down the link that lands on the icon; a done check then draws in. */}
+          {[...links.values()].map((link) => {
+            const node = nodes.get(link.id);
+            if (!node || !landsOn(node) || !body) return null;
+            const icon = () => body.querySelector(`[data-tree-node="${CSS.escape(link.id)}"] .${styles.icon}`);
+            const done = node.status === "done";
+            return (
+              <TravelDot
+                key={`${link.id}:land`}
+                className={styles.connectorDot}
+                points={landingRouteOf(link, radius)}
+                once
+                playKey={node.status}
+                delay={order.get(link.id)! * stagger}
+                onStart={done ? () => icon()?.classList.add(styles.checkWait) : undefined}
+                onLand={done ? () => icon()?.classList.replace(styles.checkWait, styles.checkDraw) : undefined}
+                onStop={done ? () => icon()?.classList.remove(styles.checkWait, styles.checkDraw) : undefined}
+              />
+            );
+          })}
+        </>
+      )}
     </svg>
   );
 }

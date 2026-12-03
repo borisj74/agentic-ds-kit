@@ -143,6 +143,19 @@
   animation: tree-draw var(--motion-duration-400) var(--motion-ease-out) both;
 }
 
+/* A done step's check waits for its landing dot, then draws in. Set on the icon by the dot (only on a
+   CircleCheck), never by markup, so under reduced motion or without JS the check simply shows. The
+   check is the icon's last child; it draws from its short end, like a pen (12 covers its length). */
+.checkWait > :last-child {
+  stroke-dasharray: 12;
+  stroke-dashoffset: -12;
+}
+
+.checkDraw > :last-child {
+  stroke-dasharray: 12;
+  animation: tree-check var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
 /* The travelling dot: its route is measured, its motion is transform and opacity (shared/travel). */
 .connectors .connectorDot {
   fill: var(--status-info);
@@ -416,6 +429,15 @@
   }
 }
 
+@keyframes tree-check {
+  from {
+    stroke-dashoffset: -12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes tree-spin {
   to {
     transform: rotate(360deg);
@@ -437,6 +459,12 @@
 
   .connectors .connectorDot {
     display: none;
+  }
+
+  .checkWait > :last-child,
+  .checkDraw > :last-child {
+    stroke-dashoffset: 0;
+    animation: none;
   }
 }
 

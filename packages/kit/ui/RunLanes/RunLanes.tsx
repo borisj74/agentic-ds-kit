@@ -13,7 +13,7 @@ import type { BadgeTone } from "../Badge/Badge.types";
 import { AgentStatusIcon, toAgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
+import { msOf, TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
 import {
   RUN_LANES_STATUS_WORD,
   columnsOf,
@@ -51,6 +51,8 @@ interface Edge {
   to: [number, number];
   /** The elbow's corners, for the travelling dot on a handoff into running work. */
   route: TravelPoint[];
+  /** The target step: its status picks the dot, and a landing dot rests on its status icon. */
+  target: { id: string; status: RunLanesTaskStatus; icon: TravelPoint | null };
 }
 
 /** A length custom property on `node` in px (tokens are px; rem is turned into px). */
@@ -88,6 +90,29 @@ function People({ agents }: { agents: RunLanesAgent[] }) {
 }
 
 /**
+ * The dot on one handoff. Into running work it loops; into a step that finished or stopped it makes
+ * one trip that lands on the step's status icon, and a done check then draws in. Planned work has none.
+ */
+function EdgeDot({ edge, delay, board }: { edge: Edge; delay: number; board: () => HTMLElement | null }) {
+  const { status, id, icon } = edge.target;
+  if (status === "pending") return null;
+  if (status === "running") return <TravelDot className={styles.travelDot} points={edge.route} delay={delay} />;
+  const check = () => (status === "done" ? board()?.querySelector(`[data-run-node="${CSS.escape(id)}"] > svg`) : null);
+  return (
+    <TravelDot
+      className={styles.travelDot}
+      points={icon ? [...edge.route, icon] : edge.route}
+      once
+      playKey={status}
+      delay={delay}
+      onStart={() => check()?.classList.add(styles.checkWait)}
+      onLand={() => check()?.classList.replace(styles.checkWait, styles.checkDraw)}
+      onStop={() => check()?.classList.remove(styles.checkWait, styles.checkDraw)}
+    />
+  );
+}
+
+/**
  * One multi-agent run as swimlanes: one lane per agent, task cards in step columns, elbow
  * connectors for every handoff, an approval gate, and a kit Popover per card.
  */
@@ -108,6 +133,8 @@ export function RunLanes({
   const titleId = `${uid}-title`;
   const boardRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const [stagger, setStagger] = useState(0);
+  const getBoard = useCallback(() => boardRef.current, []);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [uncontrolled, setUncontrolled] = useState<string | null>(null);
   const selected = selectedTaskId !== undefined ? selectedTaskId : uncontrolled;
@@ -134,6 +161,11 @@ export function RunLanes({
     const bend = lengthOf(board, "--run-bend");
     const radius = lengthOf(board, "--run-turn");
     const node = (id: string) => board.querySelector<HTMLElement>(`[data-run-node="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+    // A card's status icon centre, for a landing dot; gates and start / end marks have none.
+    const iconAt = (id: string, frame: DOMRect): TravelPoint | null => {
+      const icon = board.querySelector(`[data-run-node="${CSS.escape(id)}"] > svg`)?.getBoundingClientRect();
+      return icon ? [icon.left + icon.width / 2 - frame.left, icon.top + icon.height / 2 - frame.top] : null;
+    };
     const next: Edge[] = [];
     for (const task of tasks) {
       const a = node(task.id);
@@ -154,10 +186,12 @@ export function RunLanes({
           from: [x1, y1],
           to: [x2, y2],
           route: Math.abs(y2 - y1) < 1 ? [[x1, y1], [x2, y2]] : [[x1, y1], [turn, y1], [turn, y2], [x2, y2]],
+          target: { id: targetId, status: target.status, icon: iconAt(targetId, box) },
         });
       }
     }
     setEdges(next);
+    setStagger(msOf(board, "--motion-duration-150"));
     setSize([board.scrollWidth, board.scrollHeight]);
     // taskById is rebuilt from tasks on every render; tasks is the real input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -380,7 +414,7 @@ export function RunLanes({
         <div ref={boardRef} className={styles.board} style={{ ["--run-cols" as string]: loading ? 6 : columnCount }}>
           {loading ? null : (
             <svg className={styles.connectors} width={size[0]} height={size[1]} aria-hidden="true" focusable="false">
-              {edges.map((edge) => (
+              {edges.map((edge, index) => (
                 <g key={edge.id} className={styles[edge.tone]}>
                   {/* Started work draws in (stroke-dashoffset on a unit pathLength); planned work keeps its dashes. */}
                   <path className={styles.edge} d={edge.d} pathLength={edge.tone === "planned" ? undefined : 1} />
@@ -390,7 +424,7 @@ export function RunLanes({
                     className={styles.edgeTip}
                     d={`M ${edge.to[0] - 6} ${edge.to[1] - 4} L ${edge.to[0]} ${edge.to[1]} L ${edge.to[0] - 6} ${edge.to[1] + 4} Z`}
                   />
-                  {edge.tone === "active" && !reduced ? <TravelDot className={styles.travelDot} points={edge.route} /> : null}
+                  {reduced ? null : <EdgeDot edge={edge} delay={index * stagger} board={getBoard} />}
                 </g>
               ))}
             </svg>
