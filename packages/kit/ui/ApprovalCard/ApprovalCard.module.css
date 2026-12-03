@@ -9,6 +9,7 @@
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-surface-lg);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   animation: approval-in var(--motion-enter-duration) var(--motion-enter-easing);
 }
