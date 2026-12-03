@@ -80,9 +80,9 @@ describe("TerminalStream", () => {
 
   test("Stop shows on running commands only, and only with onStop", () => {
     const withStop = render(h(TerminalStream, { commands: COMMANDS, onStop: () => {} }));
-    assert.equal((withStop.match(/>Stop</g) ?? []).length, 1);
+    assert.equal((withStop.match(/aria-label="Stop"/g) ?? []).length, 1);
     const without = render(h(TerminalStream, { commands: COMMANDS }));
-    assert.doesNotMatch(without, />Stop</);
+    assert.doesNotMatch(without, /aria-label="Stop"/);
   });
 
   test("copy buttons: command on every row, output only where there is output", () => {

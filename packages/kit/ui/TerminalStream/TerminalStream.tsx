@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Check, CircleStop, CodeXml } from "lucide-react";
+import { Check, CircleStop, CodeXml, SquareStop } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
@@ -86,6 +86,7 @@ const CHECK_DRAW = { "--stroke-draw-length": 24 } as CSSProperties;
 
 /** Copy command shows a code mark, so it reads apart from Copy output (the plain copy mark) at a glance. */
 const CODE_ICON = <CodeXml aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
+const STOP_ICON = <SquareStop aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
 
 function CopyButton({
   label,
@@ -293,9 +294,17 @@ function CommandRow({ command, prompt, foldAfter, maxHeight, onStop, draw, arriv
         </span>
         <span className={styles.actions}>
           {running && onStop ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="Square" aria-describedby={commandId} onClick={() => onStop(command.id)}>
-              {labels.chatStop}
-            </Button>
+            <Tooltip content={labels.chatStop}>
+              <IconButton
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                icon={STOP_ICON}
+                ariaLabel={labels.chatStop}
+                aria-describedby={commandId}
+                onClick={() => onStop(command.id)}
+              />
+            </Tooltip>
           ) : null}
           <CopyButton label={labels.copyCommand} copiedLabel={labels.copied} text={command.command} describedBy={commandId} icon={CODE_ICON} />
           {all.length > 0 ? (

@@ -10630,7 +10630,7 @@
         "onStop": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Shows an outline Stop Button on running commands only. Stop the process, then set the command to stopped."
+          "note": "(id) => void. Shows a Stop icon Button (SquareStop mark, Tooltip \"Stop\") on running commands only, beside the copy buttons and the same size. Stop the process, then set the command to stopped."
         },
         "prompt": {
           "type": "string",

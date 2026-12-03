@@ -140,7 +140,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Running, with Stop",
-    about: "A running command shimmers Running…, ticks a live timer from startedAt and, with onStop, shows Stop. Its output follows the newest line until you scroll up.",
+    about: "A running command shimmers Running…, ticks a live timer from startedAt and, with onStop, shows a Stop icon button next to the copy buttons. Its output follows the newest line until you scroll up.",
     code: `<TerminalStream commands={[{ id: "build", command: "npm run build", status: "running", startedAt, output }]} onStop={stop} />`,
     render: <TerminalStream commands={[{ id: "r", command: "npm run build", status: "running", output: BUILD_LINES.slice(0, 18) }]} onStop={noop} />,
   },
