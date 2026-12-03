@@ -100,7 +100,7 @@
       "one polite live region announces status changes only (\"npm test, Failed, Exit 1\"); output lines and the live timer are never announced",
       "status is an icon plus a word, never colour alone; the icon is aria-hidden",
       "the prompt and cwd are not selectable; the prompt is aria-hidden",
-      "Stop, Copy command and Copy output are kit Buttons described by their command (aria-describedby); the copy buttons are icon Buttons with a Tooltip, and Copied is announced politely",
+      "Stop, Copy command and Copy output are kit Buttons described by their command (aria-describedby); the copy buttons are icon Buttons with a Tooltip (Copy command shows a code mark, Copy output the copy mark), and Copied is announced politely",
       "Show all is a Button with aria-expanded and aria-controls on the output",
       "while running, output follows the newest line until the person scrolls up; scrolling back to the foot follows again",
       "motion: new rows and new output lines rise in (a first load stays still), Running… shimmers, the status mark crossfades in a fixed cell and a check or cross draws in when a command ends live, the copy check draws in, and fold and unfold glide the box height on the enter and exit timings so the rows below move with it. All off under prefers-reduced-motion"

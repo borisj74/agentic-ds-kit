@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Check, CircleStop } from "lucide-react";
+import { Check, CircleStop, CodeXml } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
+import type { KitIcon } from "../Button/lucideName";
 import { Card } from "../Card";
 import { IconButton } from "../IconButton";
 import { ShimmerText } from "../ShimmerText";
@@ -83,7 +84,22 @@ function StatusMark({ status, draw }: { status: TerminalCommandStatus; draw: boo
 /** The bare Lucide Check is longer than the ringed marks' strokes, so its draw dash is set higher. */
 const CHECK_DRAW = { "--stroke-draw-length": 24 } as CSSProperties;
 
-function CopyButton({ label, copiedLabel, text, describedBy }: { label: string; copiedLabel: string; text: string; describedBy: string }) {
+/** Copy command shows a code mark, so it reads apart from Copy output (the plain copy mark) at a glance. */
+const CODE_ICON = <CodeXml aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
+
+function CopyButton({
+  label,
+  copiedLabel,
+  text,
+  describedBy,
+  icon = "Copy",
+}: {
+  label: string;
+  copiedLabel: string;
+  text: string;
+  describedBy: string;
+  icon?: KitIcon;
+}) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -107,7 +123,7 @@ function CopyButton({ label, copiedLabel, text, describedBy }: { label: string; 
           size="sm"
           appearance="ghost"
           mode="neutral"
-          icon={copied ? <Check aria-hidden="true" size={14} strokeWidth={ICON_STROKE} className={motion.strokeDraw} style={CHECK_DRAW} /> : "Copy"}
+          icon={copied ? <Check aria-hidden="true" size={14} strokeWidth={ICON_STROKE} className={motion.strokeDraw} style={CHECK_DRAW} /> : icon}
           ariaLabel={label}
           aria-describedby={describedBy}
           onClick={copy}
@@ -281,7 +297,7 @@ function CommandRow({ command, prompt, foldAfter, maxHeight, onStop, draw, arriv
               {labels.chatStop}
             </Button>
           ) : null}
-          <CopyButton label={labels.copyCommand} copiedLabel={labels.copied} text={command.command} describedBy={commandId} />
+          <CopyButton label={labels.copyCommand} copiedLabel={labels.copied} text={command.command} describedBy={commandId} icon={CODE_ICON} />
           {all.length > 0 ? (
             <CopyButton label={labels.copyOutput} copiedLabel={labels.copied} text={outputText(command)} describedBy={commandId} />
           ) : null}
