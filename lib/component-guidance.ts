@@ -68,6 +68,7 @@ import contract_filterbar from "../packages/kit/contracts/filterbar.json";
 import contract_filterbutton from "../packages/kit/contracts/filterbutton.json";
 import contract_headercell from "../packages/kit/contracts/headercell.json";
 import contract_helppopover from "../packages/kit/contracts/helppopover.json";
+import contract_hovercard from "../packages/kit/contracts/hovercard.json";
 import contract_inlinediff from "../packages/kit/contracts/inlinediff.json";
 import contract_input from "../packages/kit/contracts/input.json";
 import contract_inputotp from "../packages/kit/contracts/inputotp.json";
@@ -224,6 +225,7 @@ const contracts: Record<string, ContractNotes> = {
   "filterbutton": contract_filterbutton,
   "headercell": contract_headercell,
   "helppopover": contract_helppopover,
+  "hovercard": contract_hovercard,
   "inlinediff": contract_inlinediff,
   "input": contract_input,
   "inputotp": contract_inputotp,

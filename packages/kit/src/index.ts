@@ -81,6 +81,7 @@ export * from "../ui/FilterButton";
 export * from "../ui/FilterBar";
 export * from "../ui/HeaderCell";
 export * from "../ui/HelpPopover";
+export * from "../ui/HoverCard";
 export * from "../ui/InlineDiff";
 export * from "../ui/Input";
 export * from "../ui/InputOTP";

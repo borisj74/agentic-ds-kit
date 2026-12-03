@@ -51,6 +51,7 @@ import { FilterBarDoc } from "./FilterBarDoc";
 import { FilterButtonDoc } from "./FilterButtonDoc";
 import { HeaderCellDoc } from "./HeaderCellDoc";
 import { HelpPopoverDoc } from "./HelpPopoverDoc";
+import { HoverCardDoc } from "./HoverCardDoc";
 import { InputDoc } from "./InputDoc";
 import { InputOTPDoc } from "./InputOTPDoc";
 import { InsightCardDoc } from "./InsightCardDoc";
@@ -240,6 +241,7 @@ const TITLES: Record<string, string> = {
   divider: "Divider",
   headercell: "HeaderCell",
   helppopover: "HelpPopover",
+  hovercard: "HoverCard",
   radiogroup: "RadioGroup",
   resizable: "Resizable",
   field: "Field",
@@ -378,6 +380,7 @@ function resolveHash(hash: string): string {
     "tree-view": "treeview",
     "help-popover": "helppopover",
     help: "helppopover",
+    "hover-card": "hovercard",
     "usage-list": "usagelist",
     usage: "usagelist",
     "filter-button": "filterbutton",
@@ -485,6 +488,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "fileupload") return <FileUploadDoc />;
   if (resolved === "headercell") return <HeaderCellDoc />;
   if (resolved === "helppopover") return <HelpPopoverDoc />;
+  if (resolved === "hovercard") return <HoverCardDoc />;
   if (resolved === "input") return <InputDoc />;
   if (resolved === "inputotp") return <InputOTPDoc />;
   if (resolved === "insightcard") return <InsightCardDoc />;

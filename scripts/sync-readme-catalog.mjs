@@ -42,7 +42,7 @@ export const CATEGORIES = {
     "Alert", "Badge", "Tag", "Count", "Delta", "Kbd", "Tooltip", "Toast", "Empty", "LoadError", "Progress",
     "ProgressSteps", "Spinner", "LoadingAnimation", "ThinkingAnimation", "ShimmerText", "Skeleton",
   ],
-  Overlays: ["Modal", "ModalCard", "Drawer", "AlertDialog", "Command", "HelpPopover", "Popover", "ContextMenu"],
+  Overlays: ["Modal", "ModalCard", "Drawer", "AlertDialog", "Command", "HelpPopover", "HoverCard", "Popover", "ContextMenu"],
   "Navigation & chrome": [
     "AppHeader", "DocsNav", "SideNav", "AnchorNav", "Link", "NavigationMenu", "Breadcrumb", "Tabs",
     "Pagination", "PageHeader", "Section",

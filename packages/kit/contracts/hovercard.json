@@ -1,0 +1,93 @@
+{
+  "id": "hovercard",
+  "status": "stable",
+  "level": "molecule",
+  "intent": "A read-only preview card on hover or focus of one trigger, like the passage behind a citation. Fades and rises in.",
+  "useWhen": [
+    "Preview what a mark, mention or link points to without leaving the text",
+    "Rich read-only content (a title, a site icon, a quoted passage) that is more than HelpPopover's plain sentences",
+    "Which one: Tooltip names a control; HelpPopover explains it in plain text; HoverCard previews what a trigger points to; Popover holds fields or actions and takes focus."
+  ],
+  "doNotUseWhen": [
+    "A name on an icon — use Tooltip",
+    "Help text for a setting — use HelpPopover",
+    "Links, buttons or fields — use Popover",
+    "The only place information lives — keep it reachable without hover, e.g. in a list on the page"
+  ],
+  "contains": [],
+  "props": {
+    "content": {
+      "type": "slot",
+      "required": true,
+      "note": "The card body: compose kit text and Avatar. Read-only: no buttons, links or fields. Also rendered hidden as the trigger's description."
+    },
+    "children": {
+      "type": "slot",
+      "required": true,
+      "note": "One focusable trigger. Gets aria-describedby."
+    },
+    "placement": {
+      "type": "enum",
+      "values": ["top", "bottom", "left", "right"],
+      "default": "top",
+      "note": "Preferred side. Flips when there is no room and stays inside the viewport."
+    },
+    "delay": {
+      "type": "number",
+      "default": 150,
+      "note": "Hover waits; focus, Enter, Space and a tap show at once. Leaving waits 100ms so the pointer can reach the card."
+    },
+    "open": {
+      "type": "boolean",
+      "required": false,
+      "note": "Controlled visibility."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "required": false,
+      "note": "(open) => void, controlled or not."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "note": "No card; the trigger still renders."
+    }
+  },
+  "passthrough": {
+    "root": "span",
+    "ref": "floating card",
+    "className": "floating card",
+    "rest": "floating card",
+    "note": "Card is portaled and mounted only while open, so ref is null while closed. style is kit-owned (positioning)."
+  },
+  "tokens": [
+    "text.primary",
+    "surface.elevated",
+    "border.faint",
+    "radius.surfaceSm",
+    "shadow.md",
+    "z.tooltip",
+    "motion.overlay",
+    "space.1"
+  ],
+  "a11y": {
+    "element": "span",
+    "requirements": [
+      "Trigger must be focusable; content stays in the DOM as its description (aria-describedby)",
+      "Hover after delay; focus shows at once",
+      "Enter and Space toggle the card instead of activating the trigger",
+      "Escape, a pointer down outside, or focus moving away closes it; Escape closes only the newest overlay",
+      "On touch the first tap pins the card open; the trigger's own click runs on the next tap",
+      "Pointer can move onto the card without it closing (100ms grace)",
+      "The card fades and rises in; under prefers-reduced-motion it shows and hides with no motion",
+      "Portal the card to document.body so overflow never clips it"
+    ]
+  },
+  "doNot": [
+    "Do not put buttons, links or fields in the card — use Popover",
+    "Do not make the card the only way to reach its content",
+    "Do not invent a local HoverCard or preview tooltip",
+    "Do not use raw hex"
+  ],
+  "snippet": "<HoverCard content={<span>Billing API · Rounding rules</span>}>\n  <button type=\"button\">[1]</button>\n</HoverCard>"
+}

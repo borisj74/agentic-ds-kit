@@ -201,6 +201,10 @@ export interface KitLabels {
   stopped: string;
   /** TerminalStream: a failed command's exit code, e.g. "Exit 1". */
   exitCode: (code: number) => string;
+  /** CitedAnswer: the sources pill, e.g. "5 sources". */
+  sourceCount: (count: number) => string;
+  /** CitedAnswer: added to the sources pill when some are gone, e.g. "1 missing". */
+  missingSourceCount: (count: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -327,6 +331,8 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   queued: "Queued",
   stopped: "Stopped",
   exitCode: (code) => `Exit ${code}`,
+  sourceCount: (count) => `${count} ${count === 1 ? "source" : "sources"}`,
+  missingSourceCount: (count) => `${count} missing`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

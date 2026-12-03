@@ -54,15 +54,38 @@
   color: var(--text-fg);
 }
 
-/* An inline mono mark on the text's baseline, like the source list's numbers; still a real link. */
+/* An inline mono mark on the text's baseline, like the source list's numbers. A real button that
+   looks like the old link: no box, no padding, same type. */
 .mark {
   position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
   border-radius: var(--radius-control-sm);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-heading);
+  line-height: inherit;
   color: var(--primary-fg);
   text-decoration: none;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
+}
+
+/* The mark and its source row glow together while either is pointed at or focused. */
+.markActive {
+  background-color: var(--primary-subtle);
+  box-shadow: 0 0 0 var(--space-px) var(--primary-subtle-strong);
+}
+
+.markMissing.markActive {
+  background-color: var(--status-danger-subtle);
+  box-shadow: 0 0 0 var(--space-px) var(--status-danger-subtle);
 }
 
 .mark:hover {
@@ -120,12 +143,45 @@
   background-color: var(--bg-control-hover);
 }
 
+/* Overlapping site icons at the pill's start. Each has a surface ring so they stay apart. */
+.faces {
+  display: inline-flex;
+  align-items: center;
+}
+
+.face {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 var(--border-width-medium) var(--bg-surface);
+  transition: transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.face + .face {
+  margin-inline-start: calc(var(--space-1) * -1);
+}
+
+/* On pill hover the icons fan out a little around the middle one; no layout moves. */
+.toggle:hover .face,
+.toggle:focus-visible .face {
+  transform: translateX(calc(var(--cited-fan) * var(--space-1))) rotate(calc(var(--cited-fan) * 6deg));
+}
+
+.siteIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .chevron {
   transition: transform var(--motion-duration-200) var(--motion-ease-out);
 }
 
 .chevronOpen {
   transform: rotate(180deg);
+}
+
+/* The list stays mounted and glides between heights (shared glide); closed it is inert. */
+.fold {
+  width: 100%;
 }
 
 .list {
@@ -136,7 +192,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: cited-open var(--motion-duration-200) var(--motion-ease-out);
+}
+
+/* Rows rise in one after another as the list opens. No stagger token yet; same derivation as TextReveal. */
+.listOpen .source {
+  animation: cited-row var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--cited-row) * var(--motion-duration-100) / 3);
 }
 
 .source {
@@ -145,6 +206,14 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-surface-md);
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
+}
+
+.sourceActive {
+  background-color: var(--primary-subtle);
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--primary-subtle-strong);
 }
 
 /* The clicked source keeps the strong primary tint until another mark is clicked; no motion. */
@@ -220,6 +289,9 @@
 }
 
 .origin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -231,6 +303,60 @@
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+}
+
+/* The cited words inside a passage. */
+.cited {
+  padding: 0 var(--space-px);
+  background-color: var(--primary-subtle-strong);
+  border-radius: var(--radius-control-sm);
+  color: var(--text-fg);
+}
+
+/* Hover card body: site, title, passage. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cardSite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cardSiteName {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTitle {
+  display: block;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.cardPassage {
+  display: block;
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--border-width-medium) solid var(--line-default);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.cardMissing .cardTitle,
+.cardMissing .cardPassage {
+  color: var(--status-danger-text);
 }
 
 .loadingLine {
@@ -290,22 +416,31 @@
   white-space: nowrap;
 }
 
-@keyframes cited-open {
+@keyframes cited-row {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(var(--space-1));
   }
 }
 
+/* Plain show and hide: no glide, fan, stagger or glow fade. */
 @media (prefers-reduced-motion: reduce) {
-  .list {
+  .listOpen .source {
     animation: none;
   }
 
+  .fold {
+    transition: none;
+  }
+
+  .toggle:hover .face,
+  .toggle:focus-visible .face {
+    transform: none;
+  }
+
+  .mark,
+  .source,
+  .face,
   .chevron {
     transition: none;
   }
