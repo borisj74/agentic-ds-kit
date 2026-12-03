@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { CircleDotDashed, FileText, Folder, Globe, Trash2, X, type LucideIcon } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, CircleDotDashed, FileText, Folder, Globe, RotateCcw, Trash2, X, type LucideIcon } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
-import { Button } from "../Button";
 import { Card } from "../Card";
 import { Empty } from "../Empty";
-import { Field } from "../Field";
-import { DropdownMenu } from "../DropdownMenu";
 import { IconButton } from "../IconButton";
-import { Input } from "../Input";
 import { Progress } from "../Progress";
 import { ShimmerText } from "../ShimmerText";
 import { Tooltip } from "../Tooltip";
@@ -22,10 +18,11 @@ import { useKitLabels, type KitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
 import styles from "./KnowledgeSources.module.css";
-import { focusAfterRemove, formatSize, normalizeUrl, reconcileRows, siteKey, type SourceRow } from "./knowledgeSources.logic";
+import { AddSourceMenu } from "./AddSourceMenu";
+import { focusAfterRemove, formatSize, reconcileRows, type SourceRow } from "./knowledgeSources.logic";
 import type { KnowledgeSource, KnowledgeSourceStatus, KnowledgeSourceType, KnowledgeSourcesProps } from "./KnowledgeSources.types";
 
-export type { KnowledgeSource, KnowledgeSourceStatus, KnowledgeSourceType, KnowledgeSourcesProps } from "./KnowledgeSources.types";
+export type { KnowledgeSource, KnowledgeSourceFolder, KnowledgeSourceRejectedFile, KnowledgeSourceStatus, KnowledgeSourceType, KnowledgeSourcesProps } from "./KnowledgeSources.types";
 
 const TYPE_ICON: Record<KnowledgeSourceType, LucideIcon> = { file: FileText, site: Globe, folder: Folder };
 
@@ -34,6 +31,7 @@ const MARK: Record<Exclude<KnowledgeSourceStatus, "indexing">, AgentStatus> = { 
 
 const TRASH_ICON = <Trash2 aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
 const X_ICON = <X aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
+const RETRY_ICON = <RotateCcw aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />;
 
 function statusWord(labels: KitLabels, status: KnowledgeSourceStatus): string {
   if (status === "queued") return labels.queued;
@@ -78,7 +76,6 @@ interface SourceRowViewProps {
 function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRef }: SourceRowViewProps) {
   const uid = useId().replace(/:/g, "");
   const nameId = `${uid}-name`;
-  const retryId = `${uid}-retry`;
   const { source, leaving } = row;
   const { status } = source;
   const TypeIcon = TYPE_ICON[source.type];
@@ -124,17 +121,16 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             </>
           ) : null}
           {failed && onRetry ? (
-            <Button
-              id={retryId}
-              size="sm"
-              appearance="outline"
-              mode="neutral"
-              iconStart="RotateCcw"
-              aria-labelledby={`${retryId} ${nameId}`}
-              onClick={() => onRetry(source.id)}
-            >
-              {labels.retry}
-            </Button>
+            <Tooltip content={labels.retry}>
+              <IconButton
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                icon={RETRY_ICON}
+                ariaLabel={labels.retryFile(source.name)}
+                onClick={() => onRetry(source.id)}
+              />
+            </Tooltip>
           ) : null}
         </span>
         <span className={cx(styles.state, styles[status])}>
@@ -176,16 +172,19 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
 /**
  * The files, websites and folders an agent knows, in a kit Card: one row per source with its type,
  * size or count, index progress and status. Failed rows show the reason and Retry; every row can be
- * removed and folds away in place. Add a website by address (validated inline) or files with the
- * file picker, both from one Add source menu. Presentational: the app indexes and passes each status in. Only status
- * changes are announced.
+ * removed and folds away in place. One Add source menu uploads files, adds a website by address
+ * (validated inline) or connects a folder. Presentational: the app indexes and passes each status
+ * in. Only status changes (and turned-down uploads) are announced.
  */
 export function KnowledgeSources({
   sources,
   onAddWebsite,
-  onAddFiles,
+  onUpload,
   accept,
+  maxFileSize,
   maxSizeLabel,
+  onConnectFolder,
+  folders,
   onRetry,
   onRemove,
   title,
@@ -195,8 +194,6 @@ export function KnowledgeSources({
 }: KnowledgeSourcesProps) {
   const labels = useKitLabels();
   const heading = title ?? labels.knowledgeSources;
-  const uid = useId().replace(/:/g, "");
-  const fieldId = `${uid}-url`;
 
   // Rows on screen: live sources plus any that left and are still folding away in their old place.
   const [frame, setFrame] = useState(() => ({
@@ -251,7 +248,6 @@ export function KnowledgeSources({
   const listRef = useRef<HTMLUListElement>(null);
   const removeButtons = useRef(new Map<string, HTMLButtonElement>());
   const addSourceRef = useRef<HTMLButtonElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
     const removed = pendingFocus.current;
@@ -271,68 +267,63 @@ export function KnowledgeSources({
     onRemove?.(id);
   }
 
-  // Add website: an inline field. A bad address keeps the value and says what to type.
-  const [adding, setAdding] = useState(false);
-  const [address, setAddress] = useState("");
-  const [error, setError] = useState<string | undefined>(undefined);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const restoreFocus = useRef(false);
-
-  useLayoutEffect(() => {
-    if (adding) inputRef.current?.focus();
-    else if (restoreFocus.current) addSourceRef.current?.focus();
-    restoreFocus.current = false;
-  }, [adding]);
-
-  function closeField() {
-    restoreFocus.current = true;
-    setAdding(false);
-    setAddress("");
-    setError(undefined);
+  // The header's status line: how many sources, and how many are indexing or failed right now.
+  const indexingCount = live.filter((row) => row.source.status === "indexing").length;
+  const failedCount = live.filter((row) => row.source.status === "failed").length;
+  const summary =
+    live.length > 0
+      ? [
+          labels.sourceCount(live.length),
+          indexingCount > 0 ? labels.indexingCount(indexingCount) : "",
+          failedCount > 0 ? labels.failedCount(failedCount) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+  // A changed status line joins the announcement; nothing is announced on first load.
+  const [summaryFrame, setSummaryFrame] = useState({ summary, changed: false });
+  let summaryChanged = summaryFrame.changed;
+  if (summaryFrame.summary !== summary) {
+    summaryChanged = true;
+    setSummaryFrame({ summary, changed: true });
   }
 
-  function submit() {
-    const url = normalizeUrl(address);
-    if (!url) {
-      setError(labels.invalidUrl);
-      inputRef.current?.focus();
-      return;
-    }
-    const key = siteKey(url);
-    if (sources.some((source) => source.type === "site" && siteKey(source.name) === key)) {
-      setError(labels.sourceExists(key));
-      inputRef.current?.focus();
-      return;
-    }
-    onAddWebsite?.(url);
-    closeField();
-  }
+  // Files the upload step turned down are announced once, until the next status change.
+  const [uploadNote, setUploadNote] = useState("");
+  if (uploadNote && changed.size > 0) setUploadNote("");
 
-  function onFieldKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      submit();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      closeField();
-    }
-  }
-
-  const announcement = live
-    .filter((row) => changed.has(row.id))
-    .map((row) => {
-      const parts = [row.source.name, statusWord(labels, row.source.status)];
-      if (row.source.status === "failed" && row.source.error) parts.push(row.source.error);
-      return parts.join(", ");
-    })
+  const announcement = [
+    ...live
+      .filter((row) => changed.has(row.id))
+      .map((row) => {
+        const parts = [row.source.name, statusWord(labels, row.source.status)];
+        if (row.source.status === "failed" && row.source.error) parts.push(row.source.error);
+        return parts.join(", ");
+      }),
+    summaryChanged ? summary : "",
+    uploadNote,
+  ]
+    .filter(Boolean)
     .join(". ");
 
-  const canAdd = Boolean(onAddWebsite || onAddFiles);
-  // The Add source menu: a website by address, or files from the picker (with the limits line under it).
-  const addItems = [
-    ...(onAddWebsite ? [{ id: "website", label: labels.addWebsite, icon: "Globe" as const }] : []),
-    ...(onAddFiles ? [{ id: "files", label: labels.uploadFiles, icon: "Upload" as const, description: maxSizeLabel }] : []),
-  ];
+  const canAdd = Boolean(onAddWebsite || onUpload || (onConnectFolder && folders));
+  const addMenu = (look: "quiet" | "outline") => (
+    <AddSourceMenu
+      labels={labels}
+      look={look}
+      triggerRef={addSourceRef}
+      focusTrigger={() => addSourceRef.current?.focus()}
+      sources={sources}
+      onAddWebsite={onAddWebsite}
+      onUpload={onUpload}
+      accept={accept}
+      maxFileSize={maxFileSize}
+      maxSizeLabel={maxSizeLabel}
+      onConnectFolder={onConnectFolder}
+      folders={folders}
+      announce={setUploadNote}
+    />
+  );
 
   return (
     <Card
@@ -340,100 +331,50 @@ export function KnowledgeSources({
       {...nisthaAttr("knowledgesources", rest)}
       ref={ref}
       className={className}
-      title={heading}
-      flush
+      aria-label={heading}
+      size="sm"
     >
-      {rows.length > 0 ? (
-        <ul ref={listRef} className={styles.list} aria-label={heading} tabIndex={-1}>
-          {rows.map((row) => (
-            <SourceRowView
-              key={row.id}
-              row={row}
-              arrived={arrived.has(row.id)}
-              draw={changed.has(row.id) && (row.source.status === "ready" || row.source.status === "failed")}
-              labels={labels}
-              onRetry={onRetry}
-              onRemove={onRemove ? remove : undefined}
-              removeRef={(el) => {
-                if (el) removeButtons.current.set(row.id, el);
-                else removeButtons.current.delete(row.id);
-              }}
-            />
-          ))}
-        </ul>
-      ) : (
-        <div className={styles.empty}>
-          <Empty kind="first-use" size="sm" title={labels.noSources} />
-        </div>
-      )}
-      {canAdd ? (
-        <div className={styles.add}>
-          {onAddWebsite && adding ? (
-            <div className={cx(styles.urlRow, motion.glideMount)}>
-              <div className={cx(motion.glideInner, styles.urlInner)}>
-                <Field label={labels.websiteUrl} htmlFor={fieldId} error={error}>
-                  <Input
-                    ref={inputRef}
-                    id={fieldId}
-                    size="sm"
-                    iconStart="Globe"
-                    placeholder="example.com/docs"
-                    value={address}
-                    error={Boolean(error)}
-                    onChange={(value) => {
-                      setAddress(value);
-                      if (error) setError(undefined);
-                    }}
-                    onKeyDown={onFieldKeyDown}
-                    action={{ label: labels.add, onClick: submit }}
-                  />
-                </Field>
-                <span className={styles.urlClose}>
-                  <Tooltip content={labels.close}>
-                    <IconButton size="sm" appearance="ghost" mode="neutral" icon={X_ICON} ariaLabel={labels.close} onClick={closeField} />
-                  </Tooltip>
-                </span>
-              </div>
-            </div>
-          ) : null}
-          {!adding ? (
-            <div className={styles.addActions}>
-              <DropdownMenu
-                ref={addSourceRef}
-                trigger={labels.addSource}
-                iconStart="Plus"
-                appearance="outline"
-                mode="neutral"
-                size="sm"
-                groups={[{ items: addItems }]}
-                onSelect={(id) => {
-                  if (id === "website") setAdding(true);
-                  if (id === "files") fileInputRef.current?.click();
+      {/* One child in the Card body, so the body's grid gap does not open space under the header. */}
+      <div className={styles.inner}>
+        {/* Compact header: the first row inside the card's one padding, no band and no divider. The tile
+            shares the rows' icon column, so the title lines up with the source names. */}
+        <header className={styles.head}>
+          <span className={styles.headTile} aria-hidden="true">
+            <BookOpen size={16} strokeWidth={ICON_STROKE} />
+          </span>
+          <span className={styles.headText}>
+            <h2 className={styles.title}>{heading}</h2>
+            {summary ? <span className={styles.summary}>{summary}</span> : null}
+          </span>
+        </header>
+        {rows.length > 0 ? (
+          <ul ref={listRef} className={styles.list} aria-label={heading} tabIndex={-1}>
+            {rows.map((row) => (
+              <SourceRowView
+                key={row.id}
+                row={row}
+                arrived={arrived.has(row.id)}
+                draw={changed.has(row.id) && (row.source.status === "ready" || row.source.status === "failed")}
+                labels={labels}
+                onRetry={onRetry}
+                onRemove={onRemove ? remove : undefined}
+                removeRef={(el) => {
+                  if (el) removeButtons.current.set(row.id, el);
+                  else removeButtons.current.delete(row.id);
                 }}
               />
-            </div>
-          ) : null}
-          {onAddFiles ? (
-            <input
-              ref={fileInputRef}
-              type="file"
-              className={styles.fileInput}
-              accept={accept}
-              multiple
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(event) => {
-                const files = Array.from(event.currentTarget.files ?? []);
-                event.currentTarget.value = "";
-                if (files.length > 0) onAddFiles(files);
-              }}
-            />
-          ) : null}
-        </div>
-      ) : null}
-      <p className={styles.srOnly} aria-live="polite">
-        {announcement}
-      </p>
+            ))}
+          </ul>
+        ) : (
+          <div className={styles.empty}>
+            <Empty kind="first-use" size="sm" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
+          </div>
+        )}
+        {canAdd && rows.length > 0 ? <div className={styles.add}>{addMenu("quiet")}</div> : null}
+        <p className={styles.srOnly} aria-live="polite">
+          {announcement}
+        </p>
+      </div>
     </Card>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { KnowledgeSources } from "agentic-ds-kit";
-import type { KnowledgeSource } from "agentic-ds-kit";
+import type { KnowledgeSource, KnowledgeSourceFolder } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
@@ -73,9 +73,17 @@ function tick(demo: Demo): Demo {
   return changed ? { ...demo, sources } : demo;
 }
 
-function addressName(url: string) {
-  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
-}
+const FOLDERS: KnowledgeSourceFolder[] = [
+  { key: "support", name: "Support macros", detail: "Google Drive · 64 files" },
+  { key: "sales", name: "Sales playbooks", detail: "SharePoint · 21 files" },
+];
+
+/** A website the demo adds by itself a moment in: it queues behind the two running, then indexes. */
+const SCRIPTED_SITE = "help.example.com/guides";
+const SCRIPTED_AT_MS = 2400;
+
+const LIMIT_LABEL = "PDF, DOCX or MD, max 20 MB";
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 const STATIC: KnowledgeSource[] = [
   { id: "a", name: "pricing-handbook.pdf", type: "file", status: "ready", size: 2516582 },
@@ -94,21 +102,23 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Read only",
-    about: "Without onAddWebsite, onAddFiles, onRetry or onRemove, it only shows what the agent knows and how far each source is.",
+    about: "Without onUpload, onAddWebsite, onConnectFolder, onRetry or onRemove, it only shows what the agent knows and how far each source is.",
     code: `<KnowledgeSources sources={sources} title="What the agent knows" />`,
     render: <KnowledgeSources sources={STATIC.slice(0, 3)} title="What the agent knows" />,
   },
   {
     title: "No sources yet",
-    about: "An empty list shows a kit Empty above the Add source menu.",
-    code: `<KnowledgeSources sources={[]} onAddWebsite={addSite} onAddFiles={upload} />`,
-    render: <KnowledgeSources sources={[]} onAddWebsite={noop} onAddFiles={noop} maxSizeLabel="PDF, DOCX or MD, max 20 MB" />,
+    about: "An empty list shows a kit Empty with an outline Add source button under it.",
+    code: `<KnowledgeSources sources={[]} onUpload={upload} onAddWebsite={addSite} />`,
+    render: <KnowledgeSources sources={[]} onUpload={noop} onAddWebsite={noop} maxSizeLabel={LIMIT_LABEL} />,
   },
 ];
 
 export function KnowledgeSourcesDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [demo, setDemo] = useState<Demo>(startDemo);
+  const [connected, setConnected] = useState<string[]>([]);
+  const [run, setRun] = useState(0);
   const nextId = useRef(0);
 
   useEffect(() => {
@@ -116,10 +126,21 @@ export function KnowledgeSourcesDoc() {
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    const id = window.setTimeout(() => add({ name: SCRIPTED_SITE, type: "site", count: 56 }, { rate: 5 }), SCRIPTED_AT_MS);
+    return () => window.clearTimeout(id);
+  }, [run]);
+
   function add(source: Omit<KnowledgeSource, "id" | "status">, plan: Plan) {
     nextId.current += 1;
     const id = `added-${nextId.current}`;
     setDemo((d) => ({ sources: [...d.sources, { ...source, id, status: "queued" }], plans: { ...d.plans, [id]: plan } }));
+  }
+
+  function addFailed(source: Omit<KnowledgeSource, "id" | "status">, error: string) {
+    nextId.current += 1;
+    const id = `added-${nextId.current}`;
+    setDemo((d) => ({ ...d, sources: [...d.sources, { ...source, id, status: "failed", error }] }));
   }
 
   // Retry works: the failure was the old pass, so the new one runs to the end.
@@ -128,6 +149,19 @@ export function KnowledgeSourcesDoc() {
       sources: d.sources.map((s) => (s.id === id ? { ...s, status: "indexing", progress: 0, error: undefined } : s)),
       plans: { ...d.plans, [id]: { rate: d.plans[id]?.rate ?? 3 } },
     }));
+  }
+
+  function connect(key: string) {
+    const folder = FOLDERS.find((f) => f.key === key);
+    if (!folder) return;
+    setConnected((keys) => [...keys, key]);
+    add({ name: folder.name, type: "folder", count: Number(folder.detail?.match(/\d+/)?.[0] ?? 0) }, { rate: 4 });
+  }
+
+  function replay() {
+    setDemo(startDemo());
+    setConnected([]);
+    setRun((n) => n + 1);
   }
 
   function remove(id: string) {
@@ -147,8 +181,8 @@ export function KnowledgeSourcesDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Four sources index two at a time. The scanned PDF fails partway; Retry it and it runs to the end. Use Add source for a
-            website or files, remove a row, or Replay.
+            Four sources index two at a time, and a website joins a moment in: it queues, then indexes. The scanned PDF fails partway; Retry it and it runs to the end. Add source uploads
+            files, adds a website (it queues, then indexes) or connects a folder. Remove a row, or Replay.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -161,17 +195,22 @@ export function KnowledgeSourcesDoc() {
                   <div className={agentDoc.trail}>
                     <KnowledgeSources
                       sources={demo.sources}
-                      onAddWebsite={(url) => add({ name: addressName(url), type: "site", count: 24 }, { rate: 5 })}
-                      onAddFiles={(files) =>
-                        files.forEach((file) => add({ name: file.name, type: "file", size: file.size }, { rate: 6 }))
-                      }
-                      accept=".pdf,.docx,.md,.txt"
-                      maxSizeLabel="PDF, DOCX or MD, max 20 MB"
+                      onAddWebsite={(address) => add({ name: address, type: "site", count: 24 }, { rate: 5 })}
+                      onUpload={(accepted, rejected) => {
+                        accepted.forEach((file) => add({ name: file.name, type: "file", size: file.size }, { rate: 6 }));
+                        // Turned-down files join as failed rows with the reason, so none vanish.
+                        rejected.forEach(({ file, reason }) => addFailed({ name: file.name, type: "file", size: file.size }, reason));
+                      }}
+                      accept=".pdf,.docx,.md"
+                      maxFileSize={MAX_FILE_SIZE}
+                      maxSizeLabel={LIMIT_LABEL}
+                      folders={FOLDERS.filter((f) => !connected.includes(f.key))}
+                      onConnectFolder={connect}
                       onRetry={retry}
                       onRemove={remove}
                     />
                   </div>
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: () => setDemo(startDemo()) }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: replay }]} />
                 </div>
               </div>
             </div>
@@ -181,7 +220,8 @@ export function KnowledgeSourcesDoc() {
                 <p className={styles.usageBody}>
                   Your app indexes; pass each source&apos;s status and progress in as it moves. Set a failed source&apos;s error
                   in plain words. onRetry should set it back to indexing at 0, and onRemove should drop it from sources: its row
-                  folds away in place and focus moves to the next row. Only status changes are announced to screen readers.
+                  folds away in place and focus moves to the next row. onUpload gets rejected files with a reason: add them as failed rows.
+                  Only status changes are announced to screen readers.
                 </p>
               </div>
               <CodeBlock
@@ -190,8 +230,13 @@ export function KnowledgeSourcesDoc() {
     { id: "handbook", name: "pricing-handbook.pdf", type: "file", status: "ready", size: 2516582 },
     { id: "docs", name: "docs.example.com", type: "site", status: "indexing", progress: 64, count: 142 },
   ]}
+  onUpload={(accepted, rejected) => upload(accepted, rejected)}
+  accept=".pdf,.docx,.md"
+  maxFileSize={20 * 1024 * 1024}
+  maxSizeLabel="PDF, DOCX or MD, max 20 MB"
   onAddWebsite={addSite}
-  onAddFiles={uploadFiles}
+  folders={folders}
+  onConnectFolder={connectFolder}
   onRetry={retrySource}
   onRemove={removeSource}
 />`}

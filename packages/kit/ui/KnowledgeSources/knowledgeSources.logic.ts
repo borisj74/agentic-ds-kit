@@ -78,3 +78,44 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** What the website step passes on: trimmed, no http(s):// and no trailing slash ("example.com/docs"). */
+export function cleanAddress(input: string): string {
+  return input
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/+$/, "");
+}
+
+/** Whether a file matches an input accept list: extensions (".pdf"), exact types and "type/*". Empty accepts all. */
+export function matchesAccept(file: { name: string; type: string }, accept: string | undefined): boolean {
+  const rules = (accept ?? "")
+    .split(",")
+    .map((rule) => rule.trim().toLowerCase())
+    .filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = (file.type || "").toLowerCase();
+  return rules.some((rule) => {
+    if (rule.startsWith(".")) return name.endsWith(rule);
+    if (rule.endsWith("/*")) return type.startsWith(rule.slice(0, -1));
+    return type === rule;
+  });
+}
+
+/** Splits picked files into accepted and rejected (with a reason), by accept and the largest size. */
+export function sortUploads<F extends { name: string; type: string; size: number }>(
+  files: readonly F[],
+  accept: string | undefined,
+  maxFileSize: number | undefined,
+  reasons: { tooLarge: string; wrongType: string },
+): { accepted: F[]; rejected: { file: F; reason: string }[] } {
+  const accepted: F[] = [];
+  const rejected: { file: F; reason: string }[] = [];
+  for (const file of files) {
+    if (!matchesAccept(file, accept)) rejected.push({ file, reason: reasons.wrongType });
+    else if (maxFileSize !== undefined && file.size > maxFileSize) rejected.push({ file, reason: reasons.tooLarge });
+    else accepted.push(file);
+  }
+  return { accepted, rejected };
+}

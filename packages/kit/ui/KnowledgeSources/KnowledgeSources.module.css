@@ -1,4 +1,64 @@
-/* KnowledgeSources: a flush kit Card with one row per source and the Add controls at its foot. */
+/* KnowledgeSources: a small kit Card (one even padding, --space-4) with a compact header row, one row
+   per source and the Add source menu at its foot. */
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The header is the first row: a tile in the rows' icon column, the title and a status line. The first
+   row's own top padding (--space-inset-sm, 8px) is the gap below it. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-width: 0;
+}
+
+/* The shared icon column: 28px (no token; one --space-6 plus one --space-1, on the 4px grid). */
+.headTile,
+.media {
+  width: calc(var(--space-6) + var(--space-1));
+}
+
+.headTile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: calc(var(--space-6) + var(--space-1));
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-muted);
+  color: var(--icon-muted);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.summary {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -42,12 +102,13 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: var(--space-inset-sm) var(--space-inset-md);
+  padding: var(--space-inset-sm) 0;
 }
 
 .media {
   display: flex;
   flex-shrink: 0;
+  justify-content: center;
 }
 
 .typeTile {
@@ -165,45 +226,166 @@
 }
 
 .empty {
-  padding: var(--space-inset-md);
+  padding: var(--space-inset-sm) 0;
 }
 
 .add {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-stack-sm);
-  padding: var(--space-inset-sm) var(--space-inset-md) var(--space-inset-md);
+  padding-top: var(--space-inset-sm);
   border-top: var(--border-width-thin) solid var(--border-divider);
 }
 
-.addActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-inline-md);
+/* The quiet Add source button: its + sits centred on the 28px icon column and its label starts on
+   the title column (the column plus --space-inline-md), like the rows above it. Reads the Button's
+   own --button-icon size. */
+.addQuiet {
+  --add-column: calc(var(--space-6) + var(--space-1));
+  --add-start: calc((var(--add-column) - var(--button-icon)) / 2);
+  padding-inline-start: var(--add-start);
+  gap: calc(var(--add-column) + var(--space-inline-md) - var(--add-start) - var(--button-icon));
 }
 
-.urlInner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-inline-xs);
+/* The Add source menu: a kit Popover panel, about 248px (four --space-16 less --space-2), with menu
+   padding. [role] only lifts the rule above the Popover's own panel padding. */
+.menuPanel[role="dialog"] {
+  width: calc(var(--space-16) * 4 - var(--space-2));
+  min-width: 0;
+  padding: var(--space-1);
+  animation: knowledge-sources-grow var(--motion-enter-duration) var(--motion-enter-easing) both;
 }
 
-.urlInner > :first-child {
-  flex: 1 1 auto;
+@keyframes knowledge-sources-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.menuBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
 }
 
-/* The close button lines up with the field: one label line (same type as the Field label) plus
-   Field's label-to-control gap above it, so an error under the field never moves it. */
-.urlClose {
+/* Positioned, so the gliding highlight layer (its first child) sits under the rows. */
+.menuList {
+  position: relative;
   display: flex;
-  flex-shrink: 0;
-  font-size: var(--type-size-label);
-  margin-top: calc(1lh + var(--space-2));
+  flex-direction: column;
 }
 
-/* The file picker the Upload files item opens. Out of sight and out of the tab order; the menu item is the control. */
+.menuGlide {
+  background-color: var(--bg-tray);
+}
+
+/* Rows settle one after another: each waits a third of --motion-duration-100 per place. */
+.menuItem,
+.stepBody,
+.stepNote {
+  animation-delay: calc(var(--motion-duration-100) * var(--settle, 0) / 3);
+}
+
+.menuItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-8);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Without script the row paints its own fill; with the glide live, the layer does. */
+.menuItem:hover {
+  background-color: var(--bg-tray);
+}
+
+.menuList[data-glide] .menuItem {
+  background-color: transparent;
+}
+
+.menuItem:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+.menuIcon,
+.menuChevron {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.menuText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menuLabel,
+.menuDetail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.menuDetail {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.stepTitle {
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) var(--space-1);
+}
+
+.stepError {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-danger);
+}
+
+.stepNote {
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-muted);
+}
+
+/* The file picker Upload files opens. Out of sight and out of the tab order; the menu row is the control. */
 .fileInput {
   display: none;
 }
@@ -218,7 +400,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rowLeaving {
+  .rowLeaving,
+  .menuPanel[role="dialog"] {
     animation: none;
   }
 }

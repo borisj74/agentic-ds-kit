@@ -1,6 +1,7 @@
 /**
  * KnowledgeSources in a DOM: a removed row folds in place while the list keeps updating, focus moves
- * to the next row (or Add website) after a remove, and the address field validates inline.
+ * to the next row (or Add source) after a remove, and the Add source menu: menu keys, the website and
+ * folder steps (Back, Escape), inline address errors, and uploads split into accepted and rejected.
  * Uses jsdom (kit devDependency). Runs against the built kit (dist); CSS imports are stubbed.
  */
 import assert from "node:assert/strict";
@@ -86,6 +87,12 @@ after(async () => {
 });
 
 async function mount(element) {
+  // One view at a time, so a menu left open by an earlier test never shows up in this one.
+  while (mounted.length) {
+    const previous = mounted.pop();
+    await act(async () => previous.unmount());
+  }
+  document.body.innerHTML = "";
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -133,7 +140,7 @@ describe("KnowledgeSources remove", { skip }, () => {
     setExit(0);
   });
 
-  test("focus moves to the next row's Remove, and to Add website after the last row", async () => {
+  test("focus moves to the next row's Remove, and to Add source after the last row", async () => {
     setExit(0);
     let sources = [src("a"), src("b"), src("c")];
     const view = (list) =>
@@ -151,7 +158,22 @@ describe("KnowledgeSources remove", { skip }, () => {
   });
 });
 
-describe("KnowledgeSources add website", { skip }, () => {
+describe("KnowledgeSources header status line", { skip }, () => {
+  test("the status line follows the sources; a change is announced, the first load is not", async () => {
+    const view = (list) => h(KnowledgeSources, { sources: list });
+    const { container, rerender } = await mount(view([src("a", "indexing"), src("b", "queued")]));
+    const live = () => container.querySelector("[aria-live]").textContent;
+    assert.match(container.textContent, /2 sources · 1 indexing/);
+    assert.equal(live(), "");
+    await rerender(view([src("a", "ready"), src("b", "indexing")]));
+    assert.match(container.textContent, /2 sources · 1 indexing/);
+    assert.match(live(), /a\.pdf, Ready/);
+    await rerender(view([src("a", "ready"), src("b", "ready")]));
+    assert.match(live(), /b\.pdf, Ready\. 2 sources$/);
+  });
+});
+
+describe("KnowledgeSources Add source menu", { skip }, () => {
   async function type(input, value) {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
     await act(async () => {
@@ -163,64 +185,166 @@ describe("KnowledgeSources add website", { skip }, () => {
     await act(async () => target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
   }
   const addButton = (container) => Array.from(container.querySelectorAll("button")).find((b) => b.textContent.trim() === "Add source");
-  async function openWebsiteField(container) {
-    assert.equal(addButton(container).getAttribute("aria-haspopup"), "menu");
+  const items = () => Array.from(document.querySelectorAll("[role='menuitem']"));
+  const item = (text) => items().find((el) => el.textContent.includes(text));
+  const panel = () => document.querySelector("[role='dialog']");
+  async function openMenu(container) {
     await act(async () => addButton(container).click());
-    const item = Array.from(document.querySelectorAll("[role='menuitem']")).find((el) => el.textContent.trim() === "Add website");
-    assert.ok(item, "Add website menu item");
-    await act(async () => item.click());
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 5)));
+    await wait(5);
+  }
+  async function openWebsiteStep(container) {
+    await openMenu(container);
+    await act(async () => item("Add a website").click());
+    await wait(5);
   }
 
-  test("a bad address shows an inline error and keeps the value; a good one is added with https", async () => {
+  test("the menu has menu rows for each handler, in a Popover, and arrow keys, Home and End move focus", async () => {
+    const { container } = await mount(
+      h(KnowledgeSources, { sources: [], onUpload: () => {}, onAddWebsite: () => {}, onConnectFolder: () => {}, folders: [], maxSizeLabel: "PDF, max 20 MB" }),
+    );
+    assert.equal(addButton(container).getAttribute("aria-haspopup"), "dialog");
+    await openMenu(container);
+    assert.ok(panel(), "the Popover panel is open");
+    assert.equal(document.querySelector("[role='menu']").getAttribute("aria-label"), "Add source");
+    assert.deepEqual(
+      items().map((el) => el.textContent.trim()),
+      ["Upload filesPDF, max 20 MB", "Add a website", "Connect a folder"],
+    );
+    assert.equal(document.activeElement, items()[0], "the first row takes focus");
+    const menu = document.querySelector("[role='menu']");
+    await press(menu, "ArrowDown");
+    assert.equal(document.activeElement, items()[1]);
+    await press(menu, "End");
+    assert.equal(document.activeElement, items()[2]);
+    await press(menu, "ArrowDown");
+    assert.equal(document.activeElement, items()[0], "wraps");
+    await press(menu, "ArrowUp");
+    assert.equal(document.activeElement, items()[2]);
+    await press(menu, "Home");
+    assert.equal(document.activeElement, items()[0]);
+  });
+
+  test("only the items whose handlers are passed show", async () => {
+    const { container } = await mount(h(KnowledgeSources, { sources: [], onAddWebsite: () => {} }));
+    await openMenu(container);
+    assert.deepEqual(items().map((el) => el.textContent.trim()), ["Add a website"]);
+  });
+
+  test("the website step: empty does nothing, a bad address errors and keeps the value, a good one is cleaned and added", async () => {
     const added = [];
     const sources = [{ id: "s", name: "docs.example.com", type: "site", status: "ready" }];
-    const { container } = await mount(h(KnowledgeSources, { sources, onAddWebsite: (url) => added.push(url) }));
-    await openWebsiteField(container);
-    const input = container.querySelector("input[type='text'], input:not([type])");
+    const { container } = await mount(h(KnowledgeSources, { sources, onAddWebsite: (address) => added.push(address), onRemove: () => {} }));
+    await openWebsiteStep(container);
+    assert.match(panel().textContent, /Add a website/, "the step title");
+    const input = panel().querySelector("input");
+    assert.equal(input.getAttribute("aria-label"), "Website address");
+    assert.equal(input.getAttribute("spellcheck"), "false");
+    assert.equal(input.getAttribute("autocomplete"), "off");
     assert.equal(document.activeElement, input, "the field takes focus");
+
+    await press(input, "Enter");
+    assert.deepEqual(added, []);
+    assert.doesNotMatch(panel().textContent, /Enter a web address/, "empty is not an error");
+    assert.equal(document.activeElement, input);
 
     await type(input, "not a url");
     await press(input, "Enter");
-    assert.match(container.textContent, /Enter a web address, like example\.com\/docs/);
+    assert.match(panel().textContent, /Enter a web address, like example\.com\/docs/);
+    assert.equal(input.getAttribute("aria-invalid"), "true");
+    assert.ok(input.getAttribute("aria-describedby")?.includes("address-error"), "the error describes the field");
     assert.equal(input.value, "not a url");
-    assert.deepEqual(added, []);
 
     await type(input, "https://www.docs.example.com/");
     await press(input, "Enter");
-    assert.match(container.textContent, /docs\.example\.com is already a source/);
+    assert.match(panel().textContent, /docs\.example\.com is already a source/);
 
-    await type(input, "help.example.com");
+    await type(input, "  https://help.example.com/guides/ ");
     await press(input, "Enter");
-    assert.deepEqual(added, ["https://help.example.com/"]);
-    assert.equal(container.querySelector("input"), null, "the field closes");
+    assert.deepEqual(added, ["help.example.com/guides"]);
+    assert.equal(panel(), null, "the menu closes");
     assert.equal(document.activeElement, addButton(container), "focus returns to Add source");
   });
 
-  test("Upload files opens the hidden file picker, and picked files go to onAddFiles", async () => {
+  test("Escape in a step goes back to the menu, a second Escape closes it; Back does the same", async () => {
+    const { container } = await mount(h(KnowledgeSources, { sources: [], onAddWebsite: () => {}, onUpload: () => {} }));
+    await openWebsiteStep(container);
+    await press(panel().querySelector("input"), "Escape");
+    assert.ok(panel(), "still open");
+    assert.ok(item("Upload files"), "back on the menu");
+    assert.equal(document.activeElement, item("Add a website"), "focus returns to the row that opened the step");
+    await press(document.activeElement, "Escape");
+    assert.equal(panel(), null, "closed");
+    assert.equal(document.activeElement, addButton(container));
+
+    await openWebsiteStep(container);
+    const back = panel().querySelector("button[aria-label='Previous']");
+    assert.ok(back, "a Back button named Previous");
+    await act(async () => back.click());
+    assert.ok(item("Add a website"));
+  });
+
+  test("Connect a folder lists the folders; picking one closes the menu; none left says so", async () => {
     const picked = [];
-    const { container } = await mount(h(KnowledgeSources, { sources: [], onAddFiles: (files) => picked.push(...files), maxSizeLabel: "PDF, max 20 MB" }));
+    const folders = [
+      { key: "support", name: "Support macros", detail: "Google Drive · 64 files" },
+      { key: "sales", name: "Sales playbooks" },
+    ];
+    const view = (list) => h(KnowledgeSources, { sources: [], onConnectFolder: (key) => picked.push(key), folders: list });
+    const { container, rerender } = await mount(view(folders));
+    await openMenu(container);
+    await act(async () => item("Connect a folder").click());
+    await wait(5);
+    assert.match(panel().textContent, /Connect a folder/);
+    assert.deepEqual(items().map((el) => el.textContent.trim()), ["Support macrosGoogle Drive · 64 files", "Sales playbooks"]);
+    assert.equal(document.activeElement, items()[0]);
+    await act(async () => items()[1].click());
+    assert.deepEqual(picked, ["sales"]);
+    assert.equal(panel(), null);
+
+    await rerender(view([]));
+    await openMenu(container);
+    await act(async () => item("Connect a folder").click());
+    await wait(5);
+    assert.match(panel().textContent, /All folders connected/);
+  });
+
+  test("Upload files closes the menu and opens the picker; turned-down files come back with a reason and are announced", async () => {
+    let got = null;
+    const { container } = await mount(
+      h(KnowledgeSources, {
+        sources: [],
+        onUpload: (accepted, rejected) => (got = { accepted, rejected }),
+        accept: ".pdf,.md",
+        maxFileSize: 1024,
+        maxSizeLabel: "PDF or MD, max 1 KB",
+      }),
+    );
     const input = container.querySelector("input[type='file']");
     let opened = 0;
     input.click = () => {
       opened += 1;
     };
-    await act(async () => addButton(container).click());
-    const item = Array.from(document.querySelectorAll("[role='menuitem']")).find((el) => el.textContent.includes("Upload files"));
-    assert.match(item.textContent, /PDF, max 20 MB/, "the limits line sits under the item");
-    await act(async () => item.click());
+    await openMenu(container);
+    await act(async () => item("Upload files").click());
     assert.equal(opened, 1);
-    const file = new window.File(["x"], "notes.md", { type: "text/markdown" });
-    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    assert.equal(panel(), null, "the menu closes first");
+    const files = [
+      new window.File(["x"], "notes.md", { type: "text/markdown" }),
+      new window.File(["x".repeat(2048)], "big.pdf", { type: "application/pdf" }),
+      new window.File(["x"], "scan.zip", { type: "application/zip" }),
+    ];
+    Object.defineProperty(input, "files", { value: files, configurable: true });
     await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
-    assert.deepEqual(picked.map((f) => f.name), ["notes.md"]);
-  });
-
-  test("Escape closes the field and returns focus", async () => {
-    const { container } = await mount(h(KnowledgeSources, { sources: [], onAddWebsite: () => {} }));
-    await openWebsiteField(container);
-    await press(container.querySelector("input"), "Escape");
-    assert.equal(container.querySelector("input"), null);
-    assert.equal(document.activeElement, addButton(container));
+    assert.deepEqual(got.accepted.map((f) => f.name), ["notes.md"]);
+    assert.deepEqual(
+      got.rejected.map((r) => [r.file.name, r.reason]),
+      [
+        ["big.pdf", "Larger than 1 KB"],
+        ["scan.zip", "This file type isn't accepted"],
+      ],
+    );
+    const live = container.querySelector("[aria-live]").textContent;
+    assert.match(live, /big\.pdf, Larger than 1 KB/);
+    assert.match(live, /scan\.zip, This file type isn't accepted/);
   });
 });

@@ -213,8 +213,16 @@ export interface KitLabels {
   addSource: string;
   /** KnowledgeSources: the Add source menu item that opens the file picker. */
   uploadFiles: string;
-  /** KnowledgeSources: the Add source menu item that opens the website field. */
+  /** KnowledgeSources: the Add source menu item, and step title, for adding a website by address. */
   addWebsite: string;
+  /** KnowledgeSources: the Add source menu item, and step title, for connecting a folder. */
+  connectFolder: string;
+  /** KnowledgeSources: the Connect a folder step when there is nothing left to connect. */
+  allFoldersConnected: string;
+  /** KnowledgeSources: why an uploaded file was turned down for its size, e.g. "Larger than 20.0 MB". */
+  fileTooLarge: (limit: string) => string;
+  /** KnowledgeSources: why an uploaded file was turned down for its type. */
+  fileTypeNotAccepted: string;
   /** KnowledgeSources: the website field label. */
   websiteUrl: string;
   /** KnowledgeSources: the Button joined to the website field. */
@@ -237,6 +245,10 @@ export interface KitLabels {
   pageCount: (count: number) => string;
   /** KnowledgeSources: a folder's files, e.g. "38 files". */
   fileCount: (count: number) => string;
+  /** KnowledgeSources: the header status line, sources indexing now, e.g. "2 indexing". */
+  indexingCount: (count: number) => string;
+  /** KnowledgeSources: the header status line, sources that failed, e.g. "1 failed". */
+  failedCount: (count: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -369,7 +381,11 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   noSources: "No sources yet",
   addSource: "Add source",
   uploadFiles: "Upload files",
-  addWebsite: "Add website",
+  addWebsite: "Add a website",
+  connectFolder: "Connect a folder",
+  allFoldersConnected: "All folders connected",
+  fileTooLarge: (limit) => `Larger than ${limit}`,
+  fileTypeNotAccepted: "This file type isn't accepted",
   websiteUrl: "Website address",
   add: "Add",
   invalidUrl: "Enter a web address, like example.com/docs",
@@ -381,6 +397,8 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   sourceFolder: "Folder",
   pageCount: (count) => `${count} ${count === 1 ? "page" : "pages"}`,
   fileCount: (count) => `${count} ${count === 1 ? "file" : "files"}`,
+  indexingCount: (count) => `${count} indexing`,
+  failedCount: (count) => `${count} failed`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

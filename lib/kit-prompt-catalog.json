@@ -10712,11 +10712,11 @@
     {
       "id": "knowledgesources",
       "group": "component",
-      "intent": "The files, websites and folders an agent knows, each with its index progress and status. Add a website or files, retry a failed source, remove one.",
+      "intent": "The files, websites and folders an agent knows, each with its index progress and status. Upload files, add a website or connect a folder from one Add source menu, retry a failed source, remove one.",
       "useWhen": [
         "showing what an agent's knowledge base or retrieval index holds",
         "indexing progress per source, with failures people can retry",
-        "adding a website by address or files in the same place"
+        "adding files, a website or a folder in the same place; files onUpload turns down come back with a reason, so the app adds them as failed rows"
       ],
       "doNotUseWhen": [
         "attaching files to a form or message — FileUpload",
@@ -10731,7 +10731,8 @@
         "Do not announce progress ticks; only status changes are announced",
         "Do not use a native progress element; rows compose kit Progress",
         "Do not use raw hex or primitive --color-* ramps",
-        "Do not put a solid primary Button on a row"
+        "Do not put a solid primary Button on a row",
+        "Do not build a local dropdown elsewhere; use DropdownMenu"
       ],
       "props": {
         "sources": {
@@ -10758,20 +10759,45 @@
           ],
           "note": "Each source's status, always an icon plus a word. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
         },
+        "onUpload": {
+          "type": "function",
+          "required": false,
+          "note": "(accepted: File[], rejected: { file, reason }[]) => void. Adds Upload files to the Add source menu (maxSizeLabel is its muted hint); it opens the file picker. Files that miss accept or pass maxFileSize come back in rejected with a plain-words reason; add them as failed sources with that reason as error."
+        },
         "onAddWebsite": {
           "type": "function",
           "required": false,
-          "note": "(url) => void. Adds Add website to the Add source menu; it opens an inline address field with an Add button. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
+          "note": "(address) => void. Adds Add a website: the same menu switches to a step with one address field and an Add button. The address comes trimmed, without http(s):// or a trailing slash; one that does not parse or is already a site in sources gets an inline error that keeps what was typed."
         },
-        "onAddFiles": {
+        "onConnectFolder": {
           "type": "function",
           "required": false,
-          "note": "(files: File[]) => void. Adds Upload files to the Add source menu; it opens the file picker (accept applies) and maxSizeLabel shows under the item."
+          "note": "(key) => void. With folders, adds Connect a folder: the menu switches to the list of folders; picking one closes the menu."
+        },
+        "folders": {
+          "type": "array",
+          "required": false,
+          "note": "{ key, name, detail? }[], the folders that can still be connected. Empty shows All folders connected."
+        },
+        "accept": {
+          "type": "string",
+          "required": false,
+          "note": "The file input accept list, also checked on upload (\".pdf,.docx,.md\", \"image/*\")."
+        },
+        "maxFileSize": {
+          "type": "number",
+          "required": false,
+          "note": "Largest file in bytes; bigger files come back in onUpload's rejected list."
+        },
+        "maxSizeLabel": {
+          "type": "string",
+          "required": false,
+          "note": "The muted hint under Upload files, e.g. \"PDF, DOCX or MD, max 20 MB\"."
         },
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Failed rows show a labelled sm Retry Button. Set the source back to queued or indexing at 0; its bar fills again."
+          "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}). Set the source back to queued or indexing at 0; its bar fills again."
         },
         "onRemove": {
           "type": "function",
@@ -10781,7 +10807,7 @@
         "title": {
           "type": "string",
           "required": false,
-          "note": "Card title and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
+          "note": "Header title, Card name and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
         }
       }
     },

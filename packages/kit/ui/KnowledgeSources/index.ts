@@ -1,2 +1,2 @@
 export { KnowledgeSources } from "./KnowledgeSources";
-export type { KnowledgeSource, KnowledgeSourceStatus, KnowledgeSourceType, KnowledgeSourcesProps } from "./KnowledgeSources.types";
+export type { KnowledgeSource, KnowledgeSourceFolder, KnowledgeSourceRejectedFile, KnowledgeSourceStatus, KnowledgeSourceType, KnowledgeSourcesProps } from "./KnowledgeSources.types";

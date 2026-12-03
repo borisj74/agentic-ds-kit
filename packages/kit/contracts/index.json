@@ -912,7 +912,7 @@
   },
   {
     "id": "knowledgesources",
-    "intent": "The files, websites and folders an agent knows, each with its index progress and status. Add a website or files, retry a failed source, remove one.",
+    "intent": "The files, websites and folders an agent knows, each with its index progress and status. Upload files, add a website or connect a folder from one Add source menu, retry a failed source, remove one.",
     "group": "component",
     "path": "contracts/knowledgesources.json",
     "status": "stable",

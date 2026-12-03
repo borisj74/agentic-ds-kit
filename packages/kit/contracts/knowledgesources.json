@@ -2,11 +2,11 @@
   "id": "knowledgesources",
   "status": "stable",
   "level": "organism",
-  "intent": "The files, websites and folders an agent knows, each with its index progress and status. Add a website or files, retry a failed source, remove one.",
+  "intent": "The files, websites and folders an agent knows, each with its index progress and status. Upload files, add a website or connect a folder from one Add source menu, retry a failed source, remove one.",
   "useWhen": [
     "showing what an agent's knowledge base or retrieval index holds",
     "indexing progress per source, with failures people can retry",
-    "adding a website by address or files in the same place"
+    "adding files, a website or a folder in the same place; files onUpload turns down come back with a reason, so the app adds them as failed rows"
   ],
   "doNotUseWhen": [
     "attaching files to a form or message — FileUpload",
@@ -23,9 +23,8 @@
     "button",
     "iconbutton",
     "tooltip",
-    "field",
     "input",
-    "dropdownmenu",
+    "popover",
     "empty"
   ],
   "props": {
@@ -53,20 +52,45 @@
       ],
       "note": "Each source's status, always an icon plus a word. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent in a fixed slot, so bars line up across rows; failed shows the reason in place of the detail, in secondary text, so only the status is red."
     },
+    "onUpload": {
+      "type": "function",
+      "required": false,
+      "note": "(accepted: File[], rejected: { file, reason }[]) => void. Adds Upload files to the Add source menu (maxSizeLabel is its muted hint); it opens the file picker. Files that miss accept or pass maxFileSize come back in rejected with a plain-words reason; add them as failed sources with that reason as error."
+    },
     "onAddWebsite": {
       "type": "function",
       "required": false,
-      "note": "(url) => void. Adds Add website to the Add source menu; it opens an inline address field with an Add button. The kit trims the address, adds https:// when there is no scheme, and rejects one that does not parse or is already a site in sources, with an inline error that keeps what was typed."
+      "note": "(address) => void. Adds Add a website: the same menu switches to a step with one address field and an Add button. The address comes trimmed, without http(s):// or a trailing slash; one that does not parse or is already a site in sources gets an inline error that keeps what was typed."
     },
-    "onAddFiles": {
+    "onConnectFolder": {
       "type": "function",
       "required": false,
-      "note": "(files: File[]) => void. Adds Upload files to the Add source menu; it opens the file picker (accept applies) and maxSizeLabel shows under the item."
+      "note": "(key) => void. With folders, adds Connect a folder: the menu switches to the list of folders; picking one closes the menu."
+    },
+    "folders": {
+      "type": "array",
+      "required": false,
+      "note": "{ key, name, detail? }[], the folders that can still be connected. Empty shows All folders connected."
+    },
+    "accept": {
+      "type": "string",
+      "required": false,
+      "note": "The file input accept list, also checked on upload (\".pdf,.docx,.md\", \"image/*\")."
+    },
+    "maxFileSize": {
+      "type": "number",
+      "required": false,
+      "note": "Largest file in bytes; bigger files come back in onUpload's rejected list."
+    },
+    "maxSizeLabel": {
+      "type": "string",
+      "required": false,
+      "note": "The muted hint under Upload files, e.g. \"PDF, DOCX or MD, max 20 MB\"."
     },
     "onRetry": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Failed rows show a labelled sm Retry Button. Set the source back to queued or indexing at 0; its bar fills again."
+      "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}). Set the source back to queued or indexing at 0; its bar fills again."
     },
     "onRemove": {
       "type": "function",
@@ -76,7 +100,7 @@
     "title": {
       "type": "string",
       "required": false,
-      "note": "Card title and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
+      "note": "Header title, Card name and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
     }
   },
   "passthrough": {
@@ -101,24 +125,29 @@
     "type.size.caption",
     "type.weight.label",
     "type.line.uiSm",
+    "type.line.uiXs",
     "type.line.body",
     "icon.size.sm",
     "focus.ring",
     "motion.enter",
-    "motion.exit"
+    "motion.exit",
+    "text.danger",
+    "bg.tray",
+    "radius.sm"
   ],
   "a11y": {
     "element": "article",
     "requirements": [
-      "a kit Card named by its title; sources are a list named like the Card",
+      "a small kit Card (one even padding) named by its title (aria-label); the compact header row holds an h2 title and a muted status line (\"4 sources · 1 indexing\"); sources are a list named like the Card",
       "status is an icon plus a word, never colour alone; the icon is aria-hidden",
-      "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"); progress ticks are never announced",
+      "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"), plus the status line when it changes; progress ticks and the first load are never announced",
       "each indexing bar is a kit Progress named by its source",
-      "Remove is named \"Remove {name}\"; Retry shows the word Retry and is named \"Retry {name}\" with aria-labelledby",
+      "Remove is named \"Remove {name}\"; Retry is an icon Button (RotateCcw) with a Retry Tooltip, named \"Retry {name}\"",
       "a leaving row is inert and aria-hidden while it folds; after Remove, focus moves to the next row's Remove, else to Add source",
-      "adding goes through one Add source kit DropdownMenu (Add website, Upload files); the file input is hidden and out of the tab order, and the menu item is the control",
-      "the address field is a kit Field with Input: Enter adds, Escape closes and returns focus to Add source, and an error is Field error text that keeps the value",
-      "motion: new rows rise in (a first load stays still), progress fills smoothly, Indexing… shimmers (its mark stays still), ready draws a check and failed draws a cross when they change live, and a removed row fades and folds its height so the rows below close up without a jump. All off under prefers-reduced-motion"
+      "adding goes through one Add source Button (quiet at the foot of the list, outline under the Empty) that opens a kit Popover with menu rows (role menu and menuitem; arrow keys, Home, End and Enter). Upload files, Add a website and Connect a folder each show only when their handler is passed. The file input is hidden and out of the tab order; the menu row is the control",
+      "Add a website and Connect a folder switch the same panel to a step with a Back icon Button (named Previous); Escape in a step goes back, a second Escape closes. The address field is a kit Input named Website address: Enter adds, an error is text under the field (aria-describedby) that keeps the value, and focus stays in the field",
+      "files onUpload turns down are announced in the live region with their reason (\"scan.zip, This file type isn't accepted\"); the app adds them as failed rows, so none vanish silently",
+      "motion: new rows rise in (a first load stays still), progress fills smoothly, Indexing… shimmers (its mark stays still), ready draws a check and failed draws a cross when they change live, and a removed row fades and folds its height so the rows below close up without a jump. the Add source menu grows from its button, its rows settle one after another and the highlight glides between rows. All off under prefers-reduced-motion"
     ]
   },
   "doNot": [
@@ -128,7 +157,8 @@
     "Do not announce progress ticks; only status changes are announced",
     "Do not use a native progress element; rows compose kit Progress",
     "Do not use raw hex or primitive --color-* ramps",
-    "Do not put a solid primary Button on a row"
+    "Do not put a solid primary Button on a row",
+    "Do not build a local dropdown elsewhere; use DropdownMenu"
   ],
-  "snippet": "<KnowledgeSources sources={sources} onAddWebsite={addSite} onAddFiles={uploadFiles} onRetry={retry} onRemove={remove} />"
+  "snippet": "<KnowledgeSources sources={sources} onUpload={upload} onAddWebsite={addSite} folders={folders} onConnectFolder={connectFolder} onRetry={retry} onRemove={remove} />"
 }
