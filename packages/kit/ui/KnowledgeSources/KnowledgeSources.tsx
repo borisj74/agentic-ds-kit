@@ -375,7 +375,7 @@ export function KnowledgeSources({
           </ul>
         ) : (
           <div className={styles.empty}>
-            <Empty kind="first-use" size="sm" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
+            <Empty kind="first-use" size="sm" icon="FilePlus" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
           </div>
         )}
         {canAdd && rows.length > 0 ? <div className={styles.add}>{addMenu("quiet")}</div> : null}

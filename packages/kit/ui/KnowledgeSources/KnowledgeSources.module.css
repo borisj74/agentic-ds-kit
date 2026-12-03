@@ -166,9 +166,10 @@
   min-width: 0;
 }
 
+/* 32px fits "100%" in tabular figures, so the width never changes as it counts. */
 .percent {
   flex-shrink: 0;
-  width: var(--space-10);
+  width: var(--space-8);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-muted);
