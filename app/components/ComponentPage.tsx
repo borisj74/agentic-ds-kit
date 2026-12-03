@@ -12,6 +12,7 @@ import {
 } from "@/lib/component-contract";
 import { COMPONENT_LEADS, componentLead } from "@/lib/component-leads";
 import { levelLabel } from "@/lib/component-gallery";
+import { CanvasPixelSnap } from "./CanvasPixelSnap";
 import { ComponentStage } from "./ComponentStage";
 import styles from "./ComponentPage.module.css";
 import { DocPage } from "../_components/DocPage";
@@ -107,6 +108,7 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <div>
         <h2 className={styles.srOnly}>Preview</h2>
         <ComponentStage id={id} doc={children} />
+        <CanvasPixelSnap />
       </div>
 
       {/* The short lead sits in the header; the full contract intent reads here, before When to use. */}
