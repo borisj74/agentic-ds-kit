@@ -40,13 +40,17 @@
   letter-spacing: var(--type-tracking-heading);
 }
 
+/* Each character is lit for only a fifth of the cycle, peaking at a tenth: since the phases spread
+   across the whole cycle, about one character in ten is past half bright at any moment, at every
+   speed. The text reads as its own colour with a narrow highlight passing over it. */
 @keyframes shimmer-glint {
   0%,
+  20%,
   100% {
     opacity: 0;
   }
 
-  50% {
+  10% {
     opacity: 1;
   }
 }
