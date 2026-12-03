@@ -315,10 +315,95 @@
   pointer-events: none;
 }
 
-.edge {
+/* The base line is neutral; the tone rides on a second line that crossfades in on opacity, so a
+   handoff turning running (or waiting) tints over --motion-duration-400 instead of snapping. */
+.edge,
+.edgeTint {
   fill: none;
-  stroke: currentColor;
   stroke-width: var(--border-width-thin);
+}
+
+.edge {
+  stroke: var(--text-fg-subtle);
+}
+
+.edgeTint {
+  stroke: currentColor;
+  opacity: 0;
+  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.active .edgeTint,
+.attention .edgeTint {
+  opacity: 1;
+}
+
+/* Draw-in: once the target step starts (it leaves planned), the line draws from the source on a
+   unit pathLength, and the arrow tip arrives after it. */
+.default .edge,
+.active .edge,
+.attention .edge,
+.edgeTint {
+  stroke-dasharray: 1;
+}
+
+.default .edge,
+.active .edge,
+.attention .edge,
+.active .edgeTint,
+.attention .edgeTint {
+  animation: run-draw var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+.default .edgeTip,
+.active .edgeTip,
+.attention .edgeTip {
+  animation: run-tip var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
+}
+
+/* The travelling dot on a handoff into running work: transform and opacity only (see shared/travel). */
+.travelDot {
+  fill: currentColor;
+  opacity: 0;
+}
+
+@keyframes run-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes run-tip {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .default .edge,
+  .active .edge,
+  .attention .edge,
+  .active .edgeTint,
+  .attention .edgeTint,
+  .default .edgeTip,
+  .active .edgeTip,
+  .attention .edgeTip {
+    animation: none;
+  }
+
+  .edgeTint {
+    transition: none;
+  }
+
+  .travelDot {
+    display: none;
+  }
 }
 
 .edgeDot {
@@ -340,6 +425,7 @@
 }
 
 .planned .edge {
+  stroke: currentColor;
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 

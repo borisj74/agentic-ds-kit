@@ -13,6 +13,7 @@ import type { BadgeTone } from "../Badge/Badge.types";
 import { AgentStatusIcon, toAgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
+import { TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
 import {
   RUN_LANES_STATUS_WORD,
   columnsOf,
@@ -48,6 +49,8 @@ interface Edge {
   /** Source dot and arrow tip. */
   from: [number, number];
   to: [number, number];
+  /** The elbow's corners, for the travelling dot on a handoff into running work. */
+  route: TravelPoint[];
 }
 
 /** A length custom property on `node` in px (tokens are px; rem is turned into px). */
@@ -108,6 +111,7 @@ export function RunLanes({
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [uncontrolled, setUncontrolled] = useState<string | null>(null);
   const selected = selectedTaskId !== undefined ? selectedTaskId : uncontrolled;
+  const reduced = useReducedMotion();
 
   const select = useCallback(
     (id: string | null) => {
@@ -142,12 +146,14 @@ export function RunLanes({
         const y1 = a.top + a.height / 2 - box.top;
         const x2 = b.left - box.left;
         const y2 = b.top + b.height / 2 - box.top;
+        const turn = Math.max(x1, Math.min(x2 - bend, x2));
         next.push({
           id: `${task.id}->${targetId}`,
           d: elbowPath(x1, y1, x2, y2, x2 - bend, radius),
           tone: edgeToneOf(target),
           from: [x1, y1],
           to: [x2, y2],
+          route: Math.abs(y2 - y1) < 1 ? [[x1, y1], [x2, y2]] : [[x1, y1], [turn, y1], [turn, y2], [x2, y2]],
         });
       }
     }
@@ -376,12 +382,15 @@ export function RunLanes({
             <svg className={styles.connectors} width={size[0]} height={size[1]} aria-hidden="true" focusable="false">
               {edges.map((edge) => (
                 <g key={edge.id} className={styles[edge.tone]}>
-                  <path className={styles.edge} d={edge.d} />
+                  {/* Started work draws in (stroke-dashoffset on a unit pathLength); planned work keeps its dashes. */}
+                  <path className={styles.edge} d={edge.d} pathLength={edge.tone === "planned" ? undefined : 1} />
+                  <path className={styles.edgeTint} d={edge.d} pathLength={1} />
                   <circle className={styles.edgeDot} cx={edge.from[0]} cy={edge.from[1]} r={3} />
                   <path
                     className={styles.edgeTip}
                     d={`M ${edge.to[0] - 6} ${edge.to[1] - 4} L ${edge.to[0]} ${edge.to[1]} L ${edge.to[0] - 6} ${edge.to[1] + 4} Z`}
                   />
+                  {edge.tone === "active" && !reduced ? <TravelDot className={styles.travelDot} points={edge.route} /> : null}
                 </g>
               ))}
             </svg>

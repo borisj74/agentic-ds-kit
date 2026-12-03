@@ -1,0 +1,5 @@
+### Changed
+
+- **AgentTree connectors draw in and show the running path.** Each child now has its own rail and a new branch tick. They draw in when the step starts: the rail takes `--motion-duration-300` and the tick `--motion-duration-150`, both with `--motion-ease-out`. Connectors on the way to a running agent tint to the running colour over `--motion-duration-400`. A soft dot travels along the path to each running leaf, and stops once nothing runs. Status still reads from icon and text.
+- **RunLanes connectors draw in, and the active handoff carries a dot.** A handoff draws in with `stroke-dashoffset` once its target step starts. Planned handoffs keep their dashes. Tone changes crossfade, and a dot travels along every handoff into running work.
+- The dot moves at about 170px/s and each trip takes 1.8–3.4s. No motion token covers that range, so the time comes from the path length. It eases with `--motion-ease-in-out`, the nearest token to the sine ease-in-out it was designed with. Under `prefers-reduced-motion` the connectors show fully drawn and there is no dot.
