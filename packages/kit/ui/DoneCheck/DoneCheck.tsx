@@ -14,6 +14,8 @@ import { Link } from "../Link";
 import { Progress } from "../Progress";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 import { STATUS_LABEL, allMet, metCount, metPercent, sortCriteria, verdict } from "./doneCheck.logic";
 import type { DoneCheckProps, DoneCriterion, DoneCriterionStatus } from "./DoneCheck.types";
 import styles from "./DoneCheck.module.css";
@@ -53,6 +55,8 @@ export function DoneCheck({
   const done = allMet(criteria);
   const result = verdict(criteria);
   const checking = criteria.some((c) => c.status === "checking");
+  // A check that turns met or not met live draws its mark in once; a first load stays still.
+  const changed = useStatusChanges(criteria.map((c) => [c.id, c.status] as const));
 
   return (
     <Card
@@ -82,7 +86,7 @@ export function DoneCheck({
               className={styles.progress}
               size="sm"
               value={metPercent(criteria)}
-              tone={done ? "brand" : "muted"}
+              tone="brand"
               ariaLabel={`${met} of ${criteria.length} checks met`}
             />
           </div>
@@ -92,6 +96,7 @@ export function DoneCheck({
               const n = criteria.indexOf(item) + 1;
               const Icon = STATUS_ICON[item.status];
               const busy = item.status === "checking";
+              const draw = changed.has(item.id) && (item.status === "met" || item.status === "not_met");
               return (
                 <li key={item.id} className={cx(styles.row, styles[item.status])}>
                   <span className={styles.status}>
@@ -100,7 +105,7 @@ export function DoneCheck({
                         <Icon
                           size={16}
                           strokeWidth={ICON_STROKE}
-                          className={cx(styles.icon, busy && styles.spin)}
+                          className={cx(styles.icon, busy && styles.spin, draw && motion.strokeDraw)}
                           aria-hidden="true"
                         />
                         <span className={styles.statusLabel}>{STATUS_LABEL[item.status]}</span>

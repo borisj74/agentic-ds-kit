@@ -19,6 +19,8 @@ import styles from "./AgentFleet.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type {
   AgentFleetProps,
@@ -235,6 +237,8 @@ function ExpandedCard({
 }) {
   const nameId = useId();
   const tally = counts(agent.subAgents);
+  // A sub-agent that turns done or failed live draws its check or cross in once; a first load stays still.
+  const changed = useStatusChanges(agent.subAgents.map((sub) => [sub.id, sub.status] as const));
   const stats = [
     { label: "Cost", value: agent.cost },
     { label: "Time", value: agent.elapsed ?? "—" },
@@ -292,7 +296,12 @@ function ExpandedCard({
                 style={{ animationDelay: `calc(${index} * var(--fleet-stagger))` }}
               >
                 <span className={styles.branch} aria-hidden="true" />
-                <Icon size={16} strokeWidth={ICON_STROKE} className={styles.subIcon} aria-hidden="true" />
+                <Icon
+                  size={16}
+                  strokeWidth={ICON_STROKE}
+                  className={cx(styles.subIcon, changed.has(sub.id) && (sub.status === "done" || sub.status === "failed") && motion.strokeDraw)}
+                  aria-hidden="true"
+                />
                 <span className={styles.subName}>{sub.name}</span>
                 {sub.status === "waiting" && onReview ? (
                   <Button size="sm" appearance="outline" mode="neutral" onClick={() => onReview(sub.id)} aria-label={`Review ${sub.name}`}>

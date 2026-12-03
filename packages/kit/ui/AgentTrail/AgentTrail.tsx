@@ -4,7 +4,8 @@ import { useId, useRef } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { AGENT_STATUS_WORD, AgentStatusIcon, type AgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
-import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
+import { arrivalProps, useArrivalGlide, useArrivals, useStatusChanges } from "../shared/useArrivals";
+import motion from "../shared/motion.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
 import type { AgentTrailProps, AgentTrailStep, AgentTrailStepStatus } from "./AgentTrail.types";
@@ -68,6 +69,9 @@ export function AgentTrail({
 }: AgentTrailProps) {
   const titleId = useId();
   const arrived = useArrivals(steps.map((step) => step.id));
+  // A step that turns done or failed live draws its check or cross in once; a first load stays still.
+  const changed = useStatusChanges(steps.map((step) => [step.id, step.status] as const));
+  const draws = (step: AgentTrailStep) => changed.has(step.id) && (step.status === "done" || step.status === "failed");
   const listRef = useRef<HTMLOListElement>(null);
   useArrivalGlide(listRef, arrived);
   const counter = progress ?? defaultProgress(steps);
@@ -100,7 +104,7 @@ export function AgentTrail({
               <>
                 <span className={styles.listMarker}>
                   <BlurCrossfade className={styles.flip} contentKey={step.status}>
-                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} className={draws(step) ? motion.strokeDraw : undefined} />
                   </BlurCrossfade>
                 </span>
                 <span className={styles.listText}>
@@ -158,7 +162,7 @@ export function AgentTrail({
               <div className={styles.rail} aria-hidden="true">
                 <span className={styles.marker}>
                   <BlurCrossfade className={styles.flip} contentKey={step.status}>
-                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} />
+                    <AgentStatusIcon status={MARK_STATUS[step.status]} size={16} className={draws(step) ? motion.strokeDraw : undefined} />
                   </BlurCrossfade>
                 </span>
                 {last ? null : <span className={cx(styles.line, lineDone && styles.lineDone)} />}

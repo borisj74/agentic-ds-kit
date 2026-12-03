@@ -382,7 +382,7 @@
   }
 }
 
-/* Live: a row that shows up after the first render opens, its content rises in, then a brand wash fades once. Opacity and transform only (no blur on whole rows). Reduced motion zeroes both durations. */
+/* Live: a row that shows up after the first render opens, its content rises in out of a light blur (the kit rise-in: opacity, transform and --motion-enter-blur), then a brand wash fades once. Blur on a whole row is allowed here only, on arrival (Boris, 2026-12-03); rows already there on first load never blur. Reduced motion zeroes the durations and the blur. */
 .step[data-arrived],
 .listStep[data-arrived] {
   animation:
@@ -396,6 +396,7 @@
 @keyframes trail-arrive {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
 }

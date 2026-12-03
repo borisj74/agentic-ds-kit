@@ -17,6 +17,8 @@ import type { SetupGuideProps, SetupTask } from "./SetupGuide.types";
 import { blockedReason, effectiveStatus, progressLabel, statusWord } from "./setupGuide.logic";
 import styles from "./SetupGuide.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type { SetupGuideProps, SetupTask, SetupTaskStatus } from "./SetupGuide.types";
 
@@ -60,6 +62,8 @@ export function SetupGuide({
   const percent = counted ? Math.round((done / counted) * 100) : total ? 100 : 0;
   const showProgress = !loading && !error && total > 0;
   const rootRef = useRef<HTMLElement | null>(null);
+  // A task ticked off live draws its check in once; a first load stays still.
+  const changed = useStatusChanges(tasks.map((task) => [task.id, task.status] as const));
   const pendingFocus = useRef(false);
   const act = (id: string) => {
     pendingFocus.current = true;
@@ -173,6 +177,7 @@ export function SetupGuide({
                     onTaskAction={onTaskAction ? act : undefined}
                     onIntegrationConnect={onIntegrationConnect ? connect : undefined}
                     onUndoSkip={onUndoSkip ? undo : undefined}
+                    draw={changed.has(task.id)}
                   />
                 ))}
               </ol>
@@ -192,6 +197,7 @@ function TaskRow({
   onTaskAction,
   onIntegrationConnect,
   onUndoSkip,
+  draw,
 }: {
   task: SetupTask;
   tasks: SetupTask[];
@@ -199,6 +205,8 @@ function TaskRow({
   onTaskAction?: (id: string) => void;
   onIntegrationConnect?: (integrationId: string, taskId: string) => void;
   onUndoSkip?: (id: string) => void;
+  /** The task just turned done live: its check draws in once. */
+  draw?: boolean;
 }) {
   const status = effectiveStatus(task, tasks);
   const labelId = useId();
@@ -230,7 +238,7 @@ function TaskRow({
     >
       <span className={styles.marker} aria-hidden="true">
         {status === "done" ? (
-          <CircleCheck key="done" size={20} strokeWidth={ICON_STROKE} className={styles.doneIcon} />
+          <CircleCheck key="done" size={20} strokeWidth={ICON_STROKE} className={cx(styles.doneIcon, draw && motion.strokeDraw)} />
         ) : status === "blocked" ? (
           <Lock size={20} strokeWidth={ICON_STROKE} className={styles.blockedIcon} />
         ) : (

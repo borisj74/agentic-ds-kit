@@ -4,9 +4,21 @@ import { useEffect, useState } from "react";
 import { AgentOverview, type AgentOverviewAgent, type AgentOverviewEvent } from "agentic-ds-kit";
 import styles from "./BlockDemo.module.css";
 import { AGENT_OVERVIEW_AGENTS, SAMPLE_NOW, agentOverviewEvents, sampleSince } from "@/lib/blocks/agent-overview.sample";
+import { DemoActions } from "../../components/DemoActions";
+import { useDemoPlay } from "../../components/useDemoPlay";
 
 const EVENTS = agentOverviewEvents(SAMPLE_NOW);
 const SINCE = sampleSince(SAMPLE_NOW);
+
+// The demo first plays a few live changes: Credit note drafter starts a new task that fails (its
+// cross draws in) and the dunning reminder finishes (its check draws in). Using the block (Approve,
+// Deny) ends the play; Replay plays it again.
+const CN2: AgentOverviewEvent = { id: "cn-2", agentId: "credits", title: "Draft 3 more credit notes", status: "running", start: SAMPLE_NOW - 2 * 60_000 };
+const withEvent = (id: string, change: Partial<AgentOverviewEvent>) => (list: AgentOverviewEvent[]) =>
+  list.map((event) => (event.id === id ? { ...event, ...change } : event));
+const DUN_DONE = withEvent("dun-2", { status: "done", end: SAMPLE_NOW, summary: ["14 reminders sent"] });
+const CN_FAILED = withEvent("cn-2", { status: "failed", end: SAMPLE_NOW, summary: ["Ledger API timed out"] });
+const PLAY_FRAMES: AgentOverviewEvent[][] = [EVENTS, [...EVENTS, CN2], DUN_DONE([...EVENTS, CN2]), CN_FAILED(DUN_DONE([...EVENTS, CN2]))];
 
 /**
  * AgentOverview with Northwind's billing agents. Approve applies the payment and Deny closes the
@@ -23,6 +35,7 @@ export function AgentOverviewDemo() {
   const [events, setEvents] = useState<AgentOverviewEvent[]>(EVENTS);
   const [agents, setAgents] = useState<AgentOverviewAgent[]>(AGENT_OVERVIEW_AGENTS);
   const [status, setStatus] = useState("");
+  const play = useDemoPlay(PLAY_FRAMES, 1600);
 
   useEffect(() => {
     const mountedAt = Date.now();
@@ -31,6 +44,7 @@ export function AgentOverviewDemo() {
   }, []);
 
   function update(id: string, change: (event: AgentOverviewEvent) => AgentOverviewEvent, message: string) {
+    play.stop();
     setEvents((list) => list.map((event) => (event.id === id ? change(event) : event)));
     const title = events.find((event) => event.id === id)?.title ?? id;
     setStatus(`${message}: ${title}`);
@@ -49,8 +63,9 @@ export function AgentOverviewDemo() {
   return (
     <>
       <AgentOverview
+        key={play.run}
         agents={agents}
-        events={events}
+        events={play.playing ? play.frame : events}
         since={SINCE}
         now={now}
         onApprove={(id) => {
@@ -65,6 +80,7 @@ export function AgentOverviewDemo() {
         onAsk={(agentId) => setStatus(`Ask: ${nameOf(agentId)}`)}
         onNewTask={() => setStatus("New task: opens TaskBrief")}
       />
+      <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
       <p role="status" className={styles.srOnly}>
         {status}
       </p>

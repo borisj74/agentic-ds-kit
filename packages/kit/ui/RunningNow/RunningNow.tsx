@@ -9,6 +9,8 @@ import { cx } from "../shared/cx";
 import type { RunningNowItem, RunningNowProps, RunningNowStatus } from "./RunningNow.types";
 import styles from "./RunningNow.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type { RunningNowProps, RunningNowItem, RunningNowStatus, RunningNowLayout } from "./RunningNow.types";
 
@@ -20,18 +22,21 @@ function Item({
   layout,
   onSelect,
   onStop,
+  draw,
 }: {
   item: RunningNowItem;
   layout: "row" | "stack";
   onSelect?: (id: string) => void;
   onStop?: (id: string) => void;
+  /** The run just turned failed live: its cross draws in once. */
+  draw?: boolean;
 }) {
   const Icon = STATUS_ICON[item.status];
   // The icon and the activity's colour show the state; the word is read to screen readers.
   const word = item.status === "running" ? null : <span className={styles.srOnly}>{STATUS_TEXT[item.status]}, </span>;
   const body = (
     <>
-      <Icon size={14} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
+      <Icon size={14} strokeWidth={ICON_STROKE} className={cx(styles.icon, draw && item.status === "failed" && motion.strokeDraw)} aria-hidden="true" />
       <span className={styles.text}>
         <span className={styles.name}>{item.name}</span>
         {/* No activity: the word stays for screen readers, with no empty visible line under the name. */}
@@ -93,6 +98,8 @@ export function RunningNow({
 }: RunningNowProps) {
   const labelId = useId();
   const limit = maxVisible ?? (layout === "row" ? 3 : 4);
+  // A run that turns failed live draws its cross in once; a first load stays still.
+  const changed = useStatusChanges(items.map((item) => [item.id, item.status] as const));
   const visible = items.slice(0, limit);
   const hidden = Math.max(0, items.length - visible.length);
   // Idle: nothing runs and the person knows when it last did — no count, no icon, just the line.
@@ -157,7 +164,7 @@ export function RunningNow({
       ) : (
         <ul className={styles.list}>
           {visible.map((item) => (
-            <Item key={item.id} item={item} layout={layout} onSelect={onSelect} onStop={onStop} />
+            <Item key={item.id} item={item} layout={layout} onSelect={onSelect} onStop={onStop} draw={changed.has(item.id)} />
           ))}
           {hidden > 0 && layout === "stack" ? (
             <li className={styles.cell}>

@@ -5,6 +5,7 @@ import { AgentTree } from "agentic-ds-kit";
 import type { AgentTreeNode } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import { useDemoPlay } from "./useDemoPlay";
 
 const ROOT: AgentTreeNode = {
   id: "root",
@@ -46,6 +47,26 @@ const ROOT: AgentTreeNode = {
   ],
 };
 
+// Master preview plays the run live: sub-agents join one by one and finish, so each joining row draws
+// its line in and each finished step gets the landing dot and its check. It ends on ROOT.
+function leaf(branch: number, index: number, status?: AgentTreeNode["status"]): AgentTreeNode {
+  const node = ROOT.children![branch].children![index];
+  return status ? { ...node, status, note: undefined } : node;
+}
+
+function branch(index: number, status: AgentTreeNode["status"], children: AgentTreeNode[]): AgentTreeNode {
+  return { ...ROOT.children![index], status, children };
+}
+
+const PLAY_FRAMES: AgentTreeNode[] = [
+  { ...ROOT, children: [branch(0, "running", [leaf(0, 0, "running")])] },
+  { ...ROOT, children: [branch(0, "running", [leaf(0, 0), leaf(0, 1, "running")])] },
+  { ...ROOT, children: [branch(0, "done", [leaf(0, 0), leaf(0, 1)]), branch(1, "running", [leaf(1, 0, "running")])] },
+  { ...ROOT, children: [ROOT.children![0], branch(1, "running", [leaf(1, 0), leaf(1, 1), leaf(1, 2)])] },
+  { ...ROOT, children: [ROOT.children![0], ROOT.children![1], branch(2, "running", [leaf(2, 0, "running"), leaf(2, 1, "running")])] },
+  ROOT,
+];
+
 function allDone(node: AgentTreeNode): AgentTreeNode {
   return { ...node, status: "done", note: undefined, children: node.children?.map(allDone) };
 }
@@ -55,13 +76,26 @@ const noop = () => {};
 
 export function AgentTreeDoc() {
   const [folded, setFolded] = useState<string[]>([]);
+  const play = useDemoPlay(PLAY_FRAMES, 1800);
   return (
     <AgentDocFrame
       id="agenttree"
       name="AgentTree"
       lede="An orchestrator and its sub-agents. Not TreeView. Not AgentFleet."
       summary="Fold a branch with its chevron. Branch costs roll up (Σ); waiting and failed leaves act in place."
-      preview={<AgentTree className={agentDoc.trail} label="Orchestrator · example data" root={ROOT} folded={folded} onFoldedChange={setFolded} onApprove={noop} onRetry={noop} />}
+      preview={
+        <AgentTree
+          key={play.run}
+          className={agentDoc.trail}
+          label="Orchestrator · example data"
+          root={play.frame}
+          folded={folded}
+          onFoldedChange={setFolded}
+          onApprove={noop}
+          onRetry={noop}
+        />
+      }
+      actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]}
       usage="AgentTree shows how one orchestrator split its work. Status is always text in its own column. Several independent agents belong in AgentFleet; a file tree is TreeView."
       code={`<AgentTree
   label="Orchestrator"

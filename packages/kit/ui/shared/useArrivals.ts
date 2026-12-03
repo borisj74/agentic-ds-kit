@@ -18,6 +18,22 @@ export function useArrivals(ids: readonly string[]): ReadonlyMap<string, number>
 }
 
 /**
+ * Ids whose status changed in the latest change of `entries` ([id, status] pairs). Nothing counts on
+ * the first render, and a row that just arrived has no change yet, so a page loads still. A status
+ * mark that remounts on the change (inside BlurCrossfade) can then play its draw once
+ * (motion .strokeDraw). The set resets on the next change, so a row that only moves never replays.
+ */
+export function useStatusChanges(entries: readonly (readonly [string, string])[]): ReadonlySet<string> {
+  const key = entries.map(([id, status]) => `${id}\u0001${status}`).join("\u0000");
+  const [frame, setFrame] = useState(() => ({ key, last: new Map(entries), changed: new Set<string>() as ReadonlySet<string> }));
+  if (frame.key !== key) {
+    const changed = new Set(entries.filter(([id, status]) => frame.last.has(id) && frame.last.get(id) !== status).map(([id]) => id));
+    setFrame({ key, last: new Map([...frame.last, ...entries]), changed });
+  }
+  return frame.changed;
+}
+
+/**
  * Props for a row: `data-arrived` and its place, so rows that arrive together come in one after
  * another (the CSS delays each by --arrival-index steps of --motion-duration-200).
  */

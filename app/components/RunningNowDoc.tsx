@@ -8,6 +8,8 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 import { RUNNING_NOW_ITEMS } from "@/lib/agent-demo.sample";
 
 const ITEMS = RUNNING_NOW_ITEMS;
@@ -17,6 +19,15 @@ const MIXED: RunningNowItem[] = [
   ITEMS[0],
   { id: "flaky", name: "Flaky test hunt", activity: "3 tests failed", status: "failed", elapsed: "05:31" },
   ITEMS[1],
+];
+
+// Master preview plays live: runs come and go, and Flaky test hunt fails, so its cross draws in.
+// RunningNow has no done mark: a finished run leaves the strip.
+const PLAY_FRAMES: RunningNowItem[][] = [
+  [ITEMS[0], ITEMS[1], ITEMS[2]],
+  [ITEMS[0], ITEMS[2], ITEMS[4]],
+  [ITEMS[0], { ...ITEMS[2], activity: "3 tests failed", status: "failed" }, ITEMS[4]],
+  [ITEMS[0], { ...ITEMS[2], activity: "3 tests failed", status: "failed" }, ITEMS[4], ITEMS[3]],
 ];
 
 const noop = () => {};
@@ -84,6 +95,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function RunningNowDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
+  const play = useDemoPlay(PLAY_FRAMES, 1400);
 
   return (
     <div>
@@ -105,7 +117,10 @@ export function RunningNowDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <RunningNow className={agentDoc.full} layout="row" items={ITEMS} onSelect={noop} onShowAll={noop} />
+                <div className={styles.canvasStack}>
+                  <RunningNow key={play.run} className={agentDoc.full} layout="row" items={play.frame} onSelect={noop} onShowAll={noop} />
+                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                </div>
               </div>
             </div>
             <DocNotes>

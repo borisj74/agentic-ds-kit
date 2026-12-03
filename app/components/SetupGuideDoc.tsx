@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SetupGuide, type IntegrationItem, type SetupTask } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
+import { useDemoPlay } from "./useDemoPlay";
 
 // Example providers.
 const PROVIDERS: IntegrationItem[] = [
@@ -28,6 +29,15 @@ const PLAIN: SetupTask[] = [
 
 const DONE: SetupTask[] = PLAIN.map((task) => ({ ...task, status: "done" }));
 
+// Master preview first plays the checklist live: tasks are ticked off one by one and each check
+// draws in. SetupGuide has no failed state. Reset hands over to the interactive first run.
+const PLAY_FRAMES: SetupTask[][] = [
+  PLAIN.map((task) => (task.id === "company" ? { ...task, status: "current" } : task.status === "skipped" ? task : { ...task, status: "todo", description: undefined })),
+  PLAIN.map((task) => (task.id === "company" ? task : task.id === "payments" ? { ...task, status: "current" } : task.status === "skipped" ? task : { ...task, status: "todo", description: undefined })),
+  PLAIN.map((task) => (task.id === "tax" ? { ...task, description: undefined } : task)),
+  PLAIN.map((task) => (task.id === "tax" ? { ...task, status: "done", description: undefined } : task.id === "invoice" ? { ...task, status: "current" } : task)),
+];
+
 const noop = () => {};
 const TITLE = "Set up billing";
 const DESCRIPTION = "Northwind can send its first invoice once payments are connected.";
@@ -35,11 +45,14 @@ const DESCRIPTION = "Northwind can send its first invoice once payments are conn
 export function SetupGuideDoc() {
   const [tasks, setTasks] = useState<SetupTask[]>(FIRST_RUN);
   const [connecting, setConnecting] = useState<string | undefined>();
+  const play = useDemoPlay(PLAY_FRAMES, 1300);
   const reset = () => {
+    play.stop();
     setConnecting(undefined);
     setTasks(FIRST_RUN);
   };
-  const advance = (id: string) =>
+  const advance = (id: string) => {
+    play.stop();
     setTasks((current) => {
       const index = current.findIndex((task) => task.id === id);
       const nextOpen = current.findIndex((task, i) => i > index && task.status === "todo");
@@ -47,6 +60,7 @@ export function SetupGuideDoc() {
         i === index ? { ...task, status: "done" } : i === nextOpen ? { ...task, status: "current" } : task.status === "current" ? { ...task, status: "todo" } : task,
       );
     });
+  };
   // Connecting a provider marks its task Done, which unlocks the tasks that wait for it.
   const connect = (integrationId: string, taskId: string) => {
     setConnecting(integrationId);
@@ -64,9 +78,10 @@ export function SetupGuideDoc() {
       summary="Connect a provider under Connect payments: the tile shows Connecting…, the task turns Done and Send your first invoice unlocks. Undo skip brings a skipped task back."
       preview={
         <SetupGuide
+          key={play.run}
           title={TITLE}
           description={DESCRIPTION}
-          tasks={tasks}
+          tasks={play.playing ? play.frame : tasks}
           connectingId={connecting}
           onTaskAction={advance}
           onIntegrationConnect={connect}
@@ -76,6 +91,7 @@ export function SetupGuideDoc() {
         />
       }
       onReset={reset}
+      actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
       usage="Use SetupGuide for onboarding tasks people can do in any order. Every row has an icon and a word: Done, Current, To do, Blocked or Skipped. The current task's action is the one solid primary; give the task integrations and its suggested provider's Connect takes that role instead. A blocked task has no button and says what unlocks it. Use ProgressSteps for a linear wizard."
       code={`<SetupGuide
   title="Set up billing"

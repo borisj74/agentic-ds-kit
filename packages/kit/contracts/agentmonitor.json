@@ -201,7 +201,7 @@
       "the detail panel is a named region with a Close button",
       "pending action is a kit ApprovalCard (Enter / Escape)",
       "collapse is a button with aria-expanded",
-      "motion is transform and opacity only, off under prefers-reduced-motion",
+      "motion is transform and opacity, plus a stroke draw when the run turns done or failed live (headline, collapsed bar and final step; a first load stays still), off under prefers-reduced-motion",
       "Stop run opens a kit AlertDialog (role alertdialog, focus trapped, Escape cancels) before onStop",
       "collapsed: status is a Badge with an icon and the word; elapsed and cost are a dl, the clock role=timer"
     ]

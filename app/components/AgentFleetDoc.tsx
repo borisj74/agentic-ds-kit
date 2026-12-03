@@ -9,6 +9,7 @@ import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const AGENTS: AgentFleetAgent[] = [
   {
@@ -61,6 +62,22 @@ const IDLE: AgentFleetAgent[] = AGENTS.map((agent) => ({
   cost: "$0.00",
   subAgents: agent.subAgents.map((sub) => ({ ...sub, status: "queued" as const })),
 }));
+
+// Master preview first plays Billing refactor live, opened: its sub-agents finish one by one
+// (checks draw in) and write-tests fails (its cross draws in). Reset hands over to the waiting demo.
+type SubStatus = AgentFleetAgent["subAgents"][number]["status"];
+function billingAt(status: AgentFleetAgent["status"], subs: SubStatus[]): AgentFleetAgent[] {
+  return AGENTS.map((agent) =>
+    agent.id === "billing" ? { ...agent, status, subAgents: agent.subAgents.map((sub, i) => ({ ...sub, status: subs[i] })) } : agent,
+  );
+}
+const PLAY_FRAMES: AgentFleetAgent[][] = [
+  billingAt("running", ["running", "queued", "queued", "queued"]),
+  billingAt("running", ["done", "running", "queued", "queued"]),
+  billingAt("running", ["done", "done", "running", "queued"]),
+  billingAt("running", ["done", "done", "failed", "running"]),
+  billingAt("failed", ["done", "done", "failed", "done"]),
+];
 
 const noop = () => {};
 
@@ -119,6 +136,7 @@ export function AgentFleetDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [openId, setOpenId] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(true);
+  const play = useDemoPlay(PLAY_FRAMES, 1300);
 
   const agents = waiting ? WAITING : AGENTS;
   const code = `<AgentFleet
@@ -150,17 +168,26 @@ export function AgentFleetDoc() {
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
                   <AgentFleet
+                    key={play.run}
                     className={agentDoc.full}
-                    agents={agents}
-                    expandedId={openId}
-                    onExpandedChange={setOpenId}
-                    onReview={() => setWaiting(false)}
+                    agents={play.playing ? play.frame : agents}
+                    expandedId={play.playing ? "billing" : openId}
+                    onExpandedChange={(id) => {
+                      play.stop();
+                      setOpenId(id);
+                    }}
+                    onReview={() => {
+                      play.stop();
+                      setWaiting(false);
+                    }}
                   />
                   <DemoActions
                     onReset={() => {
+                      play.stop();
                       setWaiting(true);
                       setOpenId(null);
                     }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
                   />
                 </div>
               </div>

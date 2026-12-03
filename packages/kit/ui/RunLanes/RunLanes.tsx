@@ -25,6 +25,7 @@ import {
 } from "./runLanes.logic";
 import type { RunLanesAgent, RunLanesProps, RunLanesTask, RunLanesTaskStatus } from "./RunLanes.types";
 import styles from "./RunLanes.module.css";
+import motion from "../shared/motion.module.css";
 
 export type {
   RunLanesAgent,
@@ -105,9 +106,9 @@ function EdgeDot({ edge, delay, board }: { edge: Edge; delay: number; board: () 
       once
       playKey={status}
       delay={delay}
-      onStart={() => check()?.classList.add(styles.checkWait)}
-      onLand={() => check()?.classList.replace(styles.checkWait, styles.checkDraw)}
-      onStop={() => check()?.classList.remove(styles.checkWait, styles.checkDraw)}
+      onStart={() => check()?.classList.add(motion.strokeWait)}
+      onLand={() => check()?.classList.replace(motion.strokeWait, motion.strokeDraw)}
+      onStop={() => check()?.classList.remove(motion.strokeWait, motion.strokeDraw)}
     />
   );
 }

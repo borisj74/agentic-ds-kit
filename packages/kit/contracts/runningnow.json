@@ -107,7 +107,7 @@
       "with onStop, Stop is a separate kit Button named \"Stop <name>\"",
       "the overflow says how many more in words",
       "aria-busy while loading",
-      "spinner and entry motion use transform and opacity, off under prefers-reduced-motion"
+      "spinner and entry motion use transform and opacity, plus a stroke draw when a run turns failed live (a first load stays still), off under prefers-reduced-motion"
     ]
   },
   "doNot": [

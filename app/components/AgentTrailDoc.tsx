@@ -8,6 +8,8 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const APPROVAL_STEPS: AgentTrailStep[] = [
   { id: "read", label: "Read auth module", status: "done", duration: "4.1s" },
@@ -44,6 +46,35 @@ const DONE_STEPS: AgentTrailStep[] = APPROVAL_STEPS.map((step, index) => ({
   sublabel: undefined,
   timer: undefined,
 }));
+
+// Master preview plays a run live: rows arrive one by one, steps go running → done, one fails and
+// its retry passes. Each new row rises in and each finished marker draws its check or cross.
+const READ_DONE: AgentTrailStep = { id: "read", label: "Read auth module", status: "done", duration: "4.1s" };
+const APPLY_DONE: AgentTrailStep = { id: "apply", label: "Apply rate-limit patch", status: "done", duration: "9.6s" };
+const TEST_FAILED: AgentTrailStep = { id: "test", label: "Run unit tests", status: "failed", duration: "31.2s", sublabel: "3 tests failed · exit code 1" };
+const RETEST_DONE: AgentTrailStep = { id: "retest", label: "Fix and re-run tests", status: "done", duration: "12.4s" };
+const PLAY_FRAMES: AgentTrailStep[][] = [
+  [{ ...READ_DONE, status: "running", duration: undefined, timer: "2s" }],
+  [READ_DONE, { ...APPLY_DONE, status: "running", duration: undefined, timer: "3s", sublabel: "applying hunk 2/4" }],
+  [READ_DONE, APPLY_DONE, { ...TEST_FAILED, status: "running", duration: undefined, timer: "5s", sublabel: "npm test" }],
+  [READ_DONE, APPLY_DONE, TEST_FAILED],
+  [READ_DONE, APPLY_DONE, TEST_FAILED, { ...RETEST_DONE, status: "running", duration: undefined, timer: "4s", sublabel: "npm test" }],
+  [
+    READ_DONE,
+    APPLY_DONE,
+    TEST_FAILED,
+    RETEST_DONE,
+    { id: "approve", label: "Awaiting approval", status: "approval", timer: "18s", sublabel: "write_file src/middleware/auth.ts" },
+  ],
+  [
+    READ_DONE,
+    APPLY_DONE,
+    TEST_FAILED,
+    RETEST_DONE,
+    { id: "approve", label: "Awaiting approval", status: "approval", timer: "18s", sublabel: "write_file src/middleware/auth.ts" },
+    { id: "pr", label: "Open pull request", status: "pending" },
+  ],
+];
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
@@ -110,6 +141,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function AgentTrailDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
+  const play = useDemoPlay(PLAY_FRAMES, 1200);
   const code = [
     "<AgentTrail",
     '  title="Implement login rate limit"',
@@ -141,13 +173,17 @@ export function AgentTrailDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentTrail
-                  className={agentDoc.trail}
-                  title="Implement login rate limit"
-                  icon="GitPullRequest"
-                  tag="feat/rate-limit"
-                  steps={APPROVAL_STEPS}
-                />
+                <div className={styles.canvasStack}>
+                  <AgentTrail
+                    key={play.run}
+                    className={agentDoc.trail}
+                    title="Implement login rate limit"
+                    icon="GitPullRequest"
+                    tag="feat/rate-limit"
+                    steps={play.frame}
+                  />
+                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                </div>
               </div>
             </div>
             <DocNotes>

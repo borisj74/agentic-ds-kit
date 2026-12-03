@@ -8,6 +8,8 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const ARGS = { query: "invoice total", path: "src/billing", limit: 20 };
 const RESULT = [
@@ -22,6 +24,17 @@ const CALLS: ToolCall[] = [
   { id: "3", name: "edit_file", summary: "+2 −1", status: "done", duration: "0.2s" },
   { id: "4", name: "run_tests", summary: "invoice.test.ts", status: "running", duration: "1.1s" },
 ];
+
+// Master preview plays live: the search finishes and draws its check; in the grouped card the calls
+// finish one by one and run_tests fails with a cross.
+const PLAY_CALLS: ToolCall[][] = [
+  [{ ...CALLS[0], status: "running", duration: undefined }],
+  [CALLS[0], { ...CALLS[1], status: "running", duration: undefined }],
+  [CALLS[0], CALLS[1], { ...CALLS[2], status: "running", duration: undefined }],
+  [CALLS[0], CALLS[1], CALLS[2], { ...CALLS[3], status: "running" }],
+  [CALLS[0], CALLS[1], CALLS[2], { ...CALLS[3], status: "error", summary: "3 failed · exit code 1", duration: "8.1s" }],
+];
+const PLAY_FRAMES = PLAY_CALLS.map((calls, index) => ({ calls, searchDone: index >= 1 }));
 
 const noop = () => {};
 
@@ -80,6 +93,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function ToolCallCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
+  const play = useDemoPlay(PLAY_FRAMES, 1200);
   const code = `<ToolCallCard
   name="search_files"
   summary="3 matches in 2 files"
@@ -111,16 +125,20 @@ export function ToolCallCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ToolCallCard
-                  name="search_files"
-                  summary="3 matches in 2 files"
-                  status="done"
-                  duration="0.9s"
-                  args={ARGS}
-                  result={RESULT}
-                  resultMeta="3 of 3"
-                  defaultExpanded
-                />
+                <div className={styles.canvasStack} key={play.run}>
+                  <ToolCallCard
+                    name="search_files"
+                    summary={play.frame.searchDone ? "3 matches in 2 files" : 'query: "invoice total"'}
+                    status={play.frame.searchDone ? "done" : "running"}
+                    duration={play.frame.searchDone ? "0.9s" : undefined}
+                    args={ARGS}
+                    result={play.frame.searchDone ? RESULT : undefined}
+                    resultMeta={play.frame.searchDone ? "3 of 3" : undefined}
+                    defaultExpanded
+                  />
+                  <ToolCallCard calls={play.frame.calls} duration="2.6s" defaultExpanded />
+                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                </div>
               </div>
             </div>
             <DocNotes>

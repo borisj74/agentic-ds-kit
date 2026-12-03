@@ -39,6 +39,13 @@ let Progress;
 let Tabs;
 let ApprovalCard;
 let NotificationStack;
+let DoneCheck;
+let AgentTrail;
+let AgentFleet;
+let AgentOverview;
+let SetupGuide;
+let RunningNow;
+let AgentMonitor;
 const mounted = [];
 
 before(async () => {
@@ -57,6 +64,13 @@ before(async () => {
   ({ Tabs } = await import("../dist/ui/Tabs/Tabs.js"));
   ({ ApprovalCard } = await import("../dist/ui/ApprovalCard/ApprovalCard.js"));
   ({ NotificationStack } = await import("../dist/ui/NotificationStack/NotificationStack.js"));
+  ({ DoneCheck } = await import("../dist/ui/DoneCheck/DoneCheck.js"));
+  ({ AgentTrail } = await import("../dist/ui/AgentTrail/AgentTrail.js"));
+  ({ AgentFleet } = await import("../dist/ui/AgentFleet/AgentFleet.js"));
+  ({ AgentOverview } = await import("../dist/ui/AgentOverview/AgentOverview.js"));
+  ({ SetupGuide } = await import("../dist/ui/SetupGuide/SetupGuide.js"));
+  ({ RunningNow } = await import("../dist/ui/RunningNow/RunningNow.js"));
+  ({ AgentMonitor } = await import("../dist/ui/AgentMonitor/AgentMonitor.js"));
   if (skip) return;
   dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
   const { window } = dom;
@@ -443,6 +457,177 @@ describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
     const arrivedRows = [...container.querySelectorAll("[data-arrived]")];
     assert.equal(arrivedRows.length, 1);
     assert.match(arrivedRows[0].textContent, /Invoice paid/);
+  });
+});
+
+describe("Check and cross draw in on a live change", () => {
+  const drawn = (container) => [...container.querySelectorAll("svg")].filter((svg) => /_strokeDraw_/.test(svg.getAttribute("class") ?? ""));
+
+  test("DoneCheck: first load is still; a check that turns met or not met draws its mark once", { skip }, async () => {
+    const at = (a, b) => [
+      { id: "a", text: "Every SKU priced", status: a },
+      { id: "b", text: "Totals match", status: b },
+    ];
+    assert.doesNotMatch(renderToStaticMarkup(h(DoneCheck, { title: "EU prices", criteria: at("met", "not_met") })), /_strokeDraw_/);
+    const container = await mount(h(DoneCheck, { title: "EU prices", criteria: at("met", "checking") }));
+    assert.equal(drawn(container).length, 0);
+    await act(async () => mountedRoot().render(h(DoneCheck, { title: "EU prices", criteria: at("met", "not_met") })));
+    assert.equal(drawn(container).length, 1, "only the row that changed draws");
+    // The next change resets it: the earlier row does not replay.
+    await act(async () => mountedRoot().render(h(DoneCheck, { title: "EU prices", criteria: at("unverified", "not_met") })));
+    assert.equal(drawn(container).length, 0, "unverified has no mark to draw");
+  });
+
+  test("AgentTrail: done and failed markers draw only on a live change, in both variants; rows that arrive rise in", { skip }, async () => {
+    for (const variant of ["rail", "list"]) {
+      const steps = (s2) => [
+        { id: "1", label: "Read auth module", status: "done", duration: "4.1s" },
+        { id: "2", label: "Run unit tests", status: s2 },
+      ];
+      assert.doesNotMatch(renderToStaticMarkup(h(AgentTrail, { title: "Login limit", steps: steps("failed"), variant })), /_strokeDraw_/);
+      const container = await mount(h(AgentTrail, { title: "Login limit", steps: steps("running"), variant }));
+      assert.equal(drawn(container).length, 0, variant);
+      await act(async () => mountedRoot().render(h(AgentTrail, { title: "Login limit", steps: steps("failed"), variant })));
+      assert.equal(drawn(container).length, 1, variant);
+      // A new row that arrives already done rises in, but has no change to draw.
+      const more = [...steps("failed"), { id: "3", label: "Retry tests", status: "done" }];
+      await act(async () => mountedRoot().render(h(AgentTrail, { title: "Login limit", steps: more, variant })));
+      assert.equal(drawn(container).length, 0, variant);
+      assert.equal(container.querySelectorAll("[data-arrived]").length, 1, variant);
+    }
+  });
+
+  /** Renders `a`, then `b`; returns how many marks draw on first load and after the change. */
+  async function liveDraws(Component, a, b) {
+    const still = renderToStaticMarkup(h(Component, b));
+    assert.doesNotMatch(still, /_strokeDraw_/, "server markup never draws");
+    const container = await mount(h(Component, a));
+    const first = drawn(container).length;
+    await act(async () => mountedRoot().render(h(Component, b)));
+    return { first, after: drawn(container), container };
+  }
+
+  test("AgentPlan: a step that turns done or failed live draws its mark", { skip }, async () => {
+    const steps = [{ id: "s1", label: "Read" }, { id: "s2", label: "Edit" }, { id: "s3", label: "Test" }];
+    const { first, after } = await liveDraws(
+      AgentPlan,
+      { title: "Fix rounding", status: "running", steps, currentStepId: "s2" },
+      { title: "Fix rounding", status: "running", steps, currentStepId: "s3" },
+    );
+    assert.equal(first, 0, "s1 was already done on load");
+    assert.equal(after.length, 1, "only s2 draws");
+    const failed = await liveDraws(
+      AgentPlan,
+      { title: "Fix rounding", status: "running", steps, currentStepId: "s3" },
+      { title: "Fix rounding", status: "failed", steps, currentStepId: "s3" },
+    );
+    assert.equal(failed.after.length, 1, "the failed step draws its cross");
+    assert.equal(failed.after[0].querySelectorAll("path").length, 2);
+  });
+
+  test("ToolCallCard: the card and each grouped call draw when they finish live", { skip }, async () => {
+    const single = await liveDraws(ToolCallCard, { name: "search_files", status: "running" }, { name: "search_files", status: "error" });
+    assert.equal(single.first, 0);
+    assert.equal(single.after.length, 1);
+    const calls = (s2) => [
+      { id: "c1", name: "read", status: "done" },
+      { id: "c2", name: "write", status: s2 },
+    ];
+    const group = await liveDraws(
+      ToolCallCard,
+      { name: "Edits", status: "running", calls: calls("running"), defaultExpanded: true },
+      { name: "Edits", status: "running", calls: calls("done"), defaultExpanded: true },
+    );
+    assert.equal(group.first, 0);
+    assert.equal(group.after.length, 1, "only c2 draws");
+  });
+
+  test("AgentFleet: a sub-agent that turns done live draws its check", { skip }, async () => {
+    const agent = (s2) => ({
+      id: "a",
+      name: "Billing",
+      status: "running",
+      cost: "$1",
+      subAgents: [
+        { id: "x", name: "Reader", status: "done" },
+        { id: "y", name: "Writer", status: s2 },
+      ],
+    });
+    const { first, after } = await liveDraws(AgentFleet, { agents: [agent("running")], expandedId: "a" }, { agents: [agent("done")], expandedId: "a" });
+    assert.equal(first, 0);
+    assert.equal(after.length, 1);
+  });
+
+  test("AgentOverview: an agent that turns done live draws its check", { skip }, async () => {
+    const now = Date.UTC(2026, 10, 12, 12, 0, 0);
+    const agents = [{ id: "plan", name: "Planner" }, { id: "code", name: "Coder" }];
+    const events = (status) => [
+      { id: "e1", agentId: "plan", title: "Split the epic", status: "done", start: now - 100 * 60000, end: now - 80 * 60000 },
+      { id: "e2", agentId: "code", title: "Refactor totals", status, start: now - 20 * 60000, ...(status === "done" ? { end: now - 60000 } : {}) },
+    ];
+    const { first, after } = await liveDraws(
+      AgentOverview,
+      { agents, events: events("running"), since: now - 120 * 60000 },
+      { agents, events: events("done"), since: now - 120 * 60000 },
+    );
+    assert.equal(first, 0);
+    assert.equal(after.length, 1);
+  });
+
+  test("SetupGuide: a task ticked off live draws its check", { skip }, async () => {
+    const tasks = (s2) => [
+      { id: "company", label: "Add company details", status: "done" },
+      { id: "payments", label: "Connect payments", status: s2 },
+      // One task still open, so the list stays (all done swaps it for the "all set" panel).
+      { id: "team", label: "Invite your team", status: "todo" },
+    ];
+    const { first, after } = await liveDraws(SetupGuide, { title: "Set up", tasks: tasks("current") }, { title: "Set up", tasks: tasks("done") });
+    assert.equal(first, 0);
+    assert.equal(after.length, 1);
+  });
+
+  test("RunningNow: a run that turns failed live draws its cross", { skip }, async () => {
+    const items = (s2) => [
+      { id: "a", name: "Billing", status: "failed" },
+      { id: "b", name: "Docs", status: s2 },
+    ];
+    const { first, after } = await liveDraws(RunningNow, { items: items("running"), layout: "stack" }, { items: items("failed"), layout: "stack" });
+    assert.equal(first, 0, "a was already failed on load");
+    assert.equal(after.length, 1);
+  });
+
+  test("AgentMonitor: the run finishing live draws the headline, bar and final-step marks; folding does not replay", { skip }, async () => {
+    const steps = (s2) => [
+      { id: "s1", tool: "read_file", status: "done" },
+      { id: "s2", tool: "write_file", status: s2 },
+    ];
+    const base = { name: "Billing", headline: "Writing", elapsed: "0:03" };
+    const full = await liveDraws(AgentMonitor, { ...base, status: "running", steps: steps("running") }, { ...base, status: "done", steps: steps("done") });
+    assert.equal(full.first, 0);
+    assert.ok(full.after.length >= 1, "the headline check draws");
+    const stepCheck = full.after.find((svg) => /_stepCheckDraw_/.test(svg.getAttribute("class")));
+    assert.ok(stepCheck, "the final step's bare Check draws with the longer dash");
+    await act(async () => mountedRoot().render(h(AgentMonitor, { ...base, status: "done", steps: steps("done"), collapsed: true })));
+    assert.equal(drawn(full.container).length, 0, "folding after the finish does not replay");
+    const bar = await liveDraws(AgentMonitor, { ...base, status: "running", collapsed: true }, { ...base, status: "failed", collapsed: true });
+    assert.equal(bar.first, 0);
+    assert.equal(bar.after.length, 1, "the bar's end cross draws");
+  });
+
+  test("the shared draw dash is a custom property, 12 by default; AgentMonitor's bare Check sets 24", async () => {
+    const { readFileSync } = await import("node:fs");
+    const motionCss = readFileSync(new URL("../ui/shared/motion.module.css", import.meta.url), "utf8");
+    assert.equal((motionCss.match(/var\(--stroke-draw-length, 12\)/g) ?? []).length, 4);
+    const monitorCss = readFileSync(new URL("../ui/AgentMonitor/AgentMonitor.module.css", import.meta.url), "utf8");
+    assert.match(monitorCss, /\.stepCheckDraw \{\s*--stroke-draw-length: 24;/);
+  });
+
+  test("AgentTrail rows that arrive rise out of the enter blur; reduced motion turns it off", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/AgentTrail/AgentTrail.module.css", import.meta.url), "utf8");
+    const frames = css.match(/@keyframes trail-arrive \{([\s\S]*?)\n\}/)[1];
+    assert.match(frames, /opacity: 0;\s*filter: blur\(var\(--motion-enter-blur\)\);\s*transform: translateY\(var\(--space-1\)\);/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.step\[data-arrived\],\s*\.listStep\[data-arrived\] \{\s*animation: none;/);
   });
 });
 

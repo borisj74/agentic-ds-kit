@@ -10,6 +10,7 @@ import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { AgentTreeNode, AgentTreeProps, AgentTreeStatus } from "./AgentTree.types";
 import styles from "./AgentTree.module.css";
+import motion from "../shared/motion.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
@@ -237,9 +238,9 @@ function Connectors({
                 points={landingRouteOf(link, radius)}
                 once
                 playKey={node.status}
-                onStart={done ? () => icon()?.classList.add(styles.checkWait) : undefined}
-                onLand={done ? () => icon()?.classList.replace(styles.checkWait, styles.checkDraw) : undefined}
-                onStop={done ? () => icon()?.classList.remove(styles.checkWait, styles.checkDraw) : undefined}
+                onStart={done ? () => icon()?.classList.add(motion.strokeWait) : undefined}
+                onLand={done ? () => icon()?.classList.replace(motion.strokeWait, motion.strokeDraw) : undefined}
+                onStop={done ? () => icon()?.classList.remove(motion.strokeWait, motion.strokeDraw) : undefined}
               />
             );
           })}
