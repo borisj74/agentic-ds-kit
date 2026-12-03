@@ -179,7 +179,7 @@
       "Needs you is a section named \"<agent> asks\"; new requests are announced in a polite live region and focus never jumps to them",
       "the filter is a kit SegmentedControl (radio group) named Show agents; each segment's name includes its count",
       "row actions are kit Buttons from ListView (Review, Ask); the Since rail is ActivityFeed history, an ordered list",
-      "no motion of its own besides the status spinner"
+      "no motion of its own besides the status spinner and a stroke draw when an agent turns done or failed live (a first load stays still), both off under prefers-reduced-motion"
     ]
   },
   "doNot": [

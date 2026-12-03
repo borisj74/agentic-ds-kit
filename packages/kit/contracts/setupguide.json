@@ -142,7 +142,7 @@
       "each action button is described by its task label; provider tiles' Connect is described by the provider name",
       "overall progress is a kit Progress with a text label (\"1 of 4 done · 1 skipped\")",
       "Connecting is announced in a status region",
-      "the check scales and fades in (transform and opacity), off under prefers-reduced-motion",
+      "the check scales and fades in (transform and opacity) and its stroke draws in when a task is ticked off live (a first load stays still), off under prefers-reduced-motion",
       "aria-busy while loading; the error is role=alert"
     ]
   },

@@ -16,6 +16,8 @@ import styles from "./AgentMonitor.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type {
   AgentMonitorProps,
@@ -75,11 +77,12 @@ function toolsUsed(steps: AgentMonitorStep[]): { icon: KitIcon; step: AgentMonit
 }
 
 /** final: the last step of a finished run shows a check. */
-function StepIcon({ step, runStatus, final }: { step: AgentMonitorStep; runStatus: AgentMonitorStatus; final?: boolean }) {
+/** `draw`: the run just finished live, so the final step's check draws in once (a longer stroke: stepCheckDraw). */
+function StepIcon({ step, runStatus, final, draw }: { step: AgentMonitorStep; runStatus: AgentMonitorStatus; final?: boolean; draw?: boolean }) {
   if (step.status === "running") return <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />;
   if (step.status === "waiting" && runStatus === "paused") return <Pause size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />;
   if (step.status === "waiting") return <CirclePause size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />;
-  if (final) return <Check size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />;
+  if (final) return <Check size={16} strokeWidth={ICON_STROKE} className={draw ? cx(motion.strokeDraw, styles.stepCheckDraw) : undefined} aria-hidden="true" />;
   return <LucideByName name={iconFor(step)} size={16} />;
 }
 
@@ -117,6 +120,10 @@ export function AgentMonitor({
 }: AgentMonitorProps) {
   const nameId = useId();
   const detailId = useId();
+  // The run turning done or failed live draws its check or cross in once (headline, bar, final step); a first load stays still.
+  // The view is in the key too, so opening or folding the monitor after a finish never replays the draw.
+  const runChanged = useStatusChanges([["run", status], ["view", collapsed ? "bar" : "full"]]).has("run");
+  const runDraw = runChanged && (status === "done" || status === "failed") && motion.strokeDraw;
   const rootRef = useRef<HTMLElement | null>(null);
   const [confirmStop, setConfirmStop] = useState(false);
 
@@ -236,7 +243,7 @@ export function AgentMonitor({
             ))}
           </ul>
         ) : null}
-        {EndIcon ? <EndIcon size={16} strokeWidth={ICON_STROKE} className={cx(styles.barStatusIcon, styles[`barStatus-${status}`])} aria-hidden="true" /> : null}
+        {EndIcon ? <EndIcon size={16} strokeWidth={ICON_STROKE} className={cx(styles.barStatusIcon, styles[`barStatus-${status}`], runDraw)} aria-hidden="true" /> : null}
         {onCollapsedChange ? (
           <button
             type="button"
@@ -328,8 +335,8 @@ export function AgentMonitor({
             <p className={styles.headline}>
               {status === "running" ? <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.runningIcon)} aria-hidden="true" /> : null}
               {status === "paused" ? <Pause size={16} strokeWidth={ICON_STROKE} className={styles.pausedIcon} aria-hidden="true" /> : null}
-              {status === "done" ? <CircleCheck size={16} strokeWidth={ICON_STROKE} className={styles.doneIcon} aria-hidden="true" /> : null}
-              {status === "failed" ? <CircleX size={16} strokeWidth={ICON_STROKE} className={styles.failedIcon} aria-hidden="true" /> : null}
+              {status === "done" ? <CircleCheck size={16} strokeWidth={ICON_STROKE} className={cx(styles.doneIcon, runDraw)} aria-hidden="true" /> : null}
+              {status === "failed" ? <CircleX size={16} strokeWidth={ICON_STROKE} className={cx(styles.failedIcon, runDraw)} aria-hidden="true" /> : null}
               <span className={styles.headlineText}>{headline}</span>
               {headlineNote ? <span className={styles.headlineNote}>{headlineNote}</span> : null}
             </p>
@@ -398,11 +405,11 @@ export function AgentMonitor({
                       aria-label={label}
                       onClick={() => onSelectStep(isSelected ? null : step.id)}
                     >
-                      <StepIcon step={step} runStatus={status} final={final} />
+                      <StepIcon step={step} runStatus={status} final={final} draw={runChanged} />
                     </button>
                   ) : (
                     <span className={cx(styles.step, styles[`step-${step.status}`], final && styles.stepFinal)} role="img" aria-label={label}>
-                      <StepIcon step={step} runStatus={status} final={final} />
+                      <StepIcon step={step} runStatus={status} final={final} draw={runChanged} />
                     </span>
                   )}
                 </li>

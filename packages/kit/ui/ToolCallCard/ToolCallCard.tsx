@@ -12,16 +12,18 @@ import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
 import motion from "../shared/motion.module.css";
 import { useExit } from "../shared/useExit";
+import { useStatusChanges } from "../shared/useArrivals";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { ToolCallCardProps, ToolCall, ToolCallStatus, ToolCallCardVariant } from "./ToolCallCard.types";
 
 const STATUS_TEXT: Record<ToolCallStatus, string> = { running: "Running", done: "Done", error: "Failed" };
 
-function StatusIcon({ status }: { status: ToolCallStatus }) {
+/** `draw`: the status just turned done or error live, so its check or cross draws in once. */
+function StatusIcon({ status, draw }: { status: ToolCallStatus; draw?: boolean }) {
   if (status === "running") return <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.spin)} aria-hidden="true" />;
-  if (status === "error") return <CircleX size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.iconError)} aria-hidden="true" />;
-  return <CircleCheck size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.iconDone)} aria-hidden="true" />;
+  if (status === "error") return <CircleX size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.iconError, draw && motion.strokeDraw)} aria-hidden="true" />;
+  return <CircleCheck size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.iconDone, draw && motion.strokeDraw)} aria-hidden="true" />;
 }
 
 function lines(value: unknown): string[] {
@@ -121,6 +123,8 @@ export function ToolCallCard({
   const [innerOpen, setInnerOpen] = useState(defaultExpanded ?? (status === "error" && !group));
   const open = expanded ?? innerOpen;
   const live = useLiveDuration(status === "running" && !group, startedAt, duration);
+  // The card's own status and each grouped call: a live change draws the new mark; a first load stays still.
+  const changed = useStatusChanges([["\u0000card", status], ...(calls ?? []).map((call) => [call.id, call.status] as const)]);
 
   const argLines = panel ? compactLines(args) : lines(args);
   const resultLines = lines(result);
@@ -155,7 +159,7 @@ export function ToolCallCard({
       .join(" · ");
     headDuration = duration;
   } else {
-    headIcon = <StatusIcon status={status} />;
+    headIcon = <StatusIcon status={status} draw={changed.has("\u0000card")} />;
     headName = name;
     headSummary = summary;
     headDuration = live;
@@ -222,7 +226,7 @@ export function ToolCallCard({
             <ul className={styles.calls}>
               {(calls ?? []).map((call: ToolCall) => (
                 <li key={call.id} className={cx(styles.call, styles[call.status])}>
-                  <StatusIcon status={call.status} />
+                  <StatusIcon status={call.status} draw={changed.has(call.id)} />
                   <span className={styles.name}>{call.name}</span>
                   <span className={styles.summary}>{call.summary}</span>
                   {call.duration ? <span className={styles.duration}>{call.duration}</span> : null}

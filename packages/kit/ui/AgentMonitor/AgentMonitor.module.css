@@ -682,6 +682,11 @@ button.selected:hover {
   }
 }
 
+/* The final step's bare Check is one long stroke (about 23), so its shared draw dash is 24 here. */
+.stepCheckDraw {
+  --stroke-draw-length: 24;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .detail {

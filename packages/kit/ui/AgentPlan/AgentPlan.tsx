@@ -20,6 +20,8 @@ import { mergeRefs } from "../shared/mergeRefs";
 import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
 import styles from "./AgentPlan.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
 
@@ -89,9 +91,9 @@ function liveText(status: AgentPlanStatus, steps: AgentPlanStep[], currentIndex:
   return "";
 }
 
-function Marker({ state, index }: { state: RowState; index: number }) {
-  if (state === "done") return <CircleCheck size={16} strokeWidth={ICON_STROKE} className={styles.markDone} aria-hidden="true" />;
-  if (state === "failed") return <CircleX size={16} strokeWidth={ICON_STROKE} className={styles.markFailed} aria-hidden="true" />;
+function Marker({ state, index, draw }: { state: RowState; index: number; draw?: boolean }) {
+  if (state === "done") return <CircleCheck size={16} strokeWidth={ICON_STROKE} className={cx(styles.markDone, draw && motion.strokeDraw)} aria-hidden="true" />;
+  if (state === "failed") return <CircleX size={16} strokeWidth={ICON_STROKE} className={cx(styles.markFailed, draw && motion.strokeDraw)} aria-hidden="true" />;
   return (
     <span className={cx(styles.number, state === "current" && styles.numberCurrent)} aria-hidden="true">
       {index + 1}
@@ -224,6 +226,8 @@ export function AgentPlan({
   });
   const currentIndex = currentStepId ? steps.findIndex((step) => step.id === currentStepId) : -1;
   const elapsed = useStepTimes(status === "running", currentIndex >= 0 ? currentStepId : undefined);
+  // A step that turns done or failed live draws its check or cross in once; a first load stays still.
+  const changed = useStatusChanges(steps.map((step, index) => [step.id, rowState(status, index, currentIndex)] as const));
   const canEdit = status === "draft" && editable && Boolean(onChange);
   const canMove = canEdit && reorderable && steps.length > 1;
   const approvalCount = steps.filter((step) => step.needsApproval).length;
@@ -411,7 +415,7 @@ export function AgentPlan({
               >
                 <span className={styles.marker}>
                   <BlurCrossfade contentKey={state} className={styles.markerFade}>
-                    <Marker state={state} index={index} />
+                    <Marker state={state} index={index} draw={changed.has(step.id)} />
                   </BlurCrossfade>
                 </span>
                 <div className={styles.stepBody}>

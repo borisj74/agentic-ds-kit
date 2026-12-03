@@ -185,8 +185,8 @@ describe("dots on every started path", () => {
 
   test("done checks wait for the dot, then draw in once through the shared stroke draw; reduced motion shows them", () => {
     const motion = readFileSync(new URL("../ui/shared/motion.module.css", import.meta.url), "utf8");
-    assert.match(motion, /\.strokeWait > :not\(circle\) \{\s*stroke-dasharray: 12;\s*stroke-dashoffset: -12;/);
-    assert.match(motion, /\.strokeDraw > :not\(circle\) \{\s*stroke-dasharray: 12;\s*animation: kit-stroke-draw var\(--motion-duration-300\) var\(--motion-ease-out\) both;/);
+    assert.match(motion, /\.strokeWait > :not\(circle\) \{\s*stroke-dasharray: var\(--stroke-draw-length, 12\);\s*stroke-dashoffset: calc\(var\(--stroke-draw-length, 12\) \* -1\);/);
+    assert.match(motion, /\.strokeDraw > :not\(circle\) \{\s*stroke-dasharray: var\(--stroke-draw-length, 12\);\s*animation: kit-stroke-draw var\(--motion-duration-300\) var\(--motion-ease-out\) both;/);
     // The cross's second line starts a beat later.
     assert.match(motion, /\.strokeDraw > :not\(circle\) ~ :not\(circle\) \{\s*animation-delay: var\(--motion-duration-100\);/);
     const body = motion.match(/@keyframes kit-stroke-draw \{([\s\S]*?)\n\}/)[1];

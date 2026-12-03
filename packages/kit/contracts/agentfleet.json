@@ -113,7 +113,7 @@
       "focus moves into the opened card and back to its card on close",
       "status is text, not color alone; bars are aria-hidden next to a text legend",
       "Review buttons name the sub-agent; an agent with status waiting shows the waiting sub-agent as a callout on its card",
-      "motion is transform and opacity only, off under prefers-reduced-motion"
+      "motion is transform and opacity, plus a stroke draw when a sub-agent turns done or failed live (a first load stays still), off under prefers-reduced-motion"
     ]
   },
   "doNot": [

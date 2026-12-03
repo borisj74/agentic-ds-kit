@@ -28,6 +28,8 @@ import {
 import type { AgentOverviewFilter, AgentOverviewProps, AgentOverviewView } from "./AgentOverview.types";
 import styles from "./AgentOverview.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type {
   AgentOverviewProps,
@@ -109,6 +111,8 @@ export function AgentOverview(props: AgentOverviewProps) {
     () => rowsFor(agents, events, filter, request?.agentId, { review: Boolean(onReview), ask: Boolean(onAsk) }),
     [agents, events, filter, request?.agentId, onReview, onAsk],
   );
+  // An agent that turns done or failed live draws its check or cross in once; a first load stays still.
+  const changed = useStatusChanges(rows.map(({ item, status }) => [item.id, status] as const));
   const rail = useMemo(() => railFor(agents, events, since, minute), [agents, events, since, minute]);
   const lanes = useMemo(() => lanesFor(agents, events, filter), [agents, events, filter]);
   const doneCount = rail.filter((event) => event.status?.label === "Done").length;
@@ -138,7 +142,16 @@ export function AgentOverview(props: AgentOverviewProps) {
     <ListView
       label="All agents"
       size="sm"
-      items={rows.map(({ item, status }) => ({ ...item, icon: <AgentStatusIcon status={status} size={16} /> }))}
+      items={rows.map(({ item, status }) => ({
+        ...item,
+        icon: (
+          <AgentStatusIcon
+            status={status}
+            size={16}
+            className={changed.has(item.id) && (status === "done" || status === "failed") ? motion.strokeDraw : undefined}
+          />
+        ),
+      }))}
       onAction={rowAction}
       empty={{ ...LIST_EMPTY[filter], icon: "Filter" }}
     />
