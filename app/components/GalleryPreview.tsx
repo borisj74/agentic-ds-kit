@@ -53,6 +53,7 @@ import { GuardrailLog } from "agentic-ds-kit";
 import { RunningNow } from "agentic-ds-kit";
 import { ScheduledRuns } from "agentic-ds-kit";
 import { TerminalStream } from "agentic-ds-kit";
+import { KnowledgeSources } from "agentic-ds-kit";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
@@ -288,6 +289,18 @@ export function GalleryPreview({ id }: { id: string }) {
             runs={[
               { id: "a", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: GALLERY_NOW + 4 * 60_000, lastRun: { result: "done", at: GALLERY_NOW - 3 * 3_600_000 } },
               { id: "b", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun: { result: "failed", at: GALLERY_NOW - 2 * 3_600_000 } },
+            ]}
+          />
+        </Stage>
+      );
+    case "knowledgesources":
+      return (
+        <Stage variant="wide">
+          <KnowledgeSources
+            sources={[
+              { id: "a", name: "pricing-handbook.pdf", type: "file", status: "ready", size: 2516582 },
+              { id: "b", name: "docs.example.com", type: "site", status: "indexing", progress: 64, count: 142 },
+              { id: "c", name: "scan-2019.pdf", type: "file", status: "failed", error: "Scanned PDF has no text layer" },
             ]}
           />
         </Stage>

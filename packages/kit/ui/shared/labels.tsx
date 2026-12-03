@@ -205,6 +205,50 @@ export interface KitLabels {
   sourceCount: (count: number) => string;
   /** CitedAnswer: added to the sources pill when some are gone, e.g. "1 missing". */
   missingSourceCount: (count: number) => string;
+  /** KnowledgeSources: the Card title and list name. */
+  knowledgeSources: string;
+  /** KnowledgeSources: the Empty title when there are no sources. */
+  noSources: string;
+  /** KnowledgeSources: the Button that opens the Add source menu. */
+  addSource: string;
+  /** KnowledgeSources: the Add source menu item that opens the file picker. */
+  uploadFiles: string;
+  /** KnowledgeSources: the Add source menu item, and step title, for adding a website by address. */
+  addWebsite: string;
+  /** KnowledgeSources: the Add source menu item, and step title, for connecting a folder. */
+  connectFolder: string;
+  /** KnowledgeSources: the Connect a folder step when there is nothing left to connect. */
+  allFoldersConnected: string;
+  /** KnowledgeSources: why an uploaded file was turned down for its size, e.g. "Larger than 20.0 MB". */
+  fileTooLarge: (limit: string) => string;
+  /** KnowledgeSources: why an uploaded file was turned down for its type. */
+  fileTypeNotAccepted: string;
+  /** KnowledgeSources: the website field label. */
+  websiteUrl: string;
+  /** KnowledgeSources: the Button joined to the website field. */
+  add: string;
+  /** KnowledgeSources: the website field error when the address does not parse. */
+  invalidUrl: string;
+  /** KnowledgeSources: the website field error when the site is already a source. */
+  sourceExists: (address: string) => string;
+  /** KnowledgeSources: a source being indexed. */
+  indexing: string;
+  /** KnowledgeSources: a source that is indexed and in use. */
+  ready: string;
+  /** KnowledgeSources: the type word for a file source. */
+  sourceFile: string;
+  /** KnowledgeSources: the type word for a website source. */
+  sourceWebsite: string;
+  /** KnowledgeSources: the type word for a folder source. */
+  sourceFolder: string;
+  /** KnowledgeSources: a website's indexed pages, e.g. "142 pages". */
+  pageCount: (count: number) => string;
+  /** KnowledgeSources: a folder's files, e.g. "38 files". */
+  fileCount: (count: number) => string;
+  /** KnowledgeSources: the header status line, sources indexing now, e.g. "2 indexing". */
+  indexingCount: (count: number) => string;
+  /** KnowledgeSources: the header status line, sources that failed, e.g. "1 failed". */
+  failedCount: (count: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -333,6 +377,28 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   exitCode: (code) => `Exit ${code}`,
   sourceCount: (count) => `${count} ${count === 1 ? "source" : "sources"}`,
   missingSourceCount: (count) => `${count} missing`,
+  knowledgeSources: "Knowledge sources",
+  noSources: "No sources yet",
+  addSource: "Add source",
+  uploadFiles: "Upload files",
+  addWebsite: "Add a website",
+  connectFolder: "Connect a folder",
+  allFoldersConnected: "All folders connected",
+  fileTooLarge: (limit) => `Larger than ${limit}`,
+  fileTypeNotAccepted: "This file type isn't accepted",
+  websiteUrl: "Website address",
+  add: "Add",
+  invalidUrl: "Enter a web address, like example.com/docs",
+  sourceExists: (address) => `${address} is already a source`,
+  indexing: "Indexing…",
+  ready: "Ready",
+  sourceFile: "File",
+  sourceWebsite: "Website",
+  sourceFolder: "Folder",
+  pageCount: (count) => `${count} ${count === 1 ? "page" : "pages"}`,
+  fileCount: (count) => `${count} ${count === 1 ? "file" : "files"}`,
+  indexingCount: (count) => `${count} indexing`,
+  failedCount: (count) => `${count} failed`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

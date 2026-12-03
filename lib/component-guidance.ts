@@ -117,6 +117,7 @@ import contract_tabs from "../packages/kit/contracts/tabs.json";
 import contract_tag from "../packages/kit/contracts/tag.json";
 import contract_taginput from "../packages/kit/contracts/taginput.json";
 import contract_terminalstream from "../packages/kit/contracts/terminalstream.json";
+import contract_knowledgesources from "../packages/kit/contracts/knowledgesources.json";
 import contract_textarea from "../packages/kit/contracts/textarea.json";
 import contract_timepicker from "../packages/kit/contracts/timepicker.json";
 import contract_tilegroup from "../packages/kit/contracts/tilegroup.json";
@@ -274,6 +275,7 @@ const contracts: Record<string, ContractNotes> = {
   "tag": contract_tag,
   "taginput": contract_taginput,
   "terminalstream": contract_terminalstream,
+  "knowledgesources": contract_knowledgesources,
   "textarea": contract_textarea,
   "timepicker": contract_timepicker,
   "tilegroup": contract_tilegroup,

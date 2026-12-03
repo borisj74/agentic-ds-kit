@@ -10710,6 +10710,108 @@
       }
     },
     {
+      "id": "knowledgesources",
+      "group": "component",
+      "intent": "The files, websites and folders an agent knows, each with its index progress and status. Upload files, add a website or connect a folder from one Add source menu, retry a failed source, remove one.",
+      "useWhen": [
+        "showing what an agent's knowledge base or retrieval index holds",
+        "indexing progress per source, with failures people can retry",
+        "adding files, a website or a folder in the same place; files onUpload turns down come back with a reason, so the app adds them as failed rows"
+      ],
+      "doNotUseWhen": [
+        "attaching files to a form or message — FileUpload",
+        "usage against a plan limit — UsageList",
+        "connecting apps and accounts — IntegrationPicker",
+        "the sources behind one answer — CitedAnswer"
+      ],
+      "doNot": [
+        "Do not invent a local SourceList, SourceRow, IndexProgress or UrlField; this is the piece",
+        "Do not wrap it in another Card; it brings its own",
+        "Do not index, crawl or upload inside the component; the app does it and passes each status in",
+        "Do not announce progress ticks; only status changes are announced",
+        "Do not use a native progress element; rows compose kit Progress",
+        "Do not use raw hex or primitive --color-* ramps",
+        "Do not put a solid primary Button on a row",
+        "Do not build a local dropdown elsewhere; use DropdownMenu"
+      ],
+      "props": {
+        "sources": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, name, type, status, progress?, size?, count?, error?, iconSrc? }[], in the order to show; rows are keyed by id. progress is 0 to 100 while indexing (left out, the bar is indeterminate). size is bytes for a file; count is pages for a site, files for a folder. error is the plain-words reason on a failed source. iconSrc is a favicon or logo; left out, the type icon shows. Empty renders a kit Empty."
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "file",
+            "site",
+            "folder"
+          ],
+          "note": "Each source's type. Shown as an icon and a word (File, Website, Folder)."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "queued",
+            "indexing",
+            "ready",
+            "failed"
+          ],
+          "note": "Each source's status, always an icon plus a word. ready is quiet (a muted check and a secondary word, green only while its check draws on a live change), so colour marks only failed and indexing. indexing shows a still brand mark, a shimmering Indexing… and a Progress bar with its percent on its own line under the name and detail, which grows in when indexing starts and folds away when it ends; failed shows the reason in place of the detail, in secondary text, so only the status is red."
+        },
+        "onUpload": {
+          "type": "function",
+          "required": false,
+          "note": "(accepted: File[], rejected: { file, reason }[]) => void. Adds Upload files to the Add source menu (maxSizeLabel is its muted hint); it opens the file picker. Files that miss accept or pass maxFileSize come back in rejected with a plain-words reason; add them as failed sources with that reason as error."
+        },
+        "onAddWebsite": {
+          "type": "function",
+          "required": false,
+          "note": "(address) => void. Adds Add a website: the same menu switches to a step with one address field and an Add button. The address comes trimmed, without http(s):// or a trailing slash; one that does not parse or is already a site in sources gets an inline error that keeps what was typed."
+        },
+        "onConnectFolder": {
+          "type": "function",
+          "required": false,
+          "note": "(key) => void. With folders, adds Connect a folder: the menu switches to the list of folders; picking one closes the menu."
+        },
+        "folders": {
+          "type": "array",
+          "required": false,
+          "note": "{ key, name, detail? }[], the folders that can still be connected. Empty shows All folders connected."
+        },
+        "accept": {
+          "type": "string",
+          "required": false,
+          "note": "The file input accept list, also checked on upload (\".pdf,.docx,.md\", \"image/*\")."
+        },
+        "maxFileSize": {
+          "type": "number",
+          "required": false,
+          "note": "Largest file in bytes; bigger files come back in onUpload's rejected list."
+        },
+        "maxSizeLabel": {
+          "type": "string",
+          "required": false,
+          "note": "The muted hint under Upload files, e.g. \"PDF, DOCX or MD, max 20 MB\"."
+        },
+        "onRetry": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Failed rows show a Retry icon Button (RotateCcw, Tooltip Retry, named Retry {name}). Set the source back to queued or indexing at 0; its bar fills again."
+        },
+        "onRemove": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Every row shows a Remove icon Button (X while queued or indexing, Trash2 after). Drop the source from sources; its row folds away in place."
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "note": "Header title, Card name and list name. Default KitLabels knowledgeSources (\"Knowledge sources\")."
+        }
+      }
+    },
+    {
       "id": "agentmonitor",
       "group": "component",
       "intent": "One agent at work: a live clock and running cost lead; finished steps sit in a time strip you can open. Waiting shows the exact action as an ApprovalCard.",
