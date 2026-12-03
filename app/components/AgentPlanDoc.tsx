@@ -8,6 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const STEPS: AgentPlanStep[] = [
   { id: "read", label: "Read invoice module", tool: "read_file", target: "src/billing/invoice.ts" },
@@ -38,6 +39,16 @@ const FOOTER: Record<AgentPlanStatus, string | undefined> = {
 };
 
 const CURRENT: Partial<Record<AgentPlanStatus, string>> = { running: "patch", failed: "test" };
+
+// Master preview first plays a run live: steps finish one by one, then Run unit tests fails. Each
+// finished marker draws its check, the failed one its cross. Reset hands over to the editable draft.
+const PLAY_FRAMES: { status: AgentPlanStatus; currentStepId: string; footerNote: string; steps: AgentPlanStep[] }[] = [
+  { status: "running", currentStepId: "read", footerNote: "1 of 5 · 0m 04s", steps: STEPS },
+  { status: "running", currentStepId: "find", footerNote: "2 of 5 · 0m 21s", steps: STEPS },
+  { status: "running", currentStepId: "patch", footerNote: "3 of 5 · 1m 48s", steps: STEPS },
+  { status: "running", currentStepId: "test", footerNote: "4 of 5 · 2m 10s", steps: STEPS },
+  { status: "failed", currentStepId: "test", footerNote: "stopped at 4", steps: FAILED_STEPS },
+];
 
 const RUN_STEPS: AgentPlanStep[] = [
   {
@@ -173,6 +184,12 @@ export function AgentPlanDoc() {
   const [status, setStatus] = useState<AgentPlanStatus>("draft");
   const [steps, setSteps] = useState<AgentPlanStep[]>(STEPS);
   const [collapsed, setCollapsed] = useState(false);
+  const play = useDemoPlay(PLAY_FRAMES, 1400);
+  // Any action on the plan ends the play and goes on from the interactive state.
+  const act = (next: AgentPlanStatus) => () => {
+    play.stop();
+    setStatus(next);
+  };
 
   const code = `<AgentPlan
   title="Fix invoice rounding"
@@ -208,28 +225,40 @@ export function AgentPlanDoc() {
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
                   <AgentPlan
+                    key={play.run}
                     title="Fix invoice rounding"
-                    status={status}
-                    currentStepId={CURRENT[status]}
-                    steps={status === "failed" ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s)) : steps}
-                    footerNote={FOOTER[status]}
+                    status={play.playing ? play.frame.status : status}
+                    currentStepId={play.playing ? play.frame.currentStepId : CURRENT[status]}
+                    steps={
+                      play.playing
+                        ? play.frame.steps
+                        : status === "failed"
+                          ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s))
+                          : steps
+                    }
+                    footerNote={play.playing ? play.frame.footerNote : FOOTER[status]}
                     collapsed={collapsed}
                     onCollapsedChange={setCollapsed}
-                    onChange={setSteps}
-                    onAccept={() => setStatus("accepted")}
-                    onEdit={() => setStatus("draft")}
-                    onRun={() => setStatus("running")}
+                    onChange={(next) => {
+                      play.stop();
+                      setSteps(next);
+                    }}
+                    onAccept={act("accepted")}
+                    onEdit={act("draft")}
+                    onRun={act("running")}
                     onSkipStep={noop}
-                    onStop={() => setStatus("failed")}
-                    onRetryStep={() => setStatus("running")}
+                    onStop={act("failed")}
+                    onRetryStep={act("running")}
                     onViewTrail={noop}
                   />
                   <DemoActions
                     onReset={() => {
+                      play.stop();
                       setStatus("draft");
                       setSteps(STEPS);
                       setCollapsed(false);
                     }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
                   />
                 </div>
               </div>

@@ -9,6 +9,7 @@ import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 import { AGENT_MONITOR_AXIS, AGENT_MONITOR_STEPS } from "@/lib/agent-demo.sample";
 
 const STEPS = AGENT_MONITOR_STEPS;
@@ -36,6 +37,20 @@ const PENDING = {
     target: "staging",
   },
 };
+
+// Master preview first plays a run live: steps finish one by one, then the run is done, so the
+// headline check and the final step's check draw in. A second, collapsed monitor fails, so its bar
+// cross draws in. Reset hands over to the interactive running demo.
+const HEADLINES = ["Searching src/billing", "Reading invoice.ts", "Reading tax.ts", "Running invoice tests", "Editing invoice.ts", "Editing invoice.ts"];
+const PLAY_FRAMES: { status: AgentMonitorStatus; headline: string; steps: AgentMonitorStep[]; barStatus: AgentMonitorStatus }[] = [
+  ...STEPS.map((step, index) => ({
+    status: "running" as const,
+    headline: HEADLINES[index],
+    steps: [...STEPS.slice(0, index).map((done) => ({ ...done, status: "done" as const })), { ...step, status: "running" as const, duration: undefined }],
+    barStatus: (index >= 4 ? "failed" : "running") as AgentMonitorStatus,
+  })),
+  { status: "done", headline: "All 6 steps done · tests green", steps: DONE_STEPS, barStatus: "failed" },
+];
 
 const noop = () => {};
 
@@ -159,6 +174,12 @@ export function AgentMonitorDoc() {
   const [status, setStatus] = useState<AgentMonitorStatus>("running");
   const [stepId, setStepId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const play = useDemoPlay(PLAY_FRAMES, 1100);
+  // Any action on the monitor ends the play and goes on from the interactive state.
+  const act = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
+    play.stop();
+    fn(...args);
+  };
 
   const steps = status === "waiting" ? WAITING_STEPS : status === "done" ? DONE_STEPS : status === "paused" ? PAUSED_STEPS : STEPS;
 
@@ -186,40 +207,58 @@ export function AgentMonitorDoc() {
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
                   <AgentMonitor
+                    key={play.run}
                     {...BASE}
-                    status={status}
+                    status={play.playing ? play.frame.status : status}
                     headline={
-                      status === "running"
-                        ? "Editing src/billing/invoice.ts"
-                        : status === "paused"
-                          ? "Paused by you after step 5"
-                          : status === "done"
-                            ? "All 6 steps done · tests green"
-                            : undefined
+                      play.playing
+                        ? play.frame.headline
+                        : status === "running"
+                          ? "Editing src/billing/invoice.ts"
+                          : status === "paused"
+                            ? "Paused by you after step 5"
+                            : status === "done"
+                              ? "All 6 steps done · tests green"
+                              : undefined
                     }
-                    headlineNote={status === "running" ? "step 6" : undefined}
+                    headlineNote={play.playing ? undefined : status === "running" ? "step 6" : undefined}
                     elapsed="02:14"
                     cost="$0.42"
-                    steps={steps}
-                    selectedStepId={stepId}
-                    onSelectStep={setStepId}
+                    steps={play.playing ? play.frame.steps : steps}
+                    selectedStepId={play.playing ? null : stepId}
+                    onSelectStep={act(setStepId)}
                     pendingAction={PENDING}
-                    onApprove={() => setStatus("running")}
-                    onDeny={() => setStatus("paused")}
-                    collapsed={collapsed}
-                    onCollapsedChange={setCollapsed}
-                    onPause={() => setStatus("paused")}
-                    onResume={() => setStatus("running")}
+                    onApprove={act(() => setStatus("running"))}
+                    onDeny={act(() => setStatus("paused"))}
+                    collapsed={play.playing ? false : collapsed}
+                    onCollapsedChange={act(setCollapsed)}
+                    onPause={act(() => setStatus("paused"))}
+                    onResume={act(() => setStatus("running"))}
                     onCancel={noop}
-                    onStop={() => setStatus("done")}
+                    onStop={act(() => setStatus("done"))}
                     onViewDiff={noop}
                     onOpenTrail={noop}
                   />
+                  {play.playing ? (
+                    <AgentMonitor
+                      key={`bar-${play.run}`}
+                      name="Flaky test hunt"
+                      status={play.frame.barStatus}
+                      headline={play.frame.barStatus === "failed" ? "3 tests failed · exit code 1" : "Rerunning the suite"}
+                      elapsed="05:31"
+                      cost="$0.71"
+                      steps={FAILED_STEPS}
+                      collapsed
+                      onCollapsedChange={act(() => setCollapsed(false))}
+                    />
+                  ) : null}
                   <DemoActions
                     onReset={() => {
+                      play.stop();
                       setStepId(null);
                       setStatus("running");
                     }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
                   />
                 </div>
               </div>
