@@ -56,7 +56,7 @@ export const CATEGORIES = {
     "RedactionPreview", "RunningNow", "AgentMonitor", "AgentTree", "AgentInbox", "GuardrailLog",
     "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow",
     "CitedAnswer", "MessageActions", "InlineDiff", "MemoryPanel", "TraceWaterfall", "UsageMeter", "TaskBrief",
-    "RunLanes",
+    "RunLanes", "ScheduledRuns",
     "DocumentPreview",
   ],
   SaaS: [
