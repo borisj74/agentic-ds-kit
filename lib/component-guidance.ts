@@ -99,6 +99,7 @@ import contract_progresssteps from "../packages/kit/contracts/progresssteps.json
 import contract_radiogroup from "../packages/kit/contracts/radiogroup.json";
 import contract_resizable from "../packages/kit/contracts/resizable.json";
 import contract_runningnow from "../packages/kit/contracts/runningnow.json";
+import contract_scheduledruns from "../packages/kit/contracts/scheduledruns.json";
 import contract_scoreboard from "../packages/kit/contracts/scoreboard.json";
 import contract_scorecard from "../packages/kit/contracts/scorecard.json";
 import contract_section from "../packages/kit/contracts/section.json";
@@ -253,6 +254,7 @@ const contracts: Record<string, ContractNotes> = {
   "radiogroup": contract_radiogroup,
   "resizable": contract_resizable,
   "runningnow": contract_runningnow,
+  "scheduledruns": contract_scheduledruns,
   "scoreboard": contract_scoreboard,
   "scorecard": contract_scorecard,
   "section": contract_section,

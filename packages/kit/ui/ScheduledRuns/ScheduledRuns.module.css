@@ -1,0 +1,20 @@
+/* ScheduledRuns: a kit Card around a flush kit ListView. Rows, hover, actions and the Switch are ListView's own. */
+.mark {
+  display: inline-flex;
+}
+
+/* Skipped is not an AgentStatus: a quiet minus ring, the word says it. */
+.skipped {
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-fg-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

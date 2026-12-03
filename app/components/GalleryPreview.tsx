@@ -51,6 +51,7 @@ import { AssumptionLog } from "agentic-ds-kit";
 import { RedactionPreview } from "agentic-ds-kit";
 import { GuardrailLog } from "agentic-ds-kit";
 import { RunningNow } from "agentic-ds-kit";
+import { ScheduledRuns } from "agentic-ds-kit";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
@@ -143,6 +144,9 @@ import { UsageList } from "agentic-ds-kit";
 import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
 import { ToastGalleryTile } from "./ToastDoc";
 import previewStyles from "./GalleryPreview.module.css";
+
+/** A fixed clock for the ScheduledRuns preview, so its times never drift. */
+const GALLERY_NOW = Date.UTC(2026, 11, 3, 8, 56);
 
 function Stage({
   children,
@@ -270,6 +274,18 @@ export function GalleryPreview({ id }: { id: string }) {
             items={[
               { id: "a", name: "Billing refactor", status: "running", elapsed: "02:14" },
               { id: "b", name: "Migrate DB", activity: "waiting for OK", status: "waiting", elapsed: "00:31" },
+            ]}
+          />
+        </Stage>
+      );
+    case "scheduledruns":
+      return (
+        <Stage variant="wide">
+          <ScheduledRuns
+            now={GALLERY_NOW}
+            runs={[
+              { id: "a", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: GALLERY_NOW + 4 * 60_000, lastRun: { result: "done", at: GALLERY_NOW - 3 * 3_600_000 } },
+              { id: "b", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun: { result: "failed", at: GALLERY_NOW - 2 * 3_600_000 } },
             ]}
           />
         </Stage>

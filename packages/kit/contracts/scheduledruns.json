@@ -1,0 +1,116 @@
+{
+  "id": "scheduledruns",
+  "status": "stable",
+  "level": "organism",
+  "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result, Run now and an on/off Switch. Paused rows say Paused instead of a next run.",
+  "useWhen": [
+    "agents or jobs that run on a schedule (\"Weekdays at 9:00\") and people look over, pause or resume",
+    "see when each runs next and how its last run ended",
+    "a run in progress among scheduled ones: it shows Running live, then its result"
+  ],
+  "doNotUseWhen": [
+    "what runs right now across agents — RunningNow",
+    "one run in detail — RunDetail",
+    "one-off agent tasks and their status — AgentOverview",
+    "a customer's billing charges — BillingSchedule",
+    "editing the schedule itself — TimePicker or DateTimePicker in a form"
+  ],
+  "contains": [
+    "card",
+    "badge",
+    "listview",
+    "switch",
+    "button",
+    "blurcrossfade",
+    "shimmertext",
+    "tooltip"
+  ],
+  "props": {
+    "runs": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, name, schedule, state, nextRunAt?, lastRun? }[]. schedule is plain words shown as given (the kit does not parse cron). state is active | running | paused. nextRunAt is epoch ms and shows only on active rows. lastRun is { result: done | failed | skipped, at: epoch ms }."
+    },
+    "now": {
+      "type": "number",
+      "required": false,
+      "note": "Epoch ms the relative times count from. Left out, the list keeps its own clock (every second while a run is under two minutes away, else every 15 s). Times render only after mount, so server and first client markup match."
+    },
+    "onPause": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. The row Switch turned off. With onPause or onResume, every row gets a kit Switch named \"<name> on schedule\"; on means on schedule."
+    },
+    "onResume": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. The row Switch turned on."
+    },
+    "onRunNow": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Each row gets a ghost icon Button named \"Run <name> now\", shown on row hover and focus and always on touch; disabled while that run is running. Set the run to running, then to its result: the note shimmers Running…, then the check or cross draws in."
+    },
+    "onCreate": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. A ghost New schedule Button in the Card header. It opens nothing itself."
+    },
+    "label": {
+      "type": "string",
+      "required": false,
+      "note": "Card title and list name. Default KitLabels scheduledRuns (\"Scheduled runs\")."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "sm",
+      "note": "ListView row size."
+    },
+    "empty": {
+      "type": "object",
+      "required": false,
+      "note": "ListView empty: { title, description?, icon?, outlined? }."
+    }
+  },
+  "passthrough": {
+    "root": "article",
+    "ref": "article",
+    "className": "root",
+    "rest": "article"
+  },
+  "tokens": [
+    "text.fgMuted",
+    "status.dangerText",
+    "motion.fast"
+  ],
+  "a11y": {
+    "element": "article",
+    "requirements": [
+      "a kit Card named by its title; the count is a Badge under it and New schedule a header Button",
+      "rows are a kit ListView list named like the Card; each row's name says the schedule, the last result, the next run and its exact time (or Paused), so nothing needs a hover",
+      "the exact time shows in a Tooltip on hover or focus of the row itself; the row is the only tab stop until it has focus",
+      "while a row has focus, Tab reaches its Run now Button (\"Run <name> now\") and its Switch (\"<name> on schedule\"), then leaves the list; arrow keys move between rows",
+      "Run now shows on row hover, on focus inside the row and always on touch screens",
+      "result and pause changes are announced once in a polite live region; the countdown is never announced",
+      "status is an icon plus a word, never colour alone; failed is also said in words",
+      "motion: pausing fades the row to muted and crossfades its mark, Running… shimmers, a check or cross draws in when a run finishes live (a first load stays still), buttons press; all off under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local ScheduleList, CronList or RunRow; this is the piece",
+    "Do not wrap it in another Card; it brings its own",
+    "Do not show a next run on a paused or running row",
+    "Do not pass cron syntax as schedule; write it in plain words",
+    "Do not use colour as the only sign of a failed or skipped run",
+    "Do not render times on the server; pass now or let the list's clock run after mount",
+    "Do not use raw hex for status colours",
+    "Do not make New schedule a solid primary Button; it is a ghost header action"
+  ],
+  "snippet": "<ScheduledRuns runs={[{ id: \"digest\", name: \"Daily digest\", schedule: \"Weekdays at 9:00\", state: \"active\", nextRunAt, lastRun: { result: \"done\", at } }]} onPause={pause} onResume={resume} onRunNow={runNow} onCreate={openNew} />"
+}

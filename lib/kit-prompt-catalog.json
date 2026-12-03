@@ -2154,13 +2154,16 @@
         "Do not put an amount in meta or badge; use value",
         "Do not use metaTone or iconTone danger as the only sign of a problem; the words must say it",
         "Do not use valueIcon without value, or as the only way to tell values apart; the value words must say it",
-        "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it"
+        "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it",
+        "Do not use metaHint for text the row does not already sum up in meta, or live for anything but a status that is happening now",
+        "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection",
+        "Do not use actionsReveal hover for the row's only way to do something people need often; the action must still be in the row name or reachable by Tab"
       ],
       "props": {
         "items": {
           "type": "array",
           "required": true,
-          "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element. dot is a small status dot as the leading mark when there is no avatar or icon; it is aria-hidden and its tone is added to the row name (Note, Good, Warning, Problem, Info). The primary or secondary text must still say the status. meta is short muted text at the row end, like a relative time, read after the secondary line. priority shows a three-bar marker in the leading slot when there is no avatar or icon (it wins over dot), is aria-hidden, and starts the secondary line with High, Medium or Low, so the word is always visible and in the row name. primaryAction is the row's one verb: an outline kit Button in a fixed 96 lane at the row end; once any row has one, rows without one keep the empty lane, so badges, values and verbs line up across rows. When primaryAction is set, every entry in actions goes in the kit DropdownMenu. At size lg below --grid-breakpoint-sm the primaryAction drops to a full-width line under its row, and below --grid-breakpoint-sm the empty lane on rows without one is hidden at every size. actionLabel on an action is the button's accessible name when the visible label is not enough on its own: visible \"Review\", accessible name \"Review Tax checker\". Start it with the visible label. Leave it out and the button keeps its visible text. value is the row's amount or figure, like \"$2,418.00\", on the right of the primary line in tabular figures; meta and badge stack under it, right-aligned. Format it yourself (currency, units). metaTone danger colours meta, like \"17 days late\"; iconTone danger colours the leading Lucide icon, like a declined payment. warning is for something waiting on someone. valueIcon is a quiet aria-hidden Lucide icon before value, like a level icon next to \"Up to $250\". note ends the secondary line after \" · \", like \"$500 asked\", and noteTone colours only that part. Tones default to neutral, and the words must still say it. avatarTone is passed to the leading Avatar as tone (its fallback tint); left out, the tint is picked from the name."
+          "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element. dot is a small status dot as the leading mark when there is no avatar or icon; it is aria-hidden and its tone is added to the row name (Note, Good, Warning, Problem, Info). The primary or secondary text must still say the status. meta is short muted text at the row end, like a relative time, read after the secondary line. priority shows a three-bar marker in the leading slot when there is no avatar or icon (it wins over dot), is aria-hidden, and starts the secondary line with High, Medium or Low, so the word is always visible and in the row name. primaryAction is the row's one verb: an outline kit Button in a fixed 96 lane at the row end; once any row has one, rows without one keep the empty lane, so badges, values and verbs line up across rows. When primaryAction is set, every entry in actions goes in the kit DropdownMenu. At size lg below --grid-breakpoint-sm the primaryAction drops to a full-width line under its row, and below --grid-breakpoint-sm the empty lane on rows without one is hidden at every size. actionLabel on an action is the button's accessible name when the visible label is not enough on its own: visible \"Review\", accessible name \"Review Tax checker\". Start it with the visible label. Leave it out and the button keeps its visible text. value is the row's amount or figure, like \"$2,418.00\", on the right of the primary line in tabular figures; meta and badge stack under it, right-aligned. Format it yourself (currency, units). metaTone danger colours meta, like \"17 days late\"; iconTone danger colours the leading Lucide icon, like a declined payment. warning is for something waiting on someone. valueIcon is a quiet aria-hidden Lucide icon before value, like a level icon next to \"Up to $250\". note ends the secondary line after \" · \", like \"$500 asked\", and noteTone colours only that part. Tones default to neutral, and the words must still say it. avatarTone is passed to the leading Avatar as tone (its fallback tint); left out, the tint is picked from the name. metaHint is the full text behind a short meta, like the exact time behind \"in 4 min\": it shows in a kit Tooltip while the row is hovered or has focus, with no tab stop of its own, and is read in the row name after meta. live shows note in kit ShimmerText for live status copy like \"Running\" (plain text under prefers-reduced-motion). Both are off by default and change nothing when left out. toggle puts a kit Switch (sm) at the row end, after the actions, named by toggle.label; onToggle gets (itemId, checked). While a row with a toggle is the focused row, Tab reaches its Switch and actions and then leaves the list; other rows keep their controls out of the tab order, and arrow keys still move between rows. muted fades the row text to muted (a paused schedule); the words must still say it."
         },
         "label": {
           "type": "string",
@@ -2221,6 +2224,20 @@
           "type": "function",
           "required": false,
           "note": "(itemId: string, actionId: string) => void"
+        },
+        "onToggle": {
+          "type": "function",
+          "required": false,
+          "note": "(itemId, checked) => void. A row's toggle Switch changed."
+        },
+        "actionsReveal": {
+          "type": "enum",
+          "values": [
+            "always",
+            "hover"
+          ],
+          "default": "always",
+          "note": "hover: inline actions fade in on row hover and when focus is in the row, and always show on touch screens (hover: none). The toggle Switch always shows. Opacity only, so rows never shift; no fade under prefers-reduced-motion."
         },
         "groups": {
           "type": "array",
@@ -10488,6 +10505,86 @@
           "type": "string",
           "required": false,
           "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the line drops its clock icon. Takes the place of emptyText; ignored while items run or load."
+        }
+      }
+    },
+    {
+      "id": "scheduledruns",
+      "group": "component",
+      "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result, Run now and an on/off Switch. Paused rows say Paused instead of a next run.",
+      "useWhen": [
+        "agents or jobs that run on a schedule (\"Weekdays at 9:00\") and people look over, pause or resume",
+        "see when each runs next and how its last run ended",
+        "a run in progress among scheduled ones: it shows Running live, then its result"
+      ],
+      "doNotUseWhen": [
+        "what runs right now across agents — RunningNow",
+        "one run in detail — RunDetail",
+        "one-off agent tasks and their status — AgentOverview",
+        "a customer's billing charges — BillingSchedule",
+        "editing the schedule itself — TimePicker or DateTimePicker in a form"
+      ],
+      "doNot": [
+        "Do not invent a local ScheduleList, CronList or RunRow; this is the piece",
+        "Do not wrap it in another Card; it brings its own",
+        "Do not show a next run on a paused or running row",
+        "Do not pass cron syntax as schedule; write it in plain words",
+        "Do not use colour as the only sign of a failed or skipped run",
+        "Do not render times on the server; pass now or let the list's clock run after mount",
+        "Do not use raw hex for status colours",
+        "Do not make New schedule a solid primary Button; it is a ghost header action"
+      ],
+      "props": {
+        "runs": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, name, schedule, state, nextRunAt?, lastRun? }[]. schedule is plain words shown as given (the kit does not parse cron). state is active | running | paused. nextRunAt is epoch ms and shows only on active rows. lastRun is { result: done | failed | skipped, at: epoch ms }."
+        },
+        "now": {
+          "type": "number",
+          "required": false,
+          "note": "Epoch ms the relative times count from. Left out, the list keeps its own clock (every second while a run is under two minutes away, else every 15 s). Times render only after mount, so server and first client markup match."
+        },
+        "onPause": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. The row Switch turned off. With onPause or onResume, every row gets a kit Switch named \"<name> on schedule\"; on means on schedule."
+        },
+        "onResume": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. The row Switch turned on."
+        },
+        "onRunNow": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Each row gets a ghost icon Button named \"Run <name> now\", shown on row hover and focus and always on touch; disabled while that run is running. Set the run to running, then to its result: the note shimmers Running…, then the check or cross draws in."
+        },
+        "onCreate": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. A ghost New schedule Button in the Card header. It opens nothing itself."
+        },
+        "label": {
+          "type": "string",
+          "required": false,
+          "note": "Card title and list name. Default KitLabels scheduledRuns (\"Scheduled runs\")."
+        },
+        "size": {
+          "type": "enum",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "sm",
+          "note": "ListView row size."
+        },
+        "empty": {
+          "type": "object",
+          "required": false,
+          "note": "ListView empty: { title, description?, icon?, outlined? }."
         }
       }
     },
