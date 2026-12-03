@@ -135,6 +135,12 @@ button.groupHeader:focus-visible {
   font-weight: var(--type-weight-label);
 }
 
+/* The focused item draws the kit ring on its inner row, which follows the row's radius. The item itself
+   shows no outline, so the browser's square default never stacks a second ring on top. */
+.item:focus-visible {
+  outline: none;
+}
+
 .item:focus-visible > .row {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: calc(-1 * var(--border-focus-width));
