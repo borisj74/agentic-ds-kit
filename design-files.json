@@ -118,6 +118,105 @@
       "idea": "Loading buttons draw the spinner in a 20px icon box (--space-5) and keep --space-4 padding, so the button grows while loading.",
       "code today": "md icon is 16px (--button-icon: 1rem) with no box; a loading button without an icon shrinks its padding to --space-1 (keepWidth) so its width doesn't change.",
       "source": "Boris's Paper comment on Button · Soft · Danger · Loading (now on the Archive page). Paper boards keep matching the code until this becomes a plan."
+    },
+    {
+      "id": "run-rewind-scrubber",
+      "component": "tracewaterfall / agentmonitor",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "A clickable track of a run's steps, each segment sized by duration and toned by kind (model, tool, error, selected), to scrub through a finished run.",
+      "code today": "TraceWaterfall shows spans as a waterfall; AgentMonitor has a time strip of finished steps. Neither is a selectable step scrubber.",
+      "source": "Run rewind exploration, direction A (Scrubber), Playground page."
+    },
+    {
+      "id": "run-rewind-fork",
+      "component": "agenttrail / rundetail / agentsteering",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Fork a new run from any finished step (\"Fork from here\"), keeping everything the agent knew up to that step.",
+      "code today": "No fork action, callback or KitLabels key on AgentTrail, RunDetail or AgentSteering.",
+      "source": "Run rewind exploration, directions A and B, Playground page."
+    },
+    {
+      "id": "run-rewind-saw-did",
+      "component": "toolcallcard",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Per step, what the agent saw and what it did, in plain words, beside the exact tool call.",
+      "code today": "ToolCallCard shows the tool name, summary, arguments and result, but no plain-words reading of the step.",
+      "source": "Run rewind exploration, direction A (Scrubber), Playground page."
+    },
+    {
+      "id": "run-rewind-margin-notes",
+      "component": "agenttrail / assumptionlog",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Margin notes beside each step: time, cost and a flag when the step rested on a guess.",
+      "code today": "AgentTrail shows step durations; guesses live separately in AssumptionLog. Nothing puts time, cost and the guess flag on one step.",
+      "source": "Run rewind exploration, direction B (Transcript), Playground page."
+    },
+    {
+      "id": "run-rewind-overline",
+      "component": "tokens (type)",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Mono uppercase overline labels for step names (\"09 · Mark as paid\").",
+      "code today": "Overline tokens exist (--type-family-overline, --type-size-overline, --type-tracking-overline), but there is no kit text style or eyebrow component that applies them.",
+      "source": "Run rewind exploration, directions A and B, Playground page."
+    },
+    {
+      "id": "anomaly-approval-edit",
+      "component": "approvalcard / planreview",
+      "raised": "2026-12-01",
+      "status": "covered",
+      "idea": "Approve, edit or dismiss an agent's proposed fix (\"Edit fix\" beside Approve and Dismiss).",
+      "code today": "ApprovalCard has Approve and Deny only (no edit). PlanReview covers it: AgentPlan steps editable while pending (onStepsChange), Request changes with a note, Reject; ChangeSummary for before/after.",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
+    },
+    {
+      "id": "anomaly-chart-window-marker",
+      "component": "linechart",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "Shade the anomaly window on a LineChart and mark an event on the time axis (\"rule v42 live, 01:52\").",
+      "code today": "referenceLine with highlight above marks points past the usual line; tooltipNote can explain one sample. No shaded range and no vertical event marker. The contract also forbids status colours on highlighted points.",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
+    },
+    {
+      "id": "anomaly-scorecard-tone",
+      "component": "scorecard",
+      "raised": "2026-12-01",
+      "status": "covered",
+      "idea": "Flag one KPI tile as anomalous (caution border).",
+      "code today": "badge with badgeTone warning, deltaTone danger, and sparklineVariant reference with a reference value cover it. No tile border tone needed.",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
+    },
+    {
+      "id": "anomaly-detail-block",
+      "component": "block (new)",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "One block for a metric anomaly: what happened (chart and impact), likely cause with confidence, evidence in order, and the next action.",
+      "code today": "Composable from list-detail + LineChart + InsightCard (confidence) + ActivityFeed variant history. Nearest whole pieces: incident-timeline screen (live incident, no chart), insight-stack pattern (Why? with confidence and evidence), failureclusters block (agent runs, not business metrics).",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
+    },
+    {
+      "id": "anomaly-approval-if-denied",
+      "component": "approvalcard",
+      "raised": "2026-12-01",
+      "status": "covered",
+      "idea": "Say what happens if the person dismisses the proposal.",
+      "code today": "ApprovalCard facts ({ label, value }[]) cover it, e.g. { label: \"If you deny\", value: \"Rule v42 stays live\" }.",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
+    },
+    {
+      "id": "playground-file-tokens",
+      "component": "tokens (Paper)",
+      "raised": "2026-12-01",
+      "status": "later",
+      "idea": "The Nistha Playground Paper file lacks --chart-*, --type-weight-*, --type-tracking-* and --type-line-*, so sketches there fall back to raw weights and tracking.",
+      "code today": "sync-tokens writes to the Nistha DS file. The paper-design skill puts new explorations on the DS file's Playground page, where these tokens exist.",
+      "source": "Anomaly flow exploration (B · Anomaly flow), Nistha Playground file, Playground page."
     }
   ],
   "draftBoards": {
