@@ -96,7 +96,7 @@ export function RunCostDoc() {
         </div>
       }
       actions={[{ label: "Replay", icon: "Play", onClick: demo.replay }]}
-      usage="RunCost is one run's spend against its cap. Pass spent and cap as amounts, not a percent, and set status yourself: near-cap and paused show Raise cap, paused shows Resume, done has no actions. Raise cap passes the new cap back; the tick stays at pauseAt% of it. Change pauseAt to move the tick. State words come with an icon, never colour alone."
+      usage="RunCost is one run's spend against its cap. Pass spent and cap as amounts, not a percent, and set status yourself: near-cap and paused show Raise cap, paused shows Resume, done has no actions. Raise cap passes the new cap back; the tick stays at pauseAt% of it. Change pauseAt to move the tick. State words come with an icon, never colour alone. One polite live region announces only near cap, paused at cap and cap raised; translate them with KitLabelsProvider (runNearCap, runPausedAtCap, runCapRaised, runPausesAt)."
       code={`<RunCost
   spent={7.35}
   cap={10}

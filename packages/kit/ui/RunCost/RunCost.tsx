@@ -12,27 +12,33 @@ import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
-import { actionsFor, amountsText, crossedTick, formatAmount, sharePercent, tickPercent } from "./runCost.logic";
-import type { RunCostProps } from "./RunCost.types";
+import { actionsFor, amountsText, announcementFor, crossedTick, formatAmount, sharePercent, tickPercent } from "./runCost.logic";
+import type { RunCostProps, RunCostStatus } from "./RunCost.types";
 import styles from "./RunCost.module.css";
 
 export type { RunCostProps, RunCostStatus } from "./RunCost.types";
 
-// In-component English, like ContextWindow's "Near limit" and "Trim oldest". The state words
-// running, paused and runDone come from KitLabels.
+// The state words and announcements come from KitLabels (running, paused, runDone, runNearCap,
+// runPausedAtCap, runCapRaised, runPausesAt). The title and button words stay in-component English,
+// like ContextWindow's "Trim oldest".
 const TITLE = "Run cost";
-const NEAR_CAP = "Near cap";
-const PAUSED_AT_CAP = "Paused at cap";
 const RAISE_CAP = "Raise cap";
 const PAUSE = "Pause";
 const RESUME = "Resume";
-const pausesAt = (percent: number) => `Pauses at ${percent}%`;
 
 interface CrossTrack {
   /** The share this render was worked out for. Starts at the first share, so first load never pulses. */
   share: number;
   /** Bumped once per crossing of the tick; keys the pulse so each crossing plays it once. */
   pulses: number;
+}
+
+interface AnnounceTrack {
+  /** The status and cap this render was worked out for. Start as the first ones, so first load is silent. */
+  status: RunCostStatus;
+  cap: number;
+  /** Live region text: only near cap, paused at cap and cap raised. */
+  text: string;
 }
 
 /** What one agent run has spent against its cap, live. Built on kit Meter, NumberTransition, ShimmerText and Tooltip. */
@@ -62,6 +68,24 @@ export function RunCost({
     setCross({ share, pulses: cross.pulses + (crossedTick(cross.share, share, tick) ? 1 : 0) });
   }
 
+  const [announce, setAnnounce] = useState<AnnounceTrack>({ status, cap, text: "" });
+  if (announce.status !== status || announce.cap !== cap) {
+    const next = announcementFor(announce, { status, cap });
+    const capText = currency ? formatAmount(cap, currency) : `${formatAmount(cap)} ${unit}`;
+    setAnnounce({
+      status,
+      cap,
+      text:
+        next?.kind === "cap-raised"
+          ? labels.runCapRaised(capText)
+          : next?.kind === "near-cap"
+            ? labels.runNearCap
+            : next?.kind === "paused"
+              ? labels.runPausedAtCap
+              : announce.text,
+    });
+  }
+
   const actions = actionsFor(status);
   const showPause = actions.pause && Boolean(onPause);
   const showResume = actions.resume && Boolean(onResume);
@@ -86,7 +110,7 @@ export function RunCost({
           {status === "near-cap" ? (
             <>
               <TriangleAlert size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
-              {NEAR_CAP}
+              {labels.runNearCap}
             </>
           ) : null}
           {status === "paused" ? (
@@ -117,10 +141,10 @@ export function RunCost({
           size="md"
           value={share}
           intent={warn ? "warning" : undefined}
-          label={`${TITLE}: ${amounts}, ${pausesAt(tick).toLowerCase()}`}
+          label={`${TITLE}: ${amounts}. ${labels.runPausesAt(tick)}`}
         />
         <span className={styles.tickSlot} style={{ insetInlineStart: `${tick}%` }} aria-hidden="true" data-tick={tick}>
-          <Tooltip content={pausesAt(tick)}>
+          <Tooltip content={labels.runPausesAt(tick)}>
             <span className={styles.tickHit}>
               <span className={styles.tick} />
               {cross.pulses > 0 ? <span key={cross.pulses} className={styles.pulse} data-pulse={cross.pulses} /> : null}
@@ -129,7 +153,7 @@ export function RunCost({
         </span>
       </div>
 
-      {status === "paused" ? <p className={styles.pausedNote}>{PAUSED_AT_CAP}</p> : null}
+      {status === "paused" ? <p className={styles.pausedNote}>{labels.runPausedAtCap}</p> : null}
 
       {showPause || showResume || showRaise ? (
         <CardFooter
@@ -155,6 +179,10 @@ export function RunCost({
           }
         />
       ) : null}
+      {/* One polite region: only near cap, paused at cap and cap raised, on live changes. Never each spend tick. */}
+      <span className={styles.srOnly} role="status">
+        {announce.text}
+      </span>
     </section>
   );
 }

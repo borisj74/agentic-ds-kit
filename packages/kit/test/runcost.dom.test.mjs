@@ -150,10 +150,35 @@ describe("RunCost live changes", { skip }, () => {
     assert.deepEqual(calls, ["raise", "pause", "resume"]);
   });
 
-  test("no live region is added on live changes", async () => {
-    const { container, rerender } = await mount(h(RunCost, { spent: 6, cap: 10 }));
-    await rerender(h(RunCost, { spent: 8, cap: 10, status: "paused" }));
+  test("the live region says near cap, paused at cap and cap raised, and nothing for spend ticks", async () => {
+    const props = { cap: 10, currency: "USD", onRaiseCap() {}, onResume() {} };
+    const { container, rerender } = await mount(h(RunCost, { ...props, spent: 6 }));
+    const region = () => container.querySelector('[role="status"]').textContent;
+    assert.equal(region(), "");
+    await rerender(h(RunCost, { ...props, spent: 6.5 }));
+    assert.equal(region(), "", "a spend tick is silent");
+    await rerender(h(RunCost, { ...props, spent: 7.2, status: "near-cap" }));
+    assert.equal(region(), "Near cap");
+    await rerender(h(RunCost, { ...props, spent: 7.6, status: "near-cap" }));
+    assert.equal(region(), "Near cap", "still near cap: no new announcement");
+    await rerender(h(RunCost, { ...props, spent: 8, status: "paused" }));
+    assert.equal(region(), "Paused at cap");
+    await rerender(h(RunCost, { ...props, cap: 20, spent: 8, status: "paused" }));
+    assert.equal(region(), "Cap raised to $20.00");
     const live = [...container.querySelectorAll('[role="status"], [aria-live]')].filter((node) => !node.closest('[aria-hidden="true"]'));
-    assert.equal(live.length, 0, "only the hidden NumberTransition carries aria-live");
+    assert.equal(live.length, 1, "one region; the hidden NumberTransition is the only other aria-live");
+  });
+
+  test("KitLabelsProvider translates the words and announcements", async () => {
+    const { KitLabelsProvider } = await import("../dist/ui/shared/labels.js");
+    const labels = { runNearCap: "Cerca del límite", runPausesAt: (p) => `Pausa al ${p}%`, runCapRaised: (cap) => `Límite subido a ${cap}` };
+    const view = (props) => h(KitLabelsProvider, { labels }, h(RunCost, props));
+    const { container, rerender } = await mount(view({ spent: 6, cap: 10 }));
+    assert.match(container.querySelector('[role="progressbar"]').getAttribute("aria-label"), /Pausa al 80%$/);
+    await rerender(view({ spent: 7.2, cap: 10, status: "near-cap" }));
+    assert.match(container.textContent, /Cerca del límite/);
+    assert.equal(container.querySelector('[role="status"]').textContent, "Cerca del límite");
+    await rerender(view({ spent: 7.2, cap: 15, status: "near-cap" }));
+    assert.equal(container.querySelector('[role="status"]').textContent, "Límite subido a 15 credits");
   });
 });

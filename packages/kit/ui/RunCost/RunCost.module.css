@@ -137,6 +137,9 @@
 /* One pulse when the fill crosses the tick: a ring that grows and fades once, then stays gone.
    Same shape as AgentPlan's plan-pulse (ui/AgentPlan/AgentPlan.module.css); share one class later. */
 .pulse {
+  /* How far the ring grows before it fades. A shape ratio, not a size, so it has no token; AgentPlan's
+     plan-pulse uses 1.6. */
+  --run-cost-pulse-scale: 2.5;
   position: absolute;
   inset: 0;
   margin: auto;
@@ -160,7 +163,7 @@
   }
   to {
     opacity: 0;
-    transform: scale(2.5);
+    transform: scale(var(--run-cost-pulse-scale));
   }
 }
 
@@ -178,6 +181,16 @@
   margin-inline: calc(-1 * var(--card-spacing));
   padding-block: 0 var(--card-spacing);
   border-top: 0;
+}
+
+/* Live region text: read by screen readers, never shown. */
+.srOnly {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

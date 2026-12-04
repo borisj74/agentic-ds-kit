@@ -43,3 +43,17 @@ export function actionsFor(status: RunCostStatus): { pause: boolean; resume: boo
     raise: status === "near-cap" || status === "paused",
   };
 }
+
+/** What a live change should announce, if anything: entering near-cap or paused, or a higher cap. Spend alone never announces. */
+export type RunCostAnnouncement = { kind: "near-cap" } | { kind: "paused" } | { kind: "cap-raised"; cap: number } | null;
+
+export function announcementFor(
+  previous: { status: RunCostStatus; cap: number },
+  next: { status: RunCostStatus; cap: number },
+): RunCostAnnouncement {
+  if (next.cap > previous.cap) return { kind: "cap-raised", cap: next.cap };
+  if (next.status === previous.status) return null;
+  if (next.status === "near-cap") return { kind: "near-cap" };
+  if (next.status === "paused") return { kind: "paused" };
+  return null;
+}

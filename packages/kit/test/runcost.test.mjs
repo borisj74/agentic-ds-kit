@@ -56,7 +56,7 @@ describe("RunCost: tick", () => {
 
   test("the tick is hidden from screen readers; the Meter name says where it pauses", () => {
     const html = render(h(RunCost, { spent: 4.2, cap: 10, currency: "USD" }));
-    assert.match(html, /aria-label="Run cost: \$4\.20 of \$10\.00, pauses at 80%"/);
+    assert.match(html, /aria-label="Run cost: \$4\.20 of \$10\.00\. Pauses at 80%"/);
     assert.match(html, /<span[^>]*data-tick="80"[^>]*aria-hidden="true"|<span[^>]*aria-hidden="true"[^>]*data-tick="80"/);
   });
 
@@ -129,25 +129,39 @@ describe("RunCost: states", () => {
   test("unit when there is no currency", () => {
     const html = render(h(RunCost, { spent: 420, cap: 1000, unit: "credits" }));
     assert.match(html, /\/ 1,000 credits/);
-    assert.match(html, /aria-label="Run cost: 420 of 1,000 credits, pauses at 80%"/);
+    assert.match(html, /aria-label="Run cost: 420 of 1,000 credits\. Pauses at 80%"/);
   });
 });
 
 describe("RunCost: announcements", () => {
-  test("no live region: its words are not in KitLabels yet, so nothing untranslatable is announced", () => {
-    const html = render(h(RunCost, { spent: 8, cap: 10, status: "paused", onRaiseCap() {} }));
-    assert.doesNotMatch(html.replace(/<p[^>]*aria-hidden="true"[^>]*>.*?<\/p>/, ""), /role="status"|aria-live/);
-    assert.doesNotMatch(source, /role="status"|aria-live/);
+  test("one polite live region, empty on first load in every state", () => {
+    for (const status of ["running", "near-cap", "paused", "done"]) {
+      const html = render(h(RunCost, { spent: 8, cap: 10, status, onRaiseCap() {} }));
+      assert.equal((html.match(/role="status"/g) ?? []).length, 1, status);
+      assert.match(html, /<span class="[^"]*" role="status"><\/span>/, `${status}: silent on first load`);
+    }
   });
 
-  test("the figures (NumberTransition's live region) are hidden; the Meter name carries the amounts", () => {
+  test("announces only near cap, paused and a higher cap; spend alone never", () => {
+    const at = (status, cap = 10) => ({ status, cap });
+    assert.deepEqual(logic.announcementFor(at("running"), at("near-cap")), { kind: "near-cap" });
+    assert.deepEqual(logic.announcementFor(at("near-cap"), at("paused")), { kind: "paused" });
+    assert.deepEqual(logic.announcementFor(at("paused"), at("paused", 20)), { kind: "cap-raised", cap: 20 });
+    assert.equal(logic.announcementFor(at("running"), at("running")), null);
+    assert.equal(logic.announcementFor(at("paused"), at("running")), null);
+    assert.equal(logic.announcementFor(at("near-cap"), at("done")), null);
+    assert.equal(logic.announcementFor(at("paused", 20), at("paused", 10)), null, "a lower cap is not a raise");
+  });
+
+  test("the figures (NumberTransition's live region) are hidden; the Meter name carries spent / cap", () => {
     assert.match(render(h(RunCost, { spent: 3, cap: 10 })), /<p class="[^"]*" aria-hidden="true"><span[^>]*aria-live="polite"/);
   });
 
-  test("state words running, paused and runDone come from KitLabels", () => {
-    assert.match(source, /labels\.running/);
-    assert.match(source, /labels\.paused/);
-    assert.match(source, /labels\.runDone/);
+  test("state words and announcements come from KitLabels", () => {
+    for (const key of ["running", "paused", "runDone", "runNearCap", "runPausedAtCap", "runCapRaised", "runPausesAt"]) {
+      assert.match(source, new RegExp(`labels\\.${key}`), key);
+    }
+    assert.doesNotMatch(source, /"Near cap"|"Paused at cap"|Pauses at \$\{/);
   });
 });
 
@@ -163,6 +177,8 @@ describe("RunCost: motion", () => {
     assert.match(css, /transition: inset-inline-start var\(--motion-enter-duration\) var\(--motion-enter-easing\)/);
     assert.match(css, /animation: run-cost-pulse calc\(var\(--motion-highlight-duration\) \* 2\) var\(--motion-highlight-easing\) 1;/);
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(|--color-/i);
+    assert.match(css, /--run-cost-pulse-scale: 2\.5;/);
+    assert.match(css, /transform: scale\(var\(--run-cost-pulse-scale\)\);/);
   });
 });
 

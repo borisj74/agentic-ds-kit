@@ -11923,7 +11923,7 @@
         "pauseAt": {
           "type": "number",
           "default": 80,
-          "note": "Percent of cap where the run pauses: a thin tick on the track with a kit Tooltip (\"Pauses at 80%\"). Raising cap keeps the tick at pauseAt% and the fill shrinks to its new share; change pauseAt to move the tick, and it slides there."
+          "note": "Percent of cap where the run pauses: a thin tick on the track with a kit Tooltip (KitLabels runPausesAt, \"Pauses at 80%\"). Raising cap keeps the tick at pauseAt% and the fill shrinks to its new share; change pauseAt to move the tick, and it slides there."
         },
         "unit": {
           "type": "string",
@@ -11944,7 +11944,7 @@
             "done"
           ],
           "default": "running",
-          "note": "Set by the caller. running: KitLabels running shimmers. near-cap: \"Near cap\" with a TriangleAlert in status.warningText and icon.warning, and Raise cap. paused: KitLabels paused, a short muted \"Paused at cap\" line, Raise cap and Resume. done: KitLabels runDone and the final total, no actions."
+          "note": "Set by the caller. running: KitLabels running shimmers. near-cap: KitLabels runNearCap (\"Near cap\") with a TriangleAlert in status.warningText and icon.warning, and Raise cap. paused: KitLabels paused, a short muted KitLabels runPausedAtCap (\"Paused at cap\") line, Raise cap and Resume. done: KitLabels runDone and the final total, no actions."
         },
         "onRaiseCap": {
           "type": "function",

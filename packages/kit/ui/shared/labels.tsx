@@ -251,6 +251,14 @@ export interface KitLabels {
   indexingCount: (count: number) => string;
   /** KnowledgeSources: the header status line, sources that failed, e.g. "1 failed". */
   failedCount: (count: number) => string;
+  /** RunCost: the state word near the cap, also announced once in its live region. */
+  runNearCap: string;
+  /** RunCost: the muted line when the run has paused at its cap, also announced once. */
+  runPausedAtCap: string;
+  /** RunCost: announced once when the cap goes up, e.g. "Cap raised to $20.00". `cap` is formatted. */
+  runCapRaised: (cap: string) => string;
+  /** RunCost: the tick's Tooltip and the end of the bar's name, e.g. "Pauses at 80%". */
+  runPausesAt: (percent: number) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -403,6 +411,10 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   fileCount: (count) => `${count} ${count === 1 ? "file" : "files"}`,
   indexingCount: (count) => `${count} indexing`,
   failedCount: (count) => `${count} failed`,
+  runNearCap: "Near cap",
+  runPausedAtCap: "Paused at cap",
+  runCapRaised: (cap) => `Cap raised to ${cap}`,
+  runPausesAt: (percent) => `Pauses at ${percent}%`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);
