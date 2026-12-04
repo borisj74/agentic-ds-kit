@@ -1,0 +1,3 @@
+### Added
+
+- **ContextWindow shows a compaction.** Pass `compaction={{ status, before, summary }}`. While it runs, the label shimmers (compact: a spinner). Once compacted, the card shows before → after, the tokens and share freed, and a collapsed "Earlier context summarized" row with the summary. Pass `onUndo` for an Undo button (icon-only with a tooltip in compact); clear `compaction` and restore `used` to undo. The bar glides to its new fill only on these live changes; first load, Trim and reduced motion stay instant. A live region announces "Compacted, freed N tokens" and "Compaction undone".

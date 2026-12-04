@@ -197,6 +197,7 @@
 .actions {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .error {
@@ -348,5 +349,61 @@
 @media (prefers-reduced-motion: reduce) {
   .spin {
     animation: none;
+  }
+}
+
+/* Compaction. The fill glides only while a compaction runs and once after Undo; first load, Trim
+   and reduced motion stay instant. */
+.glide .segment,
+.glide .rest {
+  transition: flex-grow var(--motion-duration-300) var(--motion-expand-easing);
+}
+
+.compacting {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.compaction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.freed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.beforeAfter {
+  color: var(--text-fg-muted);
+}
+
+.freedValue {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide .segment,
+  .glide .rest {
+    transition: none;
   }
 }

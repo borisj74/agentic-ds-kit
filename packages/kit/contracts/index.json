@@ -1008,7 +1008,7 @@
   },
   {
     "id": "contextwindow",
-    "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit and Trim oldest. Compact form for a header.",
+    "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit, Trim oldest and compaction with Undo. Compact form for a header.",
     "group": "component",
     "path": "contracts/contextwindow.json",
     "status": "stable",
