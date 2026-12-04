@@ -35,6 +35,7 @@ function groupOf(id: string): string {
 }
 
 const AGENT_IDS = new Set([
+  "agentcheckpoints",
   "agentinbox",
   "agentmonitor",
   "agentplan",

@@ -39,6 +39,7 @@ import { AgentFleet } from "agentic-ds-kit";
 import { AgentMonitor } from "agentic-ds-kit";
 import { AgentPlan } from "agentic-ds-kit";
 import { AgentTrail } from "agentic-ds-kit";
+import { AgentCheckpoints } from "agentic-ds-kit";
 import { Alert } from "agentic-ds-kit";
 import { AnchorNav } from "agentic-ds-kit";
 import { AppHeader } from "agentic-ds-kit";
@@ -214,6 +215,24 @@ export function GalleryPreview({ id }: { id: string }) {
             title="Fix invoice rounding"
             summary="5 steps"
             steps={[{ id: "1", label: "Read invoice module" }]}
+          />
+        </Stage>
+      );
+    case "agentcheckpoints":
+      return (
+        <Stage variant="wide">
+          <AgentCheckpoints
+            title="Invoice digest"
+            attempts={[
+              {
+                id: "a1",
+                steps: [
+                  { id: "1", label: "Pull totals", status: "done", duration: "0:24" },
+                  { id: "2", label: "Draft summary", status: "stopped", duration: "0:18" },
+                ],
+              },
+              { id: "a2", branchFrom: "1", steps: [{ id: "3", label: "Rewrite opening", status: "running", timer: "0:09" }] },
+            ]}
           />
         </Stage>
       );

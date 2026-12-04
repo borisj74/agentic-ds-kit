@@ -94,6 +94,7 @@ import { ApprovalCardDoc } from "./ApprovalCardDoc";
 import { ToolCallCardDoc } from "./ToolCallCardDoc";
 import { RunningNowDoc } from "./RunningNowDoc";
 import { ScheduledRunsDoc } from "./ScheduledRunsDoc";
+import { AgentCheckpointsDoc } from "./AgentCheckpointsDoc";
 import { TerminalStreamDoc } from "./TerminalStreamDoc";
 import { KnowledgeSourcesDoc } from "./KnowledgeSourcesDoc";
 import { PermissionRequestDoc } from "./PermissionRequestDoc";
@@ -213,6 +214,7 @@ const TITLES: Record<string, string> = {
   toolcallcard: "ToolCallCard",
   runningnow: "RunningNow",
   scheduledruns: "ScheduledRuns",
+  agentcheckpoints: "AgentCheckpoints",
   terminalstream: "TerminalStream",
   knowledgesources: "KnowledgeSources",
   permissionrequest: "PermissionRequest",
@@ -537,6 +539,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "toolcallcard") return <ToolCallCardDoc />;
   if (resolved === "runningnow") return <RunningNowDoc />;
   if (resolved === "scheduledruns") return <ScheduledRunsDoc />;
+  if (resolved === "agentcheckpoints") return <AgentCheckpointsDoc />;
   if (resolved === "terminalstream") return <TerminalStreamDoc />;
   if (resolved === "knowledgesources") return <KnowledgeSourcesDoc />;
   if (resolved === "permissionrequest") return <PermissionRequestDoc />;

@@ -1,0 +1,117 @@
+{
+  "id": "agentcheckpoints",
+  "status": "stable",
+  "level": "organism",
+  "intent": "A run timeline of checkpoints: rewind to one and start a new attempt; the replaced attempt stays faded under it.",
+  "useWhen": [
+    "a person can send an agent run back to an earlier step and try again from there",
+    "comparing a new attempt with the one it replaced, on one rail",
+    "a run log where finished steps are restore points"
+  ],
+  "doNotUseWhen": [
+    "a run log with no rewind — AgentTrail",
+    "what the agent intends to do before it runs — AgentPlan",
+    "undoing finished actions one by one — ActivityFeed variant agent",
+    "many agents at once — AgentMonitor or RunLanes"
+  ],
+  "contains": [
+    "button",
+    "pagination",
+    "blurcrossfade"
+  ],
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "note": "The task, e.g. \"Weekly invoice digest\". The h3 that names the section."
+    },
+    "attempts": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, branchFrom?, steps: { id, label, status: \"done\" | \"running\" | \"failed\" | \"stopped\" | \"pending\", duration?, timer?, sublabel? }[] }[] in start order. Each attempt lists only its own steps; branchFrom is the id of the step in an earlier attempt it started from, and the rail shows that attempt's steps up to it first. duration for finished steps, timer for the running one, sublabel for the tool call in mono. Empty shows \"No checkpoints yet\"."
+    },
+    "icon": {
+      "type": "KitIcon",
+      "required": false,
+      "note": "Lucide icon before the title."
+    },
+    "tag": {
+      "type": "string",
+      "required": false,
+      "note": "Small neutral mono tag after the title."
+    },
+    "attempt": {
+      "type": "number",
+      "required": false,
+      "note": "Controlled 0-based index of the attempt in front."
+    },
+    "defaultAttempt": {
+      "type": "number",
+      "required": false,
+      "note": "Uncontrolled first attempt in front. Default: the newest. A new attempt always comes to the front."
+    },
+    "onAttemptChange": {
+      "type": "function",
+      "required": false,
+      "note": "(index) => void when the pager switches attempts."
+    },
+    "onRewind": {
+      "type": "function",
+      "required": false,
+      "note": "(stepId) => void after the person confirms. Add an attempt with branchFrom = stepId and mark the cut-short steps stopped. Left out, no Rewind shows. Rewind shows on done and failed steps of the attempt in front: on hover or focus in place of the time, always on touch screens. It opens an inline confirm under the row (Rewind, the one solid primary, and Cancel)."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "tokens": [
+    "radius.surfaceLg",
+    "radius.controlMd",
+    "bg.surface",
+    "bg.subtle",
+    "line.default",
+    "line.strong",
+    "text.fg",
+    "text.fgMuted",
+    "text.fgSubtle",
+    "icon.brand",
+    "status.dangerText",
+    "opacity.400",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.weight.label",
+    "type.family.mono",
+    "motion.duration.150",
+    "motion.duration.200",
+    "motion.duration.300"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby the h3 title",
+      "the rail is an ordered list; the running step (else the failed one) has aria-current=step",
+      "each step names its status for screen readers; marks are aria-hidden",
+      "Rewind here is a real button named with its step (\"Rewind here Pull invoice totals\"), with aria-expanded and aria-controls on the confirm",
+      "the confirm takes focus when it opens, Tab and Shift+Tab stay inside it, and Escape or Cancel close it and return focus to its Rewind button",
+      "the replaced attempt stays in the reading order as a nested list named \"Attempt 1, replaced\"",
+      "with more than one attempt the header shows kit Pagination (compact) named \"Attempts\"; it shows and announces \"Attempt 2 of 2\"",
+      "one attempt shows a \"3/4\" counter read as \"Step 3 of 4\"",
+      "motion: only live changes move, and a first load and prefers-reduced-motion render at rest. The branch mark draws in (motion.duration.300, ease-out) when a new attempt starts, the replaced attempt settles to faded (motion.duration.200), the confirm fades in (motion.duration.150), a new row eases in (motion.duration.200), switching attempts crossfades with no slide (motion.duration.200), and the running mark is the shared spinner"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local checkpoint list, branch view or attempt tabs; this is the piece",
+    "Do not add Rewind to AgentTrail; it stays a read-only run log",
+    "Do not draw more than the one replaced attempt; older attempts are reached with the pager",
+    "Do not colour failed steps with a fill; danger goes on the mark and text only",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AgentCheckpoints title=\"Weekly invoice digest\" attempts={[{ id: \"a1\", steps: [{ id: \"read\", label: \"Read last week digest\", status: \"done\", duration: \"0:11\" }, { id: \"pull\", label: \"Pull invoice totals\", status: \"done\", duration: \"0:24\" }, { id: \"draft\", label: \"Draft the summary\", status: \"running\", timer: \"0:18\" }] }]} onRewind={rewind} />"
+}
