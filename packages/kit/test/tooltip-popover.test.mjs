@@ -161,14 +161,14 @@ describe("Tooltip", { skip }, () => {
   test("bubble is portaled to body and named by aria-describedby", async () => {
     const view = await render(h(kit.Tooltip, { content: "Copies the link" }, h("button", { id: "copy", type: "button" }, "Copy")));
     const button = document.getElementById("copy");
-    assert.equal(document.querySelector('[role="tooltip"]'), null, "nothing mounted while closed");
+    assert.equal(document.querySelector('[role="tooltip"]')?.outerHTML ?? null, null, "nothing mounted while closed");
     await act(async () => button.focus());
     const bubble = document.querySelector('[role="tooltip"]');
     assert.ok(bubble, "open on focus at once");
-    assert.equal(bubble.parentElement, document.body, "portaled to body");
+    assert.ok(bubble.parentElement === document.body, "portaled to body");
     assert.equal(button.getAttribute("aria-describedby"), bubble.id);
     await act(async () => button.blur());
-    assert.equal(document.querySelector('[role="tooltip"]'), null);
+    assert.equal(document.querySelector('[role="tooltip"]')?.outerHTML ?? null, null);
     await view.unmount();
   });
 
@@ -181,7 +181,7 @@ describe("Tooltip", { skip }, () => {
     await act(async () => pointer("pointerout", button, "touch"));
     assert.ok(document.querySelector('[role="tooltip"]'), "pinned after tap");
     await act(async () => pointer("pointerdown", document.getElementById("away"), "touch"));
-    assert.equal(document.querySelector('[role="tooltip"]'), null, "tap outside closes");
+    assert.equal(document.querySelector('[role="tooltip"]')?.outerHTML ?? null, null, "tap outside closes");
     await view.unmount();
   });
 
@@ -193,7 +193,7 @@ describe("Tooltip", { skip }, () => {
     await act(async () => pointer("pointerout", wrapper, "mouse"));
     assert.ok(document.querySelector('[role="tooltip"]'), "still open during the grace");
     await act(async () => new Promise((resolve) => setTimeout(resolve, 150)));
-    assert.equal(document.querySelector('[role="tooltip"]'), null, "hidden after the grace");
+    assert.equal(document.querySelector('[role="tooltip"]')?.outerHTML ?? null, null, "hidden after the grace");
     await view.unmount();
   });
 });
@@ -247,14 +247,14 @@ describe("Popover parts and Tab trap", { skip }, () => {
     assert.equal(dialog.querySelector("h2").textContent, "Share INV-1842");
     assert.match(dialog.textContent, /Warning · Billing/);
     assert.ok(dialog.querySelector('[data-part="footer-start"]').textContent.includes("2 people"));
-    assert.equal(document.activeElement, document.getElementById("email"), "first field focused");
+    assert.ok(document.activeElement === document.getElementById("email"), "first field focused");
     document.getElementById("send").focus();
     const tab = await press("Tab");
     assert.ok(tab.defaultPrevented, "Tab is trapped");
-    assert.equal(document.activeElement, document.getElementById("email"));
+    assert.ok(document.activeElement === document.getElementById("email"));
     const back = await press("Tab", { shiftKey: true });
     assert.ok(back.defaultPrevented);
-    assert.equal(document.activeElement, document.getElementById("send"));
+    assert.ok(document.activeElement === document.getElementById("send"));
     await view.unmount();
   });
 
@@ -262,8 +262,8 @@ describe("Popover parts and Tab trap", { skip }, () => {
     const view = await render(h(kit.Popover, { label: "Note", trigger: h("button", { id: "open", type: "button" }, "Note") }, "Body"));
     await click(document.getElementById("open"));
     const dialog = document.querySelector('[role="dialog"][aria-label="Note"]');
-    assert.equal(dialog.querySelector("h2"), null);
-    assert.equal(dialog.querySelector('[data-part="footer"]'), null);
+    assert.equal(dialog.querySelector("h2")?.outerHTML ?? null, null);
+    assert.equal(dialog.querySelector('[data-part="footer"]')?.outerHTML ?? null, null);
     await view.unmount();
   });
 });

@@ -183,10 +183,10 @@ describe("EmptyFirstRunPattern interactions", { skip }, () => {
     assert.ok(!container.innerHTML.includes("No invoices yet"));
     const create = byText(container, "Create invoice");
     assert.ok(create.closest("header, [class*=pageHeader], .layout-header"), "Create invoice sits in the page header");
-    assert.equal(document.activeElement, create);
+    assert.ok(document.activeElement === create);
     await click(byText(container, "Clear sample data"));
     assert.match(container.innerHTML, /No invoices yet/);
-    assert.equal(document.activeElement, byText(container, "Create invoice"));
+    assert.ok(document.activeElement === byText(container, "Create invoice"));
   });
 
   test("Create draft with no customer shows a Field error; with a typed name it calls onCreate and lists the draft", async () => {
@@ -238,6 +238,6 @@ describe("EmptyFirstRunPattern interactions", { skip }, () => {
     const esc = new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     await act(async () => input.dispatchEvent(esc));
     assert.ok(!document.querySelector('[role="dialog"]'), "Modal closes");
-    assert.equal(document.activeElement, byText(container, "Create invoice"));
+    assert.ok(document.activeElement === byText(container, "Create invoice"));
   });
 });

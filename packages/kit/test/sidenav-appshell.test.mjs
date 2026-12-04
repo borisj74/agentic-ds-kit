@@ -272,7 +272,7 @@ describe("SideNav closed-rail flyout", { skip }, () => {
     const escape = await press("Escape");
     assert.equal(escape.defaultPrevented, true);
     assert.equal(flyout(), null);
-    assert.equal(document.activeElement, byText(view.container, "Billing"));
+    assert.ok(document.activeElement === byText(view.container, "Billing"));
     await view.unmount();
   });
 

@@ -148,12 +148,12 @@ describe("LoadError focus", { skip: JSDOM ? false : "jsdom is not installed" }, 
     const outside = document.getElementById("outside");
     outside.focus();
     await React.act(async () => root.render(h(Host)));
-    assert.equal(document.activeElement, outside, "first error does not steal focus");
+    assert.ok(document.activeElement === outside, "first error does not steal focus");
 
     const button = container.querySelector("button");
     button.focus();
     await React.act(async () => button.click());
-    assert.equal(container.querySelector("button"), null, "loading replaced the error");
+    assert.equal(container.querySelector("button")?.outerHTML ?? null, null, "loading replaced the error");
     await React.act(async () => show("error"));
     assert.equal(document.activeElement?.textContent, "Try again", "focus is back on Try again");
 
@@ -165,7 +165,7 @@ describe("LoadError focus", { skip: JSDOM ? false : "jsdom is not installed" }, 
     document.body.appendChild(other);
     const otherRoot = createRoot(other);
     await React.act(async () => otherRoot.render(h(kit.LoadError, { message: "Couldn’t load invoices.", onRetry() {} })));
-    assert.notEqual(document.activeElement, other.querySelector("button"), "a different error does not take focus");
+    assert.ok(document.activeElement !== other.querySelector("button"), "a different error does not take focus");
     await React.act(async () => otherRoot.unmount());
     await React.act(async () => root.unmount());
     dom.window.close();

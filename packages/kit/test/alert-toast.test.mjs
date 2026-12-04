@@ -175,7 +175,7 @@ describe("Toast", { skip }, () => {
   test("danger stays open by default: no countdown bar", async () => {
     await act(async () => root.render(h(Toast, { open: true, onClose: noop, status: "danger", title: "Couldn't send reminders" })));
     assert.equal(card().getAttribute("role"), "alert");
-    assert.equal(card().querySelector('[aria-hidden="true"] > span[style*="animation-duration"]'), null);
+    assert.equal(card().querySelector('[aria-hidden="true"] > span[style*="animation-duration"]')?.outerHTML ?? null, null);
   });
 
   test("success counts down by default", async () => {
@@ -239,8 +239,8 @@ describe("Toast", { skip }, () => {
       buttons.map((b) => b.textContent || b.getAttribute("aria-label")),
       ["Undo", "Dismiss"],
     );
-    assert.equal(card().querySelector("img"), null);
-    assert.equal(card().querySelector('[role="img"]'), null);
+    assert.equal(card().querySelector("img")?.outerHTML ?? null, null);
+    assert.equal(card().querySelector('[role="img"]')?.outerHTML ?? null, null);
     assert.ok(card().querySelector('svg[aria-hidden="true"]'), "status icon shows");
   });
 
@@ -326,7 +326,7 @@ describe("Toast", { skip }, () => {
     );
     assert.match(card().className, /_success_/);
     assert.ok(card().querySelector('svg.lucide-upload[aria-hidden="true"]'), "Upload icon renders");
-    assert.equal(card().querySelector("svg.lucide-circle-check"), null, "no status check");
+    assert.equal(card().querySelector("svg.lucide-circle-check")?.outerHTML ?? null, null, "no status check");
   });
 
   test("danger keeps role=alert with two actions", async () => {
@@ -365,7 +365,7 @@ describe("Toast", { skip }, () => {
     assert.ok(bar);
     assert.equal(bar.getAttribute("aria-valuenow"), "42");
     assert.equal(bar.getAttribute("aria-labelledby"), card().getAttribute("aria-labelledby"));
-    assert.equal(card().querySelector('span[style*="animation-duration"]'), null);
+    assert.equal(card().querySelector('span[style*="animation-duration"]')?.outerHTML ?? null, null);
     assert.match(card().textContent, /Now/);
   });
 });

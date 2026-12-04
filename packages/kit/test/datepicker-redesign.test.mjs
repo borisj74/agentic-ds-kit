@@ -150,7 +150,7 @@ describe("DatePicker redesign", { skip }, () => {
     assert.match(document.activeElement.getAttribute("aria-label"), /^Friday, November 13, 2026/);
     await click(panel.querySelector('button[aria-label="Close"]'));
     assert.equal(dialog("Choose date"), null);
-    assert.equal(document.activeElement, document.getElementById("due"));
+    assert.ok(document.activeElement === document.getElementById("due"));
     await view.unmount();
   });
 

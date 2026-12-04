@@ -206,13 +206,13 @@ describe("IntegrationSettingsPattern", { skip }, () => {
     assert.equal(document.activeElement?.textContent.trim(), "Keep connected");
     await press("Escape");
     await settle();
-    assert.equal(document.activeElement, trigger, "Escape returns focus to Disconnect");
+    assert.ok(document.activeElement === trigger, "Escape returns focus to Disconnect");
 
     await click(trigger);
     await settle();
     await click(button("Keep connected"));
     await settle();
-    assert.equal(document.activeElement, trigger, "Keep connected returns focus to Disconnect");
+    assert.ok(document.activeElement === trigger, "Keep connected returns focus to Disconnect");
     assert.equal(disconnected, 0);
 
     await click(trigger);

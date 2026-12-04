@@ -147,7 +147,7 @@ describe("shared header and footer", { skip }, () => {
       assert.equal(heading.textContent, "Edit invoice INV-2042");
       assert.equal(dialog.getAttribute("aria-labelledby"), heading.id);
       assert.ok(dialog.textContent.includes("Warning · Invoices"), "tone word comes before the eyebrow");
-      assert.equal(document.activeElement, dialog.querySelector("#due"), "focus starts on the first field, not Close");
+      assert.ok(document.activeElement === dialog.querySelector("#due"), "focus starts on the first field, not Close");
       const buttons = [...dialog.querySelectorAll('[data-part="footer"] button')].map((b) => b.textContent);
       assert.deepEqual(buttons, ["Ask about this", "Save changes"], "footerStart comes first in the footer");
       await view.unmount();
@@ -156,7 +156,7 @@ describe("shared header and footer", { skip }, () => {
 
   test("Modal with no field focuses the dialog itself", async () => {
     const view = await render(h(Open, { kind: "Modal", props: { title: "Plan details" }, children: h("p", null, "Pro, $49 a month.") }));
-    assert.equal(document.activeElement, document.querySelector('[role="dialog"]'));
+    assert.ok(document.activeElement === document.querySelector('[role="dialog"]'));
     await view.unmount();
   });
 
@@ -228,7 +228,7 @@ describe("AlertDialog", { skip }, () => {
     const dialog = document.querySelector('[role="alertdialog"]');
     const input = dialog.querySelector("input");
     const action = [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Delete workspace");
-    assert.equal(document.activeElement, input, "focus starts in the type-to-confirm field");
+    assert.ok(document.activeElement === input, "focus starts in the type-to-confirm field");
     assert.ok(dialog.querySelector(`label[for="${input.id}"]`).textContent.includes("northwind"), "field is labelled");
     assert.ok(action.disabled, "action is off until it matches");
     const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
@@ -270,7 +270,7 @@ describe("page lock and focus restore", { skip }, () => {
     const view = await render(h(Open, { kind: "Modal", props: { title: "Edit invoice" }, children: fields() }));
     opener.remove();
     await press("Escape");
-    assert.equal(document.activeElement, page.querySelector("h1"));
+    assert.ok(document.activeElement === page.querySelector("h1"));
     await view.unmount();
     page.remove();
   });

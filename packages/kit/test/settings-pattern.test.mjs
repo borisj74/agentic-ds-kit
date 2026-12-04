@@ -251,7 +251,7 @@ describe("SettingsPattern", { skip }, () => {
     assert.ok(byText(dialog, "button", "Delete workspace").disabled, "the action waits for the name");
     await click(byText(dialog, "button", "Cancel"));
     await settle();
-    assert.equal(document.activeElement, byText(view.container, "button", "Delete workspace"));
+    assert.ok(document.activeElement === byText(view.container, "button", "Delete workspace"));
     await view.unmount();
   });
 
@@ -273,7 +273,7 @@ describe("SettingsPattern", { skip }, () => {
     await click(back);
     await settle();
     assert.equal(view.container.querySelector("main h1").textContent, "Settings");
-    assert.equal(document.activeElement, byText(view.container, "main ul button", "Billing"), "focus lands on the row you came from");
+    assert.ok(document.activeElement === byText(view.container, "main ul button", "Billing"), "focus lands on the row you came from");
     await view.unmount();
     narrow = false;
   });

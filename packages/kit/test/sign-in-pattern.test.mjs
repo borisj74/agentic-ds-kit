@@ -173,7 +173,7 @@ describe("SignInPattern credentials step", () => {
     await rerender({ onSubmit() {}, error: WRONG });
     assert.equal(email.value, "maya.chen@northwind.com");
     assert.equal(password.value, "");
-    assert.equal(document.activeElement, password);
+    assert.ok(document.activeElement === password);
   });
 
   test("Enter with an empty form shows Field errors and focuses the email", { skip }, async () => {
@@ -183,7 +183,7 @@ describe("SignInPattern credentials step", () => {
     await act(async () => form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })));
     assert.equal(submitted, false);
     assert.match(container.innerHTML, /Enter your work email\./);
-    assert.equal(document.activeElement, container.querySelector("input[type=email]"));
+    assert.ok(document.activeElement === container.querySelector("input[type=email]"));
   });
 });
 
@@ -224,7 +224,7 @@ describe("SignInPattern code step", () => {
     const { container, rerender } = await mount(props);
     await rerender({ ...props, step: "code" });
     const input = container.querySelector('input[autocomplete="one-time-code"]');
-    assert.equal(document.activeElement, input);
+    assert.ok(document.activeElement === input);
 
     const form = container.querySelector("form");
     await act(async () => type(input, "482"));
@@ -238,7 +238,7 @@ describe("SignInPattern code step", () => {
 
     await rerender({ ...props, step: "code", error: "That code expired." });
     assert.equal(input.value, "", "the slots clear on a new error");
-    assert.equal(document.activeElement, input);
+    assert.ok(document.activeElement === input);
 
     let backs = 0;
     await rerender({ ...props, step: "code", onBack: () => backs++ });
@@ -246,6 +246,6 @@ describe("SignInPattern code step", () => {
     await act(async () => back.click());
     assert.equal(backs, 1);
     await rerender({ ...props, step: "credentials" });
-    assert.equal(document.activeElement, container.querySelector("input[type=password]"), "back returns to Password");
+    assert.ok(document.activeElement === container.querySelector("input[type=password]"), "back returns to Password");
   });
 });

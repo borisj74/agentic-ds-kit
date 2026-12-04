@@ -256,9 +256,9 @@ describe("agent-permissions Edit Drawer", { skip }, () => {
     const dialog = document.querySelector('[role="dialog"]');
     const ask = [...dialog.querySelectorAll('input[type="radio"]')].find((input) => input.value === "ask");
     await click(ask);
-    assert.equal(dialog.querySelector("input:not([type=radio])"), null);
+    assert.equal(dialog.querySelector("input:not([type=radio])")?.outerHTML ?? null, null);
     await click(button(dialog, "Save level"));
-    assert.equal(document.querySelector('[role="dialog"]'), null);
+    assert.equal(document.querySelector('[role="dialog"]')?.outerHTML ?? null, null);
     assert.match(row(container, "Issue refunds").textContent, /Asks first/);
     assert.deepEqual(saved, [["refunds", "ask", undefined]]);
   });
@@ -269,7 +269,7 @@ describe("agent-permissions Edit Drawer", { skip }, () => {
     const dialog = document.querySelector('[role="dialog"]');
     assert.equal(dialog.querySelectorAll('input[type="radio"]').length, 2, "no amount option for a non-money action");
     await key(dialog, "Escape");
-    assert.equal(document.querySelector('[role="dialog"]'), null);
+    assert.equal(document.querySelector('[role="dialog"]')?.outerHTML ?? null, null);
     assert.match(row(container, "Send payment reminders").textContent, /On its own/);
   });
 });
@@ -279,7 +279,7 @@ describe("agent-permissions below 640", { skip }, () => {
     narrow = true;
     try {
       const container = await mount();
-      assert.equal(container.querySelector("table"), null, "no Table");
+      assert.equal(container.querySelector("table")?.outerHTML ?? null, null, "no Table");
       assert.match(container.textContent, /\$500 asked/);
       assert.doesNotMatch(container.textContent, /Today 08:05/, "Last used drops");
       assert.doesNotMatch(container.textContent, /Default for new actions/, "no dial below 640");
@@ -289,7 +289,7 @@ describe("agent-permissions below 640", { skip }, () => {
       assert.deepEqual([...footer.querySelectorAll("button")].map((b) => b.textContent.trim()), ["Grant", "Deny"], "Grant first");
       const rows = [...container.querySelectorAll('[role="listitem"]')];
       const locked = rows.find((li) => li.textContent.includes("Change prices"));
-      assert.equal(locked.querySelector("button"), null, "locked row can't be opened");
+      assert.equal(locked.querySelector("button")?.outerHTML ?? null, null, "locked row can't be opened");
       assert.match(locked.textContent, /Workspace policy/);
       const refunds = rows.find((li) => li.textContent.includes("Issue refunds")).querySelector("button");
       await click(refunds);

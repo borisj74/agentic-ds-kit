@@ -146,7 +146,7 @@ describe("DropdownMenu toggles", { skip }, () => {
     await act(async () => document.querySelector("[data-id='beta']").click());
     assert.ok(document.querySelector("[role='menu']"), "open after checkbox");
     await act(async () => document.querySelector("[data-id='profile']").click());
-    assert.equal(document.querySelector("[role='menu']"), null, "closed after action");
+    assert.equal(document.querySelector("[role='menu']")?.outerHTML ?? null, null, "closed after action");
     assert.deepEqual(picked, ["compact", "beta", "profile"]);
     assert.equal(trigger.getAttribute("aria-expanded"), "false");
   });
@@ -190,10 +190,10 @@ describe("DropdownMenu header and footer", { skip }, () => {
         new KeyboardEvent("keydown", { key: "End", bubbles: true }),
       );
     });
-    assert.equal(document.activeElement, action);
+    assert.ok(document.activeElement === action);
     await act(async () => action.click());
     assert.deepEqual(picked, ["signout"]);
-    assert.equal(document.querySelector("[role='menu']"), null);
+    assert.equal(document.querySelector("[role='menu']")?.outerHTML ?? null, null);
   });
 
   test("without header or meta the panel itself is the menu", async () => {
