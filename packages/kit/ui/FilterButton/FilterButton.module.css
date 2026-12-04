@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: stretch;
   height: var(--h);
-  border: var(--border-control) solid var(--line);
+  border: var(--border-control) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   background: var(--surface-card);
   color: var(--text-primary);
@@ -78,7 +78,7 @@
   width: calc(var(--h) - var(--border-control) * 2);
   margin: 0;
   padding: 0;
-  border-left: var(--border-control) solid var(--line);
+  border-left: var(--border-control) solid var(--border-faint);
 }
 
 .icon {

@@ -49,7 +49,7 @@
   justify-content: center;
   width: var(--space-5);
   height: var(--space-5);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-sm);
   background-color: var(--surface-muted);
   color: var(--icon-muted);

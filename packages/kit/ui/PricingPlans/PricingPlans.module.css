@@ -74,7 +74,7 @@
   gap: var(--space-3);
   padding: var(--space-5);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
 }
 
@@ -91,7 +91,7 @@
   gap: var(--space-2);
   margin: var(--space-1) 0 0;
   padding: var(--space-4) 0 0;
-  border-block-start: var(--border-width-thin) solid var(--line-default);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Wide: the row is a kit layout-split--secondary (1 : 2 columns); these keep the card's own grid, gap and stretch. */
@@ -105,7 +105,7 @@
   margin: 0;
   padding: 0 0 0 var(--grid-gutter-md);
   border-block-start: 0;
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .planHighlight {

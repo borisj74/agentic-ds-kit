@@ -95,7 +95,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width-thin) solid var(--border-subtle);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
   overflow: hidden;
@@ -191,7 +191,7 @@
   margin: 0;
   padding: var(--space-3);
   list-style: none;
-  border: var(--border-width-thin) solid var(--border-subtle);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
 }

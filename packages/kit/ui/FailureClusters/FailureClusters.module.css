@@ -49,7 +49,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
 }
 
@@ -62,7 +62,7 @@
 }
 
 .option + .option {
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .option:first-child {
@@ -186,7 +186,7 @@
   justify-content: flex-end;
   gap: var(--space-2);
   padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .block {
