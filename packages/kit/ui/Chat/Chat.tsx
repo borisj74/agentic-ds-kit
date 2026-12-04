@@ -1,30 +1,57 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { Check, CircleDashed, Database, TriangleAlert } from "lucide-react";
+import { Check, CircleDashed, Database, FileText, Mic, Paperclip, RotateCw, Square, TriangleAlert, User, Wrench } from "lucide-react";
 import { AgentPlan } from "../AgentPlan";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
+import { IconButton } from "../IconButton";
 import { Input } from "../Input";
 import { LineChart } from "../LineChart";
 import { LinkList } from "../LinkList";
 import { ListView } from "../ListView";
+import { Meter } from "../Meter";
+import { ModelPicker } from "../ModelPicker";
+import { SegmentedControl } from "../SegmentedControl";
 import { Scorecard } from "../Scorecard";
 import { Skeleton } from "../Skeleton";
 import { Spinner } from "../Spinner";
 import { Table } from "../Table";
 import { Tag } from "../Tag";
+import { Textarea } from "../Textarea";
+import { Tooltip } from "../Tooltip";
 import { ThinkingAnimation } from "../ThinkingAnimation";
 import { ShimmerText } from "../ShimmerText";
-import type { ChatError, ChatPart, ChatProps, ChatStep, ChatSuggestion } from "./Chat.types";
+import type {
+  ChatAttachment,
+  ChatComposerMode,
+  ChatError,
+  ChatMentionKind,
+  ChatPart,
+  ChatProps,
+  ChatStep,
+  ChatSuggestion,
+  ChatToken,
+} from "./Chat.types";
 import { cx } from "../shared/cx";
 import styles from "./Chat.module.css";
+import motion from "../shared/motion.module.css";
+import { useExit } from "../shared/useExit";
+import { matchOptions, triggerListKeys, triggerOptionId, triggerQuery, TriggerList, type TriggerOption } from "../shared/mentionList";
+import { useDictation, useLevel } from "./dictation";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
-import { arrivalProps, arrivalSpan, glideToFoot, useArrivalGlide, useArrivals } from "../shared/useArrivals";
+import { arrivalProps, arrivalSpan, glideToFoot, useArrivalGlide, useArrivals, useStatusChanges } from "../shared/useArrivals";
 import { ICON_STROKE } from "../../lib/icon";
 
 export type {
+  ChatAttachment,
+  ChatCommand,
+  ChatComposerMode,
+  ChatMention,
+  ChatMentionKind,
+  ChatSendDetails,
+  ChatToken,
   ChatContext,
   ChatError,
   ChatMessage,
@@ -306,6 +333,66 @@ function isRich(suggestion: string | ChatSuggestion): suggestion is ChatSuggesti
   return typeof suggestion !== "string";
 }
 
+const ALL_MODES: ChatComposerMode[] = ["ask", "edit", "plan"];
+const MENTION_ICON: Record<ChatMentionKind, typeof FileText> = { file: FileText, person: User, tool: Wrench };
+const TRIGGER_LIMIT = 6;
+
+/**
+ * One file in the composer: a kit Tag with the name (extension included) and progress as text. An
+ * error chip has a danger dot and a ghost Retry beside it. A chip that arrives after the first render
+ * rises in (motion .riseIn); a removed chip plays the shared exit first, then the remove runs.
+ */
+function AttachmentChip({
+  file,
+  arrived,
+  onRemove,
+  onRetry,
+}: {
+  file: ChatAttachment;
+  arrived: boolean;
+  onRemove?: (id: string) => void;
+  onRetry?: (id: string) => void;
+}) {
+  const labels = useKitLabels();
+  const [present, setPresent] = useState(true);
+  const { rendered, exiting } = useExit(present);
+  const removed = useRef(false);
+  useEffect(() => {
+    if (rendered || removed.current) return;
+    removed.current = true;
+    onRemove?.(file.id);
+  }, [rendered, onRemove, file.id]);
+  const failed = file.status === "error";
+  const percent = Math.round(Math.min(100, Math.max(0, file.progress ?? 0)));
+  const text = file.status === "uploading" ? `${file.name} · ${percent}%` : file.name;
+  return (
+    <li className={cx(styles.attachment, arrived && motion.riseIn, exiting && motion.exit)}>
+      <Tag
+        size="sm"
+        dot={failed ? "danger" : undefined}
+        removable={Boolean(onRemove)}
+        onRemove={() => setPresent(false)}
+      >
+        {text}
+      </Tag>
+      {failed && onRetry ? (
+        <IconButton icon={RotateCw} ariaLabel={labels.retryFile(file.name)} appearance="ghost" mode="neutral" size="sm" onClick={() => onRetry(file.id)} />
+      ) : null}
+    </li>
+  );
+}
+
+/** The live mic level while recording: kit Meter sm, fed by the mic stream (motion only). */
+function DictationLevel({ stream, label }: { stream: MediaStream | null; label: string }) {
+  const level = useLevel(stream);
+  if (!stream) return null;
+  return (
+    <span className={styles.level} aria-hidden="true">
+      <Meter value={level} size="sm" label={label} />
+    </span>
+  );
+}
+
 export function Chat({
   title = "Assistant",
   status,
@@ -337,6 +424,21 @@ export function Chat({
   menuLabel = "More",
   radius = "lg",
   embedded = false,
+  attachments,
+  onAttach,
+  onAttachmentRemove,
+  onAttachmentRetry,
+  accept,
+  mode,
+  defaultMode,
+  onModeChange,
+  modes,
+  models,
+  model,
+  onModelChange,
+  dictation = false,
+  commands,
+  mentions,
   className,
   ref,
   ...rest
@@ -354,6 +456,32 @@ export function Chat({
   // While data loads the composer is off; nothing can be asked yet.
   const locked = disabled || loading;
   const composerPlaceholder = placeholder ?? (loading ? LOADING_PLACEHOLDER : DEFAULT_PLACEHOLDER);
+  // The upgraded composer (toolbar, chips, tokens, a growing Textarea) turns on with any of its
+  // props. Without them the composer is the one-line Input it always was.
+  const showModes = Boolean(mode || defaultMode || modes || onModeChange);
+  const rich = Boolean(
+    onAttach || attachments || showModes || models || dictation || commands?.length || mentions?.length,
+  );
+  const modeList = modes && modes.length > 0 ? modes : ALL_MODES;
+  const [internalMode, setInternalMode] = useState<ChatComposerMode>(defaultMode ?? modeList[0]);
+  const currentMode = mode ?? internalMode;
+  const [tokens, setTokens] = useState<ChatToken[]>([]);
+  const [announcement, setAnnouncement] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const files = attachments ?? [];
+  const uploading = files.some((file) => file.status === "uploading");
+  const readyFiles = files.filter((file) => file.status === "done");
+  const modeName = (item: ChatComposerMode) => (item === "ask" ? labels.modeAsk : item === "edit" ? labels.edit : labels.modePlan);
+  const sendName = !showModes || currentMode === "ask" ? labels.send : currentMode === "edit" ? labels.sendEdit : labels.sendPlan;
+  const modePlaceholder =
+    !showModes || currentMode === "ask"
+      ? composerPlaceholder
+      : currentMode === "edit"
+        ? labels.composerEditPlaceholder
+        : labels.composerPlanPlaceholder;
   // A streaming answer already shows the work; no second thinking row under it.
   const streamingLast = messages.length > 0 && messages[messages.length - 1].status === "streaming";
 
@@ -445,7 +573,8 @@ export function Chat({
     refocusAtFoot.current = false;
     const form = composerRef.current;
     const target =
-      form?.querySelector<HTMLElement>("input:not(:disabled)") ?? form?.querySelector<HTMLElement>("button:not(:disabled)");
+      form?.querySelector<HTMLElement>("textarea:not(:disabled), input:not(:disabled):not([type=file])") ??
+      form?.querySelector<HTMLElement>("button:not(:disabled)");
     target?.focus();
   }, [composerTop]);
 
@@ -456,11 +585,126 @@ export function Chat({
 
   function sendMessage(message = draft) {
     const nextMessage = message.trim();
-    if (!nextMessage || locked) return;
+    const extras = rich && (tokens.length > 0 || readyFiles.length > 0);
+    if ((!nextMessage && !extras) || locked || uploading) return;
     if (composerTop) refocusAtFoot.current = true;
-    onSend?.(nextMessage);
+    onSend?.(nextMessage, {
+      attachments: readyFiles,
+      tokens,
+      mode: showModes ? currentMode : undefined,
+      model,
+    });
     updateDraft("");
+    setTokens([]);
   }
+
+  // Upgraded composer: what's being typed after "/" or "@" opens that list. The caret is read on
+  // each edit; a draft changed from outside (value) counts from its end. Escape or blur dismisses
+  // the list until the draft changes again.
+  const [caretAt, setCaretAt] = useState<{ draft: string; caret: number } | null>(null);
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const caret = caretAt && caretAt.draft === draft ? caretAt.caret : draft.length;
+  const trigger = (() => {
+    if (!rich || dismissed === draft) return null;
+    const slash = commands?.length ? triggerQuery(draft, caret, "/") : null;
+    const at = mentions?.length ? triggerQuery(draft, caret, "@") : null;
+    if (slash && (!at || slash.start > at.start)) return { char: "/" as const, ...slash };
+    return at ? { char: "@" as const, ...at } : null;
+  })();
+  const triggerKey = trigger ? `${trigger.char}${trigger.start}:${trigger.query}` : "";
+  const [activeAt, setActiveAt] = useState({ key: "", index: 0 });
+  const activeOption = activeAt.key === triggerKey ? activeAt.index : 0;
+  const setActiveOption = (index: number) => setActiveAt({ key: triggerKey, index });
+  const closeTrigger = () => setDismissed(draft);
+
+  const triggerItems: { option: TriggerOption; token: ChatToken }[] = !trigger
+    ? []
+    : trigger.char === "/"
+      ? matchOptions(commands ?? [], trigger.query)
+          .slice(0, TRIGGER_LIMIT)
+          .map((command) => ({
+            option: { id: command.id, label: `/${command.label}`, meta: command.hint },
+            token: { id: command.id, label: command.label, trigger: "/" },
+          }))
+      : matchOptions(mentions ?? [], trigger.query)
+          .slice(0, TRIGGER_LIMIT)
+          .map((mention) => {
+            const Icon = MENTION_ICON[mention.kind];
+            return {
+              option: {
+                id: mention.id,
+                label: mention.label,
+                leading: <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.optionIcon} />,
+              },
+              token: { id: mention.id, label: mention.label, trigger: "@", kind: mention.kind },
+            };
+          });
+  const listOpen = triggerItems.length > 0;
+  const activeIndex = Math.min(activeOption, Math.max(triggerItems.length - 1, 0));
+
+  function pickOption(index: number) {
+    const item = triggerItems[index];
+    if (!trigger || !item) return;
+    const before = draft.slice(0, trigger.start);
+    const after = draft.slice(trigger.start + 1 + trigger.query.length);
+    updateDraft(before.endsWith(" ") && after.startsWith(" ") ? before + after.slice(1) : before + after);
+    setTokens((list) =>
+      list.some((token) => token.id === item.token.id && token.trigger === item.token.trigger) ? list : [...list, item.token],
+    );
+    setCaretAt(null);
+    fieldRef.current?.focus({ preventScroll: true });
+  }
+
+  function removeToken(index: number) {
+    setTokens((list) => list.filter((_, at) => at !== index));
+    fieldRef.current?.focus({ preventScroll: true });
+  }
+
+  function changeMode(next: string) {
+    const nextMode = next as ChatComposerMode;
+    if (mode === undefined) setInternalMode(nextMode);
+    onModeChange?.(nextMode);
+    setAnnouncement(labels.composerModeChanged(modeName(nextMode)));
+  }
+
+  function attach(list: FileList | File[] | null | undefined) {
+    const picked = list ? Array.from(list) : [];
+    if (picked.length > 0 && onAttach && !locked) onAttach(picked);
+  }
+
+  // The field starts at one line and grows to its max height (CSS), then scrolls.
+  useEffect(() => {
+    const field = fieldRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = `${field.scrollHeight}px`;
+  }, [draft, rich]);
+
+  // A chip that turns to error is announced once (a chip that arrives failed is not a change).
+  const statusChanges = useStatusChanges(files.map((file) => [file.id, file.status] as const));
+  const [seenChanges, setSeenChanges] = useState(statusChanges);
+  if (seenChanges !== statusChanges) {
+    setSeenChanges(statusChanges);
+    const failed = files.find((file) => statusChanges.has(file.id) && file.status === "error");
+    if (failed) setAnnouncement(labels.composerAttachFailed(failed.name));
+  }
+  const fileArrivals = useArrivals(files.map((file) => file.id));
+
+  const draftRef = useRef(draft);
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+  const dictate = useDictation(dictation, {
+    onText: (text) => {
+      const current = draftRef.current;
+      updateDraft(current && !/\s$/.test(current) ? `${current} ${text}` : `${current}${text}`);
+    },
+    onStart: () => setAnnouncement(labels.dictationStarted),
+    onStop: () => setAnnouncement(labels.dictationStopped),
+  });
+
+  // Send turns into Stop (and back) with a short crossfade, only on a live change.
+  const sendSwap = useStatusChanges([["send", showStop ? "stop" : "send"]]).has("send");
 
   const contextBlock = context ? (
     <div className={cx(styles.context, guided && styles.contextGuided)}>
@@ -525,7 +769,242 @@ export function Chat({
       </div>
     ) : null;
 
-  const composer = (
+  const planJumpBlock =
+    planAway && !composerTop ? (
+      <div className={styles.planJump}>
+        <Button
+          type="button"
+          appearance="soft"
+          mode="primary"
+          size="sm"
+          shape="pill"
+          iconEnd={planAway === "up" ? "ArrowUp" : "ArrowDown"}
+          onClick={jumpToPlan}
+        >
+          {labels.chatPlanWaiting}
+        </Button>
+      </div>
+    ) : null;
+
+  const labelBlock = composerLabel ? (
+    <label htmlFor={inputId} className={styles.composerLabel}>
+      {composerLabel}
+    </label>
+  ) : null;
+
+  const composer = rich ? (
+    <form
+      ref={composerRef}
+      className={cx(styles.composer, styles.composerRich, composerTop && styles.composerTop)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (showStop) return;
+        sendMessage();
+      }}
+      onDragEnter={(event) => {
+        if (onAttach && !locked && event.dataTransfer.types.includes("Files")) setDragging(true);
+      }}
+      onDragOver={(event) => {
+        if (onAttach && !locked && event.dataTransfer.types.includes("Files")) event.preventDefault();
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(event) => {
+        if (!onAttach) return;
+        event.preventDefault();
+        setDragging(false);
+        attach(event.dataTransfer.files);
+      }}
+    >
+      {planJumpBlock}
+      {labelBlock}
+      {files.length > 0 ? (
+        <ul className={styles.attachments} aria-label={labels.files}>
+          {files.map((file) => (
+            <AttachmentChip
+              key={file.id}
+              file={file}
+              arrived={fileArrivals.has(file.id)}
+              onRemove={onAttachmentRemove}
+              onRetry={onAttachmentRetry}
+            />
+          ))}
+        </ul>
+      ) : null}
+      <div className={styles.field}>
+        {listOpen ? (
+          <TriggerList
+            id={listId}
+            label={trigger?.char === "/" ? labels.composerCommands : labels.composerMentions}
+            options={triggerItems.map((item) => item.option)}
+            active={activeIndex}
+            onActiveChange={setActiveOption}
+            onPick={pickOption}
+          />
+        ) : null}
+        {tokens.length > 0 ? (
+          <div className={styles.tokens}>
+            {tokens.map((token, index) => (
+              <Tag key={`${token.trigger}${token.id}`} size="sm" removable onRemove={() => removeToken(index)}>
+                {`${token.trigger}${token.label}`}
+              </Tag>
+            ))}
+          </div>
+        ) : null}
+        <Textarea
+          ref={fieldRef}
+          id={inputId}
+          rows={1}
+          className={styles.composerField}
+          value={draft}
+          placeholder={showStop ? labels.chatWorking : modePlaceholder}
+          aria-label={composerLabel ? undefined : modePlaceholder}
+          describedBy={context ? contextId : undefined}
+          disabled={locked || showStop}
+          onChange={(next) => {
+            setCaretAt({ draft: next, caret: fieldRef.current?.selectionStart ?? next.length });
+            updateDraft(next);
+          }}
+          onSelect={(event) => setCaretAt({ draft: event.currentTarget.value, caret: event.currentTarget.selectionStart })}
+          onBlur={closeTrigger}
+          onPaste={(event) => {
+            if (!onAttach || event.clipboardData.files.length === 0) return;
+            event.preventDefault();
+            attach(event.clipboardData.files);
+          }}
+          onKeyDown={(event) => {
+            if (
+              listOpen &&
+              triggerListKeys(event, {
+                count: triggerItems.length,
+                active: activeIndex,
+                setActive: setActiveOption,
+                pick: pickOption,
+                close: closeTrigger,
+              })
+            ) {
+              return;
+            }
+            const field = event.currentTarget;
+            if (event.key === "Backspace" && tokens.length > 0 && field.selectionStart === 0 && field.selectionEnd === 0) {
+              event.preventDefault();
+              removeToken(tokens.length - 1);
+              return;
+            }
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              if (!showStop) sendMessage();
+            }
+          }}
+          role={commands?.length || mentions?.length ? "combobox" : undefined}
+          aria-autocomplete={commands?.length || mentions?.length ? "list" : undefined}
+          aria-expanded={commands?.length || mentions?.length ? listOpen : undefined}
+          aria-controls={listOpen ? listId : undefined}
+          aria-activedescendant={listOpen ? triggerOptionId(listId, triggerItems[activeIndex].option.id) : undefined}
+        />
+      </div>
+      <div className={styles.toolbar}>
+        <div className={styles.tools}>
+          {onAttach ? (
+            <Tooltip content={labels.composerAttach}>
+              <IconButton
+                icon={Paperclip}
+                ariaLabel={labels.composerAttach}
+                appearance="ghost"
+                mode="neutral"
+                size="sm"
+                disabled={locked}
+                onClick={() => fileInputRef.current?.click()}
+              />
+            </Tooltip>
+          ) : null}
+          {showModes ? (
+            <SegmentedControl
+              size="sm"
+              ariaLabel={labels.composerMode}
+              items={modeList.map((item) => ({ value: item, label: modeName(item) }))}
+              value={currentMode}
+              onChange={changeMode}
+              disabled={locked}
+            />
+          ) : null}
+          {models ? (
+            <ModelPicker size="sm" hideLabel models={models} value={model} onValueChange={onModelChange} className={styles.model} />
+          ) : null}
+        </div>
+        <div className={styles.tools}>
+          {dictate.supported ? (
+            dictate.recording ? (
+              <>
+                <DictationLevel stream={dictate.stream} label={labels.dictate} />
+                <IconButton
+                  icon={Square}
+                  ariaLabel={labels.dictationStop}
+                  appearance="outline"
+                  mode="neutral"
+                  size="sm"
+                  onClick={dictate.stop}
+                />
+              </>
+            ) : (
+              <Tooltip content={labels.dictate}>
+                <IconButton
+                  icon={Mic}
+                  ariaLabel={labels.dictate}
+                  appearance="ghost"
+                  mode="neutral"
+                  size="sm"
+                  disabled={locked || showStop}
+                  onClick={dictate.start}
+                />
+              </Tooltip>
+            )
+          ) : null}
+          <span key={showStop ? "stop" : "send"} className={cx(styles.sendSlot, sendSwap && motion.fadeIn)}>
+            {showStop ? (
+              <Button type="button" appearance="outline" mode="neutral" size="md" iconStart="Square" onClick={onStop}>
+                {labels.chatStop}
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                appearance={sendAppearance}
+                mode="primary"
+                size="md"
+                ariaLabel={sendName}
+                disabled={locked || uploading || (!draft.trim() && tokens.length === 0 && readyFiles.length === 0)}
+                iconStart="Send"
+              />
+            )}
+          </span>
+        </div>
+      </div>
+      {dragging ? (
+        <div className={styles.dropZone} aria-hidden="true">
+          {labels.composerDrop}
+        </div>
+      ) : null}
+      <p className={styles.visuallyHidden} role="status" aria-live="polite">
+        {announcement}
+      </p>
+      {onAttach ? (
+        <input
+          ref={fileInputRef}
+          type="file"
+          hidden
+          multiple
+          accept={accept}
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            attach(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      ) : null}
+    </form>
+  ) : (
     <form
       ref={composerRef}
       className={cx(styles.composer, composerTop && styles.composerTop)}
@@ -535,26 +1014,8 @@ export function Chat({
         sendMessage();
       }}
     >
-      {planAway && !composerTop ? (
-        <div className={styles.planJump}>
-          <Button
-            type="button"
-            appearance="soft"
-            mode="primary"
-            size="sm"
-            shape="pill"
-            iconEnd={planAway === "up" ? "ArrowUp" : "ArrowDown"}
-            onClick={jumpToPlan}
-          >
-            {labels.chatPlanWaiting}
-          </Button>
-        </div>
-      ) : null}
-      {composerLabel ? (
-        <label htmlFor={inputId} className={styles.composerLabel}>
-    {composerLabel}
-        </label>
-      ) : null}
+      {planJumpBlock}
+      {labelBlock}
       <Input
         id={inputId}
         value={draft}

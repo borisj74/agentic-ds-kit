@@ -163,52 +163,6 @@
   position: relative;
 }
 
-.mentionList {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: calc(100% + var(--space-1));
-  z-index: var(--z-overlay);
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: var(--space-1);
-  list-style: none;
-  background-color: var(--surface-card);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-sm);
-  box-shadow: var(--shadow-md);
-}
-
-.mentionOption {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--space-10);
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-control-md);
-  cursor: pointer;
-}
-
-.mentionActive {
-  background-color: var(--bg-subtle);
-}
-
-.mentionName {
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-}
-
-.mentionRole {
-  flex-shrink: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
-}
-
 /* Textarea md and the Comment button share one 36 row; the field grows to 4 lines. */
 .composerRow {
   display: flex;

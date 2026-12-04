@@ -16,4 +16,11 @@ export type {
   ChatSuggestion,
   ChatSuggestionLayout,
   ChatRecent,
+  ChatAttachment,
+  ChatCommand,
+  ChatComposerMode,
+  ChatMention,
+  ChatMentionKind,
+  ChatSendDetails,
+  ChatToken,
 } from "./Chat.types";

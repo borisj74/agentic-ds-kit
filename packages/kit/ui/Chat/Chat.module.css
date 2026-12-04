@@ -595,3 +595,106 @@
   font-size: inherit;
   line-height: inherit;
 }
+
+/* Upgraded composer (any of attachments, onAttach, modes, models, dictation, commands, mentions):
+   chips, then the field (token row and a Textarea that grows), then one toolbar. */
+.composer.composerRich {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The trigger list opens above the field. */
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* One line to start (no Textarea min-height); grows with the text up to two 64 steps, then scrolls. */
+.composerField.composerField {
+  min-height: 0;
+  resize: none;
+  field-sizing: content;
+  max-height: calc(var(--space-16) * 2);
+  overflow-y: auto;
+}
+
+.optionIcon {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+/* Tools at the start shrink first (the model name truncates); mic and Send keep their size. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tools:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.model {
+  min-width: 0;
+}
+
+.level {
+  display: inline-flex;
+  width: var(--space-16);
+}
+
+.sendSlot {
+  display: inline-flex;
+}
+
+/* Dropping files: a quiet dashed zone over the composer. */
+.dropZone {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  color: var(--text-secondary);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) dashed var(--border-strong);
+  border-radius: var(--radius-surface-sm);
+  pointer-events: none;
+}
