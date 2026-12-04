@@ -28,3 +28,12 @@
   align-items: flex-start;
   gap: var(--space-6);
 }
+
+/* A demo panel at its full width with its actions under it. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}

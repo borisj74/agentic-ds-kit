@@ -16,7 +16,12 @@
     "An assistant start page with a few short prompts as buttons — suggestionLayout grid",
     "A start page that shows the key figures the assistant reads, in one mono line under the intro — summary",
     "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel",
-    "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft"
+    "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft",
+    "A composer that takes files: paste, drop or pick, with chips, progress and Retry — attachments with onAttach",
+    "Asking, editing or planning from one composer — mode (ask, edit, plan)",
+    "Letting the person pick the model next to Send — models",
+    "Typing by voice where the browser can — dictation",
+    "Running a command or pointing at a file, person or tool as a token — commands and mentions"
   ],
   "doNotUseWhen": [
     "A blocking overlay — use Modal",
@@ -36,7 +41,13 @@
     "listview",
     "skeleton",
     "spinner",
-    "agentplan"
+    "agentplan",
+    "textarea",
+    "iconbutton",
+    "tooltip",
+    "segmentedcontrol",
+    "modelpicker",
+    "meter"
   ],
   "props": {
     "title": {
@@ -175,7 +186,7 @@
     "onSend": {
       "type": "function",
       "required": false,
-      "note": "(message: string) => void"
+      "note": "(message: string, details: ChatSendDetails) => void. details holds the upgraded composer's done attachments, tokens, mode (when modes show) and model; callers that take only the text keep working."
     },
     "sendAppearance": {
       "type": "enum",
@@ -216,6 +227,107 @@
       "type": "boolean",
       "default": false,
       "note": "Inside a host that already has a title, an edge and padding (a work panel tab, a Drawer): no header band, no outer border, no inline insets of its own, and it fills the host height (min 20rem). Suggestions line up with the thread text. title still names the section; status, onClose and menuItems are not shown."
+    },
+    "attachments": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "name": "string",
+        "size": "number",
+        "progress": "number?",
+        "status": "\"uploading\" | \"done\" | \"error\"",
+        "error": "string?"
+      },
+      "note": "Kit FileUpload items. Each is a kit Tag sm above the field: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+    },
+    "onAttach": {
+      "type": "function",
+      "required": false,
+      "note": "(files: File[]) => void. Turns on the attach IconButton (picker), paste into the field and a quiet dashed drop zone over the composer. The app uploads and passes attachments back."
+    },
+    "onAttachmentRemove": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Makes chips removable; runs after the chip's exit."
+    },
+    "onAttachmentRetry": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. The Retry beside an error chip."
+    },
+    "accept": {
+      "type": "string",
+      "required": false,
+      "note": "Passed to the file picker."
+    },
+    "mode": {
+      "type": "enum",
+      "values": [
+        "ask",
+        "edit",
+        "plan"
+      ],
+      "required": false,
+      "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows a kit SegmentedControl sm in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+    },
+    "defaultMode": {
+      "type": "enum",
+      "values": [
+        "ask",
+        "edit",
+        "plan"
+      ],
+      "required": false
+    },
+    "onModeChange": {
+      "type": "function",
+      "required": false,
+      "note": "(mode) => void"
+    },
+    "modes": {
+      "type": "array",
+      "required": false,
+      "note": "Which of ask, edit, plan to offer, in order. Default all three."
+    },
+    "models": {
+      "type": "array",
+      "required": false,
+      "note": "kit ModelPicker models. Shows the picker sm, label hidden, in the toolbar: the current model name only."
+    },
+    "model": {
+      "type": "string",
+      "required": false
+    },
+    "onModelChange": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void"
+    },
+    "dictation": {
+      "type": "boolean",
+      "default": false,
+      "note": "A mic IconButton that dictates into the field through the browser's own speech recognition. Hidden where the browser has none (and on the server). While recording: a kit Meter sm with the live level (not under reduced motion) and an outline Stop."
+    },
+    "commands": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "label": "string",
+        "hint": "string?"
+      },
+      "note": "\"/\" opens a listbox of these (label without the slash)."
+    },
+    "mentions": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "label": "string",
+        "kind": "\"file\" | \"person\" | \"tool\""
+      },
+      "note": "\"@\" opens a listbox of these. A pick from either list becomes a kit Tag token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
     },
     "className": {
       "type": "string",
@@ -260,7 +372,14 @@
       "loading sets aria-busy=\"true\" on the section and disables the composer",
       "with composerLabel, the composer input is named by its visible label",
       "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary",
-      "Streaming follows the real stream: words that arrive fade in out of a light blur on the enter timing (40ms apart within one chunk, capped); text already shown stays plain, and the spans fold back into plain text when streaming ends. The caret breathes instead of blinking. The active thinking step label shimmers through kit ShimmerText. None of it moves under prefers-reduced-motion"
+      "Streaming follows the real stream: words that arrive fade in out of a light blur on the enter timing (40ms apart within one chunk, capped); text already shown stays plain, and the spans fold back into plain text when streaming ends. The caret breathes instead of blinking. The active thinking step label shimmers through kit ShimmerText. None of it moves under prefers-reduced-motion",
+      "the upgraded composer (any of attachments, onAttach, mode, defaultMode, modes, onModeChange, models, dictation, commands, mentions) uses a kit Textarea that starts at one line and grows to a max height; Enter sends, Shift+Enter adds a line. Without those props the composer is unchanged",
+      "with commands or mentions the field is a combobox (aria-autocomplete list) pointing at a listbox with aria-activedescendant; arrows move, Enter or Tab picks, Escape closes",
+      "tokens and attachment chips are kit Tags named by their text with a named remove button; Retry is named \"Retry <file>\"",
+      "attach, mic and Stop dictation are named IconButtons; the mode control is a radiogroup named Mode",
+      "a polite live region announces only an attachment that failed, recording started or stopped, and a mode change",
+      "built-in composer labels (composerAttach, composerDrop, composerAttachFailed, modeAsk, modePlan, composerMode, composerModeChanged, composerEditPlaceholder, composerPlanPlaceholder, sendEdit, sendPlan, dictate, dictationStop, dictationStarted, dictationStopped, composerCommands, composerMentions; reused: send, chatStop, retry, retryFile, edit, files) come from KitLabelsProvider",
+      "Composer motion is live only: a chip that arrives rises in, a removed chip exits, Send and Stop crossfade, the mic level moves only while recording. Nothing moves on first load or under prefers-reduced-motion"
     ]
   },
   "doNot": [
@@ -276,7 +395,10 @@
     "Do not use suggestionLayout grid for long or many prompts, or when the hint matters — keep list (LinkList rows with hints)",
     "Do not put status, sentences or a second intro in summary — it is one line of figures; status still needs words",
     "Do not add a separate Field or label beside Chat for the composer — pass composerLabel",
-    "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part"
+    "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part",
+    "Do not build an attachment row, mode switch, model chip or mic beside Chat — pass attachments, mode, models or dictation",
+    "Do not put tokens inside the text with contenteditable — commands and mentions become Tag tokens at the start of the field",
+    "Do not upload inside Chat — onAttach hands files to the app, which passes attachments back"
   ],
-  "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />\n\n<Chat\n  title=\"Ask\"\n  messages={[]}\n  context={{ label: \"Revenue · Last 30 days\", onRemove: clearContext }}\n  suggestions={[\"What drove the change?\"]}\n  onSend={handleSend}\n/>\n\n<Chat title=\"Ask about revenue\" embedded messages={messages} suggestions={suggestions} onSend={handleSend} />\n\n<Chat\n  greeting=\"Good morning, Ada\"\n  intro=\"Ask about this dashboard.\"\n  suggestions={[{ label: \"What drove MRR this period?\", hint: \"Looks at MRR movements\", icon: \"TrendingUp\" }]}\n  recent={recent}\n  onSend={handleSend}\n/>\n\n<Chat messages={messages} isThinking={busy} thinkingSteps={steps} onStop={stop} onSend={handleSend} />\n\n<Chat title=\"Billing assistant\" embedded loading greeting=\"Good morning, Maya\" intro=\"Reading Stripe and QuickBooks\" onSend={handleSend} />"
+  "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />\n\n<Chat\n  title=\"Ask\"\n  messages={[]}\n  context={{ label: \"Revenue · Last 30 days\", onRemove: clearContext }}\n  suggestions={[\"What drove the change?\"]}\n  onSend={handleSend}\n/>\n\n<Chat title=\"Ask about revenue\" embedded messages={messages} suggestions={suggestions} onSend={handleSend} />\n\n<Chat\n  greeting=\"Good morning, Ada\"\n  intro=\"Ask about this dashboard.\"\n  suggestions={[{ label: \"What drove MRR this period?\", hint: \"Looks at MRR movements\", icon: \"TrendingUp\" }]}\n  recent={recent}\n  onSend={handleSend}\n/>\n\n<Chat messages={messages} isThinking={busy} thinkingSteps={steps} onStop={stop} onSend={handleSend} />\n\n<Chat title=\"Billing assistant\" embedded loading greeting=\"Good morning, Maya\" intro=\"Reading Stripe and QuickBooks\" onSend={handleSend} />\n\n<Chat\n  messages={messages}\n  attachments={files}\n  onAttach={upload}\n  onAttachmentRemove={remove}\n  onAttachmentRetry={retry}\n  defaultMode=\"ask\"\n  models={models}\n  model={model}\n  onModelChange={setModel}\n  dictation\n  commands={[{ id: \"summarize\", label: \"summarize\", hint: \"Summarize the thread\" }]}\n  mentions={[{ id: \"q3\", label: \"Q3 forecast.xlsx\", kind: \"file\" }]}\n  onSend={(text, { attachments, tokens, mode, model }) => send(text, { attachments, tokens, mode, model })}\n/>"
 }

@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { AgentPlanProps } from "../AgentPlan/AgentPlan.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ChartDatum } from "../shared/chartMath";
+import type { FileUploadItem } from "../FileUpload/FileUpload.types";
+import type { PickerModel } from "../ModelPicker/ModelPicker.types";
 import type { ScorecardTrend } from "../Scorecard/Scorecard.types";
 import type { TableColumn, TableFooter } from "../Table/Table.types";
 
@@ -111,6 +113,50 @@ export interface ChatContext {
   onRemove?: () => void;
 }
 
+/** Ask / Edit / Plan in the composer toolbar. The placeholder and Send's name follow it. */
+export type ChatComposerMode = "ask" | "edit" | "plan";
+
+/**
+ * A file in the composer: kit FileUpload's item (status uploading | done | error). Shown as a kit
+ * Tag with the name and progress as text; an error chip has a Retry beside it.
+ */
+export type ChatAttachment = FileUploadItem;
+
+/** A "/" command. Picking one puts a token at the start of the field. */
+export interface ChatCommand {
+  id: string;
+  /** Command text without the slash, like "summarize". */
+  label: string;
+  /** What it does, at the row's end. */
+  hint?: string;
+}
+
+/** What an "@" mention points at. */
+export type ChatMentionKind = "file" | "person" | "tool";
+
+/** An "@" mention. Picking one puts a token at the start of the field. */
+export interface ChatMention {
+  id: string;
+  label: string;
+  kind: ChatMentionKind;
+}
+
+/** A picked "/" command or "@" mention, sent with the message. */
+export interface ChatToken {
+  id: string;
+  label: string;
+  trigger: "/" | "@";
+  kind?: ChatMentionKind;
+}
+
+/** Everything the upgraded composer sends beside the text. */
+export interface ChatSendDetails {
+  attachments: ChatAttachment[];
+  tokens: ChatToken[];
+  mode?: ChatComposerMode;
+  model?: string;
+}
+
 /** Root attributes the kit sets itself or replaces with its own prop (`title` is the header text). */
 type ChatOwnedKeys = "children" | "title" | "defaultValue" | "aria-label";
 
@@ -168,7 +214,35 @@ export interface ChatProps extends Omit<ComponentPropsWithoutRef<"section">, Cha
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  onSend?: (message: string) => void;
+  /**
+   * The text, plus what the upgraded composer holds: done attachments, picked tokens, mode and model.
+   * Callers that take only the text keep working.
+   */
+  onSend?: (message: string, details: ChatSendDetails) => void;
+  /** Files in the composer. Shown as chips above the field; Send waits while any is uploading. */
+  attachments?: ChatAttachment[];
+  /** Files picked, pasted or dropped. Turns on the attach button and the drop zone. The app uploads them. */
+  onAttach?: (files: File[]) => void;
+  onAttachmentRemove?: (id: string) => void;
+  onAttachmentRetry?: (id: string) => void;
+  /** Passed to the file picker, like "image/*,.pdf". */
+  accept?: string;
+  /** Controlled mode. Setting mode, defaultMode, modes or onModeChange shows the Ask / Edit / Plan control. */
+  mode?: ChatComposerMode;
+  defaultMode?: ChatComposerMode;
+  onModeChange?: (mode: ChatComposerMode) => void;
+  /** Which modes to offer, in order. Default all three. */
+  modes?: ChatComposerMode[];
+  /** Models for the model chip (kit ModelPicker sm). */
+  models?: PickerModel[];
+  model?: string;
+  onModelChange?: (id: string) => void;
+  /** Shows a mic that dictates into the field, only where the browser has speech recognition. */
+  dictation?: boolean;
+  /** "/" opens this list. */
+  commands?: ChatCommand[];
+  /** "@" opens this list. */
+  mentions?: ChatMention[];
   /**
    * Send button look. Default "solid" (the view's one solid primary). Use "soft" when another
    * solid primary shares the view, e.g. an ApprovalCard waiting beside the chat.

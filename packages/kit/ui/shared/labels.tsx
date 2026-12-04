@@ -118,6 +118,29 @@ export interface KitLabels {
   chatWorking: string;
   /** Chat: the collapsed step row on an answer, like "3 steps · 2.4s". */
   chatSteps: (count: number, duration?: string) => string;
+  /** Chat composer: the attach button, the drop zone, and the spoken notice when an upload fails. */
+  composerAttach: string;
+  composerDrop: string;
+  composerAttachFailed: (fileName: string) => string;
+  /** Chat composer: the Ask / Edit / Plan control (Edit uses `edit`), its group name and the spoken notice on a change. */
+  modeAsk: string;
+  modePlan: string;
+  composerMode: string;
+  composerModeChanged: (mode: string) => string;
+  /** Chat composer: the placeholder in Edit and Plan (Ask keeps the Chat placeholder). */
+  composerEditPlaceholder: string;
+  composerPlanPlaceholder: string;
+  /** Chat composer: Send's name in Edit and Plan (Ask uses `send`). */
+  sendEdit: string;
+  sendPlan: string;
+  /** Chat composer: the mic, its Stop, and the spoken notices when recording starts and stops. */
+  dictate: string;
+  dictationStop: string;
+  dictationStarted: string;
+  dictationStopped: string;
+  /** Chat composer: the "/" command list and the "@" mention list. */
+  composerCommands: string;
+  composerMentions: string;
   /** Chat: the error's secondary action. */
   chatCopyDetails: string;
   /** CodeSnippet: the code region with no title or language, or "<language> code". */
@@ -348,6 +371,23 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   chatPlanWaiting: "Plan waiting for approval",
   chatWorking: "Working…",
   chatSteps: (count, duration) => `${count} ${count === 1 ? "step" : "steps"}${duration ? ` · ${duration}` : ""}`,
+  composerAttach: "Attach files",
+  composerDrop: "Drop files to attach",
+  composerAttachFailed: (fileName) => `${fileName} failed to upload`,
+  modeAsk: "Ask",
+  modePlan: "Plan",
+  composerMode: "Mode",
+  composerModeChanged: (mode) => `${mode} mode`,
+  composerEditPlaceholder: "Describe the change",
+  composerPlanPlaceholder: "What should the plan cover?",
+  sendEdit: "Send edit",
+  sendPlan: "Ask for a plan",
+  dictate: "Dictate",
+  dictationStop: "Stop dictation",
+  dictationStarted: "Recording started",
+  dictationStopped: "Recording stopped",
+  composerCommands: "Commands",
+  composerMentions: "Mentions",
   chatCopyDetails: "Copy details",
   code: "Code",
   languageCode: (language) => `${language} code`,

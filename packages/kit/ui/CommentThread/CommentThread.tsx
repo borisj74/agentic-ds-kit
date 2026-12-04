@@ -17,6 +17,7 @@ import { mergeRefs } from "../shared/mergeRefs";
 import type { CommentMember, CommentThreadProps, ThreadComment } from "./CommentThread.types";
 import styles from "./CommentThread.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { matchOptions, triggerListKeys, triggerOptionId, triggerQuery, TriggerList } from "../shared/mentionList";
 
 export type { CommentThreadProps, ThreadComment, CommentAuthor, CommentMember } from "./CommentThread.types";
 
@@ -49,23 +50,13 @@ export function splitMentions(body: string, names: string[]): Array<{ text: stri
 
 /** The "@query" being typed just before the caret, or null. Stops at a newline or a second space. */
 export function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
-  const before = text.slice(0, caret);
-  const at = before.lastIndexOf("@");
-  if (at < 0) return null;
-  if (at > 0 && !/\s/.test(before[at - 1])) return null;
-  const query = before.slice(at + 1);
-  if (/\n/.test(query) || (query.match(/ /g)?.length ?? 0) > 1 || query.startsWith(" ")) return null;
-  return { start: at, query };
+  return triggerQuery(text, caret, "@");
 }
 
 /** Members whose name starts with the query, or has a word that does. */
 export function matchMembers(members: CommentMember[], query: string): CommentMember[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return members;
-  return members.filter((member) => {
-    const name = member.name.toLowerCase();
-    return name.startsWith(q) || name.split(/\s+/).some((word) => word.startsWith(q));
-  });
+  const hits = new Set(matchOptions(members.map((member) => ({ id: member.id, label: member.name })), query).map((hit) => hit.id));
+  return members.filter((member) => hits.has(member.id));
 }
 
 /**
@@ -163,24 +154,17 @@ export function CommentThread({
   };
 
   const composerKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (listOpen) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        const step = event.key === "ArrowDown" ? 1 : -1;
-        setActive((activeIndex + step + suggestions.length) % suggestions.length);
-        return;
-      }
-      if ((event.key === "Enter" || event.key === "Tab") && !event.metaKey && !event.ctrlKey) {
-        event.preventDefault();
-        insertMention(suggestions[activeIndex]);
-        return;
-      }
-      if (event.key === "Escape") {
-        // Close the list and keep the typed text.
-        event.preventDefault();
-        setMention(null);
-        return;
-      }
+    if (
+      listOpen &&
+      triggerListKeys(event, {
+        count: suggestions.length,
+        active: activeIndex,
+        setActive,
+        pick: (index) => insertMention(suggestions[index]),
+        close: () => setMention(null),
+      })
+    ) {
+      return;
     }
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
@@ -344,24 +328,19 @@ export function CommentThread({
 
           <div className={styles.composer}>
             {listOpen ? (
-              <ul id={listId} role="listbox" aria-label="Mention someone" className={styles.mentionList}>
-                {suggestions.map((member, index) => (
-                  <li
-                    key={member.id}
-                    id={`${listId}-${member.id}`}
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    className={cx(styles.mentionOption, index === activeIndex && styles.mentionActive)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseEnter={() => setActive(index)}
-                    onClick={() => insertMention(member)}
-                  >
-                    <Avatar size="sm" name={member.name} initials={member.initials ?? initialsOf(member.name)} src={member.avatarSrc} />
-                    <span className={styles.mentionName}>{member.name}</span>
-                    {member.role ? <span className={styles.mentionRole}>{member.role}</span> : null}
-                  </li>
-                ))}
-              </ul>
+              <TriggerList
+                id={listId}
+                label="Mention someone"
+                options={suggestions.map((member) => ({
+                  id: member.id,
+                  label: member.name,
+                  meta: member.role,
+                  leading: <Avatar size="sm" name={member.name} initials={member.initials ?? initialsOf(member.name)} src={member.avatarSrc} />,
+                }))}
+                active={activeIndex}
+                onActiveChange={setActive}
+                onPick={(index) => insertMention(suggestions[index])}
+              />
             ) : null}
             <div className={styles.composerRow}>
               <Textarea
@@ -385,7 +364,7 @@ export function CommentThread({
                 aria-autocomplete={members?.length ? "list" : undefined}
                 aria-expanded={members?.length ? listOpen : undefined}
                 aria-controls={listOpen ? listId : undefined}
-                aria-activedescendant={listOpen ? `${listId}-${suggestions[activeIndex].id}` : undefined}
+                aria-activedescendant={listOpen ? triggerOptionId(listId, suggestions[activeIndex].id) : undefined}
                 disabled={submitting}
               />
               <Button

@@ -5103,7 +5103,12 @@
         "An assistant start page with a few short prompts as buttons — suggestionLayout grid",
         "A start page that shows the key figures the assistant reads, in one mono line under the intro — summary",
         "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel",
-        "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft"
+        "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft",
+        "A composer that takes files: paste, drop or pick, with chips, progress and Retry — attachments with onAttach",
+        "Asking, editing or planning from one composer — mode (ask, edit, plan)",
+        "Letting the person pick the model next to Send — models",
+        "Typing by voice where the browser can — dictation",
+        "Running a command or pointing at a file, person or tool as a token — commands and mentions"
       ],
       "doNotUseWhen": [
         "A blocking overlay — use Modal",
@@ -5123,7 +5128,10 @@
         "Do not use suggestionLayout grid for long or many prompts, or when the hint matters — keep list (LinkList rows with hints)",
         "Do not put status, sentences or a second intro in summary — it is one line of figures; status still needs words",
         "Do not add a separate Field or label beside Chat for the composer — pass composerLabel",
-        "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part"
+        "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part",
+        "Do not build an attachment row, mode switch, model chip or mic beside Chat — pass attachments, mode, models or dictation",
+        "Do not put tokens inside the text with contenteditable — commands and mentions become Tag tokens at the start of the field",
+        "Do not upload inside Chat — onAttach hands files to the app, which passes attachments back"
       ],
       "props": {
         "title": {
@@ -5237,7 +5245,7 @@
         "onSend": {
           "type": "function",
           "required": false,
-          "note": "(message: string) => void"
+          "note": "(message: string, details: ChatSendDetails) => void. details holds the upgraded composer's done attachments, tokens, mode (when modes show) and model; callers that take only the text keep working."
         },
         "sendAppearance": {
           "type": "enum",
@@ -5278,6 +5286,89 @@
           "type": "boolean",
           "default": false,
           "note": "Inside a host that already has a title, an edge and padding (a work panel tab, a Drawer): no header band, no outer border, no inline insets of its own, and it fills the host height (min 20rem). Suggestions line up with the thread text. title still names the section; status, onClose and menuItems are not shown."
+        },
+        "attachments": {
+          "type": "array",
+          "required": false,
+          "note": "Kit FileUpload items. Each is a kit Tag sm above the field: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+        },
+        "onAttach": {
+          "type": "function",
+          "required": false,
+          "note": "(files: File[]) => void. Turns on the attach IconButton (picker), paste into the field and a quiet dashed drop zone over the composer. The app uploads and passes attachments back."
+        },
+        "onAttachmentRemove": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Makes chips removable; runs after the chip's exit."
+        },
+        "onAttachmentRetry": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. The Retry beside an error chip."
+        },
+        "accept": {
+          "type": "string",
+          "required": false,
+          "note": "Passed to the file picker."
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "ask",
+            "edit",
+            "plan"
+          ],
+          "required": false,
+          "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows a kit SegmentedControl sm in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+        },
+        "defaultMode": {
+          "type": "enum",
+          "values": [
+            "ask",
+            "edit",
+            "plan"
+          ],
+          "required": false
+        },
+        "onModeChange": {
+          "type": "function",
+          "required": false,
+          "note": "(mode) => void"
+        },
+        "modes": {
+          "type": "array",
+          "required": false,
+          "note": "Which of ask, edit, plan to offer, in order. Default all three."
+        },
+        "models": {
+          "type": "array",
+          "required": false,
+          "note": "kit ModelPicker models. Shows the picker sm, label hidden, in the toolbar: the current model name only."
+        },
+        "model": {
+          "type": "string",
+          "required": false
+        },
+        "onModelChange": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void"
+        },
+        "dictation": {
+          "type": "boolean",
+          "default": false,
+          "note": "A mic IconButton that dictates into the field through the browser's own speech recognition. Hidden where the browser has none (and on the server). While recording: a kit Meter sm with the live level (not under reduced motion) and an outline Stop."
+        },
+        "commands": {
+          "type": "array",
+          "required": false,
+          "note": "\"/\" opens a listbox of these (label without the slash)."
+        },
+        "mentions": {
+          "type": "array",
+          "required": false,
+          "note": "\"@\" opens a listbox of these. A pick from either list becomes a kit Tag token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
         },
         "className": {
           "type": "string",

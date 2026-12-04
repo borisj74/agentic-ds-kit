@@ -8,6 +8,7 @@ import styles from "./ComponentDoc.module.css";
 import doc from "./ChatDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { ChatComposerDemo } from "./ChatComposerDemo";
 
 const MRR_QUESTION = "What drove MRR this period?";
 const CHURN_QUESTION = "Which accounts caused most of the churn?";
@@ -543,6 +544,40 @@ export function ChatDoc() {
   context={{ label: "Signups · Last 30 days", onRemove: clearContext }}
   suggestions={["Why did signups dip on Tuesday?"]}
   onSend={handleSend}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Composer</h2>
+              <div className={styles.exampleCanvas}>
+                <ChatComposerDemo />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Turn on only what the product ships. attachments and onAttach add the paperclip, paste and drop;
+                  the app uploads and passes each file back with its status. mode adds Ask, Edit and Plan. models adds
+                  the model chip, dictation a mic where the browser can dictate, and commands and mentions open a list
+                  on / and @. A pick becomes a token at the start of the field. Enter sends, Shift+Enter adds a line.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Chat
+  messages={messages}
+  attachments={files}
+  onAttach={upload}
+  onAttachmentRemove={remove}
+  onAttachmentRetry={retry}
+  mode={mode}
+  onModeChange={setMode}
+  models={models}
+  model={model}
+  onModelChange={setModel}
+  dictation
+  commands={commands}
+  mentions={mentions}
+  onSend={(text, { attachments, tokens, mode, model }) => send(text, { attachments, tokens, mode, model })}
 />`}
               />
             </section>
