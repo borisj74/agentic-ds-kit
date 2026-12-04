@@ -1,0 +1,134 @@
+{
+  "id": "toolconnections",
+  "status": "stable",
+  "level": "organism",
+  "intent": "An agent's tools and connections in one settings list: each connection shows its account, its health as an icon plus a word, and Test, or Reconnect when it is broken. Its tools list under it, each set to Off, Ask or Allow; a broken connection dims and locks its tools and says why.",
+  "useWhen": [
+    "settings for which tools an agent may use, per connected account or server",
+    "checking a connection's health, or fixing a broken one with Reconnect",
+    "deciding which tools run on their own and which ask first"
+  ],
+  "doNotUseWhen": [
+    "finding or connecting a new provider — IntegrationPicker",
+    "an agent asking for standing access once — PermissionRequest",
+    "how far the agent goes on its own overall — AutonomyDial",
+    "settings for one integration's sync — the integration-settings pattern"
+  ],
+  "contains": [
+    "card",
+    "avatar",
+    "button",
+    "segmentedcontrol",
+    "shimmertext",
+    "blurcrossfade"
+  ],
+  "props": {
+    "connections": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, name, icon?, account?, status, lastChecked?, error?, tools: { id, name, description?, permission }[] }[], in the order to show. icon is a logo URL in a square Avatar (initials when left out). lastChecked is display text, e.g. \"Checked 2m ago\", shown after the account. error is the plain-words reason on error and disconnected; it is shown, announced after a failed test, and describes the locked tools."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "connected",
+        "testing",
+        "error",
+        "disconnected"
+      ],
+      "note": "Each connection's status, always an icon plus a word. connected is quiet (a muted check; green once while it draws after a live pass). testing shimmers Testing… and its Test Button shows loading. error is the one red word; error and disconnected swap Test for Reconnect and lock their tools."
+    },
+    "permission": {
+      "type": "enum",
+      "values": [
+        "off",
+        "ask",
+        "allow"
+      ],
+      "note": "Each tool's permission, a kit SegmentedControl sm reading Off, Ask, Allow."
+    },
+    "onPermissionChange": {
+      "type": "function",
+      "required": true,
+      "note": "(connectionId, toolId, permission) => void. Applies at once; pass the new permission back in."
+    },
+    "onTest": {
+      "type": "function",
+      "required": true,
+      "note": "(id) => void. Set the connection to testing, then connected, or error with a reason."
+    },
+    "onReconnect": {
+      "type": "function",
+      "required": true,
+      "note": "(id) => void. Shown in place of Test on error and disconnected. Set it back to connected (testing on the way is fine)."
+    },
+    "onDisconnect": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Adds Disconnect (outline danger sm) at the end of a connection's open tools, not in its head row."
+    },
+    "title": {
+      "type": "string",
+      "required": false,
+      "note": "Card name, heading and list name. Default KitLabels toolConnections (\"Tools and connections\")."
+    }
+  },
+  "passthrough": {
+    "root": "article",
+    "ref": "article",
+    "className": "root",
+    "rest": "article"
+  },
+  "tokens": [
+    "surface.card",
+    "border.faint",
+    "radius.surfaceMd",
+    "shadow.xs",
+    "border.divider",
+    "border.width.thin",
+    "text.primary",
+    "text.secondary",
+    "text.muted",
+    "icon.muted",
+    "icon.brand",
+    "icon.success",
+    "icon.size.sm",
+    "status.dangerText",
+    "surface.brandSubtle",
+    "opacity.muted",
+    "radius.sm",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.weight.label",
+    "type.weight.heading",
+    "type.line.uiSm",
+    "type.line.uiXs",
+    "motion.highlightDuration",
+    "motion.highlightEasing",
+    "motion.duration600",
+    "motion.duration500",
+    "motion.easeOut"
+  ],
+  "a11y": {
+    "element": "article",
+    "requirements": [
+      "a small kit Card named by its title (aria-label); a compact header with a bare 16px icon and an h3; connections are a list named like the Card, and each connection's tools are a list in a region named by the connection and its tool count",
+      "status is never colour alone: every connection shows an icon plus a word; status icons are aria-hidden",
+      "each tool's permission is a kit SegmentedControl radio group named by the connection and tool (\"Gmail Send email\"), so it reads as \"Gmail Send email, Ask\"",
+      "on error and disconnected the tool controls are disabled and described by the visible reason (aria-describedby), not a hover-only tooltip",
+      "Test, Reconnect, the tools toggle and Disconnect are kit Buttons described by the connection name; Test and Reconnect are one Button that keeps focus when it swaps; testing sets it busy",
+      "the tools toggle has aria-expanded and aria-controls; a folded panel is inert",
+      "one polite live region announces only a test result (with the reason when it fails), a reconnect result and a permission change; the first load is never announced",
+      "motion on live changes only: Testing… shimmers, a passing test draws its check, a changed permission glows its row once, and a reconnected connection's tools rise back in. All off under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local ToolRow, PermissionPicker, ConnectionStatus or ConnectionList; this is the piece",
+    "Do not wrap it in another Card; it brings its own",
+    "Do not test, reconnect or store permissions inside the component; the app does it and passes each status in",
+    "Do not put a solid primary Button on a row; Test and Reconnect are outline neutral, Disconnect is outline danger",
+    "Do not show status by colour alone",
+    "Do not use raw hex or primitive --color-* ramps"
+  ],
+  "snippet": "<ToolConnections connections={connections} onPermissionChange={setPermission} onTest={test} onReconnect={reconnect} onDisconnect={disconnect} />"
+}

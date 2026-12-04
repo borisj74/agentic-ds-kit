@@ -10973,6 +10973,81 @@
       }
     },
     {
+      "id": "toolconnections",
+      "group": "component",
+      "intent": "An agent's tools and connections in one settings list: each connection shows its account, its health as an icon plus a word, and Test, or Reconnect when it is broken. Its tools list under it, each set to Off, Ask or Allow; a broken connection dims and locks its tools and says why.",
+      "useWhen": [
+        "settings for which tools an agent may use, per connected account or server",
+        "checking a connection's health, or fixing a broken one with Reconnect",
+        "deciding which tools run on their own and which ask first"
+      ],
+      "doNotUseWhen": [
+        "finding or connecting a new provider — IntegrationPicker",
+        "an agent asking for standing access once — PermissionRequest",
+        "how far the agent goes on its own overall — AutonomyDial",
+        "settings for one integration's sync — the integration-settings pattern"
+      ],
+      "doNot": [
+        "Do not invent a local ToolRow, PermissionPicker, ConnectionStatus or ConnectionList; this is the piece",
+        "Do not wrap it in another Card; it brings its own",
+        "Do not test, reconnect or store permissions inside the component; the app does it and passes each status in",
+        "Do not put a solid primary Button on a row; Test and Reconnect are outline neutral, Disconnect is outline danger",
+        "Do not show status by colour alone",
+        "Do not use raw hex or primitive --color-* ramps"
+      ],
+      "props": {
+        "connections": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, name, icon?, account?, status, lastChecked?, error?, tools: { id, name, description?, permission }[] }[], in the order to show. icon is a logo URL in a square Avatar (initials when left out). lastChecked is display text, e.g. \"Checked 2m ago\", shown after the account. error is the plain-words reason on error and disconnected; it is shown, announced after a failed test, and describes the locked tools."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "connected",
+            "testing",
+            "error",
+            "disconnected"
+          ],
+          "note": "Each connection's status, always an icon plus a word. connected is quiet (a muted check; green once while it draws after a live pass). testing shimmers Testing… and its Test Button shows loading. error is the one red word; error and disconnected swap Test for Reconnect and lock their tools."
+        },
+        "permission": {
+          "type": "enum",
+          "values": [
+            "off",
+            "ask",
+            "allow"
+          ],
+          "note": "Each tool's permission, a kit SegmentedControl sm reading Off, Ask, Allow."
+        },
+        "onPermissionChange": {
+          "type": "function",
+          "required": true,
+          "note": "(connectionId, toolId, permission) => void. Applies at once; pass the new permission back in."
+        },
+        "onTest": {
+          "type": "function",
+          "required": true,
+          "note": "(id) => void. Set the connection to testing, then connected, or error with a reason."
+        },
+        "onReconnect": {
+          "type": "function",
+          "required": true,
+          "note": "(id) => void. Shown in place of Test on error and disconnected. Set it back to connected (testing on the way is fine)."
+        },
+        "onDisconnect": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Adds Disconnect (outline danger sm) at the end of a connection's open tools, not in its head row."
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "note": "Card name, heading and list name. Default KitLabels toolConnections (\"Tools and connections\")."
+        }
+      }
+    },
+    {
       "id": "agentmonitor",
       "group": "component",
       "intent": "One agent at work: a live clock and running cost lead; finished steps sit in a time strip you can open. Waiting shows the exact action as an ApprovalCard.",

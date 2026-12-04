@@ -1,0 +1,280 @@
+/* ToolConnections: a small kit Card (one even padding, --space-4) with a compact header, one row per
+   connection and its tools under it. No header or footer rule; only the lines between rows. */
+
+.inner {
+  /* Under 40rem (--grid-width-sm) of card width, rows stack (container query below). */
+  container: toolconnections / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Bare 16px icon, 8 to the title (the agent-card rule for a bare icon). */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+  padding-bottom: var(--space-inset-sm);
+}
+
+.headerIcon {
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.list,
+.toolList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connection {
+  /* The title column: the avatar (24, --space-6) plus 12 beside it. Tools line up on it. */
+  --tc-column: calc(var(--space-6) + var(--space-inline-md));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-inset-sm) 0;
+}
+
+.connection + .connection {
+  border-top: var(--border-width-thin) solid var(--border-divider);
+}
+
+/* Avatar, then name, detail and reason, then status and the one action. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-width: 0;
+}
+
+.media {
+  display: flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: var(--space-6);
+  justify-content: center;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name,
+.toolName {
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detail,
+.toolDescription {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The reason a connection is broken: secondary text, so only the status word is red. It wraps, since
+   it is the line the locked tools point to. */
+.reason {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.end {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-inline-md);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Connected stays quiet (a muted check); colour is kept for what needs a look and what is moving. */
+.connected .icon {
+  color: var(--icon-muted);
+}
+
+.testing .icon {
+  color: var(--icon-brand);
+}
+
+.error {
+  color: var(--status-danger-text);
+}
+
+.disconnected .icon {
+  color: var(--icon-muted);
+}
+
+/* A test that passes live shows green once, while its check draws, then settles to muted. */
+.connected .passSettle {
+  animation: tool-connections-settle var(--motion-duration-600) var(--motion-ease-out) var(--motion-duration-500) both;
+}
+
+@keyframes tool-connections-settle {
+  from {
+    color: var(--icon-success);
+  }
+}
+
+/* A fixed icon-size cell. BlurCrossfade stacks the old and new mark in it, so a change fades in place. */
+.mark {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.word {
+  min-width: 0;
+}
+
+/* The tools toggle sits on the title column, under the name. */
+.toolsBar {
+  display: flex;
+  padding-inline-start: var(--tc-column);
+  padding-top: var(--space-1);
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-start: var(--tc-column);
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-width: 0;
+  padding: var(--space-inset-sm) 0;
+}
+
+.tool + .tool {
+  border-top: var(--border-width-thin) solid var(--border-divider);
+}
+
+.toolText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.permission {
+  flex-shrink: 0;
+}
+
+/* Broken connections dim their tool rows; the control is locked and points to the reason. */
+.toolDimmed .toolText {
+  opacity: var(--opacity-muted);
+}
+
+/* A permission change glows its row once (the shared highlight timing; 0 under reduced motion). */
+.glow {
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  animation: tool-connections-glow var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+}
+
+@keyframes tool-connections-glow {
+  from {
+    background-color: var(--surface-brand-subtle);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+.tool > :not(.glow) {
+  position: relative;
+}
+
+.disconnect {
+  display: flex;
+  padding-top: var(--space-inset-sm);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow (under --grid-width-sm, 40rem): the status and action drop under the name, and each tool
+   stacks its text over the full Off / Ask / Allow control, so the control stays fully visible. */
+@container toolconnections (max-width: 39.99rem) {
+  .head {
+    flex-wrap: wrap;
+  }
+
+  .text {
+    flex-basis: calc(100% - var(--tc-column));
+  }
+
+  .end {
+    width: 100%;
+    justify-content: space-between;
+    padding-inline-start: var(--tc-column);
+  }
+
+  .tool {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connected .passSettle,
+  .glow {
+    animation: none;
+  }
+}

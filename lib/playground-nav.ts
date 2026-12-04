@@ -133,6 +133,7 @@ export const COMPONENT_ITEMS = [
   "scheduledruns",
   "terminalstream",
   "knowledgesources",
+  "toolconnections",
   "savebar",
   "scorecard",
   "scoreboard",
@@ -189,6 +190,7 @@ export function componentLabel(id: string): string {
   if (id === "scheduledruns") return "ScheduledRuns";
   if (id === "terminalstream") return "TerminalStream";
   if (id === "knowledgesources") return "KnowledgeSources";
+  if (id === "toolconnections") return "ToolConnections";
   if (id === "runlanes") return "RunLanes";
   if (id === "documentpreview") return "DocumentPreview";
   if (id === "toolcallcard") return "ToolCallCard";
@@ -297,7 +299,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
+    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",

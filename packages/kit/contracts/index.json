@@ -927,6 +927,14 @@
     "level": "organism"
   },
   {
+    "id": "toolconnections",
+    "intent": "An agent's tools and connections in one settings list: each connection shows its account, its health as an icon plus a word, and Test, or Reconnect when it is broken. Its tools list under it, each set to Off, Ask or Allow; a broken connection dims and locks its tools and says why.",
+    "group": "component",
+    "path": "contracts/toolconnections.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "agentmonitor",
     "intent": "One agent at work: a live clock and running cost lead; finished steps sit in a time strip you can open. Waiting shows the exact action as an ApprovalCard.",
     "group": "component",

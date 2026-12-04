@@ -99,6 +99,7 @@ import { ScheduledRunsDoc } from "./ScheduledRunsDoc";
 import { AgentCheckpointsDoc } from "./AgentCheckpointsDoc";
 import { TerminalStreamDoc } from "./TerminalStreamDoc";
 import { KnowledgeSourcesDoc } from "./KnowledgeSourcesDoc";
+import { ToolConnectionsDoc } from "./ToolConnectionsDoc";
 import { PermissionRequestDoc } from "./PermissionRequestDoc";
 import { AgentMonitorDoc } from "./AgentMonitorDoc";
 import { KbdDoc } from "./KbdDoc";
@@ -221,6 +222,7 @@ const TITLES: Record<string, string> = {
   agentcheckpoints: "AgentCheckpoints",
   terminalstream: "TerminalStream",
   knowledgesources: "KnowledgeSources",
+  toolconnections: "ToolConnections",
   permissionrequest: "PermissionRequest",
   redactionpreview: "RedactionPreview",
   agentmonitor: "AgentMonitor",
@@ -548,6 +550,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "agentcheckpoints") return <AgentCheckpointsDoc />;
   if (resolved === "terminalstream") return <TerminalStreamDoc />;
   if (resolved === "knowledgesources") return <KnowledgeSourcesDoc />;
+  if (resolved === "toolconnections") return <ToolConnectionsDoc />;
   if (resolved === "permissionrequest") return <PermissionRequestDoc />;
   if (resolved === "redactionpreview") return <RedactionPreviewDoc />;
   if (resolved === "agentmonitor") return <AgentMonitorDoc />;
