@@ -134,7 +134,7 @@ describe("ToolConnections", () => {
   test("the live region starts empty and nothing moves on first load", () => {
     const html = render(h(ToolConnections, props()));
     assert.match(html, /<p[^>]*aria-live="polite"[^>]*><\/p>/);
-    assert.doesNotMatch(html, /data-changed|data-risen|data-arrived/);
+    assert.doesNotMatch(html, /data-risen|data-arrived/);
   });
 
   test("Test all in the header; no footer line until a run; busy and counted while testing", () => {
@@ -169,7 +169,7 @@ describe("toolConnections.logic", () => {
   test("a first load or a new connection is silent", () => {
     const diff = logic.diffConnections([], [conn("connected")], new Map(), L());
     assert.equal(diff.notice, "");
-    assert.equal(diff.passed.size + diff.reconnected.size + diff.changedTools.size, 0);
+    assert.equal(diff.passed.size + diff.reconnected.size, 0);
   });
 
   test("testing to connected passes; testing to error fails with the reason", () => {
@@ -202,10 +202,9 @@ describe("toolConnections.logic", () => {
     assert.equal(logic.diffConnections([conn("connected")], [conn("disconnected")], new Map(), L()).notice, "");
   });
 
-  test("a permission change is announced with the tool's group name and marked", () => {
+  test("a permission change is announced with the tool's group name", () => {
     const diff = logic.diffConnections([conn("connected", "ask")], [conn("connected", "allow")], new Map(), L());
     assert.equal(diff.notice, "Slack Post: Allow");
-    assert.ok(diff.changedTools.has(logic.toolKey("c", "t")));
   });
 
   test("footerCounts counts from the statuses and leaves out connections with every tool off", () => {

@@ -37,7 +37,6 @@ import {
   permissionWord,
   settleStatuses,
   statusWord,
-  toolKey,
   toolLabel,
   type ConnectionsDiff,
   type SettledStatuses,
@@ -60,7 +59,6 @@ export type {
 
 const EMPTY_DIFF: ConnectionsDiff = {
   notice: "",
-  changedTools: new Set(),
   passed: new Set(),
   reconnected: new Set(),
 };
@@ -164,7 +162,6 @@ interface RowProps {
   /** The connection has one tool: the row carries the connection's name, error and Reconnect. */
   single: boolean;
   labels: KitLabels;
-  changed: boolean;
   /** Bumps on each reconnect, so the switch rises back in every time. */
   riseKey: number;
   /** The connection was just added: the detail reads "Just connected" and the row rises in. */
@@ -184,7 +181,6 @@ function ToolRow({
   tool,
   single,
   labels,
-  changed,
   riseKey,
   arrived,
   arrival,
@@ -243,17 +239,8 @@ function ToolRow({
       )}
       data-status={connection.status}
       data-permission={tool.permission}
-      data-changed={changed || undefined}
       data-risen={riseKey > 0 || undefined}
     >
-      {/* Remounts on each live change, so the glow plays once per change. */}
-      {changed ? (
-        <span
-          key={tool.permission}
-          className={styles.glow}
-          aria-hidden="true"
-        />
-      ) : null}
       <span className={styles.mark}>
         <Mark connection={connection} />
       </span>
@@ -464,7 +451,6 @@ export function ToolConnections({
                 tool={tool}
                 single={single}
                 labels={labels}
-                changed={diff.changedTools.has(toolKey(connection.id, tool.id))}
                 riseKey={rises.get(connection.id) ?? 0}
                 arrived={isNew}
                 arrival={single ? arrivalProps(arrived, connection.id) : {}}

@@ -1,5 +1,5 @@
 /**
- * ToolConnections in a DOM: picking a permission calls back and, once passed back in, glows the row
+ * ToolConnections in a DOM: picking a permission calls back and, once passed back in, is announced without any flash
  * and is announced; Test and Reconnect results are announced (and only those); the action Button
  * keeps focus across the Reconnect to Test swap. Test all, the footer line, Connect a tool, a
  * just-connected row and the option tooltips are covered too.
@@ -110,7 +110,7 @@ const button = (container, text) => Array.from(container.querySelectorAll("butto
 const click = (el) => act(async () => el.click());
 
 describe("ToolConnections (DOM)", { skip }, () => {
-  test("picking Allow calls back; passing it in glows the row once and announces it", async () => {
+  test("picking Allow calls back; passing it in announces it, with no row flash", async () => {
     const calls = [];
     const base = { onPermissionChange: (...args) => calls.push(args), onTest() {}, onReconnect() {} };
     const { container, rerender } = await mount(h(ToolConnections, { ...base, connections: make() }));
@@ -120,7 +120,8 @@ describe("ToolConnections (DOM)", { skip }, () => {
     assert.deepEqual(calls, [["slack", "post", "allow"]]);
     await rerender(h(ToolConnections, { ...base, connections: make("connected", "allow") }));
     assert.equal(live(container), "Slack Post message: Allow");
-    assert.ok(container.querySelector('li[data-changed][data-permission="allow"]'));
+    assert.ok(container.querySelector('li[data-permission="allow"]'));
+    assert.ok(container.querySelector("li [class*=glow], li[data-changed]") === null, "no glow on a permission change");
   });
 
   test("a check that passes announces; one that fails swaps the switch for Reconnect and shows the note", async () => {

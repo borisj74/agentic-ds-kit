@@ -119,17 +119,13 @@
     "icon.size.sm",
     "radius.controlSm",
     "radius.full",
-    "surface.brandSubtle",
     "opacity.muted",
-    "radius.sm",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
     "type.weight.heading",
     "type.line.uiSm",
     "type.line.uiXs",
-    "motion.highlightDuration",
-    "motion.highlightEasing",
     "motion.enter",
     "motion.duration200"
   ],
@@ -145,7 +141,7 @@
       "Test all is a kit Button; while testing it is busy (aria-busy) and keeps focus. The footer status line is visible text, and the tick is aria-hidden",
       "Connect a tool is a kit DropdownMenu: arrow keys move through it, Escape closes it and returns focus to its button",
       "one polite live region announces only a test result (with the reason when it fails), a reconnect result and a permission change; the first load is never announced",
-      "motion on live changes only: the dot crossfades, a changed permission glows its row once, the error note fades in, a reconnected switch rises back in, the footer glides open, the tick draws, Test all eases its width and a just-connected row opens and rises in. All off under prefers-reduced-motion"
+      "motion on live changes only: the dot crossfades, the error note fades in, a reconnected switch rises back in, the footer glides open, the tick draws, Test all eases its width and a just-connected row opens and rises in. All off under prefers-reduced-motion"
     ]
   },
   "doNot": [

@@ -1,7 +1,8 @@
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 
 /** connected works; testing is being checked now; error failed its last check; disconnected has no access. */
-export type ToolConnectionStatus = "connected" | "testing" | "error" | "disconnected";
+export type ToolConnectionStatus =
+  "connected" | "testing" | "error" | "disconnected";
 
 /** off: the agent never uses the tool; ask: it asks first each time; allow: it uses it on its own. */
 export type ToolPermission = "off" | "ask" | "allow";
@@ -46,10 +47,17 @@ export interface AvailableTool {
 type ToolConnectionsOwnedKeys = "children" | "title";
 
 /** `ref`, `className` and other native attributes land on the root article (the kit Card). */
-export interface ToolConnectionsProps extends Omit<ComponentPropsWithoutRef<"article">, ToolConnectionsOwnedKeys> {
+export interface ToolConnectionsProps extends Omit<
+  ComponentPropsWithoutRef<"article">,
+  ToolConnectionsOwnedKeys
+> {
   connections: ToolConnection[];
   /** (connectionId, toolId, permission) => void. Applies at once; pass the new permission back in. */
-  onPermissionChange: (connectionId: string, toolId: string, permission: ToolPermission) => void;
+  onPermissionChange: (
+    connectionId: string,
+    toolId: string,
+    permission: ToolPermission,
+  ) => void;
   /** (id?) => void. Test all in the header calls it with no id: test every connection. Set each to testing, then connected or error with a reason. */
   onTest: (id?: string) => void;
   /** True while a Test all run is in progress: Test all shows its spinner and the footer counts the checks. */
