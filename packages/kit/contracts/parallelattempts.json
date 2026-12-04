@@ -2,7 +2,7 @@
   "id": "parallelattempts",
   "status": "stable",
   "level": "organism",
-  "intent": "The same task run by several models or approaches side by side: watch each live, use the best one, and the others fade and fold into one line you can open to pick again.",
+  "intent": "The same task run by several models or approaches, one row each: watch them race, use the best one, and the others fade and fold in place into one line you can open to pick again.",
   "useWhen": [
     "several models or prompts race on one task and a person keeps one result",
     "comparing approaches to one agent task as they run, then choosing",
@@ -34,7 +34,7 @@
     "attempts": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order. label is the model or approach; model shows in mono under it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary clamps to three lines. cost and duration are caller-formatted strings on one mono line. Picked is not a status: it comes from picked / defaultPicked."
+      "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order, one row each. label is the model or approach; model shows in mono beside it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary is one line: while running pass the live step (\"Reading the report\"), once settled the result or the error; it changes in place (one line while running, up to two after). cost and duration are caller-formatted strings on one mono line under the status. Picked is not a status: it comes from picked / defaultPicked."
     },
     "picked": {
       "type": "string | null",
@@ -49,7 +49,7 @@
     "onPick": {
       "type": "function",
       "required": true,
-      "note": "(id) when \"Use this one\" (KitLabels useThisOne, outline neutral sm, the main action) is pressed on a done attempt; (null) on Undo (KitLabels undo, ghost neutral sm on the winner). After a pick the winner shows a Picked badge (KitLabels attemptPicked) and the others fold into a ghost \"N other attempts\" line (KitLabels otherAttempts, KitLabels showLess when open) at opacity.400; each keeps \"Use this one\" to pick again."
+      "note": "(id) when \"Use this one\" (KitLabels useThisOne, outline neutral sm, the main action) is pressed on a done attempt; (null) on Undo (KitLabels undo, ghost neutral sm on the winner). After a pick the winner keeps its row and shows a Picked badge (KitLabels attemptPicked); the other rows fade to opacity.400 and fold where they stand, and a ghost \"N other attempts\" line (KitLabels otherAttempts, KitLabels showLess when open) opens them again, each keeping \"Use this one\" to pick again."
     },
     "onDiscard": {
       "type": "function",
@@ -79,7 +79,6 @@
     "type.weight.heading",
     "type.weight.label",
     "type.family.mono",
-    "grid.gutter.sm",
     "space.1",
     "space.2",
     "space.3",
@@ -92,13 +91,13 @@
   "a11y": {
     "element": "section",
     "requirements": [
-      "section aria-labelledby the h3 title; the attempts are a list and each item is labelled by its h4 attempt label",
+      "section aria-labelledby the h3 title; the attempts are a list, one row each, and each item is labelled by its h4 attempt label",
       "status is a word with an icon (Running, Done, Failed from KitLabels running, runDone, runFailed), never colour alone; marks are aria-hidden",
       "\"Use this one\" and Discard are named with their attempt through aria-labelledby, e.g. \"Use this one Opus 5.5\"",
-      "the \"N other attempts\" line is a button with aria-expanded and aria-controls; a folded panel is hidden from the accessibility tree and the tab order",
+      "the \"N other attempts\" line is a button with aria-expanded and aria-controls naming the folded rows; a folded row is hidden from the accessibility tree and the tab order",
       "after a pick focus moves to the winner's Undo; after Undo it returns to that attempt's \"Use this one\"",
       "one polite role=status live region announces only an attempt finishing (\"Opus 5.5: Done\"), failing (\"…: Failed\") and being picked (\"…: Picked\"), on live changes; never on first load, progress, the first mark or Undo",
-      "motion only on live changes, never on first load: Running shimmers, a finished attempt draws its check (.strokeDraw), the first to finish gets a quiet First badge (KitLabels attemptFirst) that fades in, and on a pick the winner fades in while the others fade to opacity.400 and fold with the shared glide. prefers-reduced-motion keeps every state change plain"
+      "motion only on live changes, never on first load: Running shimmers, a finished attempt draws its check (.strokeDraw), the first to finish gets a quiet First badge (KitLabels attemptFirst) that fades in, and on a pick the winner stays put while the other rows fade to opacity.400 and fold in place with the shared glide. prefers-reduced-motion keeps every state change plain"
     ]
   },
   "doNot": [

@@ -153,8 +153,9 @@ describe("ParallelAttempts live changes", { skip }, () => {
     const toggle = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "2 other attempts");
     assert.equal(toggle?.getAttribute("aria-expanded"), "false");
     await frames();
-    const panel = container.querySelector(`#${CSSEscape(toggle.getAttribute("aria-controls"))}`);
+    const panel = container.querySelector(`#${CSSEscape(toggle.getAttribute("aria-controls").split(" ")[0])}`);
     assert.equal(panel.className.includes("glideOpen"), false, "folded after the settle frame");
+    assert.equal(tile(container, "sonnet").className.includes("glideOpen"), true, "the winner stays open in its row");
     await press(container, "Undo");
     assert.deepEqual(picks, ["sonnet", null]);
     assert.equal(tile(container, "sonnet").dataset.role, "open");
@@ -204,7 +205,7 @@ describe("ParallelAttempts live changes", { skip }, () => {
       const { container } = await mount(view(withStatus({ opus: "done", sonnet: "done" })));
       await press(container, "Use this one", "opus");
       const toggle = [...container.querySelectorAll("button")].find((b) => b.getAttribute("aria-expanded") !== null);
-      const panel = container.querySelector(`#${CSSEscape(toggle.getAttribute("aria-controls"))}`);
+      const panel = container.querySelector(`#${CSSEscape(toggle.getAttribute("aria-controls").split(" ")[0])}`);
       assert.equal(panel.className.includes("glideOpen"), false);
       assert.equal(container.querySelector("ul[class*='faded']") !== null, true);
     } finally {

@@ -185,17 +185,17 @@ describe("agent card family", () => {
     const attempts = [{ id: "a1", steps: [{ id: "pull", label: "Pull invoice totals", status: "done" }, { id: "draft", label: "Draft", status: "running" }] }];
     is(button(h(AgentCheckpoints, { title: "Weekly digest", attempts, onRewind: noop }), "Rewind here"), "ghost", "neutral");
   });
-  test("ParallelAttempts: Use this one outline neutral sm, Discard and Undo ghost neutral sm, no solid primary", () => {
+  test("ParallelAttempts: row actions — Use this one outline neutral sm, Discard and Undo ghost neutral sm, no solid primary", () => {
     const attempts = [
       { id: "a", label: "Opus", status: "done" },
       { id: "b", label: "Sonnet", status: "failed" },
     ];
     const open = h(ParallelAttempts, { title: "Summarise", attempts, onPick: noop, onDiscard: noop });
-    is(button(footer(open), "Discard"), "ghost", "neutral");
+    is(button(open, "Discard"), "ghost", "neutral");
     is(button(open, "Use this one"), "outline", "neutral");
     assert.equal(solidPrimaries(open), 0);
     const picked = h(ParallelAttempts, { title: "Summarise", attempts, defaultPicked: "a", onPick: noop });
-    is(button(footer(picked), "Undo"), "ghost", "neutral");
+    is(button(picked, "Undo"), "ghost", "neutral");
     assert.equal(solidPrimaries(picked), 0);
   });
 });

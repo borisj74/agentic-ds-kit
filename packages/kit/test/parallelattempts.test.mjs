@@ -109,11 +109,17 @@ describe("ParallelAttempts: attempts", () => {
     assert.equal(solidPrimaries(html), 0);
   });
 
-  test("side by side up to three columns", () => {
-    assert.match(view(), /--attempt-columns:3/);
-    assert.match(render(h(ParallelAttempts, { title: "t", attempts: ATTEMPTS.slice(0, 2), onPick: noop })), /--attempt-columns:2/);
-    assert.equal(logic.columnsFor(5), 3);
-    assert.equal(logic.columnsFor(0), 1);
+  test("one row per attempt, all open before a pick; no column grid", () => {
+    const html = view();
+    assert.doesNotMatch(html, /--attempt-columns/);
+    for (const id of ["opus", "sonnet", "haiku"]) assert.match(item(html, id), /^<li[^>]*class="[^"]*_glide_[^"]*_glideOpen_/);
+  });
+
+  test("the summary is the live step while running (one line), the result once settled", () => {
+    const html = view({ attempts: ATTEMPTS.map((a) => (a.id === "sonnet" ? { ...a, summary: "Reading the report" } : a)) });
+    assert.match(item(html, "sonnet"), /<p class="[^"]*" data-live="">Reading the report<\/p>/);
+    assert.match(item(html, "opus"), /<p class="[^"]*">Churn rose 2 points\.<\/p>/);
+    assert.match(css, /\.summary\[data-live\]\s*\{\s*-webkit-line-clamp: 1;/);
   });
 
   test("no header tile: an optional bare icon before the title", () => {
@@ -127,14 +133,21 @@ describe("ParallelAttempts: picked", () => {
     const html = view({ defaultPicked: "opus" });
     const winner = item(html, "opus");
     assert.match(winner, /data-role="winner"/);
+    assert.match(winner, /_glideOpen_/, "the winner keeps its row");
+    assert.ok(html.indexOf('data-attempt="opus"') < html.indexOf('data-attempt="sonnet"'), "rows keep their order");
     assert.match(winner, />Picked</);
     assert.match(winner, />Undo</);
     assert.doesNotMatch(winner, /Use this one/);
     assert.ok(buttonLabels(html).includes("2 other attempts"));
     assert.match(html, /aria-expanded="false"/);
-    const controls = html.match(/aria-controls="([^"]+)"/)?.[1];
-    assert.match(html, new RegExp(`id="${controls}"[^>]*class="[^"]*_glide_`));
-    assert.doesNotMatch(html, new RegExp(`id="${controls}"[^>]*class="[^"]*_glideOpen_`));
+    const controls = html.match(/aria-controls="([^"]+)"/)?.[1].split(" ") ?? [];
+    assert.equal(controls.length, 2, "names both folded rows");
+    for (const id of controls) {
+      const row = html.match(new RegExp(`<li id="${id}"[^>]*>`))?.[0] ?? "";
+      assert.match(row, /data-role="other"/);
+      assert.match(row, /_glide_/);
+      assert.doesNotMatch(row, /_glideOpen_/);
+    }
   });
 
   test("folded others sit faded and keep Use this one to pick again", () => {
@@ -191,13 +204,13 @@ describe("ParallelAttempts: first load and motion", () => {
     assert.match(source, /motion\.glide\b/);
     assert.match(source, /motion\.fadeIn/);
     assert.match(css, /opacity: var\(--opacity-400\)/);
-    assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*\.attempt\s*\{\s*transition: none;/);
+    assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*\.row\s*\{\s*transition: none;/);
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   });
 
-  test("stacks below 40rem (--grid-breakpoint-sm) by its own width", () => {
+  test("below 40rem (--grid-breakpoint-sm) each row stacks, by the card's own width", () => {
     assert.match(css, /container: parallel-attempts \/ inline-size/);
-    assert.match(css, /@container parallel-attempts \(max-width: 40rem\)\s*\{\s*\.grid\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /@container parallel-attempts \(max-width: 40rem\)\s*\{\s*\.row\s*\{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}\s*\.side\s*\{\s*flex-direction: row;/);
   });
 });
 

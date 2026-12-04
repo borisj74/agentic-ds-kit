@@ -420,7 +420,7 @@ export function GalleryPreview({ id }: { id: string }) {
             title="Summarise the churn report"
             attempts={[
               { id: "a", label: "Opus 5.5", status: "done", summary: "Churn rose 2 points, led by annual plans.", cost: "$0.42" },
-              { id: "b", label: "Sonnet 5.5", status: "running", progress: 62 },
+              { id: "b", label: "Sonnet 5.5", status: "running", progress: 62, summary: "Pulling the churn table" },
             ]}
             onPick={() => {}}
           />

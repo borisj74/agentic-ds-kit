@@ -1024,7 +1024,7 @@
   },
   {
     "id": "parallelattempts",
-    "intent": "The same task run by several models or approaches side by side: watch each live, use the best one, and the others fade and fold into one line you can open to pick again.",
+    "intent": "The same task run by several models or approaches, one row each: watch them race, use the best one, and the others fade and fold in place into one line you can open to pick again.",
     "group": "component",
     "path": "contracts/parallelattempts.json",
     "status": "stable",

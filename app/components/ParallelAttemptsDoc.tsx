@@ -19,6 +19,8 @@ interface Racer {
   failAt?: number;
   summary: string;
   cost: string;
+  /** The live step, by progress. */
+  steps: [number, string][];
 }
 
 const RACERS: Racer[] = [
@@ -29,6 +31,7 @@ const RACERS: Racer[] = [
     speed: 7,
     summary: "Churn rose 2 points in Q3, almost all from annual plans that were not renewed after the price change.",
     cost: "$0.42",
+    steps: [[0, "Reading the report"], [35, "Comparing plans"], [70, "Writing the summary"]],
   },
   {
     id: "sonnet",
@@ -37,6 +40,7 @@ const RACERS: Racer[] = [
     speed: 10,
     summary: "Q3 churn is up 2 points. Annual plans drive it; monthly churn is flat.",
     cost: "$0.09",
+    steps: [[0, "Reading the report"], [40, "Pulling the churn table"], [75, "Writing the summary"]],
   },
   {
     id: "haiku",
@@ -46,6 +50,7 @@ const RACERS: Racer[] = [
     failAt: 48,
     summary: "Stopped: the report's second table could not be read.",
     cost: "$0.01",
+    steps: [[0, "Reading the report"], [30, "Parsing the tables"]],
   },
 ];
 
@@ -61,6 +66,10 @@ const START: RaceState = { progress: Object.fromEntries(RACERS.map((r) => [r.id,
 function statusOf(racer: Racer, progress: number): ParallelAttempt["status"] {
   if (racer.failAt !== undefined && progress >= racer.failAt) return "failed";
   return progress >= 100 ? "done" : "running";
+}
+
+function stepAt(racer: Racer, progress: number) {
+  return racer.steps.filter(([from]) => progress >= from).at(-1)?.[1];
 }
 
 function advance(state: RaceState): RaceState {
@@ -106,7 +115,7 @@ function useRaceDemo() {
       model: racer.model,
       status,
       progress,
-      summary: status === "running" ? undefined : racer.summary,
+      summary: status === "running" ? stepAt(racer, progress) : racer.summary,
       cost: status === "running" ? undefined : racer.cost,
       duration: time === undefined ? undefined : clock(time),
     };
@@ -137,15 +146,15 @@ export function ParallelAttemptsDoc() {
     <AgentDocFrame
       id="parallelattempts"
       name="ParallelAttempts"
-      lede="Several models or approaches on one task, side by side. Keep the best one."
-      summary="Each attempt shows its status, progress as text, a short result and its cost and time. Use this one marks the winner; the others fade and fold into one line you can open to pick again, and Undo takes the pick back."
+      lede="Several models or approaches on one task, one row each. Keep the best one."
+      summary="Each row shows the live step while it runs, then the result in the same place, with status, progress as text, cost and time. Use this one marks the winner; the other rows fade and fold where they stand into one line you can open to pick again, and Undo takes the pick back."
       preview={
         <div key={demo.run} className={agentDoc.stack}>
           <ParallelAttempts title="Summarise the Q3 churn report" icon="Sparkles" attempts={demo.attempts} picked={demo.picked} onPick={demo.pick} />
         </div>
       }
       actions={[{ label: "Replay", icon: "Play", onClick: demo.replay }]}
-      usage="Pass every attempt with its status (running, done or failed); picked is not a status, it comes from picked or defaultPicked. Only done attempts offer Use this one, an outline neutral button, so the page keeps its one solid primary. Progress shows as text beside Running. Only live changes move: Running shimmers, a finished check draws, the first to finish gets a quiet First badge, and a pick folds the others. One polite live region says only finished, failed and picked. Translate the words with KitLabelsProvider (useThisOne, attemptPicked, attemptFirst, otherAttempts, discard, undo)."
+      usage="Pass every attempt with its status (running, done or failed); picked is not a status, it comes from picked or defaultPicked. Only done attempts offer Use this one, an outline neutral button, so the page keeps its one solid primary. Progress shows as text beside Running; pass the live step as summary while it runs and the result once it settles. Only live changes move: Running shimmers, a finished check draws, the first to finish gets a quiet First badge, and a pick folds the others. One polite live region says only finished, failed and picked. Translate the words with KitLabelsProvider (useThisOne, attemptPicked, attemptFirst, otherAttempts, discard, undo)."
       code={`<ParallelAttempts
   title="Summarise the Q3 churn report"
   icon="Sparkles"
@@ -169,14 +178,14 @@ export function ParallelAttemptsDoc() {
         },
         {
           title: "Running",
-          about: "Running shimmers with progress as text. Nothing can be picked yet.",
+          about: "Running shimmers with progress as text; the summary is the live step. Nothing can be picked yet.",
           code: `<ParallelAttempts title="Refactor the billing module" attempts={running} onPick={setPicked} />`,
           render: (
             <ParallelAttempts
               title="Refactor the billing module"
               attempts={[
-                { id: "a", label: "Split by feature", status: "running", progress: 34 },
-                { id: "b", label: "Extract services", status: "running", progress: 71 },
+                { id: "a", label: "Split by feature", status: "running", progress: 34, summary: "Mapping the modules" },
+                { id: "b", label: "Extract services", status: "running", progress: 71, summary: "Moving invoice code" },
               ]}
               onPick={noop}
             />

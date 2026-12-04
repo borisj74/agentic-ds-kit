@@ -56,8 +56,3 @@ export function pickedAnnouncement(attempts: readonly ParallelAttempt[], picked:
   const attempt = picked ? attempts.find((item) => item.id === picked) : undefined;
   return attempt ? `${attempt.label}: ${words.picked}` : "";
 }
-
-/** Side by side up to three columns; more wrap. */
-export function columnsFor(count: number): number {
-  return Math.max(1, Math.min(3, count));
-}

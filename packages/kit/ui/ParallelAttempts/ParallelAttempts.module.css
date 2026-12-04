@@ -1,5 +1,5 @@
 /* Card sm's frame, like RunCost and ContextWindow, so agent cards and kit Cards read as one family.
-   CardFooter reads the two insets. A container, so the attempts stack by the card's own width. */
+   CardFooter reads the two insets. A container, so the rows adapt to the card's own width. */
 .card {
   --card-spacing: var(--space-4);
   --card-footer-block: var(--space-3);
@@ -39,28 +39,27 @@
   color: var(--text-fg);
 }
 
-.list,
-.grid {
+.list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Side by side, up to three columns (set from script as --attempt-columns); more wrap. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(var(--attempt-columns, 1), minmax(0, 1fr));
-  gap: var(--grid-gutter-sm);
+/* Each row folds with the shared glide; the gap lives inside the row so a folded row leaves none. */
+.item:not(:first-child) .row {
+  margin-block-start: var(--space-2);
 }
 
-/* One attempt: a quiet inner tile, no shadow, so the card stays the only raised surface. */
-.attempt {
-  --card-spacing: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+/* One attempt per row: name and live line, then status and figures, then actions. A quiet inner tile,
+   no shadow, so the card stays the only raised surface. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
   min-width: 0;
-  padding: var(--card-spacing);
+  padding: var(--space-3);
   background-color: var(--surface-card);
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
@@ -81,16 +80,19 @@
   opacity: var(--opacity-700);
 }
 
-.head {
+.main {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.name {
+/* Label, model and marks on one line; 8px between the parts. */
+.nameLine {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
   min-width: 0;
 }
 
@@ -104,7 +106,7 @@
 }
 
 .model {
-  margin: 0;
+  min-width: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -112,15 +114,35 @@
   color: var(--text-fg-subtle);
 }
 
-.marks {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 .mark {
   display: inline-flex;
+}
+
+/* The live step while running, the result once settled: same line, so the row keeps its place. */
+.summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.summary[data-live] {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  color: var(--text-fg-muted);
+}
+
+/* Status and figures, right-aligned so they line up down the rows. */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
 }
 
 /* The status word with its mark: never colour alone. 8px beside the bare icon. */
@@ -133,6 +155,7 @@
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+  white-space: nowrap;
 }
 
 .stateIcon {
@@ -144,22 +167,9 @@
 }
 
 .progress {
-  margin-inline-start: auto;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg-muted);
-}
-
-.summary {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
 }
 
 .meta {
@@ -168,26 +178,24 @@
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-fg-muted);
 }
 
-/* Kit CardFooter without its divider, pushed to the tile's foot so the actions line up across columns.
-   Agent cards have no dividers. */
-.attempt > .footer {
-  margin-block: auto calc(-1 * var(--card-spacing));
-  margin-inline: calc(-1 * var(--card-spacing));
-  padding-block: var(--space-2) var(--card-spacing);
-  border-top: 0;
-}
-
-.others {
+.actions {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
-.toggle {
-  align-self: flex-start;
+/* Kit CardFooter without its divider, holding the fold line on the left: agent cards have no dividers.
+   Same insets as RunCost; 12 (space-3) above it, the card's own gap. */
+.card > .footer {
+  margin-block: 0 calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 /* Live region text: read by screen readers, never shown. */
@@ -200,15 +208,24 @@
   white-space: nowrap;
 }
 
-/* Stacked on a phone. 40rem is --grid-breakpoint-sm (container queries cannot read var()). */
+/* On a phone each row stacks: name and live line, then status and figures on one line, then actions.
+   40rem is --grid-breakpoint-sm (container queries cannot read var()). */
 @container parallel-attempts (max-width: 40rem) {
-  .grid {
+  .row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .attempt {
+  .row {
     transition: none;
   }
 }

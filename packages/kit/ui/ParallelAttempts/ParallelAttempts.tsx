@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { LucideByName } from "../Button/lucideName";
@@ -17,7 +17,6 @@ import motion from "../shared/motion.module.css";
 import {
   canDiscard,
   canPick,
-  columnsFor,
   metaText,
   nextFirst,
   pickedAnnouncement,
@@ -32,7 +31,7 @@ export type { ParallelAttempt, ParallelAttemptStatus, ParallelAttemptsProps } fr
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-type TileRole = "open" | "winner" | "other";
+type RowRole = "open" | "winner" | "other";
 
 interface LiveTrack {
   /** The status change set and pick this render was worked out for. They start as the first ones, so a first load is silent. */
@@ -42,7 +41,7 @@ interface LiveTrack {
   first: string | null;
   /** Live region text: only finished, failed and picked. */
   text: string;
-  /** Bumped on each live pick: the winner settles and the others fold from where they stood. */
+  /** Bumped on each live pick: the others start where they stood, then fade and fold in place. */
   settle: number;
 }
 
@@ -50,9 +49,9 @@ interface LiveTrack {
 type FocusTarget = { action: "undo" } | { action: "use"; id: string };
 
 /**
- * The same task run by several models or approaches side by side: watch them live, use one, and the
- * others fade and fold into one line you can open to pick again. Built on kit Button, Badge,
- * ShimmerText and the internal CardFooter, in Card sm's frame.
+ * The same task run by several models or approaches, one row each: watch them race, use one, and the
+ * others fade and fold in place into one line you can open to pick again. Built on kit Button,
+ * Badge and ShimmerText, in Card sm's frame with the internal CardFooter.
  */
 export function ParallelAttempts({
   title,
@@ -68,7 +67,6 @@ export function ParallelAttempts({
 }: ParallelAttemptsProps) {
   const labels = useKitLabels();
   const titleId = useId();
-  const othersId = useId();
   const baseId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
   const rootRefs = useMemo(() => mergeRefs<HTMLElement>(rootRef, ref), [ref]);
@@ -134,10 +132,11 @@ export function ParallelAttempts({
     onPick(id);
   };
 
-  const winner = pickedId ? attempts.find((attempt) => attempt.id === pickedId) : undefined;
-  const others = winner ? attempts.filter((attempt) => attempt !== winner) : attempts;
+  const others = pickedId ? attempts.filter((attempt) => attempt.id !== pickedId) : [];
+  const rowId = (attempt: ParallelAttempt) => `${baseId}-row-${attempts.indexOf(attempt)}`;
 
-  const tile = (attempt: ParallelAttempt, role: TileRole) => {
+  const row = (attempt: ParallelAttempt) => {
+    const role: RowRole = !pickedId ? "open" : attempt.id === pickedId ? "winner" : "other";
     // Ids from the attempt's place, so any id string stays a valid IDREF.
     const part = attempts.indexOf(attempt);
     const labelId = `${baseId}-label-${part}`;
@@ -145,63 +144,67 @@ export function ParallelAttempts({
     const discardId = `${baseId}-discard-${part}`;
     const percent = progressText(attempt);
     const meta = metaText(attempt);
-    // The check draws once when an attempt finishes in front of you; never on first load or after a pick moves it.
-    const draw = role === "open" && attempt.status === "done" && changed.has(attempt.id);
+    // The check draws once when an attempt finishes in front of you; never on first load.
+    const draw = attempt.status === "done" && changed.has(attempt.id);
     const showUse = role !== "winner" && canPick(attempt);
     const showDiscard = role !== "winner" && Boolean(onDiscard) && canDiscard(attempt, pickedId);
     const isFirst = live.first === attempt.id;
+    // Rows stay in place: after a pick the others fold where they stand, so the winner never moves sideways.
+    const shown = role !== "other" || open || settling;
     return (
       <li
         key={attempt.id}
-        className={cx(styles.attempt, role === "winner" && styles.winner, role === "other" && styles.other)}
+        id={rowId(attempt)}
+        className={cx(styles.item, motion.glide, shown && motion.glideOpen)}
         aria-labelledby={labelId}
         data-attempt={attempt.id}
         data-status={attempt.status}
         data-role={role}
       >
-        <div className={styles.head}>
-          <div className={styles.name}>
-            <h4 id={labelId} className={styles.label}>
-              {attempt.label}
-            </h4>
-            {attempt.model ? <p className={styles.model}>{attempt.model}</p> : null}
-          </div>
-          {role === "winner" || isFirst ? (
-            <span className={styles.marks}>
-              {isFirst ? (
-                <span className={cx(styles.mark, motion.fadeIn)} data-first="">
-                  <Badge size="sm" appearance="outline" tone="neutral">
-                    {labels.attemptFirst}
-                  </Badge>
-                </span>
+        <div className={motion.glideInner}>
+          <div className={cx(styles.row, role === "winner" && styles.winner, role === "other" && styles.other)}>
+            <div className={styles.main}>
+              <div className={styles.nameLine}>
+                <h4 id={labelId} className={styles.label}>
+                  {attempt.label}
+                </h4>
+                {attempt.model ? <span className={styles.model}>{attempt.model}</span> : null}
+                {isFirst ? (
+                  <span className={cx(styles.mark, motion.fadeIn)} data-first="">
+                    <Badge size="sm" appearance="outline" tone="neutral">
+                      {labels.attemptFirst}
+                    </Badge>
+                  </span>
+                ) : null}
+                {role === "winner" ? (
+                  <span className={styles.mark} data-picked="">
+                    <Badge size="sm" tone="success" icon="Check">
+                      {labels.attemptPicked}
+                    </Badge>
+                  </span>
+                ) : null}
+              </div>
+              {/* While running, the summary is the live step; once settled, it is the result, in place. */}
+              {attempt.summary ? (
+                <p className={styles.summary} data-live={attempt.status === "running" ? "" : undefined}>
+                  {attempt.summary}
+                </p>
               ) : null}
-              {role === "winner" ? (
-                <span className={styles.mark} data-picked="">
-                  <Badge size="sm" tone="success" icon="Check">
-                    {labels.attemptPicked}
-                  </Badge>
-                </span>
-              ) : null}
-            </span>
-          ) : null}
-        </div>
+            </div>
 
-        <p className={styles.state} data-status={attempt.status}>
-          <AgentStatusIcon status={attempt.status} className={cx(styles.stateIcon, draw && motion.strokeDraw)} />
-          {attempt.status === "running" ? <ShimmerText size="sm">{labels.running}</ShimmerText> : null}
-          {attempt.status === "done" ? <span>{labels.runDone}</span> : null}
-          {attempt.status === "failed" ? <span>{labels.runFailed}</span> : null}
-          {percent ? <span className={styles.progress}>{percent}</span> : null}
-        </p>
+            <div className={styles.side}>
+              <p className={styles.state} data-status={attempt.status}>
+                <AgentStatusIcon status={attempt.status} className={cx(styles.stateIcon, draw && motion.strokeDraw)} />
+                {attempt.status === "running" ? <ShimmerText size="sm">{labels.running}</ShimmerText> : null}
+                {attempt.status === "done" ? <span>{labels.runDone}</span> : null}
+                {attempt.status === "failed" ? <span>{labels.runFailed}</span> : null}
+                {percent ? <span className={styles.progress}>{percent}</span> : null}
+              </p>
+              {meta ? <p className={styles.meta}>{meta}</p> : null}
+            </div>
 
-        {attempt.summary ? <p className={styles.summary}>{attempt.summary}</p> : null}
-        {meta ? <p className={styles.meta}>{meta}</p> : null}
-
-        {showUse || showDiscard || role === "winner" ? (
-          <CardFooter
-            className={styles.footer}
-            end={
-              <>
+            {showUse || showDiscard || role === "winner" ? (
+              <div className={styles.actions}>
                 {showDiscard ? (
                   <Button size="sm" appearance="ghost" mode="neutral" id={discardId} aria-labelledby={`${discardId} ${labelId}`} onClick={() => onDiscard?.(attempt.id)}>
                     {labels.discard}
@@ -226,15 +229,13 @@ export function ParallelAttempts({
                     {labels.useThisOne}
                   </Button>
                 ) : null}
-              </>
-            }
-          />
-        ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
       </li>
     );
   };
-
-  const columns = (count: number) => ({ "--attempt-columns": columnsFor(count) }) as CSSProperties;
 
   return (
     <section
@@ -251,40 +252,26 @@ export function ParallelAttempts({
         </h3>
       </header>
 
-      {winner ? (
-        <>
-          <ul key={live.settle} className={cx(styles.list, live.settle > 0 && motion.fadeIn)} data-winner="">
-            {tile(winner, "winner")}
-          </ul>
-          {others.length ? (
-            <div className={styles.others}>
-              <Button
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                className={styles.toggle}
-                iconEnd={open ? "ChevronUp" : "ChevronDown"}
-                aria-expanded={open}
-                aria-controls={othersId}
-                onClick={() => setOpen((value) => !value)}
-              >
-                {open ? labels.showLess : labels.otherAttempts(others.length)}
-              </Button>
-              <div id={othersId} className={cx(motion.glide, (open || settling) && motion.glideOpen)} data-open={open ? "" : undefined}>
-                <div className={motion.glideInner}>
-                  <ul className={cx(styles.grid, !settling && styles.faded)} style={columns(others.length)}>
-                    {others.map((attempt) => tile(attempt, "other"))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </>
-      ) : (
-        <ul className={styles.grid} style={columns(attempts.length)}>
-          {attempts.map((attempt) => tile(attempt, "open"))}
-        </ul>
-      )}
+      <ul className={cx(styles.list, pickedId && !settling && styles.faded)}>{attempts.map(row)}</ul>
+
+      {others.length ? (
+        <CardFooter
+          className={styles.footer}
+          start={
+            <Button
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              iconEnd={open ? "ChevronUp" : "ChevronDown"}
+              aria-expanded={open}
+              aria-controls={others.map(rowId).join(" ")}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? labels.showLess : labels.otherAttempts(others.length)}
+            </Button>
+          }
+        />
+      ) : null}
 
       {/* One polite region: only finished, failed and picked, on live changes. Never progress or first load. */}
       <span className={styles.srOnly} role="status">
