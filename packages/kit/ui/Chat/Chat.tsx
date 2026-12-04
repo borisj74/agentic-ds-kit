@@ -704,10 +704,12 @@ export function Chat({
   });
 
   // The model chip truncates in a tight toolbar; only then does the kit Tooltip show the full name.
-  // The button's accessible name always carries it (ModelPicker's label).
+  // The button's accessible name always carries it (ModelPicker's label). While the menu is open
+  // the Tooltip steps aside, so the name doesn't show twice.
   const currentModel = models?.find((item) => item.id === model);
   const modelRef = useRef<HTMLDivElement>(null);
   const [modelCut, setModelCut] = useState(false);
+  const [modelOpen, setModelOpen] = useState(false);
   useEffect(() => {
     const picker = modelRef.current;
     const button = picker?.querySelector("button");
@@ -715,10 +717,17 @@ export function Chat({
     const measure = () =>
       setModelCut([...button.querySelectorAll("span")].some((span) => span.scrollWidth > span.clientWidth + 1));
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(button);
-    return () => observer.disconnect();
+    const expanded =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => setModelOpen(button.getAttribute("aria-expanded") === "true"));
+    expanded?.observe(button, { attributes: true, attributeFilter: ["aria-expanded"] });
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    resized?.observe(button);
+    return () => {
+      expanded?.disconnect();
+      resized?.disconnect();
+    };
   }, [currentModel?.name]);
 
   // Send turns into Stop (and back) with a short crossfade, only on a live change.
@@ -948,7 +957,7 @@ export function Chat({
             />
           ) : null}
           {models ? (
-            <Tooltip content={currentModel?.name ?? ""} disabled={!modelCut} className={styles.model}>
+            <Tooltip content={currentModel?.name ?? ""} disabled={!modelCut || modelOpen} className={styles.model}>
               <ModelPicker
                 ref={modelRef}
                 size="sm"

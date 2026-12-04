@@ -6,23 +6,11 @@ import type { ChatAttachment, ChatComposerMode, ChatMessage, PickerModel } from 
 import doc from "./ChatDoc.module.css";
 import { DemoActions } from "./DemoActions";
 
+// One vendor, one context window: neither tells the models apart, so the menu leaves them out.
 const MODELS: PickerModel[] = [
-  {
-    id: "haiku",
-    name: "Claude Haiku 5.5",
-    vendor: "Anthropic",
-    description: "Fastest, lowest cost",
-    contextWindow: "200K",
-  },
-  {
-    id: "sonnet",
-    name: "Claude Sonnet 5.5",
-    vendor: "Anthropic",
-    description: "Balanced default",
-    contextWindow: "200K",
-    recommended: true,
-  },
-  { id: "opus", name: "Claude Opus 5.5", vendor: "Anthropic", description: "Deepest reasoning", contextWindow: "200K" },
+  { id: "haiku", name: "Claude Haiku 5.5", description: "Fastest, lowest cost" },
+  { id: "sonnet", name: "Claude Sonnet 5.5", description: "Balanced speed and depth", recommended: true },
+  { id: "opus", name: "Claude Opus 5.5", description: "Deepest reasoning" },
 ];
 
 const COMMANDS = [

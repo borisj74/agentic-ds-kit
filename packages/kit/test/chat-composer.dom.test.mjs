@@ -49,6 +49,7 @@ function installDom() {
     KeyboardEvent: window.KeyboardEvent,
     MouseEvent: window.MouseEvent,
     PointerEvent: window.PointerEvent ?? window.MouseEvent,
+    MutationObserver: window.MutationObserver,
     getComputedStyle: window.getComputedStyle.bind(window),
     requestAnimationFrame: (callback) => setTimeout(callback, 0),
     cancelAnimationFrame: (id) => clearTimeout(id),
@@ -325,7 +326,7 @@ describe("Chat composer keys and live changes", { skip }, () => {
     assert.ok([...container.querySelectorAll("form button")].some((button) => button.textContent.trim() === "Stop"));
   });
 
-  test("the model chip's name is always the full model name; the Tooltip shows it only when cut off", async () => {
+  test("the model chip's name is always the full model name; the Tooltip shows it only when cut off and the menu is closed", async () => {
     const models = [{ id: "s", name: "Claude Sonnet 5.5" }];
     const proto = window.Element.prototype;
     const modelButton = (container) => container.querySelector('form button[aria-haspopup="menu"]');
@@ -349,6 +350,10 @@ describe("Chat composer keys and live changes", { skip }, () => {
       const cut = await mount(h(Chat, { messages: [], models, model: "s" }));
       assert.equal(nameOf(cut.container), "Model: Claude Sonnet 5.5");
       assert.equal(await focusModel(cut.container), "Claude Sonnet 5.5");
+      await act(async () => modelButton(cut.container).focus());
+      await act(async () => modelButton(cut.container).click());
+      assert.equal(modelButton(cut.container).getAttribute("aria-expanded"), "true");
+      assert.ok(document.querySelector('[role="tooltip"]') === null, "the Tooltip steps aside while the menu is open");
     } finally {
       Object.defineProperty(proto, "scrollWidth", scroll);
       Object.defineProperty(proto, "clientWidth", client);
