@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { LucideByName } from "../Button/lucideName";
+import { Tooltip } from "../Tooltip";
 import type { SegmentedControlItem, SegmentedControlProps } from "./SegmentedControl.types";
 import { cx } from "../shared/cx";
 import styles from "./SegmentedControl.module.css";
@@ -92,7 +93,7 @@ export function SegmentedControl({
       {items.map((item) => {
         const checked = item.value === selected;
         const itemDisabled = disabled || Boolean(item.disabled);
-        return (
+        const segment = (
           <button
             key={item.value}
             ref={(node) => {
@@ -111,6 +112,14 @@ export function SegmentedControl({
             <LucideByName name={item.icon} size={ICON_SIZE[size]} className={styles.icon} />
             <span>{item.label}</span>
           </button>
+        );
+        // Optional hint: a kit Tooltip around the segment, shown on hover and on keyboard focus.
+        return item.tooltip ? (
+          <Tooltip key={item.value} content={item.tooltip} className={styles.tip}>
+            {segment}
+          </Tooltip>
+        ) : (
+          segment
         );
       })}
     </div>

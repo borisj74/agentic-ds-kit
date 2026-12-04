@@ -31,8 +31,10 @@
         "value": "string",
         "label": "string",
         "icon": "KitIcon?",
-        "disabled": "boolean?"
-      }
+        "disabled": "boolean?",
+        "tooltip": "string?"
+      },
+      "note": "tooltip is an optional short hint in a kit Tooltip around that segment, shown on hover and on keyboard focus; the label stays the radio's name. Omit it and the segment renders as before."
     },
     "value": {
       "type": "string",
@@ -103,6 +105,7 @@
       "Arrow keys, Home, and End move selection and focus, skipping disabled segments",
       "Disabled segments stay visible and are not selectable",
       "focus-visible kit ring",
+      "An item's optional tooltip is a kit Tooltip that opens on hover and on keyboard focus and describes that segment while open",
       "The old thumb fades out while the new one fades in, in place (opacity only). No motion under prefers-reduced-motion"
     ]
   },

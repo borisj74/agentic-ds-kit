@@ -70,6 +70,7 @@ const AGENT_IDS = new Set([
   "taskbrief",
   "terminalstream",
   "knowledgesources",
+  "toolconnections",
   "thinkinganimation",
   "toolcallcard",
   "tracewaterfall",

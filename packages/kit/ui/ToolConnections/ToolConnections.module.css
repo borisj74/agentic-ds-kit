@@ -1,0 +1,315 @@
+/* ToolConnections: a small kit Card (one even padding, --space-4) with a title and one flat list,
+   one row per tool. No header or footer rule; only the lines between rows. */
+
+.inner {
+  /* Under 16rem of card width the switch drops under the name (container query below). */
+  container: toolconnections / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+  min-height: var(--control-height-sm);
+}
+
+/* Test all keeps to the right; its button (and its hover fill) ends on the switches' edge, so the fill
+   never crowds the card edge. Its wrapper eases its width when the words change (useWidthEase). */
+.testAll {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lines between rows, and between a row and a group. */
+.list > li + li {
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+/* The 28px slot (no token; one --space-6 plus one --space-1, on the 4px grid), then name and detail,
+   then the switch (or Reconnect) and the optional menu. 12 beside the tile. */
+.row {
+  --tc-slot: calc(var(--space-6) + var(--space-1));
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-md);
+  min-width: 0;
+  padding: var(--space-inset-md) 0;
+}
+
+.mark {
+  display: flex;
+  flex-shrink: 0;
+  width: var(--tc-slot);
+  height: var(--tc-slot);
+}
+
+/* Neutral tile, framed like an outline neutral kit Button (control border, line colour, control radius,
+   xs shadow), so a logo keeps its own colours on it. */
+.tile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--border-control) solid var(--line);
+  border-radius: var(--radius-control-md);
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.tile > svg,
+.tileImage {
+  display: block;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  object-fit: contain;
+}
+
+.avatarSlot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The error note takes the detail line's place, in danger text. */
+.note {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--status-danger-text);
+  overflow-wrap: anywhere;
+}
+
+/* The status dot right after the name: an 8px dot, or the kit Spinner (12) while testing. */
+.dotSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.dotCell {
+  width: var(--space-3);
+  height: var(--space-3);
+  place-items: center;
+}
+
+.dot {
+  display: block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.dotSuccess {
+  background: var(--status-success);
+}
+
+.dotDanger {
+  background: var(--status-danger);
+}
+
+.ring {
+  color: var(--icon-muted);
+}
+
+/* Off: no dot, and the logo and name dim. */
+.rowOff .mark,
+.rowOff .name {
+  opacity: var(--opacity-muted);
+}
+
+/* A group's rows while the connection is broken: dimmed, switch locked and pointing to the group's note. */
+.rowLocked .mark,
+.rowLocked .text {
+  opacity: var(--opacity-muted);
+}
+
+.end {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.switch {
+  display: inline-flex;
+}
+
+/* A connection with several tools: a quiet small label above its rows, not a panel. */
+.group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-inset-md);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+}
+
+.groupText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupLabel {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A row that was just connected rises in after its height opens (useArrivalGlide). */
+.rowArrived[data-arrived] > * {
+  animation: kit-tool-connections-rise var(--motion-enter-duration)
+    var(--motion-enter-easing) both;
+  animation-delay: calc(
+    var(--arrival-index, 0) * var(--motion-duration-200) +
+      var(--motion-duration-200)
+  );
+}
+
+@keyframes kit-tool-connections-rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+  }
+}
+
+/* Connect a tool: its own line under the list, after a line like the ones between rows. */
+.connect {
+  display: flex;
+  padding-top: var(--space-inset-md);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+/* The footer: CardFooter with no divider (the agent-card rule), one even inset under the list. */
+.inner .footer {
+  padding: var(--space-inset-md) 0 0;
+  border-top: 0;
+}
+
+.statusLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+/* The shimmering line keeps the footer's caption size and muted colour, so the footer doesn't grow
+   or wrap when it settles. Two classes, so it wins over ShimmerText's own size. */
+.statusLine .shimmer {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Very narrow (under 16rem of card width, four --space-16; no grid token that small): the switch or
+   Reconnect drops under the name, on the text column, so it stays fully visible. */
+@container toolconnections (max-width: 15.99rem) {
+  .row {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .text {
+    flex-basis: calc(100% - var(--tc-slot) - var(--space-inline-md));
+  }
+
+  .end {
+    margin-inline-start: calc(var(--tc-slot) + var(--space-inline-md));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowArrived[data-arrived] > * {
+    animation: none;
+  }
+}

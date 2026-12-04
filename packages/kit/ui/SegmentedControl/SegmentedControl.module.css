@@ -102,7 +102,13 @@
   width: 100%;
 }
 
-.fullWidth .item {
+.fullWidth .item,
+.fullWidth .tip {
   flex: 1 1 0;
   min-width: max-content;
+}
+
+/* A segment with a tooltip sits in the Tooltip's wrapper; in fullWidth the segment fills it. */
+.fullWidth .tip > .item {
+  flex: 1 1 auto;
 }

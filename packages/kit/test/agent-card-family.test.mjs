@@ -28,6 +28,7 @@ let PermissionRequest;
 let RedactionPreview;
 let AgentCheckpoints;
 let ParallelAttempts;
+let ToolConnections;
 
 before(async () => {
   const React = await import("react");
@@ -43,6 +44,7 @@ before(async () => {
   ({ RedactionPreview } = await import("../dist/ui/RedactionPreview/RedactionPreview.js"));
   ({ AgentCheckpoints } = await import("../dist/ui/AgentCheckpoints/AgentCheckpoints.js"));
   ({ ParallelAttempts } = await import("../dist/ui/ParallelAttempts/ParallelAttempts.js"));
+  ({ ToolConnections } = await import("../dist/ui/ToolConnections/ToolConnections.js"));
 });
 
 const noop = () => {};
@@ -197,5 +199,16 @@ describe("agent card family", () => {
     const picked = h(ParallelAttempts, { title: "Summarise", attempts, defaultPicked: "a", onPick: noop });
     is(button(picked, "Undo"), "ghost", "neutral");
     assert.equal(solidPrimaries(picked), 0);
+  });
+  test("ToolConnections: Reconnect outline neutral sm, no solid primary, no footer", () => {
+    const tools = [{ id: "t", name: "Send email", permission: "ask" }];
+    const connections = [
+      { id: "a", name: "Gmail", status: "connected", tools },
+      { id: "b", name: "Slack", status: "error", error: "Token expired", tools },
+    ];
+    const out = h(ToolConnections, { connections, onPermissionChange: noop, onTest: noop, onReconnect: noop });
+    is(button(out, "Reconnect"), "outline", "neutral");
+    assert.equal(solidPrimaries(out), 0);
+    assert.doesNotMatch(out, /<footer/, "no footer rule");
   });
 });

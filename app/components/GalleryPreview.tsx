@@ -57,6 +57,8 @@ import { RunningNow } from "agentic-ds-kit";
 import { ScheduledRuns } from "agentic-ds-kit";
 import { TerminalStream } from "agentic-ds-kit";
 import { KnowledgeSources } from "agentic-ds-kit";
+import { ToolConnections } from "agentic-ds-kit";
+import { GitHubLogo, SlackLogo } from "./logos";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
@@ -323,6 +325,20 @@ export function GalleryPreview({ id }: { id: string }) {
               { id: "b", name: "docs.example.com", type: "site", status: "indexing", progress: 64, count: 142 },
               { id: "c", name: "scan-2019.pdf", type: "file", status: "failed", error: "Scanned PDF has no text layer" },
             ]}
+          />
+        </Stage>
+      );
+    case "toolconnections":
+      return (
+        <Stage variant="wide">
+          <ToolConnections
+            connections={[
+              { id: "a", name: "GitHub", logo: <GitHubLogo />, status: "connected", tools: [{ id: "r", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
+              { id: "b", name: "Slack", logo: <SlackLogo />, status: "error", error: "Token expired", tools: [{ id: "p", name: "Post messages", permission: "ask" }] },
+            ]}
+            onPermissionChange={noop}
+            onTest={noop}
+            onReconnect={noop}
           />
         </Stage>
       );
