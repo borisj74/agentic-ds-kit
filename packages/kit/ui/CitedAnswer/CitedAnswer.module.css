@@ -147,32 +147,44 @@
   background-color: var(--bg-control-hover);
 }
 
-/* Overlapping site icons at the toggle's start. Each has a 2px surface ring so the edges read. */
+/* Source marks at the toggle's start: one neutral letter tile per site, all alike, 2px apart, no
+   overlap and no ring. */
 .faces {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-px);
 }
 
 .face {
   display: inline-flex;
+}
+
+/* Same subtle fill and muted letter on every mark. */
+.faces .markTile {
+  color: var(--text-fg-muted);
+}
+
+/* The rest of the sites: a lighter tile with a surface ring, so it reads apart from the marks. */
+.moreMarks {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-5);
+  height: var(--space-5);
+  padding-inline: var(--space-1);
+  background-color: var(--bg-subtle);
   border-radius: var(--radius-sm);
   box-shadow: 0 0 0 var(--border-width-medium) var(--bg-surface);
-  transition: transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-overline-xs);
+  font-weight: var(--type-weight-label);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Each icon overlaps the one before by 4 of its 20px (a fifth; 25% would be off the 2px grid). */
-.face + .face {
-  margin-inline-start: calc(var(--space-1) * -1);
-}
-
-/* On pill hover the icons fan out a little around the middle one; no layout moves. */
-.toggle:hover .face,
-.toggle:focus-visible .face {
-  transform: translateX(calc(var(--cited-fan) * var(--space-1))) rotate(calc(var(--cited-fan) * 6deg));
-}
-
-/* Every site tile keeps a hairline edge. A favicon sits on the neutral tray; a letter tile takes its
-   site's Avatar tone (siteTones), so neighbours never match. */
+/* Hover card and trail page rows: one material for every site, a neutral tile with a hairline,
+   whether it holds a favicon or a letter. */
 .siteIcon {
   display: inline-flex;
   flex-shrink: 0;
@@ -563,16 +575,10 @@
     transition: none;
   }
 
-  .toggle:hover .face,
-  .toggle:focus-visible .face {
-    transform: none;
-  }
-
   .toggle,
   .mark,
   .cited,
   .source,
-  .face,
   .chevron {
     transition: none;
   }

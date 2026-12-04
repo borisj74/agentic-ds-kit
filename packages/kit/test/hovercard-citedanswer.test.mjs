@@ -207,7 +207,8 @@ describe("CitedAnswer citation hover card and source stack", { skip }, () => {
     assert.match(html, />3 sources · 1 missing</);
     assert.match(html, /inert=""[^>]*><div[^>]*><div[^>]*><span[^>]*aria-hidden="true"><\/span><ol id="[^"]+-sources"/, "closed list mounted and inert, gliding fill first");
     assert.match(html, /<mark[^>]*>prorated by the day<\/mark>/);
-    assert.match(html, /<img[^>]*src="\/favicon.svg"/);
+    assert.match(html, /<img[^>]*src="\/favicon.svg"/, "the hover card keeps the favicon");
+    assert.doesNotMatch(html.slice(html.indexOf("aria-expanded")), /<img/, "the toggle's marks never show a favicon");
   });
 
   test("KitLabelsProvider rewords the pill", () => {
@@ -334,19 +335,17 @@ describe("CitedAnswer web search trail", { skip }, () => {
 describe("CitedAnswer site tiles and sources toggle", { skip }, () => {
   const sites = ["alpha.example", "beta.example", "gamma.example", "delta.example", "eps.example", "zeta.example"];
   const letterCites = sites.map((site, index) => ({ id: String(index + 1), title: `Page ${index + 1}`, href: `https://${site}/a`, origin: site }));
-  const tintsIn = (html, start) => {
-    const part = html.slice(html.indexOf(start));
-    return [...part.matchAll(/class="[^"]*(tint\w+)[^"]*"/g)].map((match) => match[1]);
-  };
 
-  test("letter tiles take a tone and neighbours never share one; the same input gives the same tones", () => {
-    const element = h(CitedAnswer, { content: "One[1] two[2] three[3] four[4] five[5] six[6].", citations: letterCites });
-    const html = renderToStaticMarkup(element);
-    const tints = tintsIn(html, "aria-expanded").slice(0, 4);
-    assert.equal(tints.length, 4);
-    assert.ok(!tints.includes("tintNeutral"), "letter tiles are not grey");
-    for (let i = 1; i < tints.length; i += 1) assert.notEqual(tints[i], tints[i - 1], `tile ${i} matches its neighbour`);
-    assert.deepEqual(tintsIn(renderToStaticMarkup(element), "aria-expanded").slice(0, 4), tints, "stable across renders");
+  test("source marks: neutral letter tiles, no favicon, at most 4 then +N", () => {
+    const withIcons = letterCites.map((cite, index) => (index === 0 ? { ...cite, favicon: "/favicon.svg" } : cite));
+    const html = renderToStaticMarkup(h(CitedAnswer, { content: "One[1] two[2] three[3] four[4] five[5] six[6].", citations: withIcons }));
+    const toggle = html.slice(html.indexOf("aria-expanded"), html.indexOf("6 sources"));
+    const tints = [...toggle.matchAll(/class="[^"]*(tint[A-Za-z]+)[^"]*"/g)].map((match) => match[1]);
+    assert.deepEqual(tints, ["tintNeutral", "tintNeutral", "tintNeutral", "tintNeutral"]);
+    assert.doesNotMatch(toggle, /<img/);
+    assert.match(toggle, />\+2</);
+    const four = renderToStaticMarkup(h(CitedAnswer, { content: "One[1].", citations: letterCites.slice(0, 4) }));
+    assert.doesNotMatch(four, />\+\d+</, "no +N at four sites");
   });
 
   test("with a trail the sources toggle is left out; marks still open the list", async () => {

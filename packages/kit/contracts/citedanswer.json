@@ -31,7 +31,7 @@
     "citations": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a letter tile from the origin host in an Avatar tone picked from the site, never the same as the tile beside it). A missing mark reads \"[n] missing\" and the list opens on first render."
+      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL, shown in the hover card only (else a neutral letter tile from the origin host). The toggle's source marks never use favicon: one neutral letter tile per site, all alike, 2px apart, at most 4 then a lighter \"+N\" tile. A missing mark reads \"[n] missing\" and the list opens on first render."
     },
     "author": {
       "type": "string",
@@ -122,13 +122,13 @@
     "element": "article",
     "requirements": [
       "marks are buttons named \"Source N: title\" (\"Source N: missing, title\" when missing), with a 24px hit area. Hover or focus opens a HoverCard with the site, title and passage, the cited words marked; Enter and Space toggle it, Escape closes it. A mouse click (or a second tap) opens the list and moves focus to the source",
-      "the sources toggle (left out when a trail is shown) is a button with aria-expanded and aria-controls, a quiet text row flush with the answer: no frame or fill at rest, a hover fill and the focus ring. Its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative",
+      "the sources toggle (left out when a trail is shown) is a button with aria-expanded and aria-controls, a quiet text row flush with the answer: no frame or fill at rest, a hover fill and the focus ring. Its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative. It and the trail summary are CitedAnswer's own button, not kit Button: kit Button takes text only, and these rows hold the source marks, the ShimmerText running label and the BlurCrossfade swap",
       "external source links say they open a new tab",
       "a missing source is said in text (\"[n] missing\", \"Missing: title\"), not colour alone",
       "loading uses kit ShimmerText; error is role=alert",
       "the clicked source stays tinted until another mark is clicked. One decorative fill (the shared gliding highlight, aria-hidden) glides between source rows: it follows the row under the pointer, else the row whose mark is pointed at or focused, else the clicked row; the mark glows with it. A missing row keeps its danger tint",
       "a missing source keeps its danger tint when its mark is clicked, so the warning stays visible",
-      "the list glides open with rows rising in turn and the pill's icons fan on hover; under prefers-reduced-motion it all shows and hides with no motion",
+      "the list glides open with rows rising in turn; under prefers-reduced-motion it all shows and hides with no motion",
       "trail: the summary pill is a button with aria-expanded and aria-controls; the steps are kit AgentTrail (list, header={false}, an ordered list) and the pages read are an ordered list of real links that say they open a new tab",
       "trail: the running step is said once per step through one aria-live=polite line, never per tick; the pill label crossfades (BlurCrossfade) from the running step (ShimmerText) to the summary",
       "trail: only live changes move (steps, pages and site icons rise in, a finished step draws its check); a first render and prefers-reduced-motion are still"

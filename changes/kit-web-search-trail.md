@@ -7,7 +7,7 @@
 ### Changed
 
 - **CitedAnswer sources toggle is a quiet text row.** No border or fill at rest, a hover fill and the focus ring, flush with the answer text; site icons, count and chevron sit in one row, 8px apart. With a `trail` the toggle is left out, since the summary line already counts the sources; citation marks still open the list.
-- **CitedAnswer letter tiles take distinct colours.** A site without a favicon gets an Avatar tone picked from its name, never the same as the tile beside it, and stable across renders. Favicons are unchanged. Each icon in a stack keeps a 2px surface ring.
+- **CitedAnswer source marks are neutral letter tiles.** The toggle shows one small tile per site with the site's first letter, the same subtle fill and muted letter for all, 2px apart with no overlap, ring or hover fan. Past four sites a lighter "+N" tile with a surface ring counts the rest. The marks no longer show `favicon`; it stays in the citation hover card and the trail's page rows.
 
 ### Fixed
 
