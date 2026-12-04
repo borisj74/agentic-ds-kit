@@ -14,7 +14,7 @@ const TOKEN_EXPIRED = "Token expired";
 // Example tools, each with its SVGL logo (app/components/logos).
 const START: ToolConnection[] = [
   { id: "github", name: "GitHub", logo: <GitHubLogo />, status: "connected", tools: [{ id: "repos", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
-  { id: "slack", name: "Slack", logo: <SlackLogo />, status: "connected", tools: [{ id: "post", name: "Post messages", description: "Reply in threads it is asked about", permission: "ask" }] },
+  { id: "slack", name: "Slack", logo: <SlackLogo />, status: "connected", tools: [{ id: "post", name: "Post messages", description: "Reply when mentioned in a thread", permission: "ask" }] },
   { id: "figma", name: "Figma", logo: <FigmaLogo />, status: "connected", tools: [{ id: "files", name: "Files", description: "Read design files and comments", permission: "allow" }] },
   { id: "linear", name: "Linear", logo: <LinearLogo />, status: "connected", tools: [{ id: "issues", name: "Issues", description: "Create and update issues", permission: "ask" }] },
   { id: "notion", name: "Notion", logo: <NotionLogo />, status: "connected", tools: [{ id: "pages", name: "Pages", description: "Search the team wiki", permission: "off" }] },

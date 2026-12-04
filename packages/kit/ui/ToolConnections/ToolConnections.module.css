@@ -4,6 +4,9 @@
 .inner {
   /* Under 16rem of card width the switch drops under the name (container query below). */
   container: toolconnections / inline-size;
+  /* Ghost sm Button's inline padding (Button: --space-3 plus the control border). Test all and Connect
+     a tool pull out by it, so their words and icon sit on the list's edges; only the hover fill reaches past. */
+  --tc-ghost-inset: calc(var(--space-3) + var(--border-control));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -17,12 +20,14 @@
   min-height: var(--control-height-sm);
 }
 
-/* Test all keeps to the right; its wrapper eases its width when the words change (useWidthEase). */
+/* Test all keeps to the right, its words ending on the switches' edge; its wrapper eases its width
+   when the words change (useWidthEase). */
 .testAll {
   display: inline-flex;
   flex-shrink: 0;
   justify-content: flex-end;
   overflow: hidden;
+  margin-inline-end: calc(-1 * var(--tc-ghost-inset));
 }
 
 .title {
@@ -255,6 +260,11 @@
   display: flex;
   padding-top: var(--space-inset-md);
   border-top: var(--border-divider) solid var(--border-faint);
+}
+
+/* Its + lines up with the logo tiles and the footer tick. */
+.connect > * {
+  margin-inline-start: calc(-1 * var(--tc-ghost-inset));
 }
 
 /* The footer: CardFooter with no divider (the agent-card rule), one even inset under the list. */
