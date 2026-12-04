@@ -11006,7 +11006,7 @@
         "logo": {
           "type": "slot",
           "required": false,
-          "note": "Per connection: the app's own logo (an inline SVG or element) in the 28px slot on a neutral tile, in its own colours. Decorative (aria-hidden); the name stays the accessible name. Without it: icon (an image URL) on the tile, then initials in a square Avatar."
+          "note": "Per connection: the app's own logo (an inline SVG or element) in the 28px slot on a neutral tile framed like an outline neutral Button (control border, radius and xs shadow), in its own colours. Decorative (aria-hidden); the name stays the accessible name. Without it: icon (an image URL) on the tile, then initials in a square Avatar."
         },
         "status": {
           "type": "enum",
