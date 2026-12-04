@@ -158,17 +158,17 @@ describe("Accordion behaviour", { skip }, () => {
     const buttons = container.querySelectorAll("button");
     buttons[1].focus();
     await press("ArrowDown");
-    assert.equal(document.activeElement, buttons[3]);
+    assert.ok(document.activeElement === buttons[3]);
     await press("ArrowDown");
-    assert.equal(document.activeElement, buttons[0]);
+    assert.ok(document.activeElement === buttons[0]);
     await press("ArrowUp");
-    assert.equal(document.activeElement, buttons[3]);
+    assert.ok(document.activeElement === buttons[3]);
     await press("ArrowRight");
     assert.equal(expanded(container)[3], "true");
     await press("ArrowLeft");
     assert.equal(expanded(container)[3], "false");
     await press("Home");
-    assert.equal(document.activeElement, buttons[0]);
+    assert.ok(document.activeElement === buttons[0]);
   });
 });
 
