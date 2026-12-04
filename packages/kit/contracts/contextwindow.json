@@ -87,7 +87,7 @@
   },
   "tokens": [
     "bg.surface",
-    "bg.subtle",
+    "bg.tray",
     "line.default",
     "line.strong",
     "text.fg",

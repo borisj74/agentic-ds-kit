@@ -66,15 +66,15 @@
 }
 
 /* Stacked bar: one flex child per segment; grows on transform-free flex, values update instantly.
-   A pill track with a hairline edge; a surface-coloured hairline splits the segments. */
+   A pill track with no edge: the empty part is a plain tray fill, so the full length still shows.
+   A surface-coloured hairline splits the segments. */
 .bar {
   box-sizing: border-box;
   display: flex;
   height: var(--space-2);
   overflow: hidden;
-  border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-tray);
 }
 
 .segment {
@@ -114,11 +114,12 @@
   background-color: var(--line-default);
 }
 
+/* Limit unknown: the same muted track with no fill; the words say why. */
 .unknownBar {
   box-sizing: border-box;
   height: var(--space-2);
-  border: var(--border-width-thin) dashed var(--line-strong);
   border-radius: var(--radius-pill);
+  background-color: var(--bg-tray);
 }
 
 .legend {
