@@ -100,7 +100,7 @@
     "onRetry": {
       "type": "function",
       "required": false,
-      "note": "status error: Try again, the solid primary. Falls back to onSend."
+      "note": "status error: Try again, outline neutral. Falls back to onSend."
     },
     "layout": {
       "type": "enum",

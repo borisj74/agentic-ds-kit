@@ -135,19 +135,20 @@
     "status.successText",
     "icon.success",
     "icon.danger",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "space.2",
     "space.3",
     "space.4",
-    "space.5",
     "type.size.body",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.heading",
     "type.weight.label",
     "type.family.mono",
-    "motion.fast"
+    "motion.fast",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "article",

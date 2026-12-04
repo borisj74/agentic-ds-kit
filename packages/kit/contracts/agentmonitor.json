@@ -113,7 +113,7 @@
     "onStart": {
       "type": "function",
       "required": false,
-      "note": "Idle: Start run (outline primary)."
+      "note": "Idle: Start run (outline neutral)."
     },
     "onPause": {
       "type": "function",
@@ -123,7 +123,7 @@
     "onResume": {
       "type": "function",
       "required": false,
-      "note": "Paused: Resume (outline primary)."
+      "note": "Paused: Resume (outline neutral)."
     },
     "onCancel": {
       "type": "function",
@@ -162,7 +162,6 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -170,7 +169,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -190,7 +188,11 @@
     "icon.success",
     "type.size.title",
     "type.size.uiLg",
-    "motion.normal"
+    "motion.normal",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",
@@ -210,7 +212,7 @@
     "Do not invent a local AgentMonitor, RunCard, or AgentStatusCard",
     "Do not rebuild the approval UI; pass pendingAction",
     "Do not end a run without the Stop run confirmation; pass onStop",
-    "Only one solid primary: Approve, Resume or Start run, never two",
+    "Only one solid primary, the pending Approve; run actions are outline or ghost",
     "Do not use raw hex"
   ],
   "snippet": "<AgentMonitor name=\"Refactor billing service\" meta=\"claude-code · acme-demo\" status=\"running\" headline=\"Editing src/billing/invoice.ts\" headlineNote=\"step 6\" elapsed=\"02:14\" cost=\"$0.42\" steps={steps} axis={[\"0:00\", \"2:14\"]} onSelectStep={setStepId} />"

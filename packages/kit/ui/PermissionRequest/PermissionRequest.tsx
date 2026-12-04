@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { LucideByName } from "../Button/lucideName";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -198,7 +199,7 @@ export function PermissionRequest({
           <CircleX size={16} strokeWidth={ICON_STROKE} className={styles.errorIcon} aria-hidden="true" />
           <span className={styles.errorText}>{errorMessage}</span>
           {onRetry ?? onGrant ? (
-            <Button size="sm" appearance="ghost" mode="danger" iconStart="RotateCcw" onClick={onRetry ?? onGrant}>
+            <Button size="sm" appearance="ghost" mode="neutral" iconStart="RotateCcw" onClick={onRetry ?? onGrant}>
               Retry
             </Button>
           ) : null}
@@ -207,25 +208,24 @@ export function PermissionRequest({
         <Alert variant="warning">{standing}</Alert>
       ) : null}
 
-      <footer className={narrow ? styles.stack : reviewStyles.footer}>
-        {narrow ? null : (
-          <span className={styles.footerStart}>
-            {requestedAt && !badge ? <span className={styles.requested}>{requestedAt}</span> : null}
-          </span>
-        )}
-        {narrow ? (
-          <>
-            {requestedAt && !badge ? <span className={styles.requested}>{requestedAt}</span> : null}
-            {grantButton}
-            {denyButton}
-          </>
-        ) : (
-          <span className={reviewStyles.actions}>
-            {denyButton}
-            {grantButton}
-          </span>
-        )}
-      </footer>
+      {narrow ? (
+        <footer className={styles.stack}>
+          {requestedAt && !badge ? <span className={styles.requested}>{requestedAt}</span> : null}
+          {grantButton}
+          {denyButton}
+        </footer>
+      ) : (
+        <CardFooter
+          className={styles.footer}
+          start={<span className={styles.footerStart}>{requestedAt && !badge ? <span className={styles.requested}>{requestedAt}</span> : null}</span>}
+          end={
+            <>
+              {denyButton}
+              {grantButton}
+            </>
+          }
+        />
+      )}
       <span className={styles.srOnly} role="status">
         {busy ? "Granting access" : ""}
       </span>

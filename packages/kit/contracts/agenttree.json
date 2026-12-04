@@ -75,7 +75,6 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -83,7 +82,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -97,7 +95,11 @@
     "status.warningText",
     "status.dangerSubtle",
     "status.dangerText",
-    "radius.pill"
+    "radius.pill",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",

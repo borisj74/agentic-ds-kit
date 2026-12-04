@@ -81,21 +81,23 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "line.default",
     "line.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
     "type.family.mono",
     "motion.fast",
-    "primary.base"
+    "primary.base",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",

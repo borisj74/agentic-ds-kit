@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { CirclePause, FilePen, SquareTerminal, Timer } from "lucide-react";
+import { CirclePause, FilePen, ShieldCheck, SquareTerminal, Timer } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Progress } from "../Progress";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -291,31 +292,32 @@ export function ApprovalCard({
       aria-describedby={description ? descriptionId : undefined}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.top}>
-        <Badge tone={RISK_TONE[risk]} size="sm" className={styles.risk}>
-          {RISK_LABEL[risk]}
-        </Badge>
-        {counting && remaining !== undefined ? (
-          <p className={styles.countdownText}>
-            <Timer size={16} strokeWidth={ICON_STROKE} className={styles.countdownIcon} aria-hidden="true" />
-            <span>Auto-deny in</span>
-            <span className={styles.clock} role="timer" aria-live="off">
-              {formatClock(remaining)}
-            </span>
-          </p>
-        ) : null}
-      </div>
-
       <header className={styles.heading}>
-        <h3 id={titleId} className={styles.title}>
-          {title}
-        </h3>
+        <div className={styles.titleRow}>
+          <ShieldCheck size={16} strokeWidth={ICON_STROKE} className={styles.titleIcon} aria-hidden="true" />
+          <h3 id={titleId} className={styles.title}>
+            {title}
+          </h3>
+          <Badge tone={RISK_TONE[risk]} size="sm" className={styles.risk}>
+            {RISK_LABEL[risk]}
+          </Badge>
+        </div>
         {description ? (
           <p id={descriptionId} className={styles.description}>
             {description}
           </p>
         ) : null}
       </header>
+
+      {counting && remaining !== undefined ? (
+        <p className={styles.countdownText}>
+          <Timer size={16} strokeWidth={ICON_STROKE} className={styles.countdownIcon} aria-hidden="true" />
+          <span>Auto-deny in</span>
+          <span className={styles.clock} role="timer" aria-live="off">
+            {formatClock(remaining)}
+          </span>
+        </p>
+      ) : null}
 
       {facts && facts.length > 0 ? (
         <dl className={styles.facts}>
@@ -335,15 +337,18 @@ export function ApprovalCard({
         {lastSeconds ? "Denies in 10 seconds" : ""}
       </span>
 
-      <footer className={reviewStyles.footer}>
-        <KeyHint>⌘⏎ approve · Esc deny</KeyHint>
-        <span className={reviewStyles.actions}>
-          <Button appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onDeny}>
-            {denyLabel}
-          </Button>
-          {approveButton}
-        </span>
-      </footer>
+      <CardFooter
+        className={styles.footer}
+        start={<KeyHint>⌘⏎ approve · Esc deny</KeyHint>}
+        end={
+          <>
+            <Button appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onDeny}>
+              {denyLabel}
+            </Button>
+            {approveButton}
+          </>
+        }
+      />
     </article>
   );
 }

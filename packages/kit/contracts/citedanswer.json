@@ -99,7 +99,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -116,7 +115,11 @@
     "motion.highlight",
     "motion.enter",
     "motion.interaction",
-    "bg.tray"
+    "bg.tray",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "article",

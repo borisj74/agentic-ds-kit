@@ -198,7 +198,7 @@ export function AgentCheckpoints({
             id={id}
             size="sm"
             appearance="ghost"
-            mode="primary"
+            mode="neutral"
             iconStart="RotateCcw"
             aria-labelledby={`${id} ${baseId}-label-${idPart(step.id)}`}
             aria-expanded={open}

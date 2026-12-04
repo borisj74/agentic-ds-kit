@@ -5,10 +5,13 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
@@ -19,8 +22,8 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--control-height-sm);
+  /* The card's 12 (space-3) under the header, with no rule: agent cards have no dividers. */
   padding-bottom: var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
 }
 
 .titleRow {
@@ -40,7 +43,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
