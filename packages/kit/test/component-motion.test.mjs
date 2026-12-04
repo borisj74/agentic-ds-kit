@@ -205,8 +205,8 @@ describe("Badge crossfade", () => {
 
   test("a non-text badge never wraps", { skip }, async () => {
     const container = await mount(h(Badge, null, h("b", null, "x")));
-    assert.equal(container.querySelector("[data-swapping]"), null);
-    assert.equal(container.querySelector('[aria-hidden="true"][inert]'), null);
+    assert.equal(container.querySelector("[data-swapping]")?.outerHTML ?? null, null);
+    assert.equal(container.querySelector('[aria-hidden="true"][inert]')?.outerHTML ?? null, null);
   });
 });
 
@@ -229,7 +229,7 @@ describe("Exit motion", () => {
     assert.match(leaving.className, /_glideClosing_/);
     assert.match(leaving.querySelector('[class*="_body_"]').className, /_exit_/);
     await waitForExit();
-    assert.equal(document.getElementById(panelId), null, "gone once the exit ends");
+    assert.equal(document.getElementById(panelId)?.outerHTML ?? null, null, "gone once the exit ends");
   });
 
   test("ToolCallCard: reopening during the exit keeps the panel", { skip }, async () => {
@@ -285,7 +285,7 @@ describe("AgentPlan motion", () => {
     assert.ok(live, "live timer on the running step");
     assert.equal(live.textContent, "0s");
     assert.equal(live.getAttribute("aria-hidden"), "true");
-    assert.equal(rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]'), null, "pending steps have no time");
+    assert.equal(rowOf(container, "Draft the patch").querySelector('[class*="_elapsed_"]')?.outerHTML ?? null, null, "pending steps have no time");
 
     await act(async () => root.render(h(AgentPlan, { title: "Plan", steps: STEPS, status: "running", currentStepId: "b" })));
     await flush();
@@ -408,7 +408,7 @@ describe("ThinkingAnimation and Skeleton", () => {
       assert.equal(container.firstChild.tagName, "P");
       assert.deepEqual(calls, []);
       await act(async () => mountedRoot().render(h(Skeleton, { loading: true, lines: 2 }, h("p", null, "Ready"))));
-      assert.equal(container.querySelector("p"), null);
+      assert.equal(container.querySelector("p")?.outerHTML ?? null, null);
     } finally {
       window.Element.prototype.animate = original;
     }
@@ -452,7 +452,7 @@ describe("Progress, Tabs, ApprovalCard, NotificationStack", () => {
     const one = [{ id: "n1", title: "Payment failed", time: "09:42" }];
     const two = [{ id: "n2", title: "Invoice paid", time: "09:50" }, ...one];
     const container = await mount(h(NotificationStack, { items: one, inline: true }));
-    assert.equal(container.querySelector("[data-arrived]"), null);
+    assert.equal(container.querySelector("[data-arrived]")?.outerHTML ?? null, null);
     await act(async () => mountedRoot().render(h(NotificationStack, { items: two, inline: true })));
     const arrivedRows = [...container.querySelectorAll("[data-arrived]")];
     assert.equal(arrivedRows.length, 1);
@@ -648,7 +648,7 @@ describe("Tabs keep panels mounted", () => {
     assert.match(panels[0].className, /_panelHidden_/);
     assert.match(panels[1].className, /_panelActive_/);
     await act(async () => tabs[0].click());
-    assert.equal(container.querySelector("input"), input, "same input node, not rebuilt");
+    assert.ok(container.querySelector("input") === input, "same input node, not rebuilt");
     assert.equal(input.value, "draft text");
   });
 

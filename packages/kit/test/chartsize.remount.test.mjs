@@ -126,7 +126,7 @@ async function roundTrip(element) {
   // The detached plot reports 0 wide; only the remounted one should be listened to.
   await act(async () => flushObservers());
 
-  assert.equal(container.querySelector("table"), null, "chart view is back");
+  assert.equal(container.querySelector("table")?.outerHTML ?? null, null, "chart view is back");
   assert.equal(marks(), drawn, "the chart redraws after Table → Chart");
   await act(async () => root.unmount());
   root = null;

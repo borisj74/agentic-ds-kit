@@ -262,7 +262,7 @@ describe("integrations interactions", { skip }, () => {
     assert.equal((box.textContent.match(/Required/g) ?? []).length >= 3, true);
     await key(document, "Escape");
     assert.equal(dialog(), null);
-    assert.equal(document.activeElement, connect, "focus back on Connect");
+    assert.ok(document.activeElement === connect, "focus back on Connect");
   });
 
   test("the sync Switch pauses at once and the word turns Paused", async () => {
@@ -310,7 +310,7 @@ describe("integrations interactions", { skip }, () => {
     assert.match(done.textContent, /We’ll email you at alex@northwind\.example\./);
     assert.match(done.textContent, /when Chargebee is ready/);
     assert.equal(buttonIn(done, "Send request"), undefined);
-    assert.equal(document.activeElement, buttonIn(done, "Done"), "focus on Done");
+    assert.ok(document.activeElement === buttonIn(done, "Done"), "focus on Done");
     assert.match(
       root.querySelector('[role="status"].integrations-pattern__sr-only').textContent,
       /Request sent for Chargebee\. We’ll email you at alex@northwind\.example\./,
@@ -334,7 +334,7 @@ describe("integrations interactions", { skip }, () => {
     await type(box.querySelector("input"), "stripe");
     assert.match(box.textContent, /Stripe is already connected/);
     assert.equal(buttonIn(box, "Send request"), undefined, "nothing to send");
-    assert.equal(box.querySelector("textarea"), null, "the reason is left out");
+    assert.equal(box.querySelector("textarea")?.outerHTML ?? null, null, "the reason is left out");
     await type(box.querySelector("input"), "QuickBooks");
     assert.match(box.textContent, /QuickBooks is already available/);
     await type(box.querySelector("input"), "Zendesk");

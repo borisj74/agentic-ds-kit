@@ -177,7 +177,7 @@ describe("Modal, Drawer, AlertDialog keyboard", { skip }, () => {
     focusable.at(-1).focus();
     const event = await press("Tab");
     assert.ok(event.defaultPrevented, "Tab is trapped");
-    assert.equal(document.activeElement, focusable[0]);
+    assert.ok(document.activeElement === focusable[0]);
     await view.unmount();
   });
 });
@@ -191,7 +191,7 @@ describe("Select keyboard", { skip }, () => {
     const event = await press("Escape");
     assert.ok(event.defaultPrevented, "Select marks its Escape as handled");
     assert.ok(!menuOpen(), "panel closed");
-    assert.equal(document.activeElement, trigger);
+    assert.ok(document.activeElement === trigger);
     await view.unmount();
   });
 });
@@ -207,7 +207,7 @@ describe("DatePicker keyboard", { skip }, () => {
     assert.ok(event.defaultPrevented, "DatePicker marks its Escape as handled");
     assert.ok(!calendarOpen(), "calendar closed");
     assert.equal(trigger.getAttribute("aria-expanded"), "false");
-    assert.equal(document.activeElement, trigger);
+    assert.ok(document.activeElement === trigger);
     await view.unmount();
   });
 });
@@ -236,7 +236,7 @@ describe("B1: Escape in a panel inside a dialog closes only the panel", { skip }
         assert.ok(!panel.isOpen(), `${name} closed`);
         assert.equal(closes.count, 0, `${dialog} must stay open`);
         assert.ok(dialogOpen("Dialog"), `${dialog} still open`);
-        assert.equal(document.activeElement, document.getElementById("inner"), `focus back on the ${name} trigger`);
+        assert.ok(document.activeElement === document.getElementById("inner"), `focus back on the ${name} trigger`);
 
         await press("Escape");
         assert.equal(closes.count, 1, `second Escape closes the ${dialog}`);
@@ -262,7 +262,7 @@ describe("Tabs keyboard", { skip }, () => {
     tab("Alpha").focus();
     await press("ArrowRight");
     assert.equal(selected(), "Beta");
-    assert.equal(document.activeElement, tab("Beta"));
+    assert.ok(document.activeElement === tab("Beta"));
     assert.equal(tab("Beta").getAttribute("tabindex"), "0");
     assert.equal(tab("Alpha").getAttribute("tabindex"), "-1");
 

@@ -184,7 +184,7 @@ describe("Table interaction", { skip: JSDOM ? false : "jsdom is not installed" }
 
     // A native button activates on Enter; jsdom does not synthesize the click, so fire what the browser would.
     amountButton.focus();
-    assert.equal(document.activeElement, amountButton);
+    assert.ok(document.activeElement === amountButton);
     await React.act(async () => {
       amountButton.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
       amountButton.click();
@@ -195,7 +195,7 @@ describe("Table interaction", { skip: JSDOM ? false : "jsdom is not installed" }
     await React.act(async () => amountButton.click());
     assert.equal(amountTh().getAttribute("aria-sort"), "none");
     assert.deepEqual(firstCells(), ["Northwind Traders", "Hooli", "Initech"], "third press restores the given order");
-    assert.equal(document.activeElement, amountButton, "focus stays on the header button");
+    assert.ok(document.activeElement === amountButton, "focus stays on the header button");
 
     await React.act(async () => root.unmount());
   });
@@ -269,7 +269,7 @@ describe("Table frozen first column before hydration", { skip: JSDOM ? false : "
     const root = createRoot(container);
     const ref = React.createRef();
     await React.act(async () => root.render(h(kit.Table, { columns: COLUMNS, rows: ROWS, ref })));
-    assert.equal(ref.current, container.querySelector('[role="region"]'));
+    assert.ok(ref.current === container.querySelector('[role="region"]'));
     await React.act(async () => root.unmount());
     assert.equal(ref.current, null);
   });

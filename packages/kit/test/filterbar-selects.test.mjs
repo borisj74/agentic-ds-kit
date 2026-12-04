@@ -225,7 +225,7 @@ describe("Combobox popup states", { skip: JSDOM ? false : "jsdom is not installe
     let el = await openWith({ emptyLabel: "No customer matches" });
     assert.equal(el.querySelector("[role=status]").textContent, "No customer matches");
     el = await openWith({ options });
-    assert.equal(el.querySelector("[role=status]"), null);
+    assert.equal(el.querySelector("[role=status]")?.outerHTML ?? null, null);
     assert.equal(el.querySelector("[role=listbox]").hidden, false);
     assert.equal(el.querySelectorAll("[role=option]").length, 3);
   });
@@ -349,7 +349,7 @@ describe("Escape in a list inside a FilterBar chip Popover", { skip: JSDOM ? fal
       assert.equal(input.getAttribute("aria-expanded"), "false", "the list closed");
       assert.ok(document.querySelector("[role=dialog]"), "the Popover is still open");
       await escape();
-      assert.equal(document.querySelector("[role=dialog]"), null, "the second Escape closes the Popover");
+      assert.equal(document.querySelector("[role=dialog]")?.outerHTML ?? null, null, "the second Escape closes the Popover");
       await act(async () => root.unmount());
       container.remove();
     });

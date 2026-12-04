@@ -215,7 +215,7 @@ describe("OnboardingPattern interactions", { skip }, () => {
     assert.deepEqual(steps, []);
     assert.match(container.textContent, /Enter a business name\./);
     assert.equal(name.getAttribute("aria-invalid"), "true");
-    assert.equal(document.activeElement, name);
+    assert.ok(document.activeElement === name);
     await type(name, "Northwind Traders Ltd");
     await submit(container);
     assert.deepEqual(steps, ["plan"]);
@@ -227,7 +227,7 @@ describe("OnboardingPattern interactions", { skip }, () => {
     await type(email, "finance");
     await submit(container);
     assert.match(container.textContent, /Enter a billing email/);
-    assert.equal(document.activeElement, email);
+    assert.ok(document.activeElement === email);
   });
 
   test("Confirm calls onConfirm with every step's values, then onFinish", async () => {

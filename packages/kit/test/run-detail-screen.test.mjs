@@ -247,7 +247,7 @@ describe("AgentMonitor Stop run", () => {
     assert.match(dialog.textContent, /Stop this run\?/);
     await click(buttonNamed(dialog, "Keep running"));
     assert.equal(stopped, 0);
-    assert.equal(document.querySelector('[role="alertdialog"]'), null);
+    assert.equal(document.querySelector('[role="alertdialog"]')?.outerHTML ?? null, null);
     await click(buttonNamed(container, "Stop run"));
     dialog = document.querySelector('[role="alertdialog"]');
     await click(buttonNamed(dialog, "Stop run"));
@@ -266,9 +266,9 @@ describe("AgentMonitor Stop run", () => {
       (document.activeElement ?? dialog).dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     });
     await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
-    assert.equal(document.querySelector('[role="alertdialog"]'), null, "dialog closes");
+    assert.equal(document.querySelector('[role="alertdialog"]')?.outerHTML ?? null, null, "dialog closes");
     assert.equal(stopped, 0);
-    assert.equal(document.activeElement, buttonNamed(container, "Stop run"), "focus is back on Stop run");
+    assert.ok(document.activeElement === buttonNamed(container, "Stop run"), "focus is back on Stop run");
   });
 
   test("RunDetail passes onStop through to the bar", () => {

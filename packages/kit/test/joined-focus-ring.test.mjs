@@ -150,7 +150,7 @@ function declared(el, prop) {
 }
 
 function assertInsideRing(el, label) {
-  assert.equal(document.activeElement, el, `${label} has focus`);
+  assert.ok(document.activeElement === el, `${label} has focus`);
   const r = ring(el);
   assert.equal(r.offset, INSIDE_OFFSET, `${label}: ring sits inside (offset -2px)`);
   assert.equal(r.z, "1", `${label}: lifted above its neighbours`);
@@ -158,7 +158,7 @@ function assertInsideRing(el, label) {
 }
 
 function assertNoRing(el, label) {
-  assert.notEqual(document.activeElement, el, `${label} is not focused`);
+  assert.ok(document.activeElement !== el, `${label} is not focused`);
   assert.notEqual(ring(el).offset, INSIDE_OFFSET, `${label}: no ring`);
 }
 
@@ -216,7 +216,7 @@ describe("joined controls: ring inside the focused piece", { skip }, () => {
     assert.equal(start, monthly);
     assertInsideRing(monthly, "Monthly");
     await act(async () => key(monthly, "ArrowRight"));
-    assert.equal(document.activeElement, yearly);
+    assert.ok(document.activeElement === yearly);
     assertInsideRing(yearly, "Yearly");
     assertNoRing(monthly, "Monthly");
   });
@@ -231,7 +231,7 @@ describe("joined controls: ring inside the focused piece", { skip }, () => {
     await tab(host);
     assertInsideRing(name, "name half");
     await tab(host);
-    assert.equal(document.activeElement, chevron);
+    assert.ok(document.activeElement === chevron);
     assertInsideRing(chevron, "chevron half");
     assertNoRing(name, "name half");
   });
@@ -249,7 +249,7 @@ describe("gapped InputOTP slots: outside ring on the active slot only", { skip }
 
     assert.equal(slotsWithRing().length, 0, "no ring before focus");
     await tab(host);
-    assert.equal(document.activeElement, input);
+    assert.ok(document.activeElement === input);
 
     const slots = [...host.querySelectorAll("span[aria-hidden]")].filter((el) => !el.querySelector("svg"));
     assert.equal(slots.length, 6);

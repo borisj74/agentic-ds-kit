@@ -82,7 +82,7 @@ describe("ModelPicker item meta", { skip }, () => {
     assert.match(text[1], /Recommended · Balanced default · 200K · Standard/);
     assert.match(text[2], /Needs the Pro plan · 128K · High/);
     for (const item of items) {
-      assert.equal(item.querySelector("kbd"), null, "no key chips");
+      assert.equal(item.querySelector("kbd")?.outerHTML ?? null, null, "no key chips");
       assert.equal(item.getAttribute("aria-keyshortcuts"), null, "no aria-keyshortcuts");
     }
     await act(async () => root.unmount());

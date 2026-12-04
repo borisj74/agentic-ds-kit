@@ -123,7 +123,7 @@ describe("ListView toggle rows: keyboard", { skip }, () => {
       a.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 5));
     });
-    assert.equal(document.activeElement, b);
+    assert.ok(document.activeElement === b);
     assert.deepEqual(tabs(b), [0, 0]);
     assert.deepEqual(tabs(a), [-1, -1]);
   });
@@ -137,7 +137,7 @@ describe("ListView toggle rows: keyboard", { skip }, () => {
       sw.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 5));
     });
-    assert.equal(document.activeElement, sw);
+    assert.ok(document.activeElement === sw);
   });
 
   test("without toggle, trailing controls stay out of the tab order (unchanged)", async () => {

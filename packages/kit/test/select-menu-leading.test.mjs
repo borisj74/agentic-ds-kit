@@ -180,8 +180,8 @@ describe("DropdownMenu item avatar", { skip }, () => {
     });
     const row = menu.querySelector("[data-id='x']");
     assert.ok(avatarIn(row));
-    assert.equal(row.querySelector("[class*='_dot_']"), null);
-    assert.equal(row.querySelector("svg.lucide-user, svg[class*='lucide']"), null);
+    assert.equal(row.querySelector("[class*='_dot_']")?.outerHTML ?? null, null);
+    assert.equal(row.querySelector("svg.lucide-user, svg[class*='lucide']")?.outerHTML ?? null, null);
   });
 });
 
@@ -192,7 +192,7 @@ describe("DropdownMenu item dot", { skip }, () => {
     assert.ok(dot, "dot rendered");
     assert.ok(dot.closest("[aria-hidden]"), "dot is aria-hidden");
     assert.match(dot.className, /_success_/);
-    assert.equal(menu.querySelector("[data-id='plain'] [class*='_dot_']"), null);
+    assert.equal(menu.querySelector("[data-id='plain'] [class*='_dot_']")?.outerHTML ?? null, null);
   });
 
   test("Tag dot uses the same shared dot", async () => {
@@ -220,7 +220,7 @@ describe("Typeahead and search", { skip }, () => {
       setter.call(input, "contoso");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    assert.equal(document.querySelector("[data-id='sam']"), null, "description is not searched");
+    assert.equal(document.querySelector("[data-id='sam']")?.outerHTML ?? null, null, "description is not searched");
   });
 });
 
@@ -263,18 +263,18 @@ describe("Select option leading", { skip }, () => {
     const empty = await render({ id: "d", options, placeholder: "Assign" }, kit.Select);
     const t1 = empty.querySelector("[aria-haspopup='menu']");
     assert.equal(avatarIn(t1), null);
-    assert.equal(t1.querySelector("svg:not(:last-child)"), null);
+    assert.equal(t1.querySelector("svg:not(:last-child)")?.outerHTML ?? null, null);
     const multi = await render({ id: "e", options, multiple: true, defaultValue: ["ana", "paid"] }, kit.Select);
     const t2 = multi.querySelector("[aria-haspopup='menu']");
     assert.equal(avatarIn(t2), null);
-    assert.equal(t2.querySelector("[class*='_dot_']"), null);
+    assert.equal(t2.querySelector("[class*='_dot_']")?.outerHTML ?? null, null);
   });
 
   test("options without leading fields render as before", async () => {
     const { menu } = await openWith({ id: "f", options: [{ value: "a", label: "Apple" }] }, kit.Select);
     const row = menu.querySelector("[data-id='a']");
     assert.equal(avatarIn(row), null);
-    assert.equal(row.querySelector("[class*='_dot_']"), null);
+    assert.equal(row.querySelector("[class*='_dot_']")?.outerHTML ?? null, null);
   });
 });
 
@@ -312,9 +312,9 @@ describe("DropdownMenu triggerTags avatar and dot", { skip }, () => {
     });
     const [both, plain] = tagsIn(container);
     assert.ok(avatarIn(both));
-    assert.equal(both.querySelector("[class*='_dot_']"), null);
+    assert.equal(both.querySelector("[class*='_dot_']")?.outerHTML ?? null, null);
     assert.equal(avatarIn(plain), null);
-    assert.equal(plain.querySelector("[class*='_dot_']"), null);
+    assert.equal(plain.querySelector("[class*='_dot_']")?.outerHTML ?? null, null);
   });
 });
 
@@ -349,7 +349,7 @@ describe("Select valueDisplay=tags leading", { skip }, () => {
     const paid = tags.find((tag) => tag.textContent.includes("Paid"));
     const none = tags.find((tag) => tag.textContent.includes("Unassigned"));
     assert.ok(paid.querySelector("[class*='_dot_']"));
-    assert.equal(none.querySelector("svg:not([class*='lucide-x'])"), null);
+    assert.equal(none.querySelector("svg:not([class*='lucide-x'])")?.outerHTML ?? null, null);
   });
 
   test("trigger name stays the joined labels with no presence word", async () => {

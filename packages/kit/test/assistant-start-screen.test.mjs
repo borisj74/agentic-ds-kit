@@ -262,7 +262,7 @@ describe("Chat focus after a send from the top composer", () => {
     button.focus();
     await click(button);
     assert.match(container.textContent, /Why did MRR drop/);
-    assert.equal(container.querySelector('[role="group"][aria-label="Suggested prompts"]'), null);
+    assert.equal(container.querySelector('[role="group"][aria-label="Suggested prompts"]')?.outerHTML ?? null, null);
     assert.ok(document.activeElement === container.querySelector("form input"));
   });
 });

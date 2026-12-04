@@ -172,7 +172,7 @@ describe("ListDetailPattern", { skip }, () => {
     const view = await render();
     assert.match(view.container.textContent, /No invoice open/);
     assert.match(view.container.textContent, /Pick one from the list\. 14 of 48 are overdue\./);
-    assert.equal(view.container.querySelector('[aria-selected="true"]'), null);
+    assert.equal(view.container.querySelector('[aria-selected="true"]')?.outerHTML ?? null, null);
     await click(button("Open oldest overdue"));
     assert.equal(window.location.hash, "#INV-1821");
     assert.equal(view.container.querySelector("h2")?.textContent, "INV-1821");
@@ -214,7 +214,7 @@ describe("ListDetailPattern", { skip }, () => {
 
   test("below 640: rows drill to a full-page detail; Back goes to the list and focuses the row that was open", async () => {
     const view = await render({}, { phone: true });
-    assert.equal(view.container.querySelector('[role="listbox"]'), null, "no selection on the phone list");
+    assert.equal(view.container.querySelector('[role="listbox"]')?.outerHTML ?? null, null, "no selection on the phone list");
     const northwind = row(view.container, "Northwind Traders");
     await click(northwind.querySelector("button"));
     assert.equal(window.location.hash, "#INV-1842");

@@ -172,7 +172,7 @@ describe("SideNav variant rail-subnav", { skip }, () => {
     const container = await render(h(SideNav, { title: "Acme", variant: "rail-subnav", items: ITEMS }));
     const navs = container.querySelectorAll("nav");
     assert.equal(navs.length, 2, "rail nav and sub-nav column");
-    assert.equal(container.querySelector('button[aria-label="Close"], button[aria-label="Open"]'), null);
+    assert.equal(container.querySelector('button[aria-label="Close"], button[aria-label="Open"]')?.outerHTML ?? null, null);
 
     const subnav = navs[1];
     const dashboard = rowNamed(container, "Dashboard");
@@ -209,17 +209,17 @@ describe("SideNav variant rail-subnav", { skip }, () => {
     dashboard.focus();
     await press("ArrowRight");
     await flushFrames();
-    assert.equal(document.activeElement, rowNamed(subnav, "Overview"));
+    assert.ok(document.activeElement === rowNamed(subnav, "Overview"));
 
     await press("ArrowDown");
-    assert.equal(document.activeElement, rowNamed(subnav, "Notifications"));
+    assert.ok(document.activeElement === rowNamed(subnav, "Notifications"));
     await press("ArrowDown");
-    assert.equal(document.activeElement, rowNamed(subnav, "Notifications"), "Down stops at the column's last row");
+    assert.ok(document.activeElement === rowNamed(subnav, "Notifications"), "Down stops at the column's last row");
 
     await press("ArrowLeft");
-    assert.equal(document.activeElement, dashboard);
+    assert.ok(document.activeElement === dashboard);
     await press("ArrowDown");
-    assert.equal(document.activeElement, rowNamed(container, "Projects"), "rail rows skip the column");
+    assert.ok(document.activeElement === rowNamed(container, "Projects"), "rail rows skip the column");
   });
 
   test("inside a Drawer it is one expanded column with disclosures", async () => {
