@@ -327,6 +327,24 @@ export interface KitLabels {
   permissionAllowHint: string;
   /** ToolConnections: names a tool's Off / Ask / Allow group, e.g. "Slack permission". */
   permissionGroup: (name: string) => string;
+  /** FileExplorer: the word for each status letter (M, A, D), read with the file name. */
+  fileModified: string;
+  fileAdded: string;
+  fileDeleted: string;
+  /** FileExplorer: what a folder's dot says, read with the folder name. */
+  folderHasChanges: string;
+  /** FileExplorer: the filter field's label and placeholder. */
+  filterFiles: string;
+  /** FileExplorer: the toggle that hides untouched files. */
+  onlyChanged: string;
+  /** FileExplorer: the button in the no-match state. */
+  clearFilter: string;
+  /** FileExplorer: the footer count while Only changed is on, e.g. "6 files changed". */
+  filesChanged: (count: number) => string;
+  /** FileExplorer: the filter result, announced and used as the no-match title at 0. */
+  filesMatch: (count: number) => string;
+  /** FileExplorer: announced when Only changed turns on or off. */
+  onlyChangedState: (on: boolean) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -527,6 +545,17 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   permissionAskHint: "Agent asks first",
   permissionAllowHint: "Agent uses it freely",
   permissionGroup: (name) => `${name} permission`,
+  fileModified: "Modified",
+  fileAdded: "Added",
+  fileDeleted: "Deleted",
+  folderHasChanges: "Contains changes",
+  filterFiles: "Filter files",
+  onlyChanged: "Only changed",
+  clearFilter: "Clear filter",
+  filesChanged: (count) => `${count} ${count === 1 ? "file" : "files"} changed`,
+  filesMatch: (count) =>
+    count === 0 ? "No file matches" : `${count} ${count === 1 ? "file matches" : "files match"}`,
+  onlyChangedState: (on) => (on ? "Showing changed files only" : "Showing all files"),
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

@@ -71,6 +71,7 @@ const AGENT_IDS = new Set([
   "terminalstream",
   "knowledgesources",
   "toolconnections",
+  "fileexplorer",
   "thinkinganimation",
   "toolcallcard",
   "tracewaterfall",

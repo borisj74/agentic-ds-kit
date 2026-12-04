@@ -927,6 +927,14 @@
     "level": "organism"
   },
   {
+    "id": "fileexplorer",
+    "intent": "A project file tree where every file the agent touched carries M, A or D (modified, added, deleted) in a fixed right column, with a filter box and an Only changed toggle, so people find the agent's work without opening every folder.",
+    "group": "component",
+    "path": "contracts/fileexplorer.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "toolconnections",
     "intent": "An agent's tools in one flat settings list, one row per tool: a logo slot, the name with a status dot, a muted detail line and an Off / Ask / Allow switch. A broken connection shows its error in danger text and Reconnect in place of the switch; a connection with several tools gets a quiet label above its rows.",
     "group": "component",

@@ -210,3 +210,13 @@
     transition: none;
   }
 }
+
+/* Internal (FileExplorer): a trailing cell at the row's end, in a fixed column. */
+.end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-4);
+  margin-inline-start: auto;
+}

@@ -1,0 +1,163 @@
+/* FileExplorer: a small kit Card (one even padding, --space-4) with a title, a filter row, the file
+   tree and a footer line. No header tile and no header or footer rule (the agent-card rule). */
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Title, then the filter and the toggle on one row: 8 between them, 12 down to the tree. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The toggle wraps under the filter only when the two don't fit on one row. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.filter {
+  flex: 1 1 calc(var(--space-16) + var(--space-8));
+  min-width: 0;
+}
+
+/* About 11 sm rows (24px each), then the tree scrolls inside with a thin scrollbar. While more rows
+   sit below, the last one fades out. */
+.scroller {
+  max-height: calc(var(--space-6) * 11 + var(--space-2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.scroller[data-more] {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+}
+
+/* Rows are measured against this box; ghosts of rows that left sit over it. */
+.flip {
+  position: relative;
+  min-width: 0;
+}
+
+/* The tree's sm row puts its chevron 4px right of the filter's search icon (8 row inset + half the
+   24 twist, against 8 field inset + half the 14 icon, plus the field border); pull it back so the
+   top-level chevrons sit under the icon. The card padding still holds the hover fill. */
+.tree {
+  width: calc(100% + var(--space-1));
+  margin-inline-start: calc(var(--space-1) * -1);
+}
+
+.ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* While the filter or Only changed swaps the rows, folders land at once (useFlip measures where they end). */
+.instant [data-tree-glide] {
+  transition: none;
+}
+
+/* The status column: one letter in a fixed cell, in the matching status colour. The word is in the
+   row's accessible name, so the letter itself is hidden from assistive tech. */
+.letter {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-xs);
+}
+
+.letter[data-status="modified"] {
+  color: var(--text-warning);
+}
+
+.letter[data-status="added"] {
+  color: var(--text-success);
+}
+
+.letter[data-status="deleted"] {
+  color: var(--text-danger);
+}
+
+.deleted {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* CardFooter with no divider (the agent-card rule): the selected path on the left, the count right. */
+.inner .footer {
+  flex-wrap: nowrap;
+  padding: 0;
+  border-top: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-muted);
+}
+
+/* The path takes the room left of the count and ends in an ellipsis. Two classes, so the one grid
+   column and the start alignment win over BlurCrossfade's own inline-grid and centred layers. */
+.footer .path {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.footer .path > * {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.pathText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
