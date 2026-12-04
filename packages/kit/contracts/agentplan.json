@@ -180,7 +180,6 @@
   },
   "tokens": [
     "primary.fg",
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -194,7 +193,6 @@
     "status.dangerSubtle",
     "status.dangerText",
     "status.warningText",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "radius.pill",
     "space.1",
@@ -207,7 +205,10 @@
     "type.weight.heading",
     "type.weight.label",
     "type.family.mono",
-    "motion.fast"
+    "motion.fast",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",

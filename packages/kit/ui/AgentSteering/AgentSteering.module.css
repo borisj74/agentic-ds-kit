@@ -165,10 +165,14 @@
   list-style: none;
 }
 
-/* Kit CardFooter: its divider runs edge to edge, like a Card's. */
-.footer {
+/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
+   card's 12 (space-3) gap plus the difference. */
+.card > .footer {
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
   margin-inline: calc(-1 * var(--card-spacing));
-  margin-block-end: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 /* A quiet reminder, plain text: the keycap was heavier than the run controls beside it. */

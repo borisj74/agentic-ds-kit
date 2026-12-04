@@ -131,14 +131,12 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "line.default",
     "line.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -154,7 +152,10 @@
     "status.dangerSubtle",
     "status.dangerText",
     "radius.controlMd",
-    "radius.pill"
+    "radius.pill",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",

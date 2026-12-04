@@ -93,7 +93,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "radius.controlSm",
     "type.size.bodySm",
@@ -111,7 +110,10 @@
     "primary",
     "icon.warning",
     "icon.danger",
-    "motion.duration.300"
+    "motion.duration.300",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",
