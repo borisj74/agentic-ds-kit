@@ -285,9 +285,10 @@
   color: var(--text-fg);
 }
 
+/* The mark takes its label's colour, so the accent stays on Rewind alone. */
 .branchIcon {
   flex-shrink: 0;
-  color: var(--icon-brand);
+  color: inherit;
   --stroke-draw-length: 24;
 }
 
@@ -301,7 +302,11 @@
   opacity: var(--opacity-400);
 }
 
-.replaced .label {
+/* A replaced step is history, not a live error: its text goes muted even when it failed. The failed
+   mark keeps danger, so the status still reads as icon plus word. */
+.replaced .label,
+.replaced .word,
+.replaced .sublabel {
   font-weight: var(--type-weight-body);
   color: var(--text-fg-muted);
 }

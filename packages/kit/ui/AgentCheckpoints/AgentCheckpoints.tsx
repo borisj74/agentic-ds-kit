@@ -318,7 +318,7 @@ export function AgentCheckpoints({
       {rows.length === 0 ? (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>No checkpoints yet</p>
-          <p className={styles.emptyBody}>The first one will appear when the run takes a step.</p>
+          <p className={styles.emptyBody}>The first one will appear when the run takes a step</p>
         </div>
       ) : (
         <ol
