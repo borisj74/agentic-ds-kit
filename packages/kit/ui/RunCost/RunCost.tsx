@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CircleCheck, CirclePause, Coins, TriangleAlert } from "lucide-react";
+import { CircleCheck, CirclePause, Gauge, TriangleAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
@@ -12,7 +12,7 @@ import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
-import { actionsFor, amountsText, announcementFor, crossedTick, formatAmount, sharePercent, tickPercent } from "./runCost.logic";
+import { actionsFor, amountsText, announcementFor, crossedTick, formatAmount, pausedAtCap, sharePercent, sharedDecimals, tickPercent } from "./runCost.logic";
 import type { RunCostProps, RunCostStatus } from "./RunCost.types";
 import styles from "./RunCost.module.css";
 
@@ -61,6 +61,8 @@ export function RunCost({
   const share = sharePercent(spent, cap);
   const tick = tickPercent(pauseAt);
   const warn = status === "near-cap" || status === "paused";
+  const atCap = pausedAtCap(status, share, tick);
+  const digits = sharedDecimals(spent, cap);
 
   // Worked out during render, so the pulse lands in the same commit as the new fill.
   const [cross, setCross] = useState<CrossTrack>({ share, pulses: 0 });
@@ -71,7 +73,7 @@ export function RunCost({
   const [announce, setAnnounce] = useState<AnnounceTrack>({ status, cap, text: "" });
   if (announce.status !== status || announce.cap !== cap) {
     const next = announcementFor(announce, { status, cap });
-    const capText = currency ? formatAmount(cap, currency) : `${formatAmount(cap)} ${unit}`;
+    const capText = currency ? formatAmount(cap, currency) : `${formatAmount(cap, undefined, digits)} ${unit}`;
     setAnnounce({
       status,
       cap,
@@ -81,7 +83,9 @@ export function RunCost({
           : next?.kind === "near-cap"
             ? labels.runNearCap
             : next?.kind === "paused"
-              ? labels.runPausedAtCap
+              ? atCap
+                ? labels.runPausedAtCap
+                : labels.paused
               : announce.text,
     });
   }
@@ -101,7 +105,7 @@ export function RunCost({
       aria-labelledby={titleId}
     >
       <header className={styles.header}>
-        <Coins size={16} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
+        <Gauge size={16} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
         <h3 id={titleId} className={styles.title}>
           {TITLE}
         </h3>
@@ -131,8 +135,8 @@ export function RunCost({
       {/* aria-hidden: the Meter's name carries the amounts, and NumberTransition's own live region would
           read every tick of spend aloud. */}
       <p className={styles.figures} aria-hidden="true">
-        <NumberTransition className={styles.spent} value={spent} format={(value) => formatAmount(Number(value), currency)} />
-        <span className={styles.of}>{currency ? `/ ${formatAmount(cap, currency)}` : `/ ${formatAmount(cap)} ${unit}`}</span>
+        <NumberTransition className={styles.spent} value={spent} format={(value) => formatAmount(Number(value), currency, digits)} />
+        <span className={styles.of}>{currency ? `/ ${formatAmount(cap, currency)}` : `/ ${formatAmount(cap, undefined, digits)} ${unit}`}</span>
         <span className={styles.percent}>{Math.round(share)}%</span>
       </p>
 
@@ -153,7 +157,7 @@ export function RunCost({
         </span>
       </div>
 
-      {status === "paused" ? <p className={styles.pausedNote}>{labels.runPausedAtCap}</p> : null}
+      {atCap ? <p className={styles.pausedNote}>{labels.runPausedAtCap}</p> : null}
 
       {showPause || showResume || showRaise ? (
         <CardFooter

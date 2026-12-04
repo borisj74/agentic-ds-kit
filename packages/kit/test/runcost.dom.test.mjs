@@ -169,6 +169,13 @@ describe("RunCost live changes", { skip }, () => {
     assert.equal(live.length, 1, "one region; the hidden NumberTransition is the only other aria-live");
   });
 
+  test("a manual pause below the tick announces Paused, not Paused at cap", async () => {
+    const { container, rerender } = await mount(h(RunCost, { spent: 3, cap: 10, onPause() {} }));
+    await rerender(h(RunCost, { spent: 3, cap: 10, status: "paused", onResume() {} }));
+    assert.equal(container.querySelector('[role="status"]').textContent, "Paused");
+    assert.doesNotMatch(container.textContent, /Paused at cap/);
+  });
+
   test("KitLabelsProvider translates the words and announcements", async () => {
     const { KitLabelsProvider } = await import("../dist/ui/shared/labels.js");
     const labels = { runNearCap: "Cerca del límite", runPausesAt: (p) => `Pausa al ${p}%`, runCapRaised: (cap) => `Límite subido a ${cap}` };
@@ -179,6 +186,6 @@ describe("RunCost live changes", { skip }, () => {
     assert.match(container.textContent, /Cerca del límite/);
     assert.equal(container.querySelector('[role="status"]').textContent, "Cerca del límite");
     await rerender(view({ spent: 7.2, cap: 15, status: "near-cap" }));
-    assert.equal(container.querySelector('[role="status"]').textContent, "Límite subido a 15 credits");
+    assert.equal(container.querySelector('[role="status"]').textContent, "Límite subido a 15.0 credits");
   });
 });

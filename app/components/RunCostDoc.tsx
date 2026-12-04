@@ -121,7 +121,7 @@ export function RunCostDoc() {
         },
         {
           title: "Paused at cap",
-          about: "A short muted line with Raise cap and Resume.",
+          about: "At the tick: a short muted line with Raise cap and Resume. A manual pause below the tick shows Paused only.",
           code: `<RunCost spent={8} cap={10} status="paused" onRaiseCap={raiseCap} onResume={resume} />`,
           render: <RunCost spent={8} cap={10} status="paused" onRaiseCap={noop} onResume={noop} />,
         },

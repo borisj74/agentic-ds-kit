@@ -97,10 +97,6 @@
   color: var(--text-fg-muted);
 }
 
-.warn .percent {
-  color: var(--status-warning-text);
-}
-
 /* The kit Meter, with the pause tick laid over its track. */
 .bar {
   position: relative;
@@ -109,7 +105,8 @@
 /* Where the tick sits. It slides when pauseAt changes (a live change; first load renders in place). */
 .tickSlot {
   position: absolute;
-  inset-block: calc(var(--space-1) * -1);
+  /* 2px past the track on each side: enough to read as a mark, not a cursor. */
+  inset-block: calc(var(--space-px) * -1);
   display: flex;
   justify-content: center;
   width: var(--space-3);
@@ -130,7 +127,7 @@
   width: var(--border-width-medium);
   height: 100%;
   border-radius: var(--radius-pill);
-  background-color: var(--icon-primary);
+  background-color: var(--text-fg-muted);
   box-shadow: 0 0 0 var(--border-width-thin) var(--surface-card);
 }
 
@@ -146,7 +143,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-pill);
-  background-color: var(--icon-primary);
+  background-color: var(--text-fg-muted);
   opacity: 0;
   pointer-events: none;
   animation: run-cost-pulse calc(var(--motion-highlight-duration) * 2) var(--motion-highlight-easing) 1;

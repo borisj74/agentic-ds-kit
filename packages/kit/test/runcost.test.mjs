@@ -107,6 +107,20 @@ describe("RunCost: states", () => {
     assert.deepEqual(buttons(html), ["Resume", "Raise cap"]);
   });
 
+  test("paused below the tick (a manual pause): no at-cap line, Paused said once", () => {
+    const html = render(h(RunCost, { spent: 3, cap: 10, status: "paused", ...all }));
+    assert.doesNotMatch(html, /Paused at cap/);
+    assert.equal(logic.pausedAtCap("paused", 30, 80), false);
+    assert.equal(logic.pausedAtCap("paused", 80, 80), true);
+    assert.equal(logic.pausedAtCap("near-cap", 90, 80), false);
+  });
+
+  test("credits: both amounts share one format", () => {
+    const html = render(h(RunCost, { spent: 3.1, cap: 10 }));
+    assert.match(html, /\/ 10\.0 credits/);
+    assert.match(html, /aria-label="Run cost: 3\.1 of 10\.0 credits\. Pauses at 80%"/);
+  });
+
   test("done: the done label, the final total and no actions", () => {
     const html = render(h(RunCost, { spent: 12.6, cap: 20, currency: "USD", status: "done", ...all }));
     assert.match(html, /data-status="done"><svg[^>]*>.*?<\/svg>Done/);
@@ -194,6 +208,10 @@ describe("RunCost: contract", () => {
     assert.equal(logic.formatAmount(4.2, "USD"), "$4.20");
     assert.equal(logic.formatAmount(1234.5), "1,234.5");
     assert.equal(logic.formatAmount(3, "NOPE"), "3");
-    assert.equal(logic.amountsText(4.2, 10, "credits"), "4.2 of 10 credits");
+    assert.equal(logic.amountsText(4.2, 10, "credits"), "4.2 of 10.0 credits");
+    assert.equal(logic.amountsText(420, 1000, "credits"), "420 of 1,000 credits");
+    assert.equal(logic.sharedDecimals(3.1, 10), 1);
+    assert.equal(logic.sharedDecimals(3.35, 10), 2);
+    assert.equal(logic.sharedDecimals(8, 20), 0);
   });
 });
