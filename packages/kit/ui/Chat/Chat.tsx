@@ -703,6 +703,24 @@ export function Chat({
     onStop: () => setAnnouncement(labels.dictationStopped),
   });
 
+  // The model chip truncates in a tight toolbar; only then does the kit Tooltip show the full name.
+  // The button's accessible name always carries it (ModelPicker's label).
+  const currentModel = models?.find((item) => item.id === model);
+  const modelRef = useRef<HTMLDivElement>(null);
+  const [modelCut, setModelCut] = useState(false);
+  useEffect(() => {
+    const picker = modelRef.current;
+    const button = picker?.querySelector("button");
+    if (!picker || !button) return;
+    const measure = () =>
+      setModelCut([...button.querySelectorAll("span")].some((span) => span.scrollWidth > span.clientWidth + 1));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [currentModel?.name]);
+
   // Send turns into Stop (and back) with a short crossfade, only on a live change.
   const sendSwap = useStatusChanges([["send", showStop ? "stop" : "send"]]).has("send");
 
@@ -930,7 +948,18 @@ export function Chat({
             />
           ) : null}
           {models ? (
-            <ModelPicker size="sm" hideLabel models={models} value={model} onValueChange={onModelChange} className={styles.model} />
+            <Tooltip content={currentModel?.name ?? ""} disabled={!modelCut} className={styles.model}>
+              <ModelPicker
+                ref={modelRef}
+                size="sm"
+                hideLabel
+                label={currentModel ? `Model: ${currentModel.name}` : undefined}
+                models={models}
+                value={model}
+                onValueChange={onModelChange}
+                className={styles.modelPicker}
+              />
+            </Tooltip>
           ) : null}
         </div>
         <div className={styles.tools}>

@@ -687,6 +687,11 @@
   min-width: 0;
 }
 
+.modelPicker {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .level {
   display: inline-flex;
   width: var(--space-16);

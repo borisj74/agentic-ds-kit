@@ -324,4 +324,34 @@ describe("Chat composer keys and live changes", { skip }, () => {
     assert.ok(sendButton(container) === null);
     assert.ok([...container.querySelectorAll("form button")].some((button) => button.textContent.trim() === "Stop"));
   });
+
+  test("the model chip's name is always the full model name; the Tooltip shows it only when cut off", async () => {
+    const models = [{ id: "s", name: "Claude Sonnet 5.5" }];
+    const proto = window.Element.prototype;
+    const modelButton = (container) => container.querySelector('form button[aria-haspopup="menu"]');
+    const nameOf = (container) => container.querySelector(`label[for="${modelButton(container).id}"]`).textContent;
+    const focusModel = async (container) => {
+      await act(async () => modelButton(container).focus());
+      const tip = document.querySelector('[role="tooltip"]');
+      await act(async () => modelButton(container).blur());
+      return tip ? tip.textContent : null;
+    };
+
+    const fits = await mount(h(Chat, { messages: [], models, model: "s" }));
+    assert.equal(nameOf(fits.container), "Model: Claude Sonnet 5.5");
+    assert.equal(await focusModel(fits.container), null, "no Tooltip while the name fits");
+
+    const scroll = Object.getOwnPropertyDescriptor(proto, "scrollWidth");
+    const client = Object.getOwnPropertyDescriptor(proto, "clientWidth");
+    Object.defineProperty(proto, "scrollWidth", { configurable: true, get: () => 120 });
+    Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => 60 });
+    try {
+      const cut = await mount(h(Chat, { messages: [], models, model: "s" }));
+      assert.equal(nameOf(cut.container), "Model: Claude Sonnet 5.5");
+      assert.equal(await focusModel(cut.container), "Claude Sonnet 5.5");
+    } finally {
+      Object.defineProperty(proto, "scrollWidth", scroll);
+      Object.defineProperty(proto, "clientWidth", client);
+    }
+  });
 });
