@@ -63,9 +63,9 @@ describe("questions: schema", () => {
     }
   });
 
-  test("151 component options plus one per block, and 8 pattern options by default", () => {
+  test("152 component options plus one per block, and 8 pattern options by default", () => {
     const { options } = buildQuestions();
-    assert.equal(componentIds.length - blockIds.length, 151);
+    assert.equal(componentIds.length - blockIds.length, 152);
     assert.ok(blockIds.includes("agentoverview"));
     assert.deepEqual(options.filter((o) => o.kind === "component").map((o) => o.id).sort(), [...componentIds].sort());
     assert.deepEqual(options.filter((o) => o.kind === "pattern").map((o) => o.id).sort(), [...patternIds].sort());

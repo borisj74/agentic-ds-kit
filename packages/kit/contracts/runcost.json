@@ -1,0 +1,124 @@
+{
+  "id": "runcost",
+  "status": "stable",
+  "level": "organism",
+  "intent": "What one agent run has spent against its cap, live: a credit bar with a tick where the run pauses, and Raise cap near it.",
+  "useWhen": [
+    "show what one agent run is costing while it runs",
+    "warn before a run pauses at its spend cap and offer to raise it",
+    "a paused run waiting for a bigger cap or a Resume"
+  ],
+  "doNotUseWhen": [
+    "plan or period usage — UsageMeter",
+    "prompt context in a thread — ContextWindow",
+    "a run's steps, clock and approvals — AgentMonitor (cost there is one line)",
+    "setting the cap before a run starts — TaskBrief"
+  ],
+  "contains": [
+    "button",
+    "meter",
+    "numbertransition",
+    "shimmertext",
+    "tooltip"
+  ],
+  "props": {
+    "spent": {
+      "type": "number",
+      "required": true,
+      "note": "Amount spent so far in unit (or currency), not a percent."
+    },
+    "cap": {
+      "type": "number",
+      "required": true,
+      "note": "The run's spend cap. The track runs from 0 to cap."
+    },
+    "pauseAt": {
+      "type": "number",
+      "default": 80,
+      "note": "Percent of cap where the run pauses: a thin tick on the track with a kit Tooltip (\"Pauses at 80%\"). Raising cap keeps the tick at pauseAt% and the fill shrinks to its new share; change pauseAt to move the tick, and it slides there."
+    },
+    "unit": {
+      "type": "string",
+      "default": "credits",
+      "note": "Word after the amounts, e.g. \"credits\". Ignored when currency is set."
+    },
+    "currency": {
+      "type": "string",
+      "required": false,
+      "note": "ISO 4217 code, e.g. \"USD\". Amounts show as money."
+    },
+    "status": {
+      "type": "enum",
+      "values": ["running", "near-cap", "paused", "done"],
+      "default": "running",
+      "note": "Set by the caller. running: KitLabels running shimmers. near-cap: \"Near cap\" with a TriangleAlert in status.warningText and icon.warning, and Raise cap. paused: KitLabels paused, a short muted \"Paused at cap\" line, Raise cap and Resume. done: KitLabels runDone and the final total, no actions."
+    },
+    "onRaiseCap": {
+      "type": "function",
+      "required": false,
+      "note": "Raise cap: outline neutral sm Button, the main action, shown in near-cap and paused. The caller passes the new cap."
+    },
+    "onPause": {
+      "type": "function",
+      "required": false,
+      "note": "Pause: ghost neutral sm Button in running and near-cap."
+    },
+    "onResume": {
+      "type": "function",
+      "required": false,
+      "note": "Resume: ghost neutral sm Button in paused."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "tokens": [
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "radius.surfaceMd",
+    "radius.pill",
+    "text.fg",
+    "text.fgMuted",
+    "text.fgSubtle",
+    "icon.primary",
+    "icon.warning",
+    "status.warningText",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.size.heading5",
+    "type.weight.heading",
+    "type.weight.label",
+    "type.family.mono",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "motion.enter",
+    "motion.highlight",
+    "opacity.400"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby the h3 title",
+      "the bar is a kit Meter named with the amounts and the pause point, e.g. \"Run cost: 4.20 of 10.00 credits, pauses at 80%\"",
+      "the tick and its Tooltip are aria-hidden; the Meter name already says where the run pauses",
+      "near cap, paused and done are a word and an icon, not colour alone",
+      "the number uses kit NumberTransition; the figures line is aria-hidden so its live region does not read every tick of spend, and the Meter name carries the amounts",
+      "no live region: the state words are in-component English like ContextWindow's, so they are not announced until KitLabels has keys for them",
+      "motion only on live changes, never on first load: the Meter fill eases, the number rolls, running shimmers, the tick pulses once when the fill crosses it and slides when pauseAt changes; prefers-reduced-motion keeps all of them static"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local CostBar, BudgetMeter or RunBudget",
+    "Do not pass a percent as spent",
+    "Do not signal near cap by colour alone",
+    "Do not make Raise cap a solid primary",
+    "Do not use raw hex"
+  ],
+  "snippet": "<RunCost spent={4.2} cap={10} pauseAt={80} currency=\"USD\" status=\"running\" onRaiseCap={raiseCap} onPause={pause} onResume={resume} />"
+}

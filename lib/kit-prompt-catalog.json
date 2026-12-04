@@ -11888,6 +11888,82 @@
       }
     },
     {
+      "id": "runcost",
+      "group": "component",
+      "intent": "What one agent run has spent against its cap, live: a credit bar with a tick where the run pauses, and Raise cap near it.",
+      "useWhen": [
+        "show what one agent run is costing while it runs",
+        "warn before a run pauses at its spend cap and offer to raise it",
+        "a paused run waiting for a bigger cap or a Resume"
+      ],
+      "doNotUseWhen": [
+        "plan or period usage — UsageMeter",
+        "prompt context in a thread — ContextWindow",
+        "a run's steps, clock and approvals — AgentMonitor (cost there is one line)",
+        "setting the cap before a run starts — TaskBrief"
+      ],
+      "doNot": [
+        "Do not invent a local CostBar, BudgetMeter or RunBudget",
+        "Do not pass a percent as spent",
+        "Do not signal near cap by colour alone",
+        "Do not make Raise cap a solid primary",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "spent": {
+          "type": "number",
+          "required": true,
+          "note": "Amount spent so far in unit (or currency), not a percent."
+        },
+        "cap": {
+          "type": "number",
+          "required": true,
+          "note": "The run's spend cap. The track runs from 0 to cap."
+        },
+        "pauseAt": {
+          "type": "number",
+          "default": 80,
+          "note": "Percent of cap where the run pauses: a thin tick on the track with a kit Tooltip (\"Pauses at 80%\"). Raising cap keeps the tick at pauseAt% and the fill shrinks to its new share; change pauseAt to move the tick, and it slides there."
+        },
+        "unit": {
+          "type": "string",
+          "default": "credits",
+          "note": "Word after the amounts, e.g. \"credits\". Ignored when currency is set."
+        },
+        "currency": {
+          "type": "string",
+          "required": false,
+          "note": "ISO 4217 code, e.g. \"USD\". Amounts show as money."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "running",
+            "near-cap",
+            "paused",
+            "done"
+          ],
+          "default": "running",
+          "note": "Set by the caller. running: KitLabels running shimmers. near-cap: \"Near cap\" with a TriangleAlert in status.warningText and icon.warning, and Raise cap. paused: KitLabels paused, a short muted \"Paused at cap\" line, Raise cap and Resume. done: KitLabels runDone and the final total, no actions."
+        },
+        "onRaiseCap": {
+          "type": "function",
+          "required": false,
+          "note": "Raise cap: outline neutral sm Button, the main action, shown in near-cap and paused. The caller passes the new cap."
+        },
+        "onPause": {
+          "type": "function",
+          "required": false,
+          "note": "Pause: ghost neutral sm Button in running and near-cap."
+        },
+        "onResume": {
+          "type": "function",
+          "required": false,
+          "note": "Resume: ghost neutral sm Button in paused."
+        }
+      }
+    },
+    {
       "id": "citedanswer",
       "group": "component",
       "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
