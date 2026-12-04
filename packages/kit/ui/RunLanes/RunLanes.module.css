@@ -74,7 +74,7 @@
 }
 
 .lane + .lane {
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Lane header: sticky on the start edge, over the connectors when the board scrolls. */
@@ -125,7 +125,7 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-sm);
   background-color: var(--surface-muted);
   color: var(--icon-muted);
@@ -165,7 +165,7 @@
   margin: 0;
   padding-inline: var(--space-2);
   background-color: var(--surface-card);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   color: var(--text-fg);
   font: inherit;
@@ -177,7 +177,7 @@
 }
 
 .card:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
 }
 
 .card:focus-visible,
@@ -245,7 +245,7 @@
   box-sizing: border-box;
   width: var(--space-4);
   height: var(--space-4);
-  border: var(--border-width-thin) solid var(--line-strong);
+  border: var(--border-width-thin) solid var(--border-strong);
   border-radius: var(--radius-xs);
   background-color: var(--surface-card);
   transform: rotate(45deg);
@@ -256,7 +256,7 @@
   align-items: center;
   gap: var(--space-1);
   padding-inline: var(--space-2);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-sm);
   background-color: var(--surface-card);
   font-size: var(--type-size-caption);
@@ -302,7 +302,7 @@
 
 .terminalPending {
   border-style: dashed;
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
 }
 
 /* Connectors: under the cards and lane headers, over the lane lines. */

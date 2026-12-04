@@ -100,7 +100,7 @@
   margin: 0;
   overflow: hidden;
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
 }
 
@@ -109,7 +109,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
 }
 
 .previewIcon {

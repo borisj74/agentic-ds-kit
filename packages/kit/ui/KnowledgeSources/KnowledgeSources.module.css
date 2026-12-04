@@ -80,7 +80,7 @@
 }
 
 .row + .row > .rowInner {
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-divider) solid var(--border-faint);
 }
 
 .rowLeaving {
@@ -252,7 +252,6 @@
 .add {
   display: flex;
   padding-top: var(--space-inset-sm);
-  border-top: var(--border-width-thin) solid var(--border-divider);
 }
 
 /* The quiet Add source button: its + sits centred on the 28px icon column and its label starts on

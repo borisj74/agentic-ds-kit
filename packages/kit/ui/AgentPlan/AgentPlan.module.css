@@ -195,7 +195,7 @@
   justify-content: center;
   width: var(--space-5);
   height: var(--space-5);
-  border: var(--border-width-thin) solid var(--line-strong);
+  border: var(--border-width-thin) solid var(--border-strong);
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -341,7 +341,7 @@
 .editing {
   padding: var(--space-3);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   animation: plan-row-in var(--motion-duration-200) var(--motion-ease-out);
 }

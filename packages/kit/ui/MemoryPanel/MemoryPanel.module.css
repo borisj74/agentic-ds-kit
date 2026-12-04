@@ -149,7 +149,7 @@
 .editing {
   padding: var(--space-3);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   list-style: none;
   animation: memory-in var(--motion-duration-200) var(--motion-ease-out);

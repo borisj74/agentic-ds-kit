@@ -63,7 +63,6 @@
   gap: var(--space-3);
   min-width: 0;
   padding-block-start: var(--layout-gutter-md);
-  border-block-start: var(--border-width-thin) solid var(--border-divider);
 }
 
 /* stickyDecision: the decision row stays at the bottom of the scroll area while the plan

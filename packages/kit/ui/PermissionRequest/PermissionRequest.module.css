@@ -170,7 +170,7 @@
   padding: 0;
   list-style: none;
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
 }
 
@@ -181,7 +181,7 @@
 }
 
 .scope + .scope {
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .scopeIcon {

@@ -106,7 +106,7 @@
   margin: 0;
   padding: 0;
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-md);
   color: var(--text-fg-muted);
 }
@@ -116,7 +116,7 @@ button.tool {
 }
 
 button.tool:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
   color: var(--text-fg);
 }
 
@@ -170,7 +170,7 @@ button.tool:hover {
   width: var(--space-8);
   height: var(--space-8);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-pill);
   color: var(--text-fg);
 }
@@ -471,7 +471,7 @@ button.tool:hover {
   margin: 0;
   padding: 0;
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-lg);
   color: var(--text-fg-muted);
 }
@@ -481,7 +481,7 @@ button.step {
 }
 
 button.step:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
   color: var(--text-fg);
 }
 
@@ -546,7 +546,7 @@ button.selected:hover {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   animation: monitor-lift var(--motion-duration-200) var(--motion-ease-out);
 }
@@ -584,7 +584,7 @@ button.selected:hover {
 .detailTarget {
   margin: 0;
   padding-bottom: var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
