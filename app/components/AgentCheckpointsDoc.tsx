@@ -195,7 +195,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Phone width",
-    about: "At 390px the replaced attempt stays on the single rail without clipping.",
+    about: "On a narrow card the pager wraps under the title, and a row's time and Rewind here drop under a long label. The replaced attempt stays on the single rail.",
     code: `<AgentCheckpoints title="Weekly invoice digest" attempts={attempts} onRewind={rewind} />`,
     render: <AgentCheckpoints title="Weekly invoice digest" icon="GitCommitVertical" tag="example" attempts={AFTER_REWIND} onRewind={noop} />,
     narrow: true,

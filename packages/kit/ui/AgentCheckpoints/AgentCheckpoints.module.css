@@ -242,6 +242,38 @@
   }
 }
 
+/* Narrow (25rem of card width, the same narrow step AgentTrail and layout.css use). The pager wraps
+   under the title instead of squeezing it, and a row's time and Rewind here drop under a long label
+   instead of pushing the card wider. On touch screens Rewind here is always shown, so this is the
+   phone layout. */
+.root {
+  container: agentcheckpoints / inline-size;
+}
+
+@container agentcheckpoints (max-width: 25rem) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .titleRow {
+    flex: 1 1 auto;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .label {
+    flex: 1 1 auto;
+  }
+
+  .end {
+    margin-inline-start: auto;
+  }
+}
+
 /* The inline confirm under the checkpoint row. */
 .confirm {
   display: flex;
