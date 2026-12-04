@@ -134,6 +134,7 @@ export const COMPONENT_ITEMS = [
   "terminalstream",
   "knowledgesources",
   "toolconnections",
+  "fileexplorer",
   "savebar",
   "scorecard",
   "scoreboard",
@@ -191,6 +192,7 @@ export function componentLabel(id: string): string {
   if (id === "terminalstream") return "TerminalStream";
   if (id === "knowledgesources") return "KnowledgeSources";
   if (id === "toolconnections") return "ToolConnections";
+  if (id === "fileexplorer") return "FileExplorer";
   if (id === "runlanes") return "RunLanes";
   if (id === "documentpreview") return "DocumentPreview";
   if (id === "toolcallcard") return "ToolCallCard";
@@ -299,7 +301,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
+    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "fileexplorer", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",

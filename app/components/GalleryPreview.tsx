@@ -58,6 +58,7 @@ import { ScheduledRuns } from "agentic-ds-kit";
 import { TerminalStream } from "agentic-ds-kit";
 import { KnowledgeSources } from "agentic-ds-kit";
 import { ToolConnections } from "agentic-ds-kit";
+import { FileExplorer } from "agentic-ds-kit";
 import { GitHubLogo, SlackLogo } from "./logos";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
@@ -325,6 +326,19 @@ export function GalleryPreview({ id }: { id: string }) {
               { id: "b", name: "docs.example.com", type: "site", status: "indexing", progress: 64, count: 142 },
               { id: "c", name: "scan-2019.pdf", type: "file", status: "failed", error: "Scanned PDF has no text layer" },
             ]}
+          />
+        </Stage>
+      );
+    case "fileexplorer":
+      return (
+        <Stage variant="wide">
+          <FileExplorer
+            tree={[
+              { name: "src", children: [{ name: "invoice.ts", status: "modified" }, { name: "invoice.test.ts", status: "added" }, { name: "legacyTotals.ts", status: "deleted" }, { name: "tax.ts" }] },
+              { name: "README.md" },
+            ]}
+            defaultOpen={["src"]}
+            defaultSelected="src/invoice.ts"
           />
         </Stage>
       );

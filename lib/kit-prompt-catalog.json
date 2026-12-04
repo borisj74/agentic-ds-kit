@@ -10974,6 +10974,111 @@
       }
     },
     {
+      "id": "fileexplorer",
+      "group": "component",
+      "intent": "A project file tree where every file the agent touched carries M, A or D (modified, added, deleted) in a fixed right column, with a filter box and an Only changed toggle, so people find the agent's work without opening every folder.",
+      "useWhen": [
+        "showing which files an agent touched inside the whole project tree",
+        "finding a changed file by name, or hiding every untouched file",
+        "picking a file to open next to the tree (a diff, a preview)"
+      ],
+      "doNotUseWhen": [
+        "reviewing and accepting the change itself — ChangeReview or InlineDiff",
+        "a plain hierarchy with no file changes — TreeView",
+        "files a person is uploading — FileUpload"
+      ],
+      "doNot": [
+        "Do not build a local file tree, file row or status column — use FileExplorer, or TreeView for a plain tree",
+        "Do not show a status by colour alone; keep the M, A or D letter and its word",
+        "Do not set status on folders; they work out their dot from their files",
+        "Do not add an icon package; return a Lucide name or component from fileIcon",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "tree": {
+          "type": "array",
+          "required": true,
+          "note": "A node with children (even []) is a folder; omit children on a file. Paths are folder names joined with \"/\" (src/app/page.tsx). Set status on files only: folders that hold a changed file show a dot by themselves."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "modified",
+            "added",
+            "deleted"
+          ],
+          "required": false,
+          "note": "Per file. Shown as the letter M, A or D in the status colour (warning, success, danger); the word is read with the name. Deleted names are muted and struck through."
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "note": "Card heading and tree name. Default KitLabels files (Files)."
+        },
+        "open": {
+          "type": "string[]",
+          "required": false,
+          "note": "Controlled folder paths the person opened. The filter and Only changed open the folders that lead to what they keep, on top."
+        },
+        "defaultOpen": {
+          "type": "string[]",
+          "required": false
+        },
+        "onOpenChange": {
+          "type": "function",
+          "required": false,
+          "note": "(open: string[]) => void"
+        },
+        "selected": {
+          "type": "string",
+          "required": false,
+          "note": "Controlled selected file path. Folders open and close; they are not selected."
+        },
+        "defaultSelected": {
+          "type": "string",
+          "required": false
+        },
+        "onSelectedChange": {
+          "type": "function",
+          "required": false,
+          "note": "(path: string) => void when a file is clicked or picked with Enter or Space. The path shows in the footer."
+        },
+        "onlyChanged": {
+          "type": "boolean",
+          "required": false,
+          "note": "Controlled Only changed toggle: hides every untouched file; the footer reads 6 files changed."
+        },
+        "defaultOnlyChanged": {
+          "type": "boolean",
+          "default": false
+        },
+        "onOnlyChangedChange": {
+          "type": "function",
+          "required": false,
+          "note": "(onlyChanged: boolean) => void"
+        },
+        "filter": {
+          "type": "string",
+          "required": false,
+          "note": "Controlled filter text (case-insensitive name match). Keeps matching names and the folders that lead to them, and opens those folders. No match shows Empty with Clear filter."
+        },
+        "defaultFilter": {
+          "type": "string",
+          "default": ""
+        },
+        "onFilterChange": {
+          "type": "function",
+          "required": false,
+          "note": "(filter: string) => void"
+        },
+        "fileIcon": {
+          "type": "function",
+          "required": false,
+          "note": "(name: string) => KitIcon | undefined. Default: a Lucide file icon from the extension (code, data, text, image, plain)."
+        }
+      }
+    },
+    {
       "id": "toolconnections",
       "group": "component",
       "intent": "An agent's tools in one flat settings list, one row per tool: a logo slot, the name with a status dot, a muted detail line and an Off / Ask / Allow switch. A broken connection shows its error in danger text and Reconnect in place of the switch; a connection with several tools gets a quiet label above its rows.",

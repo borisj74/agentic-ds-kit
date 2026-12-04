@@ -92,6 +92,7 @@ export * from "../ui/InsightCard";
 export * from "../ui/Kbd";
 export * from "../ui/KnowledgeSources";
 export * from "../ui/ToolConnections";
+export * from "../ui/FileExplorer";
 export * from "../ui/KpiBoard";
 export * from "../ui/LineChart";
 export * from "../ui/Link";
