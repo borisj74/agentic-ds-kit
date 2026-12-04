@@ -15,7 +15,7 @@
   min-width: 0;
   padding: var(--space-3);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
@@ -76,7 +76,7 @@
 
 .span {
   padding: var(--space-1) var(--space-2);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
@@ -209,7 +209,7 @@
   padding-inline: var(--space-2);
   overflow: hidden;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   color: var(--text-fg);
   font: inherit;
@@ -364,7 +364,7 @@
 
 .decision {
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   color: var(--text-fg);
 }
 

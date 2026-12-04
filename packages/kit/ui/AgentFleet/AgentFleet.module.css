@@ -49,7 +49,7 @@
   flex-direction: column;
   min-width: 0;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
@@ -71,7 +71,7 @@
 }
 
 .interactive:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
 }
 
 .interactive:has(.open:focus-visible) {
@@ -95,7 +95,7 @@
   width: calc(var(--space-6) + var(--space-1));
   height: calc(var(--space-6) + var(--space-1));
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-pill);
   color: var(--text-fg);
 }
@@ -183,7 +183,7 @@
   height: var(--space-8);
   margin: 0;
   padding: 0;
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-lg);
   background: transparent;
   color: var(--text-fg-muted);
@@ -403,7 +403,7 @@
 
 .cardFooter {
   padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .compactFooter {
@@ -449,7 +449,7 @@
 }
 
 .stat + .stat {
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .statLabel {
@@ -481,7 +481,7 @@
   justify-content: space-between;
   min-height: var(--space-6);
   padding-bottom: var(--space-1);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
@@ -515,7 +515,7 @@
   inset-block: 0;
   inset-inline-start: var(--space-2);
   width: var(--space-3);
-  border-inline-start: var(--border-width-thin) solid var(--line-strong);
+  border-inline-start: var(--border-width-thin) solid var(--border-strong);
 }
 
 .branch::after {
@@ -524,7 +524,7 @@
   inset-block-start: 50%;
   inset-inline-start: 0;
   width: 100%;
-  border-top: var(--border-width-thin) solid var(--line-strong);
+  border-top: var(--border-width-thin) solid var(--border-strong);
 }
 
 .treeRow:last-child .branch {
@@ -609,7 +609,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);

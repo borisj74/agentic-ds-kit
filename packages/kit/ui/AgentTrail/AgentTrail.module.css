@@ -49,7 +49,7 @@
   align-items: center;
   padding-inline: var(--space-2);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -309,7 +309,7 @@
 .listButton.selected,
 .listButton.selected:hover {
   background-color: var(--action-selected);
-  box-shadow: inset 0 0 0 var(--border-width-thin) var(--line-strong);
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--border-strong);
 }
 
 .listMarker {

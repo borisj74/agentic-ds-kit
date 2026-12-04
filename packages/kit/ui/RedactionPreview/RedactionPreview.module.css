@@ -52,7 +52,7 @@
   margin: 0;
   padding: var(--space-3);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -91,7 +91,7 @@
 }
 
 .chipShown {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
   border-style: dashed;
 }
 
@@ -184,7 +184,7 @@
   min-width: 0;
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   font-family: var(--font-sans);
   animation: redaction-fade var(--motion-fast) var(--motion-ease-out);

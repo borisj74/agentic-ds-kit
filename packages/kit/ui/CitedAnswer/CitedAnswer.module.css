@@ -36,7 +36,7 @@
   width: var(--space-6);
   height: var(--space-6);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-pill);
   color: var(--text-fg);
 }
@@ -194,7 +194,7 @@
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   background-color: var(--bg-tray);
-  outline: var(--border-width-thin) solid var(--line-default);
+  outline: var(--border-width-thin) solid var(--border-faint);
   outline-offset: calc(var(--border-width-thin) * -1);
 }
 
@@ -404,7 +404,7 @@
 .cardPassage {
   display: block;
   padding-inline-start: var(--space-2);
-  border-inline-start: var(--border-width-medium) solid var(--line-default);
+  border-inline-start: var(--border-width-medium) solid var(--border-faint);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body-sm);
   color: var(--text-fg-muted);

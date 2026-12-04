@@ -9,7 +9,7 @@
      card's edge. Pieces that touch the rounded corners round themselves. */
   --card-inner-radius: calc(var(--radius-surface-md) - 1px);
   background-color: var(--surface-card);
-  border: 1px solid var(--border-faint);
+  border: var(--border-surface) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   /* Resting card shadow, decorative only; the border keeps the edge in both themes.
      A Card nested in another Card's content inherits none, so frames never stack shadows. */
