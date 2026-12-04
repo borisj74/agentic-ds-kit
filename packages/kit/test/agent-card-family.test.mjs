@@ -1,7 +1,7 @@
 /**
- * Agent cards read as one family: ContextWindow, AgentPlan and AgentSteering put their actions in the
- * kit Card footer (note on the left, actions on the right). Main actions are outline neutral sm,
- * secondary ghost neutral sm, Stop outline danger sm, and error Retry is a kit Button.
+ * Agent cards read as one family: their actions sit in the kit Card footer (note on the left, actions on
+ * the right). Main actions are outline neutral sm, secondary ghost neutral sm, destructive outline
+ * danger sm, at most one solid primary, and review footers (Approve/Deny, Grant/Deny, Send) stay md.
  * SSR through the CSS stub. Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
@@ -21,6 +21,12 @@ let h;
 let AgentPlan;
 let AgentSteering;
 let ContextWindow;
+let AgentMonitor;
+let AgentTree;
+let ApprovalCard;
+let PermissionRequest;
+let RedactionPreview;
+let AgentCheckpoints;
 
 before(async () => {
   const React = await import("react");
@@ -29,9 +35,16 @@ before(async () => {
   ({ AgentPlan } = await import("../dist/ui/AgentPlan/AgentPlan.js"));
   ({ AgentSteering } = await import("../dist/ui/AgentSteering/AgentSteering.js"));
   ({ ContextWindow } = await import("../dist/ui/ContextWindow/ContextWindow.js"));
+  ({ AgentMonitor } = await import("../dist/ui/AgentMonitor/AgentMonitor.js"));
+  ({ AgentTree } = await import("../dist/ui/AgentTree/AgentTree.js"));
+  ({ ApprovalCard } = await import("../dist/ui/ApprovalCard/ApprovalCard.js"));
+  ({ PermissionRequest } = await import("../dist/ui/PermissionRequest/PermissionRequest.js"));
+  ({ RedactionPreview } = await import("../dist/ui/RedactionPreview/RedactionPreview.js"));
+  ({ AgentCheckpoints } = await import("../dist/ui/AgentCheckpoints/AgentCheckpoints.js"));
 });
 
 const noop = () => {};
+const solidPrimaries = (out) => (out.match(/_solid_\w+ _primary_/g) ?? []).length;
 const footer = (out) => out.match(/<footer[^>]*>.*?<\/footer>/s)?.[0] ?? "";
 /** The class list of the button whose label is `label`. */
 const button = (out, label) => {
@@ -76,6 +89,18 @@ describe("agent card family", () => {
     is(button(foot, "Stop"), "outline", "danger");
   });
 
+  test("AgentSteering pauseNote: no note on the left; Pause is described by it for screen readers", () => {
+    const out = h(AgentSteering, { name: "Billing refactor", status: "running", pauseNote: "Finishes this step, then pauses", onSteer: noop, onPause: noop, onStop: noop });
+    const foot = footer(out);
+    const left = foot.slice(foot.indexOf(">") + 1, foot.indexOf("<button")).replace(/<[^>]+>/g, "").trim();
+    assert.equal(left, "", "nothing before the actions");
+    assert.ok(foot.indexOf(">Pause<") < foot.indexOf(">Stop<"), "Pause before Stop");
+    const describedBy = foot.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>).)*Pause/s)?.[1];
+    assert.ok(describedBy, "Pause has aria-describedby");
+    const note = foot.match(new RegExp(`id="${describedBy.replace(/[:]/g, "\\$&")}"[^>]*>([^<]*)<`))?.[1];
+    assert.equal(note, "Finishes this step, then pauses");
+  });
+
   test("AgentSteering stopped: the note on the left, Open trail on the right", () => {
     const out = h(AgentSteering, { name: "Billing refactor", status: "stopped", stoppedNote: "Stopped at step 6", onOpenTrail: noop });
     const foot = footer(out);
@@ -86,5 +111,76 @@ describe("agent card family", () => {
   test("error Retry is a kit Button, outline neutral sm", () => {
     is(button(h(AgentSteering, { name: "Billing refactor", onSteer: noop, error: "Couldn't send", onRetry: noop }), "Retry"), "outline", "neutral");
     is(button(h(ContextWindow, { used: 1000, limit: 2000, error: "Couldn't load", onRetry: noop }), "Retry"), "outline", "neutral");
+  });
+
+  test("AgentMonitor paused: Resume outline neutral, then Cancel run outline danger, in the footer", () => {
+    const foot = footer(h(AgentMonitor, { name: "Refactor billing", status: "paused", onResume: noop, onCancel: noop }));
+    assert.ok(foot.indexOf(">Resume<") < foot.indexOf(">Cancel run<"), "Resume before Cancel run");
+    is(button(foot, "Resume"), "outline", "neutral");
+    is(button(foot, "Cancel run"), "outline", "danger");
+  });
+
+  test("AgentMonitor failed: Open failed step ghost, Retry step outline; idle Start run is outline neutral", () => {
+    const foot = footer(h(AgentMonitor, { name: "Refactor billing", status: "failed", onOpenTrail: noop, onRetry: noop }));
+    is(button(foot, "Open failed step"), "ghost", "neutral");
+    is(button(foot, "Retry step"), "outline", "neutral");
+    const idle = h(AgentMonitor, { name: "Refactor billing", status: "idle", onStart: noop });
+    is(button(idle, "Start run"), "outline", "neutral");
+    assert.equal(solidPrimaries(idle), 0);
+  });
+
+  test("AgentTree: an h3 header, and a failed leaf's Retry is ghost neutral", () => {
+    const root = { id: "r", name: "Ship v2 billing", status: "running", children: [{ id: "a", name: "Lint", status: "failed" }] };
+    const out = h(AgentTree, { root, onRetry: noop });
+    assert.match(out, /<header[^>]*>.*<h3[^>]*>Orchestrator<\/h3>/s);
+    is(button(out, "Retry"), "ghost", "neutral");
+  });
+
+  const approval = { title: "Run database migration?", description: "On staging.", risk: "high", action: { kind: "command", command: "npm run db:migrate" }, onApprove: noop, onDeny: noop };
+
+  test("ApprovalCard: one header row, the title then the risk Badge", () => {
+    const out = h(ApprovalCard, approval);
+    const head = out.match(/<header[^>]*>.*?<\/header>/s)?.[0] ?? "";
+    assert.ok(head.indexOf("Run database migration?") < head.indexOf("High risk"), "title before the risk Badge");
+    assert.match(head, /<h3[^>]*>Run database migration\?<\/h3>/);
+  });
+
+  test("ApprovalCard: the key hint on the left, Deny then Approve, both md, one solid primary", () => {
+    const out = h(ApprovalCard, approval);
+    const foot = footer(out);
+    assert.ok(foot.indexOf("approve · Esc deny") < foot.indexOf(">Deny<"), "hint before the actions");
+    is(button(foot, "Deny"), "outline", "neutral", "md");
+    is(button(foot, "Approve"), "solid", "primary", "md");
+    assert.equal(solidPrimaries(out), 1);
+  });
+
+  test("PermissionRequest: error Retry is ghost neutral sm; Deny and Grant stay md in the footer", () => {
+    const out = h(PermissionRequest, {
+      title: "Read the ledger",
+      scopes: [{ id: "s", resource: "~/acme/ledger", access: "read" }],
+      status: "error",
+      errorMessage: "Couldn't grant",
+      onRetry: noop,
+      onGrant: noop,
+      onDeny: noop,
+    });
+    is(button(out, "Retry"), "ghost", "neutral");
+    const foot = footer(out);
+    is(button(foot, "Deny"), "outline", "neutral", "md");
+  });
+
+  test("RedactionPreview error: Try again is outline neutral md, and no solid primary shows", () => {
+    const payload = "Mail ana@acme.dev";
+    const start = payload.indexOf("ana@acme.dev");
+    const out = h(RedactionPreview, { destination: "Claude", payload, spans: [{ start, end: start + 12, type: "email" }], status: "error", onSend: noop, onCancel: noop });
+    const foot = footer(out);
+    assert.ok(foot.indexOf("Nothing left the product") < foot.indexOf(">Cancel<"), "note before the actions");
+    is(button(foot, "Try again"), "outline", "neutral", "md");
+    assert.equal(solidPrimaries(out), 0);
+  });
+
+  test("AgentCheckpoints: Rewind here is ghost neutral sm", () => {
+    const attempts = [{ id: "a1", steps: [{ id: "pull", label: "Pull invoice totals", status: "done" }, { id: "draft", label: "Draft", status: "running" }] }];
+    is(button(h(AgentCheckpoints, { title: "Weekly digest", attempts, onRewind: noop }), "Rewind here"), "ghost", "neutral");
   });
 });

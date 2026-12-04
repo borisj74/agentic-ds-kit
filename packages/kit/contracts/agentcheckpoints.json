@@ -68,9 +68,7 @@
     "rest": "section"
   },
   "tokens": [
-    "radius.surfaceLg",
     "radius.controlMd",
-    "bg.surface",
     "bg.subtle",
     "line.default",
     "line.strong",
@@ -89,7 +87,12 @@
     "type.family.mono",
     "motion.duration.150",
     "motion.duration.200",
-    "motion.duration.300"
+    "motion.duration.300",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "radius.surfaceMd",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",

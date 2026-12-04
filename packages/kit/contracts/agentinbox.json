@@ -117,7 +117,6 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -125,7 +124,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -142,7 +140,10 @@
     "icon.muted",
     "status.dangerSubtle",
     "status.dangerText",
-    "grid.gutter.md"
+    "grid.gutter.md",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",

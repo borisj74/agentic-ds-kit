@@ -10541,7 +10541,7 @@
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "status error: Try again, the solid primary. Falls back to onSend."
+          "note": "status error: Try again, outline neutral. Falls back to onSend."
         },
         "layout": {
           "type": "enum",
@@ -10900,7 +10900,7 @@
         "Do not invent a local AgentMonitor, RunCard, or AgentStatusCard",
         "Do not rebuild the approval UI; pass pendingAction",
         "Do not end a run without the Stop run confirmation; pass onStop",
-        "Only one solid primary: Approve, Resume or Start run, never two",
+        "Only one solid primary, the pending Approve; run actions are outline or ghost",
         "Do not use raw hex"
       ],
       "props": {
@@ -10994,7 +10994,7 @@
         "onStart": {
           "type": "function",
           "required": false,
-          "note": "Idle: Start run (outline primary)."
+          "note": "Idle: Start run (outline neutral)."
         },
         "onPause": {
           "type": "function",
@@ -11004,7 +11004,7 @@
         "onResume": {
           "type": "function",
           "required": false,
-          "note": "Paused: Resume (outline primary)."
+          "note": "Paused: Resume (outline neutral)."
         },
         "onCancel": {
           "type": "function",
@@ -11713,7 +11713,7 @@
         "pauseNote": {
           "type": "string",
           "required": false,
-          "note": "Footer hint for what Pause does, e.g. \"Pause finishes the draft, sends nothing\". Describes the Pause button."
+          "note": "What Pause does, in a tooltip on Pause, e.g. \"Finishes this step, then pauses\". Also linked with aria-describedby, so screen readers hear it on focus."
         },
         "onResume": {
           "type": "function",

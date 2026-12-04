@@ -7,8 +7,10 @@
   min-width: 0;
 }
 
-/* The header is the first row: a tile in the rows' icon column, the title and a status line. The first
-   row's own top padding (--space-inset-sm, 8px) is the gap below it. */
+/* The header is the first row: the 16px icon centred in the rows' 28px icon column (no background), the
+   title and a status line. It takes the rows' gap too, so the icon sits over the row icons and the title
+   starts where the source names start. The first row's own top padding (--space-inset-sm, 8px) is the
+   gap below it. */
 .head {
   display: flex;
   align-items: center;
@@ -17,19 +19,16 @@
 }
 
 /* The shared icon column: 28px (no token; one --space-6 plus one --space-1, on the 4px grid). */
-.headTile,
+.headSlot,
 .media {
   width: calc(var(--space-6) + var(--space-1));
 }
 
-.headTile {
-  display: grid;
-  place-items: center;
+.headSlot {
+  display: flex;
   flex-shrink: 0;
-  height: calc(var(--space-6) + var(--space-1));
-  border-radius: var(--radius-control-sm);
-  background: var(--bg-tray);
-  color: var(--icon-muted);
+  justify-content: center;
+  color: var(--text-primary);
 }
 
 .headText {
@@ -42,7 +41,8 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-primary);
   white-space: nowrap;

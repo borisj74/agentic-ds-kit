@@ -47,7 +47,7 @@ describe("KnowledgeSources", () => {
     assert.equal((html.match(/<li /g) ?? []).length, 4);
     for (const word of ["Ready", "Indexing…", "Queued", "Failed"]) assert.ok(html.includes(word), word);
     assert.match(html, /<article[^>]*aria-label="Knowledge sources"/);
-    assert.match(html, /<h2[^>]*>Knowledge sources<\/h2>/);
+    assert.match(html, /<h3[^>]*>Knowledge sources<\/h3>/);
     assert.match(html, /4 sources · 1 indexing · 1 failed/, "the header status line");
   });
 

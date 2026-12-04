@@ -498,7 +498,7 @@ function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; c
               </Button>
             ) : null}
             {node.status === "failed" && ctx.onRetry ? (
-              <Button size="sm" appearance="ghost" mode="danger" iconStart="RotateCcw" onClick={() => ctx.onRetry?.(node.id)} aria-label={`Retry ${node.name}`}>
+              <Button size="sm" appearance="ghost" mode="neutral" iconStart="RotateCcw" onClick={() => ctx.onRetry?.(node.id)} aria-label={`Retry ${node.name}`}>
                 Retry
               </Button>
             ) : null}
@@ -553,9 +553,10 @@ export function AgentTree({
   return (
     <section {...rest} {...nisthaAttr("agenttree", rest)} ref={ref} className={cx(styles.tree, className)} aria-labelledby={labelId} aria-busy={loading || undefined}>
       <header className={styles.head}>
-        <span id={labelId} className={styles.label}>
+        <Network size={16} strokeWidth={ICON_STROKE} className={styles.headIcon} aria-hidden="true" />
+        <h3 id={labelId} className={styles.label}>
           {label}
-        </span>
+        </h3>
         {root && allDone(root) ? (
           <Badge tone="success" size="sm">
             All complete

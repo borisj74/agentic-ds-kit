@@ -7,6 +7,7 @@ import { Alert } from "../Alert";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { CardFooter } from "../Card/CardFooter";
 import { Switch } from "../Switch";
 import { Tag } from "../Tag";
 import { Tooltip } from "../Tooltip";
@@ -181,6 +182,7 @@ export function RedactionPreview({
       {...nisthaAttr("redactionpreview", rest)}
       ref={ref}
       title={`Sending to ${destination}`}
+      size="sm"
       className={cx(styles.root, className)}
       onFocusCapture={focus.onFocusCapture}
       onBlurCapture={focus.onBlurCapture}
@@ -283,25 +285,28 @@ export function RedactionPreview({
           </Alert>
         ) : null}
 
-        <footer className={styles.footer}>
-          <span className={styles.footerNote}>{failed ? "Nothing left the product" : `${plural(masked, "value")} masked`}</span>
-          <span className={styles.actions}>
-            {onCancel ? (
-              <Button appearance="outline" mode="neutral" onClick={onCancel}>
-                Cancel
-              </Button>
-            ) : null}
-            {failed ? (
-              <Button ref={retryRef} appearance="solid" mode="primary" iconStart="RotateCcw" onClick={() => (onRetry ? onRetry() : send())}>
-                Try again
-              </Button>
-            ) : (
-              <Button appearance="solid" mode="primary" onClick={send}>
-                Send
-              </Button>
-            )}
-          </span>
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          start={<span className={styles.footerNote}>{failed ? "Nothing left the product" : `${plural(masked, "value")} masked`}</span>}
+          end={
+            <>
+              {onCancel ? (
+                <Button appearance="outline" mode="neutral" onClick={onCancel}>
+                  Cancel
+                </Button>
+              ) : null}
+              {failed ? (
+                <Button ref={retryRef} appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={() => (onRetry ? onRetry() : send())}>
+                  Try again
+                </Button>
+              ) : (
+                <Button appearance="solid" mode="primary" onClick={send}>
+                  Send
+                </Button>
+              )}
+            </>
+          }
+        />
       </div>
     </Card>
   );

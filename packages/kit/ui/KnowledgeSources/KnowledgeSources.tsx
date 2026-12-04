@@ -348,14 +348,14 @@ export function KnowledgeSources({
     >
       {/* One child in the Card body, so the body's grid gap does not open space under the header. */}
       <div className={styles.inner}>
-        {/* Compact header: the first row inside the card's one padding, no band and no divider. The tile
-            shares the rows' icon column, so the title lines up with the source names. */}
+        {/* Compact header: the first row inside the card's one padding, no band and no divider. The bare
+            icon sits in the rows' icon column, so the title lines up with the source names. */}
         <header className={styles.head}>
-          <span className={styles.headTile} aria-hidden="true">
+          <span className={styles.headSlot} aria-hidden="true">
             <BookOpen size={16} strokeWidth={ICON_STROKE} />
           </span>
           <span className={styles.headText}>
-            <h2 className={styles.title}>{heading}</h2>
+            <h3 className={styles.title}>{heading}</h3>
             {summary ? <span className={styles.summary}>{summary}</span> : null}
           </span>
         </header>

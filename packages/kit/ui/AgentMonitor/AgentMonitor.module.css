@@ -5,9 +5,9 @@
   box-sizing: border-box;
   width: min(100%, var(--monitor-width));
   min-width: 0;
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
@@ -15,8 +15,11 @@
 .monitor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
+  gap: var(--space-3);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
 }
 
 /* Collapsed is one row: agent mark, name over a mono meta line, the tools used, the chevron.
@@ -614,16 +617,14 @@ button.selected:hover {
 }
 
 /* Collapsed */
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.footerStart {
-  justify-content: flex-start;
+/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
+   card's 12 (space-3) gap plus the difference. */
+.monitor > .footer {
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 @keyframes monitor-spin {

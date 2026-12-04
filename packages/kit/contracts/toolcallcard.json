@@ -127,7 +127,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -139,7 +138,10 @@
     "icon.brand",
     "status.dangerSubtle",
     "status.dangerBorder",
-    "status.dangerText"
+    "status.dangerText",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "div",

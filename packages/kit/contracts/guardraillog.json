@@ -100,14 +100,16 @@
     "line.default",
     "text.fg",
     "text.fgMuted",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
     "type.weight.heading",
     "type.family.mono",
-    "motion.fast"
+    "motion.fast",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",

@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import { AlertDialog } from "../AlertDialog";
 import { ApprovalCard } from "../ApprovalCard";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { LucideByName, type KitIcon } from "../Button/lucideName";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
@@ -275,7 +276,7 @@ export function AgentMonitor({
               <span />
             )}
             {onResume ? (
-              <Button size="sm" appearance="outline" mode="primary" iconStart="Play" onClick={onResume}>
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
                 Resume
               </Button>
             ) : null}
@@ -321,7 +322,7 @@ export function AgentMonitor({
           description="The clock, cost and steps appear here once the agent starts."
           actions={
             onStart ? (
-              <Button size="sm" appearance="outline" mode="primary" iconStart="Play" onClick={onStart}>
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onStart}>
                 Start run
               </Button>
             ) : undefined
@@ -457,60 +458,76 @@ export function AgentMonitor({
       ) : null}
 
       {status === "paused" && (onCancel || onResume) ? (
-        <footer className={styles.footer}>
-          {onCancel ? (
-            <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
-              Cancel run
-            </Button>
-          ) : (
-            <span />
-          )}
-          {onResume ? (
-            <Button size="sm" appearance="outline" mode="primary" iconStart="Play" onClick={onResume}>
-              Resume
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onResume ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                  Resume
+                </Button>
+              ) : null}
+              {onCancel ? (
+                <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
+                  Cancel run
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
       {status === "running" && (onPause || onStop) ? (
-        <footer className={styles.footer}>
-          {stopButton ?? <span />}
-          {onPause ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
-              Pause
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onPause ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
+                  Pause
+                </Button>
+              ) : null}
+              {stopButton}
+            </>
+          }
+        />
       ) : null}
       {status === "done" && (onViewDiff || onOpenTrail) ? (
-        <footer className={cx(styles.footer, styles.footerStart)}>
-          {onViewDiff ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="FileText" onClick={onViewDiff}>
-              View diff
-            </Button>
-          ) : null}
-          {onOpenTrail ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
-              Open trail
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onOpenTrail ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
+                  Open trail
+                </Button>
+              ) : null}
+              {onViewDiff ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="FileText" onClick={onViewDiff}>
+                  View diff
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
       {status === "failed" && (onOpenTrail || onRetry) ? (
-        <footer className={styles.footer}>
-          {onOpenTrail ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
-              Open failed step
-            </Button>
-          ) : (
-            <span />
-          )}
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-              Retry step
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onOpenTrail ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
+                  Open failed step
+                </Button>
+              ) : null}
+              {onRetry ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
+                  Retry step
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
       {stopDialog}
     </section>

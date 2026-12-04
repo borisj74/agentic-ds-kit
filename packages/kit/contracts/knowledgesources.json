@@ -132,12 +132,13 @@
     "motion.exit",
     "text.danger",
     "bg.tray",
-    "radius.sm"
+    "radius.sm",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "article",
     "requirements": [
-      "a small kit Card (one even padding) named by its title (aria-label); the compact header row holds an h2 title and a muted status line (\"4 sources · 1 indexing\"); sources are a list named like the Card",
+      "a small kit Card (one even padding) named by its title (aria-label); the compact header row holds a 16px icon, an h3 title and a muted status line (\"4 sources · 1 indexing\"); sources are a list named like the Card",
       "status is never colour alone: queued, indexing and failed show an icon plus a word; ready shows its muted check only, with \"Ready\" as visually hidden text and as a Tooltip on the check. Status icons are aria-hidden",
       "one polite live region announces status changes only (\"handbook.pdf, Failed, Scanned PDF has no text\"), plus the status line when it changes; progress ticks and the first load are never announced",
       "each indexing bar is a kit Progress named by its source",
