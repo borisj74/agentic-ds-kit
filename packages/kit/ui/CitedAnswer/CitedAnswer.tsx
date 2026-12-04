@@ -3,21 +3,31 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Bot, ChevronDown, CircleX, ExternalLink, Info, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
+import { AgentTrail, type AgentTrailStep } from "../AgentTrail";
 import { Avatar } from "../Avatar";
+import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { HoverCard } from "../HoverCard";
 import { ShimmerText } from "../ShimmerText";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { useKitLabels } from "../shared/labels";
-import type { Citation, CitedAnswerProps } from "./CitedAnswer.types";
+import type { Citation, CitedAnswerProps, CitedAnswerTrail, CitedAnswerTrailSource } from "./CitedAnswer.types";
 import styles from "./CitedAnswer.module.css";
 import motion from "../shared/motion.module.css";
 import glideStyles from "../shared/glide.module.css";
 import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
+import { arrivalProps, useArrivals } from "../shared/useArrivals";
 
-export type { CitedAnswerProps, Citation } from "./CitedAnswer.types";
+export type {
+  CitedAnswerProps,
+  Citation,
+  CitedAnswerTrail,
+  CitedAnswerTrailQuery,
+  CitedAnswerTrailSource,
+  CitedAnswerTrailStatus,
+} from "./CitedAnswer.types";
 
 /** The pill shows at most this many site icons. */
 const MAX_FACES = 4;
@@ -25,8 +35,8 @@ const MAX_FACES = 4;
 const LEAVE_GRACE_MS = 120;
 
 /** The site a source came from: the host part of origin, else the href's host. */
-function siteOf(citation: Citation): string {
-  const fromOrigin = citation.origin?.split(/\s+·\s+|\//)[0]?.trim();
+function siteOf(citation: Citation | CitedAnswerTrailSource): string {
+  const fromOrigin = ("origin" in citation ? citation.origin : undefined)?.split(/\s+·\s+|\//)[0]?.trim();
   if (fromOrigin) return fromOrigin;
   if (citation.href) {
     try {
@@ -39,10 +49,35 @@ function siteOf(citation: Citation): string {
 }
 
 /** A square site icon, or the site's first letter on a neutral tile. Decorative: the site is always said in text nearby. */
-function SiteIcon({ citation }: { citation: Citation }) {
+function SiteIcon({ citation }: { citation: Citation | CitedAnswerTrailSource }) {
   return (
     <span className={styles.siteIcon} aria-hidden="true">
       <Avatar size="xs" shape="square" tone="neutral" name={siteOf(citation)} src={citation.favicon} />
+    </span>
+  );
+}
+
+/**
+ * The source marks on a toggle: one neutral letter circle per site (no favicon), all alike, 2px apart.
+ * Circles here are a deliberate exception to Avatar's square-for-organisations rule (Boris, 2026-12-04).
+ * Past MAX_FACES a lighter "+N" tile with a surface ring counts the rest. Decorative: the count is in
+ * the toggle's text. arrived marks tiles that showed up live, so they rise in.
+ */
+function SourceMarks({ sites, arrived }: { sites: (Citation | CitedAnswerTrailSource)[]; arrived?: ReadonlyMap<string, number> }) {
+  if (!sites.length) return null;
+  const shown = sites.slice(0, MAX_FACES);
+  const rest = sites.length - shown.length;
+  return (
+    <span className={styles.faces} aria-hidden="true">
+      {shown.map((site) => {
+        const arrival: { "data-arrived"?: boolean; style?: CSSProperties } = arrived ? arrivalProps(arrived, site.id) : {};
+        return (
+          <span key={site.id} {...arrival} className={cx(styles.face, arrival["data-arrived"] && motion.riseIn)}>
+            <Avatar size="xs" shape="circle" tone="neutral" name={siteOf(site)} className={styles.markTile} />
+          </span>
+        );
+      })}
+      {rest > 0 ? <span className={styles.moreMarks}>+{rest}</span> : null}
     </span>
   );
 }
@@ -80,6 +115,103 @@ function CitationCard({ citation }: { citation: Citation }) {
   );
 }
 
+/** One icon per site, in order. */
+function uniqueSites<T extends Citation | CitedAnswerTrailSource>(items: T[]): T[] {
+  const faces: T[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    const site = siteOf(item);
+    if (seen.has(site)) continue;
+    seen.add(site);
+    faces.push(item);
+  }
+  return faces;
+}
+
+/**
+ * How the answer was found: one AgentTrail step per query, then the read step with the pages as real
+ * links. Open while it runs; when it turns done live it folds to the summary line. First load and
+ * reduced motion stay still; only steps, pages and icons that arrive later rise in.
+ */
+function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingText: string }) {
+  const labels = useKitLabels();
+  const panelId = `${useId().replace(/:/g, "")}-trail`;
+  const done = trail.status === "done";
+  const [open, setOpen] = useState(!done);
+  const [seenStatus, setSeenStatus] = useState(trail.status);
+  if (seenStatus !== trail.status) {
+    setSeenStatus(trail.status);
+    if (done) setOpen(false);
+    else if (seenStatus === "done") setOpen(true);
+  }
+
+  // The pill counts what has run so far; the query and reading text live only in their steps.
+  const summary = labels.webSearchSummary(trail.queries.length, trail.read.length);
+  const runningQuery = trail.queries.find((query) => query.status === "running");
+  // One line says what runs now; it changes per step, never per tick.
+  const liveText = done ? summary : trail.status === "reading" ? readingText : runningQuery?.text ?? readingText;
+
+  const steps: AgentTrailStep[] = trail.queries.map((query) => ({ id: `query-${query.id}`, label: query.text, status: query.status }));
+  if (trail.status !== "searching" || trail.read.length > 0) {
+    steps.push({
+      id: "read",
+      // While it reads the step says so; done, it names the count.
+      label: trail.status === "reading" ? readingText : labels.sourceCount(trail.read.length),
+      status: done ? "done" : trail.status === "reading" ? "running" : "pending",
+    });
+  }
+
+  const sites = uniqueSites(trail.read);
+  const arrivedFaces = useArrivals(sites.slice(0, MAX_FACES).map((source) => source.id));
+  const arrivedPages = useArrivals(trail.read.map((source) => source.id));
+
+  return (
+    <div className={styles.trail}>
+      <button
+        type="button"
+        className={styles.toggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      >
+        <SourceMarks sites={sites} arrived={arrivedFaces} />
+        <BlurCrossfade contentKey={done ? "done" : `live|${summary}`} className={styles.trailLabel}>
+          {done ? summary : <ShimmerText size="sm" className={styles.trailLive}>{summary}</ShimmerText>}
+        </BlurCrossfade>
+        <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
+      </button>
+      <span className={styles.srOnly} aria-live="polite">
+        {liveText}
+      </span>
+      <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
+        <div className={motion.glideInner}>
+          <div id={panelId} className={styles.trailPanel}>
+            <AgentTrail variant="list" header={false} title={summary} steps={steps} className={styles.trailSteps} />
+            {trail.read.length ? (
+              <ol className={styles.pages} aria-label={labels.sourceCount(trail.read.length)}>
+                {trail.read.map((source) => (
+                  <li
+                    key={source.id}
+                    className={cx(styles.page, arrivedPages.has(source.id) && motion.riseIn)}
+                    {...arrivalProps(arrivedPages, source.id)}
+                  >
+                    <SiteIcon citation={source} />
+                    <a className={cx(styles.pageLink, styles.link)} href={source.href} target="_blank" rel="noreferrer">
+                      <span className={styles.pageTitle}>{source.title}</span>
+                      <span className={styles.srOnly}> (opens in a new tab)</span>
+                    </a>
+                    <span className={styles.pageSite}>{siteOf(source)}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** An assistant reply with inline citation marks and a source list. Chat stays the thread shell. */
 export function CitedAnswer({
   content,
@@ -94,6 +226,7 @@ export function CitedAnswer({
   error,
   onRetry,
   emptyText = "No sources. Check before you act on this.",
+  trail,
   className,
   ref,
   ...rest
@@ -125,15 +258,7 @@ export function CitedAnswer({
   const byId = new Map(citations.map((citation) => [citation.id, citation]));
 
   // One icon per site, in citation order.
-  const faces: Citation[] = [];
-  const seen = new Set<string>();
-  for (const citation of citations) {
-    const site = siteOf(citation);
-    if (seen.has(site)) continue;
-    seen.add(site);
-    faces.push(citation);
-  }
-  const shownFaces = faces.slice(0, MAX_FACES);
+  const citedSites = uniqueSites(citations);
 
   function setOpen(next: boolean) {
     if (openSources === undefined) setInnerOpen(next);
@@ -218,6 +343,8 @@ export function CitedAnswer({
         {time ? <span className={styles.time}>· {time}</span> : null}
       </header>
 
+      {trail ? <SearchTrail trail={trail} readingText={loadingText} /> : null}
+
       {loading ? (
         <div className={styles.loading}>
           <p className={styles.loadingLine}>
@@ -243,22 +370,15 @@ export function CitedAnswer({
           <p className={styles.content}>{parts}</p>
           {citations.length ? (
             <div className={styles.sources}>
-              <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-                <span className={styles.faces} aria-hidden="true">
-                  {shownFaces.map((citation, index) => (
-                    <span
-                      key={citation.id}
-                      className={styles.face}
-                      style={{ "--cited-fan": index - (shownFaces.length - 1) / 2 } as CSSProperties}
-                    >
-                      <SiteIcon citation={citation} />
-                    </span>
-                  ))}
-                </span>
-                {labels.sourceCount(citations.length)}
-                {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
-                <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
-              </button>
+              {/* With a trail its summary line already counts the sources; marks still open the list. */}
+              {trail ? null : (
+                <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+                  <SourceMarks sites={citedSites} />
+                  {labels.sourceCount(citations.length)}
+                  {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
+                  <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
+                </button>
+              )}
               <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
                 <div className={motion.glideInner}>
                   <div ref={listWrapRef} className={styles.listWrap}>

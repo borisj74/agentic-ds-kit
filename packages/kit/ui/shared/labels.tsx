@@ -205,6 +205,8 @@ export interface KitLabels {
   sourceCount: (count: number) => string;
   /** CitedAnswer: added to the sources pill when some are gone, e.g. "1 missing". */
   missingSourceCount: (count: number) => string;
+  /** CitedAnswer trail: the folded web search summary, e.g. "Searched 3 queries · Read 8 sources". */
+  webSearchSummary: (queries: number, sources: number) => string;
   /** KnowledgeSources: the Card title and list name. */
   knowledgeSources: string;
   /** KnowledgeSources: the Empty title when there are no sources. */
@@ -377,6 +379,8 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   exitCode: (code) => `Exit ${code}`,
   sourceCount: (count) => `${count} ${count === 1 ? "source" : "sources"}`,
   missingSourceCount: (count) => `${count} missing`,
+  webSearchSummary: (queries, sources) =>
+    `Searched ${queries} ${queries === 1 ? "query" : "queries"} · Read ${sources} ${sources === 1 ? "source" : "sources"}`,
   knowledgeSources: "Knowledge sources",
   noSources: "No sources yet",
   addSource: "Add source",

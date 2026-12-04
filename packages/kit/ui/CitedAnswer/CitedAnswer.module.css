@@ -121,51 +121,70 @@
   gap: var(--space-2);
 }
 
+/* The sources toggle and the trail summary are quiet text rows: no frame or fill at rest, a hover
+   fill and the focus ring. A negative start margin cancels the padding, so avatars sit flush with the
+   answer text. Avatars, count and chevron share one row, 8 apart. */
 .toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
+  background-color: transparent;
+  border: 0;
   border-radius: var(--radius-lg);
   color: var(--text-fg-muted);
   font: inherit;
   font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-body);
   line-height: var(--type-line-ui-xs);
   cursor: pointer;
+  transition: background-color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
 .toggle:hover {
   background-color: var(--bg-control-hover);
 }
 
-/* Overlapping site icons at the pill's start. Each has a surface ring so they stay apart. */
+/* Source marks at the toggle's start: one neutral letter circle per site, all alike, 2px apart, no
+   overlap and no ring. */
 .faces {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-px);
 }
 
 .face {
   display: inline-flex;
-  border-radius: var(--radius-sm);
+}
+
+/* Same subtle fill and muted letter on every mark. */
+.faces .markTile {
+  color: var(--text-fg-muted);
+}
+
+/* The rest of the sites: a lighter circle (a pill when +N needs more room) with a surface ring, so it reads apart from the marks. */
+.moreMarks {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-5);
+  height: var(--space-5);
+  padding-inline: var(--space-1);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-pill);
   box-shadow: 0 0 0 var(--border-width-medium) var(--bg-surface);
-  transition: transform var(--motion-interaction-duration) var(--motion-interaction-easing);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-overline-xs);
+  font-weight: var(--type-weight-label);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.face + .face {
-  margin-inline-start: calc(var(--space-1) * -1);
-}
-
-/* On pill hover the icons fan out a little around the middle one; no layout moves. */
-.toggle:hover .face,
-.toggle:focus-visible .face {
-  transform: translateX(calc(var(--cited-fan) * var(--space-1))) rotate(calc(var(--cited-fan) * 6deg));
-}
-
-/* One material for every site: a neutral tile with a hairline, whether it holds an icon or a letter. */
+/* Hover card and trail page rows: one material for every site, a neutral tile with a hairline,
+   whether it holds a favicon or a letter. */
 .siteIcon {
   display: inline-flex;
   flex-shrink: 0;
@@ -441,6 +460,95 @@
   line-height: var(--type-line-ui-xs);
 }
 
+/* Web search trail (trail prop): the summary pill, then the steps and the pages read, in the same glide fold as the sources. */
+.trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.trailLabel {
+  min-width: 0;
+}
+
+/* ShimmerText brings its own size; the pill keeps its caption type. */
+.trail .trailLive {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.trailPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The trail sits inside the answer card, so AgentTrail drops its own frame here. */
+.trail .trailSteps {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lines up with AgentTrail's list rows (8 inside, 16 marker, 8 gap): the 20px site tile starts 4 in,
+   so its right edge and the title meet the steps' marker edge and label line. */
+.page {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-1) var(--space-2);
+}
+
+.pageLink {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTitle {
+  color: inherit;
+}
+
+/* The host gives way first, so the title keeps its room. */
+.pageSite {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Live only: a page or a site icon that shows up after the first render takes the kit rise-in
+   (motion.riseIn); arrivals that land together come in one after another. Reduced motion zeroes it. */
+.page[data-arrived],
+.face[data-arrived] {
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200));
+}
+
 .srOnly {
   position: absolute;
   width: 1px;
@@ -467,15 +575,10 @@
     transition: none;
   }
 
-  .toggle:hover .face,
-  .toggle:focus-visible .face {
-    transform: none;
-  }
-
+  .toggle,
   .mark,
   .cited,
   .source,
-  .face,
   .chevron {
     transition: none;
   }

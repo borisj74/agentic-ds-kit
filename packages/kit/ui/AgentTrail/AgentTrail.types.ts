@@ -38,5 +38,7 @@ export interface AgentTrailProps extends Omit<ComponentPropsWithoutRef<"section"
   onSelectStep?: (id: string | null) => void;
   /** Default "rail". "list": no connecting line or status line; each row shows the done time or the status word on the right, and the counter reads "2 of 4". */
   variant?: AgentTrailVariant;
+  /** Default true. false hides the h3 title and the counter; the section is then named by aria-label={title}. For a trail that sits under a heading of its own, like CitedAnswer's web search trail. */
+  header?: boolean;
   ref?: Ref<HTMLElement>;
 }

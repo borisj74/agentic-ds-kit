@@ -63,6 +63,7 @@ export function AgentTrail({
   selectedStepId,
   onSelectStep,
   variant = "rail",
+  header = true,
   className,
   ref,
   ...rest
@@ -81,19 +82,28 @@ export function AgentTrail({
   const currentId = (live ?? steps.find((step, index) => step.status === "failed" && isOpen(steps, index)))?.id;
 
   return (
-    <section {...rest} {...nisthaAttr("agenttrail", rest)} ref={ref} className={cx(styles.trail, variant === "list" && styles.listTrail, className)} aria-labelledby={titleId}>
-      <header className={styles.header}>
-        <div className={styles.titleRow}>
-          {icon ? <LucideByName name={icon} size={16} className={styles.titleIcon} /> : null}
-          <h3 id={titleId} className={styles.title}>
-            {title}
-          </h3>
-          {tag ? <span className={styles.tag}>{tag}</span> : null}
-        </div>
-        <span className={styles.counter} aria-label={`Step ${counter.current} of ${counter.total}`}>
-          {variant === "list" ? `${counter.current} of ${counter.total}` : `${counter.current}/${counter.total}`}
-        </span>
-      </header>
+    <section
+      {...rest}
+      {...nisthaAttr("agenttrail", rest)}
+      ref={ref}
+      className={cx(styles.trail, variant === "list" && styles.listTrail, className)}
+      aria-labelledby={header ? titleId : undefined}
+      aria-label={header ? undefined : title}
+    >
+      {header ? (
+        <header className={styles.header}>
+          <div className={styles.titleRow}>
+            {icon ? <LucideByName name={icon} size={16} className={styles.titleIcon} /> : null}
+            <h3 id={titleId} className={styles.title}>
+              {title}
+            </h3>
+            {tag ? <span className={styles.tag}>{tag}</span> : null}
+          </div>
+          <span className={styles.counter} aria-label={`Step ${counter.current} of ${counter.total}`}>
+            {variant === "list" ? `${counter.current} of ${counter.total}` : `${counter.current}/${counter.total}`}
+          </span>
+        </header>
+      ) : null}
       {variant === "list" ? (
         <ol ref={listRef} className={styles.list}>
           {steps.map((step) => {
