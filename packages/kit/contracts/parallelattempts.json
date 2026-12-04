@@ -97,7 +97,7 @@
       "the \"N other attempts\" line is a button with aria-expanded and aria-controls naming the folded rows; a folded row is hidden from the accessibility tree and the tab order",
       "after a pick focus moves to the winner's Undo; after Undo it returns to that attempt's \"Use this one\"",
       "one polite role=status live region announces only an attempt finishing (\"Opus 5.5: Done\"), failing (\"…: Failed\") and being picked (\"…: Picked\"), on live changes; never on first load, progress, the first mark or Undo",
-      "motion only on live changes, never on first load: Running shimmers, a finished attempt draws its check (.strokeDraw), the first to finish gets a quiet First badge (KitLabels attemptFirst) that fades in, and on a pick the winner stays put while the other rows fade to opacity.400 and fold in place with the shared glide. prefers-reduced-motion keeps every state change plain"
+      "motion only on live changes, never on first load: Running shimmers, a finished attempt draws its check (.strokeDraw), the first to finish gets a quiet First badge (KitLabels attemptFirst) that fades in and gives way to Picked if it wins, and on a pick the winner stays put while the other rows fade to opacity.400 and fold in place with the shared glide. prefers-reduced-motion keeps every state change plain"
     ]
   },
   "doNot": [
@@ -108,5 +108,5 @@
     "Do not colour failed attempts with a fill; danger goes on the mark and word only",
     "Do not use raw hex"
   ],
-  "snippet": "<ParallelAttempts title=\"Summarise the Q3 churn report\" icon=\"Sparkles\" attempts={[{ id: \"opus\", label: \"Opus 5.5\", model: \"claude-opus-5-5\", status: \"done\", summary: \"Churn rose 2 points, driven by annual plans.\", cost: \"$0.42\", duration: \"0:48\" }, { id: \"sonnet\", label: \"Sonnet 5.5\", model: \"claude-sonnet-5-5\", status: \"running\", progress: 62 }]} onPick={setPicked} onDiscard={discard} />"
+  "snippet": "<ParallelAttempts title=\"Summarise the Q3 churn report\" icon=\"FileText\" attempts={[{ id: \"opus\", label: \"Opus 5.5\", model: \"claude-opus-5-5\", status: \"done\", summary: \"Churn rose 2 points, driven by annual plans.\", cost: \"$0.42\", duration: \"0:48\" }, { id: \"sonnet\", label: \"Sonnet 5.5\", model: \"claude-sonnet-5-5\", status: \"running\", progress: 62 }]} onPick={setPicked} onDiscard={discard} />"
 }

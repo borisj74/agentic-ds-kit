@@ -150,14 +150,14 @@ export function ParallelAttemptsDoc() {
       summary="Each row shows the live step while it runs, then the result in the same place, with status, progress as text, cost and time. Use this one marks the winner; the other rows fade and fold where they stand into one line you can open to pick again, and Undo takes the pick back."
       preview={
         <div key={demo.run} className={agentDoc.stack}>
-          <ParallelAttempts title="Summarise the Q3 churn report" icon="Sparkles" attempts={demo.attempts} picked={demo.picked} onPick={demo.pick} />
+          <ParallelAttempts title="Summarise the Q3 churn report" icon="FileText" attempts={demo.attempts} picked={demo.picked} onPick={demo.pick} />
         </div>
       }
       actions={[{ label: "Replay", icon: "Play", onClick: demo.replay }]}
-      usage="Pass every attempt with its status (running, done or failed); picked is not a status, it comes from picked or defaultPicked. Only done attempts offer Use this one, an outline neutral button, so the page keeps its one solid primary. Progress shows as text beside Running; pass the live step as summary while it runs and the result once it settles. Only live changes move: Running shimmers, a finished check draws, the first to finish gets a quiet First badge, and a pick folds the others. One polite live region says only finished, failed and picked. Translate the words with KitLabelsProvider (useThisOne, attemptPicked, attemptFirst, otherAttempts, discard, undo)."
+      usage="Pass every attempt with its status (running, done or failed); picked is not a status, it comes from picked or defaultPicked. Only done attempts offer Use this one, an outline neutral button, so the page keeps its one solid primary. Progress shows as text beside Running; pass the live step as summary while it runs and the result once it settles. Only live changes move: Running shimmers, a finished check draws, the first to finish gets a quiet First badge (Picked replaces it on the winner), and a pick folds the others. One polite live region says only finished, failed and picked. Translate the words with KitLabelsProvider (useThisOne, attemptPicked, attemptFirst, otherAttempts, discard, undo)."
       code={`<ParallelAttempts
   title="Summarise the Q3 churn report"
-  icon="Sparkles"
+  icon="FileText"
   attempts={attempts}
   picked={picked}
   onPick={setPicked}

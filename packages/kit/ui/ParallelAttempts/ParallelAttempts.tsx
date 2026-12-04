@@ -148,7 +148,8 @@ export function ParallelAttempts({
     const draw = attempt.status === "done" && changed.has(attempt.id);
     const showUse = role !== "winner" && canPick(attempt);
     const showDiscard = role !== "winner" && Boolean(onDiscard) && canDiscard(attempt, pickedId);
-    const isFirst = live.first === attempt.id;
+    // Picked says more than First, so the winner drops its First badge.
+    const isFirst = live.first === attempt.id && role !== "winner";
     // Rows stay in place: after a pick the others fold where they stand, so the winner never moves sideways.
     const shown = role !== "other" || open || settling;
     return (

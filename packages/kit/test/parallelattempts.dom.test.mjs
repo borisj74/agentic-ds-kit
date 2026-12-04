@@ -141,6 +141,17 @@ describe("ParallelAttempts live changes", { skip }, () => {
     assert.equal(tile(container, "sonnet").querySelectorAll("[data-first]").length, 1);
   });
 
+  test("the winner drops its First badge for Picked; Undo brings First back", async () => {
+    const { container, rerender } = await mount(view(base));
+    await rerender(view(withStatus({ sonnet: "done" })));
+    assert.equal(tile(container, "sonnet").querySelectorAll("[data-first]").length, 1);
+    await press(container, "Use this one", "sonnet");
+    assert.equal(tile(container, "sonnet").querySelectorAll("[data-first]").length, 0, "Picked says more than First");
+    assert.equal(tile(container, "sonnet").querySelectorAll("[data-picked]").length, 1);
+    await press(container, "Undo");
+    assert.equal(tile(container, "sonnet").querySelectorAll("[data-first]").length, 1);
+  });
+
   test("Use this one picks, announces, folds the others and moves focus to Undo; Undo brings focus back", async () => {
     const picks = [];
     const attempts = withStatus({ opus: "done", sonnet: "done", haiku: "failed" });
