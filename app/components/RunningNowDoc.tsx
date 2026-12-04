@@ -119,7 +119,7 @@ export function RunningNowDoc() {
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
                   <RunningNow key={play.run} className={agentDoc.full} layout="row" items={play.frame} onSelect={noop} onShowAll={noop} />
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
                 </div>
               </div>
             </div>

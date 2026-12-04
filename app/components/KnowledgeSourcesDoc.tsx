@@ -210,7 +210,7 @@ export function KnowledgeSourcesDoc() {
                       onRemove={remove}
                     />
                   </div>
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: replay }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: replay }]} />
                 </div>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { Bot, CircleCheck, CircleX, Compass, Square } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { AlertDialog } from "../AlertDialog";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Input } from "../Input";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
@@ -100,18 +101,25 @@ export function AgentSteering({
     return (
       <section {...rest} {...nisthaAttr("agentsteering", rest)} ref={ref} className={cx(styles.card, className)} aria-labelledby={nameId}>
         {header}
-        {stoppedNote ? (
-          <p className={styles.stopped}>
-            <Square size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
-            {stoppedNote}
-          </p>
-        ) : null}
-        {onOpenTrail ? (
-          <div>
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
-              Open trail
-            </Button>
-          </div>
+        {stoppedNote || onOpenTrail ? (
+          <CardFooter
+            className={styles.footer}
+            start={
+              stoppedNote ? (
+                <p className={styles.stopped}>
+                  <Square size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                  {stoppedNote}
+                </p>
+              ) : null
+            }
+            end={
+              onOpenTrail ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
+                  Open trail
+                </Button>
+              ) : null
+            }
+          />
         ) : null}
       </section>
     );
@@ -177,9 +185,9 @@ export function AgentSteering({
           <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
           <span className={styles.errorText}>{error}</span>
           {onRetry ? (
-            <button type="button" className={styles.retry} onClick={onRetry}>
+            <Button size="sm" appearance="outline" mode="neutral" className={styles.retry} onClick={onRetry}>
               Retry
-            </button>
+            </Button>
           ) : null}
         </p>
       ) : null}
@@ -203,37 +211,44 @@ export function AgentSteering({
         </ul>
       ) : null}
 
-      <footer className={styles.footer}>
-        {status === "paused" ? (
-          <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
-            Resume
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            appearance="outline"
-            mode="neutral"
-            iconStart="Pause"
-            disabled={finished}
-            aria-describedby={pauseNote && !finished ? pauseNoteId : undefined}
-            onClick={onPause}
-          >
-            Pause
-          </Button>
-        )}
-        <Button size="sm" appearance="outline" mode="danger" iconStart="Square" disabled={finished} onClick={stop}>
-          Stop
-        </Button>
-        {pauseNote && status === "running" ? (
-          <span id={pauseNoteId} className={styles.hint}>
-            {pauseNote}
-          </span>
-        ) : finished ? null : (
-          <span className={cx(styles.hint, styles.hintKey)} aria-hidden="true">
-            steer with ⏎
-          </span>
-        )}
-      </footer>
+      <CardFooter
+        className={styles.footer}
+        start={
+          pauseNote && status === "running" ? (
+            <span id={pauseNoteId} className={styles.hint}>
+              {pauseNote}
+            </span>
+          ) : finished ? null : (
+            <span className={cx(styles.hint, styles.hintKey)} aria-hidden="true">
+              steer with ⏎
+            </span>
+          )
+        }
+        end={
+          <>
+            {status === "paused" ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                Resume
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                appearance="outline"
+                mode="neutral"
+                iconStart="Pause"
+                disabled={finished}
+                aria-describedby={pauseNote && !finished ? pauseNoteId : undefined}
+                onClick={onPause}
+              >
+                Pause
+              </Button>
+            )}
+            <Button size="sm" appearance="outline" mode="danger" iconStart="Square" disabled={finished} onClick={stop}>
+              Stop
+            </Button>
+          </>
+        }
+      />
 
       {stopConfirm ? (
         <AlertDialog

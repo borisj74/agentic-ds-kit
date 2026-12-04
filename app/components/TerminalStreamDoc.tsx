@@ -207,7 +207,7 @@ export function TerminalStreamDoc() {
                   <div className={agentDoc.trail}>
                     <TerminalStream commands={demo.commands} onStop={stop} />
                   </div>
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: () => setDemo(startDemo(Date.now())) }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: () => setDemo(startDemo(Date.now())) }]} />
                 </div>
               </div>
             </div>

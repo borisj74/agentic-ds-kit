@@ -84,7 +84,8 @@ describe("AgentPlan long-plan props", () => {
     assert.ok(out.includes(">Approve plan<"));
     assert.ok(out.includes(">Deny<"));
     assert.ok(out.indexOf(">Deny<") < out.indexOf(">Approve plan<"), "Deny before the primary");
-    assert.match(out, /<footer class="[^"]*_footerSticky_[^"]*" data-plan-footer="">/);
+    // The sticky wrapper Chat finds by data-plan-footer holds the kit footer with the accept button.
+    assert.match(out, /<div class="[^"]*_footerSticky_[^"]*" data-plan-footer=""><footer[^>]*>.*data-plan-accept=""/);
   });
 });
 

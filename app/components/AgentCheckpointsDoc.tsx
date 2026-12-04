@@ -251,7 +251,7 @@ export function AgentCheckpointsDoc() {
                       onRewind={(stepId) => setDemo((d) => rewind(d, stepId, Date.now()))}
                     />
                   </div>
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: () => setRun((n) => n + 1) }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: () => setRun((n) => n + 1) }]} />
                 </div>
               </div>
             </div>

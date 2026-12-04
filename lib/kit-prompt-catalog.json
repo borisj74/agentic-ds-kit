@@ -10132,7 +10132,7 @@
         "onStop": {
           "type": "function",
           "required": false,
-          "note": "Running footer."
+          "note": "Running footer: outline danger sm Button."
         },
         "onRetryStep": {
           "type": "function",
@@ -11861,7 +11861,7 @@
         "onTrim": {
           "type": "function",
           "required": false,
-          "note": "Trim oldest: a soft neutral Button, the same in every state."
+          "note": "Trim oldest: outline neutral sm Button in the footer, the same in every state."
         },
         "compaction": {
           "type": "object",
@@ -11871,7 +11871,7 @@
         "onUndo": {
           "type": "function",
           "required": false,
-          "note": "Undo, shown only when status is \"compacted\": soft neutral Button beside Trim; compact: icon-only Button with a Tooltip."
+          "note": "Undo, shown only when status is \"compacted\": ghost neutral Button before Trim; compact: icon-only Button with a Tooltip."
         },
         "loading": {
           "type": "boolean",

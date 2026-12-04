@@ -144,7 +144,7 @@
     "onStop": {
       "type": "function",
       "required": false,
-      "note": "Running footer."
+      "note": "Running footer: outline danger sm Button."
     },
     "onRetryStep": {
       "type": "function",

@@ -95,7 +95,7 @@ export function AgentTreeDoc() {
           onRetry={noop}
         />
       }
-      actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]}
+      actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
       usage="AgentTree shows how one orchestrator split its work. Status is always text in its own column. Several independent agents belong in AgentFleet; a file tree is TreeView."
       code={`<AgentTree
   label="Orchestrator"

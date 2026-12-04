@@ -68,7 +68,7 @@ export function ContextWindowDoc() {
           />
         </div>
       }
-      actions={[{ label: "Replay", icon: "RotateCcw", onClick: demo.replay }]}
+      actions={[{ label: "Replay", icon: "Play", onClick: demo.replay }]}
       usage="ContextWindow is about one thread's prompt context. Plan usage is a different meter. Near limit and full are said in text and an icon, never colour alone. For a compaction, pass compaction with the count from before; once compacted, pass the new used and segments. To undo, clear compaction and put used back."
       code={`<ContextWindow
   used={79000}

@@ -4,6 +4,7 @@ import { CitedAnswer } from "agentic-ds-kit";
 import type { Citation, CitedAnswerTrail, CitedAnswerTrailQuery, CitedAnswerTrailSource } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 import { DemoActions } from "./DemoActions";
 import { useDemoPlay } from "./useDemoPlay";
 
@@ -99,7 +100,7 @@ function WebSearchDemo() {
   const trail = play.frame;
   const done = trail.status === "done";
   return (
-    <div className={agentDoc.stack}>
+    <div className={styles.canvasStack}>
       <CitedAnswer
         key={play.run}
         author="Billing agent"
@@ -109,7 +110,7 @@ function WebSearchDemo() {
         citations={done ? HOVER_CITES : []}
         emptyText=""
       />
-      <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+      <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
     </div>
   );
 }
