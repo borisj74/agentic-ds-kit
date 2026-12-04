@@ -1,9 +1,11 @@
 "use client";
 
 import { CitedAnswer } from "agentic-ds-kit";
-import type { Citation } from "agentic-ds-kit";
+import type { Citation, CitedAnswerTrail, CitedAnswerTrailQuery, CitedAnswerTrailSource } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const TEXT = "Store invoice totals as integer cents and round half-even[1]. Floats are not allowed for money[2], which is why the test expects 107.10[3].";
 const CITES: Citation[] = [
@@ -60,6 +62,58 @@ const HOVER_CITES: Citation[] = [
 ];
 const noop = () => {};
 
+// Web search trail demo: three queries run one after another, then eight pages are read, then the
+// trail folds to its summary and the answer shows. Replay plays it again from the first query.
+const QUERIES: Omit<CitedAnswerTrailQuery, "status">[] = [
+  { id: "1", text: "annual plan refund proration" },
+  { id: "2", text: "card refund settlement time" },
+  { id: "3", text: "tax on partial refunds" },
+];
+const PAGES: CitedAnswerTrailSource[] = [
+  { id: "1", title: "Refunds · Annual plans", href: "https://docs.example.com/billing/refunds", favicon: "/brand/favicon-32.svg" },
+  { id: "2", title: "Card refunds and settlement", href: "https://help.payments.example/card-refunds", favicon: "/globe.svg" },
+  { id: "3", title: "Tax on refunds", href: "https://docs.example.com/billing/tax", favicon: "/brand/favicon-32.svg" },
+  { id: "4", title: "How long do card refunds take?", href: "https://bank.example.org/help/refund-times" },
+  { id: "5", title: "Credits policy, 2026", href: "https://notes.example.com/policy/credits" },
+  { id: "6", title: "Proration explained", href: "https://learn.example.net/proration" },
+  { id: "7", title: "Partial refunds and VAT", href: "https://tax.example.eu/partial-refunds" },
+  { id: "8", title: "Refund FAQ", href: "https://support.example.com/refunds/faq" },
+];
+function queries(running: number): CitedAnswerTrailQuery[] {
+  return QUERIES.slice(0, running + 1).map((query, index) => ({ ...query, status: index < running ? "done" : "running" }));
+}
+const ALL_DONE = QUERIES.map((query) => ({ ...query, status: "done" as const }));
+const TRAIL_FRAMES: CitedAnswerTrail[] = [
+  { status: "searching", queries: queries(0), read: [] },
+  { status: "searching", queries: queries(1), read: [] },
+  { status: "searching", queries: queries(2), read: [] },
+  { status: "reading", queries: ALL_DONE, read: PAGES.slice(0, 3) },
+  { status: "reading", queries: ALL_DONE, read: PAGES.slice(0, 6) },
+  { status: "reading", queries: ALL_DONE, read: PAGES },
+  { status: "done", queries: ALL_DONE, read: PAGES },
+];
+const DONE_TRAIL = TRAIL_FRAMES[TRAIL_FRAMES.length - 1];
+
+function WebSearchDemo() {
+  const play = useDemoPlay(TRAIL_FRAMES, 1100);
+  const trail = play.frame;
+  const done = trail.status === "done";
+  return (
+    <div className={agentDoc.stack}>
+      <CitedAnswer
+        key={play.run}
+        author="Billing agent"
+        time="14:02"
+        trail={trail}
+        content={done ? HOVER_TEXT : ""}
+        citations={done ? HOVER_CITES : []}
+        emptyText=""
+      />
+      <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+    </div>
+  );
+}
+
 export function CitedAnswerDoc() {
   return (
     <AgentDocFrame
@@ -91,6 +145,26 @@ export function CitedAnswerDoc() {
   }, …]}
 />`,
           render: <CitedAnswer author="Billing agent" time="14:02" content={HOVER_TEXT} citations={HOVER_CITES} openSources />,
+        },
+        {
+          title: "Web search trail",
+          about: "trail shows how the answer was found: each query, then the pages read as links. It plays step by step while live and folds to one summary line (KitLabels webSearchSummary) when done; open it again from the pill. Only live changes move.",
+          code: `<CitedAnswer
+  trail={{
+    status: "reading", // "searching" | "reading" | "done"
+    queries: [{ id: "1", text: "annual plan refund proration", status: "done" }, …],
+    read: [{ id: "1", title: "Refunds · Annual plans", href: "https://docs.example.com/billing/refunds", favicon: "/favicon.svg" }, …],
+  }}
+  content={answer}
+  citations={citations}
+/>`,
+          render: <WebSearchDemo />,
+        },
+        {
+          title: "Web search trail — done",
+          about: "A trail that is already done on first render shows only the summary, with no motion.",
+          code: `<CitedAnswer trail={{ status: "done", queries, read }} content={answer} citations={citations} />`,
+          render: <CitedAnswer author="Billing agent" time="14:02" trail={DONE_TRAIL} content={HOVER_TEXT} citations={HOVER_CITES} />,
         },
         {
           title: "With citations — sources collapsed",

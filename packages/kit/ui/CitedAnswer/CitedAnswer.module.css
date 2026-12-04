@@ -441,6 +441,81 @@
   line-height: var(--type-line-ui-xs);
 }
 
+/* Web search trail (trail prop): the summary pill, then the steps and the pages read, in the same glide fold as the sources. */
+.trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.trailLabel {
+  min-width: 0;
+}
+
+.trailPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The trail sits inside the answer card, so AgentTrail drops its own frame here. */
+.trail .trailSteps {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.pageLink {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTitle {
+  color: inherit;
+}
+
+.pageSite {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Live only: a page or a site icon that shows up after the first render takes the kit rise-in
+   (motion.riseIn); arrivals that land together come in one after another. Reduced motion zeroes it. */
+.page[data-arrived],
+.face[data-arrived] {
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200));
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

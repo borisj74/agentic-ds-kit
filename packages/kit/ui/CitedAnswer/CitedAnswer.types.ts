@@ -19,6 +19,33 @@ export interface Citation {
   missingReason?: string;
 }
 
+/** Where the web search is: still searching, reading pages, or done (the trail folds to its summary). */
+export type CitedAnswerTrailStatus = "searching" | "reading" | "done";
+
+/** One search query in the trail. */
+export interface CitedAnswerTrailQuery {
+  id: string;
+  /** The query as searched, e.g. "annual plan refund policy". */
+  text: string;
+  status: "pending" | "running" | "done";
+}
+
+/** One page the search read. Every read page is a real link. */
+export interface CitedAnswerTrailSource {
+  id: string;
+  title: string;
+  href: string;
+  /** Site icon URL. Without it, a square tile shows the site's first letter. */
+  favicon?: string;
+}
+
+/** How the answer was found: the queries searched, then the pages read. */
+export interface CitedAnswerTrail {
+  status: CitedAnswerTrailStatus;
+  queries: CitedAnswerTrailQuery[];
+  read: CitedAnswerTrailSource[];
+}
+
 /** Native article attributes the kit sets itself (or replaces with its own prop). */
 type CitedAnswerOwnedKeys = "children" | "content";
 
@@ -43,5 +70,7 @@ export interface CitedAnswerProps extends Omit<ComponentPropsWithoutRef<"article
   onRetry?: () => void;
   /** Shown when citations is []. Default "No sources. Check before you act on this."; "" hides it. */
   emptyText?: string;
+  /** Web search trail above the answer: open while it runs, folded to "Searched 3 queries · Read 8 sources" when done. Left out, CitedAnswer is unchanged. */
+  trail?: CitedAnswerTrail;
   ref?: Ref<HTMLElement>;
 }

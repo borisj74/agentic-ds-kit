@@ -1,6 +1,7 @@
 /**
  * HoverCard (focus, Enter/Space toggle, Escape, touch pin) and CitedAnswer's citation hover card and
- * source stack (button marks, KitLabels pill, mounted inert list, highlight, favicon).
+ * source stack (button marks, KitLabels pill, mounted inert list, highlight, favicon), CitedAnswer's web
+ * search trail, and AgentTrail's header prop.
  * Uses jsdom (kit devDependency) for a DOM. Runs against the built kit (dist); `npm test` builds first.
  */
 import assert from "node:assert/strict";
@@ -32,6 +33,7 @@ let renderToStaticMarkup;
 let HoverCard;
 let CitedAnswer;
 let KitLabelsProvider;
+let AgentTrail;
 const mounted = [];
 
 function installDom() {
@@ -71,6 +73,7 @@ before(async () => {
   ({ HoverCard } = await import("../dist/ui/HoverCard/HoverCard.js"));
   ({ CitedAnswer } = await import("../dist/ui/CitedAnswer/CitedAnswer.js"));
   ({ KitLabelsProvider } = await import("../dist/ui/shared/labels.js"));
+  ({ AgentTrail } = await import("../dist/ui/AgentTrail/AgentTrail.js"));
 });
 
 after(async () => {
@@ -91,6 +94,9 @@ async function render(element) {
   await act(async () => root.render(element));
   return {
     container,
+    async rerender(next) {
+      await act(async () => root.render(next));
+    },
     async unmount() {
       await act(async () => root.unmount());
       mounted.splice(mounted.indexOf(root), 1);
@@ -232,5 +238,95 @@ describe("CitedAnswer citation hover card and source stack", { skip }, () => {
     assert.deepEqual(clicked, ["1"]);
     assert.equal(document.activeElement?.id.endsWith("-cite-1"), true, "the row takes focus");
     await view.unmount();
+  });
+});
+
+const STEPS = [
+  { id: "a", label: "First", status: "done", duration: "1s" },
+  { id: "b", label: "Second", status: "running", timer: "2s" },
+];
+
+describe("AgentTrail header", { skip }, () => {
+  test("by default the h3 title and the counter show and name the section", () => {
+    const html = renderToStaticMarkup(h(AgentTrail, { title: "Run", steps: STEPS, variant: "list" }));
+    assert.match(html, /<section[^>]*aria-labelledby="[^"]+"/);
+    assert.doesNotMatch(html, /<section[^>]*aria-label="/);
+    assert.match(html, /<h3[^>]*>Run<\/h3>/);
+    assert.match(html, /aria-label="Step 2 of 2"/);
+  });
+
+  test("header={false} drops the h3 and the counter; the section takes aria-label={title}", () => {
+    const html = renderToStaticMarkup(h(AgentTrail, { title: "Run", steps: STEPS, variant: "list", header: false }));
+    assert.match(html, /<section[^>]*aria-label="Run"/);
+    assert.doesNotMatch(html, /aria-labelledby/);
+    assert.doesNotMatch(html, /<h3/);
+    assert.doesNotMatch(html, /Step 2 of 2/);
+    assert.match(html, /<ol/);
+  });
+});
+
+const PAGES = [
+  { id: "p1", title: "Refunds · Annual plans", href: "https://docs.example.com/refunds", favicon: "/favicon.svg" },
+  { id: "p2", title: "Card refunds", href: "https://help.example.org/cards" },
+];
+const RUNNING_TRAIL = {
+  status: "searching",
+  queries: [
+    { id: "1", text: "annual plan refund", status: "done" },
+    { id: "2", text: "card refund time", status: "running" },
+  ],
+  read: [],
+};
+const DONE_TRAIL = {
+  status: "done",
+  queries: RUNNING_TRAIL.queries.map((query) => ({ ...query, status: "done" })),
+  read: PAGES,
+};
+
+describe("CitedAnswer web search trail", { skip }, () => {
+  test("without trail nothing changes", () => {
+    const a = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES }));
+    const b = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES, trail: undefined }));
+    assert.equal(a, b);
+    assert.doesNotMatch(a, /<section/);
+  });
+
+  test("done on first render: folded summary button, AgentTrail without header, pages as real links", () => {
+    const html = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES, trail: DONE_TRAIL }));
+    assert.match(html, /<button type="button"[^>]*aria-expanded="false"[^>]*aria-controls="[^"]+-trail"/);
+    assert.match(html, /Searched 2 queries · Read 2 sources/);
+    assert.match(html, /<section[^>]*aria-label="Searched 2 queries · Read 2 sources"/);
+    assert.doesNotMatch(html, /<h3/);
+    assert.match(html, /<a[^>]*href="https:\/\/docs\.example\.com\/refunds"[^>]*target="_blank"/);
+    assert.match(html, /\(opens in a new tab\)/);
+    assert.doesNotMatch(html, /data-arrived/, "first render is still");
+  });
+
+  test("webSearchSummary pluralises", () => {
+    const one = { status: "done", queries: [{ id: "1", text: "q", status: "done" }], read: [PAGES[0]] };
+    const html = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES, trail: one }));
+    assert.match(html, /Searched 1 query · Read 1 source</);
+  });
+
+  test("open while running, says the running step once, folds when it turns done", async () => {
+    const view = await render(h(CitedAnswer, { content: "", citations: [], emptyText: "", trail: RUNNING_TRAIL }));
+    const toggle = view.container.querySelector('button[aria-controls$="-trail"]');
+    const live = [...view.container.querySelectorAll('[aria-live="polite"]')].find((node) => !node.closest("button"));
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    assert.equal(live.textContent, "card refund time");
+    assert.ok(view.container.querySelector('[aria-current="step"]'));
+    const reading = { ...DONE_TRAIL, status: "reading", read: PAGES.slice(0, 1) };
+    await view.unmount();
+
+    const again = await render(h(CitedAnswer, { content: "", citations: [], emptyText: "", trail: reading }));
+    const toggle2 = again.container.querySelector('button[aria-controls$="-trail"]');
+    assert.equal(toggle2.getAttribute("aria-expanded"), "true");
+    await again.rerender(h(CitedAnswer, { content: "", citations: [], emptyText: "", trail: DONE_TRAIL }));
+    assert.equal(toggle2.getAttribute("aria-expanded"), "false");
+    assert.match(toggle2.textContent, /Searched 2 queries · Read 2 sources/);
+    assert.equal(again.container.querySelectorAll("li[data-arrived]").length >= 1, true, "a page that arrives live rises in");
+    await act(async () => toggle2.click());
+    assert.equal(toggle2.getAttribute("aria-expanded"), "true");
+    await again.unmount();
   });
 });

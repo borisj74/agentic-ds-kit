@@ -104,6 +104,13 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     ),
   },
   {
+    title: "Without header",
+    about:
+      "header={false} drops the title and the counter, for a trail that sits under a heading of its own (CitedAnswer's web search trail). The section is then named by aria-label={title}.",
+    code: `<AgentTrail variant="list" header={false} title="Searched 2 queries" steps={steps} />`,
+    render: <AgentTrail className={agentDoc.trail} variant="list" header={false} title="Searched 2 queries" steps={RUNNING_STEPS} />,
+  },
+  {
     title: "Current step running",
     about: "status running spins the marker (off under reduced motion). A sub-step line shows what it is doing now.",
     code: `<AgentTrail
