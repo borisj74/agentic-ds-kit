@@ -34,7 +34,7 @@ export interface AgentSteeringProps extends Omit<ComponentPropsWithoutRef<"secti
   /** Quick steers: outline sm Buttons that fill the composer. They stay after a steer is applied. */
   suggestions?: string[];
   onPause?: () => void;
-  /** Footer hint for what Pause does, e.g. "Pause finishes the draft, sends nothing". Describes the Pause button. */
+  /** What Pause does, in a tooltip on Pause, e.g. "Finishes this step, then pauses". Also describes the Pause button (aria-describedby). */
   pauseNote?: string;
   onResume?: () => void;
   onStop?: () => void;

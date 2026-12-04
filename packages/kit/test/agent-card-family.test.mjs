@@ -89,6 +89,18 @@ describe("agent card family", () => {
     is(button(foot, "Stop"), "outline", "danger");
   });
 
+  test("AgentSteering pauseNote: no note on the left; Pause is described by it for screen readers", () => {
+    const out = h(AgentSteering, { name: "Billing refactor", status: "running", pauseNote: "Finishes this step, then pauses", onSteer: noop, onPause: noop, onStop: noop });
+    const foot = footer(out);
+    const left = foot.slice(foot.indexOf(">") + 1, foot.indexOf("<button")).replace(/<[^>]+>/g, "").trim();
+    assert.equal(left, "", "nothing before the actions");
+    assert.ok(foot.indexOf(">Pause<") < foot.indexOf(">Stop<"), "Pause before Stop");
+    const describedBy = foot.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>).)*Pause/s)?.[1];
+    assert.ok(describedBy, "Pause has aria-describedby");
+    const note = foot.match(new RegExp(`id="${describedBy.replace(/[:]/g, "\\$&")}"[^>]*>([^<]*)<`))?.[1];
+    assert.equal(note, "Finishes this step, then pauses");
+  });
+
   test("AgentSteering stopped: the note on the left, Open trail on the right", () => {
     const out = h(AgentSteering, { name: "Billing refactor", status: "stopped", stoppedNote: "Stopped at step 6", onOpenTrail: noop });
     const foot = footer(out);

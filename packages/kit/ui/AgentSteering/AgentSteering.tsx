@@ -8,6 +8,7 @@ import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
 import { Input } from "../Input";
 import { Skeleton } from "../Skeleton";
+import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
 import styles from "./AgentSteering.module.css";
@@ -214,11 +215,8 @@ export function AgentSteering({
       <CardFooter
         className={styles.footer}
         start={
-          pauseNote && status === "running" ? (
-            <span id={pauseNoteId} className={styles.hint}>
-              {pauseNote}
-            </span>
-          ) : finished ? null : (
+          // pauseNote lives in the Pause tooltip, so a running card with one leaves the left side empty.
+          (pauseNote && status === "running") || finished ? null : (
             <span className={cx(styles.hint, styles.hintKey)} aria-hidden="true">
               steer with ⏎
             </span>
@@ -231,17 +229,28 @@ export function AgentSteering({
                 Resume
               </Button>
             ) : (
-              <Button
-                size="sm"
-                appearance="outline"
-                mode="neutral"
-                iconStart="Pause"
-                disabled={finished}
-                aria-describedby={pauseNote && !finished ? pauseNoteId : undefined}
-                onClick={onPause}
-              >
-                Pause
-              </Button>
+              <Tooltip content={pauseNote ?? ""} disabled={!pauseNote || finished}>
+                {/* The tooltip wraps a span: it sets aria-describedby on its child only while open. The
+                    Button points at its own hidden copy, so screen readers hear the note on focus. */}
+                <span className={styles.pauseWrap}>
+                  <Button
+                    size="sm"
+                    appearance="outline"
+                    mode="neutral"
+                    iconStart="Pause"
+                    disabled={finished}
+                    aria-describedby={pauseNote && !finished ? pauseNoteId : undefined}
+                    onClick={onPause}
+                  >
+                    Pause
+                  </Button>
+                  {pauseNote && !finished ? (
+                    <span id={pauseNoteId} className={styles.srOnly}>
+                      {pauseNote}
+                    </span>
+                  ) : null}
+                </span>
+              </Tooltip>
             )}
             <Button size="sm" appearance="outline" mode="danger" iconStart="Square" disabled={finished} onClick={stop}>
               Stop

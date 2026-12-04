@@ -11713,7 +11713,7 @@
         "pauseNote": {
           "type": "string",
           "required": false,
-          "note": "Footer hint for what Pause does, e.g. \"Pause finishes the draft, sends nothing\". Describes the Pause button."
+          "note": "What Pause does, in a tooltip on Pause, e.g. \"Finishes this step, then pauses\". Also linked with aria-describedby, so screen readers hear it on focus."
         },
         "onResume": {
           "type": "function",

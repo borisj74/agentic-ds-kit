@@ -43,7 +43,7 @@ export function AgentSteeringDoc() {
           applied={applied}
           suggestions={SUGGESTIONS}
           onPause={() => setStatus("paused")}
-          pauseNote="Pause finishes the current step, starts nothing new"
+          pauseNote="Finishes this step, then pauses"
           onResume={() => setStatus("running")}
           onStop={() => setStatus("stopped")}
           stopConfirm={CONFIRM}
@@ -66,7 +66,7 @@ export function AgentSteeringDoc() {
   onSteer={steer}
   suggestions={["Focus on refunds", "Skip the docs", "Smaller PRs"]}
   onPause={pause}
-  pauseNote="Pause finishes the current step, starts nothing new"
+  pauseNote="Finishes this step, then pauses"
   onStop={stop}
   stopConfirm={{ title: "Stop this run?", description: "2 files are half-edited." }}
 />`}
@@ -92,15 +92,15 @@ export function AgentSteeringDoc() {
         {
           title: "Pause note — the agent can send messages",
           about:
-            "pauseNote says what Pause does and describes the Pause button. When the agent can send messages, always pass stopConfirm so Stop asks first.",
-          code: `<AgentSteering name="Dunning agent" … pauseNote="Pause finishes the draft, sends nothing" stopConfirm={{ title: "Stop this run?", description: "2 reminders are already sent and stay sent." }} />`,
+            "pauseNote says what Pause does in a tooltip on Pause and describes the button for screen readers. When the agent can send messages, always pass stopConfirm so Stop asks first.",
+          code: `<AgentSteering name="Dunning agent" … pauseNote="Finishes the draft, sends nothing" stopConfirm={{ title: "Stop this run?", description: "2 reminders are already sent and stay sent." }} />`,
           render: (
             <AgentSteering
               name="Dunning agent"
               meta="Step 4 of 7 · drafting a reminder for INV-1842"
               elapsed="02:14"
               suggestions={["Email only, no calls", "Hold refunds for today", "Softer tone"]}
-              pauseNote="Pause finishes the draft, sends nothing"
+              pauseNote="Finishes the draft, sends nothing"
               stopConfirm={{ title: "Stop this run?", description: "2 reminders are already sent and stay sent. The draft for INV-1842 is discarded." }}
               onSteer={noop}
               onValueChange={noop}
