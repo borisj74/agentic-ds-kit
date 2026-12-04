@@ -9,7 +9,7 @@ import { DemoActions } from "./DemoActions";
 // One vendor, one context window: neither tells the models apart, so the menu leaves them out.
 const MODELS: PickerModel[] = [
   { id: "haiku", name: "Claude Haiku 5.5", description: "Fastest, lowest cost" },
-  { id: "sonnet", name: "Claude Sonnet 5.5", description: "Balanced speed and depth", recommended: true },
+  { id: "sonnet", name: "Claude Sonnet 5.5", recommended: true },
   { id: "opus", name: "Claude Opus 5.5", description: "Deepest reasoning" },
 ];
 
