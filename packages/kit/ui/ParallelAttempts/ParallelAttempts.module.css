@@ -50,7 +50,7 @@
   margin-block-start: var(--space-2);
 }
 
-/* One attempt per row: name and live line, then status and figures, then actions. A quiet inner tile,
+/* One attempt per row: name, live line and figures, then status, then actions. A quiet inner tile,
    no shadow, so the card stays the only raised surface. */
 .row {
   display: grid;
@@ -137,7 +137,7 @@
   color: var(--text-fg-muted);
 }
 
-/* Status and figures, right-aligned so they line up down the rows. */
+/* Status, right-aligned so it lines up down the rows. */
 .side {
   display: flex;
   flex-direction: column;
@@ -208,7 +208,7 @@
   white-space: nowrap;
 }
 
-/* On a phone each row stacks: name and live line, then status and figures on one line, then actions.
+/* On a phone each row stacks: name, live line and figures, then status, then actions.
    40rem is --grid-breakpoint-sm (container queries cannot read var()). */
 @container parallel-attempts (max-width: 40rem) {
   .row {

@@ -191,6 +191,8 @@ export function ParallelAttempts({
                   {attempt.summary}
                 </p>
               ) : null}
+              {/* Cost and time sit under the summary, so the figures read with the result. */}
+              {meta ? <p className={styles.meta}>{meta}</p> : null}
             </div>
 
             <div className={styles.side}>
@@ -201,7 +203,6 @@ export function ParallelAttempts({
                 {attempt.status === "failed" ? <span>{labels.runFailed}</span> : null}
                 {percent ? <span className={styles.progress}>{percent}</span> : null}
               </p>
-              {meta ? <p className={styles.meta}>{meta}</p> : null}
             </div>
 
             {showUse || showDiscard || role === "winner" ? (
