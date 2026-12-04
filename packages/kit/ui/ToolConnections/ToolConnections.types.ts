@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 
 /** connected works; testing is being checked now; error failed its last check; disconnected has no access. */
 export type ToolConnectionStatus = "connected" | "testing" | "error" | "disconnected";
@@ -19,7 +19,9 @@ export interface ToolConnection {
   id: string;
   /** Provider or server name, e.g. "Gmail". */
   name: string;
-  /** Logo URL, shown in a square Avatar. Left out, the name's initials show. */
+  /** The app's own logo (an inline SVG or element), shown on a neutral tile in its own colours. Decorative: the name stays the accessible name. The kit bundles no brand logos. */
+  logo?: ReactNode;
+  /** Logo image URL, used when there is no logo. Left out too, the name's initials show in a square Avatar. */
   icon?: string;
   /** The account it acts as, e.g. "ana@example.com". */
   account?: string;
@@ -31,6 +33,16 @@ export interface ToolConnection {
   tools: ConnectionTool[];
 }
 
+/** A tool the user can add from the Connect a tool menu. */
+export interface AvailableTool {
+  id: string;
+  name: string;
+  /** The app's own logo, shown as the menu item's icon. Decorative. */
+  logo?: ReactNode;
+  /** One line on what it does, under the name in the menu. */
+  description?: string;
+}
+
 type ToolConnectionsOwnedKeys = "children" | "title";
 
 /** `ref`, `className` and other native attributes land on the root article (the kit Card). */
@@ -38,12 +50,18 @@ export interface ToolConnectionsProps extends Omit<ComponentPropsWithoutRef<"art
   connections: ToolConnection[];
   /** (connectionId, toolId, permission) => void. Applies at once; pass the new permission back in. */
   onPermissionChange: (connectionId: string, toolId: string, permission: ToolPermission) => void;
-  /** (id) => void. Set the connection to testing, then connected or error with a reason. */
-  onTest: (id: string) => void;
-  /** (id) => void. Shown in place of Test on error and disconnected connections. */
+  /** (id?) => void. Test all in the header calls it with no id: test every connection. Set each to testing, then connected or error with a reason. */
+  onTest: (id?: string) => void;
+  /** True while a Test all run is in progress: Test all shows its spinner and the footer counts the checks. */
+  testing?: boolean;
+  /** (id) => void. Reconnect shows in place of the switch on error and disconnected connections. */
   onReconnect: (id: string) => void;
-  /** (id) => void. Adds Disconnect (outline danger) at the end of a connection's tools. */
+  /** (id) => void. Adds a More actions menu with Disconnect to each connection. */
   onDisconnect?: (id: string) => void;
+  /** Tools the user can add. With onConnect, a Connect a tool menu lists them under the list. */
+  available?: AvailableTool[];
+  /** (id) => void. The user picked an available tool; add it to connections. */
+  onConnect?: (id: string) => void;
   /** Card name, heading and list name. Default KitLabels toolConnections ("Tools and connections"). */
   title?: string;
   ref?: Ref<HTMLElement>;

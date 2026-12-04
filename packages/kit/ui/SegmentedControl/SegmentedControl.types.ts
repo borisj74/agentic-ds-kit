@@ -9,6 +9,8 @@ export interface SegmentedControlItem {
   /** Optional leading icon. Omit it for a text-only segment. */
   icon?: KitIcon;
   disabled?: boolean;
+  /** Optional short hint in a kit Tooltip, shown on hover and on keyboard focus. The label stays the name. */
+  tooltip?: string;
 }
 
 /** Native div attributes the kit sets itself (or replaces with its own prop). */

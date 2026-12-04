@@ -200,17 +200,14 @@ describe("agent card family", () => {
     is(button(picked, "Undo"), "ghost", "neutral");
     assert.equal(solidPrimaries(picked), 0);
   });
-  test("ToolConnections: Test and Reconnect outline neutral sm, the tools toggle ghost neutral sm, Disconnect outline danger sm, no solid primary", () => {
+  test("ToolConnections: Reconnect outline neutral sm, no solid primary, no footer", () => {
     const tools = [{ id: "t", name: "Send email", permission: "ask" }];
     const connections = [
       { id: "a", name: "Gmail", status: "connected", tools },
       { id: "b", name: "Slack", status: "error", error: "Token expired", tools },
     ];
-    const out = h(ToolConnections, { connections, onPermissionChange: noop, onTest: noop, onReconnect: noop, onDisconnect: noop });
-    is(button(out, "Test"), "outline", "neutral");
+    const out = h(ToolConnections, { connections, onPermissionChange: noop, onTest: noop, onReconnect: noop });
     is(button(out, "Reconnect"), "outline", "neutral");
-    is(button(out, "1 tool"), "ghost", "neutral");
-    is(button(out, "Disconnect"), "outline", "danger");
     assert.equal(solidPrimaries(out), 0);
     assert.doesNotMatch(out, /<footer/, "no footer rule");
   });

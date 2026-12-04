@@ -1,29 +1,33 @@
-/* ToolConnections: a small kit Card (one even padding, --space-4) with a compact header, one row per
-   connection and its tools under it. No header or footer rule; only the lines between rows. */
+/* ToolConnections: a small kit Card (one even padding, --space-4) with a title and one flat list,
+   one row per tool. No header or footer rule; only the lines between rows. */
 
 .inner {
-  /* Under 40rem (--grid-width-sm) of card width, rows stack (container query below). */
+  /* Under 16rem of card width the switch drops under the name (container query below). */
   container: toolconnections / inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-/* Bare 16px icon, 8 to the title (the agent-card rule for a bare icon). */
 .header {
   display: flex;
   align-items: center;
   gap: var(--space-inline-sm);
   min-width: 0;
-  padding-bottom: var(--space-inset-sm);
+  min-height: var(--control-height-sm);
 }
 
-.headerIcon {
+/* Test all keeps to the right; its wrapper eases its width when the words change (useWidthEase). */
+.testAll {
+  display: inline-flex;
   flex-shrink: 0;
-  color: var(--text-primary);
+  justify-content: flex-end;
+  overflow: hidden;
 }
 
 .title {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   font-size: var(--type-size-body-sm);
@@ -35,8 +39,7 @@
   text-overflow: ellipsis;
 }
 
-.list,
-.toolList {
+.list {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -45,33 +48,57 @@
   list-style: none;
 }
 
-.connection {
-  /* The title column: the avatar (24, --space-6) plus 12 beside it. Tools line up on it. */
-  --tc-column: calc(var(--space-6) + var(--space-inline-md));
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--space-inset-sm) 0;
+/* Lines between rows, and between a row and a group. */
+.list > li + li {
+  border-top: var(--border-divider) solid var(--border-faint);
 }
 
-.connection + .connection {
-  border-top: var(--border-width-thin) solid var(--border-divider);
-}
-
-/* Avatar, then name, detail and reason, then status and the one action. */
-.head {
+/* The 28px slot (no token; one --space-6 plus one --space-1, on the 4px grid), then name and detail,
+   then the switch (or Reconnect) and the optional menu. 12 beside the tile. */
+.row {
+  --tc-slot: calc(var(--space-6) + var(--space-1));
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-inline-md);
   min-width: 0;
+  padding: var(--space-inset-md) 0;
 }
 
-.media {
+.mark {
   display: flex;
   flex-shrink: 0;
-  align-self: flex-start;
-  width: var(--space-6);
-  justify-content: center;
+  width: var(--tc-slot);
+  height: var(--tc-slot);
+}
+
+/* Neutral tile: a logo keeps its own colours on it. */
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-card);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.tile > svg,
+.tileImage {
+  display: block;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  object-fit: contain;
+}
+
+.avatarSlot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
 }
 
 .text {
@@ -81,8 +108,15 @@
   min-width: 0;
 }
 
-.name,
-.toolName {
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
   overflow: hidden;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
@@ -92,8 +126,7 @@
   text-overflow: ellipsis;
 }
 
-.detail,
-.toolDescription {
+.detail {
   overflow: hidden;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
@@ -102,113 +135,67 @@
   text-overflow: ellipsis;
 }
 
-/* The reason a connection is broken: secondary text, so only the status word is red. It wraps, since
-   it is the line the locked tools point to. */
-.reason {
+/* The error note takes the detail line's place, in danger text. */
+.note {
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-secondary);
+  color: var(--status-danger-text);
   overflow-wrap: anywhere;
+}
+
+/* The status dot right after the name: an 8px dot, or the kit Spinner (12) while testing. */
+.dotSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.dotCell {
+  width: var(--space-3);
+  height: var(--space-3);
+  place-items: center;
+}
+
+.dot {
+  display: block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.dotSuccess {
+  background: var(--status-success);
+}
+
+.dotDanger {
+  background: var(--status-danger);
+}
+
+.ring {
+  color: var(--icon-muted);
+}
+
+/* Off: no dot, and the logo and name dim. */
+.rowOff .mark,
+.rowOff .name {
+  opacity: var(--opacity-muted);
+}
+
+/* A group's rows while the connection is broken: dimmed, switch locked and pointing to the group's note. */
+.rowLocked .mark,
+.rowLocked .text {
+  opacity: var(--opacity-muted);
 }
 
 .end {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-inline-md);
-}
-
-.state {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-1);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-secondary);
-  white-space: nowrap;
 }
 
-/* Connected stays quiet (a muted check); colour is kept for what needs a look and what is moving. */
-.connected .icon {
-  color: var(--icon-muted);
-}
-
-.testing .icon {
-  color: var(--icon-brand);
-}
-
-.error {
-  color: var(--status-danger-text);
-}
-
-.disconnected .icon {
-  color: var(--icon-muted);
-}
-
-/* A test that passes live shows green once, while its check draws, then settles to muted. */
-.connected .passSettle {
-  animation: tool-connections-settle var(--motion-duration-600) var(--motion-ease-out) var(--motion-duration-500) both;
-}
-
-@keyframes tool-connections-settle {
-  from {
-    color: var(--icon-success);
-  }
-}
-
-/* A fixed icon-size cell. BlurCrossfade stacks the old and new mark in it, so a change fades in place. */
-.mark {
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
-  flex-shrink: 0;
-  place-items: center;
-}
-
-.word {
-  min-width: 0;
-}
-
-/* The tools toggle sits on the title column, under the name. */
-.toolsBar {
-  display: flex;
-  padding-inline-start: var(--tc-column);
-  padding-top: var(--space-1);
-}
-
-.tools {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-inline-start: var(--tc-column);
-}
-
-.tool {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-inline-md);
-  min-width: 0;
-  padding: var(--space-inset-sm) 0;
-}
-
-.tool + .tool {
-  border-top: var(--border-width-thin) solid var(--border-divider);
-}
-
-.toolText {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.permission {
-  flex-shrink: 0;
-}
-
-/* Broken connections dim their tool rows; the control is locked and points to the reason. */
-.toolDimmed .toolText {
-  opacity: var(--opacity-muted);
+.switch {
+  display: inline-flex;
 }
 
 /* A permission change glows its row once (the shared highlight timing; 0 under reduced motion). */
@@ -230,13 +217,84 @@
   }
 }
 
-.tool > :not(.glow) {
+.row > :not(.glow) {
   position: relative;
 }
 
-.disconnect {
+/* A connection with several tools: a quiet small label above its rows, not a panel. */
+.group {
   display: flex;
-  padding-top: var(--space-inset-sm);
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-inset-md);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+}
+
+.groupText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupLabel {
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A row that was just connected rises in after its height opens (useArrivalGlide). */
+.rowArrived[data-arrived] > :not(.glow) {
+  animation: kit-tool-connections-rise var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-200));
+}
+
+@keyframes kit-tool-connections-rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+  }
+}
+
+/* Connect a tool: its own line under the list, after a line like the ones between rows. */
+.connect {
+  display: flex;
+  padding-top: var(--space-inset-md);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+/* The footer: CardFooter with no divider (the agent-card rule), one even inset under the list. */
+.inner .footer {
+  padding: var(--space-inset-md) 0 0;
+  border-top: 0;
+}
+
+.statusLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+/* The shimmering line keeps the footer's caption size and muted colour, so the footer doesn't grow
+   or wrap when it settles. Two classes, so it wins over ShimmerText's own size. */
+.statusLine .shimmer {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
 }
 
 .srOnly {
@@ -248,33 +306,26 @@
   white-space: nowrap;
 }
 
-/* Narrow (under --grid-width-sm, 40rem): the status and action drop under the name, and each tool
-   stacks its text over the full Off / Ask / Allow control, so the control stays fully visible. */
-@container toolconnections (max-width: 39.99rem) {
-  .head {
+/* Very narrow (under 16rem of card width, four --space-16; no grid token that small): the switch or
+   Reconnect drops under the name, on the text column, so it stays fully visible. */
+@container toolconnections (max-width: 15.99rem) {
+  .row {
     flex-wrap: wrap;
+    row-gap: var(--space-2);
   }
 
   .text {
-    flex-basis: calc(100% - var(--tc-column));
+    flex-basis: calc(100% - var(--tc-slot) - var(--space-inline-md));
   }
 
   .end {
-    width: 100%;
-    justify-content: space-between;
-    padding-inline-start: var(--tc-column);
-  }
-
-  .tool {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
+    margin-inline-start: calc(var(--tc-slot) + var(--space-inline-md));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .connected .passSettle,
-  .glow {
+  .glow,
+  .rowArrived[data-arrived] > :not(.glow) {
     animation: none;
   }
 }

@@ -1,206 +1,337 @@
 "use client";
 
-import { useId, useState } from "react";
-import { CircleCheck, CircleDotDashed, CircleX, Plug, Unplug, type LucideIcon } from "lucide-react";
-import { ICON_STROKE } from "../../lib/icon";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Avatar } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { CardFooter } from "../Card/CardFooter";
+import { DropdownMenu } from "../DropdownMenu";
 import { SegmentedControl } from "../SegmentedControl";
 import { ShimmerText } from "../ShimmerText";
+import { Spinner } from "../Spinner";
+import { AgentStatusIcon } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
 import { useKitLabels, type KitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
+import {
+  arrivalProps,
+  useArrivalGlide,
+  useArrivals,
+} from "../shared/useArrivals";
 import styles from "./ToolConnections.module.css";
 import {
   PERMISSIONS,
   diffConnections,
+  footerCounts,
   isBroken,
+  isReconnecting,
+  permissionHint,
   permissionWord,
+  settleStatuses,
   statusWord,
   toolKey,
   toolLabel,
-  type ConnectionAction,
   type ConnectionsDiff,
+  type SettledStatuses,
 } from "./toolConnections.logic";
-import type { ToolConnection, ToolConnectionStatus, ToolConnectionsProps, ToolPermission } from "./ToolConnections.types";
+import type {
+  ConnectionTool,
+  ToolConnection,
+  ToolConnectionsProps,
+  ToolPermission,
+} from "./ToolConnections.types";
 
-export type { ConnectionTool, ToolConnection, ToolConnectionStatus, ToolConnectionsProps, ToolPermission } from "./ToolConnections.types";
+export type {
+  AvailableTool,
+  ConnectionTool,
+  ToolConnection,
+  ToolConnectionStatus,
+  ToolConnectionsProps,
+  ToolPermission,
+} from "./ToolConnections.types";
 
-const STATUS_ICON: Record<Exclude<ToolConnectionStatus, "testing">, LucideIcon> = {
-  connected: CircleCheck,
-  error: CircleX,
-  disconnected: Unplug,
+const EMPTY_DIFF: ConnectionsDiff = {
+  notice: "",
+  changedTools: new Set(),
+  passed: new Set(),
+  reconnected: new Set(),
 };
 
-const EMPTY_DIFF: ConnectionsDiff = { notice: "", changedTools: new Set(), passed: new Set(), reconnected: new Set() };
-
-interface ConnectionRowProps {
-  connection: ToolConnection;
-  labels: KitLabels;
-  open: boolean;
-  onToggle: () => void;
-  changedTools: ReadonlySet<string>;
-  passed: boolean;
-  /** Bumps on each reconnect, so the tools rise back in every time. */
-  riseKey: number;
-  onPermissionChange: ToolConnectionsProps["onPermissionChange"];
-  onTest: (id: string) => void;
-  onReconnect: (id: string) => void;
-  onDisconnect: ((id: string) => void) | undefined;
+function toMs(value: string) {
+  const number = parseFloat(value);
+  if (!Number.isFinite(number)) return 0;
+  return value.trim().endsWith("ms") ? number : number * 1000;
 }
 
-function ConnectionRow({
+/**
+ * When `words` change, the wrapper's width eases from the old width to the new one on the enter
+ * tokens, so the header action doesn't jump. Nothing on first render; off under reduced motion
+ * (the tokens drop to 0).
+ */
+function useWidthEase(words: string) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const last = useRef<{ words: string; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const width = el.getBoundingClientRect().width;
+    const before = last.current;
+    last.current = { words, width };
+    if (
+      !before ||
+      before.words === words ||
+      before.width === width ||
+      typeof el.animate !== "function"
+    )
+      return;
+    const tokens = getComputedStyle(el);
+    const duration = toMs(tokens.getPropertyValue("--motion-enter-duration"));
+    if (!duration) return;
+    const easing =
+      tokens.getPropertyValue("--motion-enter-easing").trim() || "ease-out";
+    const animation = el.animate(
+      [{ width: `${before.width}px` }, { width: `${width}px` }],
+      { duration, easing },
+    );
+    return () => animation.cancel();
+  }, [words]);
+  return ref;
+}
+
+/** The 28px slot: the app's logo on a neutral tile, else its image URL on the tile, else initials in a square Avatar. */
+function Mark({ connection }: { connection: ToolConnection }) {
+  if (connection.logo) {
+    return (
+      <span className={styles.tile} aria-hidden="true">
+        {connection.logo}
+      </span>
+    );
+  }
+  if (connection.icon) {
+    return (
+      <span className={styles.tile} aria-hidden="true">
+        <img className={styles.tileImage} src={connection.icon} alt="" />
+      </span>
+    );
+  }
+  return (
+    <span className={styles.avatarSlot} aria-hidden="true">
+      <Avatar name={connection.name} shape="square" size="sm" />
+    </span>
+  );
+}
+
+/** A small dot right after the name: success, danger, or a turning ring while testing. The word is hidden text. */
+function StatusDot({
   connection,
   labels,
-  open,
-  onToggle,
-  changedTools,
-  passed,
-  riseKey,
-  onPermissionChange,
-  onTest,
-  onReconnect,
-  onDisconnect,
-}: ConnectionRowProps) {
-  const uid = useId().replace(/:/g, "");
-  const reasonId = `${uid}-reason`;
-  const statusId = `${uid}-status`;
-  const nameId = `${uid}-name`;
-  const panelId = `${uid}-tools`;
+}: {
+  connection: ToolConnection;
+  labels: KitLabels;
+}) {
   const { status } = connection;
-  const broken = isBroken(status);
-  const testing = status === "testing";
-  const StatusIcon = testing ? CircleDotDashed : STATUS_ICON[status];
-  const reason = broken ? connection.error : undefined;
-  const detail = [connection.account, connection.lastChecked].filter(Boolean).join(" · ");
-  const permissionItems = PERMISSIONS.map((permission) => ({ value: permission, label: permissionWord(labels, permission) }));
+  return (
+    <span className={styles.dotSlot}>
+      <BlurCrossfade contentKey={status} className={styles.dotCell}>
+        {status === "testing" ? (
+          <Spinner size="sm" className={styles.ring} aria-hidden="true" />
+        ) : (
+          <span
+            className={cx(
+              styles.dot,
+              isBroken(status) ? styles.dotDanger : styles.dotSuccess,
+            )}
+            aria-hidden="true"
+          />
+        )}
+      </BlurCrossfade>
+      <span className={styles.srOnly}>{statusWord(labels, status)}</span>
+    </span>
+  );
+}
+
+interface RowProps {
+  connection: ToolConnection;
+  tool: ConnectionTool;
+  /** The connection has one tool: the row carries the connection's name, error and Reconnect. */
+  single: boolean;
+  labels: KitLabels;
+  changed: boolean;
+  /** Bumps on each reconnect, so the switch rises back in every time. */
+  riseKey: number;
+  /** The connection was just added: the detail reads "Just connected" and the row rises in. */
+  arrived: boolean;
+  /** Arrival attributes for the row's li (data-arrived and its place), so its height opens. */
+  arrival: ReturnType<typeof arrivalProps>;
+  reconnecting: boolean;
+  /** In a group, the id of the group's error note, which the locked switch points to. */
+  lockedBy: string | undefined;
+  onPermissionChange: ToolConnectionsProps["onPermissionChange"];
+  onReconnect: (id: string) => void;
+  menu: ReactNode;
+}
+
+function ToolRow({
+  connection,
+  tool,
+  single,
+  labels,
+  changed,
+  riseKey,
+  arrived,
+  arrival,
+  reconnecting,
+  lockedBy,
+  onPermissionChange,
+  onReconnect,
+  menu,
+}: RowProps) {
+  const uid = useId().replace(/:/g, "");
+  const nameId = `${uid}-name`;
+  const noteId = `${uid}-note`;
+  const broken = isBroken(connection.status);
+  const off = tool.permission === "off";
+  const name = single ? connection.name : tool.name;
+  const detail =
+    arrived && single
+      ? labels.justConnected
+      : single
+        ? (tool.description ?? connection.account)
+        : tool.description;
+  // A single-tool row swaps its switch for Reconnect while broken, and while it reconnects.
+  const showReconnect = single && (broken || reconnecting);
+  const note =
+    single && broken
+      ? (connection.error ?? statusWord(labels, connection.status))
+      : undefined;
+  const items = PERMISSIONS.map((permission) => ({
+    value: permission,
+    label: permissionWord(labels, permission),
+    tooltip: permissionHint(labels, permission),
+  }));
+
+  // Reconnect leaves when the row is fixed; if it had focus, focus moves to the switch that replaces it.
+  const rowRef = useRef<HTMLLIElement>(null);
+  const reconnectFocused = useRef(false);
+  useLayoutEffect(() => {
+    if (showReconnect || !reconnectFocused.current) return;
+    reconnectFocused.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    rowRef.current
+      ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+      ?.focus();
+  }, [showReconnect]);
 
   return (
-    <li className={styles.connection} data-status={status} data-passed={passed || undefined} data-risen={riseKey > 0 || undefined}>
-      <div className={styles.head}>
-        <span className={styles.media}>
-          <Avatar name={connection.name} src={connection.icon} shape="square" size="sm" />
-        </span>
-        <span className={styles.text}>
+    <li
+      {...arrival}
+      ref={rowRef}
+      className={cx(
+        styles.row,
+        off && styles.rowOff,
+        !single && broken && styles.rowLocked,
+        arrived && styles.rowArrived,
+      )}
+      data-status={connection.status}
+      data-permission={tool.permission}
+      data-changed={changed || undefined}
+      data-risen={riseKey > 0 || undefined}
+    >
+      {/* Remounts on each live change, so the glow plays once per change. */}
+      {changed ? (
+        <span
+          key={tool.permission}
+          className={styles.glow}
+          aria-hidden="true"
+        />
+      ) : null}
+      <span className={styles.mark}>
+        <Mark connection={connection} />
+      </span>
+      <span className={styles.text}>
+        <span className={styles.nameLine}>
           <span className={styles.name} id={nameId}>
-            {connection.name}
+            {name}
           </span>
-          {detail ? <span className={styles.detail}>{detail}</span> : null}
-          {reason ? (
-            <span className={styles.reason} id={reasonId}>
-              {reason}
-            </span>
-          ) : null}
+          {off ? null : <StatusDot connection={connection} labels={labels} />}
         </span>
-        <span className={styles.end}>
-          <span className={cx(styles.state, styles[status])} id={statusId}>
-            <BlurCrossfade contentKey={status} className={styles.mark}>
-              <StatusIcon
-                aria-hidden="true"
-                size={16}
-                strokeWidth={ICON_STROKE}
-                className={cx(styles.icon, passed && motion.strokeDraw, passed && styles.passSettle)}
-              />
-            </BlurCrossfade>
-            {testing ? (
-              <ShimmerText size="sm" className={styles.word}>
-                {labels.testing}
-              </ShimmerText>
-            ) : (
-              <span className={styles.word}>{statusWord(labels, status)}</span>
-            )}
+        {note ? (
+          <span className={cx(styles.note, motion.fadeIn)} id={noteId}>
+            {note}
           </span>
-          {/* One action, in one place: Test, or Reconnect when broken. The same Button stays mounted
-              across the swap, so focus stays on it after a reconnect. */}
+        ) : detail ? (
+          <span className={styles.detail}>{detail}</span>
+        ) : null}
+      </span>
+      <span className={styles.end}>
+        {showReconnect ? (
           <Button
             size="sm"
             appearance="outline"
             mode="neutral"
-            loading={testing}
-            aria-describedby={`${nameId} ${statusId}`}
-            onClick={() => (broken ? onReconnect(connection.id) : onTest(connection.id))}
+            loading={reconnecting}
+            aria-describedby={note ? `${nameId} ${noteId}` : nameId}
+            onFocus={() => (reconnectFocused.current = true)}
+            onClick={() => onReconnect(connection.id)}
           >
-            {broken ? labels.reconnect : labels.test}
+            {labels.reconnect}
           </Button>
-        </span>
-      </div>
-      {connection.tools.length > 0 || onDisconnect ? (
-        <div className={styles.toolsBar}>
-          <Button
-            size="sm"
-            appearance="ghost"
-            mode="neutral"
-            iconEnd={open ? "ChevronUp" : "ChevronDown"}
-            aria-expanded={open}
-            aria-controls={panelId}
-            aria-describedby={nameId}
-            onClick={onToggle}
+        ) : (
+          <span
+            key={riseKey}
+            className={cx(styles.switch, riseKey > 0 && motion.riseIn)}
           >
-            {labels.toolCount(connection.tools.length)}
-          </Button>
-        </div>
-      ) : null}
-      <div id={panelId} role="region" aria-label={`${connection.name} ${labels.toolCount(connection.tools.length)}`} className={cx(motion.glide, open && motion.glideOpen)} inert={!open}>
-        <div className={motion.glideInner}>
-          <div key={riseKey} className={cx(styles.tools, motion.glideFade, riseKey > 0 && motion.riseIn)}>
-            {connection.tools.length > 0 ? (
-              <ul className={styles.toolList}>
-                {connection.tools.map((tool) => {
-                  const key = toolKey(connection.id, tool.id);
-                  const label = toolLabel(connection, tool.name);
-                  return (
-                    <li key={tool.id} className={cx(styles.tool, broken && styles.toolDimmed)} data-permission={tool.permission} data-changed={changedTools.has(key) || undefined}>
-                      {/* Remounts on each live change, so the glow plays once per change. */}
-                      {changedTools.has(key) ? <span key={tool.permission} className={styles.glow} aria-hidden="true" /> : null}
-                      <span className={styles.toolText}>
-                        <span className={styles.toolName}>{tool.name}</span>
-                        {tool.description ? <span className={styles.toolDescription}>{tool.description}</span> : null}
-                      </span>
-                      <SegmentedControl
-                        className={styles.permission}
-                        size="sm"
-                        ariaLabel={label}
-                        items={permissionItems}
-                        value={tool.permission}
-                        disabled={broken}
-                        describedBy={broken ? (reason ? reasonId : statusId) : undefined}
-                        onChange={(value) => onPermissionChange(connection.id, tool.id, value as ToolPermission)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-            {onDisconnect && status !== "disconnected" ? (
-              <div className={styles.disconnect}>
-                <Button size="sm" appearance="outline" mode="danger" aria-describedby={nameId} onClick={() => onDisconnect(connection.id)}>
-                  {labels.disconnect}
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </div>
+            <SegmentedControl
+              size="sm"
+              ariaLabel={labels.permissionGroup(
+                single ? connection.name : toolLabel(connection, tool.name),
+              )}
+              items={items}
+              value={tool.permission}
+              disabled={broken}
+              describedBy={broken ? lockedBy : undefined}
+              onChange={(value) =>
+                onPermissionChange(
+                  connection.id,
+                  tool.id,
+                  value as ToolPermission,
+                )
+              }
+            />
+          </span>
+        )}
+        {menu}
+      </span>
     </li>
   );
 }
 
 /**
- * The agent's connections in a kit Card, each with its account, health and tools. Each tool is set
- * to Off, Ask or Allow with a kit SegmentedControl. Test checks a connection; Reconnect fixes a
- * broken one, whose tools dim and lock with the reason shown. Presentational: the app tests,
- * reconnects and stores permissions, and passes each status back in. Only test results, reconnect
- * results and permission changes are announced, and only live changes move.
+ * The agent's tools in one flat kit Card list, one row per tool: a 28px logo slot, the name with a
+ * small status dot, a muted detail line, and an Off / Ask / Allow switch. A connection with several
+ * tools gets a quiet label above its rows. A broken connection shows its error in danger text and
+ * Reconnect (in place of the switch on a single-tool row). Presentational: the app tests, reconnects
+ * and stores permissions. Only reconnect results, test results and permission changes are announced,
+ * and only live changes move.
  */
 export function ToolConnections({
   connections,
   onPermissionChange,
   onTest,
+  testing = false,
   onReconnect,
   onDisconnect,
+  available,
+  onConnect,
   title,
   className,
   ref,
@@ -208,66 +339,234 @@ export function ToolConnections({
 }: ToolConnectionsProps) {
   const labels = useKitLabels();
   const heading = title ?? labels.toolConnections;
+  const groupUid = useId().replace(/:/g, "");
 
-  // What the person last asked each connection to do, so its next status reads as that result.
-  const [actions, setActions] = useState<ReadonlyMap<string, ConnectionAction>>(() => new Map());
-  const [frame, setFrame] = useState(() => ({ connections, diff: EMPTY_DIFF, rises: new Map<string, number>() }));
-  let { diff, rises } = frame;
+  // Each connection's last status other than testing, so testing reads as a test or a reconnect.
+  const [frame, setFrame] = useState(() => ({
+    connections,
+    diff: EMPTY_DIFF,
+    rises: new Map<string, number>(),
+    settled: settleStatuses(new Map(), connections) as SettledStatuses,
+  }));
+  let { diff, rises, settled } = frame;
   if (frame.connections !== connections) {
-    diff = diffConnections(frame.connections, connections, actions, labels);
+    diff = diffConnections(frame.connections, connections, settled, labels);
     if (diff.reconnected.size > 0) {
       rises = new Map(rises);
-      for (const id of diff.reconnected) rises.set(id, (rises.get(id) ?? 0) + 1);
+      for (const id of diff.reconnected)
+        rises.set(id, (rises.get(id) ?? 0) + 1);
     }
-    setFrame({ connections, diff, rises });
+    settled = settleStatuses(settled, connections);
+    setFrame({ connections, diff, rises, settled });
   }
 
-  // Open by default; the person can fold a connection's tools away.
-  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
-  function toggle(id: string) {
-    setClosed((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  // The footer line shows once a Test all run has started, and stays (its counts follow the statuses).
+  const [tested, setTested] = useState(testing);
+  if (testing && !tested) setTested(true);
+  const counts = footerCounts(connections);
+  const allHealthy = counts.total > 0 && counts.ok === counts.total;
+  const statusLine = testing
+    ? labels.testingCount(counts.testing || counts.total)
+    : tested
+      ? labels.healthyCount(counts.ok, counts.total)
+      : null;
 
-  function test(id: string) {
-    setActions((current) => new Map(current).set(id, "test"));
-    onTest(id);
-  }
-  function reconnect(id: string) {
-    setActions((current) => new Map(current).set(id, "reconnect"));
-    onReconnect(id);
-  }
+  const testAllRef = useWidthEase(testing ? labels.testing : labels.testAll);
+  const listRef = useRef<HTMLUListElement>(null);
+  const arrived = useArrivals(connections.map((connection) => connection.id));
+  useArrivalGlide(listRef, arrived);
+
+  const connectMenu =
+    onConnect && available && available.length > 0 ? (
+      <DropdownMenu
+        trigger={labels.connectTool}
+        iconStart="Plus"
+        appearance="ghost"
+        mode="neutral"
+        size="sm"
+        align="start"
+        groups={[
+          {
+            items: available.map((tool) => ({
+              id: tool.id,
+              label: tool.name,
+              description: tool.description,
+              avatar: { shape: "square" as const },
+            })),
+          },
+        ]}
+        onSelect={(id) => onConnect(id)}
+      />
+    ) : null;
+
+  const hasFooter = Boolean(statusLine);
+  const reconnect = onReconnect;
+  const reconnecting = new Set(
+    connections.filter((c) => isReconnecting(c, settled)).map((c) => c.id),
+  );
+
+  const menuFor = (connection: ToolConnection) =>
+    onDisconnect && connection.status !== "disconnected" ? (
+      <DropdownMenu
+        ariaLabel={`${connection.name} ${labels.moreActions}`}
+        iconStart="Ellipsis"
+        appearance="ghost"
+        size="sm"
+        align="end"
+        groups={[
+          {
+            items: [
+              { id: "disconnect", label: labels.disconnect, danger: true },
+            ],
+          },
+        ]}
+        onSelect={() => onDisconnect(connection.id)}
+      />
+    ) : null;
 
   return (
-    <Card {...rest} {...nisthaAttr("toolconnections", rest)} ref={ref} className={className} aria-label={heading} size="sm">
+    <Card
+      {...rest}
+      {...nisthaAttr("toolconnections", rest)}
+      ref={ref}
+      className={className}
+      aria-label={heading}
+      size="sm"
+    >
       {/* One child in the Card body, so the body's grid gap does not open space under the header. */}
       <div className={styles.inner}>
         <header className={styles.header}>
-          <Plug className={styles.headerIcon} aria-hidden="true" size={16} strokeWidth={ICON_STROKE} />
           <h3 className={styles.title}>{heading}</h3>
+          <span ref={testAllRef} className={styles.testAll}>
+            <Button
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              loading={testing}
+              onClick={() => onTest()}
+            >
+              {testing ? labels.testing : labels.testAll}
+            </Button>
+          </span>
         </header>
-        <ul className={styles.list} aria-label={heading}>
-          {connections.map((connection) => (
-            <ConnectionRow
-              key={connection.id}
-              connection={connection}
-              labels={labels}
-              open={!closed.has(connection.id)}
-              onToggle={() => toggle(connection.id)}
-              changedTools={diff.changedTools}
-              passed={diff.passed.has(connection.id)}
-              riseKey={rises.get(connection.id) ?? 0}
-              onPermissionChange={onPermissionChange}
-              onTest={test}
-              onReconnect={reconnect}
-              onDisconnect={onDisconnect}
-            />
-          ))}
+        <ul ref={listRef} className={styles.list} aria-label={heading}>
+          {connections.map((connection) => {
+            const single = connection.tools.length === 1;
+            const isNew = arrived.has(connection.id);
+            const broken = isBroken(connection.status);
+            const isReconnecting = reconnecting.has(connection.id);
+            const labelId = `${groupUid}-${connection.id}-label`;
+            const noteId = `${groupUid}-${connection.id}-note`;
+            const rows = connection.tools.map((tool) => (
+              <ToolRow
+                key={tool.id}
+                connection={connection}
+                tool={tool}
+                single={single}
+                labels={labels}
+                changed={diff.changedTools.has(toolKey(connection.id, tool.id))}
+                riseKey={rises.get(connection.id) ?? 0}
+                arrived={isNew}
+                arrival={single ? arrivalProps(arrived, connection.id) : {}}
+                reconnecting={isReconnecting}
+                lockedBy={single ? undefined : noteId}
+                onPermissionChange={onPermissionChange}
+                onReconnect={reconnect}
+                menu={single ? menuFor(connection) : null}
+              />
+            ));
+            if (single) return rows;
+            // Several tools: a quiet label above the group (not a panel), with the error and Reconnect when broken.
+            return (
+              <li
+                key={connection.id}
+                {...arrivalProps(arrived, connection.id)}
+                className={cx(styles.group, isNew && styles.rowArrived)}
+                data-status={connection.status}
+              >
+                <div className={styles.groupHead}>
+                  <span className={styles.groupText}>
+                    <span className={styles.groupLabel} id={labelId}>
+                      {[
+                        connection.name,
+                        isNew ? labels.justConnected : connection.account,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                    {broken ? (
+                      <span
+                        className={cx(styles.note, motion.fadeIn)}
+                        id={noteId}
+                      >
+                        {connection.error ??
+                          statusWord(labels, connection.status)}
+                      </span>
+                    ) : null}
+                  </span>
+                  {broken || isReconnecting ? (
+                    <Button
+                      size="sm"
+                      appearance="outline"
+                      mode="neutral"
+                      loading={isReconnecting}
+                      aria-describedby={
+                        broken ? `${labelId} ${noteId}` : labelId
+                      }
+                      onClick={() => reconnect(connection.id)}
+                    >
+                      {labels.reconnect}
+                    </Button>
+                  ) : null}
+                  {menuFor(connection)}
+                </div>
+                <ul className={styles.list} aria-labelledby={labelId}>
+                  {rows}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
+        {/* Connect a tool gets its own line under the list, so the footer line never has to share its width. */}
+        {connectMenu ? (
+          <div className={styles.connect}>{connectMenu}</div>
+        ) : null}
+        {/* The status line glides open the first time a Test all run starts. */}
+        <div className={cx(motion.glide, hasFooter && motion.glideOpen)}>
+          <div className={motion.glideInner}>
+            {hasFooter ? (
+              <CardFooter
+                className={styles.footer}
+                start={
+                  statusLine ? (
+                    <span
+                      className={styles.statusLine}
+                      data-testing={testing || undefined}
+                    >
+                      {testing ? (
+                        <ShimmerText size="sm" className={styles.shimmer}>
+                          {statusLine}
+                        </ShimmerText>
+                      ) : (
+                        <>
+                          {allHealthy ? (
+                            <AgentStatusIcon
+                              key="healthy"
+                              status="done"
+                              size={14}
+                              className={motion.strokeDraw}
+                            />
+                          ) : null}
+                          <span>{statusLine}</span>
+                        </>
+                      )}
+                    </span>
+                  ) : null
+                }
+              />
+            ) : null}
+          </div>
+        </div>
         <p className={styles.srOnly} aria-live="polite">
           {diff.notice}
         </p>

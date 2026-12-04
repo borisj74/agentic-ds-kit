@@ -928,7 +928,7 @@
   },
   {
     "id": "toolconnections",
-    "intent": "An agent's tools and connections in one settings list: each connection shows its account, its health as an icon plus a word, and Test, or Reconnect when it is broken. Its tools list under it, each set to Off, Ask or Allow; a broken connection dims and locks its tools and says why.",
+    "intent": "An agent's tools in one flat settings list, one row per tool: a logo slot, the name with a status dot, a muted detail line and an Off / Ask / Allow switch. A broken connection shows its error in danger text and Reconnect in place of the switch; a connection with several tools gets a quiet label above its rows.",
     "group": "component",
     "path": "contracts/toolconnections.json",
     "status": "stable",

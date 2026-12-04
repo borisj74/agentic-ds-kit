@@ -9631,7 +9631,8 @@
         },
         "items": {
           "type": "array",
-          "required": true
+          "required": true,
+          "note": "tooltip is an optional short hint in a kit Tooltip around that segment, shown on hover and on keyboard focus; the label stays the radio's name. Omit it and the segment renders as before."
         },
         "value": {
           "type": "string",
@@ -10975,7 +10976,7 @@
     {
       "id": "toolconnections",
       "group": "component",
-      "intent": "An agent's tools and connections in one settings list: each connection shows its account, its health as an icon plus a word, and Test, or Reconnect when it is broken. Its tools list under it, each set to Off, Ask or Allow; a broken connection dims and locks its tools and says why.",
+      "intent": "An agent's tools in one flat settings list, one row per tool: a logo slot, the name with a status dot, a muted detail line and an Off / Ask / Allow switch. A broken connection shows its error in danger text and Reconnect in place of the switch; a connection with several tools gets a quiet label above its rows.",
       "useWhen": [
         "settings for which tools an agent may use, per connected account or server",
         "checking a connection's health, or fixing a broken one with Reconnect",
@@ -10988,18 +10989,24 @@
         "settings for one integration's sync — the integration-settings pattern"
       ],
       "doNot": [
-        "Do not invent a local ToolRow, PermissionPicker, ConnectionStatus or ConnectionList; this is the piece",
+        "Do not invent a local ToolRow, PermissionPicker, StatusDot or ConnectionList; this is the piece",
         "Do not wrap it in another Card; it brings its own",
         "Do not test, reconnect or store permissions inside the component; the app does it and passes each status in",
-        "Do not put a solid primary Button on a row; Test and Reconnect are outline neutral, Disconnect is outline danger",
+        "Do not put a solid primary Button on a row; Reconnect is outline neutral",
         "Do not show status by colour alone",
+        "Do not expect brand logos from the kit; it bundles none, so pass your own in logo",
         "Do not use raw hex or primitive --color-* ramps"
       ],
       "props": {
         "connections": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, icon?, account?, status, lastChecked?, error?, tools: { id, name, description?, permission }[] }[], in the order to show. icon is a logo URL in a square Avatar (initials when left out). lastChecked is display text, e.g. \"Checked 2m ago\", shown after the account. error is the plain-words reason on error and disconnected; it is shown, announced after a failed test, and describes the locked tools."
+          "note": "{ id, name, logo?, icon?, account?, status, lastChecked?, error?, tools: { id, name, description?, permission }[] }[], in the order to show. One row per tool; a connection with one tool is one row named by the connection (detail: the tool's description, else the account). A connection with several tools gets a quiet label (name · account) above its rows. error is the plain-words reason on error and disconnected; it replaces the detail line in danger text and is announced after a failed test."
+        },
+        "logo": {
+          "type": "slot",
+          "required": false,
+          "note": "Per connection: the app's own logo (an inline SVG or element) in the 28px slot on a neutral tile, in its own colours. Decorative (aria-hidden); the name stays the accessible name. Without it: icon (an image URL) on the tile, then initials in a square Avatar."
         },
         "status": {
           "type": "enum",
@@ -11009,7 +11016,7 @@
             "error",
             "disconnected"
           ],
-          "note": "Each connection's status, always an icon plus a word. connected is quiet (a muted check; green once while it draws after a live pass). testing shimmers Testing… and its Test Button shows loading. error is the one red word; error and disconnected swap Test for Reconnect and lock their tools."
+          "note": "Each connection's status. A small dot right after each of its tool names: success while connected, danger on error and disconnected, the kit Spinner while testing; the word is hidden text. A tool set to off has no dot and its logo and name dim. error and disconnected replace the detail with the error note and the switch with Reconnect (a group puts both on its label line and locks its rows)."
         },
         "permission": {
           "type": "enum",
@@ -11018,7 +11025,7 @@
             "ask",
             "allow"
           ],
-          "note": "Each tool's permission, a kit SegmentedControl sm reading Off, Ask, Allow."
+          "note": "Each tool's permission, a kit SegmentedControl sm reading Off, Ask, Allow, named \"<name> permission\". Each option has a kit Tooltip hint (\"Agent can't use it\", \"Agent asks first\", \"Agent uses it freely\") on hover and keyboard focus."
         },
         "onPermissionChange": {
           "type": "function",
@@ -11028,17 +11035,33 @@
         "onTest": {
           "type": "function",
           "required": true,
-          "note": "(id) => void. Set the connection to testing, then connected, or error with a reason."
+          "note": "(id?) => void. Test all (ghost neutral sm, in the header) calls it with no id: test every connection, setting each to testing, then connected or error with a reason."
+        },
+        "testing": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "note": "True while a Test all run is in progress: Test all shows its spinner and reads Testing…, its width easing to the new words. The footer line (no divider) shows once a run starts: \"Testing 4 connections\" shimmers, then \"4 of 4 healthy\" with a drawn tick when all pass. Counts come from the statuses and leave out connections whose tools are all off."
         },
         "onReconnect": {
           "type": "function",
           "required": true,
-          "note": "(id) => void. Shown in place of Test on error and disconnected. Set it back to connected (testing on the way is fine)."
+          "note": "(id) => void. Reconnect (outline neutral sm) shows on error and disconnected. Set it to testing while it reconnects (the Button shows its spinner), then connected; the switch comes back and, if Reconnect had focus, takes it."
         },
         "onDisconnect": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Adds Disconnect (outline danger sm) at the end of a connection's open tools, not in its head row."
+          "note": "(id) => void. Adds a ghost Ellipsis kit DropdownMenu named \"<name> More actions\" at the row's end (on a group's label line for several tools) with Disconnect."
+        },
+        "available": {
+          "type": "array",
+          "required": false,
+          "note": "{ id, name, logo?, description? }[], tools the user can add. With onConnect, a ghost Connect a tool kit DropdownMenu on its own line under the list shows them (name, description, square initials; Escape closes it and returns focus to its button)."
+        },
+        "onConnect": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. The user picked an available tool; add it to connections. Its row's height opens, it reads Just connected, and it rises in."
         },
         "title": {
           "type": "string",

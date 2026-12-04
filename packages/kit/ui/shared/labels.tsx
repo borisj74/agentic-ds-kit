@@ -296,8 +296,7 @@ export interface KitLabels {
   undo: string;
   /** ToolConnections: the card title and list name. */
   toolConnections: string;
-  /** ToolConnections: a connection's check and fix actions, and Disconnect at the end of its tools. */
-  test: string;
+  /** ToolConnections: fix a broken connection, and Disconnect in its menu. */
   reconnect: string;
   disconnect: string;
   /** ToolConnections: status words (error uses `danger`). */
@@ -307,13 +306,27 @@ export interface KitLabels {
   /** ToolConnections: the Off / Ask / Allow control (Ask uses `modeAsk`). */
   permissionOff: string;
   permissionAllow: string;
-  /** ToolConnections: the tools toggle under a connection, e.g. "3 tools". */
-  toolCount: (count: number) => string;
   /** ToolConnections: spoken notices for a test result, a reconnect and a permission change. */
   testPassed: (name: string) => string;
   testFailed: (name: string, reason?: string) => string;
   reconnected: (name: string) => string;
   permissionChanged: (tool: string, permission: string) => string;
+  /** ToolConnections: the header action that checks every connection. */
+  testAll: string;
+  /** ToolConnections: the footer line while checks run, e.g. "Testing 4 connections". */
+  testingCount: (count: number) => string;
+  /** ToolConnections: the footer line after checks, e.g. "4 of 4 healthy". */
+  healthyCount: (ok: number, total: number) => string;
+  /** ToolConnections: the menu that lists tools you can add. */
+  connectTool: string;
+  /** ToolConnections: the detail line on a row that was just added. */
+  justConnected: string;
+  /** ToolConnections: hints on the Off / Ask / Allow options. */
+  permissionOffHint: string;
+  permissionAskHint: string;
+  permissionAllowHint: string;
+  /** ToolConnections: names a tool's Off / Ask / Allow group, e.g. "Slack permission". */
+  permissionGroup: (name: string) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -494,7 +507,6 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   discard: "Discard",
   undo: "Undo",
   toolConnections: "Tools and connections",
-  test: "Test",
   reconnect: "Reconnect",
   disconnect: "Disconnect",
   testing: "Testing…",
@@ -502,11 +514,19 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   disconnected: "Disconnected",
   permissionOff: "Off",
   permissionAllow: "Allow",
-  toolCount: (count) => `${count} ${count === 1 ? "tool" : "tools"}`,
   testPassed: (name) => `${name}: test passed`,
   testFailed: (name, reason) => (reason ? `${name}: test failed. ${reason}` : `${name}: test failed`),
   reconnected: (name) => `${name}: reconnected`,
   permissionChanged: (tool, permission) => `${tool}: ${permission}`,
+  testAll: "Test all",
+  testingCount: (count) => `Testing ${count} ${count === 1 ? "connection" : "connections"}`,
+  healthyCount: (ok, total) => `${ok} of ${total} healthy`,
+  connectTool: "Connect a tool",
+  justConnected: "Just connected",
+  permissionOffHint: "Agent can't use it",
+  permissionAskHint: "Agent asks first",
+  permissionAllowHint: "Agent uses it freely",
+  permissionGroup: (name) => `${name} permission`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

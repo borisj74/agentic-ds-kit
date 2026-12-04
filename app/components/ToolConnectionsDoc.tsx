@@ -1,80 +1,66 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ToolConnections, type ToolConnection, type ToolPermission } from "agentic-ds-kit";
+import { ToolConnections, type AvailableTool, type ToolConnection, type ToolPermission } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import { FigmaLogo, GitHubLogo, GoogleDriveLogo, LinearLogo, NotionLogo } from "./toolConnectionsLogos";
 
 const noop = () => {};
 
-const TEST_MS = 1200;
+const TEST_MS = 1400;
+const TOKEN_EXPIRED = "Token expired";
 
-// Example providers and accounts.
+// Example tools. Slack has no logo here, so it shows the initials fallback.
 const START: ToolConnection[] = [
-  {
-    id: "gmail",
-    name: "Gmail",
-    account: "ana@example.com",
-    status: "connected",
-    lastChecked: "Checked 2m ago",
-    tools: [
-      { id: "read", name: "Read email", description: "Search and read messages in the inbox", permission: "allow" },
-      { id: "send", name: "Send email", description: "Send messages from this address", permission: "ask" },
-    ],
-  },
-  {
-    id: "calendar",
-    name: "Calendar",
-    account: "ana@example.com",
-    status: "connected",
-    lastChecked: "Checked 1h ago",
-    tools: [
-      { id: "events", name: "Read events", description: "See free and busy times", permission: "allow" },
-      { id: "create", name: "Create events", description: "Add meetings and invite people", permission: "off" },
-    ],
-  },
-  {
-    id: "slack",
-    name: "Slack",
-    account: "acme.slack.com",
-    status: "connected",
-    lastChecked: "Checked 3h ago",
-    tools: [
-      { id: "search", name: "Search messages", description: "Find threads in public channels", permission: "allow" },
-      { id: "post", name: "Post message", description: "Reply in threads it was asked about", permission: "ask" },
-    ],
-  },
+  { id: "github", name: "GitHub", logo: GitHubLogo, status: "connected", tools: [{ id: "repos", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
+  { id: "slack", name: "Slack", status: "connected", tools: [{ id: "post", name: "Post messages", description: "Reply in threads it is asked about", permission: "ask" }] },
+  { id: "figma", name: "Figma", logo: FigmaLogo, status: "connected", tools: [{ id: "files", name: "Files", description: "Read design files and comments", permission: "allow" }] },
+  { id: "linear", name: "Linear", logo: LinearLogo, status: "connected", tools: [{ id: "issues", name: "Issues", description: "Create and update issues", permission: "ask" }] },
+  { id: "notion", name: "Notion", logo: NotionLogo, status: "connected", tools: [{ id: "pages", name: "Pages", description: "Search the team wiki", permission: "off" }] },
+];
+
+// Tools you can add from Connect a tool. Picking one adds it as a connected row.
+const AVAILABLE: AvailableTool[] = [
+  { id: "drive", name: "Google Drive", logo: GoogleDriveLogo, description: "Open docs and sheets" },
 ];
 
 const BROKEN: ToolConnection[] = [
-  { ...START[0] },
+  START[0],
+  { ...START[1], status: "error", error: TOKEN_EXPIRED },
   {
-    ...START[2],
-    status: "error",
-    error: "Slack turned down the token. Sign in again to restore access.",
-    lastChecked: "Checked just now",
-  },
-  {
-    id: "notion",
-    name: "Notion",
+    id: "drive",
+    name: "Google Drive",
+    logo: GoogleDriveLogo,
+    account: "ana@example.com",
     status: "disconnected",
-    error: "Access was removed in Notion.",
-    tools: [{ id: "pages", name: "Read pages", description: "Search the team wiki", permission: "allow" }],
+    error: "Access was removed in Google Drive.",
+    tools: [
+      { id: "read", name: "Read files", description: "Open docs and sheets", permission: "allow" },
+      { id: "write", name: "Edit files", description: "Change docs it was asked to", permission: "ask" },
+    ],
   },
 ];
 
 type Patch = (connection: ToolConnection) => ToolConnection;
 
 /**
- * The play-through: Send email goes from Ask to Allow, Calendar passes its test, Slack fails its
- * test, then Slack reconnects. Each step waits for the one before; Replay starts over.
+ * The play-through: Linear goes from Ask to Allow, Test all runs and Slack's check fails with
+ * "Token expired", then Reconnect brings it back and the footer ends at "4 of 4 healthy" (Notion is
+ * off, so it isn't counted). Replay starts over.
  */
 function usePlayThrough() {
   const [connections, setConnections] = useState(START);
+  const [testing, setTesting] = useState(false);
+  const [available, setAvailable] = useState(AVAILABLE);
   const [run, setRun] = useState(0);
-  // Slack stays broken until it is reconnected, so a test fails until then.
+  // Slack stays broken until it is reconnected, so a check fails until then.
   const slackFixed = useRef(false);
   const timers = useRef<number[]>([]);
+  const connectionsRef = useRef(connections);
+  useEffect(() => {
+    connectionsRef.current = connections;
+  }, [connections]);
 
   function patch(id: string, change: Patch) {
     setConnections((list) => list.map((connection) => (connection.id === id ? change(connection) : connection)));
@@ -86,29 +72,46 @@ function usePlayThrough() {
   function setPermission(connectionId: string, toolId: string, permission: ToolPermission) {
     patch(connectionId, (c) => ({ ...c, tools: c.tools.map((tool) => (tool.id === toolId ? { ...tool, permission } : tool)) }));
   }
-  function test(id: string) {
-    patch(id, (c) => ({ ...c, status: "testing" }));
-    later(TEST_MS, () =>
-      patch(id, (c) =>
-        id === "slack" && !slackFixed.current
-          ? { ...c, status: "error", error: "Slack turned down the token. Sign in again to restore access.", lastChecked: "Checked just now" }
-          : { ...c, status: "connected", error: undefined, lastChecked: "Checked just now" },
-      ),
+  function settle(id: string) {
+    patch(id, (c) =>
+      id === "slack" && !slackFixed.current ? { ...c, status: "error", error: TOKEN_EXPIRED } : { ...c, status: "connected", error: undefined },
     );
+  }
+  // No id: Test all. Each check settles a beat after the one before; the run ends with the last.
+  function test(id?: string) {
+    if (id) {
+      patch(id, (c) => ({ ...c, status: "testing" }));
+      later(TEST_MS, () => settle(id));
+      return;
+    }
+    const ids = connectionsRef.current.map((c) => c.id);
+    setTesting(true);
+    setConnections((list) => list.map((c) => ({ ...c, status: "testing" })));
+    ids.forEach((each, index) => later(TEST_MS + index * 200, () => settle(each)));
+    later(TEST_MS + ids.length * 200, () => setTesting(false));
+  }
+  function connect(id: string) {
+    const tool = AVAILABLE.find((each) => each.id === id);
+    if (!tool) return;
+    setAvailable((list) => list.filter((each) => each.id !== id));
+    setConnections((list) => [
+      ...list,
+      { id, name: tool.name, logo: tool.logo, status: "connected", tools: [{ id: "read", name: "Read files", description: tool.description, permission: "ask" }] },
+    ]);
   }
   function reconnect(id: string) {
     if (id === "slack") slackFixed.current = true;
-    patch(id, (c) => ({ ...c, status: "connected", error: undefined, lastChecked: "Checked just now" }));
+    patch(id, (c) => ({ ...c, status: "testing" }));
+    later(TEST_MS, () => patch(id, (c) => ({ ...c, status: "connected", error: undefined })));
   }
 
   useEffect(() => {
     const list = timers.current;
     slackFixed.current = false;
     const script: [number, () => void][] = [
-      [1200, () => setPermission("gmail", "send", "allow")],
-      [2400, () => test("calendar")],
-      [5000, () => test("slack")],
-      [8400, () => reconnect("slack")],
+      [1200, () => setPermission("linear", "issues", "allow")],
+      [1400, () => test()],
+      [3400, () => reconnect("slack")],
     ];
     let at = 0;
     for (const [wait, step] of script) {
@@ -125,12 +128,17 @@ function usePlayThrough() {
 
   return {
     connections,
+    testing,
+    available,
     run,
     setPermission,
     test,
     reconnect,
+    connect,
     replay: () => {
       setConnections(START);
+      setTesting(false);
+      setAvailable(AVAILABLE);
       setRun((n) => n + 1);
     },
   };
@@ -142,39 +150,43 @@ export function ToolConnectionsDoc() {
     <AgentDocFrame
       id="toolconnections"
       name="ToolConnections"
-      lede="The agent's tools and connections in one list. Set each tool to Off, Ask or Allow, and check each connection."
-      summary="Each connection shows its account, its health as an icon and a word, and one action: Test, or Reconnect when it is broken. Its tools list under it, each with an Off / Ask / Allow control. A broken connection dims and locks its tools and says why, in text the controls point to."
+      lede="The agent's tools in one flat list. Set each to Off, Ask or Allow, and fix the ones that break."
+      summary="Each row has the app's logo, its name with a small status dot, one muted line on what it does, and an Off / Ask / Allow switch with a hint on each option. Test all checks every connection and the footer counts the healthy ones. When a connection breaks, its line turns into the error and Reconnect takes the switch's place."
       preview={
         <div key={demo.run} className={agentDoc.stack}>
           <ToolConnections
             connections={demo.connections}
+            testing={demo.testing}
             onPermissionChange={demo.setPermission}
             onTest={demo.test}
             onReconnect={demo.reconnect}
-            onDisconnect={noop}
+            available={demo.available}
+            onConnect={demo.connect}
           />
         </div>
       }
       actions={[{ label: "Replay", icon: "Play", onClick: demo.replay }]}
-      usage="Pass every connection with its status (connected, testing, error or disconnected) and each tool's permission (off, ask or allow). The component tests, reconnects and stores nothing: onTest sets the connection to testing, then connected, or error with a plain-words reason; onReconnect brings it back; onPermissionChange applies at once. Test and Reconnect are outline neutral and Disconnect is outline danger at the end of the open tools, so the page keeps its one solid primary. Only live changes move: Testing… shimmers, a passing check draws, a changed permission glows its row once, and a reconnected connection's tools rise back in. One polite live region says only test results, reconnects and permission changes. Translate the words with KitLabelsProvider (toolConnections, test, testing, reconnect, disconnect, connected, disconnected, permissionOff, permissionAllow, toolCount, testPassed, testFailed, reconnected, permissionChanged; Ask uses modeAsk and Error uses danger)."
+      usage="Pass every connection with its status (connected, testing, error or disconnected) and each tool's permission (off, ask or allow). Pass logo with your own inline SVG; the kit bundles no brand logos, so without one the row falls back to icon, then initials. The component tests, reconnects and stores nothing. Test all calls onTest() with no id: set every connection to testing and pass testing while the run lasts, then each status. The footer shows Testing 4 connections, then 4 of 4 healthy (connections with every tool off are left out). onReconnect sets the connection to testing (Reconnect spins), then connected; onPermissionChange applies at once. Pass available and onConnect for a Connect a tool menu. A tool set to Off has no dot and dims. A connection with several tools gets a quiet label above its rows, with the error and Reconnect on it when it breaks. Only live changes move: the dot crossfades, a changed permission glows its row once, the error fades in, the switch rises back in after a reconnect, the footer glides open, and a just-connected row opens and rises in. One polite live region says only test results, reconnects and permission changes."
       code={`<ToolConnections
   connections={connections}
+  testing={testingAll}
   onPermissionChange={setPermission}
   onTest={test}
   onReconnect={reconnect}
-  onDisconnect={disconnect}
+  available={available}
+  onConnect={connect}
 />`}
       variants={[
         {
           title: "Broken connections",
-          about: "Error and disconnected swap Test for Reconnect. Their tools dim and lock, described by the reason under the account.",
+          about: "Slack's error replaces its line and Reconnect takes the switch's place. Google Drive has two tools, so its label carries the error and Reconnect and its switches lock.",
           code: `<ToolConnections connections={broken} onPermissionChange={setPermission} onTest={test} onReconnect={reconnect} />`,
           render: <ToolConnections connections={BROKEN} onPermissionChange={noop} onTest={noop} onReconnect={noop} />,
         },
         {
           title: "Testing",
-          about: "Testing… shimmers and the Test button is busy; the tools stay usable.",
-          code: `<ToolConnections connections={[{ ...gmail, status: "testing" }]} onPermissionChange={setPermission} onTest={test} onReconnect={reconnect} />`,
+          about: "The dot turns into a small spinner while a connection is checked; the switch stays usable.",
+          code: `<ToolConnections connections={[{ ...github, status: "testing" }]} onPermissionChange={setPermission} onTest={test} onReconnect={reconnect} />`,
           render: <ToolConnections connections={[{ ...START[0], status: "testing" }]} onPermissionChange={noop} onTest={noop} onReconnect={noop} />,
         },
       ]}
