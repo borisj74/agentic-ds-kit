@@ -109,6 +109,15 @@
   color: var(--text-danger);
 }
 
+/* A folder's dot is a quiet 6px mark (no 6px token; 1.5 × --space-1, as BlurCrossfade does) in the
+   muted icon colour, so the M, A and D letters lead. Two classes, so it wins over StatusDot's own size
+   and tone; the shared StatusDot is unchanged. */
+.inner .folderDot {
+  width: calc(var(--space-1) * 1.5);
+  height: calc(var(--space-1) * 1.5);
+  background-color: var(--icon-muted);
+}
+
 .deleted {
   color: var(--text-muted);
   text-decoration: line-through;

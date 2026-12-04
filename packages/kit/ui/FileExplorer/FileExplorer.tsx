@@ -167,7 +167,7 @@ export function FileExplorer({
         </span>
       );
     }
-    if (item.children && index.dirty.has(item.id)) return <StatusDot tone="neutral" />;
+    if (item.children && index.dirty.has(item.id)) return <StatusDot tone="neutral" className={styles.folderDot} />;
     return null;
   };
 
