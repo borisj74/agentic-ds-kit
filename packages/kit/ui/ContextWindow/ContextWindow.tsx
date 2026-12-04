@@ -123,7 +123,7 @@ export function ContextWindow({
         ) : null}
         {showUndo && !loading ? (
           <Tooltip content={UNDO}>
-            <Button appearance="ghost" mode="neutral" size="sm" iconStart="Undo2" ariaLabel={UNDO} onClick={onUndo} />
+            <Button className={styles.compactUndo} appearance="ghost" mode="neutral" size="sm" iconStart="Undo2" ariaLabel={UNDO} onClick={onUndo} />
           </Tooltip>
         ) : null}
         {liveRegion}

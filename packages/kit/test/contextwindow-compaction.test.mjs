@@ -221,3 +221,17 @@ describe("ContextWindow compaction motion", () => {
     assert.ok(reduced(shimmer).length > 0, "ShimmerText has a reduced-motion rule");
   });
 });
+
+describe("ContextWindow compact Undo fits the pill", () => {
+  const css = readFileSync(new URL("../ui/ContextWindow/ContextWindow.module.css", import.meta.url), "utf8");
+
+  test("a 24px round Button inside the 32px pill, which never clips", () => {
+    const rule = css.match(/\n\.compact \.compactUndo \{([^}]*)\}/)?.[1];
+    assert.ok(rule, ".compact .compactUndo rule");
+    assert.match(rule, /--button-height: var\(--space-6\)/);
+    assert.match(rule, /border-radius: var\(--radius-pill\)/);
+    const pill = css.match(/\n\.compact \{([^}]*)\}/)?.[1];
+    assert.match(pill, /height: var\(--space-8\)/);
+    assert.doesNotMatch(pill, /overflow/, "no overflow on the pill, so the focus ring and tooltip show");
+  });
+});

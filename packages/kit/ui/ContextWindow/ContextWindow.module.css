@@ -289,6 +289,16 @@
   color: var(--text-fg);
 }
 
+/* Compact Undo: the kit Button at a 24px square, centred in the 30px inner height of the pill, with a
+   full radius so its hover and press fill stay inside the rounded edge. Two classes, so it wins over
+   Button's own size rule whatever the stylesheet order. No overflow: hidden on the pill, so the
+   focus ring and the tooltip are never clipped. */
+.compact .compactUndo {
+  --button-height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+}
+
 /* Near limit and Full are a word and an icon, not colour alone. */
 .compactState {
   display: inline-flex;
