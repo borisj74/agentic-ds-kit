@@ -449,8 +449,28 @@
   gap: var(--space-2);
 }
 
+/* The summary is a quiet text row, not a second pill: the sources pill below stays the one framed
+   control. It keeps a hover tint and the focus ring; its text lines up with the answer's edge. */
+.toggle.trailToggle {
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
+  background-color: transparent;
+  border-color: transparent;
+  font-weight: var(--type-weight-body);
+}
+
+.toggle.trailToggle:hover {
+  background-color: var(--bg-control-hover);
+}
+
 .trailLabel {
   min-width: 0;
+}
+
+/* ShimmerText brings its own size; the pill keeps its caption type. */
+.trail .trailLive {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .trailPanel {
@@ -477,15 +497,19 @@
   list-style: none;
 }
 
+/* Lines up with AgentTrail's list rows (8 inside, 16 marker, 8 gap): the 20px site tile starts 4 in,
+   so its right edge and the title meet the steps' marker edge and label line. */
 .page {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-1) var(--space-2);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-1) var(--space-2);
 }
 
 .pageLink {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   font-size: var(--type-size-caption);
@@ -500,9 +524,13 @@
   color: inherit;
 }
 
+/* The host gives way first, so the title keeps its room. */
 .pageSite {
-  flex-shrink: 0;
-  margin-inline-start: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);

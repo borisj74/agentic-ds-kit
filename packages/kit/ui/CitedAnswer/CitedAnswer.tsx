@@ -120,6 +120,7 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
     else if (seenStatus === "done") setOpen(true);
   }
 
+  // The pill counts what has run so far; the query and reading text live only in their steps.
   const summary = labels.webSearchSummary(trail.queries.length, trail.read.length);
   const runningQuery = trail.queries.find((query) => query.status === "running");
   // One line says what runs now; it changes per step, never per tick.
@@ -129,7 +130,8 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
   if (trail.status !== "searching" || trail.read.length > 0) {
     steps.push({
       id: "read",
-      label: labels.sourceCount(trail.read.length),
+      // While it reads the step says so; done, it names the count.
+      label: trail.status === "reading" ? readingText : labels.sourceCount(trail.read.length),
       status: done ? "done" : trail.status === "reading" ? "running" : "pending",
     });
   }
@@ -164,8 +166,8 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
             })}
           </span>
         ) : null}
-        <BlurCrossfade contentKey={done ? "done" : `live|${liveText}`} className={styles.trailLabel}>
-          {done ? summary : <ShimmerText size="sm">{liveText}</ShimmerText>}
+        <BlurCrossfade contentKey={done ? "done" : `live|${summary}`} className={styles.trailLabel}>
+          {done ? summary : <ShimmerText size="sm" className={styles.trailLive}>{summary}</ShimmerText>}
         </BlurCrossfade>
         <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
       </button>
