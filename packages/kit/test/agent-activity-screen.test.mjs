@@ -207,7 +207,7 @@ describe("ActivityFeed variant=\"agent\"", () => {
     assert.match(row.querySelector("p").className, /_agentStruck_/);
     assert.match(row.textContent, /Undone/);
     assert.match(row.textContent, /Undone by you at 14:15\./);
-    assert.equal(document.activeElement, row);
+    assert.ok(document.activeElement === row);
   });
 
   test("with no now prop, the deadline counts down each minute and Undo goes at its deadline", { skip }, async () => {

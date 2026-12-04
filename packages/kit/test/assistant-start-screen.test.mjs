@@ -253,7 +253,7 @@ describe("Chat focus after a send from the top composer", () => {
     assert.match(container.textContent, /Which invoices are late\?/);
     const foot = container.querySelector("form input");
     assert.ok(container.innerHTML.indexOf("Which invoices") < container.innerHTML.indexOf("<form"), "composer moved to the foot");
-    assert.equal(document.activeElement, foot);
+    assert.ok(document.activeElement === foot);
   });
 
   test("clicking a grid suggestion leaves focus on the foot input", { skip }, async () => {
@@ -263,7 +263,7 @@ describe("Chat focus after a send from the top composer", () => {
     await click(button);
     assert.match(container.textContent, /Why did MRR drop/);
     assert.equal(container.querySelector('[role="group"][aria-label="Suggested prompts"]'), null);
-    assert.equal(document.activeElement, container.querySelector("form input"));
+    assert.ok(document.activeElement === container.querySelector("form input"));
   });
 });
 

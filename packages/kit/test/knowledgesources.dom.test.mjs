@@ -150,7 +150,7 @@ describe("KnowledgeSources remove", { skip }, () => {
     removeButton(container, "b").focus();
     await act(async () => removeButton(container, "b").click());
     await rerender(view(sources));
-    assert.equal(document.activeElement, removeButton(container, "c"));
+    assert.ok(document.activeElement === removeButton(container, "c"));
 
     await act(async () => removeButton(container, "c").click());
     await rerender(view(sources));
@@ -210,18 +210,18 @@ describe("KnowledgeSources Add source menu", { skip }, () => {
       items().map((el) => el.textContent.trim()),
       ["Upload filesPDF, max 20 MB", "Add a website", "Connect a folder"],
     );
-    assert.equal(document.activeElement, items()[0], "the first row takes focus");
+    assert.ok(document.activeElement === items()[0], "the first row takes focus");
     const menu = document.querySelector("[role='menu']");
     await press(menu, "ArrowDown");
-    assert.equal(document.activeElement, items()[1]);
+    assert.ok(document.activeElement === items()[1]);
     await press(menu, "End");
-    assert.equal(document.activeElement, items()[2]);
+    assert.ok(document.activeElement === items()[2]);
     await press(menu, "ArrowDown");
-    assert.equal(document.activeElement, items()[0], "wraps");
+    assert.ok(document.activeElement === items()[0], "wraps");
     await press(menu, "ArrowUp");
-    assert.equal(document.activeElement, items()[2]);
+    assert.ok(document.activeElement === items()[2]);
     await press(menu, "Home");
-    assert.equal(document.activeElement, items()[0]);
+    assert.ok(document.activeElement === items()[0]);
   });
 
   test("only the items whose handlers are passed show", async () => {
@@ -240,12 +240,12 @@ describe("KnowledgeSources Add source menu", { skip }, () => {
     assert.equal(input.getAttribute("aria-label"), "Website address");
     assert.equal(input.getAttribute("spellcheck"), "false");
     assert.equal(input.getAttribute("autocomplete"), "off");
-    assert.equal(document.activeElement, input, "the field takes focus");
+    assert.ok(document.activeElement === input, "the field takes focus");
 
     await press(input, "Enter");
     assert.deepEqual(added, []);
     assert.doesNotMatch(panel().textContent, /Enter a web address/, "empty is not an error");
-    assert.equal(document.activeElement, input);
+    assert.ok(document.activeElement === input);
 
     await type(input, "not a url");
     await press(input, "Enter");
@@ -262,7 +262,7 @@ describe("KnowledgeSources Add source menu", { skip }, () => {
     await press(input, "Enter");
     assert.deepEqual(added, ["help.example.com/guides"]);
     assert.equal(panel(), null, "the menu closes");
-    assert.equal(document.activeElement, addButton(container), "focus returns to Add source");
+    assert.ok(document.activeElement === addButton(container), "focus returns to Add source");
   });
 
   test("Escape in a step goes back to the menu, a second Escape closes it; Back does the same", async () => {
@@ -271,10 +271,10 @@ describe("KnowledgeSources Add source menu", { skip }, () => {
     await press(panel().querySelector("input"), "Escape");
     assert.ok(panel(), "still open");
     assert.ok(item("Upload files"), "back on the menu");
-    assert.equal(document.activeElement, item("Add a website"), "focus returns to the row that opened the step");
+    assert.ok(document.activeElement === item("Add a website"), "focus returns to the row that opened the step");
     await press(document.activeElement, "Escape");
     assert.equal(panel(), null, "closed");
-    assert.equal(document.activeElement, addButton(container));
+    assert.ok(document.activeElement === addButton(container));
 
     await openWebsiteStep(container);
     const back = panel().querySelector("button[aria-label='Previous']");
@@ -296,7 +296,7 @@ describe("KnowledgeSources Add source menu", { skip }, () => {
     await wait(5);
     assert.match(panel().textContent, /Connect a folder/);
     assert.deepEqual(items().map((el) => el.textContent.trim()), ["Support macrosGoogle Drive · 64 files", "Sales playbooks"]);
-    assert.equal(document.activeElement, items()[0]);
+    assert.ok(document.activeElement === items()[0]);
     await act(async () => items()[1].click());
     assert.deepEqual(picked, ["sales"]);
     assert.equal(panel(), null);

@@ -73,7 +73,10 @@
     "version": "node ../../scripts/sync-kit-version-docs.mjs",
     "prepublishOnly": "npm run build",
     "pretest": "npm run build",
-    "test": "node --test \"test/**/*.test.mjs\""
+    "test": "node scripts/run-tests.mjs",
+    "test:unit": "node scripts/run-tests.mjs unit",
+    "test:dom": "node scripts/run-tests.mjs dom",
+    "test:memory": "node scripts/test-memory.mjs"
   },
   "peerDependencies": {
     "next": ">=15",
