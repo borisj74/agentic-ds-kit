@@ -1015,6 +1015,14 @@
     "level": "organism"
   },
   {
+    "id": "runcost",
+    "intent": "What one agent run has spent against its cap, live: a credit bar with a tick where the run pauses, and Raise cap near it.",
+    "group": "component",
+    "path": "contracts/runcost.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "citedanswer",
     "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
     "group": "component",

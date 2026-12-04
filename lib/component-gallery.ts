@@ -48,6 +48,7 @@ const AGENT_IDS = new Set([
   "chat",
   "citedanswer",
   "contextwindow",
+  "runcost",
   "decisioncard",
   "documentpreview",
   "donecheck",

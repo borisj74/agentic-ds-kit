@@ -28,6 +28,7 @@ import { InlineDiff } from "agentic-ds-kit";
 import { MessageActions } from "agentic-ds-kit";
 import { CitedAnswer } from "agentic-ds-kit";
 import { ContextWindow } from "agentic-ds-kit";
+import { RunCost } from "agentic-ds-kit";
 import { ModelPicker } from "agentic-ds-kit";
 import { AgentSteering } from "agentic-ds-kit";
 import { AutonomyDial } from "agentic-ds-kit";
@@ -409,6 +410,8 @@ export function GalleryPreview({ id }: { id: string }) {
       );
     case "contextwindow":
       return <ContextWindow compact used={104000} limit={200000} />;
+    case "runcost":
+      return <RunCost spent={6.4} cap={10} currency="USD" />;
     case "citedanswer":
       return (
         <Stage variant="wide">
