@@ -112,7 +112,7 @@ describe("ToolConnections", () => {
     assert.doesNotMatch(calendar, /srOnly/, "a tool set to off has no dot or status word");
     const testing = render(h(ToolConnections, props({ connections: [{ ...CONNECTIONS[1], tools: [{ id: "e", name: "Events", permission: "ask" }] }] })));
     assert.match(testing, /role="status"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*role="status"/);
-    assert.match(testing, /<span class="[^"]*srOnly[^"]*">Testing…<\/span>/);
+    assert.match(testing, /<span class="[^"]*srOnly[^"]*">Testing<\/span>/);
   });
 
   test("logo shows on a neutral tile, decorative; without it, icon, then initials", () => {
@@ -142,7 +142,7 @@ describe("ToolConnections", () => {
     assert.match(html, /<header[\s\S]*>Test all<[\s\S]*<\/header>/);
     assert.doesNotMatch(html, /healthy|Testing \d/);
     const running = render(h(ToolConnections, props({ testing: true })));
-    assert.match(running, /aria-busy="true"[^>]*>[\s\S]*?Testing…/);
+    assert.match(running, /aria-busy="true"[^>]*>[\s\S]*?Testing/);
     assert.match(running, /Testing \d connection/);
   });
 

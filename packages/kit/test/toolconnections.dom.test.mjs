@@ -170,7 +170,7 @@ describe("ToolConnections (DOM)", { skip }, () => {
     await click(button(container, "Test all"));
     assert.deepEqual(calls, [[]], "no id means test all");
     await rerender(h(ToolConnections, { ...base, testing: true, connections: two("testing") }));
-    const busy = button(container, "Testing…");
+    const busy = button(container, "Testing");
     assert.equal(busy.getAttribute("aria-busy"), "true");
     assert.match(container.textContent, /Testing 1 connection(?!s)/, "Notion is off, so it is not counted");
     await rerender(h(ToolConnections, { ...base, testing: false, connections: two("connected") }));

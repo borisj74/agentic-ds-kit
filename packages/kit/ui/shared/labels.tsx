@@ -509,7 +509,7 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   toolConnections: "Tools and connections",
   reconnect: "Reconnect",
   disconnect: "Disconnect",
-  testing: "Testing…",
+  testing: "Testing",
   connected: "Connected",
   disconnected: "Disconnected",
   permissionOff: "Off",

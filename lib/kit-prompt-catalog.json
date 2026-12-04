@@ -11041,7 +11041,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "note": "True while a Test all run is in progress: Test all shows its spinner and reads Testing…, its width easing to the new words. The footer line (no divider) shows once a run starts: \"Testing 4 connections\" shimmers, then \"4 of 4 healthy\" with a drawn tick when all pass. Counts come from the statuses and leave out connections whose tools are all off."
+          "note": "True while a Test all run is in progress: Test all shows its spinner and reads Testing, its width easing to the new words. The footer line (no divider) shows once a run starts: \"Testing 4 connections\" shimmers, then \"4 of 4 healthy\" with a drawn tick when all pass. Counts come from the statuses and leave out connections whose tools are all off."
         },
         "onReconnect": {
           "type": "function",
