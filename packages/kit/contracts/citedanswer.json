@@ -31,7 +31,7 @@
     "citations": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a neutral letter tile from the origin host). A missing mark reads \"[n] missing\" and the list opens on first render."
+      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL (else a letter tile from the origin host in an Avatar tone picked from the site, never the same as the tile beside it). A missing mark reads \"[n] missing\" and the list opens on first render."
     },
     "author": {
       "type": "string",
@@ -80,7 +80,7 @@
     "trail": {
       "type": "object",
       "required": false,
-      "note": "{ status: \"searching\" | \"reading\" | \"done\", queries: { id, text, status: \"pending\" | \"running\" | \"done\" }[], read: { id, title, href, favicon? }[] }. Web search trail above the answer: one step per query, then the pages read as links. Open while it runs; folds to KitLabels webSearchSummary when done. Left out, nothing changes."
+      "note": "{ status: \"searching\" | \"reading\" | \"done\", queries: { id, text, status: \"pending\" | \"running\" | \"done\" }[], read: { id, title, href, favicon? }[] }. Web search trail above the answer: one step per query, then the pages read as links. Open while it runs; folds to KitLabels webSearchSummary when done. With a trail the sources pill is left out (the summary line counts the sources; marks still open the list). Left out, nothing changes."
     }
   },
   "passthrough": {
@@ -122,7 +122,7 @@
     "element": "article",
     "requirements": [
       "marks are buttons named \"Source N: title\" (\"Source N: missing, title\" when missing), with a 24px hit area. Hover or focus opens a HoverCard with the site, title and passage, the cited words marked; Enter and Space toggle it, Escape closes it. A mouse click (or a second tap) opens the list and moves focus to the source",
-      "the sources pill is a button with aria-expanded and aria-controls; its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative",
+      "the sources toggle (left out when a trail is shown) is a button with aria-expanded and aria-controls, a quiet text row flush with the answer: no frame or fill at rest, a hover fill and the focus ring. Its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative",
       "external source links say they open a new tab",
       "a missing source is said in text (\"[n] missing\", \"Missing: title\"), not colour alone",
       "loading uses kit ShimmerText; error is role=alert",

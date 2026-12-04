@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import { Bot, ChevronDown, CircleX, ExternalLink, Info, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { AgentTrail, type AgentTrailStep } from "../AgentTrail";
-import { Avatar } from "../Avatar";
+import { Avatar, type AvatarTone } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { HoverCard } from "../HoverCard";
@@ -48,11 +48,43 @@ function siteOf(citation: Citation | CitedAnswerTrailSource): string {
   return citation.title;
 }
 
+/** Letter tiles take one of these Avatar tones, so sites tell apart. Favicons keep their own image. */
+const SITE_TONES: readonly AvatarTone[] = ["info", "success", "warning", "accent"];
+
+/** A site's own tone, picked from its name so it stays the same on every render. */
+function toneOf(site: string): AvatarTone {
+  let hash = 0;
+  for (const ch of site.trim().toLowerCase()) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return SITE_TONES[hash % SITE_TONES.length];
+}
+
+/**
+ * One tone per site, in order: its own tone, or the next one when that would match the letter tile
+ * right before it, so neighbours never share a colour. A favicon breaks the row. Earlier sites never
+ * change when later ones arrive.
+ */
+function siteTones(items: (Citation | CitedAnswerTrailSource)[]): Map<string, AvatarTone> {
+  const tones = new Map<string, AvatarTone>();
+  let previous: AvatarTone | null = null;
+  for (const item of items) {
+    const site = siteOf(item);
+    if (tones.has(site)) {
+      previous = item.favicon ? null : (tones.get(site) ?? null);
+      continue;
+    }
+    let tone = toneOf(site);
+    if (!item.favicon && tone === previous) tone = SITE_TONES[(SITE_TONES.indexOf(tone) + 1) % SITE_TONES.length];
+    tones.set(site, tone);
+    previous = item.favicon ? null : tone;
+  }
+  return tones;
+}
+
 /** A square site icon, or the site's first letter on a neutral tile. Decorative: the site is always said in text nearby. */
-function SiteIcon({ citation }: { citation: Citation | CitedAnswerTrailSource }) {
+function SiteIcon({ citation, tone }: { citation: Citation | CitedAnswerTrailSource; tone?: AvatarTone }) {
   return (
     <span className={styles.siteIcon} aria-hidden="true">
-      <Avatar size="xs" shape="square" tone="neutral" name={siteOf(citation)} src={citation.favicon} />
+      <Avatar size="xs" shape="square" tone={tone ?? toneOf(siteOf(citation))} name={siteOf(citation)} src={citation.favicon} />
     </span>
   );
 }
@@ -73,11 +105,11 @@ function Passage({ citation, className, quiet = false }: { citation: Citation; c
 }
 
 /** The hover card body for one citation mark. */
-function CitationCard({ citation }: { citation: Citation }) {
+function CitationCard({ citation, tone }: { citation: Citation; tone?: AvatarTone }) {
   return (
     <span className={cx(styles.card, citation.missing && styles.cardMissing)}>
       <span className={styles.cardSite}>
-        <SiteIcon citation={citation} />
+        <SiteIcon citation={citation} tone={tone} />
         <span className={styles.cardSiteName}>{siteOf(citation)}</span>
       </span>
       <span className={styles.cardTitle}>{citation.missing ? `Missing: ${citation.title}` : citation.title}</span>
@@ -136,7 +168,9 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
     });
   }
 
-  const faces = uniqueSites(trail.read).slice(0, MAX_FACES);
+  const sites = uniqueSites(trail.read);
+  const tones = siteTones(sites);
+  const faces = sites.slice(0, MAX_FACES);
   const arrivedFaces = useArrivals(faces.map((source) => source.id));
   const arrivedPages = useArrivals(trail.read.map((source) => source.id));
 
@@ -144,7 +178,7 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
     <div className={styles.trail}>
       <button
         type="button"
-        className={cx(styles.toggle, styles.trailToggle)}
+        className={styles.toggle}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
@@ -160,7 +194,7 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
                   className={cx(styles.face, arrival["data-arrived"] && motion.riseIn)}
                   style={{ ...arrival.style, "--cited-fan": index - (faces.length - 1) / 2 } as CSSProperties}
                 >
-                  <SiteIcon citation={source} />
+                  <SiteIcon citation={source} tone={tones.get(siteOf(source))} />
                 </span>
               );
             })}
@@ -186,7 +220,7 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
                     className={cx(styles.page, arrivedPages.has(source.id) && motion.riseIn)}
                     {...arrivalProps(arrivedPages, source.id)}
                   >
-                    <SiteIcon citation={source} />
+                    <SiteIcon citation={source} tone={tones.get(siteOf(source))} />
                     <a className={cx(styles.pageLink, styles.link)} href={source.href} target="_blank" rel="noreferrer">
                       <span className={styles.pageTitle}>{source.title}</span>
                       <span className={styles.srOnly}> (opens in a new tab)</span>
@@ -249,7 +283,9 @@ export function CitedAnswer({
   const byId = new Map(citations.map((citation) => [citation.id, citation]));
 
   // One icon per site, in citation order.
-  const shownFaces = uniqueSites(citations).slice(0, MAX_FACES);
+  const citedSites = uniqueSites(citations);
+  const citedTones = siteTones(citedSites);
+  const shownFaces = citedSites.slice(0, MAX_FACES);
 
   function setOpen(next: boolean) {
     if (openSources === undefined) setInnerOpen(next);
@@ -313,7 +349,7 @@ export function CitedAnswer({
     );
     parts.push(
       source ? (
-        <HoverCard key={`${id}-${match.index}`} content={<CitationCard citation={source} />}>
+        <HoverCard key={`${id}-${match.index}`} content={<CitationCard citation={source} tone={citedTones.get(siteOf(source))} />}>
           {mark}
         </HoverCard>
       ) : (
@@ -361,22 +397,25 @@ export function CitedAnswer({
           <p className={styles.content}>{parts}</p>
           {citations.length ? (
             <div className={styles.sources}>
-              <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-                <span className={styles.faces} aria-hidden="true">
-                  {shownFaces.map((citation, index) => (
-                    <span
-                      key={citation.id}
-                      className={styles.face}
-                      style={{ "--cited-fan": index - (shownFaces.length - 1) / 2 } as CSSProperties}
-                    >
-                      <SiteIcon citation={citation} />
-                    </span>
-                  ))}
-                </span>
-                {labels.sourceCount(citations.length)}
-                {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
-                <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
-              </button>
+              {/* With a trail its summary line already counts the sources; marks still open the list. */}
+              {trail ? null : (
+                <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+                  <span className={styles.faces} aria-hidden="true">
+                    {shownFaces.map((citation, index) => (
+                      <span
+                        key={citation.id}
+                        className={styles.face}
+                        style={{ "--cited-fan": index - (shownFaces.length - 1) / 2 } as CSSProperties}
+                      >
+                        <SiteIcon citation={citation} tone={citedTones.get(siteOf(citation))} />
+                      </span>
+                    ))}
+                  </span>
+                  {labels.sourceCount(citations.length)}
+                  {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
+                  <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
+                </button>
+              )}
               <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
                 <div className={motion.glideInner}>
                   <div ref={listWrapRef} className={styles.listWrap}>

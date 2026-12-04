@@ -330,3 +330,39 @@ describe("CitedAnswer web search trail", { skip }, () => {
     await again.unmount();
   });
 });
+
+describe("CitedAnswer site tiles and sources toggle", { skip }, () => {
+  const sites = ["alpha.example", "beta.example", "gamma.example", "delta.example", "eps.example", "zeta.example"];
+  const letterCites = sites.map((site, index) => ({ id: String(index + 1), title: `Page ${index + 1}`, href: `https://${site}/a`, origin: site }));
+  const tintsIn = (html, start) => {
+    const part = html.slice(html.indexOf(start));
+    return [...part.matchAll(/class="[^"]*(tint\w+)[^"]*"/g)].map((match) => match[1]);
+  };
+
+  test("letter tiles take a tone and neighbours never share one; the same input gives the same tones", () => {
+    const element = h(CitedAnswer, { content: "One[1] two[2] three[3] four[4] five[5] six[6].", citations: letterCites });
+    const html = renderToStaticMarkup(element);
+    const tints = tintsIn(html, "aria-expanded").slice(0, 4);
+    assert.equal(tints.length, 4);
+    assert.ok(!tints.includes("tintNeutral"), "letter tiles are not grey");
+    for (let i = 1; i < tints.length; i += 1) assert.notEqual(tints[i], tints[i - 1], `tile ${i} matches its neighbour`);
+    assert.deepEqual(tintsIn(renderToStaticMarkup(element), "aria-expanded").slice(0, 4), tints, "stable across renders");
+  });
+
+  test("with a trail the sources toggle is left out; marks still open the list", async () => {
+    const html = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES, trail: DONE_TRAIL }));
+    assert.doesNotMatch(html, /aria-controls="[^"]+-sources"/);
+    assert.match(html, /<ol id="[^"]+-sources"/);
+    const view = await render(h(CitedAnswer, { content: TEXT, citations: CITES.slice(0, 2), trail: DONE_TRAIL }));
+    const mark = view.container.querySelector('button[aria-label^="Source 1"]');
+    await act(async () => mark.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 40)));
+    assert.equal(document.activeElement?.id.endsWith("-cite-1"), true, "the row takes focus");
+    await view.unmount();
+  });
+
+  test("without a trail the sources toggle stays, with aria-expanded", () => {
+    const html = renderToStaticMarkup(h(CitedAnswer, { content: TEXT, citations: CITES }));
+    assert.match(html, /<button type="button"[^>]*aria-expanded="(true|false)"[^>]*aria-controls="[^"]+-sources"/);
+  });
+});
