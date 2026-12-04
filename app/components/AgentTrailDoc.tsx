@@ -189,7 +189,7 @@ export function AgentTrailDoc() {
                     tag="feat/rate-limit"
                     steps={play.frame}
                   />
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
                 </div>
               </div>
             </div>

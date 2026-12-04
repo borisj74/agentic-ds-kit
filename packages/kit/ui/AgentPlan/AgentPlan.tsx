@@ -5,6 +5,7 @@ import { ChevronDown, CircleCheck, CirclePause, CircleX, ClipboardList } from "l
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Checkbox } from "../Checkbox";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
@@ -558,105 +559,110 @@ export function AgentPlan({
       )}
 
       {status !== "drafting" && !empty ? (
-        <footer className={cx(styles.footer, stickyFooter && styles.footerSticky)} data-plan-footer="">
+        // Kit CardFooter: divider always, the note or Add step on the left, actions on the right.
+        <div className={cx(styles.footer, stickyFooter && styles.footerSticky)} data-plan-footer="">
           {status === "draft" ? (
-            <>
-              {canEdit ? (
-                <Button
-                  size="sm"
-                  appearance="ghost"
-                  mode="neutral"
-                  iconStart="Plus"
-                  data-plan-focus="add"
-                  onClick={() => {
-                    setEditingId(null);
-                    setAdding(`step-${steps.length + 1}-${Date.now().toString(36)}`);
-                  }}
-                >
-                  Add step
-                </Button>
-              ) : footerNote ? (
-                <span className={styles.note}>{footerNote}</span>
-              ) : linkApprovals ? (
-                <span className={styles.approvalNote}>
-                  {`${plural(approvalCount, "step")} ${approvalCount === 1 ? "needs" : "need"} your approval`}
-                </span>
-              ) : (
-                <span />
-              )}
-              {onAccept || onDeny ? (
-                <span className={styles.footerActions}>
-                  {onDeny ? (
-                    <Button size="md" appearance="outline" mode="neutral" onClick={onDeny}>
-                      {denyLabel}
-                    </Button>
-                  ) : null}
-                  {onAccept ? (
-                <Button
-                  size="md"
-                  appearance={editingId || adding ? "outline" : "solid"}
-                  mode="primary"
-                  shortcut="⌘⏎"
-                  aria-keyshortcuts="Meta+Enter Control+Enter"
-                  onClick={onAccept}
-                  data-plan-accept=""
-                >
-                  {acceptLabel}
-                </Button>
-                  ) : null}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <span className={styles.note}>{footerNote}</span>
-              <span className={styles.footerActions}>
-                {status === "accepted" ? (
+            <CardFooter
+              start={
+                canEdit ? (
+                  <Button
+                    size="sm"
+                    appearance="ghost"
+                    mode="neutral"
+                    iconStart="Plus"
+                    data-plan-focus="add"
+                    onClick={() => {
+                      setEditingId(null);
+                      setAdding(`step-${steps.length + 1}-${Date.now().toString(36)}`);
+                    }}
+                  >
+                    Add step
+                  </Button>
+                ) : footerNote ? (
+                  <span className={styles.note}>{footerNote}</span>
+                ) : linkApprovals ? (
+                  <span className={styles.approvalNote}>
+                    {`${plural(approvalCount, "step")} ${approvalCount === 1 ? "needs" : "need"} your approval`}
+                  </span>
+                ) : null
+              }
+              end={
+                onAccept || onDeny ? (
                   <>
-                    {onEdit ? (
-                      <Button size="sm" appearance="ghost" mode="neutral" iconStart="Pencil" onClick={onEdit}>
-                        Edit
+                    {onDeny ? (
+                      <Button size="md" appearance="outline" mode="neutral" onClick={onDeny}>
+                        {denyLabel}
                       </Button>
                     ) : null}
-                    {onRun ? (
+                    {onAccept ? (
                       <Button
                         size="md"
-                        appearance="outline"
-                        mode="neutral"
-                        iconStart="ArrowRight"
+                        appearance={editingId || adding ? "outline" : "solid"}
+                        mode="primary"
                         shortcut="⌘⏎"
                         aria-keyshortcuts="Meta+Enter Control+Enter"
-                        onClick={onRun}
+                        onClick={onAccept}
+                        data-plan-accept=""
                       >
-                        Run
+                        {acceptLabel}
                       </Button>
                     ) : null}
                   </>
-                ) : null}
-                {(status === "running" || status === "failed") && current && onSkipStep ? (
-                  <Button size="sm" appearance="ghost" mode="neutral" iconStart="SkipForward" onClick={() => onSkipStep(current.id)}>
-                    Skip step
-                  </Button>
-                ) : null}
-                {status === "running" && onStop ? (
-                  <Button size="md" appearance="outline" mode="neutral" iconStart="Square" onClick={onStop}>
-                    Stop
-                  </Button>
-                ) : null}
-                {status === "failed" && current && onRetryStep ? (
-                  <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={() => onRetryStep(current.id)}>
-                    Retry step
-                  </Button>
-                ) : null}
-                {status === "complete" && onViewTrail ? (
-                  <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onViewTrail}>
-                    View trail
-                  </Button>
-                ) : null}
-              </span>
-            </>
+                ) : null
+              }
+            />
+          ) : (
+            <CardFooter
+              start={footerNote ? <span className={styles.note}>{footerNote}</span> : null}
+              end={
+                <>
+                  {status === "accepted" ? (
+                    <>
+                      {onEdit ? (
+                        <Button size="sm" appearance="ghost" mode="neutral" iconStart="Pencil" onClick={onEdit}>
+                          Edit
+                        </Button>
+                      ) : null}
+                      {onRun ? (
+                        <Button
+                          size="sm"
+                          appearance="outline"
+                          mode="neutral"
+                          iconStart="ArrowRight"
+                          shortcut="⌘⏎"
+                          aria-keyshortcuts="Meta+Enter Control+Enter"
+                          onClick={onRun}
+                        >
+                          Run
+                        </Button>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {(status === "running" || status === "failed") && current && onSkipStep ? (
+                    <Button size="sm" appearance="ghost" mode="neutral" iconStart="SkipForward" onClick={() => onSkipStep(current.id)}>
+                      Skip step
+                    </Button>
+                  ) : null}
+                  {status === "running" && onStop ? (
+                    <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onStop}>
+                      Stop
+                    </Button>
+                  ) : null}
+                  {status === "failed" && current && onRetryStep ? (
+                    <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={() => onRetryStep(current.id)}>
+                      Retry step
+                    </Button>
+                  ) : null}
+                  {status === "complete" && onViewTrail ? (
+                    <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onViewTrail}>
+                      View trail
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
           )}
-        </footer>
+        </div>
       ) : null}
 
       <p className={styles.srOnly} aria-live="polite">
@@ -664,9 +670,9 @@ export function AgentPlan({
       </p>
 
       {status === "drafting" ? (
-        <footer className={styles.footer}>
-          <Spinner size="sm" label="Drafting plan…" className={styles.drafting} />
-        </footer>
+        <div className={styles.footer}>
+          <CardFooter start={<Spinner size="sm" label="Drafting plan…" className={styles.drafting} />} />
+        </div>
       ) : null}
     </section>
   );

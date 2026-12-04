@@ -137,7 +137,7 @@ export function ToolCallCardDoc() {
                     defaultExpanded
                   />
                   <ToolCallCard calls={play.frame.calls} duration="2.6s" defaultExpanded />
-                  <DemoActions actions={[{ label: "Replay", icon: "RotateCcw", onClick: play.replay }]} />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
                 </div>
               </div>
             </div>

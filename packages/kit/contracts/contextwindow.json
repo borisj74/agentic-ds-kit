@@ -54,7 +54,7 @@
     "onTrim": {
       "type": "function",
       "required": false,
-      "note": "Trim oldest: a soft neutral Button, the same in every state."
+      "note": "Trim oldest: outline neutral sm Button in the footer, the same in every state."
     },
     "compaction": {
       "type": "object",
@@ -64,7 +64,7 @@
     "onUndo": {
       "type": "function",
       "required": false,
-      "note": "Undo, shown only when status is \"compacted\": soft neutral Button beside Trim; compact: icon-only Button with a Tooltip."
+      "note": "Undo, shown only when status is \"compacted\": ghost neutral Button before Trim; compact: icon-only Button with a Tooltip."
     },
     "loading": {
       "type": "boolean",
@@ -93,7 +93,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "radius.controlSm",
     "type.size.bodySm",
@@ -111,7 +110,10 @@
     "primary",
     "icon.warning",
     "icon.danger",
-    "motion.duration.300"
+    "motion.duration.300",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",

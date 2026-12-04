@@ -11,10 +11,13 @@
   gap: var(--space-3);
   width: min(100%, var(--plan-width));
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
@@ -23,8 +26,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-px);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
 }
 
 .titleRow {
@@ -399,30 +400,31 @@
   color: var(--text-fg-subtle);
 }
 
-/* Footer */
+/* Wraps the kit CardFooter, edge to edge, without its divider: agent cards have no dividers. 16 (space-4)
+   sits above it: the card's 12 (space-3) gap plus the difference. */
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+}
+
+.footer > footer {
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
+}
+
+/* Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+.footer .note,
+.footer .approvalNote {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .note {
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
-}
-
-.footerActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-inline-start: auto;
+  color: var(--text-fg-muted);
 }
 
 /* Collapsed: one line — icon, title, "· summary", status, chevron — with no rule under it. */
@@ -558,12 +560,9 @@
   /* A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding. */
   inset-block-end: var(--plan-sticky-offset, 0);
   z-index: 1;
-  margin-inline: calc(var(--space-4) * -1);
-  margin-block-end: calc(var(--space-4) * -1);
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border-end-start-radius: var(--radius-surface-lg);
-  border-end-end-radius: var(--radius-surface-lg);
-  background-color: var(--bg-surface);
+  border-end-start-radius: var(--radius-surface-md);
+  border-end-end-radius: var(--radius-surface-md);
+  background-color: var(--surface-card);
 }
 
 /* approvalLinks: the count in the summary opens and focuses the first step needing approval. */

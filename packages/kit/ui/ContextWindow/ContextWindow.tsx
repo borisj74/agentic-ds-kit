@@ -5,6 +5,7 @@ import { CircleX, Layers, LoaderCircle, TriangleAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Collapsible } from "../Collapsible";
 import { Meter } from "../Meter";
 import { NumberTransition } from "../NumberTransition";
@@ -169,9 +170,9 @@ export function ContextWindow({
           <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
           <span className={styles.errorText}>{error}</span>
           {onRetry ? (
-            <button type="button" className={styles.retry} onClick={onRetry}>
+            <Button size="sm" appearance="outline" mode="neutral" className={styles.retry} onClick={onRetry}>
               Retry
-            </button>
+            </Button>
           ) : null}
         </p>
       ) : (
@@ -251,25 +252,30 @@ export function ContextWindow({
             <p className={styles.unknownNote}>This model doesn&apos;t report its context size, so no percentage is shown.</p>
           ) : null}
           {(onTrim && limit) || showUndo ? (
-            <div className={styles.actions}>
-              {showUndo ? (
-                <Button size="sm" appearance="soft" mode="neutral" iconStart="Undo2" onClick={onUndo}>
-                  {UNDO}
-                </Button>
-              ) : null}
-              {onTrim && limit ? (
-                <Button
-                  size="sm"
-                  appearance="soft"
-                  mode="neutral"
-                  iconStart="Scissors"
-                  disabled={status === "compacting" || undefined}
-                  onClick={onTrim}
-                >
-                  Trim oldest
-                </Button>
-              ) : null}
-            </div>
+            <CardFooter
+              className={styles.footer}
+              end={
+                <>
+                  {showUndo ? (
+                    <Button size="sm" appearance="ghost" mode="neutral" iconStart="Undo2" onClick={onUndo}>
+                      {UNDO}
+                    </Button>
+                  ) : null}
+                  {onTrim && limit ? (
+                    <Button
+                      size="sm"
+                      appearance="outline"
+                      mode="neutral"
+                      iconStart="Scissors"
+                      disabled={status === "compacting" || undefined}
+                      onClick={onTrim}
+                    >
+                      Trim oldest
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
           ) : null}
         </>
       )}

@@ -7,10 +7,13 @@
   gap: var(--space-3);
   width: min(100%, var(--steering-width));
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
@@ -150,20 +153,7 @@
 }
 
 .retry {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  cursor: pointer;
-}
-
-.retry:hover {
-  text-decoration: underline;
+  flex-shrink: 0;
 }
 
 .suggestions {
@@ -175,23 +165,28 @@
   list-style: none;
 }
 
-.retry:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
+   card's 12 (space-3) gap plus the difference. */
+.card > .footer {
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 /* A quiet reminder, plain text: the keycap was heavier than the run controls beside it. */
+/* Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+.hint,
+.footer .stopped {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .hint {
-  margin-inline-start: auto;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
+  color: var(--text-fg-muted);
 }
 
 .hintKey {

@@ -148,15 +148,18 @@ describe("ContextWindow compaction", { skip }, () => {
     assert.equal(icon.textContent, "", "icon-only");
   });
 
-  test("Trim oldest and Undo are soft in every state", async () => {
+  test("Trim oldest is the footer's outline action in every state; Undo is ghost before it", async () => {
     for (const used of [60000, BEFORE, LIMIT]) {
       const { container } = await mount(h(ContextWindow, { used, limit: LIMIT, segments: segs(used - 10000), onTrim: () => {} }));
       const trim = [...container.querySelectorAll("button")].find((b) => b.textContent === "Trim oldest");
-      assert.match(trim.className, /_soft_/, `Trim is soft at ${used}`);
+      assert.ok(trim.closest("footer"), `Trim sits in the footer at ${used}`);
+      assert.match(trim.className, /_outline_.*_neutral_|_neutral_.*_outline_/, `Trim is outline neutral at ${used}`);
     }
     const { container } = await mount(compacted({ onUndo: () => {}, onTrim: () => {} }));
     const [undo] = undoButtons(container);
-    assert.match(undo.className, /_soft_/, "Undo is soft");
+    assert.match(undo.className, /_ghost_/, "Undo is ghost");
+    const buttons = [...container.querySelector("footer").querySelectorAll("button")].map((b) => b.textContent);
+    assert.deepEqual(buttons, ["Undo", "Trim oldest"], "Undo before Trim");
   });
 
   test("compacted shows freed tokens, the count before and the summary row", async () => {

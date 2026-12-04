@@ -1,0 +1,5 @@
+### Changed
+
+- **ContextWindow, AgentTrail, AgentPlan and AgentSteering now look like one family, and like kit Card.** They use Card sm's frame: 16 padding, `--surface-card`, `--border-faint`, `--radius-surface-md` (was `--radius-surface-lg`) and `shadow-xs`. ContextWindow gains the shadow. AgentTrail and AgentPlan drop the rule under the header, and AgentTrail's title is heading weight.
+- **Agent card actions use Card's footer, with no divider.** Agent cards have no dividers. The footer sits 16 below the content, a muted note goes on the left and the actions sit on the right. AgentSteering's Pause and Stop move to the right, with its hint on the left. Its stopped view puts the note and Open trail in the footer.
+- **One variant per action level.** The main action is outline neutral sm: ContextWindow's Trim oldest (was soft), AgentPlan's Run (was md). Secondary is ghost neutral sm: ContextWindow's Undo (was soft). AgentPlan's Stop is outline danger sm (was outline neutral md). The error Retry in ContextWindow and AgentSteering is an outline neutral sm Button (was plain text). AgentPlan's Approve and Deny stay md.

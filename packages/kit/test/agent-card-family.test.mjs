@@ -1,0 +1,90 @@
+/**
+ * Agent cards read as one family: ContextWindow, AgentPlan and AgentSteering put their actions in the
+ * kit Card footer (note on the left, actions on the right). Main actions are outline neutral sm,
+ * secondary ghost neutral sm, Stop outline danger sm, and error Retry is a kit Button.
+ * SSR through the CSS stub. Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
+ */
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import { before, describe, test } from "node:test";
+
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+export async function load(url, context, next) {
+  if (url.endsWith(".css")) return { format: "module", source: "", shortCircuit: true };
+  return next(url, context);
+}`),
+);
+
+let h;
+let AgentPlan;
+let AgentSteering;
+let ContextWindow;
+
+before(async () => {
+  const React = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  h = (type, props) => renderToStaticMarkup(React.createElement(type, props));
+  ({ AgentPlan } = await import("../dist/ui/AgentPlan/AgentPlan.js"));
+  ({ AgentSteering } = await import("../dist/ui/AgentSteering/AgentSteering.js"));
+  ({ ContextWindow } = await import("../dist/ui/ContextWindow/ContextWindow.js"));
+});
+
+const noop = () => {};
+const footer = (out) => out.match(/<footer[^>]*>.*?<\/footer>/s)?.[0] ?? "";
+/** The class list of the button whose label is `label`. */
+const button = (out, label) => {
+  const match = [...out.matchAll(/<button[^>]*class="([^"]*)"[^>]*>(.*?)<\/button>/gs)].find(([, , inner]) =>
+    inner.replace(/<[^>]+>/g, "").trim().startsWith(label),
+  );
+  assert.ok(match, `${label} button renders`);
+  return match[1];
+};
+const is = (cls, appearance, mode, size = "sm") => {
+  for (const part of [appearance, mode, size]) assert.match(cls, new RegExp(`_${part}_`), `${part} in ${cls}`);
+};
+
+const STEPS = [
+  { id: "a", label: "Read invoices", status: "done" },
+  { id: "b", label: "Fix rounding", status: "done" },
+  { id: "c", label: "Update tests", status: "done" },
+  { id: "d", label: "Run tests", status: "failed", error: "3 failed" },
+];
+
+describe("agent card family", () => {
+  test("AgentPlan failed: note on the left, Skip ghost and Retry step outline on the right", () => {
+    const out = h(AgentPlan, { title: "Fix rounding", status: "failed", currentStepId: "d", steps: STEPS, footerNote: "stopped at 4", onSkipStep: noop, onRetryStep: noop });
+    const foot = footer(out);
+    assert.ok(foot.indexOf("stopped at 4") < foot.indexOf("Skip step"), "note before the actions");
+    is(button(foot, "Skip step"), "ghost", "neutral");
+    is(button(foot, "Retry step"), "outline", "neutral");
+  });
+
+  test("AgentPlan running: Stop is outline danger sm", () => {
+    const running = STEPS.map((step, index) => (index === 3 ? { ...step, status: "running" } : step));
+    const out = h(AgentPlan, { title: "Fix rounding", status: "running", currentStepId: "d", steps: running, onStop: noop });
+    is(button(footer(out), "Stop"), "outline", "danger");
+  });
+
+  test("AgentSteering: the hint on the left, Pause then Stop on the right", () => {
+    const out = h(AgentSteering, { name: "Billing refactor", onSteer: noop, onPause: noop, onStop: noop });
+    const foot = footer(out);
+    assert.ok(foot.indexOf("steer with") < foot.indexOf(">Pause<"), "hint before the actions");
+    assert.ok(foot.indexOf(">Pause<") < foot.indexOf(">Stop<"), "Pause before Stop");
+    is(button(foot, "Pause"), "outline", "neutral");
+    is(button(foot, "Stop"), "outline", "danger");
+  });
+
+  test("AgentSteering stopped: the note on the left, Open trail on the right", () => {
+    const out = h(AgentSteering, { name: "Billing refactor", status: "stopped", stoppedNote: "Stopped at step 6", onOpenTrail: noop });
+    const foot = footer(out);
+    assert.ok(foot.indexOf("Stopped at step 6") < foot.indexOf("Open trail"));
+    is(button(foot, "Open trail"), "ghost", "neutral");
+  });
+
+  test("error Retry is a kit Button, outline neutral sm", () => {
+    is(button(h(AgentSteering, { name: "Billing refactor", onSteer: noop, error: "Couldn't send", onRetry: noop }), "Retry"), "outline", "neutral");
+    is(button(h(ContextWindow, { used: 1000, limit: 2000, error: "Couldn't load", onRetry: noop }), "Retry"), "outline", "neutral");
+  });
+});

@@ -72,7 +72,6 @@
   },
   "tokens": [
     "radius.controlMd",
-    "bg.surface",
     "bg.subtle",
     "line.default",
     "line.strong",
@@ -84,7 +83,6 @@
     "icon.warning",
     "icon.danger",
     "status.dangerText",
-    "radius.surfaceLg",
     "space.1",
     "space.2",
     "space.3",
@@ -92,7 +90,11 @@
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
-    "type.family.mono"
+    "type.family.mono",
+    "surface.card",
+    "border.faint",
+    "radius.surfaceMd",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",
