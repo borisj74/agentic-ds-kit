@@ -54,7 +54,7 @@
     "onTrim": {
       "type": "function",
       "required": false,
-      "note": "Trim oldest (outline when near limit or full, ghost otherwise)."
+      "note": "Trim oldest: a soft neutral Button, the same in every state."
     },
     "compaction": {
       "type": "object",
@@ -64,7 +64,7 @@
     "onUndo": {
       "type": "function",
       "required": false,
-      "note": "Undo, shown only when status is \"compacted\": outline Button beside Trim; compact: icon-only Button with a Tooltip."
+      "note": "Undo, shown only when status is \"compacted\": soft neutral Button beside Trim; compact: icon-only Button with a Tooltip."
     },
     "loading": {
       "type": "boolean",

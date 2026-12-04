@@ -93,7 +93,7 @@ export function ContextWindowDoc() {
         },
         {
           title: "Warning — near limit (≥ 80%)",
-          about: "warningAt (0.8) adds the Near limit badge and a warning line; Trim oldest turns outline.",
+          about: "warningAt (0.8) adds the Near limit badge and a warning line.",
           code: `<ContextWindow used={171000} limit={200000} segments={segments} onTrim={trim} />`,
           render: (
             <div className={agentDoc.stack}>

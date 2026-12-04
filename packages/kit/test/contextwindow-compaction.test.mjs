@@ -132,7 +132,7 @@ describe("ContextWindow compaction", { skip }, () => {
     assert.equal(undoButtons(document.body).length, 0, "compact without onUndo: no Undo");
   });
 
-  test("Undo shows once compacted with onUndo: outline in the card, icon-only in compact", async () => {
+  test("Undo shows once compacted with onUndo: soft in the card, icon-only in compact", async () => {
     let undone = 0;
     const { container } = await mount(compacted({ onUndo: () => undone++ }));
     const [card] = undoButtons(container);
@@ -146,6 +146,17 @@ describe("ContextWindow compaction", { skip }, () => {
     assert.ok(icon, "compact has Undo");
     assert.equal(icon.getAttribute("aria-label"), "Undo");
     assert.equal(icon.textContent, "", "icon-only");
+  });
+
+  test("Trim oldest and Undo are soft in every state", async () => {
+    for (const used of [60000, BEFORE, LIMIT]) {
+      const { container } = await mount(h(ContextWindow, { used, limit: LIMIT, segments: segs(used - 10000), onTrim: () => {} }));
+      const trim = [...container.querySelectorAll("button")].find((b) => b.textContent === "Trim oldest");
+      assert.match(trim.className, /_soft_/, `Trim is soft at ${used}`);
+    }
+    const { container } = await mount(compacted({ onUndo: () => {}, onTrim: () => {} }));
+    const [undo] = undoButtons(container);
+    assert.match(undo.className, /_soft_/, "Undo is soft");
   });
 
   test("compacted shows freed tokens, the count before and the summary row", async () => {

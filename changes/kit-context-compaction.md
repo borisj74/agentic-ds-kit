@@ -5,3 +5,4 @@
 ### Changed
 
 - **ContextWindow's bar has no outline.** The track lost its hairline border (and the limit-unknown bar its dashed one). The empty part is a plain tray fill, so the full length still shows. Segment splits, rounded ends and fill colours are unchanged.
+- **ContextWindow's Trim oldest is a soft button in every state.** It was ghost when there was room and outline near the limit or full; it now matches the soft Undo beside it.

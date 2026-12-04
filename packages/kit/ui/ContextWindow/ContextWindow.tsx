@@ -253,14 +253,14 @@ export function ContextWindow({
           {(onTrim && limit) || showUndo ? (
             <div className={styles.actions}>
               {showUndo ? (
-                <Button size="sm" appearance="outline" mode="neutral" iconStart="Undo2" onClick={onUndo}>
+                <Button size="sm" appearance="soft" mode="neutral" iconStart="Undo2" onClick={onUndo}>
                   {UNDO}
                 </Button>
               ) : null}
               {onTrim && limit ? (
                 <Button
                   size="sm"
-                  appearance={state === "ok" ? "ghost" : "outline"}
+                  appearance="soft"
                   mode="neutral"
                   iconStart="Scissors"
                   disabled={status === "compacting" || undefined}
