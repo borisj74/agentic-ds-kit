@@ -72,16 +72,19 @@
   height: var(--tc-slot);
 }
 
-/* Neutral tile: a logo keeps its own colours on it. */
+/* Neutral tile, framed like an outline neutral kit Button (control border, line colour, control radius,
+   xs shadow), so a logo keeps its own colours on it. */
 .tile {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-control-sm);
-  background: var(--surface-card);
+  border: var(--border-control) solid var(--line);
+  border-radius: var(--radius-control-md);
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
   /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
   color: var(--text-primary);
 }
