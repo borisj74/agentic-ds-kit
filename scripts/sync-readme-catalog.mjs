@@ -52,7 +52,7 @@ export const CATEGORIES = {
     "Chat", "Timeline", "CodeSnippet",
   ],
   Agent: [
-    "ApprovalCard", "AssumptionLog", "AgentTrail", "AgentPlan", "ToolCallCard", "PermissionRequest",
+    "ApprovalCard", "AssumptionLog", "AgentTrail", "AgentCheckpoints", "AgentPlan", "ToolCallCard", "PermissionRequest",
     "RedactionPreview", "RunningNow", "AgentMonitor", "AgentTree", "AgentInbox", "GuardrailLog",
     "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow",
     "CitedAnswer", "MessageActions", "InlineDiff", "MemoryPanel", "TraceWaterfall", "UsageMeter", "TaskBrief",

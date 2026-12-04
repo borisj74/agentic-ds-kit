@@ -51,7 +51,7 @@ Check the running page: start the app with `NEXT_PUBLIC_NISTHA_INSPECT=1` and `n
 Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/contracts/index.json). Browse blocks on the docs site at `/blocks`.
 
 <!-- catalog:counts -->
-- 148 components
+- 149 components
 - 12 blocks
 - 13 screens
 - 16 patterns
@@ -73,7 +73,7 @@ Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirec
 - **Overlays** — Modal, ModalCard, Drawer, AlertDialog, Command, HelpPopover, HoverCard, Popover, ContextMenu
 - **Navigation & chrome** — AppHeader, DocsNav, SideNav, AnchorNav, Link, NavigationMenu, Breadcrumb, Tabs, Pagination, PageHeader, Section
 - **Structure** — Card, Divider, Accordion, Collapsible, Resizable, Carousel, Conveyor, Avatar, AvatarGroup, Chat, Timeline, CodeSnippet
-- **Agent** — ApprovalCard, AssumptionLog, AgentTrail, AgentPlan, ToolCallCard, PermissionRequest, RedactionPreview, RunningNow, AgentMonitor, AgentTree, AgentInbox, GuardrailLog, DecisionCard, DoneCheck, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter, TaskBrief, RunLanes, ScheduledRuns, TerminalStream, KnowledgeSources, DocumentPreview
+- **Agent** — ApprovalCard, AssumptionLog, AgentTrail, AgentCheckpoints, AgentPlan, ToolCallCard, PermissionRequest, RedactionPreview, RunningNow, AgentMonitor, AgentTree, AgentInbox, GuardrailLog, DecisionCard, DoneCheck, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter, TaskBrief, RunLanes, ScheduledRuns, TerminalStream, KnowledgeSources, DocumentPreview
 - **SaaS** — SetupGuide, NotificationStack, ChangeSummary, ExperimentCard, CommentThread, CommentsPanel, IntegrationPicker, PricingPlans, InvoiceDocument, BillingSchedule, TaskBoard
 - **Motion** — BlurCrossfade, TextReveal, TiltCard, GridBackground, GradientText
 <!-- /catalog:components -->

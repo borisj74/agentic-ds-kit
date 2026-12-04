@@ -7,6 +7,7 @@ import contract_agentlanes from "../packages/kit/contracts/agentlanes.json";
 import contract_agentmonitor from "../packages/kit/contracts/agentmonitor.json";
 import contract_agentplan from "../packages/kit/contracts/agentplan.json";
 import contract_agentsteering from "../packages/kit/contracts/agentsteering.json";
+import contract_agentcheckpoints from "../packages/kit/contracts/agentcheckpoints.json";
 import contract_agenttrail from "../packages/kit/contracts/agenttrail.json";
 import contract_agenttree from "../packages/kit/contracts/agenttree.json";
 import contract_alert from "../packages/kit/contracts/alert.json";
@@ -165,6 +166,7 @@ const contracts: Record<string, ContractNotes> = {
   "agentmonitor": contract_agentmonitor,
   "agentplan": contract_agentplan,
   "agentsteering": contract_agentsteering,
+  "agentcheckpoints": contract_agentcheckpoints,
   "agenttrail": contract_agenttrail,
   "agenttree": contract_agenttree,
   "alert": contract_alert,

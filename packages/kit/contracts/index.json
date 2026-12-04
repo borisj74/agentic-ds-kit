@@ -847,6 +847,14 @@
     "level": "organism"
   },
   {
+    "id": "agentcheckpoints",
+    "intent": "A run timeline of checkpoints: rewind to one and start a new attempt; the replaced attempt stays faded under it.",
+    "group": "component",
+    "path": "contracts/agentcheckpoints.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "agentplan",
     "intent": "What an agent intends to do, before or during a run. People edit, accept, run, skip, stop, or retry steps.",
     "group": "component",
