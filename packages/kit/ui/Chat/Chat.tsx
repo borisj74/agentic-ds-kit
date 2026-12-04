@@ -963,7 +963,7 @@ export function Chat({
           ) : null}
           <span key={showStop ? "stop" : "send"} className={cx(styles.sendSlot, sendSwap && motion.fadeIn)}>
             {showStop ? (
-              <Button type="button" appearance="outline" mode="neutral" size="md" iconStart="Square" onClick={onStop}>
+              <Button type="button" appearance="outline" mode="neutral" size="sm" iconStart="Square" onClick={onStop}>
                 {labels.chatStop}
               </Button>
             ) : (
@@ -971,7 +971,7 @@ export function Chat({
                 type="submit"
                 appearance={sendAppearance}
                 mode="primary"
-                size="md"
+                size="sm"
                 ariaLabel={sendName}
                 disabled={locked || uploading || (!draft.trim() && tokens.length === 0 && readyFiles.length === 0)}
                 iconStart="Send"

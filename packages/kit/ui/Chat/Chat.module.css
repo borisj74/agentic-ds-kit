@@ -605,20 +605,22 @@
   align-items: stretch;
 }
 
+/* Files are their own group: 12 to the field below, 8 between chips. */
 .attachments {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0;
+  margin: 0 0 var(--space-1);
   padding: 0;
   list-style: none;
 }
 
+/* Retry sits flush against its chip. Progress digits are tabular, so the chip keeps its width. */
 .attachment {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The trigger list opens above the field. */
@@ -649,9 +651,11 @@
   color: var(--icon-muted);
 }
 
-/* Tools at the start shrink first (the model name truncates); mic and Send keep their size. */
+/* One row when it fits. In a narrow panel mic and Send move to a second row at the end, and the
+   model name truncates before the mode control gives way. */
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -662,14 +666,24 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
+  margin-inline-start: auto;
 }
 
+/* Zero basis with a min-content floor: the row breaks only when attach, the modes and the
+   shortest model chip can't sit beside mic and Send. */
 .tools:first-child {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
+  margin-inline-start: 0;
 }
 
-.model {
+/* Attach and the mode control keep their size; only the model name gives way. */
+.tools:first-child > * {
+  flex-shrink: 0;
+}
+
+.tools:first-child > .model {
+  flex-shrink: 1;
   min-width: 0;
 }
 

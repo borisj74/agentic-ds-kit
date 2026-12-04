@@ -8,24 +8,21 @@ import { DemoActions } from "./DemoActions";
 
 const MODELS: PickerModel[] = [
   {
-    id: "fast",
-    name: "Swift 2",
-    vendor: "Example Labs",
-    contextWindow: "128K",
+    id: "haiku",
+    name: "Claude Haiku 5.5",
+    vendor: "Anthropic",
+    description: "Fastest, lowest cost",
+    contextWindow: "200K",
   },
   {
-    id: "balanced",
-    name: "Atlas 4",
-    vendor: "Example Labs",
+    id: "sonnet",
+    name: "Claude Sonnet 5.5",
+    vendor: "Anthropic",
+    description: "Balanced default",
     contextWindow: "200K",
     recommended: true,
   },
-  {
-    id: "deep",
-    name: "Atlas 4 Max",
-    vendor: "Example Labs",
-    contextWindow: "1M",
-  },
+  { id: "opus", name: "Claude Opus 5.5", vendor: "Anthropic", description: "Deepest reasoning", contextWindow: "200K" },
 ];
 
 const COMMANDS = [
@@ -49,7 +46,7 @@ const PROMPT = "Compare Q3 revenue to plan ";
 export function ChatComposerDemo() {
   const [run, setRun] = useState(0);
   return (
-    <div className={doc.pair}>
+    <div className={doc.stack}>
       <Playthrough key={run} />
       <DemoActions
         actions={[
@@ -68,7 +65,7 @@ function Playthrough() {
   const [value, setValue] = useState("");
   const [files, setFiles] = useState<ChatAttachment[]>([]);
   const [mode, setMode] = useState<ChatComposerMode>("ask");
-  const [model, setModel] = useState("fast");
+  const [model, setModel] = useState("haiku");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -131,7 +128,7 @@ function Playthrough() {
     type("/sum");
     press("Enter");
     later(700, () => setMode("plan"));
-    later(900, () => setModel("balanced"));
+    later(900, () => setModel("sonnet"));
     later(900, () => frameRef.current?.querySelector("form")?.requestSubmit());
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, []);
@@ -168,21 +165,22 @@ function Playthrough() {
         commands={COMMANDS}
         mentions={MENTIONS}
         onSend={(text, details) => {
-          const extras = [
-            ...details.tokens.map((token) => `${token.trigger}${token.label}`),
-            ...details.attachments.map((file) => file.name),
-          ].join(", ");
+          const model = MODELS.find((item) => item.id === details.model)?.name ?? "the selected model";
+          const files = details.attachments.map((file) => file.name).join(" and ");
+          const mention = details.tokens.find((token) => token.trigger === "@");
+          const command = details.tokens.find((token) => token.trigger === "/");
+          const steps = [
+            files ? `read ${files}` : null,
+            command && mention ? `run /${command.label} on ${mention.label}` : null,
+            "compare Q3 to plan",
+          ].filter(Boolean);
           setMessages((list) => [
             ...list,
-            {
-              id: `u-${list.length}`,
-              role: "user",
-              content: extras ? `${text} (${extras})` : text,
-            },
+            { id: `u-${list.length}`, role: "user", content: text },
             {
               id: `a-${list.length}`,
               role: "assistant",
-              content: `Plan mode on ${MODELS.find((item) => item.id === details.model)?.name ?? "the model"}: I'll read both files, then compare Q3 to plan.`,
+              content: `${details.mode === "plan" ? "Planning" : "Working"} with ${model}. I'll ${steps.join(", then ")}.`,
             },
           ]);
           setFiles([]);
