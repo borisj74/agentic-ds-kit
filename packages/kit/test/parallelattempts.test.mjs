@@ -208,9 +208,15 @@ describe("ParallelAttempts: first load and motion", () => {
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   });
 
+  test("status sits with cost and time under the summary, so it lines up down the rows; actions take the only other column", () => {
+    assert.match(css, /\.row\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
+    assert.doesNotMatch(css, /\.side\b/);
+    assert.match(source, /<p className=\{styles\.state\}[\s\S]*?className=\{styles\.meta\}[\s\S]*?<\/p>/);
+  });
+
   test("below 40rem (--grid-breakpoint-sm) each row stacks, by the card's own width", () => {
     assert.match(css, /container: parallel-attempts \/ inline-size/);
-    assert.match(css, /@container parallel-attempts \(max-width: 40rem\)\s*\{\s*\.row\s*\{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}\s*\.side\s*\{\s*flex-direction: row;/);
+    assert.match(css, /@container parallel-attempts \(max-width: 40rem\)\s*\{\s*\.row\s*\{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}\s*\.actions\s*\{\s*justify-content: flex-start;/);
   });
 });
 

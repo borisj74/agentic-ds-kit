@@ -191,17 +191,19 @@ export function ParallelAttempts({
                   {attempt.summary}
                 </p>
               ) : null}
-              {/* Cost and time sit under the summary, so the figures read with the result. */}
-              {meta ? <p className={styles.meta}>{meta}</p> : null}
-            </div>
-
-            <div className={styles.side}>
+              {/* Status, then cost and time, under the summary: one reading column, so status lines up down the rows. */}
               <p className={styles.state} data-status={attempt.status}>
                 <AgentStatusIcon status={attempt.status} className={cx(styles.stateIcon, draw && motion.strokeDraw)} />
                 {attempt.status === "running" ? <ShimmerText size="sm">{labels.running}</ShimmerText> : null}
                 {attempt.status === "done" ? <span>{labels.runDone}</span> : null}
-                {attempt.status === "failed" ? <span>{labels.runFailed}</span> : null}
+                {attempt.status === "failed" ? <span className={styles.stateWord}>{labels.runFailed}</span> : null}
                 {percent ? <span className={styles.progress}>{percent}</span> : null}
+                {meta ? (
+                  <span className={styles.meta}>
+                    <span aria-hidden="true">· </span>
+                    {meta}
+                  </span>
+                ) : null}
               </p>
             </div>
 

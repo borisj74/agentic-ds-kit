@@ -34,7 +34,7 @@
     "attempts": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order, one row each. label is the model or approach; model shows in mono beside it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary is one line: while running pass the live step (\"Reading the report\"), once settled the result or the error; it changes in place (one line while running, up to two after). cost and duration are caller-formatted strings on one mono line under the summary. Picked is not a status: it comes from picked / defaultPicked."
+      "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order, one row each. label is the model or approach; model shows in mono beside it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary is one line: while running pass the live step (\"Reading the report\"), once settled the result or the error; it changes in place (one line while running, up to two after). cost and duration are caller-formatted strings, in mono after the status on the line under the summary. Picked is not a status: it comes from picked / defaultPicked."
     },
     "picked": {
       "type": "string | null",
