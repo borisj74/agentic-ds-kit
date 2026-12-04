@@ -147,7 +147,7 @@
   background-color: var(--bg-control-hover);
 }
 
-/* Source marks at the toggle's start: one neutral letter tile per site, all alike, 2px apart, no
+/* Source marks at the toggle's start: one neutral letter circle per site, all alike, 2px apart, no
    overlap and no ring. */
 .faces {
   display: inline-flex;
@@ -164,7 +164,7 @@
   color: var(--text-fg-muted);
 }
 
-/* The rest of the sites: a lighter tile with a surface ring, so it reads apart from the marks. */
+/* The rest of the sites: a lighter circle (a pill when +N needs more room) with a surface ring, so it reads apart from the marks. */
 .moreMarks {
   box-sizing: border-box;
   display: inline-flex;
@@ -174,7 +174,7 @@
   height: var(--space-5);
   padding-inline: var(--space-1);
   background-color: var(--bg-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   box-shadow: 0 0 0 var(--border-width-medium) var(--bg-surface);
   color: var(--text-fg-muted);
   font-size: var(--type-size-overline-xs);

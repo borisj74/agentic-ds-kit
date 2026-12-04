@@ -31,7 +31,7 @@
     "citations": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL, shown in the hover card only (else a neutral letter tile from the origin host). The toggle's source marks never use favicon: one neutral letter tile per site, all alike, 2px apart, at most 4 then a lighter \"+N\" tile. A missing mark reads \"[n] missing\" and the list opens on first render."
+      "note": "{ id, title, href?, origin?, snippet?, highlight?, favicon?, missing?, missingReason? }[]; id matches the mark. highlight marks the cited words inside snippet; favicon is the site icon URL, shown in the hover card only (else a neutral letter tile from the origin host). The toggle's source marks never use favicon: one neutral letter circle per site, all alike, 2px apart, at most 4 then a lighter \"+N\" circle. Circles here are an approved exception to Avatar's square-for-organisations rule. A missing mark reads \"[n] missing\" and the list opens on first render."
     },
     "author": {
       "type": "string",

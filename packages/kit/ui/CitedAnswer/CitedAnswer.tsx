@@ -58,7 +58,8 @@ function SiteIcon({ citation }: { citation: Citation | CitedAnswerTrailSource })
 }
 
 /**
- * The source marks on a toggle: one neutral letter tile per site (no favicon), all alike, 2px apart.
+ * The source marks on a toggle: one neutral letter circle per site (no favicon), all alike, 2px apart.
+ * Circles here are a deliberate exception to Avatar's square-for-organisations rule (Boris, 2026-12-04).
  * Past MAX_FACES a lighter "+N" tile with a surface ring counts the rest. Decorative: the count is in
  * the toggle's text. arrived marks tiles that showed up live, so they rise in.
  */
@@ -72,7 +73,7 @@ function SourceMarks({ sites, arrived }: { sites: (Citation | CitedAnswerTrailSo
         const arrival: { "data-arrived"?: boolean; style?: CSSProperties } = arrived ? arrivalProps(arrived, site.id) : {};
         return (
           <span key={site.id} {...arrival} className={cx(styles.face, arrival["data-arrived"] && motion.riseIn)}>
-            <Avatar size="xs" shape="square" tone="neutral" name={siteOf(site)} className={styles.markTile} />
+            <Avatar size="xs" shape="circle" tone="neutral" name={siteOf(site)} className={styles.markTile} />
           </span>
         );
       })}
