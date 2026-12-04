@@ -75,3 +75,17 @@ describe("ContextWindow polish", () => {
     }
   });
 });
+
+describe("ContextWindow track", () => {
+  test("the bar track has no border, outline or ring; the empty part is a plain muted fill", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/ContextWindow/ContextWindow.module.css", import.meta.url), "utf8");
+    for (const name of ["bar", "unknownBar"]) {
+      const rule = css.match(new RegExp(`\\n\\.${name} \\{([^}]*)\\}`))?.[1];
+      assert.ok(rule, `.${name} rule`);
+      assert.doesNotMatch(rule, /\b(border|outline|box-shadow)\s*:/, `.${name} draws no edge`);
+      assert.match(rule, /background-color: var\(--bg-tray\)/, `.${name} keeps the muted track`);
+    }
+    assert.doesNotMatch(css, /forced-colors/, "no forced-colors edge either");
+  });
+});

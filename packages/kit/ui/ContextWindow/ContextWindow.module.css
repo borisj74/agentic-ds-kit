@@ -66,15 +66,15 @@
 }
 
 /* Stacked bar: one flex child per segment; grows on transform-free flex, values update instantly.
-   A pill track with a hairline edge; a surface-coloured hairline splits the segments. */
+   A pill track with no edge: the empty part is a plain tray fill, so the full length still shows.
+   A surface-coloured hairline splits the segments. */
 .bar {
   box-sizing: border-box;
   display: flex;
   height: var(--space-2);
   overflow: hidden;
-  border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-tray);
 }
 
 .segment {
@@ -114,11 +114,12 @@
   background-color: var(--line-default);
 }
 
+/* Limit unknown: the same muted track with no fill; the words say why. */
 .unknownBar {
   box-sizing: border-box;
   height: var(--space-2);
-  border: var(--border-width-thin) dashed var(--line-strong);
   border-radius: var(--radius-pill);
+  background-color: var(--bg-tray);
 }
 
 .legend {
@@ -197,6 +198,7 @@
 .actions {
   display: flex;
   justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .error {
@@ -287,6 +289,16 @@
   color: var(--text-fg);
 }
 
+/* Compact Undo: the kit Button at a 24px square, centred in the 30px inner height of the pill, with a
+   full radius so its hover and press fill stay inside the rounded edge. Two classes, so it wins over
+   Button's own size rule whatever the stylesheet order. No overflow: hidden on the pill, so the
+   focus ring and the tooltip are never clipped. */
+.compact .compactUndo {
+  --button-height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+}
+
 /* Near limit and Full are a word and an icon, not colour alone. */
 .compactState {
   display: inline-flex;
@@ -348,5 +360,61 @@
 @media (prefers-reduced-motion: reduce) {
   .spin {
     animation: none;
+  }
+}
+
+/* Compaction. The fill glides only while a compaction runs and once after Undo; first load, Trim
+   and reduced motion stay instant. */
+.glide .segment,
+.glide .rest {
+  transition: flex-grow var(--motion-duration-300) var(--motion-expand-easing);
+}
+
+.compacting {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.compaction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.freed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.freedValue {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.beforeValue {
+  color: var(--text-fg-muted);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide .segment,
+  .glide .rest {
+    transition: none;
   }
 }

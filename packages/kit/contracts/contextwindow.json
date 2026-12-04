@@ -2,7 +2,7 @@
   "id": "contextwindow",
   "status": "stable",
   "level": "organism",
-  "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit and Trim oldest. Compact form for a header.",
+  "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit, Trim oldest and compaction with Undo. Compact form for a header.",
   "useWhen": [
     "show a thread's context usage next to a chat or agent",
     "warn before old messages are trimmed",
@@ -15,9 +15,12 @@
   "contains": [
     "badge",
     "button",
+    "collapsible",
     "meter",
     "numbertransition",
-    "skeleton"
+    "shimmertext",
+    "skeleton",
+    "tooltip"
   ],
   "props": {
     "used": {
@@ -51,7 +54,17 @@
     "onTrim": {
       "type": "function",
       "required": false,
-      "note": "Trim oldest (outline when near limit or full, ghost otherwise)."
+      "note": "Trim oldest: a soft neutral Button, the same in every state."
+    },
+    "compaction": {
+      "type": "object",
+      "required": false,
+      "note": "{ status: \"compacting\" | \"compacted\", before, summary? }. Compacting: a shimmer status line in place of the near-limit notice (compact: spinner). Compacted: freed tokens and %, the count before, and a Collapsible \"Earlier context summarized\" row with the summary (card only). Clear it and restore used to undo."
+    },
+    "onUndo": {
+      "type": "function",
+      "required": false,
+      "note": "Undo, shown only when status is \"compacted\": soft neutral Button beside Trim; compact: icon-only Button with a Tooltip."
     },
     "loading": {
       "type": "boolean",
@@ -74,7 +87,7 @@
   },
   "tokens": [
     "bg.surface",
-    "bg.subtle",
+    "bg.tray",
     "line.default",
     "line.strong",
     "text.fg",
@@ -97,7 +110,8 @@
     "chart.2",
     "primary",
     "icon.warning",
-    "icon.danger"
+    "icon.danger",
+    "motion.duration.300"
   ],
   "a11y": {
     "element": "section",
@@ -106,7 +120,9 @@
       "the stacked bar is role=meter with min, max, now and a text value",
       "near limit and full are text and an icon, not colour alone; in compact the word is screen-reader text beside the icon",
       "the number uses kit NumberTransition",
-      "aria-busy while loading; the error is role=alert"
+      "aria-busy while loading; the error is role=alert",
+      "a role=status live region announces only \"Compacted, freed N tokens\" and \"Compaction undone\", on live changes, never on first load",
+      "the fill glides, the summary row rises in and the label shimmers only on live compaction changes; prefers-reduced-motion keeps them static"
     ]
   },
   "doNot": [

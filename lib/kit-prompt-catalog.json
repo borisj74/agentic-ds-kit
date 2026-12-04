@@ -11813,7 +11813,7 @@
     {
       "id": "contextwindow",
       "group": "component",
-      "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit and Trim oldest. Compact form for a header.",
+      "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit, Trim oldest and compaction with Undo. Compact form for a header.",
       "useWhen": [
         "show a thread's context usage next to a chat or agent",
         "warn before old messages are trimmed",
@@ -11861,7 +11861,17 @@
         "onTrim": {
           "type": "function",
           "required": false,
-          "note": "Trim oldest (outline when near limit or full, ghost otherwise)."
+          "note": "Trim oldest: a soft neutral Button, the same in every state."
+        },
+        "compaction": {
+          "type": "object",
+          "required": false,
+          "note": "{ status: \"compacting\" | \"compacted\", before, summary? }. Compacting: a shimmer status line in place of the near-limit notice (compact: spinner). Compacted: freed tokens and %, the count before, and a Collapsible \"Earlier context summarized\" row with the summary (card only). Clear it and restore used to undo."
+        },
+        "onUndo": {
+          "type": "function",
+          "required": false,
+          "note": "Undo, shown only when status is \"compacted\": soft neutral Button beside Trim; compact: icon-only Button with a Tooltip."
         },
         "loading": {
           "type": "boolean",
