@@ -58,7 +58,7 @@ import { ScheduledRuns } from "agentic-ds-kit";
 import { TerminalStream } from "agentic-ds-kit";
 import { KnowledgeSources } from "agentic-ds-kit";
 import { ToolConnections } from "agentic-ds-kit";
-import { GitHubLogo } from "./toolConnectionsLogos";
+import { GitHubLogo, SlackLogo } from "./logos";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
@@ -333,8 +333,8 @@ export function GalleryPreview({ id }: { id: string }) {
         <Stage variant="wide">
           <ToolConnections
             connections={[
-              { id: "a", name: "GitHub", logo: GitHubLogo, status: "connected", tools: [{ id: "r", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
-              { id: "b", name: "Slack", status: "error", error: "Token expired", tools: [{ id: "p", name: "Post messages", permission: "ask" }] },
+              { id: "a", name: "GitHub", logo: <GitHubLogo />, status: "connected", tools: [{ id: "r", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
+              { id: "b", name: "Slack", logo: <SlackLogo />, status: "error", error: "Token expired", tools: [{ id: "p", name: "Post messages", permission: "ask" }] },
             ]}
             onPermissionChange={noop}
             onTest={noop}

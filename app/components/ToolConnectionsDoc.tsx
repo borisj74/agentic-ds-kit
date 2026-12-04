@@ -4,25 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import { ToolConnections, type AvailableTool, type ToolConnection, type ToolPermission } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
-import { FigmaLogo, GitHubLogo, GoogleDriveLogo, LinearLogo, NotionLogo } from "./toolConnectionsLogos";
+import { FigmaLogo, GitHubLogo, GoogleDriveLogo, LinearLogo, NotionLogo, SlackLogo } from "./logos";
 
 const noop = () => {};
 
 const TEST_MS = 1400;
 const TOKEN_EXPIRED = "Token expired";
 
-// Example tools. Slack has no logo here, so it shows the initials fallback.
+// Example tools, each with its SVGL logo (app/components/logos).
 const START: ToolConnection[] = [
-  { id: "github", name: "GitHub", logo: GitHubLogo, status: "connected", tools: [{ id: "repos", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
-  { id: "slack", name: "Slack", status: "connected", tools: [{ id: "post", name: "Post messages", description: "Reply in threads it is asked about", permission: "ask" }] },
-  { id: "figma", name: "Figma", logo: FigmaLogo, status: "connected", tools: [{ id: "files", name: "Files", description: "Read design files and comments", permission: "allow" }] },
-  { id: "linear", name: "Linear", logo: LinearLogo, status: "connected", tools: [{ id: "issues", name: "Issues", description: "Create and update issues", permission: "ask" }] },
-  { id: "notion", name: "Notion", logo: NotionLogo, status: "connected", tools: [{ id: "pages", name: "Pages", description: "Search the team wiki", permission: "off" }] },
+  { id: "github", name: "GitHub", logo: <GitHubLogo />, status: "connected", tools: [{ id: "repos", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
+  { id: "slack", name: "Slack", logo: <SlackLogo />, status: "connected", tools: [{ id: "post", name: "Post messages", description: "Reply in threads it is asked about", permission: "ask" }] },
+  { id: "figma", name: "Figma", logo: <FigmaLogo />, status: "connected", tools: [{ id: "files", name: "Files", description: "Read design files and comments", permission: "allow" }] },
+  { id: "linear", name: "Linear", logo: <LinearLogo />, status: "connected", tools: [{ id: "issues", name: "Issues", description: "Create and update issues", permission: "ask" }] },
+  { id: "notion", name: "Notion", logo: <NotionLogo />, status: "connected", tools: [{ id: "pages", name: "Pages", description: "Search the team wiki", permission: "off" }] },
 ];
 
 // Tools you can add from Connect a tool. Picking one adds it as a connected row.
 const AVAILABLE: AvailableTool[] = [
-  { id: "drive", name: "Google Drive", logo: GoogleDriveLogo, description: "Open docs and sheets" },
+  { id: "drive", name: "Google Drive", logo: <GoogleDriveLogo />, description: "Open docs and sheets" },
 ];
 
 const BROKEN: ToolConnection[] = [
@@ -31,7 +31,7 @@ const BROKEN: ToolConnection[] = [
   {
     id: "drive",
     name: "Google Drive",
-    logo: GoogleDriveLogo,
+    logo: <GoogleDriveLogo />,
     account: "ana@example.com",
     status: "disconnected",
     error: "Access was removed in Google Drive.",
