@@ -46,6 +46,7 @@ import contract_command from "../packages/kit/contracts/command.json";
 import contract_contextmenu from "../packages/kit/contracts/contextmenu.json";
 import contract_contextwindow from "../packages/kit/contracts/contextwindow.json";
 import contract_runcost from "../packages/kit/contracts/runcost.json";
+import contract_parallelattempts from "../packages/kit/contracts/parallelattempts.json";
 import contract_conveyor from "../packages/kit/contracts/conveyor.json";
 import contract_count from "../packages/kit/contracts/count.json";
 import contract_delta from "../packages/kit/contracts/delta.json";
@@ -206,6 +207,7 @@ const contracts: Record<string, ContractNotes> = {
   "contextmenu": contract_contextmenu,
   "contextwindow": contract_contextwindow,
   "runcost": contract_runcost,
+  "parallelattempts": contract_parallelattempts,
   "conveyor": contract_conveyor,
   "count": contract_count,
   "delta": contract_delta,

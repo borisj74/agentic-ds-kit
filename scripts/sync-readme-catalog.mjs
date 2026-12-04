@@ -54,7 +54,7 @@ export const CATEGORIES = {
   Agent: [
     "ApprovalCard", "AssumptionLog", "AgentTrail", "AgentCheckpoints", "AgentPlan", "ToolCallCard", "PermissionRequest",
     "RedactionPreview", "RunningNow", "AgentMonitor", "AgentTree", "AgentInbox", "GuardrailLog",
-    "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow", "RunCost",
+    "DecisionCard", "DoneCheck", "AutonomyDial", "AgentSteering", "ModelPicker", "ContextWindow", "RunCost", "ParallelAttempts",
     "CitedAnswer", "MessageActions", "InlineDiff", "MemoryPanel", "TraceWaterfall", "UsageMeter", "TaskBrief",
     "RunLanes", "ScheduledRuns", "TerminalStream", "KnowledgeSources",
     "DocumentPreview",

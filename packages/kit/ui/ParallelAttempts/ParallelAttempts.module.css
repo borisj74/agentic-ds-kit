@@ -1,0 +1,214 @@
+/* Card sm's frame, like RunCost and ContextWindow, so agent cards and kit Cards read as one family.
+   CardFooter reads the two insets. A container, so the attempts stack by the card's own width. */
+.card {
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  font-family: var(--font-sans);
+  container: parallel-attempts / inline-size;
+}
+
+/* No header tile: a bare icon with an 8px (space-2) gap. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--text-fg);
+}
+
+.title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.list,
+.grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Side by side, up to three columns (set from script as --attempt-columns); more wrap. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--attempt-columns, 1), minmax(0, 1fr));
+  gap: var(--grid-gutter-sm);
+}
+
+/* One attempt: a quiet inner tile, no shadow, so the card stays the only raised surface. */
+.attempt {
+  --card-spacing: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+.winner {
+  border-color: var(--border-strong);
+}
+
+/* After a pick the others sit at about half strength until hover or focus brings one back. */
+.faded .other {
+  opacity: var(--opacity-400);
+}
+
+.faded .other:hover,
+.faded .other:focus-within {
+  opacity: var(--opacity-700);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.name {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.model {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.marks {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mark {
+  display: inline-flex;
+}
+
+/* The status word with its mark: never colour alone. 8px beside the bare icon. */
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.stateIcon {
+  flex-shrink: 0;
+}
+
+.state[data-status="failed"] {
+  color: var(--status-danger-text);
+}
+
+.progress {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
+}
+
+.summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
+}
+
+/* Kit CardFooter without its divider, pushed to the tile's foot so the actions line up across columns.
+   Agent cards have no dividers. */
+.attempt > .footer {
+  margin-block: auto calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding-block: var(--space-2) var(--card-spacing);
+  border-top: 0;
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toggle {
+  align-self: flex-start;
+}
+
+/* Live region text: read by screen readers, never shown. */
+.srOnly {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Stacked on a phone. 40rem is --grid-breakpoint-sm (container queries cannot read var()). */
+@container parallel-attempts (max-width: 40rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attempt {
+    transition: none;
+  }
+}

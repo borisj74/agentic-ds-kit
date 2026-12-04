@@ -259,6 +259,18 @@ export interface KitLabels {
   runCapRaised: (cap: string) => string;
   /** RunCost: the tick's Tooltip and the end of the bar's name, e.g. "Pauses at 80%". */
   runPausesAt: (percent: number) => string;
+  /** ParallelAttempts: the main action on a finished attempt. Its name adds the attempt, e.g. "Use this one: Opus". */
+  useThisOne: string;
+  /** ParallelAttempts: the winner's badge, also announced once after the attempt label when it is picked. */
+  attemptPicked: string;
+  /** ParallelAttempts: the quiet mark on the first attempt to finish while you watch. */
+  attemptFirst: string;
+  /** ParallelAttempts: the line the other attempts fold into after a pick, e.g. "2 other attempts". */
+  otherAttempts: (count: number) => string;
+  /** ParallelAttempts: drop an attempt you will not use. */
+  discard: string;
+  /** ParallelAttempts: take back the pick, so every attempt is open again. */
+  undo: string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -415,6 +427,12 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   runPausedAtCap: "Paused at cap",
   runCapRaised: (cap) => `Cap raised to ${cap}`,
   runPausesAt: (percent) => `Pauses at ${percent}%`,
+  useThisOne: "Use this one",
+  attemptPicked: "Picked",
+  attemptFirst: "First",
+  otherAttempts: (count) => `${count} other ${count === 1 ? "attempt" : "attempts"}`,
+  discard: "Discard",
+  undo: "Undo",
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

@@ -1023,6 +1023,14 @@
     "level": "organism"
   },
   {
+    "id": "parallelattempts",
+    "intent": "The same task run by several models or approaches side by side: watch each live, use the best one, and the others fade and fold into one line you can open to pick again.",
+    "group": "component",
+    "path": "contracts/parallelattempts.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "citedanswer",
     "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
     "group": "component",

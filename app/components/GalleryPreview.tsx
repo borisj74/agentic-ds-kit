@@ -29,6 +29,7 @@ import { MessageActions } from "agentic-ds-kit";
 import { CitedAnswer } from "agentic-ds-kit";
 import { ContextWindow } from "agentic-ds-kit";
 import { RunCost } from "agentic-ds-kit";
+import { ParallelAttempts } from "agentic-ds-kit";
 import { ModelPicker } from "agentic-ds-kit";
 import { AgentSteering } from "agentic-ds-kit";
 import { AutonomyDial } from "agentic-ds-kit";
@@ -412,6 +413,19 @@ export function GalleryPreview({ id }: { id: string }) {
       return <ContextWindow compact used={104000} limit={200000} />;
     case "runcost":
       return <RunCost spent={6.4} cap={10} currency="USD" />;
+    case "parallelattempts":
+      return (
+        <Stage variant="wide">
+          <ParallelAttempts
+            title="Summarise the churn report"
+            attempts={[
+              { id: "a", label: "Opus 5.5", status: "done", summary: "Churn rose 2 points, led by annual plans.", cost: "$0.42" },
+              { id: "b", label: "Sonnet 5.5", status: "running", progress: 62 },
+            ]}
+            onPick={() => {}}
+          />
+        </Stage>
+      );
     case "citedanswer":
       return (
         <Stage variant="wide">
