@@ -148,11 +148,11 @@ describe("ContextWindow compaction", { skip }, () => {
     assert.equal(icon.textContent, "", "icon-only");
   });
 
-  test("compacted shows before → after, freed tokens and the summary row", async () => {
+  test("compacted shows freed tokens, the count before and the summary row", async () => {
     const { container } = await mount(compacted({ onUndo: () => {} }));
     const text = container.textContent;
-    assert.match(text, /171,000 → 79,000 tokens/);
-    assert.match(text, /Freed 92,000 tokens · 46%/);
+    assert.match(text, /Freed 92,000 tokens · 46%was 171,000/);
+    assert.equal(text.match(/79,000/g)?.length, 1, "the new count shows once, in the figures");
     const toggle = [...container.querySelectorAll("button")].find((b) => b.textContent === "Earlier context summarized");
     assert.ok(toggle, "summary row is a Collapsible");
     assert.equal(toggle.getAttribute("aria-expanded"), "false", "starts collapsed");
@@ -195,6 +195,10 @@ describe("ContextWindow compaction", { skip }, () => {
   test("compacting shimmers the label in the card and spins in compact", async () => {
     const { container } = await mount(compacting());
     assert.match(container.textContent, /Compacting context…/);
+    assert.doesNotMatch(container.textContent, /Trim now/, "no near-limit advice while Trim is held");
+    const bar = container.querySelector('[role="meter"]');
+    const line = [...container.querySelectorAll("p")].find((p) => p.textContent.includes("Compacting context"));
+    assert.ok(bar.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING, "the status sits below the bar, so the bar never moves");
     const compact = await mount(compacting({ compact: true }));
     assert.ok(compact.container.querySelector(".lucide-loader-circle"), "compact spinner");
   });

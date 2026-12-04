@@ -385,13 +385,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.beforeAfter {
-  color: var(--text-fg-muted);
-}
-
 .freedValue {
   font-weight: var(--type-weight-label);
   color: var(--text-fg);
+}
+
+.beforeValue {
+  color: var(--text-fg-muted);
 }
 
 .summary {

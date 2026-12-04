@@ -181,11 +181,6 @@ export function ContextWindow({
             <span className={styles.of}>{limit ? `/ ${full(limit)} tokens` : "tokens used · limit unknown"}</span>
             {limit ? <span className={styles.percent}>{percent}% used</span> : null}
           </p>
-          {status === "compacting" ? (
-            <p className={styles.compacting}>
-              <ShimmerText size="sm">Compacting context…</ShimmerText>
-            </p>
-          ) : null}
           {limit ? (
             <div
               className={styles.bar}
@@ -223,12 +218,10 @@ export function ContextWindow({
           {compaction && status === "compacted" ? (
             <div className={cx(styles.compaction, track.joined && motion.riseIn)}>
               <p className={styles.freed}>
-                <span className={styles.beforeAfter}>
-                  {full(compaction.before)} → {full(used)} tokens
-                </span>
                 <span className={styles.freedValue}>
                   Freed {full(freed)} tokens · {freedPercent}%
                 </span>
+                <span className={styles.beforeValue}>was {full(compaction.before)}</span>
               </p>
               {compaction.summary ? (
                 <Collapsible trigger="Earlier context summarized">
@@ -237,13 +230,18 @@ export function ContextWindow({
               ) : null}
             </div>
           ) : null}
-          {state === "warn" ? (
+          {status === "compacting" ? (
+            <p className={styles.compacting}>
+              <ShimmerText size="sm">Compacting context…</ShimmerText>
+            </p>
+          ) : null}
+          {state === "warn" && status !== "compacting" ? (
             <p className={cx(styles.notice, styles.noticeWarn)}>
               <TriangleAlert size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
               Oldest messages will be trimmed soon. Trim now to keep control.
             </p>
           ) : null}
-          {state === "full" ? (
+          {state === "full" && status !== "compacting" ? (
             <p className={cx(styles.notice, styles.noticeFull)}>
               <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
               No room left. The next turn drops the oldest messages automatically.

@@ -116,7 +116,7 @@ export function ContextWindowDoc() {
         {
           title: "Compacting and compacted",
           about:
-            "status compacting shimmers the label (compact: a spinner) and holds Trim. Compacted shows before → after, the tokens freed and a collapsed summary row; onUndo adds Undo (icon-only with a tooltip in compact).",
+            "status compacting shimmers a status line in place of the near-limit notice (compact: a spinner) and holds Trim. Compacted shows the tokens freed, the count before and a collapsed summary row; onUndo adds Undo (icon-only with a tooltip in compact).",
           code: `<ContextWindow used={171000} limit={200000} segments={segments} compaction={{ status: "compacting", before: 171000 }} />
 <ContextWindow compact used={79000} limit={200000} compaction={{ status: "compacted", before: 171000 }} onUndo={undo} />
 <ContextWindow used={79000} limit={200000} segments={segments} compaction={{ status: "compacted", before: 171000, summary }} onUndo={undo} onTrim={trim} />`,

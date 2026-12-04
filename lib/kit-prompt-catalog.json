@@ -11866,7 +11866,7 @@
         "compaction": {
           "type": "object",
           "required": false,
-          "note": "{ status: \"compacting\" | \"compacted\", before, summary? }. Compacting: shimmer label (compact: spinner). Compacted: before -> after, freed tokens and %, and a Collapsible \"Earlier context summarized\" row with the summary (card only). Clear it and restore used to undo."
+          "note": "{ status: \"compacting\" | \"compacted\", before, summary? }. Compacting: a shimmer status line in place of the near-limit notice (compact: spinner). Compacted: freed tokens and %, the count before, and a Collapsible \"Earlier context summarized\" row with the summary (card only). Clear it and restore used to undo."
         },
         "onUndo": {
           "type": "function",
