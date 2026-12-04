@@ -47,6 +47,7 @@ export * from "../ui/Carousel";
 export * from "../ui/CitedAnswer";
 export * from "../ui/ContextWindow";
 export * from "../ui/RunCost";
+export * from "../ui/ParallelAttempts";
 export * from "../ui/Conveyor";
 export * from "../ui/Count";
 export * from "../ui/Delta";

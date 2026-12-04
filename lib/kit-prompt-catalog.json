@@ -11964,6 +11964,68 @@
       }
     },
     {
+      "id": "parallelattempts",
+      "group": "component",
+      "intent": "The same task run by several models or approaches, one row each: watch them race, use the best one, and the others fade and fold in place into one line you can open to pick again.",
+      "useWhen": [
+        "several models or prompts race on one task and a person keeps one result",
+        "comparing approaches to one agent task as they run, then choosing",
+        "a pick that must stay reversible: undo or choose another attempt"
+      ],
+      "doNotUseWhen": [
+        "rewinding one run and retrying from a step — AgentCheckpoints",
+        "agents handing work to each other in one run — RunLanes",
+        "an A/B test with traffic split and a metric — ExperimentCard",
+        "choosing the model before a run — ModelPicker",
+        "an agent asking the person to choose mid-run — DecisionCard"
+      ],
+      "doNot": [
+        "Do not invent a local AttemptCard, CompareGrid or model race view; this is the piece",
+        "Do not make \"Use this one\" a solid primary; the page keeps its one",
+        "Do not offer \"Use this one\" on running or failed attempts",
+        "Do not show progress as a bar or after an attempt settles",
+        "Do not colour failed attempts with a fill; danger goes on the mark and word only",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "note": "The shared task, e.g. \"Summarise the Q3 churn report\". The h3 that names the section."
+        },
+        "icon": {
+          "type": "KitIcon",
+          "required": false,
+          "note": "Bare Lucide icon before the title, 8 (space.2) from it. No tile."
+        },
+        "attempts": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order, one row each. label is the model or approach; model shows in mono beside it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary is one line: while running pass the live step (\"Reading the report\"), once settled the result or the error; it changes in place (one line while running, up to two after). cost and duration are caller-formatted strings, in mono after the status on the line under the summary. Picked is not a status: it comes from picked / defaultPicked."
+        },
+        "picked": {
+          "type": "string | null",
+          "required": false,
+          "note": "Controlled id of the winner; null for none. Only a done attempt counts; any other id shows no pick."
+        },
+        "defaultPicked": {
+          "type": "string | null",
+          "required": false,
+          "note": "Uncontrolled first pick. Default none."
+        },
+        "onPick": {
+          "type": "function",
+          "required": true,
+          "note": "(id) when \"Use this one\" (KitLabels useThisOne, outline neutral sm, the main action) is pressed on a done attempt; (null) on Undo (KitLabels undo, ghost neutral sm on the winner). After a pick the winner keeps its row and shows a Picked badge (KitLabels attemptPicked); the other rows fade to opacity.400 and fold where they stand, and a ghost \"N other attempts\" line (KitLabels otherAttempts, KitLabels showLess when open) opens them again, each keeping \"Use this one\" to pick again."
+        },
+        "onDiscard": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Discard (KitLabels discard, ghost neutral sm) on done and failed attempts that are not the winner. The caller removes the attempt. Left out, no Discard shows."
+        }
+      }
+    },
+    {
       "id": "citedanswer",
       "group": "component",
       "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",

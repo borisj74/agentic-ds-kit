@@ -81,6 +81,7 @@ import { MessageActionsDoc } from "./MessageActionsDoc";
 import { CitedAnswerDoc } from "./CitedAnswerDoc";
 import { ContextWindowDoc } from "./ContextWindowDoc";
 import { RunCostDoc } from "./RunCostDoc";
+import { ParallelAttemptsDoc } from "./ParallelAttemptsDoc";
 import { ModelPickerDoc } from "./ModelPickerDoc";
 import { AgentSteeringDoc } from "./AgentSteeringDoc";
 import { AutonomyDialDoc } from "./AutonomyDialDoc";
@@ -200,6 +201,7 @@ const TITLES: Record<string, string> = {
   citedanswer: "CitedAnswer",
   contextwindow: "ContextWindow",
   runcost: "RunCost",
+  parallelattempts: "ParallelAttempts",
   modelpicker: "ModelPicker",
   agentsteering: "AgentSteering",
   autonomydial: "AutonomyDial",
@@ -526,6 +528,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "citedanswer") return <CitedAnswerDoc />;
   if (resolved === "contextwindow") return <ContextWindowDoc />;
   if (resolved === "runcost") return <RunCostDoc />;
+  if (resolved === "parallelattempts") return <ParallelAttemptsDoc />;
   if (resolved === "modelpicker") return <ModelPickerDoc />;
   if (resolved === "agentsteering") return <AgentSteeringDoc />;
   if (resolved === "autonomydial") return <AutonomyDialDoc />;

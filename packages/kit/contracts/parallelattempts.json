@@ -1,0 +1,112 @@
+{
+  "id": "parallelattempts",
+  "status": "stable",
+  "level": "organism",
+  "intent": "The same task run by several models or approaches, one row each: watch them race, use the best one, and the others fade and fold in place into one line you can open to pick again.",
+  "useWhen": [
+    "several models or prompts race on one task and a person keeps one result",
+    "comparing approaches to one agent task as they run, then choosing",
+    "a pick that must stay reversible: undo or choose another attempt"
+  ],
+  "doNotUseWhen": [
+    "rewinding one run and retrying from a step — AgentCheckpoints",
+    "agents handing work to each other in one run — RunLanes",
+    "an A/B test with traffic split and a metric — ExperimentCard",
+    "choosing the model before a run — ModelPicker",
+    "an agent asking the person to choose mid-run — DecisionCard"
+  ],
+  "contains": [
+    "badge",
+    "button",
+    "shimmertext"
+  ],
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "note": "The shared task, e.g. \"Summarise the Q3 churn report\". The h3 that names the section."
+    },
+    "icon": {
+      "type": "KitIcon",
+      "required": false,
+      "note": "Bare Lucide icon before the title, 8 (space.2) from it. No tile."
+    },
+    "attempts": {
+      "type": "array",
+      "required": true,
+      "note": "{ id, label, model?, status: \"running\" | \"done\" | \"failed\", progress?, summary?, cost?, duration? }[] in display order, one row each. label is the model or approach; model shows in mono beside it. progress (0–100) shows as text (\"62%\") beside Running, never a bar. summary is one line: while running pass the live step (\"Reading the report\"), once settled the result or the error; it changes in place (one line while running, up to two after). cost and duration are caller-formatted strings, in mono after the status on the line under the summary. Picked is not a status: it comes from picked / defaultPicked."
+    },
+    "picked": {
+      "type": "string | null",
+      "required": false,
+      "note": "Controlled id of the winner; null for none. Only a done attempt counts; any other id shows no pick."
+    },
+    "defaultPicked": {
+      "type": "string | null",
+      "required": false,
+      "note": "Uncontrolled first pick. Default none."
+    },
+    "onPick": {
+      "type": "function",
+      "required": true,
+      "note": "(id) when \"Use this one\" (KitLabels useThisOne, outline neutral sm, the main action) is pressed on a done attempt; (null) on Undo (KitLabels undo, ghost neutral sm on the winner). After a pick the winner keeps its row and shows a Picked badge (KitLabels attemptPicked); the other rows fade to opacity.400 and fold where they stand, and a ghost \"N other attempts\" line (KitLabels otherAttempts, KitLabels showLess when open) opens them again, each keeping \"Use this one\" to pick again."
+    },
+    "onDiscard": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Discard (KitLabels discard, ghost neutral sm) on done and failed attempts that are not the winner. The caller removes the attempt. Left out, no Discard shows."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "tokens": [
+    "surface.card",
+    "border.faint",
+    "border.strong",
+    "shadow.xs",
+    "radius.surfaceMd",
+    "radius.surfaceSm",
+    "text.fg",
+    "text.fgMuted",
+    "text.fgSubtle",
+    "status.dangerText",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.weight.heading",
+    "type.weight.label",
+    "type.family.mono",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "opacity.400",
+    "motion.enter",
+    "motion.exit",
+    "motion.duration.300"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby the h3 title; the attempts are a list, one row each, and each item is labelled by its h4 attempt label",
+      "status is a word with an icon (Running, Done, Failed from KitLabels running, runDone, runFailed), never colour alone; marks are aria-hidden",
+      "\"Use this one\" and Discard are named with their attempt through aria-labelledby, e.g. \"Use this one Opus 5.5\"",
+      "the \"N other attempts\" line is a button with aria-expanded and aria-controls naming the folded rows; a folded row is hidden from the accessibility tree and the tab order",
+      "after a pick focus moves to the winner's Undo; after Undo it returns to that attempt's \"Use this one\"",
+      "one polite role=status live region announces only an attempt finishing (\"Opus 5.5: Done\"), failing (\"…: Failed\") and being picked (\"…: Picked\"), on live changes; never on first load, progress, the first mark or Undo",
+      "motion only on live changes, never on first load: Running shimmers, a finished attempt draws its check (.strokeDraw), the first to finish gets a quiet First badge (KitLabels attemptFirst) that fades in and gives way to Picked if it wins, and on a pick the winner stays put while the other rows fade to opacity.400 and fold in place with the shared glide. prefers-reduced-motion keeps every state change plain"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local AttemptCard, CompareGrid or model race view; this is the piece",
+    "Do not make \"Use this one\" a solid primary; the page keeps its one",
+    "Do not offer \"Use this one\" on running or failed attempts",
+    "Do not show progress as a bar or after an attempt settles",
+    "Do not colour failed attempts with a fill; danger goes on the mark and word only",
+    "Do not use raw hex"
+  ],
+  "snippet": "<ParallelAttempts title=\"Summarise the Q3 churn report\" icon=\"FileText\" attempts={[{ id: \"opus\", label: \"Opus 5.5\", model: \"claude-opus-5-5\", status: \"done\", summary: \"Churn rose 2 points, driven by annual plans.\", cost: \"$0.42\", duration: \"0:48\" }, { id: \"sonnet\", label: \"Sonnet 5.5\", model: \"claude-sonnet-5-5\", status: \"running\", progress: 62 }]} onPick={setPicked} onDiscard={discard} />"
+}

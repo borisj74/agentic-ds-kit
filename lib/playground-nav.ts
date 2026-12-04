@@ -66,6 +66,7 @@ export const COMPONENT_ITEMS = [
   "contextmenu",
   "contextwindow",
   "runcost",
+  "parallelattempts",
   "conveyor",
   "count",
   "delta",
@@ -201,6 +202,7 @@ export function componentLabel(id: string): string {
   if (id === "modelpicker") return "ModelPicker";
   if (id === "contextwindow") return "ContextWindow";
   if (id === "runcost") return "RunCost";
+  if (id === "parallelattempts") return "ParallelAttempts";
   if (id === "citedanswer") return "CitedAnswer";
   if (id === "messageactions") return "MessageActions";
   if (id === "inlinediff") return "InlineDiff";
@@ -295,7 +297,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
+    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",
