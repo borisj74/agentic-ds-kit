@@ -96,7 +96,7 @@ export function Section({
           {icon ? (
             <div className={styles.lead}>
               <span className={styles.iconTile} aria-hidden="true">
-                <LucideByName name={icon} size={20} className={styles.glyph} />
+                <LucideByName name={icon} size={16} className={styles.glyph} />
               </span>
               {heading}
             </div>

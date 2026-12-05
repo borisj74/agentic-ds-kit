@@ -100,7 +100,6 @@
     "radius.surfaceMd",
     "type.family.heading",
     "type.family.mono",
-    "type.size.body",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.heading",
@@ -108,7 +107,6 @@
     "layout.gutter.md",
     "motion.fast",
     "action.selectedBorder",
-    "type.size.uiMd",
     "border.widthThin"
   ],
   "a11y": {

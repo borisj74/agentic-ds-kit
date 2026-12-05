@@ -123,7 +123,7 @@ function Subgroup({ item }: { item: DocsNavItem }) {
         )}
         <ChevronRight
           className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
-          size={14}
+          size={16}
           strokeWidth={ICON_STROKE}
           aria-hidden
         />
@@ -184,7 +184,7 @@ function NavGroup({
         ) : (
           <span className={styles.groupLabel}>{group.label}</span>
         )}
-        <ChevronRight className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} size={14} strokeWidth={ICON_STROKE} aria-hidden />
+        <ChevronRight className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} size={16} strokeWidth={ICON_STROKE} aria-hidden />
       </button>
       <div className={styles.accordion} id={groupId} aria-hidden={!open} inert={open ? undefined : true}>
         <div className={styles.accordionInner}>

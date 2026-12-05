@@ -217,7 +217,7 @@ export function MultiSelect({
                 >
                   {option.label}
                   <span className={styles.check} aria-hidden>
-                    {isSelected ? <Check size={14} strokeWidth={ICON_STROKE} /> : null}
+                    {isSelected ? <Check size={16} strokeWidth={ICON_STROKE} /> : null}
                   </span>
                 </li>
               );

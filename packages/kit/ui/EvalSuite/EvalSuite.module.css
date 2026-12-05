@@ -27,9 +27,9 @@
 .title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--type-size-ui-md);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-ui-md);
+  line-height: var(--type-line-body-sm);
   color: var(--text-fg);
 }
 

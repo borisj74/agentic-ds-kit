@@ -24,12 +24,12 @@
     "icon": {
       "type": "KitIcon",
       "required": false,
-      "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 20px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
+      "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
     },
     "title": {
       "type": "string",
       "required": false,
-      "note": "18/24 at heading weight: the middle of three title sizes (page 24, section 18, card 16)."
+      "note": "18/24 at heading weight: the middle of three title sizes (page 24, section 18, card 14)."
     },
     "count": {
       "type": "number",
@@ -144,7 +144,7 @@
     "Do not embed one-off metric flex rows \u2014 use Scoreboard",
     "Actions must be kit Buttons",
     "Do not compose Accordion or Collapsible for page sections \u2014 Section owns collapse",
-    "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 16"
+    "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 14"
   ],
   "snippet": "<Section title=\"Recent activity\" description=\"Last 30 days\"><Table ... /></Section>",
   "contains": [

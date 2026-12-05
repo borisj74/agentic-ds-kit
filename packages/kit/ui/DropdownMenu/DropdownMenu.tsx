@@ -1121,7 +1121,7 @@ export function DropdownMenu({
           }}
         >
           {hasLabel ? trigger : null}
-          <LucideByName name="ChevronDown" size={14} className={styles.navChevron} />
+          <LucideByName name="ChevronDown" size={16} className={styles.navChevron} />
         </button>
       ) : hasLabel ? (
         <Button

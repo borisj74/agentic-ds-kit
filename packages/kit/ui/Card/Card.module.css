@@ -68,21 +68,16 @@
   display: flex;
 }
 
-/* Card is the smallest of three title sizes: page 24, section 18, card 16. */
+/* Card is the smallest of three title sizes: page 24, section 18, card 14 at weight 550, the same as the agent cards. */
 .title {
   margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-size: var(--type-size-ui-md);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
-  line-height: var(--type-line-ui-md);
+  line-height: var(--type-line-body-sm);
   color: var(--text-primary);
-}
-
-.sm .title {
-  font-size: var(--type-size-body);
-  line-height: var(--type-line-body);
 }
 
 .description {

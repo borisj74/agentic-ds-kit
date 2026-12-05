@@ -15,7 +15,7 @@
 .grid {
   stroke: var(--border-faint);
   stroke-opacity: var(--opacity-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
@@ -27,7 +27,7 @@
 /* Without a grid only the baseline stays, as a hairline. No value-axis rule. */
 .axis {
   stroke: var(--border-faint);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
