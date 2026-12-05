@@ -5,6 +5,8 @@
   /* Docs preview frames. Docs app only, not kit tokens: a phone, a card, and the full canvas. */
   --docs-frame-sm: 390px;
   --docs-frame-md: 480px;
+  /* Space each side of a full-frame demo, so it never touches the showcase edge. */
+  --docs-frame-full-inset: var(--space-6);
 }
 
 *,

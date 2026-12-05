@@ -33,6 +33,7 @@ const actions = { onDownload: noop, onSend: noop, onIssue: noop, onRecordPayment
 export function InvoiceDocumentDoc() {
   return (
     <AgentDocFrame
+      frame="full"
       id="invoicedocument"
       name="InvoiceDocument"
       lede="A document view for an invoice or a credit note, not a PDF engine."

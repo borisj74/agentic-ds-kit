@@ -218,6 +218,18 @@
   max-width: min(var(--docs-frame-md), 100%);
 }
 
+/* Full frame: the canvas less --docs-frame-full-inset each side. max-width, not padding, since
+   frameFull often sits on the component itself. On a canvas no wider than the 390 frame (a phone)
+   the inset gives way, so wide demos keep the room they need. Inside a 390 or 480 frame it fills
+   that frame. */
+.frameFull {
+  max-width: max(calc(100% - 2 * var(--docs-frame-full-inset)), min(var(--docs-frame-sm), 100%));
+}
+
+:where(.frameSm, .frameMd) .frameFull {
+  max-width: 100%;
+}
+
 .docs {
   display: grid;
   gap: var(--space-6);

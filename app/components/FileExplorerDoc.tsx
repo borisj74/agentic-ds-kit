@@ -93,6 +93,7 @@ export function FileExplorerDoc() {
   const demo = usePlayThrough();
   return (
     <AgentDocFrame
+      frame="md"
       id="fileexplorer"
       name="FileExplorer"
       lede="The project's files with every one the agent touched marked M, A or D, so people find its work without opening every folder."

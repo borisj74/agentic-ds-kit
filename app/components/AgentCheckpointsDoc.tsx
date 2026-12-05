@@ -179,10 +179,10 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     code: `<AgentCheckpoints title="Weekly invoice digest" attempts={[]} />`,
     render: (
       <div className={agentDoc.stack}>
-        <div className={styles.frameFull}>
+        <div className={styles.frameMd}>
           <AgentCheckpoints title="Weekly invoice digest" icon="GitCommitVertical" tag="example" attempts={[]} />
         </div>
-        <div className={styles.frameFull}>
+        <div className={styles.frameMd}>
           <AgentCheckpoints
             title="Weekly invoice digest"
             icon="GitCommitVertical"

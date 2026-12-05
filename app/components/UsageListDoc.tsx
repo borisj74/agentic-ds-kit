@@ -74,7 +74,7 @@ export function UsageListDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.frameFull}>
+                <div className={styles.frameMd}>
                   <Card title="Plan usage">
                     <UsageList label="Plan usage" items={PLAN} />
                   </Card>
@@ -100,7 +100,7 @@ export function UsageListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Over the limit</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.frameFull}>
+                <div className={styles.frameMd}>
                   <Card title="Invoices">
                     <UsageList label="Usage" items={OVER} />
                   </Card>
@@ -117,7 +117,7 @@ export function UsageListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Under every limit</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.frameFull}>
+                <div className={styles.frameMd}>
                   <Card title="Workspace usage">
                     <UsageList label="Workspace usage" items={UNDER} />
                   </Card>

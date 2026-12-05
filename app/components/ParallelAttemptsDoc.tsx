@@ -144,6 +144,7 @@ export function ParallelAttemptsDoc() {
   const demo = useRaceDemo();
   return (
     <AgentDocFrame
+      frame="full"
       id="parallelattempts"
       name="ParallelAttempts"
       lede="Several models or approaches on one task, one row each. Keep the best one."

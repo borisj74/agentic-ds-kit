@@ -148,6 +148,7 @@ export function ToolConnectionsDoc() {
   const demo = usePlayThrough();
   return (
     <AgentDocFrame
+      frame="md"
       id="toolconnections"
       name="ToolConnections"
       lede="The agent's tools in one flat list. Set each to Off, Ask or Allow, and fix the ones that break."
