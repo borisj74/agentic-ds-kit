@@ -469,8 +469,7 @@
   line-height: var(--type-line-ui-lg);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg);
-  /* A value too wide for a narrow cell breaks rather than spilling past the divider. */
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 /* Sub-agent tree */
