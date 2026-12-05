@@ -193,7 +193,7 @@ function LastRunCell({ agent }: { agent: AgentsListAgent }) {
     <span className={styles.lastRun}>
       <span>{agent.lastRun.when}</span>
       <span className={cx(styles.result, styles[result.tone])}>
-        <LucideByName name={result.icon} size={14} />
+        <LucideByName name={result.icon} size={16} />
         {result.label}
       </span>
     </span>

@@ -21,7 +21,7 @@
     "title": {
       "type": "string",
       "required": false,
-      "note": "Header, 18px at heading weight. Omit for body only."
+      "note": "Header, 14px (label) at heading weight. Omit for body only."
     },
     "content": {
       "type": "string",

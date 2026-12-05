@@ -31,7 +31,7 @@
     "title": {
       "type": "string",
       "required": true,
-      "note": "24/32 at heading weight: the largest of three title sizes (page 24, section 18, card 16)."
+      "note": "24/32 at heading weight: the largest of three title sizes (page 24, section 18, card 14)."
     },
     "subtitle": {
       "type": "string | node",

@@ -156,7 +156,7 @@ export function SetupGuide({
             />
           ) : complete ? (
             <div className={styles.complete} role="status">
-              <CircleCheck size={24} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.completeIcon} />
+              <CircleCheck size={20} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.completeIcon} />
               <p className={styles.completeTitle}>You’re all set</p>
               <p className={styles.completeBody}>Every setup task is done. This guide will hide itself tomorrow.</p>
               {onComplete ? (

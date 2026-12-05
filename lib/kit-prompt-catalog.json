@@ -4452,7 +4452,7 @@
         "title": {
           "type": "string",
           "required": false,
-          "note": "Header, 18px at heading weight. Omit for body only."
+          "note": "Header, 14px (label) at heading weight. Omit for body only."
         },
         "content": {
           "type": "string",
@@ -4692,7 +4692,7 @@
         "title": {
           "type": "string",
           "required": false,
-          "note": "16/24 at heading weight in both sizes: the smallest of three title sizes (page 24, section 18, card 16)."
+          "note": "14/20 at heading weight (550) in both sizes: the smallest of three title sizes (page 24, section 18, card 14), the same as the agent cards."
         },
         "headingLevel": {
           "type": "enum",
@@ -4721,7 +4721,7 @@
             "md"
           ],
           "default": "md",
-          "note": "sm = compact padding (space.4); md = space.6. Both use the 16/24 card title (md type.size.uiMd / type.line.uiMd, sm type.size.body); only padding differs. The footer's block padding is space.4 on md and space.3 on sm. Size never sets width: the card fills its container, so width comes from the layout (wrap it, e.g. max-width 24rem, for a narrow tile)."
+          "note": "sm = compact padding (space.4); md = space.6. Both use the 14/20 card title (type.size.bodySm / type.line.bodySm at type.weight.heading); only padding differs. The footer's block padding is space.4 on md and space.3 on sm. Size never sets width: the card fills its container, so width comes from the layout (wrap it, e.g. max-width 24rem, for a narrow tile)."
         },
         "headerAction": {
           "type": "object | array",
@@ -7628,7 +7628,7 @@
         "title": {
           "type": "string",
           "required": true,
-          "note": "24/32 at heading weight: the largest of three title sizes (page 24, section 18, card 16)."
+          "note": "24/32 at heading weight: the largest of three title sizes (page 24, section 18, card 14)."
         },
         "subtitle": {
           "type": "string | node",
@@ -8180,7 +8180,7 @@
         "Do not embed one-off metric flex rows — use Scoreboard",
         "Actions must be kit Buttons",
         "Do not compose Accordion or Collapsible for page sections — Section owns collapse",
-        "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 16"
+        "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 14"
       ],
       "props": {
         "eyebrow": {
@@ -8191,12 +8191,12 @@
         "icon": {
           "type": "KitIcon",
           "required": false,
-          "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 20px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
+          "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
         },
         "title": {
           "type": "string",
           "required": false,
-          "note": "18/24 at heading weight: the middle of three title sizes (page 24, section 18, card 16)."
+          "note": "18/24 at heading weight: the middle of three title sizes (page 24, section 18, card 14)."
         },
         "count": {
           "type": "number",

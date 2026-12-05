@@ -116,7 +116,7 @@ function Who({ agent, arrow = false }: { agent?: RunHandoffsAgent; arrow?: boole
   if (!agent) return null;
   return (
     <span className={styles.who}>
-      {arrow ? <ChevronRight className={styles.arrow} size={14} aria-hidden="true" /> : null}
+      {arrow ? <ChevronRight className={styles.arrow} size={16} aria-hidden="true" /> : null}
       {agent.person ? (
         <Avatar name={agent.name} src={agent.person.src} initials={agent.person.initials} size="xs" />
       ) : (

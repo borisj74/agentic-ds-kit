@@ -200,7 +200,7 @@
 .gridLine {
   stroke: var(--border-faint);
   stroke-opacity: var(--opacity-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
 }
 
 .areaStopTop {
@@ -216,7 +216,7 @@
 .dataLine {
   fill: none;
   stroke: var(--chart-1);
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   stroke-linecap: butt;
   stroke-linejoin: miter;
 }
@@ -232,7 +232,7 @@
 /* text.muted, as in LineChart: the guide must stay visible on dark cards. */
 .referenceLine {
   stroke: var(--text-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 

@@ -46,7 +46,7 @@ export function Alert({
       className={cx(styles.alert, styles[variant], styles[placement], hasMeta && styles.withMeta, className)}
       role={role}
     >
-      <Icon className={styles.icon} size={18} strokeWidth={ICON_STROKE} aria-hidden />
+      <Icon className={styles.icon} size={16} strokeWidth={ICON_STROKE} aria-hidden />
       <div className={styles.copy}>
         {hasMeta ? (
           <div className={styles.meta}>

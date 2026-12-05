@@ -36,7 +36,7 @@ function Item({
   const word = item.status === "running" ? null : <span className={styles.srOnly}>{STATUS_TEXT[item.status]}, </span>;
   const body = (
     <>
-      <Icon size={14} strokeWidth={ICON_STROKE} className={cx(styles.icon, draw && item.status === "failed" && motion.strokeDraw)} aria-hidden="true" />
+      <Icon size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, draw && item.status === "failed" && motion.strokeDraw)} aria-hidden="true" />
       <span className={styles.text}>
         <span className={styles.name}>{item.name}</span>
         {/* No activity: the word stays for screen readers, with no empty visible line under the name. */}

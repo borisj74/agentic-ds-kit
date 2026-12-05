@@ -61,7 +61,7 @@ export function AgentSteering({
   const header = (
     <header className={styles.header}>
       <span className={styles.agentIcon} aria-hidden="true">
-        <Bot size={14} strokeWidth={ICON_STROKE} />
+        <Bot size={16} strokeWidth={ICON_STROKE} />
       </span>
       <div className={styles.heading}>
         <h3 id={nameId} className={styles.name}>

@@ -624,7 +624,7 @@ export function ListView({
                 onClick={() => toggleGroup(group.id)}
               >
                 <span className={styles.groupTwist} aria-hidden>
-                  <LucideByName name="ChevronRight" size={14} className={styles.groupTwistIcon} />
+                  <LucideByName name="ChevronRight" size={16} className={styles.groupTwistIcon} />
                 </span>
                 <span className={styles.groupLabel}>{group.label}</span>
                 {group.total ? <span className={styles.groupTotal}>{group.total}</span> : null}

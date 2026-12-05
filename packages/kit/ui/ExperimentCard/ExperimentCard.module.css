@@ -30,10 +30,10 @@
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font-size: var(--type-size-ui-md);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
-  line-height: var(--type-line-ui-md);
+  line-height: var(--type-line-body-sm);
   color: var(--text-fg);
 }
 

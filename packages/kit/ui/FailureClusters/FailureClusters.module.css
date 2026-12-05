@@ -16,12 +16,13 @@
   min-width: 0;
 }
 
+/* Block title: a section that holds rows and a table, so 18 like the other blocks. */
 .title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--type-size-ui-md);
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-ui-md);
+  line-height: var(--type-line-ui-lg);
   color: var(--text-fg);
 }
 
@@ -152,12 +153,13 @@
   min-width: 0;
 }
 
+/* The selected cause: 14, one step under the 18 block title. */
 .detailTitle {
   margin: 0;
-  font-size: var(--type-size-body);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
-  line-height: var(--type-line-ui-sm);
+  line-height: var(--type-line-body-sm);
   color: var(--text-fg);
   overflow-wrap: anywhere;
 }

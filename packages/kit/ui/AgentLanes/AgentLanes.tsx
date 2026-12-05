@@ -326,7 +326,7 @@ export function AgentLanes({
                     </button>
                   ) : null}
                   <button type="button" className={styles.popClose} aria-label="Close" onClick={close}>
-                    <X size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                    <X size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
                   </button>
                 </p>
                 {open.summary?.length ? (

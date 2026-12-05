@@ -130,7 +130,7 @@ export function Card({
               <div className={styles.lead}>
                 {icon ? (
                   <span className={styles.iconTile} aria-hidden="true">
-                    <LucideByName name={icon} size={14} className={styles.glyph} />
+                    <LucideByName name={icon} size={16} className={styles.glyph} />
                   </span>
                 ) : null}
                 {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}

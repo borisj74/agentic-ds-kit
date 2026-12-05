@@ -233,11 +233,11 @@ export function AgentMonitor({
               <li key={step.id} className={styles.toolCell}>
                 {openOn ? (
                   <button type="button" className={styles.tool} aria-label={`${step.tool}. Opens ${name}`} onClick={() => openOn(step.id)}>
-                    <LucideByName name={icon} size={14} />
+                    <LucideByName name={icon} size={16} />
                   </button>
                 ) : (
                   <span className={styles.tool} role="img" aria-label={step.tool}>
-                    <LucideByName name={icon} size={14} />
+                    <LucideByName name={icon} size={16} />
                   </span>
                 )}
               </li>

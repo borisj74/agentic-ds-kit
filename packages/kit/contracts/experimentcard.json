@@ -121,8 +121,7 @@
     "status.dangerSubtle",
     "status.dangerText",
     "primary.subtleStrong",
-    "motion.duration200",
-    "type.size.uiMd"
+    "motion.duration200"
   ],
   "a11y": {
     "element": "article",

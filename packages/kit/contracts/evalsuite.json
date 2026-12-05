@@ -132,7 +132,7 @@
     "type.weight.label",
     "layout.gutter.md",
     "layout.gutter.sm",
-    "type.size.uiMd"
+    "type.size.uiLg"
   ],
   "a11y": {
     "element": "section",

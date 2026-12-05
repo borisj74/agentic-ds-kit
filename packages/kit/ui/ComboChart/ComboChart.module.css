@@ -15,7 +15,7 @@
 .grid {
   stroke: var(--border-faint);
   stroke-opacity: var(--opacity-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
@@ -38,12 +38,12 @@
 /* Stacked segments: a hairline in the card colour keeps neighbouring segments apart. */
 .barStacked {
   stroke: var(--surface-card);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
 }
 
 .line {
   fill: none;
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   stroke-linecap: square;
   stroke-linejoin: miter;
   pointer-events: none;
@@ -56,7 +56,7 @@
 
 .dot {
   stroke: var(--surface-card);
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   pointer-events: none;
 }
 

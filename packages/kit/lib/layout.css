@@ -367,7 +367,8 @@
 }
 
 /* Lucide icons. Presentation attributes lose to this, so consumers match the token.
-   .kit-icon-strong wins for tiny marks (Checkbox). Chart, Progress, Meter, and
+   .kit-icon-strong stays for consumers' tiny marks; kit icons, Checkbox included,
+   use --icon-stroke. Chart, Progress, Meter, and
    PieChart strokes are data lines and are not .lucide icons. */
 .kit-icon,
 svg.lucide {

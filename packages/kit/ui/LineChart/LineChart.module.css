@@ -15,7 +15,7 @@
 .grid {
   stroke: var(--border-faint);
   stroke-opacity: var(--opacity-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
@@ -27,14 +27,14 @@
 /* Without a grid only the baseline stays, as a hairline. No value-axis rule. */
 .axis {
   stroke: var(--border-faint);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
 
 .crosshair {
   stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   pointer-events: none;
 }
 
@@ -71,7 +71,7 @@
 /* Square ends and mitred joins: the line reads as data, not a drawn stroke. */
 .line {
   fill: none;
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   stroke-linecap: square;
   stroke-linejoin: miter;
   pointer-events: none;
@@ -98,7 +98,7 @@
 .referenceLine {
   /* text.muted, not a border token: the guide must stay visible on dark cards. */
   stroke: var(--text-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 
@@ -114,7 +114,7 @@
 .highlightDot {
   fill: var(--fill-brand);
   stroke: var(--surface-card);
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   pointer-events: none;
 }
 
@@ -129,7 +129,7 @@
 
 .dot {
   stroke: var(--surface-card);
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   pointer-events: none;
 }
 
@@ -185,7 +185,7 @@
 
 .stripZero {
   stroke: var(--border-faint);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
 }
 

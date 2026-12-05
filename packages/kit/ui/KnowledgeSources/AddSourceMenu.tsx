@@ -251,7 +251,7 @@ export function AddSourceMenu({
                 <span className={styles.menuLabel}>{row.label}</span>
                 {row.detail ? <span className={styles.menuDetail}>{row.detail}</span> : null}
               </span>
-              {row.step ? <ChevronRight aria-hidden="true" size={14} strokeWidth={ICON_STROKE} className={styles.menuChevron} /> : null}
+              {row.step ? <ChevronRight aria-hidden="true" size={16} strokeWidth={ICON_STROKE} className={styles.menuChevron} /> : null}
             </button>
           );
         })}

@@ -15,7 +15,7 @@
 .grid {
   stroke: var(--border-faint);
   stroke-opacity: var(--opacity-muted);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
@@ -47,7 +47,7 @@
 .dot {
   fill-opacity: 0.8;
   stroke: var(--surface-card);
-  stroke-width: 1;
+  stroke-width: var(--border-width-thin);
   pointer-events: none;
   transition: opacity var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
@@ -60,7 +60,7 @@
 .ring {
   fill: none;
   stroke: var(--focus-ring);
-  stroke-width: 2;
+  stroke-width: var(--border-width-medium);
   pointer-events: none;
 }
 

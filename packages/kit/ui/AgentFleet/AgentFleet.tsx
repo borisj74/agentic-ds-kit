@@ -265,7 +265,7 @@ function ExpandedCard({
             aria-label={`Collapse ${agent.name}`}
             onClick={onClose}
           >
-            <Minimize2 size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <Minimize2 size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
           </button>
         ) : null}
       </header>

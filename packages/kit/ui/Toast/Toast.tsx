@@ -210,7 +210,7 @@ function ToastCard({
           </span>
         ) : (
           <span className={styles.icon}>
-            {icon ? <LucideByName name={icon} size={20} /> : <Icon aria-hidden="true" size={20} strokeWidth={ICON_STROKE} />}
+            {icon ? <LucideByName name={icon} size={16} /> : <Icon aria-hidden="true" size={16} strokeWidth={ICON_STROKE} />}
           </span>
         )}
         <div className={styles.content}>

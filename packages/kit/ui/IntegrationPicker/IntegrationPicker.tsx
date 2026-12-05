@@ -212,7 +212,7 @@ export function IntegrationPicker({
             <div className={styles.detail}>
               <div className={styles.identity}>
                 <span className={styles.detailLogo} aria-hidden="true">
-                  <LucideByName name={selected.icon ?? "Plug"} size={20} />
+                  <LucideByName name={selected.icon ?? "Plug"} size={16} />
                 </span>
                 <Badge tone={drawer.tone} size="sm" appearance="soft">
                   {drawer.label}

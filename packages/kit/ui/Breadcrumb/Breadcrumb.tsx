@@ -69,7 +69,7 @@ export function Breadcrumb({
                 {separator === "slash" ? (
                   <span className={styles.slash}>/</span>
                 ) : (
-                  <LucideByName name="ChevronRight" size={14} />
+                  <LucideByName name="ChevronRight" size={16} />
                 )}
               </li>
             ) : null;
@@ -77,7 +77,7 @@ export function Breadcrumb({
           if (node.kind === "ellipsis") {
             return [
               <li key={key} className={styles.ellipsis} aria-hidden="true">
-                <LucideByName name="Ellipsis" size={14} />
+                <LucideByName name="Ellipsis" size={16} />
               </li>,
               after,
             ];

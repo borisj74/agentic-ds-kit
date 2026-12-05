@@ -100,7 +100,7 @@ function SourceRowView({ row, arrived, draw, labels, onRetry, onRemove, removeRe
             <Avatar name={source.name} src={source.iconSrc} shape="square" size="sm" />
           ) : (
             <span className={styles.typeTile}>
-              <TypeIcon aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />
+              <TypeIcon aria-hidden="true" size={16} strokeWidth={ICON_STROKE} />
             </span>
           )}
         </span>
