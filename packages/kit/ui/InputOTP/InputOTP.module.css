@@ -70,20 +70,20 @@
 }
 
 .sm .slot {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
   font-size: var(--type-size-caption);
 }
 
 .md .slot {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
   font-size: var(--type-size-body-sm);
 }
 
 .lg .slot {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: calc(var(--space-10) + var(--space-1));
+  height: calc(var(--space-10) + var(--space-1));
   font-size: var(--type-size-body);
 }
 

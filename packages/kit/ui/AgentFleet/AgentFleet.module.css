@@ -55,8 +55,10 @@
 }
 
 .card {
-  gap: var(--space-5);
-  padding: var(--space-6);
+  /* Card sm's frame: 16 padding, 12 gap. */
+  --card-spacing: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--card-spacing);
 }
 
 .compact {
@@ -65,8 +67,9 @@
 }
 
 .expanded {
-  gap: var(--space-5);
-  padding: var(--space-6);
+  --card-spacing: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--card-spacing);
   animation: fleet-open var(--motion-duration-300) var(--motion-ease-out);
 }
 
