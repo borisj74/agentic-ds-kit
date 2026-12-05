@@ -232,15 +232,17 @@ export function ScorecardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <Scorecard
-                  label={MASTER_LABEL}
-                  value={MASTER_VALUE}
-                  delta={MASTER_DELTA}
-                  trend="up"
-                  hint={MASTER_HINT}
-                  badge={MASTER_BADGE}
-                  size="md"
-                />
+                <div className={styles.frameSm}>
+                  <Scorecard
+                    label={MASTER_LABEL}
+                    value={MASTER_VALUE}
+                    delta={MASTER_DELTA}
+                    trend="up"
+                    hint={MASTER_HINT}
+                    badge={MASTER_BADGE}
+                    size="md"
+                  />
+                </div>
               </div>
             </div>
             <DocNotes>
@@ -259,7 +261,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   {SIZES.map((step) => (
                     <Scorecard
                       key={step}
@@ -312,7 +314,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Metric card</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   {METRIC_CARDS.map(({ id, ...card }) => (
                     <Scorecard key={id} {...card} />
                   ))}
@@ -351,7 +353,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Footer and line styles</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   <Scorecard
                     label="Revenue"
                     value="$48.2k"
@@ -419,7 +421,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Trends</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   <Scorecard
                     label="Conversion"
                     value="3.6%"
@@ -460,7 +462,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Delta tone</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   <Scorecard label="Overdue" value="$12.4k" delta="3 urgent" deltaTone="warning" hint="due this week" />
                   <Scorecard label="Disputes" value="2" delta="+1" trend="up" deltaTone="danger" hint="vs last week" />
                   <Scorecard label="Collected" value="$84.1k" delta="+6.2%" trend="up" hint="vs last month" />
@@ -487,7 +489,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Good direction</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={`layout-metrics ${styles.frameFull}`}>
                   <Scorecard label="Pass rate" value="91.7%" delta="+6.3 pts" trend="up" goodWhen="up" hint="vs v2 85.4%" />
                   <Scorecard label="Average cost per case" value="$0.021" delta="+17%" trend="up" goodWhen="down" hint="vs v2 $0.018" />
                   <Scorecard label="p50 latency" value="1.8 s" delta="−14%" trend="down" goodWhen="down" hint="vs v2 2.1 s" />
@@ -511,7 +513,7 @@ export function ScorecardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Interactive</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow}>
+                <div className={styles.frameSm}>
                   <Scorecard
                     label="Pipeline"
                     value="$192k"

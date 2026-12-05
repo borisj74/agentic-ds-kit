@@ -200,6 +200,10 @@ button.tool:hover {
 
 .meta {
   margin: 0;
+  /* One line, like the run name; the title shows the whole line. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);

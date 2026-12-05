@@ -530,7 +530,7 @@ section + section > .listDay {
 
 .listTime {
   flex: none;
-  width: 11em;
+  width: calc(var(--space-16) * 2 + var(--space-8));
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }

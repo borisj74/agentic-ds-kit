@@ -133,7 +133,7 @@ export function PlanReview(props: PlanReviewProps) {
           onChange={pending ? onStepsChange : undefined}
         />
         <div className={styles.side}>
-          {changes ? <ChangeSummary className={styles.changes} title={changesTitle} period={changesPeriod} items={changes} /> : null}
+          {changes ? <ChangeSummary title={changesTitle} period={changesPeriod} items={changes} /> : null}
           <AutonomyDial
             value={autonomy}
             onValueChange={changeAutonomy}

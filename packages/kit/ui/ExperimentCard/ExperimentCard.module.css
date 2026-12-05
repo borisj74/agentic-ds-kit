@@ -1,11 +1,10 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --experiment-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--experiment-width));
+  width: 100%;
   min-width: 0;
   padding: var(--space-4);
   background-color: var(--bg-surface);

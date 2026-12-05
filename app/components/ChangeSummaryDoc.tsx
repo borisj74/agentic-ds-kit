@@ -33,6 +33,7 @@ const noop = () => {};
 export function ChangeSummaryDoc() {
   return (
     <AgentDocFrame
+      frame="md"
       id="changesummary"
       name="ChangeSummary"
       lede="A compact “what moved” card: a headline sentence, then before → after, a delta and a why per metric."

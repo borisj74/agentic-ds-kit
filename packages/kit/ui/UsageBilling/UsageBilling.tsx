@@ -90,7 +90,7 @@ export function UsageBilling(props: UsageBillingProps) {
       </header>
 
       <div className={cx("layout-split--primary", styles.split)}>
-        <UsageMeter {...allowance} className={styles.meter} onViewUsage={onViewUsage} />
+        <UsageMeter {...allowance} onViewUsage={onViewUsage} />
         <Card title={`${plan.name} plan`} description="Current plan" actions={planActions}>
           <dl className={styles.plan}>
             <div className={styles.price}>

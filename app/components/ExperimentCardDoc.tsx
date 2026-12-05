@@ -41,6 +41,7 @@ export function ExperimentCardDoc() {
           : { variants: DRAFT, dates: "Not started" };
   return (
     <AgentDocFrame
+      frame="md"
       id="experimentcard"
       name="ExperimentCard"
       lede="An A/B or A/B/n experiment: status, traffic split, metric per variant and one decision."

@@ -56,8 +56,9 @@ describe("ApprovalCard compact timers", () => {
     assert.match(label[0], /srOnly/);
   });
 
-  test("description keeps its full text in one element", () => {
+  test("description keeps its full text in one element, with the whole text as its title", () => {
     const out = html({});
-    assert.match(out, new RegExp(`<p id="[^"]+" class="[^"]*_compactDescription_[^"]*">${DESCRIPTION.replace(/[.$]/g, "\\$&")}</p>`));
+    const text = DESCRIPTION.replace(/[.$]/g, "\\$&");
+    assert.match(out, new RegExp(`<p id="[^"]+" class="[^"]*_compactDescription_[^"]*" title="${text}">${text}</p>`));
   });
 });

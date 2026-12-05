@@ -32,6 +32,7 @@ const noop = () => {};
 export function UsageMeterDoc() {
   return (
     <AgentDocFrame
+      frame="md"
       id="usagemeter"
       name="UsageMeter"
       lede="Plan usage and AI credits. Built from Meter, UsageList and BarChart."

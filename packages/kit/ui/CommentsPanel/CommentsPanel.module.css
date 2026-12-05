@@ -14,11 +14,10 @@
 }
 
 .inline {
-  --comments-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(100%, var(--comments-width));
+  width: 100%;
   min-width: 0;
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);

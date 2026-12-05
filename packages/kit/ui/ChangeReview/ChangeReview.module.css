@@ -59,12 +59,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The parts cap their own width (--change-width, --thread-width); in the block they fill
-   their area through those documented knobs. */
-.summary {
-  --change-width: 100%;
-}
-
+/* CommentThread caps itself at --thread-width; in the block it fills its area. */
 .thread {
   --thread-width: 100%;
 }

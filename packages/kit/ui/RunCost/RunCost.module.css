@@ -1,14 +1,13 @@
 /* Card sm's frame, like ContextWindow, so agent cards and kit Cards read as one family. CardFooter
-   reads the two insets. Same custom-width pattern as ContextWindow (--context-width). */
+   reads the two insets. It fills its container. */
 .card {
-  --run-cost-width: 24rem;
   --card-spacing: var(--space-4);
   --card-footer-block: var(--space-3);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--run-cost-width));
+  width: 100%;
   min-width: 0;
   padding: var(--card-spacing);
   background-color: var(--surface-card);

@@ -143,6 +143,11 @@
   max-width: none;
 }
 
+/* The answer's prose keeps a reading length; the parts under it use the full width. */
+.bodyAssistant > .copy {
+  max-width: var(--grid-width-sm);
+}
+
 /* The user's message sits in a soft bubble. */
 .bubble {
   padding: var(--space-2) var(--space-3);

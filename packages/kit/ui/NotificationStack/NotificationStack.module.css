@@ -42,12 +42,12 @@
 }
 
 .panel {
-  /* D: the bell Popover is 24rem wide. */
+  /* The bell Popover is 24rem wide; inline, the panel fills its container. */
   --notifications-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(100%, var(--notifications-width));
+  width: 100%;
   min-width: 0;
   font-family: var(--font-sans);
 }

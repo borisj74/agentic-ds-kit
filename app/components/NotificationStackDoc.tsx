@@ -19,6 +19,7 @@ export function NotificationStackDoc() {
   const markRead = (id: string) => setItems((current) => current.map((item) => (item.id === id ? { ...item, read: true } : item)));
   return (
     <AgentDocFrame
+      frame="sm"
       id="notificationstack"
       name="NotificationStack"
       lede="The durable in-app inbox: a bell with the unread count and a 24rem popover list. Below 40rem it opens as a full-height Drawer with the same rows."

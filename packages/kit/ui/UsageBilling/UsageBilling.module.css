@@ -41,11 +41,6 @@
   min-width: 0;
 }
 
-/* UsageMeter caps itself at --usage-width (25rem); in the block it fills its column. */
-.split > .meter {
-  --usage-width: 100%;
-}
-
 .plan {
   display: grid;
   gap: var(--space-stack-md);

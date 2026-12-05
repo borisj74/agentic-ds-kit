@@ -40,7 +40,6 @@
 
 .search {
   flex: 1 1 calc(var(--space-16) * 4);
-  max-width: calc(var(--space-16) * 6);
   min-width: 0;
 }
 
@@ -52,7 +51,6 @@
 @media (width < 40rem) {
   .search {
     flex-basis: 100%;
-    max-width: none;
   }
 }
 

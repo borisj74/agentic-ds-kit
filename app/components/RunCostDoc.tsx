@@ -77,6 +77,7 @@ export function RunCostDoc() {
   const { state } = demo;
   return (
     <AgentDocFrame
+      frame="md"
       id="runcost"
       name="RunCost"
       lede="What one agent run is costing as it goes. Not plan usage. Not ContextWindow."

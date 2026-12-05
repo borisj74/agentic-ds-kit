@@ -22,10 +22,11 @@ export function CommentsPanelDoc() {
   };
   return (
     <AgentDocFrame
+      frame="sm"
       id="commentspanel"
       name="CommentsPanel"
       lede="A side panel hosting a page's comment threads."
-      summary="The button opens the Drawer; the inline panel below works the same and docks beside a page at 24rem. Open a thread, Resolve it, or go back to All threads. On a phone, Close, Back and Resolve grow to md (36)."
+      summary="The button opens the Drawer; the inline panel below works the same and docks beside a page; the page sets its width. Open a thread, Resolve it, or go back to All threads. On a phone, Close, Back and Resolve grow to md (36)."
       preview={
         <div className={agentDoc.stack}>
           <CommentsPanel threads={threads} open={open} onOpenChange={setOpen} selectedId={selected} onSelect={setSelected} onResolve={resolve}>
