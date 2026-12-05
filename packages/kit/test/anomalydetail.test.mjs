@@ -1,6 +1,6 @@
 /**
  * AnomalyDetail: header with status and severity in words, What happened chart and impact,
- * likely cause with confidence in words, evidence, ruled-out causes, one solid primary and the
+ * likely cause with confidence in words, evidence, ruled-out causes, Review fix outline neutral, Not the cause ghost neutral, and the
  * labels. Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
@@ -82,12 +82,16 @@ describe("AnomalyDetail render", () => {
     assert.ok(!html.includes("Fifth figure"));
   });
 
-  test("the cause has confidence in words, Review fix as the one solid primary and Not the cause", () => {
+  test("the cause has confidence in words, Review fix outline neutral md, Not the cause ghost neutral md, no solid primary", () => {
     const html = render({ cause, agent: "Usage watcher" });
     for (const text of ["Likely cause · Usage watcher", "The collector still signs with the old key", "High confidence · 91%", "5 sources", "Review fix", "Not the cause"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.equal(solidPrimaries(html), 1);
+    assert.equal(solidPrimaries(html), 0);
+    assert.match(html, /<button[^>]*class="[^"]*_outline_[^"]*_neutral_[^"]*"[^>]*><span>Review fix<\/span>/, "Review fix is outline neutral");
+    assert.match(html, /<button[^>]*class="[^"]*_ghost_[^"]*_neutral_[^"]*"[^>]*><span>Not the cause<\/span>/, "Not the cause is ghost neutral");
+    assert.match(html, /<button[^>]*class="[^"]*_md_[^"]*"[^>]*><span>Review fix<\/span>/, "Review fix is md, the Card footer size");
+    assert.ok(html.indexOf("Not the cause") < html.indexOf("Review fix"), "Review fix is last");
   });
 
   test("anything but open hides the actions", () => {

@@ -7,7 +7,7 @@ export const anomalyDetailDoc: BlockDoc = {
   name: "AnomalyDetail",
   contract,
   lead:
-    "One metric anomaly an agent flagged, so a person understands it before anything is fixed. What happened leads, as a chart with the impact in figures; the likely cause follows with the agent's confidence in words. Beside them sit the evidence in time order and the causes the agent checked and ruled out. Review fix hands off to the fix itself, in PlanReview or ApprovalCard.",
+    "One metric anomaly an agent flagged, so a person understands it before anything is fixed. It shows what happened, the likely cause with the agent's confidence, and the evidence and causes ruled out beside them.",
   usage: `import { AnomalyDetail } from "agentic-ds-kit";
 
 export function AnomalyPage({ anomaly }) {

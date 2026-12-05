@@ -76,9 +76,9 @@ export interface AnomalyDetailProps extends Omit<ComponentPropsWithoutRef<"secti
   alternatives?: AnomalyAlternative[];
   /** Which agent flagged it, e.g. "Usage watcher". Joins the cause eyebrow. */
   agent?: string;
-  /** Review fix: the view's one solid primary. Open status with a cause only. */
+  /** Review fix: outline neutral md, last in the cause card footer. Open status with a cause only. */
   onReviewFix?: () => void;
-  /** Not the cause (outline). Open status with a cause only. */
+  /** Not the cause: ghost neutral md, before Review fix. Open status with a cause only. */
   onRejectCause?: () => void;
   ref?: Ref<HTMLElement>;
 }

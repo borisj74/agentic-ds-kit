@@ -1381,7 +1381,7 @@
   {
     "id": "anomalydetail",
     "kind": "block",
-    "intent": "Block: one flagged metric anomaly, read before acting. A header with the anomaly in words and its status (and severity) Badges; then a Card \"What happened\" with a LineChart and up to four plain impact Scorecards, the likely cause as a large warning InsightCard with its confidence in words and Review fix / Not the cause, and beside them the evidence (ActivityFeed history) and the causes checked and ruled out (ListView with a verdict Badge). Review fix is the one solid primary and hands off to PlanReview or ApprovalCard.",
+    "intent": "Block: one flagged metric anomaly, read before acting. A header with the anomaly in words and its status (and severity) Badges; then a Card \"What happened\" with a LineChart and up to four plain impact Scorecards, the likely cause as a large warning InsightCard with its confidence in words and Review fix / Not the cause, and beside them the evidence (ActivityFeed history) and the causes checked and ruled out (ListView with a verdict Badge). Review fix (outline neutral) and Not the cause (ghost neutral) are md Buttons in the cause card footer; the page keeps its own one primary. Review fix hands off to PlanReview or ApprovalCard.",
     "group": "component",
     "path": "contracts/anomalydetail.json",
     "status": "stable",

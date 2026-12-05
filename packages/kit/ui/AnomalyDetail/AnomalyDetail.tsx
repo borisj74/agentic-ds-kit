@@ -51,8 +51,8 @@ export const MAX_IMPACT = 4;
 /**
  * Block: one metric anomaly an agent flagged. The anomaly in words with its status and severity;
  * a What happened Card (LineChart and plain impact Scorecards); the likely cause as a large
- * warning InsightCard with its confidence in words and Review fix (the one solid primary) /
- * Not the cause; beside them the evidence (ActivityFeed history) and the causes checked and
+ * warning InsightCard with its confidence in words and Review fix (outline neutral) /
+ * Not the cause (ghost neutral), md in the card footer, so the page keeps its own one primary; beside them the evidence (ActivityFeed history) and the causes checked and
  * ruled out (ListView with a verdict Badge). The fix itself is decided elsewhere (PlanReview).
  */
 export function AnomalyDetail(props: AnomalyDetailProps) {
