@@ -10,7 +10,8 @@
   padding: var(--card-spacing);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -83,7 +84,7 @@
   padding-inline: var(--space-3);
   background-color: var(--primary-subtle-strong);
   border-block-end-color: transparent;
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
 }
 
 /* Variant letter as a small tinted tile, so A / B read as labels, not stray text. */

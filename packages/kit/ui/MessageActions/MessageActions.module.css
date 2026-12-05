@@ -20,7 +20,7 @@
   padding: var(--space-px);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-control-lg);
 }
 
 .toolbar[aria-disabled="true"] {

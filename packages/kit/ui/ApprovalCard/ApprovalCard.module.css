@@ -69,7 +69,7 @@
   margin: 0;
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-subtle);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
 }
 
 /* Two facts side by side on a wide card, stacked on a narrow one. */
@@ -101,7 +101,7 @@
   overflow: hidden;
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
 }
 
 .previewHead {

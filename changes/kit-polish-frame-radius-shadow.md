@@ -1,0 +1,10 @@
+### Changed
+
+- **Every card frame matches Card: `--radius-surface-md` corners and the resting `--shadow-xs`.**
+  - 21 frames go from 16px to 12px corners: ChangeSummary, CommentThread, CommentsPanel (inline), DecisionCard, ExperimentCard, InlineDiff, IntegrationPicker, InvoiceDocument, NotificationStack (inline), PricingPlans plans, RedactionPreview and the shared resolved row, SetupGuide, TaskBoard, TaskBrief (started), UsageMeter, RunningNow, AgentFleet cards, AgentLanes, the AgentOverview agents list and the Chat panel.
+  - ActivityFeed's list goes from 8 to 12. Calendar's list and Resizable go from 8 to 12.
+  - These frames gain the resting card shadow: ChangeSummary, CommentThread, CommentsPanel, ExperimentCard, InlineDiff, IntegrationPicker, InvoiceDocument, NotificationStack, PricingPlans, RedactionPreview, SetupGuide, TaskBoard, TaskBrief, UsageMeter, the Chat panel, ActivityFeed, BillingSchedule, Command, FailureClusters, DocumentPreview, Calendar's list, Empty (outlined) and Resizable.
+  - Inside a kit Card the shadow drops, as with other framed kit pieces. Command drops it inside a Modal. Kit pieces inside a Chat answer drop it too.
+- **Pieces inside a card have smaller corners than the card.** Inner panels, rows and tiles that used the card's own radius now use `--radius-surface-sm` (8px instead of 12px). These are the TaskBoard columns, IntegrationPicker tiles, InlineDiff's diff frame, ApprovalCard's facts and preview, AutonomyDial's panel, the error and alert boxes, AgentFleet's stats, and similar. TaskBoard's cards and empty-column note sit inside an 8px column, so they use `--radius-control-md` (6px).
+- **Small icon buttons and toolbars use control corners.** CitedAnswer's toggle and AgentFleet's close button use `--radius-control-md` (6px instead of 8px). The MessageActions toolbar keeps 8px through `--radius-control-lg`, so its 6px buttons sit inside it.
+- **No primitive radius on frames.** ActivityFeed, BillingSchedule, MessageActions and Chat's step card and error box now use semantic radius tokens.

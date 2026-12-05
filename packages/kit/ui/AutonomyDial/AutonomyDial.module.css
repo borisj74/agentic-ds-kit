@@ -106,7 +106,7 @@
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   animation: dial-fade var(--motion-duration-200) var(--motion-ease-out);
 }
 

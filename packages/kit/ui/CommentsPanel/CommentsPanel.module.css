@@ -21,7 +21,8 @@
   min-width: 0;
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   overflow: hidden;
 }
@@ -98,7 +99,7 @@
   color: inherit;
   background: none;
   border: 0;
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   cursor: pointer;
   transition: background-color var(--motion-duration-150) var(--motion-ease-standard);
 }
