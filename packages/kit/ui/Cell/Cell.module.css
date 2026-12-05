@@ -8,9 +8,10 @@
   background-color: transparent;
 }
 
-/* Table rows: sm 40px, md 48px. Side padding matches HeaderCell so columns line up. */
+/* Table rows: sm 40px, md 48px, the same names as Table's rows (48 has no control height, so --space-12).
+   Side padding matches HeaderCell so columns line up. */
 .sm {
-  min-height: var(--space-10);
+  min-height: var(--control-height-lg);
   padding: var(--space-1) var(--space-3);
   gap: var(--space-3);
 }
