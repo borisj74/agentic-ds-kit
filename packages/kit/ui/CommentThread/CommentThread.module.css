@@ -13,7 +13,8 @@
   padding: var(--space-4);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
 .header {

@@ -8,7 +8,8 @@
   padding: var(--space-4);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -57,7 +58,7 @@
   padding: var(--space-2);
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid transparent;
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   transition: background-color var(--motion-duration-150) var(--motion-ease-standard);
 }
 
@@ -110,7 +111,7 @@
   color: inherit;
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-control-md);
   cursor: grab;
   animation: cardIn var(--motion-duration-200) var(--motion-ease-out);
   transition:
@@ -177,7 +178,7 @@
   padding: var(--space-4) var(--space-2);
   text-align: center;
   border: var(--border-width-thin) dashed var(--border-strong);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-control-md);
 }
 
 .emptyTitle {

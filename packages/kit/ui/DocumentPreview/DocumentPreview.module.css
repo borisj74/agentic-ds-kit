@@ -7,6 +7,7 @@
   min-height: 0;
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background-color: var(--bg-subtle);
   overflow: hidden;
 }

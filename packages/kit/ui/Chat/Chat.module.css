@@ -8,7 +8,8 @@
   max-block-size: 100%;
   overflow: hidden;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background: var(--surface-card);
   color: var(--text-primary);
 }
@@ -25,6 +26,7 @@
   min-block-size: calc(var(--space-16) * 5);
   border: 0;
   border-radius: var(--radius-0);
+  box-shadow: none;
   background: transparent;
 }
 
@@ -92,6 +94,8 @@
 }
 
 .thread {
+  /* Framed kit pieces in an answer (Card, charts, plans) drop their resting shadow, as in a Card. */
+  --kit-frame-shadow: none;
   display: grid;
   align-content: start;
   gap: var(--space-4);
@@ -356,7 +360,7 @@
 .stepCard {
   padding: var(--space-3);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-surface-sm);
   background: var(--surface-muted);
 }
 
@@ -442,7 +446,7 @@
   gap: var(--space-1);
   padding: var(--space-3);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-surface-sm);
   background: var(--surface-card);
 }
 
