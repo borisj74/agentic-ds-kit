@@ -146,7 +146,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with avatars</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.frameMd}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="assignee" legend="Assignee" layout="card" defaultValue="maya" options={ASSIGNEES} />
                 </div>
               </div>
@@ -167,7 +167,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with brand marks</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.frameMd}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="payment" legend="Payment method" layout="card" defaultValue="business" options={PAYMENT} />
                 </div>
               </div>
@@ -188,7 +188,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with icons</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.frameMd}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="notify" legend="Notify me about" layout="card" defaultValue="mentions" options={NOTIFY} />
                 </div>
               </div>
