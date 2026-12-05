@@ -114,7 +114,7 @@ export function CommentsPanel({
         <span className={styles.trigger}>
           <Button
             ref={triggerRef}
-            size="md"
+            size="sm"
             appearance="outline"
             mode="neutral"
             iconStart={MessageCircle}

@@ -179,7 +179,7 @@ export function AgentOverview(props: AgentOverviewProps) {
             ]}
           />
           {onNewTask ? (
-            <Button size="md" appearance="outline" mode="neutral" iconStart="Plus" onClick={onNewTask}>
+            <Button size="sm" appearance="outline" mode="neutral" iconStart="Plus" onClick={onNewTask}>
               New task
             </Button>
           ) : null}

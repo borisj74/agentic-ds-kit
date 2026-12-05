@@ -246,11 +246,11 @@ export function AssumptionLog({
                         onKeyDown={handleKeyDown}
                       />
                       <span className={styles.editActions}>
-                        <Button size="sm" appearance="soft" mode="primary" disabled={!editing.draft.trim()} onClick={save}>
-                          Save
-                        </Button>
                         <Button size="sm" appearance="ghost" mode="neutral" shortcut="Esc" onClick={cancel}>
                           Cancel
+                        </Button>
+                        <Button size="sm" appearance="outline" mode="neutral" disabled={!editing.draft.trim()} onClick={save}>
+                          Save
                         </Button>
                         {steps.length > 0 ? <span className={styles.redoHint}>{`Agent will redo ${plural(steps.length, "step")}`}</span> : null}
                       </span>

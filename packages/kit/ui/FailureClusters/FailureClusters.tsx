@@ -299,12 +299,12 @@ function ClusterDetail({
                 </Button>
               ) : null}
               {onMarkKnown && cluster.status !== "known" ? (
-                <Button size="sm" appearance="outline" mode="neutral" onClick={() => onMarkKnown(cluster.id)}>
+                <Button size="sm" appearance="ghost" mode="neutral" onClick={() => onMarkKnown(cluster.id)}>
                   Mark known
                 </Button>
               ) : null}
               {onOpenIssue ? (
-                <Button size="sm" appearance="solid" mode="primary" iconStart={CircleDot} onClick={() => onOpenIssue(cluster.id)}>
+                <Button size="sm" appearance="outline" mode="neutral" iconStart={CircleDot} onClick={() => onOpenIssue(cluster.id)}>
                   Open issue
                 </Button>
               ) : null}

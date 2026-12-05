@@ -1,0 +1,21 @@
+### Changed
+
+- **Buttons inside components are sm.** These were md (or lg) and are now sm:
+  - ActivityFeed: Retry, Clear filters and Load more, in both variants.
+  - AgentOverview's and TaskBoard's New task.
+  - UsageMeter's View usage and Upgrade.
+  - SetupGuide's empty-state action.
+  - IntegrationPicker's Request an integration.
+  - The CommentsPanel trigger.
+  - Chat's suggestion grid.
+  - ToolCallCard's full-width Retry on narrow screens.
+- **No solid primary where it isn't the one clear next step.**
+  - **FailureClusters:** Open issue is outline neutral, and Mark known is ghost.
+  - **InsightCard:** the primary action is outline neutral and the secondary is ghost. The secondary now comes first.
+  - **AgentCheckpoints:** the Rewind confirm is outline neutral, after a ghost Cancel. Focus still lands on Rewind.
+- **Soft and primary-tinted buttons become neutral.**
+  - **AssumptionLog:** the inline Save is outline neutral, after Cancel.
+  - **Chat:** an error's Retry is outline neutral, after a ghost Copy details. The jump-to-plan chip is outline neutral.
+  - **RunLanes:** the popover's Approve is outline neutral, after a ghost Reject.
+  - **AuditLogScreen and WorkflowBuilderScreen:** the inline link buttons are ghost neutral.
+- **Secondary actions come first and the main action last** in each of the rows above.

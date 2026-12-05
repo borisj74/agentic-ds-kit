@@ -109,21 +109,21 @@ export function InsightCard({
           end={
             primaryAction || secondaryAction ? (
               <>
-                {primaryAction ? (
-                  asLink(primaryAction) ? (
-                    <ActionLink action={primaryAction} iconSize={ICON_SIZE[size]} />
-                  ) : (
-                    <Button appearance="solid" mode="primary" size={buttonSize} onClick={primaryAction.onClick}>
-                      {primaryAction.label}
-                    </Button>
-                  )
-                ) : null}
                 {secondaryAction ? (
                   asLink(secondaryAction) ? (
                     <ActionLink action={secondaryAction} iconSize={ICON_SIZE[size]} />
                   ) : (
-                    <Button appearance="outline" mode="neutral" size={buttonSize} onClick={secondaryAction.onClick}>
+                    <Button appearance="ghost" mode="neutral" size={buttonSize} onClick={secondaryAction.onClick}>
                       {secondaryAction.label}
+                    </Button>
+                  )
+                ) : null}
+                {primaryAction ? (
+                  asLink(primaryAction) ? (
+                    <ActionLink action={primaryAction} iconSize={ICON_SIZE[size]} />
+                  ) : (
+                    <Button appearance="outline" mode="neutral" size={buttonSize} onClick={primaryAction.onClick}>
+                      {primaryAction.label}
                     </Button>
                   )
                 ) : null}

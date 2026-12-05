@@ -123,14 +123,15 @@ describe("AgentCheckpoints rewind confirm", { skip }, () => {
     assert.ok(panel, "confirm is open");
     assert.equal(trigger.getAttribute("aria-expanded"), "true");
     assert.equal(trigger.getAttribute("aria-controls"), panel.id);
-    const [rewind, cancel] = panel.querySelectorAll("button");
+    // Cancel first, Rewind last (secondary before the main action); focus still lands on Rewind.
+    const [cancel, rewind] = panel.querySelectorAll("button");
     assert.equal(rewind.textContent, "Rewind");
+    assert.equal(cancel.textContent, "Cancel");
     assert.ok(document.activeElement === rewind, "focus moves to Rewind");
-    cancel.focus();
-    await key(cancel, "Tab");
-    assert.ok(document.activeElement === rewind, "Tab wraps to the first button");
-    await key(rewind, "Tab", { shiftKey: true });
-    assert.ok(document.activeElement === cancel, "Shift+Tab wraps to the last button");
+    await key(rewind, "Tab");
+    assert.ok(document.activeElement === cancel, "Tab wraps to the first button");
+    await key(cancel, "Tab", { shiftKey: true });
+    assert.ok(document.activeElement === rewind, "Shift+Tab wraps to the last button");
   });
 
   test("Escape and Cancel close it and return focus to its Rewind button", async () => {
@@ -141,7 +142,7 @@ describe("AgentCheckpoints rewind confirm", { skip }, () => {
     assert.ok(document.activeElement === rewindButton(container, "pull"), "focus");
 
     await act(async () => rewindButton(container, "read").click());
-    await act(async () => confirmPanel(container).querySelectorAll("button")[1].click());
+    await act(async () => confirmPanel(container).querySelectorAll("button")[0].click());
     assert.ok(confirmPanel(container) === null, "confirm closed");
     assert.ok(document.activeElement === rewindButton(container, "read"), "focus");
   });
@@ -152,7 +153,7 @@ describe("AgentCheckpoints rewind confirm", { skip }, () => {
     const view = () => h(AgentCheckpoints, { title: "Digest", attempts, onRewind: (id) => calls.push(id) });
     const { container, rerender } = await mount(view());
     await act(async () => rewindButton(container, "pull").click());
-    await act(async () => confirmPanel(container).querySelector("button").click());
+    await act(async () => confirmPanel(container).querySelectorAll("button")[1].click());
     assert.deepEqual(calls, ["pull"]);
     attempts = [{ ...A1, steps: A1.steps.map((s) => (s.id === "draft" ? { ...s, status: "stopped" } : s)) }, A2];
     await rerender(view());

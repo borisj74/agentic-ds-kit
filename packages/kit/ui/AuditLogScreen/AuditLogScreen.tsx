@@ -242,7 +242,7 @@ function ResourceCell({ resource, onOpen }: { resource?: AuditLogResource; onOpe
   const view = RESOURCE[resource.type];
   return (
     <span className={styles.resource}>
-      <Button appearance="ghost" mode="primary" size="sm" iconStart={view.icon} onClick={onOpen} className={styles.resourceButton}>
+      <Button appearance="ghost" mode="neutral" size="sm" iconStart={view.icon} onClick={onOpen} className={styles.resourceButton}>
         {resource.label}
       </Button>
       <span className={styles.subtle}>{view.label}</span>

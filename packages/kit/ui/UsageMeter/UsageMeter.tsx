@@ -91,7 +91,7 @@ export function UsageMeter({
   );
   const upgrade =
     onUpgrade && state !== "normal" ? (
-      <Button size="md" className={compact ? styles.compactUpgrade : undefined} onClick={onUpgrade}>
+      <Button size="sm" className={compact ? styles.compactUpgrade : undefined} onClick={onUpgrade}>
         {upgradeLabel}
       </Button>
     ) : null;
@@ -219,7 +219,7 @@ export function UsageMeter({
               end={
                 <>
                   {onViewUsage ? (
-                    <Button size="md" appearance="outline" mode="neutral" onClick={onViewUsage}>
+                    <Button size="sm" appearance="outline" mode="neutral" onClick={onViewUsage}>
                       View usage
                     </Button>
                   ) : null}

@@ -101,12 +101,12 @@ describe("FailureClusters render", () => {
     assert.ok(html.indexOf("Stripe 429 rate limit") < html.indexOf("SMTP 550"), "largest first");
   });
 
-  test("the selected cluster shows seen times, chart, sample call, runs and one solid primary", () => {
+  test("the selected cluster shows seen times, chart, sample call, runs and no solid primary", () => {
     const html = render(handlers);
     for (const text of ["First seen 06:12", "Last seen 4 min ago", "Failures over time", "Sample failing call", "stripe.refunds.create", "429 Too Many Requests", "Recent runs", "run_1", "Open issue", "Mark known", "Mute 24h"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.equal(solidPrimaries(html), 1);
+    assert.equal(solidPrimaries(html), 0, "Open issue is outline neutral: the page keeps its own one primary");
     assert.ok(html.includes("Billing agent and Support agent"), "agents are named as text");
     assert.ok(html.indexOf("Recent runs") < html.indexOf("Open issue"), "actions follow the evidence");
   });

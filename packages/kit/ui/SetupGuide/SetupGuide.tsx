@@ -148,7 +148,7 @@ export function SetupGuide({
               icon="Rocket"
               actions={
                 emptyActionLabel && onEmptyAction ? (
-                  <Button size="md" appearance="outline" mode="neutral" onClick={onEmptyAction}>
+                  <Button size="sm" appearance="outline" mode="neutral" onClick={onEmptyAction}>
                     {emptyActionLabel}
                   </Button>
                 ) : undefined

@@ -352,7 +352,7 @@ function EventFeed(props: ActivityFeedEventProps) {
       description={error}
       actions={
         onRetry ? (
-          <Button size="md" appearance="outline" mode="neutral" onClick={onRetry}>
+          <Button size="sm" appearance="outline" mode="neutral" onClick={onRetry}>
             Retry
           </Button>
         ) : undefined
@@ -390,7 +390,7 @@ function EventFeed(props: ActivityFeedEventProps) {
             : "Try another type or person, or clear the filters."
         }
         actions={
-          <Button size="md" appearance="outline" mode="neutral" onClick={clearAll}>
+          <Button size="sm" appearance="outline" mode="neutral" onClick={clearAll}>
             Clear filters
           </Button>
         }
@@ -505,7 +505,7 @@ function EventFeed(props: ActivityFeedEventProps) {
       {showMore && !error ? (
         <div className={styles.more}>
           <Button
-            size="md"
+            size="sm"
             appearance="outline"
             mode="neutral"
             aria-busy={loading || undefined}
