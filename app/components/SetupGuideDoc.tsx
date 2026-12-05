@@ -72,6 +72,7 @@ export function SetupGuideDoc() {
   const undo = (id: string) => setTasks((current) => current.map((task) => (task.id === id ? { ...task, status: "todo" } : task)));
   return (
     <AgentDocFrame
+      frame="md"
       id="setupguide"
       name="SetupGuide"
       lede="A first-run checklist with overall progress, a status word on every task and one action per task."

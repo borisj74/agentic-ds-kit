@@ -61,6 +61,7 @@ export function PricingPlansDoc() {
   const [interval, setInterval] = useState<PricingInterval>("month");
   return (
     <AgentDocFrame
+      frame="full"
       id="pricingplans"
       name="PricingPlans"
       lede="An in-product plan comparison for upgrades, not a marketing page."

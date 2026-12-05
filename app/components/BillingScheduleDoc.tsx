@@ -71,6 +71,7 @@ const LABEL: Record<BillingScheduleView, string> = { full: "Full", nextOnly: "Ne
 export function BillingScheduleDoc() {
   return (
     <AgentDocFrame
+      frame="full"
       id="billingschedule"
       name="BillingSchedule"
       lede="One customer's billing schedule in a kit Card: the full table, the next charge only, or the open failed payment."

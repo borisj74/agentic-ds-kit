@@ -28,6 +28,7 @@ export function IntegrationPickerDoc() {
   };
   return (
     <AgentDocFrame
+      frame="full"
       id="integrationpicker"
       name="IntegrationPicker"
       lede="A filterable catalogue of integrations. Providers here are examples."

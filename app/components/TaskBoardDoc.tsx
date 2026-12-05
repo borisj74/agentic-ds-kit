@@ -50,6 +50,7 @@ export function TaskBoardDoc() {
   const [columns, setColumns] = useState(COLUMNS);
   return (
     <AgentDocFrame
+      frame="full"
       id="taskboard"
       name="TaskBoard"
       lede="A Kanban board of columns and task cards, not a full project product."
