@@ -1392,7 +1392,7 @@
   {
     "id": "failureclusters",
     "kind": "block",
-    "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the one solid primary.",
+    "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block.",
     "group": "component",
     "path": "contracts/failureclusters.json",
     "status": "stable",

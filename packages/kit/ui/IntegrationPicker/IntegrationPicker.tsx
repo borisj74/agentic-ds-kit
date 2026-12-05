@@ -152,7 +152,7 @@ export function IntegrationPicker({
           icon={category === CONNECTED_CATEGORY && !needle ? "Unplug" : "Search"}
           actions={
             onRequest ? (
-              <Button size="md" appearance="outline" mode="neutral" onClick={onRequest}>
+              <Button size="sm" appearance="outline" mode="neutral" onClick={onRequest}>
                 Request an integration
               </Button>
             ) : undefined

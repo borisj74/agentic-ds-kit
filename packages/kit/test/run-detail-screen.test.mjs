@@ -214,11 +214,11 @@ describe("Run detail fixes from check #326", () => {
     assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
   });
 
-  test("panel at phone width: folded Arguments under the error and an lg full-width Retry", () => {
+  test("panel at phone width: folded Arguments under the error and an sm full-width Retry", () => {
     const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps: [steps[0], { ...steps[1], args: { invoice: "INV-1842" } }], calls: "all", onRetry: () => {} }));
     assert.match(html, /<button type="button" class="[^"]*panelFoldHead[^"]*" aria-expanded="false"[^>]*><span>Arguments<\/span>/);
     assert.match(html, /<pre id="[^"]+" class="[^"]*panelFoldCode[^"]*" aria-label="Arguments" hidden="">/);
-    assert.match(html, /class="[^"]*lg[^"]*block[^"]*"[^>]*>(?:(?!<\/button>).)*Retry/s);
+    assert.match(html, /class="[^"]*_sm_[^"]*block[^"]*"[^>]*>(?:(?!<\/button>).)*Retry/s);
   });
 
   test("the running bar puts Stop run and Pause on a row of their own", () => {

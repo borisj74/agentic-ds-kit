@@ -85,7 +85,7 @@
         "grid"
       ],
       "default": "list",
-      "note": "How object suggestions show in the guided empty state. list: kit LinkList rows with the hint. grid: kit Button md outline neutral with the suggestion icon, block width, two columns when each gets at least space-16 * 4 and stacked below that; labels wrap to a second line, the hint is not shown, and the Suggested label is a plain caption. Both send their label. While loading, grid shows four control-height Skeletons in the same grid."
+      "note": "How object suggestions show in the guided empty state. list: kit LinkList rows with the hint. grid: kit Button sm outline neutral with the suggestion icon, block width, two columns when each gets at least space-16 * 4 and stacked below that; labels wrap to a second line, the hint is not shown, and the Suggested label is a plain caption. Both send their label. While loading, grid shows four control-height Skeletons in the same grid."
     },
     "context": {
       "type": "object",

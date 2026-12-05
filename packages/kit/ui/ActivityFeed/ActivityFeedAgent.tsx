@@ -255,7 +255,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
       description={error}
       actions={
         onRetry ? (
-          <Button size="md" appearance="outline" mode="neutral" onClick={onRetry}>
+          <Button size="sm" appearance="outline" mode="neutral" onClick={onRetry}>
             Retry
           </Button>
         ) : undefined
@@ -331,7 +331,7 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
       {showMore && !error ? (
         <div className={styles.more}>
           <Button
-            size="md"
+            size="sm"
             appearance="outline"
             mode="neutral"
             aria-busy={loading || undefined}

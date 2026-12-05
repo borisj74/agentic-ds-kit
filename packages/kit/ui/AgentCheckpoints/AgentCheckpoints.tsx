@@ -242,11 +242,11 @@ export function AgentCheckpoints({
                 {CONFIRM_TEXT}
               </p>
               <div className={styles.confirmActions}>
-                <Button ref={confirmRef} size="sm" appearance="solid" mode="primary" onClick={() => confirmRewind(step.id)}>
-                  Rewind
-                </Button>
                 <Button size="sm" appearance="ghost" mode="neutral" onClick={closeConfirm}>
                   Cancel
+                </Button>
+                <Button ref={confirmRef} size="sm" appearance="outline" mode="neutral" onClick={() => confirmRewind(step.id)}>
+                  Rewind
                 </Button>
               </div>
             </div>

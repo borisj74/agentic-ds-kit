@@ -224,14 +224,14 @@ function ErrorPart({ error }: { error: ChatError }) {
       {error.description ? <p className={styles.errorText}>{error.description}</p> : null}
       {error.onRetry || error.onCopyDetails ? (
         <div className={styles.errorActions}>
-          {error.onRetry ? (
-            <Button type="button" appearance="soft" mode="primary" size="sm" iconStart="RotateCcw" onClick={error.onRetry}>
-              {labels.retry}
+          {error.onCopyDetails ? (
+            <Button type="button" appearance="ghost" mode="neutral" size="sm" iconStart="Copy" onClick={error.onCopyDetails}>
+              {labels.chatCopyDetails}
             </Button>
           ) : null}
-          {error.onCopyDetails ? (
-            <Button type="button" appearance="outline" mode="neutral" size="sm" iconStart="Copy" onClick={error.onCopyDetails}>
-              {labels.chatCopyDetails}
+          {error.onRetry ? (
+            <Button type="button" appearance="outline" mode="neutral" size="sm" iconStart="RotateCcw" onClick={error.onRetry}>
+              {labels.retry}
             </Button>
           ) : null}
         </div>
@@ -771,7 +771,7 @@ export function Chat({
                 type="button"
                 appearance="outline"
                 mode="neutral"
-                size="md"
+                size="sm"
                 block
                 iconStart={suggestion.icon}
                 disabled={locked}
@@ -801,8 +801,8 @@ export function Chat({
       <div className={styles.planJump}>
         <Button
           type="button"
-          appearance="soft"
-          mode="primary"
+          appearance="outline"
+          mode="neutral"
           size="sm"
           shape="pill"
           iconEnd={planAway === "up" ? "ArrowUp" : "ArrowDown"}

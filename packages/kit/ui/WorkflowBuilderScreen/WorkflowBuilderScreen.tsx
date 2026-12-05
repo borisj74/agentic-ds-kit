@@ -1168,7 +1168,7 @@ export function WorkflowBuilderScreen({
             />
             <Button
               appearance="ghost"
-              mode="primary"
+              mode="neutral"
               size="sm"
               iconEnd={ArrowUpRight}
               className={styles.inlineLink}
@@ -1237,7 +1237,7 @@ export function WorkflowBuilderScreen({
         {testRun?.runId ? (
           <Button
             appearance="ghost"
-            mode="primary"
+            mode="neutral"
             size="sm"
             iconEnd={ArrowUpRight}
             className={styles.inlineLink}

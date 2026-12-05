@@ -5,7 +5,7 @@
   "summary": "Failed runs across all agents grouped by likely cause, so ops fixes causes, not single runs.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the one solid primary.",
+  "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block.",
   "useWhen": [
     "ops needs to see which causes break agent runs across many agents",
     "a person decides whether a failure is known, should be muted or needs an issue",
@@ -68,17 +68,17 @@
     "onMarkKnown": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Mark known, outline; hidden when already known."
+      "note": "(id) => void. Mark known, ghost neutral sm; hidden when already known."
     },
     "onMute": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Mute 24h, ghost; shows mutedUntil while muted."
+      "note": "(id) => void. Mute 24h, ghost neutral sm; shows mutedUntil while muted."
     },
     "onOpenIssue": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Open issue, the one solid primary."
+      "note": "(id) => void. Open issue, the main action: outline neutral sm, last in the row."
     }
   },
   "passthrough": {
@@ -127,7 +127,7 @@
   "doNot": [
     "Do not invent a local ErrorGroups, IncidentList or FailureTable",
     "Do not list single runs as clusters (AgentInbox)",
-    "Open issue is the one solid primary; Mark known is outline and Mute ghost",
+    "Open issue is outline neutral and last; Mark known and Mute are ghost before it. No solid primary in the block",
     "Do not use raw hex",
     "Do not colour the trend with status tones; the Badge says whether it is a problem"
   ],

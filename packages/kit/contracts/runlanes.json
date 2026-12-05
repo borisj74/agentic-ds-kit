@@ -46,7 +46,7 @@
     "onApprove": {
       "type": "function",
       "required": false,
-      "note": "(taskId) => void. Approve in a waiting task's or gate's popover (outline primary: the page keeps its one solid primary)."
+      "note": "(taskId) => void. Approve in a waiting task's or gate's popover: outline neutral sm, last, after a ghost Reject. The page keeps its one solid primary."
     },
     "onReject": {
       "type": "function",
@@ -126,7 +126,7 @@
     "Do not rebuild the lanes by hand or make a local Gantt or flow diagram; use RunLanes",
     "Do not show status by colour alone",
     "Do not colour lanes per agent; agents are told apart by name, role and icon",
-    "Do not add a second solid primary; gate Approve is outline primary",
+    "Do not add a second solid primary; gate Approve is outline neutral",
     "Do not use raw hex"
   ],
   "snippet": "<RunLanes agents={agents} tasks={tasks} selectedTaskId={openId} onSelectTask={setOpenId} onApprove={approve} onReject={reject} />"

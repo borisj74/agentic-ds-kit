@@ -1780,7 +1780,7 @@
         "Do not put a metric as the title (that is Scorecard)",
         "Actions are kit Buttons or the kit text link (href / actionStyle link); do not pass your own links or buttons",
         "Do not make a navigating action a Button — give it href",
-        "One primary per view (the primaryAction is the one)",
+        "Do not make the primaryAction a solid primary: inside a card it is outline neutral, and the page keeps its own one primary",
         "Do not put block content, lists or controls in description; it is one or two sentences"
       ],
       "props": {
@@ -1832,12 +1832,12 @@
         "primaryAction": {
           "type": "object",
           "required": false,
-          "note": "kit Button primary (one primary per view), or a text link when it has href or actionStyle is link."
+          "note": "The main action: a kit outline neutral Button, last in the footer, or a text link when it has href or actionStyle is link. secondaryAction is a ghost neutral Button before it."
         },
         "secondaryAction": {
           "type": "object",
           "required": false,
-          "note": "kit Button secondary, or a text link when it has href or actionStyle is link."
+          "note": "A kit ghost neutral Button before the primaryAction, or a text link when it has href or actionStyle is link."
         },
         "actionStyle": {
           "type": "enum",
@@ -1846,7 +1846,7 @@
             "link"
           ],
           "default": "button",
-          "note": "link: actions render as text links (\"View invoice →\"): <a> with href, otherwise a button styled as a link. For alert tiles, and when the view's one primary Button is used elsewhere."
+          "note": "link: actions render as text links (\"View invoice →\"): <a> with href, otherwise a button styled as a link. For alert tiles and quieter cards."
         },
         "onDismiss": {
           "type": "function",
@@ -5159,7 +5159,7 @@
             "grid"
           ],
           "default": "list",
-          "note": "How object suggestions show in the guided empty state. list: kit LinkList rows with the hint. grid: kit Button md outline neutral with the suggestion icon, block width, two columns when each gets at least space-16 * 4 and stacked below that; labels wrap to a second line, the hint is not shown, and the Suggested label is a plain caption. Both send their label. While loading, grid shows four control-height Skeletons in the same grid."
+          "note": "How object suggestions show in the guided empty state. list: kit LinkList rows with the hint. grid: kit Button sm outline neutral with the suggestion icon, block width, two columns when each gets at least space-16 * 4 and stacked below that; labels wrap to a second line, the hint is not shown, and the Suggested label is a plain caption. Both send their label. While loading, grid shows four control-height Skeletons in the same grid."
         },
         "context": {
           "type": "object",
@@ -12801,7 +12801,7 @@
         "Do not rebuild the lanes by hand or make a local Gantt or flow diagram; use RunLanes",
         "Do not show status by colour alone",
         "Do not colour lanes per agent; agents are told apart by name, role and icon",
-        "Do not add a second solid primary; gate Approve is outline primary",
+        "Do not add a second solid primary; gate Approve is outline neutral",
         "Do not use raw hex"
       ],
       "props": {
@@ -12828,7 +12828,7 @@
         "onApprove": {
           "type": "function",
           "required": false,
-          "note": "(taskId) => void. Approve in a waiting task's or gate's popover (outline primary: the page keeps its one solid primary)."
+          "note": "(taskId) => void. Approve in a waiting task's or gate's popover: outline neutral sm, last, after a ghost Reject. The page keeps its one solid primary."
         },
         "onReject": {
           "type": "function",
@@ -15982,7 +15982,7 @@
     {
       "id": "failureclusters",
       "group": "component",
-      "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the one solid primary.",
+      "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block.",
       "useWhen": [
         "ops needs to see which causes break agent runs across many agents",
         "a person decides whether a failure is known, should be muted or needs an issue",
@@ -15996,7 +15996,7 @@
       "doNot": [
         "Do not invent a local ErrorGroups, IncidentList or FailureTable",
         "Do not list single runs as clusters (AgentInbox)",
-        "Open issue is the one solid primary; Mark known is outline and Mute ghost",
+        "Open issue is outline neutral and last; Mark known and Mute are ghost before it. No solid primary in the block",
         "Do not use raw hex",
         "Do not colour the trend with status tones; the Badge says whether it is a problem"
       ],
@@ -16040,17 +16040,17 @@
         "onMarkKnown": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Mark known, outline; hidden when already known."
+          "note": "(id) => void. Mark known, ghost neutral sm; hidden when already known."
         },
         "onMute": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Mute 24h, ghost; shows mutedUntil while muted."
+          "note": "(id) => void. Mute 24h, ghost neutral sm; shows mutedUntil while muted."
         },
         "onOpenIssue": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Open issue, the one solid primary."
+          "note": "(id) => void. Open issue, the main action: outline neutral sm, last in the row."
         }
       }
     },

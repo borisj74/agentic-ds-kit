@@ -284,7 +284,7 @@ export function ToolCallCard({
                     </Button>
                   </span>
                   <span className={styles.panelNarrow}>
-                    <Button size="lg" appearance="outline" mode="neutral" iconStart="RotateCcw" block onClick={onRetry}>
+                    <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" block onClick={onRetry}>
                       Retry
                     </Button>
                   </span>

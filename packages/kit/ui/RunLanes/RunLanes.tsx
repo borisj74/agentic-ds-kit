@@ -282,7 +282,7 @@ export function RunLanes({
               <Button
                 id={rejectId}
                 size="sm"
-                appearance="outline"
+                appearance="ghost"
                 mode="neutral"
                 aria-labelledby={`${rejectId} ${subjectId}`}
                 onClick={() => {
@@ -296,7 +296,7 @@ export function RunLanes({
                 id={approveId}
                 size="sm"
                 appearance="outline"
-                mode="primary"
+                mode="neutral"
                 aria-labelledby={`${approveId} ${subjectId}`}
                 onClick={() => {
                   select(null);

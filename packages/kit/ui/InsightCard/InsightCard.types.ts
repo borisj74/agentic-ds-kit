@@ -27,7 +27,7 @@ export interface InsightCardProps extends Omit<ComponentPropsWithoutRef<"article
   source?: string;
   primaryAction?: InsightCardAction;
   secondaryAction?: InsightCardAction;
-  /** `link`: actions render as text links ("View invoice →"), so the view's one primary Button stays free. Default button. */
+  /** `link`: actions render as text links ("View invoice →") instead of outline and ghost Buttons. Default button. */
   actionStyle?: InsightCardActionStyle;
   onDismiss?: () => void;
   ref?: Ref<HTMLElement>;

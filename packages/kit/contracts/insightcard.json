@@ -62,7 +62,7 @@
     "primaryAction": {
       "type": "object",
       "required": false,
-      "note": "kit Button primary (one primary per view), or a text link when it has href or actionStyle is link.",
+      "note": "The main action: a kit outline neutral Button, last in the footer, or a text link when it has href or actionStyle is link. secondaryAction is a ghost neutral Button before it.",
       "label": {
         "type": "string",
         "required": true
@@ -80,7 +80,7 @@
     "secondaryAction": {
       "type": "object",
       "required": false,
-      "note": "kit Button secondary, or a text link when it has href or actionStyle is link.",
+      "note": "A kit ghost neutral Button before the primaryAction, or a text link when it has href or actionStyle is link.",
       "label": {
         "type": "string",
         "required": true
@@ -102,7 +102,7 @@
         "link"
       ],
       "default": "button",
-      "note": "link: actions render as text links (\"View invoice →\"): <a> with href, otherwise a button styled as a link. For alert tiles, and when the view's one primary Button is used elsewhere."
+      "note": "link: actions render as text links (\"View invoice →\"): <a> with href, otherwise a button styled as a link. For alert tiles and quieter cards."
     },
     "onDismiss": {
       "type": "function",
@@ -164,7 +164,7 @@
     "Do not put a metric as the title (that is Scorecard)",
     "Actions are kit Buttons or the kit text link (href / actionStyle link); do not pass your own links or buttons",
     "Do not make a navigating action a Button — give it href",
-    "One primary per view (the primaryAction is the one)",
+    "Do not make the primaryAction a solid primary: inside a card it is outline neutral, and the page keeps its own one primary",
     "Do not put block content, lists or controls in description; it is one or two sentences"
   ],
   "snippet": "<InsightCard title=\"Rebook no-shows automatically\" description=\"Fill empty slots from the waitlist when clients cancel.\" tone=\"opportunity\" primaryAction={{ label: \"Review\" }} />"
