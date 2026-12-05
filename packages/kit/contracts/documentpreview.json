@@ -109,11 +109,11 @@
   "tokens": [
     "bg.subtle",
     "bg.surface",
-    "line.default",
+    "border.faint",
     "text.fg",
     "text.fgMuted",
     "icon.muted",
-    "line.strong",
+    "border.strong",
     "status.warningBorder",
     "status.warningSubtle",
     "border.focus",

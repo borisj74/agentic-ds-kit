@@ -307,10 +307,10 @@
   opacity: 1;
 }
 
-/* Row menu column: 56px, no visible header text. */
+/* Row menu column: 56 (--space-12 + --space-2), no visible header text. */
 .actions {
-  width: 3.5rem;
-  min-width: 3.5rem;
+  width: calc(var(--space-12) + var(--space-2));
+  min-width: calc(var(--space-12) + var(--space-2));
   text-align: end;
 }
 

@@ -83,11 +83,11 @@
 .hairline {
   position: absolute;
   height: var(--border-width-thin);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .hairline {
-  background-color: var(--line-default);
+  background-color: var(--border-faint);
 }
 
 .totalLabel {

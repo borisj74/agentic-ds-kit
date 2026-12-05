@@ -144,7 +144,7 @@
 /* Colour, per segment: each child's rail segment and branch are grey while it is queued, the pale
    info tint once it has started, the error border when it failed. */
 .connectors .connectorQueued {
-  stroke: var(--line-default);
+  stroke: var(--border-faint);
 }
 
 .connectors .connectorStarted {

@@ -38,8 +38,8 @@
 .channelThumb {
   position: absolute;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
+  width: var(--space-4);
+  height: var(--space-4);
   border: var(--border-width-medium) solid var(--surface-card);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-raised-sm);
@@ -89,7 +89,7 @@
 .preview {
   position: relative;
   flex-shrink: 0;
-  width: 2.5rem;
+  width: var(--space-10);
   overflow: hidden;
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
@@ -108,7 +108,8 @@
 .alphaText {
   align-self: center;
   flex-shrink: 0;
-  min-width: 2.75rem;
+  /* 44: --space-10 + --space-1. */
+  min-width: calc(var(--space-10) + var(--space-1));
   font-family: var(--font-sans);
   font-size: var(--type-size-body-sm);
   font-variant-numeric: tabular-nums;
@@ -132,8 +133,9 @@
 
 .swatch {
   position: relative;
-  width: 1.75rem;
-  height: 1.75rem;
+  /* 28: --space-6 + --space-1. */
+  width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
   margin: 0;
   padding: 0;
   overflow: hidden;

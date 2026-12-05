@@ -427,7 +427,7 @@
 }
 
 .connectors .planned {
-  color: var(--line-strong);
+  color: var(--border-strong);
 }
 
 .connectors .planned .edge {

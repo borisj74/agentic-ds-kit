@@ -31,7 +31,7 @@
   width: var(--border-width-thin);
   height: var(--space-4);
   margin-inline: var(--space-px);
-  background-color: var(--line-default);
+  background-color: var(--border-faint);
 }
 
 /* Copied: the success tint, check in the success colour. Three classes deep so it outranks

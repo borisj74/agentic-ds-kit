@@ -84,7 +84,7 @@
   width: var(--border-width-thin);
   height: var(--space-5);
   margin-inline: var(--space-1);
-  background-color: var(--line-default);
+  background-color: var(--border-faint);
 }
 
 .viewport {

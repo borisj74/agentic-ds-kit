@@ -132,8 +132,7 @@
   },
   "tokens": [
     "bg.subtle",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",

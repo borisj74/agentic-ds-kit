@@ -70,7 +70,7 @@
   },
   "tokens": [
     "fill.brand",
-    "line.strong",
+    "border.strong",
     "shadow.sm",
     "action.primary",
     "action.onPrimary",

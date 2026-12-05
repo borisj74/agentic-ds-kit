@@ -1,11 +1,10 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --context-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--context-width));
+  width: 100%;
   min-width: 0;
   /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
   --card-spacing: var(--space-4);
@@ -99,7 +98,7 @@
 /* Categorical fills: grey, teal, blue, primary, light grey. No violet, and no status roles, so a fill
    never reads as a state. */
 .seg0 {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .seg1 {
@@ -115,7 +114,7 @@
 }
 
 .seg4 {
-  background-color: var(--line-default);
+  background-color: var(--border-faint);
 }
 
 /* Limit unknown: the same muted track with no fill; the words say why. */

@@ -76,7 +76,7 @@
   width: calc(var(--space-1) + var(--space-px));
   height: calc(var(--space-1) + var(--space-px));
   border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .status-running .dot {
