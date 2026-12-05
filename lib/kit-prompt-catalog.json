@@ -1255,7 +1255,7 @@
         "fill": {
           "type": "boolean",
           "default": false,
-          "note": "Stretch to the parent width. Scoreboard passes fill so cards share the row."
+          "note": "Pins the footer to the bottom of the card, so footers line up when cards in a row differ in height. Scoreboard passes fill."
         }
       }
     },

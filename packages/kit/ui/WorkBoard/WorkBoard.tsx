@@ -164,7 +164,6 @@ export function WorkBoard(props: WorkBoardProps) {
                 </p>
               ) : null}
               <CommentThread
-                className={styles.comments}
                 title="Comments"
                 label={`Comments on ${task.title}`}
                 comments={comments}

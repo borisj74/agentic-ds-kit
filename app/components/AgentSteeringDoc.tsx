@@ -28,6 +28,7 @@ export function AgentSteeringDoc() {
 
   return (
     <AgentDocFrame
+      frame="md"
       id="agentsteering"
       name="AgentSteering"
       lede="Redirect, pause or stop a running agent. Not DecisionCard. Not AgentPlan."

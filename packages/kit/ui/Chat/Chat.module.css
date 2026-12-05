@@ -143,6 +143,11 @@
   max-width: none;
 }
 
+/* The answer's prose keeps a reading length; the parts under it use the full width. */
+.bodyAssistant > .copy {
+  max-width: var(--grid-width-sm);
+}
+
 /* The user's message sits in a soft bubble. */
 .bubble {
   padding: var(--space-2) var(--space-3);
@@ -557,7 +562,6 @@
 
 /* A plan part takes the message's full width, like the text and figures around it. */
 .plan {
-  --plan-width: 100%;
   /* The footer sticks to the thread's edge, not inside its padding. */
   --plan-sticky-offset: calc(var(--space-4) * -1);
 }

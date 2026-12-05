@@ -164,7 +164,7 @@ export function ChangeReview(props: ChangeReviewProps) {
         </div>
       </header>
 
-      {summary ? <ChangeSummary className={styles.summary} title={summaryTitle} period={summaryPeriod} items={summary} /> : null}
+      {summary ? <ChangeSummary title={summaryTitle} period={summaryPeriod} items={summary} /> : null}
 
       <div className={cx("layout-split--secondary", styles.columns)}>
         <div className={styles.files}>
@@ -276,7 +276,6 @@ export function ChangeReview(props: ChangeReviewProps) {
                   </p>
                 ) : null}
                 <CommentThread
-                  className={styles.thread}
                   title={`Comments on ${fileName(file.path)}`}
                   comments={thread}
                   currentUserId={currentUserId}

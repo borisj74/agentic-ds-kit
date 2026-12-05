@@ -1,15 +1,10 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
-.plan,
-.collapsed {
-  --plan-width: 24rem;
-}
-
+/* Fills its container; the page or grid sets the width. */
 .plan {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--plan-width));
+  width: 100%;
   min-width: 0;
   /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
   --card-spacing: var(--space-4);

@@ -262,7 +262,8 @@ export function ApprovalCard({
           ) : null}
         </header>
         {description ? (
-          <p id={descriptionId} className={styles.compactDescription}>
+          // One line with an ellipsis; the title shows the whole description on hover.
+          <p id={descriptionId} className={styles.compactDescription} title={description}>
             {description}
           </p>
         ) : null}

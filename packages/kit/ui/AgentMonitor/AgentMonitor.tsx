@@ -299,7 +299,11 @@ export function AgentMonitor({
           <h3 id={nameId} className={styles.name} title={name}>
             {name}
           </h3>
-          {meta ? <p className={styles.meta}>{meta}</p> : null}
+          {meta ? (
+            <p className={styles.meta} title={meta}>
+              {meta}
+            </p>
+          ) : null}
         </div>
         {statusChip}
         {onCollapsedChange ? (

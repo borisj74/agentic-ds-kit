@@ -94,13 +94,13 @@
 
 .selectWrap {
   display: block;
-  width: 10rem;
+  width: calc(var(--space-16) * 2 + var(--space-8));
   max-width: 100%;
 }
 
 .progressWrap {
   display: block;
-  width: 8rem;
+  width: calc(var(--space-16) * 2);
   max-width: 100%;
 }
 

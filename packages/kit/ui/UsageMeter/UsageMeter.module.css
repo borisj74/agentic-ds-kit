@@ -1,11 +1,10 @@
-/* Paper frames are 400px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --usage-width: 25rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  width: min(100%, var(--usage-width));
+  width: 100%;
   min-width: 0;
   padding: var(--space-5);
   background-color: var(--bg-surface);
@@ -115,9 +114,8 @@
   gap: var(--space-3);
 }
 
-/* Compact: one block for a settings page. Spans its container; the grid moves Upgrade below the meter when narrow. */
+/* Compact: one block for a settings page. The grid moves Upgrade below the meter when narrow. */
 .compact {
-  --usage-width: 100%;
   container: usagemeter / inline-size;
 }
 

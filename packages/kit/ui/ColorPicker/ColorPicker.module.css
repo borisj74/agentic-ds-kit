@@ -5,7 +5,6 @@
   flex-direction: column;
   gap: var(--space-stack-sm);
   width: 100%;
-  max-width: 20rem;
   min-width: 0;
 }
 

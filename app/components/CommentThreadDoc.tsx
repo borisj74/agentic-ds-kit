@@ -25,6 +25,7 @@ export function CommentThreadDoc() {
   };
   return (
     <AgentDocFrame
+      frame="md"
       id="commentthread"
       name="CommentThread"
       lede="One conversation on a document, invoice or task, with one level of replies."

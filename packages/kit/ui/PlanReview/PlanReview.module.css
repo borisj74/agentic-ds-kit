@@ -37,16 +37,6 @@
   min-width: 0;
 }
 
-/* The parts cap their own width (--plan-width, --change-width); in the block they fill
-   their column through those documented knobs. */
-.plan {
-  --plan-width: 100%;
-}
-
-.changes {
-  --change-width: 100%;
-}
-
 .side {
   display: grid;
   align-content: start;

@@ -30,6 +30,7 @@ export function DecisionCardDoc() {
 
   return (
     <AgentDocFrame
+      frame="md"
       id="decisioncard"
       name="DecisionCard"
       lede="The agent asks and waits. Not ApprovalCard. Not AlertDialog."
