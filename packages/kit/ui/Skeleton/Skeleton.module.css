@@ -52,7 +52,7 @@
 }
 
 .circle .bone {
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
 .circle.sm .bone {
@@ -147,7 +147,7 @@
   flex: none;
   width: var(--space-10);
   height: var(--space-10);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
 .layout .boneTitle {

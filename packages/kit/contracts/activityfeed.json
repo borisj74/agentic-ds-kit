@@ -147,7 +147,7 @@
     "one section per day, labelled by its h3 (Today, Yesterday, Mon 9 Nov), over a card-surface ordered list of events",
     "an event row is Avatar, the copy (verb line, optional detail, time with Badges) and its actions at the end",
     "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the actions move under the copy",
-    "history: the block is one card (surface-card, border-faint, radius-xl). Each event is a time column (space-12, mono), the rail and the copy with the status word at the end; the rail line runs only to the next event of the same day. Below --grid-breakpoint-sm the time column goes and time and status join a meta line under the copy, and Load more fills the width",
+    "history: the block is one card (surface-card, border-faint, radius-surface-md). Each event is a time column (space-12, mono), the rail and the copy with the status word at the end; the rail line runs only to the next event of the same day. Below --grid-breakpoint-sm the time column goes and time and status join a meta line under the copy, and Load more fills the width",
     "agent: no frame of its own (put it in a kit Card); the h2 and count line are screen-reader only. Days are split by a divider, each labelled by its h3 caption. A step is a time column (space-10, mono), the rail (Avatar sm, 1px line in --border-strong to the next step of the same day), the copy (sentence 14/20, meta and reason 12/16) and the end column (Undo over its deadline, or the Badge). Below --grid-breakpoint-sm the time column goes and the time leads the meta line, the end column moves under the copy (Undo beside its deadline), and an undone or final step with a note drops the line under the meta and shows the note beside its Badge. Load more reads Load earlier days and fills the width"
   ],
   "tokens": [
@@ -157,7 +157,6 @@
     "surface.card",
     "border.subtle",
     "border.divider",
-    "radius.lg",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.heading",
@@ -166,7 +165,7 @@
     "layout.gutter.sm",
     "grid.breakpoint.sm",
     "border.faint",
-    "radius.xl",
+    "radius.surfaceMd",
     "border.strong",
     "success.fg",
     "danger.fg",
@@ -184,7 +183,7 @@
     "fill.warning",
     "fill.success",
     "fill.info",
-    "radius.full"
+    "radius.pill"
   ],
   "a11y": {
     "element": "section",

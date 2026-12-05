@@ -34,7 +34,7 @@
   },
   "tokens": [
     "border.faint",
-    "radius.md"
+    "radius.controlMd"
   ],
   "a11y": {
     "element": "div",

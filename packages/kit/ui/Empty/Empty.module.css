@@ -53,7 +53,7 @@
   justify-content: center;
   width: var(--space-8);
   height: var(--space-8);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-media-sm);
   background: var(--bg-tray);
   color: var(--icon-secondary);
 }
@@ -90,7 +90,7 @@
 
 /* tile="circle": the same fill (tray, or brand for first-use), round. */
 .circleWell {
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
 .mediaWell svg {

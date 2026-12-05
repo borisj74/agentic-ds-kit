@@ -19,6 +19,7 @@ export function MemoryPanelDoc() {
   const [query, setQuery] = useState("");
   return (
     <AgentDocFrame
+      frame="md"
       id="memorypanel"
       name="MemoryPanel"
       lede="What an agent remembers. Not ListView. Not ContextWindow."

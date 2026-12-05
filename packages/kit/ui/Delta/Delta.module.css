@@ -55,7 +55,7 @@
 /* Soft: the tone's subtle fill at Badge height (sm 20, md 24), Badge's radius and inline padding. */
 .soft {
   box-sizing: border-box;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   padding-inline: var(--space-1) var(--space-2);
 }
 

@@ -22,7 +22,7 @@
   padding: 0 var(--space-1);
   margin: 0;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   background-color: var(--surface-card);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);

@@ -82,7 +82,7 @@
 .statusDot {
   width: var(--space-1);
   height: var(--space-1);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--status-success);
 }
 
@@ -129,7 +129,7 @@
   flex: none;
   width: var(--space-5);
   height: var(--space-5);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--fill-brand);
 }
 
@@ -155,7 +155,7 @@
 /* The user's message sits in a soft bubble. */
 .bubble {
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-surface-md);
   background: var(--surface-muted);
 }
 
@@ -406,7 +406,7 @@
   justify-content: center;
   inline-size: var(--space-4);
   block-size: var(--space-4);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--fill-subtle);
   color: var(--icon-secondary);
 }

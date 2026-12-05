@@ -466,7 +466,7 @@
   box-sizing: border-box;
   height: var(--space-5);
   padding-inline: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
 }
 
 .soft_success {

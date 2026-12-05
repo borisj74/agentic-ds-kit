@@ -31,7 +31,7 @@
 .lg .mediaWell {
   width: var(--space-8);
   height: var(--space-8);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-media-sm);
   background: var(--status-danger-subtle);
 }
 

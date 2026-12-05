@@ -50,16 +50,16 @@
 /* Organisations are square; the corner grows with the size. */
 .square.xs,
 .square.sm {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-media-sm);
 }
 
 .square.md {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-media-sm);
 }
 
 .square.lg,
 .square.xl {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-media-md);
 }
 
 /* Fallback tints come from the name. The plain subtle roles were too pale on canvas and cards,

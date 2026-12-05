@@ -203,7 +203,7 @@
   color: var(--text-fg-muted);
   background: none;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   cursor: pointer;
 }
 

@@ -285,7 +285,7 @@
   block-size: var(--space-2);
   box-sizing: border-box;
   border: var(--border-200) solid var(--connector, var(--border-strong));
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background-color: var(--surface-muted);
 }
 
@@ -393,14 +393,14 @@
   inset-inline-start: calc(50% - var(--border-200) / 2);
   inset-inline-end: calc(var(--layout-gutter-md) / -2);
   border-inline-start: var(--border-200) solid var(--connector);
-  border-start-start-radius: var(--radius-lg);
+  border-start-start-radius: var(--radius-surface-sm);
 }
 
 .branchEnd .drop {
   inset-inline-start: calc(var(--layout-gutter-md) / -2);
   inset-inline-end: calc(50% - var(--border-200) / 2);
   border-inline-end: var(--border-200) solid var(--connector);
-  border-start-end-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-surface-sm);
 }
 
 /* The first card's top port: the label row is --space-12 tall, so the card's border starts there. */
@@ -459,14 +459,14 @@
   inset-inline-start: calc(50% - var(--border-200) / 2);
   inset-inline-end: calc(var(--layout-gutter-md) / -2);
   border-inline-start: var(--border-200) solid var(--connector);
-  border-end-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-surface-sm);
 }
 
 .branchEnd .rise {
   inset-inline-start: calc(var(--layout-gutter-md) / -2);
   inset-inline-end: calc(50% - var(--border-200) / 2);
   border-inline-end: var(--border-200) solid var(--connector);
-  border-end-end-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-surface-sm);
 }
 
 /* Stacked paths: below --grid-breakpoint-sm (media queries cannot read var()), and whenever the canvas is
@@ -524,12 +524,12 @@
   /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
   .stem {
     align-self: flex-start;
-    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-lg));
-    margin-inline-start: calc(var(--space-3) + var(--radius-lg));
+    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-surface-sm));
+    margin-inline-start: calc(var(--space-3) + var(--radius-surface-sm));
     background: none;
     border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
     border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-surface-sm);
   }
 
   .branches::before,
@@ -542,30 +542,30 @@
 
   .branches::before {
     inset-block-start: calc(var(--border-200) * -1);
-    inline-size: var(--radius-lg);
+    inline-size: var(--radius-surface-sm);
     block-size: calc(var(--space-4) + var(--border-200));
     border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-start-radius: var(--radius-lg);
+    border-start-start-radius: var(--radius-surface-sm);
   }
 
   /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
   .branchesMerge::after {
     inset-block-end: 0;
-    inset-inline-end: calc(50% + var(--radius-lg));
+    inset-inline-end: calc(50% + var(--radius-surface-sm));
     block-size: var(--space-4);
     border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-surface-sm);
   }
 
   .branchesMerge + .link::before {
     inset-block-start: calc(var(--border-200) * -1);
-    inset-inline-start: calc(50% - var(--radius-lg));
-    inline-size: calc(var(--radius-lg) + var(--border-200) / 2);
+    inset-inline-start: calc(50% - var(--radius-surface-sm));
+    inline-size: calc(var(--radius-surface-sm) + var(--border-200) / 2);
     block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
     border-inline-start: 0;
     border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
     border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-end-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-surface-sm);
   }
 
   .branchesMerge + .linkPlain::before {
@@ -629,12 +629,12 @@
   /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
   .stem {
     align-self: flex-start;
-    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-lg));
-    margin-inline-start: calc(var(--space-3) + var(--radius-lg));
+    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-surface-sm));
+    margin-inline-start: calc(var(--space-3) + var(--radius-surface-sm));
     background: none;
     border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
     border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-surface-sm);
   }
 
   .branches::before,
@@ -647,30 +647,30 @@
 
   .branches::before {
     inset-block-start: calc(var(--border-200) * -1);
-    inline-size: var(--radius-lg);
+    inline-size: var(--radius-surface-sm);
     block-size: calc(var(--space-4) + var(--border-200));
     border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-start-radius: var(--radius-lg);
+    border-start-start-radius: var(--radius-surface-sm);
   }
 
   /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
   .branchesMerge::after {
     inset-block-end: 0;
-    inset-inline-end: calc(50% + var(--radius-lg));
+    inset-inline-end: calc(50% + var(--radius-surface-sm));
     block-size: var(--space-4);
     border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-surface-sm);
   }
 
   .branchesMerge + .link::before {
     inset-block-start: calc(var(--border-200) * -1);
-    inset-inline-start: calc(50% - var(--radius-lg));
-    inline-size: calc(var(--radius-lg) + var(--border-200) / 2);
+    inset-inline-start: calc(50% - var(--radius-surface-sm));
+    inline-size: calc(var(--radius-surface-sm) + var(--border-200) / 2);
     block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
     border-inline-start: 0;
     border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
     border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-end-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-surface-sm);
   }
 
   .branchesMerge + .linkPlain::before {

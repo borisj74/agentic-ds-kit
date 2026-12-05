@@ -95,7 +95,7 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   background-color: var(--bg-tray);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);

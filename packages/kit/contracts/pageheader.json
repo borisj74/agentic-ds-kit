@@ -150,8 +150,8 @@
     "space.12",
     "space.16",
     "radius.media.lg",
-    "radius.full",
-    "radius.lg",
+    "radius.pill",
+    "radius.mediaMd",
     "border.widthMedium",
     "surface.page",
     "surface.muted"
