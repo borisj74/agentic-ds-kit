@@ -191,7 +191,7 @@
 .siteIcon {
   display: inline-flex;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   background-color: var(--bg-tray);
   outline: var(--border-width-thin) solid var(--border-faint);
   outline-offset: calc(var(--border-width-thin) * -1);

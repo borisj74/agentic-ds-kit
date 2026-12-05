@@ -156,7 +156,7 @@ const TONE: Record<LinkTone, string> = {
 /**
  * Connectors, drawn in one svg over the rows from measured positions, so they meet each mark and
  * follow rows as they move. Each child has a rail segment (down from its parent, or from where the
- * sibling above turns off) and a branch that turns on a rounded corner (--radius-lg) into its mark.
+ * sibling above turns off) and a branch that turns on a rounded corner (--radius-surface-sm) into its mark.
  * Lines in `undrawn` stay hidden until the row-join sequence draws them (useRowJoin). A dot travels
  * only along lines that are fully drawn.
  */
@@ -179,7 +179,7 @@ function Connectors({
   useLayoutEffect(() => {
     if (!body) return undefined;
     const measure = () => {
-      const radius = lengthOf(body, "--radius-lg");
+      const radius = lengthOf(body, "--radius-surface-sm");
       setMeasured({ links: measureLinks(body, root, folded, radius), radius });
     };
     measure();

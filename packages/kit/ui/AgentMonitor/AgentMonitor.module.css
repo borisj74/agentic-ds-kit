@@ -106,7 +106,7 @@
   padding: 0;
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control-md);
   color: var(--text-fg-muted);
 }
 
@@ -468,7 +468,7 @@ button.tool:hover {
   padding: 0;
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-surface-sm);
   color: var(--text-fg-muted);
 }
 

@@ -4,7 +4,7 @@
   "level": "atom",
   "intent": "Compact read-only status or category pill set by the system.",
   "useWhen": [
-    "Which mark: Badge is status the system sets (tone icon and word, subtle fill, 4px corner). If it is a number, it is never a Badge.",
+    "Which mark: Badge is status the system sets (tone icon and word, subtle fill, 2px corner). If it is a number, it is never a Badge.",
     "Status badges on table rows or cards",
     "Category markers set by the system (user-managed labels use Tag)",
     "Leading marker inside an announcement chip (Link variant chip, Badge size md); the Link is the only control"
@@ -57,7 +57,7 @@
         "lg"
       ],
       "default": "md",
-      "note": "Heights sm 20 (space-5) and md 24 (space-6) share a row with Count; lg 28. No border, so the height is exact. Radius --radius-sm."
+      "note": "Heights sm 20 (space-5) and md 24 (space-6) share a row with Count; lg 28. No border, so the height is exact. Radius --radius-control-sm."
     },
     "icon": {
       "type": "KitIcon",
@@ -116,7 +116,7 @@
     "highlight.base",
     "highlight.line",
     "highlight.subtle",
-    "radius.sm",
+    "radius.controlSm",
     "space.1",
     "space.2",
     "space.3",

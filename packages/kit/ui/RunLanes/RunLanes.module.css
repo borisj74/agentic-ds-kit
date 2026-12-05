@@ -8,7 +8,7 @@
   --run-card-h: var(--space-10);
   /* Connectors turn this far before the target, with corners this round (read by the component). */
   --run-bend: var(--space-3);
-  --run-turn: var(--radius-md);
+  --run-turn: var(--radius-control-md);
   container: runlanes / inline-size;
   box-sizing: border-box;
   min-width: 0;
@@ -234,7 +234,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   color: var(--text-fg-muted);
   font: inherit;
   cursor: pointer;
@@ -256,7 +256,7 @@
   gap: var(--space-1);
   padding-inline: var(--space-2);
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   background-color: var(--surface-card);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);

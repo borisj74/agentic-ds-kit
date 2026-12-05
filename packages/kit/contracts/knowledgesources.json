@@ -132,7 +132,6 @@
     "motion.exit",
     "text.danger",
     "bg.tray",
-    "radius.sm",
     "type.weight.heading"
   ],
   "a11y": {

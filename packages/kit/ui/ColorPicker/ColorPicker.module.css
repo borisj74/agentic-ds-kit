@@ -41,7 +41,7 @@
   width: var(--space-4);
   height: var(--space-4);
   border: var(--border-width-medium) solid var(--surface-card);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-raised-sm);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -140,7 +140,7 @@
   padding: 0;
   overflow: hidden;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition: outline-color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }

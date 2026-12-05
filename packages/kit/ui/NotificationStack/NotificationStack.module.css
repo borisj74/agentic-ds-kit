@@ -23,7 +23,7 @@
   color: var(--action-on-primary);
   background-color: var(--primary);
   border: var(--border-width-thin) solid var(--bg-surface);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   pointer-events: none;
   animation: countIn var(--motion-duration-200) var(--motion-ease-spring-soft);
 }
@@ -184,7 +184,7 @@
   margin-block-start: calc((var(--type-line-ui-sm) - var(--space-3)) / 2);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
 .markerUnread {

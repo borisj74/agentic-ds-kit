@@ -71,7 +71,7 @@
     "border.faint",
     "border.strong",
     "border.brand",
-    "radius.full",
+    "radius.pill",
     "space.1",
     "space.2",
     "space.3",
@@ -86,7 +86,7 @@
     "motion.interactionDuration",
     "border.focusWidth",
     "focus.ring",
-    "radius.md",
+    "radius.controlMd",
     "space.inset2xs"
   ],
   "a11y": {

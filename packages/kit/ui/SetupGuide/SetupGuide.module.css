@@ -86,7 +86,7 @@
   width: var(--space-5);
   height: var(--space-5);
   border: var(--border-width-medium) solid var(--border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
 .ringCurrent {

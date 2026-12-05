@@ -51,6 +51,7 @@ export function ContextWindowDoc() {
   const demo = useCompactionDemo();
   return (
     <AgentDocFrame
+      frame="md"
       id="contextwindow"
       name="ContextWindow"
       lede="How full the prompt context is. Not a usage meter. Not Progress."

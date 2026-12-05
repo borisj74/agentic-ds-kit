@@ -51,7 +51,7 @@
   justify-content: center;
   width: var(--control-height-lg);
   height: var(--control-height-lg);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-media-md);
   background-color: var(--bg-tray);
   color: var(--icon-muted);
 }

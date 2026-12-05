@@ -65,7 +65,7 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-media-sm);
   background-color: var(--bg-tray);
   color: var(--icon-secondary);
 }

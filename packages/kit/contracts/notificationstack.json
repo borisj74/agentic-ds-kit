@@ -115,7 +115,7 @@
     "status.warning",
     "status.danger",
     "motion.duration200",
-    "radius.full",
+    "radius.pill",
     "fill.brand",
     "line.strong",
     "status.success"

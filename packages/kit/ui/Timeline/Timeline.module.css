@@ -25,7 +25,7 @@
   width: var(--space-3);
   height: var(--space-3);
   border: var(--border-width-thin) solid var(--border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--bg-surface);
   /* Hollow dots fill with the surface so the line never shows through. Centre the dot on the
      phase line (line height minus dot, halved). */

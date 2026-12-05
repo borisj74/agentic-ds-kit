@@ -6062,7 +6062,7 @@
       "group": "component",
       "intent": "Label the user applies or manages: removable, selectable, with optional count, status dot, or avatar.",
       "useWhen": [
-        "Which mark: Tag is a label the user adds, picks or removes (hairline border with X or checkbox, 4px corner like Badge).",
+        "Which mark: Tag is a label the user adds, picks or removes (hairline border with X or checkbox, 2px corner like Badge).",
         "Filter chips the user picks or clears",
         "Keywords, topics, or labels the user adds to a record",
         "Assigned people or teams shown as removable labels",
@@ -6253,7 +6253,7 @@
       "group": "component",
       "intent": "Compact read-only status or category pill set by the system.",
       "useWhen": [
-        "Which mark: Badge is status the system sets (tone icon and word, subtle fill, 4px corner). If it is a number, it is never a Badge.",
+        "Which mark: Badge is status the system sets (tone icon and word, subtle fill, 2px corner). If it is a number, it is never a Badge.",
         "Status badges on table rows or cards",
         "Category markers set by the system (user-managed labels use Tag)",
         "Leading marker inside an announcement chip (Link variant chip, Badge size md); the Link is the only control"
@@ -6312,7 +6312,7 @@
             "lg"
           ],
           "default": "md",
-          "note": "Heights sm 20 (space-5) and md 24 (space-6) share a row with Count; lg 28. No border, so the height is exact. Radius --radius-sm."
+          "note": "Heights sm 20 (space-5) and md 24 (space-6) share a row with Count; lg 28. No border, so the height is exact. Radius --radius-control-sm."
         },
         "icon": {
           "type": "KitIcon",
@@ -8247,7 +8247,7 @@
         "icon": {
           "type": "KitIcon",
           "required": false,
-          "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
+          "note": "A 40px tile (control-height-lg, radius-media-md, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
         },
         "title": {
           "type": "string",

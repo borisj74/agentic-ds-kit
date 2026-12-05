@@ -24,7 +24,7 @@
     "icon": {
       "type": "KitIcon",
       "required": false,
-      "note": "A 40px tile (control-height-lg, radius-lg, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
+      "note": "A 40px tile (control-height-lg, radius-media-md, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
     },
     "title": {
       "type": "string",

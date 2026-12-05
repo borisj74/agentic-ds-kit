@@ -59,7 +59,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control-md);
   background: none;
   color: inherit;
   font: inherit;
@@ -120,7 +120,7 @@
   justify-content: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-weight: var(--type-weight-label);
   font-variant-numeric: tabular-nums;
