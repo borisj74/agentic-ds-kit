@@ -168,7 +168,7 @@
 }
 
 .th {
-  height: 2.5rem;
+  height: var(--control-height-lg);
   padding-inline: var(--table-pad);
   padding-block: 0;
   /* Sentence-case label type, so headers read as words and not as a mono caps band. */
@@ -181,7 +181,7 @@
 
 .td {
   /* md rows are 40px, like the header. */
-  height: 2.5rem;
+  height: var(--control-height-lg);
   padding-block: 0;
   padding-inline: var(--table-pad);
   color: var(--text-secondary);
@@ -201,7 +201,7 @@
 }
 
 .sm .th {
-  height: 2rem;
+  height: var(--control-height-sm);
 }
 
 .sm .td {
@@ -210,7 +210,7 @@
 }
 
 .lg .th {
-  height: 3rem;
+  height: var(--space-12);
 }
 
 .lg .td {

@@ -63,12 +63,13 @@
 }
 
 .td:not(.empty) {
-  height: 2.75rem;
+  /* 44: --space-10 + --space-1, the kit's touch height. */
+  height: calc(var(--space-10) + var(--space-1));
   box-sizing: border-box;
 }
 
 .root[data-size="sm"] .td:not(.empty) {
-  height: 2.25rem;
+  height: var(--control-height-md);
 }
 
 .td.editing,
@@ -92,7 +93,7 @@
 
 .th.hug:not(:last-child),
 .td.index {
-  width: 2.75rem;
+  width: calc(var(--space-10) + var(--space-1));
 }
 
 .td.index {
@@ -104,7 +105,7 @@
 
 .th.hug:last-child,
 .td.remove {
-  width: 2.5rem;
+  width: var(--space-10);
   contain: inline-size;
   padding: 0;
   text-align: center;

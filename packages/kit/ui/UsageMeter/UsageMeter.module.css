@@ -3,10 +3,12 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  padding: var(--space-5);
+  /* Card sm's frame: 16 padding, 12 gap. */
+  --card-spacing: var(--space-4);
+  padding: var(--card-spacing);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);

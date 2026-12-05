@@ -18,21 +18,21 @@
 }
 
 .sm {
-  min-height: 5rem;
+  min-height: calc(var(--space-16) + var(--space-4));
   padding: var(--space-inset-sm);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-caption);
 }
 
 .md {
-  min-height: 6.5rem;
+  min-height: calc(var(--space-16) + var(--space-10));
   padding: var(--space-inset-sm) var(--space-inset-md);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-body-sm);
 }
 
 .lg {
-  min-height: 8rem;
+  min-height: calc(var(--space-16) * 2);
   padding: var(--space-inset-md) var(--space-inset-lg);
   border-radius: var(--radius-control-lg);
   font-size: var(--type-size-body);

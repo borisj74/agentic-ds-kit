@@ -6,7 +6,8 @@
   gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  padding: var(--space-4);
+  --card-spacing: var(--space-4);
+  padding: var(--card-spacing);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
