@@ -4,10 +4,11 @@ import { useState } from "react";
 import { CommentThread, CommentsPanel, type CommentThreadSummary } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 import { MEMBERS, THREAD, THREADS } from "./saasDemoData";
 
 const noop = () => {};
-const pageComposer = <CommentThread comments={[]} value="" onValueChange={noop} onSubmit={noop} placeholder="Comment on this page…" emptyTitle="" label="Page comment" className={agentDoc.full} />;
+const pageComposer = <CommentThread comments={[]} value="" onValueChange={noop} onSubmit={noop} placeholder="Comment on this page…" emptyTitle="" label="Page comment" className={styles.frameFull} />;
 
 export function CommentsPanelDoc() {
   const [threads, setThreads] = useState<CommentThreadSummary[]>(THREADS);

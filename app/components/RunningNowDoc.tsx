@@ -37,13 +37,13 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     title: "Several running — row, overflow +2",
     about: "row wraps chips for a header. Past maxVisible (3) the rest is a +N chip that calls onShowAll.",
     code: `<RunningNow items={items} onSelect={openAgent} onShowAll={openList} />`,
-    render: <RunningNow className={agentDoc.full} items={ITEMS} onSelect={noop} onShowAll={noop} />,
+    render: <RunningNow className={styles.frameFull} items={ITEMS} onSelect={noop} onShowAll={noop} />,
   },
   {
     title: "One awaiting approval — row",
     about: "A waiting item says Needs you in caution text, then why. Status is always a word plus colour.",
     code: `<RunningNow items={items} onSelect={openAgent} />`,
-    render: <RunningNow className={agentDoc.full} items={WAITING} onSelect={noop} />,
+    render: <RunningNow className={styles.frameFull} items={WAITING} onSelect={noop} />,
   },
   {
     title: "With Stop",
@@ -51,8 +51,8 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     code: `<RunningNow items={items} onSelect={openAgent} onStop={stopAgent} />`,
     render: (
       <div className={agentDoc.row}>
-        <RunningNow className={agentDoc.full} items={MIXED} onSelect={noop} onStop={noop} />
-        <RunningNow className={agentDoc.docRail} layout="stack" items={WAITING} onSelect={noop} onStop={noop} />
+        <RunningNow className={styles.frameFull} items={MIXED} onSelect={noop} onStop={noop} />
+        <RunningNow className={styles.frameSm} layout="stack" items={WAITING} onSelect={noop} onStop={noop} />
       </div>
     ),
   },
@@ -62,8 +62,8 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     code: `<RunningNow layout="stack" items={items} onSelect={openAgent} onShowAll={openList} />`,
     render: (
       <div className={agentDoc.row}>
-        <RunningNow className={agentDoc.docRail} layout="stack" items={MIXED} onSelect={noop} />
-        <RunningNow className={agentDoc.docRail} layout="stack" items={ITEMS} onSelect={noop} onShowAll={noop} />
+        <RunningNow className={styles.frameSm} layout="stack" items={MIXED} onSelect={noop} />
+        <RunningNow className={styles.frameSm} layout="stack" items={ITEMS} onSelect={noop} onShowAll={noop} />
       </div>
     ),
   },
@@ -87,7 +87,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     render: (
       <div className={agentDoc.row}>
         <RunningNow items={[]} loading />
-        <RunningNow className={agentDoc.docRail} layout="stack" items={[]} loading />
+        <RunningNow className={styles.frameSm} layout="stack" items={[]} loading />
       </div>
     ),
   },
@@ -118,7 +118,7 @@ export function RunningNowDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <RunningNow key={play.run} className={agentDoc.full} layout="row" items={play.frame} onSelect={noop} onShowAll={noop} />
+                  <RunningNow key={play.run} className={styles.frameFull} layout="row" items={play.frame} onSelect={noop} onShowAll={noop} />
                   <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
                 </div>
               </div>

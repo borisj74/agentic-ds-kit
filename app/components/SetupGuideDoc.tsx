@@ -129,7 +129,7 @@ export function SetupGuideDoc() {
           render: (
             // The card is an inline-size container, so it has no width of its own: give the wrapper one,
             // or the centered example canvas shrinks it to its padding.
-            <div style={{ width: "100%", maxWidth: "calc(var(--space-16) * 5.5)" }}>
+            <div style={{ width: "100%", maxWidth: "var(--docs-frame-sm)" }}>
               <SetupGuide title={TITLE} tasks={FIRST_RUN} onTaskAction={noop} onIntegrationConnect={noop} onUndoSkip={noop} onDismiss={noop} />
             </div>
           ),

@@ -65,7 +65,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Email</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Email" htmlFor="input-email" hint="We'll send receipts to this address.">
                     <Input id="input-email" type="email" iconStart="Mail" placeholder="ada@example.com" />
                   </Field>
@@ -83,7 +83,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Password</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Password" htmlFor="input-password" error="Use at least 8 characters.">
                     <Input id="input-password" type="password" defaultValue="short" />
                   </Field>
@@ -101,7 +101,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Label start</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "28rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameMd}`}>
                   <Field
                     label="Email"
                     htmlFor="input-label-start"
@@ -127,7 +127,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Start</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "20rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameSm}`}>
                   <Field label="Website" htmlFor="input-start">
                     <Input id="input-start" start="https://" placeholder="example.com" />
                   </Field>
@@ -147,7 +147,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>iconStart</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "20rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameSm}`}>
                   <Field label="Search" htmlFor="input-icon">
                     <Input
                       id="input-icon"
@@ -174,7 +174,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>End</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "20rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameSm}`}>
                   <Field label="Amount" htmlFor="input-end">
                     <Input id="input-end" start="$" end="USD" placeholder="0.00" />
                   </Field>
@@ -192,7 +192,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Copy action</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                <div className={styles.frameMd}>
                   <Field label="Invite link" htmlFor="input-copy" hint="Anyone with the link can join Northwind Studio.">
                     <Input id="input-copy" readOnly defaultValue="https://nistha.app/join/7f3k" action="copy" />
                   </Field>
@@ -213,7 +213,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Country code</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Phone" htmlFor="input-phone" hint="We text a code to this number.">
                     <Input
                       id="input-phone"
@@ -240,7 +240,7 @@ export function InputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Show password</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Password" htmlFor="input-password-toggle" hint="At least 12 characters.">
                     <Input id="input-password-toggle" type="password" autoComplete="new-password" passwordToggle />
                   </Field>

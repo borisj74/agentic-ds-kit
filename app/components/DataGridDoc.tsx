@@ -190,7 +190,6 @@ const NUMBERS_CODE = `<DataGrid
   canRemoveRows
 />`;
 
-const PREVIEW_FILL = { maxWidth: "100%" } as const;
 const MASTER_LAYOUT = { gridTemplateColumns: "minmax(0, 1fr)" } as const;
 
 export function DataGridDoc() {
@@ -234,7 +233,7 @@ export function DataGridDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout} style={MASTER_LAYOUT}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   {masterGrid}
                 </div>
               </div>
@@ -293,7 +292,7 @@ export function DataGridDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Dates</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <DataGrid label="Terms" columns={DATE_COLUMNS} defaultRows={DATE_ROWS} />
                 </div>
               </div>
@@ -309,7 +308,7 @@ export function DataGridDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <DataGrid
                     label="Conditions"
                     columns={CONDITIONS}
@@ -331,7 +330,7 @@ export function DataGridDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Row numbers</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <DataGrid
                     label="Conditions"
                     size="sm"

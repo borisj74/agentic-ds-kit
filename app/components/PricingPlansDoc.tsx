@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PricingPlans, type PricingInterval, type PricingPlan } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const PLANS: PricingPlan[] = [
   { id: "starter", name: "Starter", tagline: "For trying things out", price: 9, yearlyPrice: 7, features: ["1 workspace", "100 invoices / month", "Email support"] },
@@ -107,7 +107,7 @@ export function PricingPlansDoc() {
           about: "Below 30rem the plans are a kit TileGroup radio group; the current plan's tile is disabled, the recommended one starts checked, and one button acts on the pick.",
           code: `<div className="narrow-column"><PricingPlans plans={plans} … /></div>`,
           render: (
-            <div className={agentDoc.narrow}>
+            <div className={styles.frameSm}>
               <PricingPlans title="Change plan" plans={FIT} interval="month" onIntervalChange={noop} onSelect={noop} />
             </div>
           ),

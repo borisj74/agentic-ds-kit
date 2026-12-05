@@ -9,7 +9,7 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const STACK = { display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: "20rem" } as const;
+const STACK = { display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: "var(--docs-frame-sm)" } as const;
 
 const MASTER_CODE = `<Skeleton lines={3}>
   <p>Sprint 24 is on track. Three tasks still need an owner.</p>
@@ -43,7 +43,7 @@ export function SkeletonDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Skeleton lines={3}>
                     <p>Sprint 24 is on track. Three tasks still need an owner.</p>
                   </Skeleton>
@@ -103,7 +103,7 @@ export function SkeletonDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>A card while it loads</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Card title="People">
                     <div style={STACK}>
                       <Skeleton shape="circle" loading label="Loading people">
@@ -142,7 +142,7 @@ export function SkeletonDoc() {
               <div className={styles.exampleCanvas}>
                 <div style={{ display: "grid", gap: "var(--space-6)", width: "100%" }}>
                   <Skeleton layout="table" lines={4} label="Loading invoices" />
-                  <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                  <div className={styles.frameSm}>
                     <Card title="Plan">
                       <Skeleton layout="card" label="Loading plan" />
                     </Card>

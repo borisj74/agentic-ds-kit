@@ -474,7 +474,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Gliding highlight</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu trigger="Open" groups={ICON_GROUPS} />
                 </div>
               </div>
@@ -489,7 +489,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Icons and shortcuts</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu trigger="Open" groups={ICON_GROUPS} />
                 </div>
               </div>
@@ -506,7 +506,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Destructive</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu trigger="Actions" groups={DESTRUCTIVE_GROUPS} />
                 </div>
               </div>
@@ -523,7 +523,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu trigger="Actions" size="sm" groups={DESTRUCTIVE_GROUPS} />
                 </div>
               </div>
@@ -540,7 +540,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Account card with header and footer</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu
                     triggerStyle="account"
                     triggerAccount={{ name: "Olivia Rhye", secondary: "olivia@acme.example", presence: "online" }}
@@ -574,7 +574,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>View options: checkbox, radio and switch</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu trigger="View" iconStart="SlidersHorizontal" groups={viewGroups} onSelect={onViewSelect} />
                 </div>
               </div>
@@ -592,7 +592,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Avatar trigger with a plan line</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu
                     triggerStyle="avatar"
                     triggerAccount={{ name: "Olivia Rhye", presence: "away" }}
@@ -622,7 +622,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Account menu with a radio group</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu
                     iconStart="ChevronsUpDown"
                     ariaLabel="Account menu"
@@ -648,7 +648,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Switch account with avatars</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu
                     triggerStyle="avatar"
                     triggerAccount={{ name: "Maya Chen", presence: "online" }}
@@ -671,7 +671,7 @@ export function DropdownMenuDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Row menu: icon-only, submenu, destructive</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <DropdownMenu
                     iconStart="Ellipsis"
                     ariaLabel="Project actions"

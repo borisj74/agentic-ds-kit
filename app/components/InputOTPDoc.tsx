@@ -46,7 +46,7 @@ export function InputOTPDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field
                     label="Verification code"
                     htmlFor="otp-master"
@@ -203,7 +203,7 @@ export function InputOTPDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Verify</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field
                     label="Verification code"
                     htmlFor="otp-form"

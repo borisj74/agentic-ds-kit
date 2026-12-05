@@ -68,7 +68,7 @@ export function CodeSnippetDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet tabs={PREVIEW_TABS} showLineNumbers />
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Bare</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet code="npm install agentic-ds-kit" />
                 </div>
               </div>
@@ -107,7 +107,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Title and language</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet title="app/layout.tsx" language="tsx" code={'import "agentic-ds-kit/tokens.css";'} />
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tabs</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet tabs={INSTALL_TABS} />
                 </div>
               </div>
@@ -169,7 +169,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Max height and line numbers</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet title="config.json" language="json" code={`{\n${MANY_LINES}\n}`} showLineNumbers maxHeight="16rem" />
                 </div>
               </div>

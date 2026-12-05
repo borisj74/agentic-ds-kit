@@ -136,7 +136,7 @@ export function PaginationDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Compact on narrow screens</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewNarrow}>
+                <div className={styles.frameSm}>
                   <Pagination
                     page={collapsePage}
                     pageCount={10}
@@ -189,7 +189,7 @@ export function PaginationDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>List with page status</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Pagination
                     page={listPage}
                     pageCount={12}

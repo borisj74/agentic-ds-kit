@@ -46,7 +46,7 @@ export function DividerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Divider label="or" />
                 </div>
               </div>
@@ -109,7 +109,7 @@ export function DividerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With action</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Divider
                     action={
                       <Button appearance="ghost" mode="neutral" size="sm" iconStart="Plus">

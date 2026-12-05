@@ -81,7 +81,7 @@ export function HeatmapDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <Heatmap
                     title="Agent runs by hour"
                     description="Last 7 days, local time"
@@ -109,7 +109,7 @@ export function HeatmapDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Formatted values</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "32rem" }}>
+                <div className={styles.frameFull}>
                   <Heatmap
                     title="Error rate by service"
                     description="This week"
@@ -140,7 +140,7 @@ export function HeatmapDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "32rem" }}>
+                <div className={styles.frameFull}>
                   <Heatmap title="Agent runs by hour" rows={DAYS} columns={HOURS} data={[]} />
                 </div>
               </div>

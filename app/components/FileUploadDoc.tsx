@@ -8,7 +8,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "28rem" } as const;
 const TICK_MS = 400;
 
 const LIMITS = "PDF or PNG, max 10 MB, up to 5 files";
@@ -121,7 +120,7 @@ export function FileUploadDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameMd}>
                   <FileUpload
                     accept=".pdf,image/png"
                     maxSizeLabel={LIMITS}
@@ -151,7 +150,7 @@ export function FileUploadDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Row states</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameMd}>
                   <FileUpload
                     maxSizeLabel={LIMITS}
                     files={STATES}
@@ -178,7 +177,7 @@ export function FileUploadDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Compact</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameMd}>
                   <FileUpload
                     variant="compact"
                     accept=".pdf,image/png"
@@ -201,7 +200,7 @@ export function FileUploadDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>In a Field</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameMd}>
                   <Field
                     label="Attachments"
                     htmlFor="doc-attachments"
@@ -235,7 +234,7 @@ export function FileUploadDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameMd}>
                   <FileUpload
                     disabled
                     maxSizeLabel="Uploads are closed for this period"

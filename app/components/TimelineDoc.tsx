@@ -50,7 +50,7 @@ export function TimelineDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Timeline items={ITEMS} label="Release plan" />
                 </div>
               </div>

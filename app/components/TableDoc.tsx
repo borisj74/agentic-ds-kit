@@ -127,7 +127,7 @@ export function TableDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <Table
                     caption={MASTER_CAPTION}
                     columns={MASTER_COLUMNS}
@@ -200,7 +200,7 @@ export function TableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <Table aria-label="Invoices, small rows" size="sm" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
                   <Table aria-label="Invoices, medium rows" size="md" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
                   <Table aria-label="Invoices, large rows" size="lg" columns={MASTER_COLUMNS} rows={MASTER_ROWS.slice(0, 2)} />
@@ -223,7 +223,7 @@ export function TableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Loading, empty and error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   {STATES.map((state) => (
                     <Table
                       key={state}
@@ -261,7 +261,7 @@ export function TableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Flat header</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <Table aria-label="Invoices, flat header" columns={INVOICE_COLUMNS.slice(0, 3)} rows={INVOICE_ROWS} headerDivider="none" />
                 </div>
               </div>
@@ -279,7 +279,7 @@ export function TableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Cell values</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <Table aria-label="Invoice owners" columns={CELL_COLUMNS} rows={CELL_ROWS} stickyHeader />
                 </div>
               </div>

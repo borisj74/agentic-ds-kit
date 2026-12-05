@@ -149,9 +149,9 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 <ScheduledRuns runs={[]} empty={{ title: "No scheduled runs", description: "Schedule a task to see it here." }} />`,
     render: (
       <div className={agentDoc.row}>
-        <ScheduledRuns className={agentDoc.full} now={FIXED_NOW} runs={FIXED.slice(0, 2)} />
+        <ScheduledRuns className={styles.frameFull} now={FIXED_NOW} runs={FIXED.slice(0, 2)} />
         <ScheduledRuns
-          className={agentDoc.full}
+          className={styles.frameFull}
           runs={[]}
           empty={{ title: "No scheduled runs", description: "Schedule a task to see it here.", icon: "CalendarDays" }}
         />
@@ -214,7 +214,7 @@ export function ScheduledRunsDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={agentDoc.trail}>
+                  <div className={styles.frameMd}>
                     <ScheduledRuns
                       runs={runs}
                       onPause={pause}
@@ -259,7 +259,7 @@ export function ScheduledRunsDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

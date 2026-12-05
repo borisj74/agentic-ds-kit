@@ -13,8 +13,6 @@ const PLAN = [
   { value: "starter", label: "Starter" },
   { value: "pro", label: "Studio Pro" },
 ];
-const PREVIEW = { maxWidth: "20rem", width: "100%", marginInline: "auto" } as const;
-const CARD_PREVIEW = { maxWidth: "var(--grid-width-sm)", width: "100%", marginInline: "auto" } as const;
 
 const ASSIGNEES = [
   { value: "maya", label: "Maya Chen", description: "maya@northwind.dev", avatar: { src: "/faces/maya-chen.jpg" } },
@@ -89,7 +87,7 @@ export function RadioGroupDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW}>
+                <div className={styles.frameSm}>
                   <RadioGroup
                     name="plan-master"
                     legend="Plan"
@@ -117,7 +115,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW}>
+                <div className={styles.frameSm}>
                   {SIZES.map((step) => (
                     <RadioGroup
                       key={step}
@@ -148,7 +146,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with avatars</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="assignee" legend="Assignee" layout="card" defaultValue="maya" options={ASSIGNEES} />
                 </div>
               </div>
@@ -169,7 +167,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with brand marks</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="payment" legend="Payment method" layout="card" defaultValue="business" options={PAYMENT} />
                 </div>
               </div>
@@ -190,7 +188,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Card with icons</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={CARD_PREVIEW}>
+                <div className={styles.frameFull}>
                   <RadioGroup name="notify" legend="Notify me about" layout="card" defaultValue="mentions" options={NOTIFY} />
                 </div>
               </div>
@@ -211,7 +209,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW}>
+                <div className={styles.frameSm}>
                   <RadioGroup
                     name="plan-error"
                     legend="Plan"
@@ -236,7 +234,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled option</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW}>
+                <div className={styles.frameSm}>
                   <RadioGroup
                     name="region"
                     legend="Region"
@@ -266,7 +264,7 @@ export function RadioGroupDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled group</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW}>
+                <div className={styles.frameSm}>
                   <RadioGroup
                     name="seat"
                     legend="Seat type"

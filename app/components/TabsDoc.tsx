@@ -277,7 +277,7 @@ export function TabsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overflow</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Tabs
                     ariaLabel="Invoices, scroll"
                     defaultValue="all"
@@ -365,7 +365,7 @@ export function TabsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Vertical: narrow fallback</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Tabs ariaLabel="Conversations, narrow" orientation="vertical" defaultValue="inbox" items={INBOX_ITEMS} />
                 </div>
               </div>

@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const TEAMS = [
   { value: "design", label: "Design" },
   { value: "engineering", label: "Engineering" },
@@ -44,7 +43,7 @@ export function MultiSelectDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="multi-teams">
                     <MultiSelect
                       id="multi-teams"
@@ -74,7 +73,7 @@ export function MultiSelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Gliding highlight</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="multi-glide">
                     <MultiSelect id="multi-glide" placeholder="Select teams" options={TEAMS} value={glideTeams} onChange={setGlideTeams} />
                   </Field>
@@ -91,7 +90,7 @@ export function MultiSelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overflow</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="multi-overflow">
                     <MultiSelect
                       id="multi-overflow"
@@ -116,7 +115,7 @@ export function MultiSelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Teams (small)" htmlFor="multi-sm">
                     <MultiSelect id="multi-sm" size="sm" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
                   </Field>

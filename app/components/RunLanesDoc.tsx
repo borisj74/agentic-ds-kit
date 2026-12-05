@@ -5,7 +5,7 @@ import { Code, FlaskConical, ListTree, Rocket } from "lucide-react";
 import { RunLanes } from "agentic-ds-kit";
 import type { RunLanesAgent, RunLanesTask } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const AGENTS: RunLanesAgent[] = [
   { id: "you", name: "You", role: "Owner", person: { initials: "AM" } },
@@ -42,7 +42,7 @@ export function RunLanesDoc() {
       lede="One multi-agent run as swimlanes. Not AgentOverview's timeline. Not AgentTree."
       summary="Select a card or the gate to open its popover. Escape closes it."
       preview={
-        <RunLanes className={agentDoc.full} agents={AGENTS} tasks={TASKS} selectedTaskId={open} onSelectTask={setOpen} onApprove={noop} onReject={noop} />
+        <RunLanes className={styles.frameFull} agents={AGENTS} tasks={TASKS} selectedTaskId={open} onSelectTask={setOpen} onApprove={noop} onReject={noop} />
       }
       usage="RunLanes lays a run out in step order: one lane per agent, a card per task, an elbow connector per handoff. Status is an icon plus a word, planned work is dashed, and the gate's Approve is outline so the page keeps its one solid primary."
       code={`<RunLanes
@@ -58,13 +58,13 @@ export function RunLanesDoc() {
           title: "Live — a running card, planned steps dashed",
           about: "The connector into running work is primary; into planned work it is dashed.",
           code: `<RunLanes agents={agents} tasks={tasksSoFar} />`,
-          render: <RunLanes className={agentDoc.full} agents={AGENTS} tasks={LIVE} />,
+          render: <RunLanes className={styles.frameFull} agents={AGENTS} tasks={LIVE} />,
         },
         {
           title: "Loading",
           about: "Lane headers and one card per lane as Skeletons.",
           code: `<RunLanes agents={agents} tasks={[]} loading />`,
-          render: <RunLanes className={agentDoc.full} agents={AGENTS} tasks={[]} loading />,
+          render: <RunLanes className={styles.frameFull} agents={AGENTS} tasks={[]} loading />,
         },
       ]}
     />

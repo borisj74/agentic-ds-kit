@@ -1,4 +1,4 @@
-/* Shared demo layout for the agent pattern docs (ApprovalCard, AgentTrail, AgentPlan, AgentFleet). */
+/* Shared demo layout for the agent pattern docs. Widths come from ComponentDoc's frameSm / frameMd / frameFull. */
 .stack {
   display: flex;
   flex-direction: column;
@@ -14,24 +14,4 @@
   justify-content: center;
   gap: var(--grid-gutter-md);
   width: 100%;
-}
-
-.trail {
-  width: min(100%, var(--layout-container-sm));
-}
-
-.full {
-  width: 100%;
-}
-
-/* A phone-wide column (two sidebars, under 30rem), for examples that show a component's narrow layout. */
-.narrow {
-  width: min(100%, calc(var(--layout-sidebar) * 2));
-  min-width: 0;
-}
-
-/* A sidebar-wide column (sidebar plus a step, about 18rem), for stacked strips like RunningNow layout="stack". */
-.docRail {
-  width: min(100%, calc(var(--layout-sidebar) + var(--space-16)));
-  min-width: 0;
 }

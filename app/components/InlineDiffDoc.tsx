@@ -5,6 +5,7 @@ import { InlineDiff } from "agentic-ds-kit";
 import type { DiffLine, InlineDiffStatus } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const LINES: DiffLine[] = [
   { type: "context", text: "const subtotal = sumLines(lines);", oldNo: 41, newNo: 41 },
@@ -31,7 +32,7 @@ export function InlineDiffDoc() {
       summary="Accept (⌘/Ctrl+Enter) or Reject (Escape) and the card settles to one line."
       preview={
         <InlineDiff
-          className={agentDoc.trail}
+          className={styles.frameMd}
           {...BASE}
           status={status}
           onAccept={() => setStatus("accepted")}
@@ -58,13 +59,13 @@ export function InlineDiffDoc() {
           title: "Pending — unified, multiline",
           about: "Line numbers, + / − marks, success and danger wells.",
           code: `<InlineDiff title="Proposed edit · calcTotal" file="…" hunkHeader="…" lines={lines} onAccept={accept} onReject={reject} onAcceptAll={acceptAll} />`,
-          render: <InlineDiff className={agentDoc.trail} {...BASE} onAccept={noop} onReject={noop} onAcceptAll={noop} />,
+          render: <InlineDiff className={styles.frameMd} {...BASE} onAccept={noop} onReject={noop} onAcceptAll={noop} />,
         },
         {
           title: "Pending — split mode",
           about: "mode=\"split\" shows before and after side by side.",
           code: `<InlineDiff … mode="split" />`,
-          render: <InlineDiff className={agentDoc.trail} {...BASE} mode="split" onAccept={noop} onReject={noop} onAcceptAll={noop} />,
+          render: <InlineDiff className={styles.frameFull} {...BASE} mode="split" onAccept={noop} onReject={noop} onAcceptAll={noop} />,
         },
         {
           title: "Pending — inline phrase in a paragraph",
@@ -72,7 +73,7 @@ export function InlineDiffDoc() {
           code: `<InlineDiff title="Suggested wording · README" mode="inline" segments={[{ type: "same", text: "Totals are rounded " }, { type: "remove", text: "to two decimals" }, { type: "add", text: "half-even in integer cents" }, { type: "same", text: " before tax is applied." }]} onAccept={accept} onReject={reject} />`,
           render: (
             <InlineDiff
-              className={agentDoc.trail}
+              className={styles.frameMd}
               title="Suggested wording · README"
               mode="inline"
               segments={[
@@ -93,8 +94,8 @@ export function InlineDiffDoc() {
 <InlineDiff … status="rejected" resolvedSummary="calcTotal · kept the original" resolvedAt="14:03" />`,
           render: (
             <div className={agentDoc.stack}>
-              <InlineDiff className={agentDoc.trail} {...BASE} status="accepted" resolvedSummary="calcTotal · 2 added, 1 removed · src/billing/invoice.ts" resolvedAt="14:03" />
-              <InlineDiff className={agentDoc.trail} {...BASE} status="rejected" resolvedSummary="calcTotal · kept the original" resolvedAt="14:03" />
+              <InlineDiff className={styles.frameMd} {...BASE} status="accepted" resolvedSummary="calcTotal · 2 added, 1 removed · src/billing/invoice.ts" resolvedAt="14:03" />
+              <InlineDiff className={styles.frameMd} {...BASE} status="rejected" resolvedSummary="calcTotal · kept the original" resolvedAt="14:03" />
             </div>
           ),
         },
@@ -102,7 +103,7 @@ export function InlineDiffDoc() {
           title: "Disabled — file changed since the proposal",
           about: "status=\"stale\" mutes the diff, disables the actions and says why.",
           code: `<InlineDiff … status="stale" staleReason="invoice.ts changed after this edit was proposed. Ask for a fresh diff." />`,
-          render: <InlineDiff className={agentDoc.trail} {...BASE} status="stale" staleReason="invoice.ts changed after this edit was proposed. Ask for a fresh diff." onAccept={noop} onReject={noop} onAcceptAll={noop} />,
+          render: <InlineDiff className={styles.frameMd} {...BASE} status="stale" staleReason="invoice.ts changed after this edit was proposed. Ask for a fresh diff." onAccept={noop} onReject={noop} onAcceptAll={noop} />,
         },
         {
           title: "Loading, error and empty",
@@ -112,9 +113,9 @@ export function InlineDiffDoc() {
 <InlineDiff title="…" status="empty" />`,
           render: (
             <div className={agentDoc.stack}>
-              <InlineDiff className={agentDoc.trail} title="Proposed edit · calcTotal" status="loading" />
-              <InlineDiff className={agentDoc.trail} title="Proposed edit · calcTotal" status="error" errorMessage="Couldn't apply the edit: the patch no longer matches line 42." onRetry={noop} />
-              <InlineDiff className={agentDoc.trail} title="Proposed edit · calcTotal" status="empty" />
+              <InlineDiff className={styles.frameMd} title="Proposed edit · calcTotal" status="loading" />
+              <InlineDiff className={styles.frameMd} title="Proposed edit · calcTotal" status="error" errorMessage="Couldn't apply the edit: the patch no longer matches line 42." onRetry={noop} />
+              <InlineDiff className={styles.frameMd} title="Proposed edit · calcTotal" status="empty" />
             </div>
           ),
         },

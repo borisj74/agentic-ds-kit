@@ -397,7 +397,7 @@ export function ScorecardDoc() {
                 </div>
               </div>
               <div className={styles.exampleCanvas}>
-                <div className={`layout-metrics ${styles.previewFill}`}>
+                <div className={`layout-metrics ${styles.frameMd}`}>
                   <Scorecard size="sm" fill label="Billed" value="$182k" delta="+6.2%" trend="up" hint="vs last month" footer={{ type: "link", label: "View billed invoices", href: "#" }} />
                   <Scorecard size="sm" fill label="Collected" value="$164k" delta="+4.8%" trend="up" hint="vs last month" footer={{ type: "link", label: "View collected payments", href: "#" }} />
                   <Scorecard size="sm" fill label="Failed payments" value="7" delta="+3" trend="up" goodWhen="down" hint="vs last month" footer={{ type: "link", label: "View failed payments", href: "#" }} />

@@ -1,6 +1,12 @@
 @import "agentic-ds-kit/tokens.css";
 @import "agentic-ds-kit/layout.css";
 
+:root {
+  /* Docs preview frames. Docs app only, not kit tokens: a phone, a card, and the full canvas. */
+  --docs-frame-sm: 390px;
+  --docs-frame-md: 480px;
+}
+
 *,
 *::before,
 *::after {

@@ -101,7 +101,7 @@ export function ComboChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="Revenue and growth"
                     description="2026, by month"
@@ -131,7 +131,7 @@ export function ComboChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Shared axis, two bar series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="Orders by week"
                     description="Web and app orders, with the two-channel average over the last four weeks"
@@ -163,7 +163,7 @@ export function ComboChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Stacked, gains and losses</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="Seat changes"
                     description="Seats added and removed each month, with the net"
@@ -204,7 +204,7 @@ export function ComboChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Daily change below zero</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="MRR movement"
                     description="Net change per day, MRR on the right axis"
@@ -242,7 +242,7 @@ export function ComboChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Loading and error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="MRR movement"
                     isLoading
@@ -254,7 +254,7 @@ export function ComboChartDoc() {
                 </div>
               </div>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="MRR movement"
                     error="Stripe didn't answer in time. Your data is safe. The last day we have is Nov 19."
@@ -288,7 +288,7 @@ export function ComboChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ComboChart
                     title="Revenue and growth"
                     data={[]}

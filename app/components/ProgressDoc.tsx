@@ -8,7 +8,6 @@ import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
 const MASTER_VALUE = 33;
-const PREVIEW_FILL = { maxWidth: "24rem" } as const;
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
 const ALIGN_STACK = {
   display: "grid",
@@ -51,7 +50,7 @@ export function ProgressDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Progress value={MASTER_VALUE} />
                 </div>
               </div>
@@ -72,7 +71,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overlay value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={25} showValue valuePosition="overlay" />
                     <Progress value={50} showValue valuePosition="overlay" />
@@ -93,7 +92,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>End value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={25} showValue valuePosition="end" />
                     <Progress value={50} showValue valuePosition="end" />
@@ -114,7 +113,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tones</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={50} showValue valuePosition="overlay" tone="brand" />
                     <Progress value={50} showValue valuePosition="overlay" tone="success" />
@@ -139,7 +138,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={40} size="sm" label="Sync (small)" />
                     <Progress value={40} size="md" label="Sync (medium)" />
@@ -184,7 +183,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Label and value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Progress value={56} label="Upload progress" showValue />
                 </div>
               </div>
@@ -199,7 +198,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Indeterminate</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Progress indeterminate label="Importing invoices" />
                 </div>
               </div>

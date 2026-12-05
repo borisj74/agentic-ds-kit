@@ -5,7 +5,6 @@ import { TaskBrief } from "agentic-ds-kit";
 import type { MultiSelectOption, PickerModel, TaskBriefStatus, TaskBriefValue } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
@@ -127,7 +126,7 @@ export function TaskBriefDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={agentDoc.trail}>
+                  <div className={styles.frameMd}>
                     <TaskBrief
                       value={value}
                       onChange={setValue}
@@ -171,7 +170,7 @@ export function TaskBriefDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

@@ -8,7 +8,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
 
-const NARROW = { maxWidth: "24rem" } as const;
 const CUSTOMERS = [
   { value: "northwind", label: "Northwind Traders" },
   { value: "contoso", label: "Contoso" },
@@ -109,7 +108,7 @@ export function FilterBarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Leading search and narrow sheet</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={NARROW}>
+                <div className={styles.frameSm}>
                   <FilterBar
                     filters={filters.slice(0, 3)}
                     onFilterClick={() => undefined}

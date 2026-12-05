@@ -120,6 +120,7 @@ export function CitedAnswerDoc() {
     <AgentDocFrame
       id="citedanswer"
       name="CitedAnswer"
+      frame="md"
       lede="An assistant reply with its sources. Not Chat. Not LinkList."
       summary="Hover or focus a mark to read the passage it came from. Click it, or the pill, to open the sources."
       preview={<CitedAnswer author="Billing agent" time="14:02" content={HOVER_TEXT} citations={HOVER_CITES} />}

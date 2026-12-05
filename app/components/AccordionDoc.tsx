@@ -70,7 +70,7 @@ export function AccordionDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Accordion items={FAQ_ITEMS} defaultOpen="hours" />
                 </div>
               </div>
@@ -90,7 +90,7 @@ export function AccordionDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>FAQ</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Accordion items={FAQ_ITEMS} defaultOpen="hours" />
                 </div>
               </div>
@@ -102,7 +102,7 @@ export function AccordionDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Settings groups, several open</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Accordion type="multiple" items={SETTINGS_ITEMS} defaultOpen={["billing-contact", "invoices"]} />
                 </div>
               </div>

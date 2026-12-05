@@ -135,7 +135,7 @@ export function LinkDoc() {
       <section className={styles.example}>
         <h2 className={styles.exampleTitle}>Chip in a narrow space</h2>
         <div className={styles.exampleCanvas}>
-          <div className={styles.previewNarrow}>
+          <div className={styles.frameSm}>
             <Link href="#usage-billing" variant="chip">
               <Badge tone="brand" size="md">
                 New

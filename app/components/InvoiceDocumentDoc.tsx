@@ -3,6 +3,7 @@
 import { InvoiceDocument, type InvoiceLine, type InvoiceStatus } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const LINES: InvoiceLine[] = [
   { id: "pro", description: "Pro plan · Nov 2026", quantity: 1, unitPrice: "$480.00", amount: "$480.00" },
@@ -78,7 +79,7 @@ export function InvoiceDocumentDoc() {
           about: "Below 30rem Qty × Unit moves under each description; the Table keeps its four columns for screen readers.",
           code: `<div className="narrow-column"><InvoiceDocument … onPay={pay} /></div>`,
           render: (
-            <div className={agentDoc.narrow}>
+            <div className={styles.frameSm}>
               <InvoiceDocument {...BASE} status="issued" onPay={noop} onDownload={noop} />
             </div>
           ),

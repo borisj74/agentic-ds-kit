@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const SUGGESTIONS = ["finance", "net-30", "northwind", "renewal", "enterprise", "overdue"];
 
 export function TagInputDoc() {
@@ -40,7 +39,7 @@ export function TagInputDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Keywords" htmlFor="taginput-keywords">
                     <TagInput
                       id="taginput-keywords"
@@ -68,7 +67,7 @@ export function TagInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Keywords, small" htmlFor="taginput-size-sm">
                     <TagInput id="taginput-size-sm" size="sm" placeholder="Add a keyword" defaultValue={["billing"]} />
                   </Field>
@@ -96,7 +95,7 @@ export function TagInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Suggestions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Labels" htmlFor="taginput-suggestions">
                     <TagInput
                       id="taginput-suggestions"
@@ -120,7 +119,7 @@ export function TagInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Maximum</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Invoice labels" htmlFor="taginput-max">
                     <TagInput
                       id="taginput-max"

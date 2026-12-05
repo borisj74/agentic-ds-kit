@@ -205,7 +205,7 @@ export function AgentMonitorDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.canvasStack}>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
                   <AgentMonitor
                     key={play.run}
                     {...BASE}
@@ -289,7 +289,9 @@ export function AgentMonitorDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

@@ -8,7 +8,6 @@ import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
 const MASTER_VALUE = 60;
-const PREVIEW_FILL = { maxWidth: "24rem" } as const;
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
 const ALIGN_STACK = {
   display: "grid",
@@ -51,7 +50,7 @@ export function MeterDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Meter label="Budget spent" value={MASTER_VALUE} showValue />
                 </div>
               </div>
@@ -72,7 +71,7 @@ export function MeterDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Indeterminate</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Meter label="Loading data" value="indeterminate" />
                 </div>
               </div>
@@ -87,7 +86,7 @@ export function MeterDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Thresholds</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Meter label="Budget spent" value={60} thresholds="bar" />
                     <Meter label="Budget spent" value={60} thresholds="plotArea" />
@@ -111,7 +110,7 @@ export function MeterDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Reference lines and datatip</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Meter
                     label="Budget spent"
                     value={60}
@@ -136,7 +135,7 @@ export function MeterDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Meter label="Storage used (small)" value={60} size="sm" showValue />
                     <Meter label="Storage used (medium)" value={60} size="md" showValue />
