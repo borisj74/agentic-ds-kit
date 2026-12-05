@@ -469,6 +469,7 @@
   line-height: var(--type-line-ui-lg);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg);
+  white-space: nowrap;
 }
 
 /* Sub-agent tree */
@@ -581,16 +582,19 @@
   width: calc(var(--space-16) + var(--space-6));
 }
 
+/* min-width, not width: the columns line up for usual values, and a long elapsed time or a large
+   cost widens its own cell instead of spilling into the next. */
 .subElapsed,
 .subCost {
-  width: var(--space-12);
+  min-width: var(--space-12);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: end;
+  white-space: nowrap;
 }
 
 .subElapsed {
-  width: calc(var(--space-12) + var(--space-2));
+  min-width: calc(var(--space-12) + var(--space-2));
 }
 
 .subCost {
@@ -600,6 +604,52 @@
 
 .sub-failed .subStatus {
   color: var(--status-danger-text);
+}
+
+/* Narrow fleet. The four stats go two by two. In a sub-agent row the status, elapsed and cost
+   cells don't fit beside the name, so the row wraps: the icon and name keep line 1; Review, status, elapsed and cost move to line 2, under the name,
+   with the cost at the end and always whole. Container queries cannot read var(): 40rem is
+   --grid-breakpoint-sm. */
+@container agentfleet (max-width: 40rem) {
+  /* Four stats don't fit across: two rows of two, the divider only between a pair. */
+  .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+
+  .stat:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .treeList {
+    padding-inline-start: 0;
+  }
+
+  .treeRow {
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    row-gap: 0;
+    padding-block: var(--space-1);
+  }
+
+  .subName {
+    flex-basis: calc(100% - var(--space-4) - var(--space-2));
+  }
+
+  .subName + * {
+    margin-inline-start: calc(var(--space-4) + var(--space-2));
+  }
+
+  .subStatus {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .subElapsed {
+    min-width: 0;
+  }
 }
 
 /* Totals: a chip under the cards, sized to its line. */
