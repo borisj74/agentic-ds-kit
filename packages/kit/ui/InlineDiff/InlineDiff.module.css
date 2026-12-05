@@ -227,3 +227,11 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Kit CardFooter without its divider, inside the card's padding: note on the left, actions on the right.
+   16 (space-4) above it: the card's 12 (space-3) gap plus the difference. */
+.card > .footer {
+  margin-block-start: calc(var(--space-4) - var(--space-3));
+  padding: 0;
+  border-top: 0;
+}

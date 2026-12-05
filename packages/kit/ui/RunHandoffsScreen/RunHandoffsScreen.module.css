@@ -42,6 +42,7 @@
   color: var(--icon-muted);
 }
 
+/* An agent with no person: a bare 16 icon, no tile, in the xs Avatar's box so names line up. */
 .tile {
   display: inline-flex;
   flex-shrink: 0;
@@ -49,9 +50,6 @@
   justify-content: center;
   width: var(--space-5);
   height: var(--space-5);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-muted);
   color: var(--icon-muted);
 }
 

@@ -118,6 +118,8 @@
   white-space: nowrap;
 }
 
+/* An agent with no person: a bare 16 icon, no tile. It keeps the Avatar's box so names line up
+   with the lanes that show one. */
 .tile {
   display: inline-flex;
   flex-shrink: 0;
@@ -125,9 +127,6 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-muted);
   color: var(--icon-muted);
 }
 

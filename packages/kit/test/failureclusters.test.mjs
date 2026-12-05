@@ -62,6 +62,9 @@ function findAll(node, type, hits = []) {
   if (node.type === type) hits.push(node);
   if (typeof node.type === "function" && node.props?.cluster) findAll(node.type(node.props), type, hits);
   findAll(node.props?.children, type, hits);
+  // Slot props hold elements too (the footer's start and end).
+  findAll(node.props?.start, type, hits);
+  findAll(node.props?.end, type, hits);
   return hits;
 }
 

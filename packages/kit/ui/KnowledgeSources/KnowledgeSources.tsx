@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Card } from "../Card";
+import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { IconButton } from "../IconButton";
 import { Progress } from "../Progress";
@@ -382,7 +383,7 @@ export function KnowledgeSources({
             <Empty kind="first-use" size="sm" icon="FilePlus" title={labels.noSources} actions={canAdd ? addMenu("outline") : undefined} />
           </div>
         )}
-        {canAdd && rows.length > 0 ? <div className={styles.add}>{addMenu("quiet")}</div> : null}
+        {canAdd && rows.length > 0 ? <CardFooter className={styles.add} start={addMenu("quiet")} /> : null}
         <p className={styles.srOnly} aria-live="polite">
           {announcement}
         </p>

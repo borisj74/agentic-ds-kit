@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, ArrowUp, TrendingUp } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { LoadError } from "../LoadError";
@@ -102,18 +103,23 @@ export function ChangeSummary({
             </ul>
           )}
           {showActions ? (
-            <div className={styles.actions}>
-              {onViewAll ? (
-                <Button appearance="outline" mode="neutral" size="sm" onClick={onViewAll}>
-                  {viewAllLabel}
-                </Button>
-              ) : null}
-              {onAsk ? (
-                <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={onAsk}>
-                  Ask in Chat
-                </Button>
-              ) : null}
-            </div>
+            <CardFooter
+              className={styles.actions}
+              start={
+                onAsk ? (
+                  <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={onAsk}>
+                    Ask in Chat
+                  </Button>
+                ) : null
+              }
+              end={
+                onViewAll ? (
+                  <Button appearance="outline" mode="neutral" size="sm" onClick={onViewAll}>
+                    {viewAllLabel}
+                  </Button>
+                ) : null
+              }
+            />
           ) : null}
         </>
       )}

@@ -147,8 +147,8 @@ export function PricingPlans({
                       <div className={styles.planHead}>
                         <div className={styles.planTitle}>
                           {plan.icon ? (
-                            <span className={styles.iconTile} aria-hidden="true">
-                              <LucideByName name={plan.icon} size={14} className={styles.glyph} />
+                            <span className={styles.icon} aria-hidden="true">
+                              <LucideByName name={plan.icon} size={16} className={styles.glyph} />
                             </span>
                           ) : null}
                           <h4 id={nameId} className={styles.planName}>

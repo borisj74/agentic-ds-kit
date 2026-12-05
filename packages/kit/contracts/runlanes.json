@@ -26,7 +26,7 @@
     "agents": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, role?, icon?, person?: { src?, initials? } }[]. One lane each, top to bottom. role is the line under the name (\"Splits the work\"). person shows a kit Avatar (You) instead of the icon tile."
+      "note": "{ id, name, role?, icon?, person?: { src?, initials? } }[]. One lane each, top to bottom. role is the line under the name (\"Splits the work\"). person shows a kit Avatar (You) instead of the bare icon."
     },
     "tasks": {
       "type": "array",

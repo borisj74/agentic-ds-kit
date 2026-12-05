@@ -6,6 +6,7 @@ import { Badge } from "../Badge";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { CardFooter } from "../Card/CardFooter";
 import { CodeSnippet } from "../CodeSnippet";
 import { Collapsible } from "../Collapsible";
 import { DropdownMenu } from "../DropdownMenu";
@@ -175,29 +176,34 @@ export function DoneCheck({
           </ol>
 
           {onAccept || onSendBack ? (
-            <footer className={styles.footer}>
-              <span className={styles.footerNote}>
-                {done ? "Every check is met." : "Unverified checks do not count as met."}
-              </span>
-              <span className={styles.actions}>
-                {done && onAccept ? (
-                  <>
-                    {onSendBack ? (
-                      <Button appearance="outline" mode="neutral" onClick={onSendBack}>
-                        Send back to agent
+            <CardFooter
+              className={styles.footer}
+              start={
+                <span className={styles.footerNote}>
+                  {done ? "Every check is met." : "Unverified checks do not count as met."}
+                </span>
+              }
+              end={
+                <>
+                  {done && onAccept ? (
+                    <>
+                      {onSendBack ? (
+                        <Button appearance="outline" mode="neutral" onClick={onSendBack}>
+                          Send back to agent
+                        </Button>
+                      ) : null}
+                      <Button appearance="solid" mode="primary" onClick={onAccept}>
+                        Accept result
                       </Button>
-                    ) : null}
-                    <Button appearance="solid" mode="primary" onClick={onAccept}>
-                      Accept result
+                    </>
+                  ) : onSendBack ? (
+                    <Button appearance="solid" mode="primary" disabled={checking} onClick={onSendBack}>
+                      Send back to agent
                     </Button>
-                  </>
-                ) : onSendBack ? (
-                  <Button appearance="solid" mode="primary" disabled={checking} onClick={onSendBack}>
-                    Send back to agent
-                  </Button>
-                ) : null}
-              </span>
-            </footer>
+                  ) : null}
+                </>
+              }
+            />
           ) : null}
           <span className={styles.srOnly} aria-live="polite">
             {checking ? "Checking" : `${result.label}. ${met} of ${criteria.length} checks met.`}

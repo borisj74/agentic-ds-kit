@@ -7,6 +7,7 @@ import { Alert } from "../Alert";
 import { Badge } from "../Badge";
 import { BarChart } from "../BarChart";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Meter } from "../Meter";
 import { Skeleton } from "../Skeleton";
 import { UsageList } from "../UsageList";
@@ -213,14 +214,19 @@ export function UsageMeter({
           ) : null}
 
           {onViewUsage || (onUpgrade && state !== "normal") ? (
-            <footer className={styles.footer}>
-              {onViewUsage ? (
-                <Button size="md" appearance="outline" mode="neutral" onClick={onViewUsage}>
-                  View usage
-                </Button>
-              ) : null}
-              {upgrade}
-            </footer>
+            <CardFooter
+              className={styles.footer}
+              end={
+                <>
+                  {onViewUsage ? (
+                    <Button size="md" appearance="outline" mode="neutral" onClick={onViewUsage}>
+                      View usage
+                    </Button>
+                  ) : null}
+                  {upgrade}
+                </>
+              }
+            />
           ) : null}
         </>
       )}

@@ -121,7 +121,7 @@ function Who({ agent, arrow = false }: { agent?: RunHandoffsAgent; arrow?: boole
         <Avatar name={agent.name} src={agent.person.src} initials={agent.person.initials} size="xs" />
       ) : (
         <span className={styles.tile} aria-hidden="true">
-          <LucideByName name={agent.icon ?? Bot} size={12} />
+          <LucideByName name={agent.icon ?? Bot} size={16} />
         </span>
       )}
       {agent.name}

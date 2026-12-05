@@ -5,6 +5,7 @@ import { CircleX, FileText, Pencil, TriangleAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
@@ -235,33 +236,40 @@ export function InlineDiff({
         </p>
       ) : null}
       {showActions && (onAccept || onReject || onAcceptAll) ? (
-        <footer className={reviewStyles.footer}>
-          {hunkLabel ? <span className={styles.note}>{hunkLabel}</span> : null}
-          <span className={reviewStyles.actions}>
-            {onReject ? (
-              <Button
-                appearance="outline"
-                mode="neutral"
-                shortcut="Esc"
-                aria-keyshortcuts="Escape"
-                disabled={stale}
-                onClick={onReject}
-              >
-                Reject
-              </Button>
-            ) : null}
-            {onAcceptAll ? (
-              <Button appearance="ghost" mode="neutral" disabled={stale} onClick={onAcceptAll}>
-                Accept all
-              </Button>
-            ) : null}
-            {onAccept ? (
-              <Button shortcut="⌘⏎" aria-keyshortcuts="Meta+Enter Control+Enter" disabled={stale} onClick={onAccept}>
-                Accept
-              </Button>
-            ) : null}
-          </span>
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          start={
+            <>
+              {hunkLabel ? <span className={styles.note}>{hunkLabel}</span> : null}
+            </>
+          }
+          end={
+            <>
+              {onReject ? (
+                <Button
+                  appearance="outline"
+                  mode="neutral"
+                  shortcut="Esc"
+                  aria-keyshortcuts="Escape"
+                  disabled={stale}
+                  onClick={onReject}
+                >
+                  Reject
+                </Button>
+              ) : null}
+              {onAcceptAll ? (
+                <Button appearance="ghost" mode="neutral" disabled={stale} onClick={onAcceptAll}>
+                  Accept all
+                </Button>
+              ) : null}
+              {onAccept ? (
+                <Button shortcut="⌘⏎" aria-keyshortcuts="Meta+Enter Control+Enter" disabled={stale} onClick={onAccept}>
+                  Accept
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
     </section>
   );
