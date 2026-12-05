@@ -52,7 +52,7 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 
 <!-- catalog:counts -->
 - 153 components
-- 12 blocks
+- 13 blocks
 - 13 screens
 - 16 patterns
 
@@ -83,7 +83,7 @@ Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirec
 Blocks are larger kit components for a whole area of a screen (`"kind": "block"` in the contract). Import them from `agentic-ds-kit` like any component and put them inside the page's `<main>`; they bring no app chrome. See them on the docs site at `/blocks`.
 
 <!-- catalog:blocks -->
-- **Agents** — AgentOverview, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters
+- **Agents** — AgentOverview, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail
 - **Productivity** — WorkBoard, ActivityFeed
 - **Analytics** — KpiBoard
 - **Billing** — UsageBilling

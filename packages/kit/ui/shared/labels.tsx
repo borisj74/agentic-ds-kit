@@ -345,6 +345,27 @@ export interface KitLabels {
   filesMatch: (count: number) => string;
   /** FileExplorer: announced when Only changed turns on or off. */
   onlyChangedState: (on: boolean) => string;
+  /** AnomalyDetail: the chart Card title. */
+  anomalyWhatHappened: string;
+  /** AnomalyDetail: the cause card eyebrow, before " · <agent>". */
+  anomalyLikelyCause: string;
+  /** AnomalyDetail: the cause card title when the agent has no likely cause yet. */
+  anomalyNoCause: string;
+  /** AnomalyDetail: the evidence heading. */
+  anomalyEvidence: string;
+  /** AnomalyDetail: the ruled-out list name. */
+  anomalyRuledOut: string;
+  /** AnomalyDetail: the cause card's primary and secondary actions. */
+  anomalyReviewFix: string;
+  anomalyNotTheCause: string;
+  /** AnomalyDetail: the status Badge word. */
+  anomalyStatus: (status: "open" | "fixing" | "resolved" | "dismissed") => string;
+  /** AnomalyDetail: the severity Badge words, e.g. "High severity". */
+  anomalySeverity: (severity: "low" | "medium" | "high") => string;
+  /** AnomalyDetail: the confidence in words, e.g. "High confidence". */
+  anomalyConfidence: (confidence: "low" | "medium" | "high") => string;
+  /** AnomalyDetail: a ruled-out row's verdict Badge word. */
+  anomalyVerdict: (verdict: "ruled-out" | "unverified") => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -556,6 +577,17 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   filesMatch: (count) =>
     count === 0 ? "No file matches" : `${count} ${count === 1 ? "file matches" : "files match"}`,
   onlyChangedState: (on) => (on ? "Showing changed files only" : "Showing all files"),
+  anomalyWhatHappened: "What happened",
+  anomalyLikelyCause: "Likely cause",
+  anomalyNoCause: "No likely cause yet",
+  anomalyEvidence: "Evidence",
+  anomalyRuledOut: "Checked and ruled out",
+  anomalyReviewFix: "Review fix",
+  anomalyNotTheCause: "Not the cause",
+  anomalyStatus: (status) => `${status.charAt(0).toUpperCase()}${status.slice(1)}`,
+  anomalySeverity: (severity) => `${severity.charAt(0).toUpperCase()}${severity.slice(1)} severity`,
+  anomalyConfidence: (confidence) => `${confidence.charAt(0).toUpperCase()}${confidence.slice(1)} confidence`,
+  anomalyVerdict: (verdict) => (verdict === "ruled-out" ? "Ruled out" : "Unverified"),
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

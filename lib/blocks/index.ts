@@ -13,6 +13,7 @@ import { planReviewDoc } from "./plan-review";
 import { changeReviewDoc } from "./change-review";
 import { evalSuiteDoc } from "./eval-suite";
 import { failureClustersDoc } from "./failure-clusters";
+import { anomalyDetailDoc } from "./anomaly-detail";
 import type { BlockDoc } from "./types";
 
 export type { BlockContract, BlockDoc } from "./types";
@@ -22,7 +23,7 @@ export type { BlockContract, BlockDoc } from "./types";
  * (contract, lead, usage), a demo in app/_components/blocks/, and one line in each list.
  * /blocks/<slug> pages and blockDoc() read this list, so deprecated block pages stay reachable.
  */
-export const ALL_BLOCK_DOCS: BlockDoc[] = [agentOverviewDoc, logoStripDoc, plansDoc, liveSessionDoc, runDetailDoc, appDirectoryDoc, workBoardDoc, kpiBoardDoc, usageBillingDoc, activityFeedDoc, planReviewDoc, changeReviewDoc, evalSuiteDoc, failureClustersDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
+export const ALL_BLOCK_DOCS: BlockDoc[] = [agentOverviewDoc, logoStripDoc, plansDoc, liveSessionDoc, runDetailDoc, appDirectoryDoc, workBoardDoc, kpiBoardDoc, usageBillingDoc, activityFeedDoc, planReviewDoc, changeReviewDoc, evalSuiteDoc, failureClustersDoc, anomalyDetailDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 /** Blocks whose contract is deprecated (status in contracts/index.json). */
 const DEPRECATED_BLOCK_IDS = new Set(
