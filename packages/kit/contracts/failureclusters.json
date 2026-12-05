@@ -107,6 +107,7 @@
     "layout.gutter.md",
     "motion.fast",
     "action.selectedBorder",
+    "type.size.uiLg",
     "border.widthThin"
   ],
   "a11y": {
