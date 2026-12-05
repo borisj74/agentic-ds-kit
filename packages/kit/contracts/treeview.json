@@ -38,19 +38,12 @@
     },
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md"
-      ],
+      "values": ["sm", "md"],
       "default": "md"
     },
     "selection": {
       "type": "enum",
-      "values": [
-        "none",
-        "single",
-        "multiple"
-      ],
+      "values": ["none", "single", "multiple"],
       "default": "none"
     },
     "expanded": {

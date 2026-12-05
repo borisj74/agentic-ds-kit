@@ -9,9 +9,9 @@
     "A sortable table inside a Card (Card flush; DataTable drops its frame)"
   ],
   "doNotUseWhen": [
-    "A short static list — use Table",
-    "Dashboard or list-detail activity lists — use Table",
-    "Editable cells — use DataGrid"
+    "A short static list \u2014 use Table",
+    "Dashboard or list-detail activity lists \u2014 use Table",
+    "Editable cells \u2014 use DataGrid"
   ],
   "props": {
     "caption": {
@@ -166,15 +166,15 @@
     ]
   },
   "doNot": [
-    "Do not use a native select for filters — use kit DropdownMenu",
-    "Do not wrap search in Field — DataTable owns its input",
+    "Do not use a native select for filters \u2014 use kit DropdownMenu",
+    "Do not wrap search in Field \u2014 DataTable owns its input",
     "A row of filter chips is FilterBar. Do not invent ColumnPicker, Pagination, or a second Table",
-    "Editable in-place rows — use DataGrid",
-    "Do not invent a local Cell, DataTableCell, HeaderCell, Tag, Trend, FileIcon, or PaymentMethod — use Cell and HeaderCell (kit Tag is fine for user labels)",
+    "Editable in-place rows \u2014 use DataGrid",
+    "Do not invent a local Cell, DataTableCell, HeaderCell, Tag, Trend, FileIcon, or PaymentMethod \u2014 use Cell and HeaderCell (kit Tag is fine for user labels)",
     "Do not use TanStack Table, cmdk, Storybook, Figma, or extra dependencies",
     "Do not use raw hex",
-    "Do not put a checkbox on every Cell — row selection stays on DataTable",
-    "Do not add pagination (Pagination sits below the table), loading or row actions here — Table has state and rowActions; no expandable rows, sticky header, density, or infinite scroll",
+    "Do not put a checkbox on every Cell \u2014 row selection stays on DataTable",
+    "Do not add pagination (Pagination sits below the table), loading or row actions here \u2014 Table has state and rowActions; no expandable rows, sticky header, density, or infinite scroll",
     "Do not invent FilterChip, a Tag-based filter summary, or a second filter summary — the dropdown trigger is the selected value; Reset filters and selection actions are kit Button",
     "Do not put a primary Button in bulkActions",
     "Do not invent a SortButton or use TanStack Table for sort",
