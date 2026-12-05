@@ -238,11 +238,11 @@ export function AgentLanes({
                         disabled={!onOpenTaskChange}
                         onClick={() => onOpenTaskChange?.(isOpen ? null : task.id)}
                       >
-                        {task.icon ? <LucideByName name={task.icon} size={14} /> : null}
+                        {task.icon ? <LucideByName name={task.icon} size={12} className={styles.metaIcon} /> : null}
                         <span className={styles.blockText}>{task.title}</span>
                         {task.status === "waiting" ? (
                           <span className={styles.flag}>
-                            <TriangleAlert size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                            <TriangleAlert size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                             <span className={styles.flagText}>Needs you</span>
                           </span>
                         ) : null}

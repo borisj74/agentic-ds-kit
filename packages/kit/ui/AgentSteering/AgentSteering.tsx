@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Bot, CircleCheck, CircleX, Compass, Square } from "lucide-react";
+import { Bot, CircleCheck, Compass, Square } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { AlertDialog } from "../AlertDialog";
 import { Button } from "../Button";
@@ -11,6 +11,7 @@ import { Skeleton } from "../Skeleton";
 import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
+import { LoadError } from "../LoadError";
 import styles from "./AgentSteering.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
@@ -182,15 +183,7 @@ export function AgentSteering({
       </form>
 
       {error ? (
-        <p className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span className={styles.errorText}>{error}</span>
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" className={styles.retry} onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </p>
+        <LoadError size="sm" message={error} onRetry={onRetry} />
       ) : null}
 
       {/* A finished run keeps its quick steers in view, disabled, like the rest of the controls. */}

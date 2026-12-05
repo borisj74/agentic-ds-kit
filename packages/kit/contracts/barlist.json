@@ -51,7 +51,7 @@
           "note": "A muted second line under the label, like 1,012 accounts. With scale=\"total\" it follows the share."
         }
       },
-      "note": "One row per item, in any order: sort decides the order shown. An empty array shows No data."
+      "note": "One row per item, in any order: sort decides the order shown. An empty array shows a small kit Empty, No data."
     },
     "sort": {
       "type": "enum",

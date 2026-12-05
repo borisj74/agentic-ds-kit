@@ -55,7 +55,7 @@
     "errorMessage": {
       "type": "string",
       "default": "Couldn't save the grant.",
-      "note": "Error row with a kit Button Retry."
+      "note": "A small kit LoadError with Retry."
     },
     "requestedAt": {
       "type": "string",
@@ -136,7 +136,7 @@
       "scopes are a list; access is text in a Badge",
       "Escape denies (not on another control) and ⌘/Ctrl+Enter grants while focus is in the card; buttons carry aria-keyshortcuts and show their keys as aria-hidden chips (Esc on Deny, ⌘⏎ on Grant)",
       "granting sets aria-busy and announces in a status region",
-      "the error is role=alert with a kit Button Retry",
+      "the error is a kit LoadError (role=alert) with Retry",
       "summary is a dl: each label is a dt and its value a dd",
       "under 40rem of card width Grant and Deny stack full width at size lg, Grant first, and the key chips are left out",
       "resolved row is named \"Granted: <title>\"",

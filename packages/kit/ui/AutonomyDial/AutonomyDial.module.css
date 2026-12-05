@@ -176,3 +176,10 @@
     animation: none;
   }
 }
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}

@@ -2,6 +2,7 @@ import type { ButtonAppearance, ButtonMode } from "../Button/Button.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { CellSize, CellValue } from "../Cell/Cell.types";
+import type { TableState } from "../Table/Table.types";
 
 export type DataTableColumnType = "text" | "number";
 
@@ -59,6 +60,12 @@ export interface DataTableProps extends Omit<ComponentPropsWithoutRef<"div">, Da
   columns: DataTableColumn[];
   rows: DataTableRow[];
   emptyMessage?: string;
+  /** loading: header plus skeleton rows. empty: Empty with emptyMessage. error: LoadError with errorMessage. Same as Table. */
+  state?: TableState;
+  /** state="error": what failed, e.g. "Couldn’t load invoices." */
+  errorMessage?: string;
+  /** state="error": shows the Try again Button. */
+  onRetry?: () => void;
   onSelectionChange?: (ids: string[]) => void;
   bulkActions?: DataTableBulkAction[];
   ref?: Ref<HTMLDivElement>;

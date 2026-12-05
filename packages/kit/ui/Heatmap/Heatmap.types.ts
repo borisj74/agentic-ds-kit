@@ -24,5 +24,11 @@ export interface HeatmapProps extends Omit<ComponentPropsWithoutRef<"figure">, C
   valueFormatter?: (value: number) => string;
   title?: string;
   description?: string;
+  /** Shows the chart's loading skeleton in place of the plot. */
+  isLoading?: boolean;
+  /** When set, the chart shows the kit's "Couldn't load" row with this message in place of the plot. */
+  error?: string;
+  /** Shows Retry on the error row. */
+  onRetry?: () => void;
   ref?: Ref<HTMLElement>;
 }

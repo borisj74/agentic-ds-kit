@@ -106,7 +106,8 @@
     "Do not offer \"Use this one\" on running or failed attempts",
     "Do not show progress as a bar or after an attempt settles",
     "Do not colour failed attempts with a fill; danger goes on the mark and word only",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "ParallelAttempts has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<ParallelAttempts title=\"Summarise the Q3 churn report\" icon=\"FileText\" attempts={[{ id: \"opus\", label: \"Opus 5.5\", model: \"claude-opus-5-5\", status: \"done\", summary: \"Churn rose 2 points, driven by annual plans.\", cost: \"$0.42\", duration: \"0:48\" }, { id: \"sonnet\", label: \"Sonnet 5.5\", model: \"claude-sonnet-5-5\", status: \"running\", progress: 62 }]} onPick={setPicked} onDiscard={discard} />"
 }

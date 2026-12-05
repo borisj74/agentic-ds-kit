@@ -24,6 +24,12 @@
   flex-shrink: 0;
 }
 
+/* sm sits in a meta line: the arrow takes the one meta icon size. */
+.sm .icon {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
 .value {
   min-width: 0;
   overflow: hidden;

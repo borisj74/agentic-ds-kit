@@ -67,7 +67,7 @@
     "idleText": {
       "type": "string",
       "required": false,
-      "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the line drops its clock icon. Takes the place of emptyText; ignored while items run or load."
+      "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the small kit Empty drops its clock icon. Takes the place of emptyText; ignored while items run or load."
     }
   },
   "passthrough": {

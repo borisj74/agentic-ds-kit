@@ -106,7 +106,8 @@
     "Do not render times on the server; pass now or let the list's clock run after mount",
     "Do not use raw hex for status colours",
     "Do not make New schedule a solid primary Button; it is a ghost header action",
-    "Do not add a Run now or other per-row button; turning the Switch on starts a run"
+    "Do not add a Run now or other per-row button; turning the Switch on starts a run",
+    "ScheduledRuns has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<ScheduledRuns runs={[{ id: \"digest\", name: \"Daily digest\", schedule: \"Weekdays at 9:00\", state: \"active\", nextRunAt, lastRun: { result: \"done\", at } }]} onPause={pause} onResume={resume} onCreate={openNew} />"
 }

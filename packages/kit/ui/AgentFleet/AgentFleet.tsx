@@ -171,7 +171,7 @@ function OverviewCard({
       </div>
       {waitingSub ? (
         <div className={styles.attention}>
-          <CirclePause size={14} strokeWidth={ICON_STROKE} className={styles.attentionIcon} aria-hidden="true" />
+          <CirclePause size={12} strokeWidth={ICON_STROKE} className={cx(styles.attentionIcon, styles.metaIcon)} aria-hidden="true" />
           <span className={styles.attentionText}>
             <span className={styles.attentionName}>{waitingSub.name}</span> waits for your OK
           </span>
@@ -440,7 +440,7 @@ export function AgentFleet({
       {body}
       {line && !loading && agents.length > 0 ? (
         <p className={styles.totals}>
-          <Layers size={14} strokeWidth={ICON_STROKE} className={styles.totalsIcon} aria-hidden="true" />
+          <Layers size={12} strokeWidth={ICON_STROKE} className={cx(styles.totalsIcon, styles.metaIcon)} aria-hidden="true" />
           {line}
         </p>
       ) : null}

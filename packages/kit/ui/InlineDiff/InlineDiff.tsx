@@ -183,7 +183,7 @@ export function InlineDiff({
       <div className={cx(styles.frame, stale && styles.muted)}>
         {file || hunkHeader ? (
           <div className={styles.fileHead}>
-            <FileText size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <FileText size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {file ? <span className={styles.file}>{file}</span> : null}
             {hunkHeader ? <span className={styles.hunk}>{hunkHeader}</span> : null}
             <span className={styles.counts}>

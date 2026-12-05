@@ -162,7 +162,7 @@
     "requirements": [
       "section aria-labelledby the agent name",
       "the composer is a form; the Input is named \"Steer <name>\"; the icon-only send Button is named",
-      "aria-busy while sending; the applied line is role=status; the error is role=alert",
+      "aria-busy while sending; the applied line is role=status; the error is a kit LoadError (role=alert)",
       "Stop is outline danger, never the primary; a destructive stop confirms in a kit AlertDialog",
       "quick steers are buttons that fill the composer",
       "motion is opacity and transform, off under prefers-reduced-motion"

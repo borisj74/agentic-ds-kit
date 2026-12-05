@@ -151,7 +151,7 @@
       "categories are a kit UsageList",
       "the daily bars are a kit BarChart with its data table; the chart note counts days near and over the cap, so tone is not colour alone",
       "near limit and limit reached are said in a Badge and a kit Alert, not colour alone",
-      "aria-busy while loading; the error is role=alert"
+      "aria-busy while loading; the error is a kit LoadError (role=alert)"
     ]
   },
   "doNot": [

@@ -97,22 +97,6 @@
   border-top: 0;
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-sm);
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
 .loading {
   display: flex;
   flex-direction: column;

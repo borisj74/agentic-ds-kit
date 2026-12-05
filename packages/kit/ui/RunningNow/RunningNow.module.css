@@ -275,16 +275,6 @@
   cursor: default;
 }
 
-.empty {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
-}
-
 .loading {
   display: flex;
   gap: var(--space-2);

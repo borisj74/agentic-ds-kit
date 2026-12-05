@@ -14,6 +14,7 @@ import { Skeleton } from "../Skeleton";
 import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import type { ContextWindowProps } from "./ContextWindow.types";
+import { LoadError } from "../LoadError";
 import styles from "./ContextWindow.module.css";
 import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -97,9 +98,9 @@ export function ContextWindow({
     return (
       <section {...rest} {...nisthaAttr("contextwindow", rest)} ref={ref} className={cx(styles.compact, styles[state], className)} aria-label={label} aria-busy={loading || undefined}>
         {loading || status === "compacting" ? (
-          <LoaderCircle size={14} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />
+          <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
         ) : (
-          <Layers size={14} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
+          <Layers size={12} strokeWidth={ICON_STROKE} className={cx(styles.icon, styles.metaIcon)} aria-hidden="true" />
         )}
         <Meter
           className={styles.compactMeter}
@@ -112,13 +113,13 @@ export function ContextWindow({
         {status === "compacting" && !loading ? <span className={styles.srOnly}>Compacting</span> : null}
         {state === "warn" && !loading ? (
           <span className={styles.compactState}>
-            <TriangleAlert size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <TriangleAlert size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
             <span className={styles.srOnly}>Near limit</span>
           </span>
         ) : null}
         {state === "full" && !loading ? (
           <span className={styles.compactState}>
-            <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <CircleX size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
             <span className={styles.srOnly}>Full</span>
           </span>
         ) : null}
@@ -166,15 +167,7 @@ export function ContextWindow({
           </div>
         </div>
       ) : error ? (
-        <p className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span className={styles.errorText}>{error}</span>
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" className={styles.retry} onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </p>
+        <LoadError size="sm" message={error} onRetry={onRetry} />
       ) : (
         <>
           <p className={styles.figures}>
@@ -238,13 +231,13 @@ export function ContextWindow({
           ) : null}
           {state === "warn" && status !== "compacting" ? (
             <p className={cx(styles.notice, styles.noticeWarn)}>
-              <TriangleAlert size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <TriangleAlert size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
               Oldest messages will be trimmed soon. Trim now to keep control.
             </p>
           ) : null}
           {state === "full" && status !== "compacting" ? (
             <p className={cx(styles.notice, styles.noticeFull)}>
-              <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <CircleX size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
               No room left. The next turn drops the oldest messages automatically.
             </p>
           ) : null}

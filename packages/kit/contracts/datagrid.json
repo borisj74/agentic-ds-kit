@@ -141,7 +141,7 @@
       "Enter saves and Escape cancels; focus goes back to the cell. Tab moves to the next cell",
       "Remove row buttons are named Remove row 2 and show that in a Tooltip",
       "A date cell editor is a kit DatePicker named by its column and row, like Start date, row 2",
-      "Empty state is one td with colSpan and emptyLabel",
+      "Empty state is one td with colSpan holding a small kit Empty with emptyLabel",
       "Number and money cells are end-aligned with tabular figures",
       "A computed cell is plain read-only text, not a button; on a row with an invalid cell it shows an em dash",
       "An invalid cell gets a danger ring and an icon on that cell only, aria-invalid, and aria-describedby pointing at its message (\"Qty, row 3: enter 1 or more \u00b7 left out of the total\") in the row under it",

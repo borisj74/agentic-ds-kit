@@ -128,7 +128,8 @@
     "Do not list single runs as clusters (AgentInbox)",
     "Open issue is outline neutral and last; Mark known and Mute are ghost before it. No solid primary in the block",
     "Do not use raw hex",
-    "Do not colour the trend with status tones; the Badge says whether it is a problem"
+    "Do not colour the trend with status tones; the Badge says whether it is a problem",
+    "FailureClusters has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<FailureClusters clusters={clusters} filters={{ time: \"Last 24 hours\" }} onMarkKnown={markKnown} onMute={mute} onOpenIssue={openIssue} />"
 }

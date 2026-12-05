@@ -102,7 +102,8 @@
     "Do not invent a local Checklist, CriteriaCard or AcceptanceList",
     "Do not count unverified as met",
     "Accept result is the one solid primary only when every check is met",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "DoneCheck has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<DoneCheck title=\"Update the EU price list\" criteria={[{ id: \"skus\", text: \"Every SKU has a 2027 price\", status: \"met\", evidence: { href: \"/runs/482/sheet\", hrefLabel: \"Price sheet diff\" } }]} onOverride={override} onRecheck={recheck} onAccept={accept} onSendBack={sendBack} />"
 }

@@ -258,13 +258,13 @@ export function RunLanes({
         >
           <span className={styles.diamond} aria-hidden="true" />
           <span className={styles.gateLabel} aria-hidden="true">
-            {waiting ? <Hand size={12} aria-hidden="true" /> : null}
+            {waiting ? <Hand size={12} className={styles.metaIcon} aria-hidden="true" /> : null}
             {task.title}
           </span>
         </button>
       ) : (
         <button type="button" data-run-node={task.id} className={cx(styles.card, styles[task.status])} aria-label={label}>
-          <AgentStatusIcon status={toAgentStatus(task.status)} size={14} />
+          <AgentStatusIcon status={toAgentStatus(task.status)} size={12} className={styles.metaIcon} />
           <span className={styles.cardText}>{task.title}</span>
         </button>
       );

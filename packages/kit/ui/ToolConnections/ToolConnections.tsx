@@ -539,8 +539,8 @@ export function ToolConnections({
                             <AgentStatusIcon
                               key="healthy"
                               status="done"
-                              size={14}
-                              className={motion.strokeDraw}
+                              size={12}
+                              className={cx(motion.strokeDraw, styles.metaIcon)}
                             />
                           ) : null}
                           <span>{statusLine}</span>

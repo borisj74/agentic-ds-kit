@@ -84,6 +84,26 @@
       "type": "string",
       "default": "No results."
     },
+    "state": {
+      "type": "enum",
+      "values": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "required": false,
+      "note": "Same as Table. loading: header stays, rows are Skeleton bars, table aria-busy. empty: a small Empty with emptyMessage. error: LoadError with errorMessage and onRetry. Without state, rows render (and no rows is empty)."
+    },
+    "errorMessage": {
+      "type": "string",
+      "default": "Couldn’t load this table.",
+      "note": "state error: what failed, named, like Couldn’t load invoices."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. state error: shows the Try again Button."
+    },
     "onSelectionChange": {
       "type": "function",
       "required": false,

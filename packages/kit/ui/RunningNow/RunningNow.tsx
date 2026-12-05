@@ -1,12 +1,13 @@
 "use client";
 
 import { useId } from "react";
-import { CirclePause, CircleX, Clock, LoaderCircle } from "lucide-react";
+import { CirclePause, CircleX, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { RunningNowItem, RunningNowProps, RunningNowStatus } from "./RunningNow.types";
+import { Empty } from "../Empty";
 import styles from "./RunningNow.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
@@ -155,12 +156,9 @@ export function RunningNow({
           )}
         </div>
       ) : idle ? (
-        <p className={styles.empty}>{idleText}</p>
+        <Empty size="sm" title={idleText ?? emptyText} />
       ) : items.length === 0 ? (
-        <p className={styles.empty}>
-          <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          {emptyText}
-        </p>
+        <Empty size="sm" icon="Clock" title={emptyText} />
       ) : (
         <ul className={styles.list}>
           {visible.map((item) => (

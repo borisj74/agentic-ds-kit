@@ -293,7 +293,7 @@ export function TaskBoard({
                               <span className={styles.cardFoot}>
                                 {card.dueOn ? (
                                   <span className={styles.due}>
-                                    <CalendarDays size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                    <CalendarDays size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                                     {`Due ${card.dueOn}`}
                                   </span>
                                 ) : null}

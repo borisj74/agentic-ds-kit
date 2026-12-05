@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type KeyboardEvent } from "react";
-import { CircleHelp, CircleX } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
@@ -14,6 +14,7 @@ import { useResolvedFocus } from "../shared/useResolvedFocus";
 import { ResolvedRow, reviewStyles } from "../shared/ResolvedRow";
 import { handleReviewKeys } from "../shared/reviewKeys";
 import type { DecisionCardProps } from "./DecisionCard.types";
+import { LoadError } from "../LoadError";
 import styles from "./DecisionCard.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -124,10 +125,7 @@ export function DecisionCard({
       ) : null}
 
       {status === "error" ? (
-        <p className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          {errorMessage}
-        </p>
+        <LoadError size="sm" message={errorMessage} />
       ) : null}
 
       <CardFooter

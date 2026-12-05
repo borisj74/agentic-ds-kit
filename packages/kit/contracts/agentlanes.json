@@ -133,7 +133,8 @@
     "Do not invent a local AgentLanes, Gantt, or AgentTimeline",
     "Do not encode status by color only; blocks and lanes carry text",
     "Do not use raw hex",
-    "Waiting uses caution tokens until an attention role exists"
+    "Waiting uses caution tokens until an attention role exists",
+    "AgentLanes has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<AgentLanes agents={agents} tasks={tasks} now={now} openTaskId={openId} onOpenTaskChange={setOpenId} onApprove={approve} onReject={reject} />"
 }

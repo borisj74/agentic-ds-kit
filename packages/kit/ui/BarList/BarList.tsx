@@ -8,6 +8,7 @@ import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
 import { barPercent, changeFrom, scaleBase, shareText, sortRows, safeValue, visibleCount, type BarListChange } from "./barList.logic";
 import type { BarListProps } from "./BarList.types";
+import { Empty } from "../Empty";
 import styles from "./BarList.module.css";
 
 export type { BarListDatum, BarListProps, BarListScale, BarListSort } from "./BarList.types";
@@ -38,7 +39,7 @@ export function BarList({
   return (
     <div {...rest} {...nisthaAttr("barlist", rest)} ref={ref} className={cx(styles.root, className)}>
       {rows.length === 0 ? (
-        <p className={styles.empty}>No data</p>
+        <Empty size="sm" kind="no-data" title="No data" />
       ) : (
         <ol id={listId} className={styles.list} aria-label={label}>
           {rows.slice(0, shown).map((row) => {

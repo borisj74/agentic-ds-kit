@@ -338,13 +338,6 @@ button.tool:hover {
   color: var(--text-fg-subtle);
 }
 
-.error {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
 .clockRow {
   display: flex;
   align-items: flex-end;

@@ -4,12 +4,12 @@ import { useId } from "react";
 import { CircleX, History, X } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
-import { Button } from "../Button";
 import { Empty } from "../Empty";
 import { NumberTransition } from "../NumberTransition";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { TraceSpan, TraceSpanKind, TraceWaterfallProps } from "./TraceWaterfall.types";
+import { LoadError } from "../LoadError";
 import styles from "./TraceWaterfall.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -197,18 +197,10 @@ export function TraceWaterfall({
     );
   } else if (loadError) {
     body = (
-      <div className={styles.error} role="alert">
-        <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-        <span className={styles.errorText}>{loadError}</span>
-        {onRetry ? (
-          <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : null}
-      </div>
+      <LoadError size="md" message={loadError} onRetry={onRetry} />
     );
   } else if (spans.length === 0) {
-    body = <Empty icon="History" title="No spans recorded" description="The run started but hasn't called a model or tool yet." />;
+    body = <Empty icon="History" title="No spans recorded" />;
   } else {
     body = (
       <>
@@ -270,7 +262,7 @@ export function TraceWaterfall({
 
         {status === "failed" && error ? (
           <p className={styles.failNote}>
-            <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <CircleX size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {error}
           </p>
         ) : null}

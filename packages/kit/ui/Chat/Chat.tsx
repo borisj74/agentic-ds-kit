@@ -297,7 +297,7 @@ function Part({
     case "sources":
       return (
         <p className={styles.sources}>
-          <Database size={12} strokeWidth={ICON_STROKE} className={styles.sourcesIcon} aria-hidden="true" />
+          <Database size={12} strokeWidth={ICON_STROKE} className={cx(styles.sourcesIcon, styles.metaIcon)} aria-hidden="true" />
           {part.label}
         </p>
       );

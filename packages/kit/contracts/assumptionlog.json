@@ -108,7 +108,8 @@
     "Do not invent a local GuessList, AssumptionCard or ConfidenceBar",
     "Do not show confidence as colour alone",
     "Do not use it for questions the agent waits on (DecisionCard)",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "AssumptionLog has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<AssumptionLog items={[{ id: \"cur\", text: \"Prices are in EUR\", confidence: 0.42, source: \"default\", steps: [\"Read supplier sheet\", \"Convert prices\", \"Write EU list\"], status: \"open\" }]} onConfirm={confirm} onCorrect={correct} />"
 }

@@ -15,6 +15,7 @@ import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import type { AgentCheckpoint, AgentCheckpointStatus, AgentCheckpointsProps } from "./AgentCheckpoints.types";
 import { attemptView, CHECKPOINT_WORD, canRewind, clampAttempt, progressOf } from "./agentCheckpoints.logic";
+import { Empty } from "../Empty";
 import styles from "./AgentCheckpoints.module.css";
 
 export type { AgentCheckpoint, AgentCheckpointAttempt, AgentCheckpointStatus, AgentCheckpointsProps } from "./AgentCheckpoints.types";
@@ -267,14 +268,14 @@ export function AgentCheckpoints({
         </div>
         <div className={styles.body}>
           <p className={styles.branchLabel}>
-            <GitBranch aria-hidden="true" size={12} strokeWidth={ICON_STROKE} className={cx(styles.branchIcon, drawn)} />
+            <GitBranch aria-hidden="true" size={12} strokeWidth={ICON_STROKE} className={cx(styles.branchIcon, drawn, styles.metaIcon)} />
             <span>{replacedName} · left behind</span>
           </p>
           <ol className={styles.replaced} aria-label={`${replacedName}, replaced`}>
             {view.replaced.map((step, index, list) => row(step, index, list, true, index === list.length - 1))}
           </ol>
           <p className={cx(styles.branchLabel, styles.branchCurrent)}>
-            <GitBranch aria-hidden="true" size={12} strokeWidth={ICON_STROKE} className={cx(styles.branchIcon, drawn)} />
+            <GitBranch aria-hidden="true" size={12} strokeWidth={ICON_STROKE} className={cx(styles.branchIcon, drawn, styles.metaIcon)} />
             <span>
               Attempt {shown + 1}
               {latest ? " · current" : null}
@@ -316,10 +317,7 @@ export function AgentCheckpoints({
         ) : null}
       </header>
       {rows.length === 0 ? (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>No checkpoints yet</p>
-          <p className={styles.emptyBody}>The first one will appear when the run takes a step</p>
-        </div>
+        <Empty size="sm" kind="no-data" title="No checkpoints yet" />
       ) : (
         <ol
           ref={listRef}

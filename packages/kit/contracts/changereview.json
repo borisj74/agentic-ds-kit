@@ -164,7 +164,8 @@
     "Do not rebuild ChangeReview from a local file list and diff; import the block",
     "Only one solid primary: Accept all. InlineDiff gets no onAccept and the thread's Comment is soft",
     "Do not show a file's change by colour alone; keep InlineDiff's + / − marks and the counts in words",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "ChangeReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<ChangeReview agent=\"Backend agent\" files={files} summary={summary} comments={comments} currentUserId={me.id} onReviewedChange={markReviewed} onAccept={accept} onReject={reject} onAcceptAll={acceptAll} onComment={comment} />"
 }

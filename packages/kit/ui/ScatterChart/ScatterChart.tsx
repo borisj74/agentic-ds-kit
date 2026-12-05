@@ -93,6 +93,9 @@ export function ScatterChart({
   title,
   description,
   height = 280,
+  isLoading = false,
+  error,
+  onRetry,
   className,
   ref,
   ...rest
@@ -242,6 +245,9 @@ export function ScatterChart({
         />
       }
       isEmpty={isEmpty}
+      isLoading={isLoading}
+      error={error}
+      onRetry={onRetry}
       className={className}
     >
       <div ref={sizeRef} className={styles.plot}>

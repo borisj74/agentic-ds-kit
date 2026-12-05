@@ -128,7 +128,7 @@
       "the sources toggle (left out when a trail is shown) is a button with aria-expanded and aria-controls, a quiet text row flush with the answer: no frame or fill at rest, a hover fill and the focus ring. Its text comes from KitLabels sourceCount and missingSourceCount, and its site icons are decorative. It and the trail summary are CitedAnswer's own button, not kit Button: kit Button takes text only, and these rows hold the source marks, the ShimmerText running label and the BlurCrossfade swap",
       "external source links say they open a new tab",
       "a missing source is said in text (\"[n] missing\", \"Missing: title\"), not colour alone",
-      "loading uses kit ShimmerText; error is role=alert",
+      "loading uses kit ShimmerText; the error is a kit LoadError (role=alert); emptyText shows as a small kit Empty",
       "the clicked source stays tinted until another mark is clicked. One decorative fill (the shared gliding highlight, aria-hidden) glides between source rows: it follows the row under the pointer, else the row whose mark is pointed at or focused, else the clicked row; the mark glows with it. A missing row keeps its danger tint",
       "a missing source keeps its danger tint when its mark is clicked, so the warning stays visible",
       "the list glides open with rows rising in turn; under prefers-reduced-motion it all shows and hides with no motion",

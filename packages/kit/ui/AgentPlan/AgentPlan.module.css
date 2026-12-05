@@ -323,15 +323,6 @@
   color: var(--status-warning-text);
 }
 
-.error {
-  margin: 0;
-  padding-top: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--status-danger-text);
-}
-
 /* Step form (draft editing) */
 .editing {
   padding: var(--space-3);

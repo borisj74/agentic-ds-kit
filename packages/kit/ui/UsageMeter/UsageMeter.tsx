@@ -1,8 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { CircleX } from "lucide-react";
-import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { Badge } from "../Badge";
 import { BarChart } from "../BarChart";
@@ -13,6 +11,7 @@ import { Skeleton } from "../Skeleton";
 import { UsageList } from "../UsageList";
 import { cx } from "../shared/cx";
 import type { UsageMeterProps } from "./UsageMeter.types";
+import { LoadError } from "../LoadError";
 import styles from "./UsageMeter.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -149,15 +148,7 @@ export function UsageMeter({
           <Skeleton shape="rect" width="100%" height="var(--space-16)" />
         </div>
       ) : error ? (
-        <div className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span className={styles.errorText}>{error}</span>
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
+        <LoadError size="sm" message={error} onRetry={onRetry} />
       ) : (
         <>
           <p className={styles.figures}>

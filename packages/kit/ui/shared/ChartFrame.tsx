@@ -90,9 +90,9 @@ export function ChartFrame({
                 aria-controls={panelId}
               >
                 {showTable ? (
-                  <BarChart3 aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />
+                  <BarChart3 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
                 ) : (
-                  <Table2 aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />
+                  <Table2 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
                 )}
                 <span>{showTable ? "Chart" : "Table"}</span>
               </button>
