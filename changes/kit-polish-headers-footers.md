@@ -7,5 +7,6 @@
   - **InsightCard:** the actions move to the right and Dismiss moves to the left.
   - **MemoryPanel:** the privacy note becomes the footer's note.
   - **KnowledgeSources:** Add source becomes the footer's start, still on the rows' columns.
+- **Document views keep their actions in the header.** This is a deliberate exception to the card footer rule, because a document is not a card. InvoiceDocument keeps Download, Send and Pay at the end of its header row. DocumentPreview keeps page, zoom and Download in its top toolbar.
 - **NotificationStack has no divider under its header or above View all.** The lines between groups stay.
 - **Agent icons are bare 16px icons, not tiles.** This covers the PricingPlans plan icon, the RunLanes lane icon for an agent with no person, and the RunHandoffsScreen agent icon. In RunLanes and RunHandoffsScreen the icon keeps the Avatar's box, so names still line up.
