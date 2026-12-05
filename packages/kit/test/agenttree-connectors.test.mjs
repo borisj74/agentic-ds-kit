@@ -241,7 +241,7 @@ describe("AgentTree connectors render", () => {
     const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
     assert.match(css, /\.connectors \.connectorLine \{[^}]*stroke-dasharray: 1;\s*stroke-dashoffset: 1;/);
     assert.match(css, /\.connectors \.connectorDrawn \{\s*stroke-dashoffset: 0;/);
-    assert.match(css, /\.connectors \.connectorQueued \{\s*stroke: var\(--line-default\);/);
+    assert.match(css, /\.connectors \.connectorQueued \{\s*stroke: var\(--border-faint\);/);
     assert.match(css, /\.connectors \.connectorStarted \{\s*stroke: var\(--status-info-border\);/);
     assert.match(css, /\.connectors \.connectorFailed \{\s*stroke: var\(--status-danger-border\);/);
     assert.match(css, /\.item\[data-joining\] > \.row \{\s*opacity: 0;/);

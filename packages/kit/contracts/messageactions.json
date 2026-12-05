@@ -111,8 +111,8 @@
   },
   "tokens": [
     "bg.surface",
-    "line.default",
-    "line.strong",
+    "border.faint",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "status.successText",

@@ -73,8 +73,8 @@
   "tokens": [
     "bg.surface",
     "bg.subtle",
-    "line.default",
-    "line.strong",
+    "border.faint",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",

@@ -164,8 +164,7 @@
   "tokens": [
     "bg.subtle",
     "bg.controlHover",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",

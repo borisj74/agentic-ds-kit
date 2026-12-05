@@ -1,9 +1,8 @@
-/* Paper frames are 420px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .monitor,
 .collapsed {
-  --monitor-width: 26.25rem;
   box-sizing: border-box;
-  width: min(100%, var(--monitor-width));
+  width: 100%;
   min-width: 0;
   background-color: var(--surface-card);
   border: var(--border-width-thin) solid var(--border-faint);
@@ -224,7 +223,7 @@ button.tool:hover {
   width: calc(var(--space-1) + var(--space-px));
   height: calc(var(--space-1) + var(--space-px));
   border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .status-running .dot {

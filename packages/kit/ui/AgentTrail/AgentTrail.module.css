@@ -107,11 +107,11 @@
   width: var(--border-width-thin);
   min-height: var(--space-3);
   margin-block: calc(var(--space-1) * -0.75);
-  background-color: var(--line-default);
+  background-color: var(--border-faint);
 }
 
 .lineDone {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .body {

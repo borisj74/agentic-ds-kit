@@ -221,7 +221,7 @@
   width: calc(var(--space-1) + var(--space-px));
   height: calc(var(--space-1) + var(--space-px));
   border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .status-running .dot,
@@ -250,7 +250,7 @@
 
 .status-idle .dot,
 .dot-agent-idle {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 /* Count */
@@ -329,7 +329,7 @@
 }
 
 .fill-queued {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .fill-idle {
@@ -356,7 +356,7 @@
 }
 
 .dot-queued {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 /* Attention */
