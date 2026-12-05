@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { ChangeSummary } from "../ChangeSummary";
 import { Checkbox } from "../Checkbox";
 import { CommentThread } from "../CommentThread";
@@ -27,7 +28,7 @@ import {
 import type { ChangeReviewProps } from "./ChangeReview.types";
 import styles from "./ChangeReview.module.css";
 import { nisthaAttr } from "../shared/inspect";
-import { KeyHint, reviewStyles } from "../shared/ResolvedRow";
+import { KeyHint } from "../shared/ResolvedRow";
 
 export type {
   ChangeReviewProps,
@@ -298,12 +299,15 @@ export function ChangeReview(props: ChangeReviewProps) {
         )}
       </div>
 
-      <footer className={cx(reviewStyles.footer, styles.footer)}>
-        <KeyHint id={keysId}>
-          J / K next and previous file · R mark reviewed{onAcceptAll ? " · ⌘⏎ accept all" : ""}
-        </KeyHint>
-        {onAcceptAll ? (
-          <span className={reviewStyles.actions}>
+      <CardFooter
+        className={styles.footer}
+        start={
+          <KeyHint id={keysId}>
+            J / K next and previous file · R mark reviewed{onAcceptAll ? " · ⌘⏎ accept all" : ""}
+          </KeyHint>
+        }
+        end={
+          onAcceptAll ? (
             <Button
               size="md"
               iconStart="CheckCheck"
@@ -313,9 +317,9 @@ export function ChangeReview(props: ChangeReviewProps) {
             >
               {open === 0 ? "All files decided" : `Accept all ${open} ${open === 1 ? "file" : "files"}`}
             </Button>
-          </span>
-        ) : null}
-      </footer>
+          ) : null
+        }
+      />
     </section>
   );
 }

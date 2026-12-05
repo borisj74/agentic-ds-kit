@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import { AlertDialog } from "../AlertDialog";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
 import { Input } from "../Input";
@@ -250,10 +251,15 @@ export function MemoryPanel({
         <Input id={searchId} iconStart="Search" ariaLabel="Search memories" placeholder="Search memories" value={query} onChange={onQueryChange} />
       ) : null}
       {body}
-      <p className={styles.privacy}>
-        <Lock size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
-        {privacyNote}
-      </p>
+      <CardFooter
+        className={styles.footer}
+        start={
+          <p className={styles.privacy}>
+            <Lock size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            {privacyNote}
+          </p>
+        }
+      />
       <AlertDialog
         open={Boolean(confirming)}
         title="Forget this memory?"

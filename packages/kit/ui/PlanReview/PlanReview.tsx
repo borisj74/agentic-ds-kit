@@ -5,6 +5,7 @@ import { AgentPlan } from "../AgentPlan";
 import { Alert } from "../Alert";
 import { AUTONOMY_STOPS, AutonomyDial } from "../AutonomyDial";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { ChangeSummary } from "../ChangeSummary";
 import { Field } from "../Field";
 import { Textarea } from "../Textarea";
@@ -171,56 +172,66 @@ export function PlanReview(props: PlanReviewProps) {
                     placeholder="e.g. Keep the limit per API key, not per IP."
                   />
                 </Field>
-                <div className={styles.actions}>
-                  <Button size="md" appearance="ghost" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={closeNote}>
-                    Cancel
-                  </Button>
-                  <Button
-                    size="md"
-                    appearance="outline"
-                    mode="neutral"
-                    shortcut="⌘⏎"
-                    aria-keyshortcuts="Meta+Enter Control+Enter"
-                    disabled={!note.trim()}
-                    onClick={sendNote}
-                  >
-                    Send request
-                  </Button>
-                </div>
+                <CardFooter
+                  className={styles.actions}
+                  end={
+                    <>
+                      <Button size="md" appearance="ghost" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={closeNote}>
+                        Cancel
+                      </Button>
+                      <Button
+                        size="md"
+                        appearance="outline"
+                        mode="neutral"
+                        shortcut="⌘⏎"
+                        aria-keyshortcuts="Meta+Enter Control+Enter"
+                        disabled={!note.trim()}
+                        onClick={sendNote}
+                      >
+                        Send request
+                      </Button>
+                    </>
+                  }
+                />
               </div>
             ) : (
-              <div className={styles.row}>
-                <div className={styles.hints}>
-                  <p id={hintId} className={styles.hint}>
-                    {approveHint(steps, autonomy, autonomyOptions)}
-                  </p>
-                  <KeyHint>{onReject ? "⌘⏎ approve plan · Esc reject" : "⌘⏎ approve plan"}</KeyHint>
-                </div>
-                <div className={styles.actions}>
-                  {onReject ? (
-                    <Button size="md" appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onReject}>
-                      Reject
-                    </Button>
-                  ) : null}
-                  {onRequestChanges ? (
-                    <Button ref={requestRef} size="md" appearance="outline" mode="neutral" iconStart="MessageSquare" onClick={openNote}>
-                      Request changes
-                    </Button>
-                  ) : null}
-                  {onApprove ? (
-                    <Button
-                      size="md"
-                      iconStart="Check"
-                      aria-describedby={hintId}
-                      aria-keyshortcuts="Meta+Enter Control+Enter"
-                      disabled={steps.length === 0}
-                      onClick={() => onApprove({ autonomy, steps })}
-                    >
-                      Approve plan
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
+              <CardFooter
+                className={styles.row}
+                start={
+                  <div className={styles.hints}>
+                    <p id={hintId} className={styles.hint}>
+                      {approveHint(steps, autonomy, autonomyOptions)}
+                    </p>
+                    <KeyHint>{onReject ? "⌘⏎ approve plan · Esc reject" : "⌘⏎ approve plan"}</KeyHint>
+                  </div>
+                }
+                end={
+                  <>
+                    {onReject ? (
+                      <Button size="md" appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onReject}>
+                        Reject
+                      </Button>
+                    ) : null}
+                    {onRequestChanges ? (
+                      <Button ref={requestRef} size="md" appearance="outline" mode="neutral" iconStart="MessageSquare" onClick={openNote}>
+                        Request changes
+                      </Button>
+                    ) : null}
+                    {onApprove ? (
+                      <Button
+                        size="md"
+                        iconStart="Check"
+                        aria-describedby={hintId}
+                        aria-keyshortcuts="Meta+Enter Control+Enter"
+                        disabled={steps.length === 0}
+                        onClick={() => onApprove({ autonomy, steps })}
+                      >
+                        Approve plan
+                      </Button>
+                    ) : null}
+                  </>
+                }
+              />
             )}
           </>
         )}

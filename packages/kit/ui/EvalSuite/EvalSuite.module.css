@@ -65,14 +65,10 @@
   min-width: 0;
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--border-faint);
+/* Kit CardFooter without its divider: note on the left, actions on the right. The block's own gap sits above it. */
+.root > .footer {
+  padding: 0;
+  border-top: 0;
 }
 
 .blocker {
@@ -83,7 +79,6 @@
   color: var(--text-fg-muted);
 }
 
-.actions,
 .drawerActions {
   display: inline-flex;
   flex-wrap: wrap;

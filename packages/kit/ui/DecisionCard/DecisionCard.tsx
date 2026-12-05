@@ -4,6 +4,7 @@ import { useId, type KeyboardEvent } from "react";
 import { CircleHelp, CircleX } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Field } from "../Field";
 import { RadioGroup } from "../RadioGroup";
 import { Textarea } from "../Textarea";
@@ -129,29 +130,36 @@ export function DecisionCard({
         </p>
       ) : null}
 
-      <footer className={reviewStyles.footer}>
-        {/* Skip sits at the start of the footer, Confirm at the end. */}
-        {onSkip ? (
-          <Button appearance="ghost" mode="neutral" aria-keyshortcuts="Escape" disabled={sending} onClick={onSkip}>
-            Skip for now
-          </Button>
-        ) : null}
-        <span className={reviewStyles.actions}>
-          {/* Confirm is the one solid primary while it waits; sending or after an error it steps back to outline. */}
-          <Button
-            appearance={sending || status === "error" ? "outline" : "solid"}
-            mode="primary"
-            shortcut={sending ? undefined : "⌘⏎"}
-            aria-keyshortcuts="Meta+Enter Control+Enter"
-            iconStart={sending ? "LoaderCircle" : undefined}
-            className={sending ? styles.spin : undefined}
-            disabled={!canConfirm && !sending}
-            onClick={sending ? undefined : onConfirm}
-          >
-            {sending ? "Sending…" : "Confirm"}
-          </Button>
-        </span>
-      </footer>
+      <CardFooter
+        className={styles.footer}
+        start={
+          <>
+            {/* Skip sits at the start of the footer, Confirm at the end. */}
+            {onSkip ? (
+              <Button appearance="ghost" mode="neutral" aria-keyshortcuts="Escape" disabled={sending} onClick={onSkip}>
+                Skip for now
+              </Button>
+            ) : null}
+          </>
+        }
+        end={
+          <>
+            {/* Confirm is the one solid primary while it waits; sending or after an error it steps back to outline. */}
+            <Button
+              appearance={sending || status === "error" ? "outline" : "solid"}
+              mode="primary"
+              shortcut={sending ? undefined : "⌘⏎"}
+              aria-keyshortcuts="Meta+Enter Control+Enter"
+              iconStart={sending ? "LoaderCircle" : undefined}
+              className={sending ? styles.spin : undefined}
+              disabled={!canConfirm && !sending}
+              onClick={sending ? undefined : onConfirm}
+            >
+              {sending ? "Sending…" : "Confirm"}
+            </Button>
+          </>
+        }
+      />
       <span className={styles.srOnly} role="status">
         {sending ? "Sending your answer" : ""}
       </span>

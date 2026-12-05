@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { LucideByName } from "../Button/lucideName";
 import type { InsightCardAction, InsightCardProps, InsightCardTone } from "./InsightCard.types";
 import { cx } from "../shared/cx";
@@ -96,35 +97,40 @@ export function InsightCard({
         {source ? <p className={styles.source}>{source}</p> : null}
       </div>
       {showFooter ? (
-        <footer className={styles.footer}>
-          {primaryAction || secondaryAction ? (
-            <div className={styles.actions}>
-              {primaryAction ? (
-                asLink(primaryAction) ? (
-                  <ActionLink action={primaryAction} iconSize={ICON_SIZE[size]} />
-                ) : (
-                  <Button appearance="solid" mode="primary" size={buttonSize} onClick={primaryAction.onClick}>
-                    {primaryAction.label}
-                  </Button>
-                )
-              ) : null}
-              {secondaryAction ? (
-                asLink(secondaryAction) ? (
-                  <ActionLink action={secondaryAction} iconSize={ICON_SIZE[size]} />
-                ) : (
-                  <Button appearance="outline" mode="neutral" size={buttonSize} onClick={secondaryAction.onClick}>
-                    {secondaryAction.label}
-                  </Button>
-                )
-              ) : null}
-            </div>
-          ) : null}
-          {onDismiss ? (
-            <button type="button" className={styles.dismiss} onClick={onDismiss}>
-              Dismiss
-            </button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          start={
+            onDismiss ? (
+              <button type="button" className={styles.dismiss} onClick={onDismiss}>
+                Dismiss
+              </button>
+            ) : null
+          }
+          end={
+            primaryAction || secondaryAction ? (
+              <>
+                {primaryAction ? (
+                  asLink(primaryAction) ? (
+                    <ActionLink action={primaryAction} iconSize={ICON_SIZE[size]} />
+                  ) : (
+                    <Button appearance="solid" mode="primary" size={buttonSize} onClick={primaryAction.onClick}>
+                      {primaryAction.label}
+                    </Button>
+                  )
+                ) : null}
+                {secondaryAction ? (
+                  asLink(secondaryAction) ? (
+                    <ActionLink action={secondaryAction} iconSize={ICON_SIZE[size]} />
+                  ) : (
+                    <Button appearance="outline" mode="neutral" size={buttonSize} onClick={secondaryAction.onClick}>
+                      {secondaryAction.label}
+                    </Button>
+                  )
+                ) : null}
+              </>
+            ) : null
+          }
+        />
       ) : null}
     </article>
   );

@@ -6,6 +6,7 @@ import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { AutonomyDial, AUTONOMY_STOPS } from "../AutonomyDial";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Card } from "../Card";
 import { CurrencyInput } from "../CurrencyInput";
 import { Field } from "../Field";
@@ -240,33 +241,36 @@ export function TaskBrief({
 
         {status === "error" ? <Alert variant="danger">{errorMessage}</Alert> : null}
 
-        <footer className={styles.footer}>
-          {!ready ? (
-            <span id={ids.blocker} className={styles.blocker}>
-              {blocker}
-            </span>
-          ) : (
-            <span />
-          )}
-          <span className={styles.actions}>
-            {onSaveDraft ? (
-              <Button appearance="outline" mode="neutral" disabled={busy} onClick={() => onSaveDraft(value)}>
-                Save draft
+        <CardFooter
+          className={styles.footer}
+          start={
+            !ready ? (
+              <span id={ids.blocker} className={styles.blocker}>
+                {blocker}
+              </span>
+            ) : null
+          }
+          end={
+            <>
+              {onSaveDraft ? (
+                <Button appearance="outline" mode="neutral" disabled={busy} onClick={() => onSaveDraft(value)}>
+                  Save draft
+                </Button>
+              ) : null}
+              <Button
+                appearance="solid"
+                mode="primary"
+                disabled={!ready && !busy}
+                aria-describedby={!ready ? ids.blocker : undefined}
+                iconStart={busy ? "LoaderCircle" : undefined}
+                className={busy ? styles.starting : undefined}
+                onClick={busy || !ready ? undefined : () => onStart?.(value)}
+              >
+                {busy ? "Starting…" : "Start"}
               </Button>
-            ) : null}
-            <Button
-              appearance="solid"
-              mode="primary"
-              disabled={!ready && !busy}
-              aria-describedby={!ready ? ids.blocker : undefined}
-              iconStart={busy ? "LoaderCircle" : undefined}
-              className={busy ? styles.starting : undefined}
-              onClick={busy || !ready ? undefined : () => onStart?.(value)}
-            >
-              {busy ? "Starting…" : "Start"}
-            </Button>
-          </span>
-        </footer>
+            </>
+          }
+        />
         <span className={styles.srOnly} role="status">
           {busy ? "Starting the task" : ""}
         </span>

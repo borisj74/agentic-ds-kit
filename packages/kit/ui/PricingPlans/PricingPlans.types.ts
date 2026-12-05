@@ -18,7 +18,7 @@ export interface PricingPlan {
   features: string[];
   /** One line above the features, e.g. "Everything in Starter, plus". Plain text, not a heading. */
   featuresLead?: string;
-  /** Decorative Lucide icon on a small neutral tile before the plan name. */
+  /** Decorative bare 16 Lucide icon before the plan name. */
   icon?: KitIcon;
   /** One line on how this plan fits current usage, e.g. "Fits with 13,760 credits spare" or "Too small for 11,240 credits". */
   fit?: string;

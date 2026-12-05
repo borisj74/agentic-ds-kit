@@ -65,14 +65,13 @@
   min-width: 0;
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--border-faint);
+/* Kit CardFooter without its divider, edge to edge in the Card body: agent cards have no dividers.
+   16 (space-4) above it: the form's 20 (space-5) gap less the difference. */
+.form > .footer {
+  margin-block: calc(var(--space-4) - var(--space-5)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 .blocker {
@@ -81,12 +80,6 @@
   color: var(--text-fg-muted);
 }
 
-.actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-inline-start: auto;
-}
 
 .starting svg {
   animation: taskbrief-spin 1s linear infinite;

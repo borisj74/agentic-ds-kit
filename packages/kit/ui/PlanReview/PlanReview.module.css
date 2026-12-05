@@ -79,14 +79,6 @@
   min-width: 0;
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-width: 0;
-}
 
 .hints {
   display: grid;
@@ -94,11 +86,12 @@
   min-width: 0;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
+/* The decision row and the note's actions are kit CardFooters without the divider: hints on the left,
+   actions on the right, inside the section's own gap. */
+.decision .row,
+.note > .actions {
+  padding: 0;
+  border-top: 0;
 }
 
 /* Below the stack point the plan and the side column are one column. 64rem is

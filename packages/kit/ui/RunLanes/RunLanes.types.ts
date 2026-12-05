@@ -12,9 +12,9 @@ export interface RunLanesAgent {
   name: string;
   /** One line under the name, like "Splits the work". */
   role?: string;
-  /** Lucide icon in the lane's tile. Default Bot. Ignored for a person. */
+  /** Bare 16 Lucide icon before the lane name. Default Bot. Ignored for a person. */
   icon?: KitIcon;
-  /** Set for a person (like You): the lane shows a kit Avatar instead of an icon tile. */
+  /** Set for a person (like You): the lane shows a kit Avatar instead of the icon. */
   person?: { src?: string; initials?: string };
 }
 

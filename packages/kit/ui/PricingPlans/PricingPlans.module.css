@@ -127,16 +127,10 @@
   min-width: 0;
 }
 
-/* Plan icon: a neutral tile, like Card's icon. Decorative. */
-.iconTile {
+/* Plan icon: a bare 16 icon before the name, as on agent cards. Decorative. */
+.icon {
   display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-control-sm);
-  background-color: var(--surface-muted);
   color: var(--icon-muted);
 }
 

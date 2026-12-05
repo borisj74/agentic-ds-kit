@@ -5,6 +5,7 @@ import { BellOff, CircleDot, Minus, Sparkles, TrendingDown, TrendingUp, type Luc
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { FilterBar } from "../FilterBar";
 import { LineChart } from "../LineChart";
@@ -288,23 +289,28 @@ function ClusterDetail({
 
       {/* Actions come after the evidence, in reading and tab order. */}
       {onMarkKnown || onMute || onOpenIssue ? (
-        <span className={styles.actions}>
-          {onMute ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart={BellOff} disabled={Boolean(cluster.mutedUntil)} onClick={() => onMute(cluster.id)}>
-              {cluster.mutedUntil ? `Muted ${cluster.mutedUntil}` : "Mute 24h"}
-            </Button>
-          ) : null}
-          {onMarkKnown && cluster.status !== "known" ? (
-            <Button size="sm" appearance="outline" mode="neutral" onClick={() => onMarkKnown(cluster.id)}>
-              Mark known
-            </Button>
-          ) : null}
-          {onOpenIssue ? (
-            <Button size="sm" appearance="solid" mode="primary" iconStart={CircleDot} onClick={() => onOpenIssue(cluster.id)}>
-              Open issue
-            </Button>
-          ) : null}
-        </span>
+        <CardFooter
+          className={styles.actions}
+          end={
+            <>
+              {onMute ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart={BellOff} disabled={Boolean(cluster.mutedUntil)} onClick={() => onMute(cluster.id)}>
+                  {cluster.mutedUntil ? `Muted ${cluster.mutedUntil}` : "Mute 24h"}
+                </Button>
+              ) : null}
+              {onMarkKnown && cluster.status !== "known" ? (
+                <Button size="sm" appearance="outline" mode="neutral" onClick={() => onMarkKnown(cluster.id)}>
+                  Mark known
+                </Button>
+              ) : null}
+              {onOpenIssue ? (
+                <Button size="sm" appearance="solid" mode="primary" iconStart={CircleDot} onClick={() => onOpenIssue(cluster.id)}>
+                  Open issue
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
     </section>
   );

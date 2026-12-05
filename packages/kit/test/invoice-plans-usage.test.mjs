@@ -153,10 +153,10 @@ describe("PricingPlans", () => {
     assert.ok(warnings.some((message) => String(message).includes("only \"A\" is highlighted")));
   });
 
-  test("plan icon is a hidden tile; featuresLead describes the features list", () => {
+  test("plan icon is a bare, hidden 16 icon; featuresLead describes the features list", () => {
     const one = [{ id: "biz", name: "Business", icon: "Rocket", price: 39, featuresLead: "Everything in Starter, plus", features: ["SSO"] }];
     const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
-    assert.match(out, /<span class="[^"]*_iconTile_\w+[^"]*" aria-hidden="true"><svg/);
+    assert.match(out, /<span class="[^"]*_icon_\w+[^"]*" aria-hidden="true"><svg[^>]*width="16"/);
     const lead = out.match(/<p id="([^"]+)" class="[^"]*_featuresLead_\w+[^"]*">Everything in Starter, plus<\/p>/);
     assert.ok(lead, "lead paragraph");
     assert.match(out, new RegExp(`<ul[^>]*aria-label="Business includes"[^>]*aria-describedby="${lead[1]}"`));

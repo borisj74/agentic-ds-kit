@@ -25,7 +25,7 @@
     "plans": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage. icon is a decorative Lucide icon on a small neutral tile (surface.muted, icon.muted) before the name. featuresLead is one plain line above the features, e.g. 'Everything in Starter, plus'. Mark one plan recommended; only the first counts, with a warning in development."
+      "note": "{ id, name, icon?, tagline?, fit?, price, yearlyPrice?, featuresLead?, features, ctaLabel?, recommended?, current? }[]. fit is one line on how the plan fits current usage. icon is a decorative bare 16 Lucide icon (icon.muted) before the name, with no tile. featuresLead is one plain line above the features, e.g. 'Everything in Starter, plus'. Mark one plan recommended; only the first counts, with a warning in development."
     },
     "interval": {
       "type": "enum",
@@ -120,10 +120,7 @@
     "status.successText",
     "type.size.uiLg",
     "grid.gutter.md",
-    "surface.muted",
     "icon.muted",
-    "radius.controlSm",
-    "space.6",
     "grid.breakpoint.md"
   ],
   "a11y": {

@@ -249,9 +249,10 @@
   padding: var(--space-inset-sm) 0;
 }
 
-.add {
-  display: flex;
-  padding-top: var(--space-inset-sm);
+/* Kit CardFooter without its divider: the quiet Add source sits on the left, on the rows' columns. */
+.inner > .add {
+  padding: var(--space-inset-sm) 0 0;
+  border-top: 0;
 }
 
 /* The quiet Add source button: its + sits centred on the 28px icon column and its label starts on

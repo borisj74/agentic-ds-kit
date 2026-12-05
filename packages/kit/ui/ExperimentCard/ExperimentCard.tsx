@@ -7,6 +7,7 @@ import { AlertDialog } from "../AlertDialog";
 import { Badge } from "../Badge";
 import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { Skeleton } from "../Skeleton";
 import { LoadError } from "../LoadError";
 import { cx } from "../shared/cx";
@@ -118,44 +119,38 @@ export function ExperimentCard({
             </p>
           ) : null}
 
-          <footer className={styles.footer}>
-            {status === "running" ? (
-              <>
-                {onStop ? (
+          <CardFooter
+            className={styles.footer}
+            start={
+              status === "running" ? (
+                onStop ? (
                   <Button ref={stopRef} size="sm" appearance="outline" mode="neutral" iconStart="Square" onClick={() => setConfirm("stop")}>
                     Stop
                   </Button>
-                ) : null}
-                <span className={styles.spacer} />
-                {onView ? (
-                  <Button size="sm" appearance="outline" mode="neutral" onClick={onView}>
-                    View
-                  </Button>
-                ) : null}
-              </>
-            ) : status === "draft" ? (
-              <>
-                {onEdit ? (
+                ) : null
+              ) : status === "draft" ? (
+                onEdit ? (
                   <Button size="sm" appearance="ghost" mode="neutral" onClick={onEdit}>
                     Edit
                   </Button>
-                ) : null}
-                <span className={styles.spacer} />
-                {onStart ? (
-                  <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onStart}>
-                    Start
-                  </Button>
-                ) : null}
-              </>
-            ) : status === "concluded" ? (
-              <>
-                {onView ? (
+                ) : null
+              ) : status === "concluded" ? (
+                onView ? (
                   <Button size="sm" appearance="ghost" mode="neutral" onClick={onView}>
                     View
                   </Button>
-                ) : null}
-                <span className={styles.spacer} />
-                {winner && onShip ? (
+                ) : null
+              ) : null
+            }
+            end={
+              status === "draft" ? (
+                onStart ? (
+                  <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onStart}>
+                    Start
+                  </Button>
+                ) : null
+              ) : status === "concluded" ? (
+                winner && onShip ? (
                   <Button ref={shipRef} size="sm" onClick={() => setConfirm("ship")}>
                     Ship winner
                   </Button>
@@ -163,19 +158,14 @@ export function ExperimentCard({
                   <Button size="sm" appearance="outline" mode="neutral" onClick={onExtend}>
                     {extendLabel}
                   </Button>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <span className={styles.spacer} />
-                {onView ? (
-                  <Button size="sm" appearance="outline" mode="neutral" onClick={onView}>
-                    View
-                  </Button>
-                ) : null}
-              </>
-            )}
-          </footer>
+                ) : null
+              ) : onView ? (
+                <Button size="sm" appearance="outline" mode="neutral" onClick={onView}>
+                  View
+                </Button>
+              ) : null
+            }
+          />
         </>
       )}
 

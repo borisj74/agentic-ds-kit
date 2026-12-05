@@ -141,19 +141,11 @@
   color: var(--text-muted);
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+/* Kit CardFooter without its divider, at the bottom of the card: Dismiss on the left, actions on the right. */
+.card > .footer {
   margin-block-start: auto;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  padding: 0;
+  border-top: 0;
 }
 
 /* actionStyle="link" (or an href action): a text link with a trailing arrow. */
@@ -199,7 +191,6 @@
 
 .dismiss {
   margin: 0;
-  margin-inline-start: auto;
   padding: 0;
   border: 0;
   background: transparent;

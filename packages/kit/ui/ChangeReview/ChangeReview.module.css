@@ -43,10 +43,14 @@
   color: var(--text-fg-muted);
 }
 
-.meta,
-/* Keys line and Accept all under everything, as in the review cards. */
-.footer {
+.meta {
   padding-block-start: var(--layout-gutter-sm);
+}
+
+/* Keys line and Accept all under everything, as in the review cards: kit CardFooter without its divider. */
+.root > .footer {
+  padding: var(--layout-gutter-sm) 0 0;
+  border-top: 0;
 }
 
 .subtitle {

@@ -63,6 +63,9 @@ function findAll(node, type, hits = []) {
   }
   if (node.type === type) hits.push(node);
   findAll(node.props?.children, type, hits);
+  // Slot props hold elements too (the footer's start and end).
+  findAll(node.props?.start, type, hits);
+  findAll(node.props?.end, type, hits);
   return hits;
 }
 

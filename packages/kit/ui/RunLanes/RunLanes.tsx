@@ -71,7 +71,7 @@ function AgentMark({ agent, size = "md" }: { agent: RunLanesAgent; size?: "sm" |
   }
   return (
     <span className={cx(styles.tile, size === "sm" && styles.tileSm)} aria-hidden="true">
-      <LucideByName name={agent.icon ?? Bot} size={size === "sm" ? 12 : 14} />
+      <LucideByName name={agent.icon ?? Bot} size={16} />
     </span>
   );
 }
