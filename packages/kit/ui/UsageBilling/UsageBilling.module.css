@@ -75,7 +75,7 @@
   justify-content: space-between;
   gap: var(--space-inline-xs) var(--space-inline-sm);
   padding-block-start: var(--space-stack-sm);
-  border-block-start: var(--border-highlight) solid var(--line);
+  border-block-start: var(--border-highlight) solid var(--border-faint);
 }
 
 .caption {
@@ -111,7 +111,7 @@
 /* Whether the upgrade plan covers this period: a check icon and the words, never colour alone. */
 .fit {
   padding-top: var(--space-stack-md);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .fitText {

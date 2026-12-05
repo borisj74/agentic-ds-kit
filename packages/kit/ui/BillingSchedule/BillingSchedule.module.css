@@ -75,7 +75,7 @@
   gap: var(--space-6);
   padding: var(--space-4) var(--space-5);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-xl);
 }
 

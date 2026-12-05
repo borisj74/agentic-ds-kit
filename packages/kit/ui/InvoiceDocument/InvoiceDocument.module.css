@@ -7,7 +7,7 @@
   min-width: 0;
   padding: var(--space-5);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   font-family: var(--font-sans);
   color: var(--text-fg);

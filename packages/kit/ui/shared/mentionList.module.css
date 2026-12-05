@@ -11,7 +11,7 @@
   padding: var(--space-1);
   list-style: none;
   background-color: var(--surface-card);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
   box-shadow: var(--shadow-md);
 }

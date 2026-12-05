@@ -159,7 +159,7 @@
 .outline.neutral {
   background-color: var(--bg-control);
   color: var(--text-fg-muted);
-  box-shadow: inset 0 0 0 var(--border-control) var(--line);
+  box-shadow: inset 0 0 0 var(--border-control) var(--border-faint);
 }
 
 .outline.primary {

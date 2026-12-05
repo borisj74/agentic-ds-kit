@@ -87,7 +87,7 @@
 .solid.neutral {
   background-color: var(--bg-control);
   color: var(--text-fg);
-  border-color: var(--line);
+  border-color: var(--border-faint);
   box-shadow: var(--shadow-xs);
 }
 
@@ -127,7 +127,7 @@
 .outline.neutral {
   background-color: var(--bg-control);
   color: var(--text-fg);
-  border-color: var(--line);
+  border-color: var(--border-faint);
   box-shadow: var(--shadow-xs);
 }
 

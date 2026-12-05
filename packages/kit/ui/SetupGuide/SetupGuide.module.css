@@ -9,7 +9,7 @@
   min-width: 0;
   padding: var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-lg);
   font-family: var(--font-sans);
 }
@@ -50,7 +50,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Icon, task, a column of status words, then the one action. Tiles span under the task. */
@@ -68,7 +68,7 @@
 }
 
 .row + .row {
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .marker {
@@ -84,7 +84,7 @@
   box-sizing: border-box;
   width: var(--space-5);
   height: var(--space-5);
-  border: var(--border-width-medium) solid var(--line-strong);
+  border: var(--border-width-medium) solid var(--border-strong);
   border-radius: var(--radius-full);
 }
 
