@@ -562,7 +562,6 @@
 
 /* A plan part takes the message's full width, like the text and figures around it. */
 .plan {
-  --plan-width: 100%;
   /* The footer sticks to the thread's edge, not inside its padding. */
   --plan-sticky-offset: calc(var(--space-4) * -1);
 }

@@ -37,11 +37,6 @@
   min-width: 0;
 }
 
-/* AgentPlan caps itself at --plan-width; in the block it fills its column. */
-.plan {
-  --plan-width: 100%;
-}
-
 .side {
   display: grid;
   align-content: start;

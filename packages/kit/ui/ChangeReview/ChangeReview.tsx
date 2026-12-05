@@ -276,7 +276,6 @@ export function ChangeReview(props: ChangeReviewProps) {
                   </p>
                 ) : null}
                 <CommentThread
-                  className={styles.thread}
                   title={`Comments on ${fileName(file.path)}`}
                   comments={thread}
                   currentUserId={currentUserId}

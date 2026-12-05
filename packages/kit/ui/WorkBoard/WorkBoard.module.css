@@ -88,11 +88,6 @@
   min-width: 0;
 }
 
-/* CommentThread caps itself at --thread-width (24rem); in the drawer it takes the full body. */
-.thread > .comments {
-  --thread-width: 100%;
-}
-
 .replying {
   display: flex;
   flex-wrap: wrap;

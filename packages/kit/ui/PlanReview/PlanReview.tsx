@@ -124,7 +124,6 @@ export function PlanReview(props: PlanReviewProps) {
 
       <div className={cx("layout-split--primary", styles.columns)}>
         <AgentPlan
-          className={styles.plan}
           title={planTitle}
           steps={steps}
           status={decision === "approved" ? "accepted" : "draft"}

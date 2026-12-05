@@ -8,8 +8,8 @@
 }
 
 .card {
-  --thread-width: 24rem;
-  width: min(100%, var(--thread-width));
+  /* Fills its container; the page or grid sets the width. */
+  width: 100%;
   padding: var(--space-4);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
