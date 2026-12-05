@@ -241,7 +241,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Help</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Invoice date"
                     htmlFor="field-invoice-help"
@@ -266,7 +266,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Username" htmlFor="field-username-error" error="Choose another username.">
                     <Input id="field-username-error" error defaultValue="admin" />
                   </Field>
@@ -284,7 +284,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Optional, required, success, changed</h2>
               <div className={styles.exampleCanvas}>
-                <div className={`${styles.previewFill} ${local.stack}`} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.frameSm} ${local.stack}`}>
                   <Field label="Company name" htmlFor="field-state-company" required>
                     <Input id="field-state-company" defaultValue="Northwind GmbH" />
                   </Field>
@@ -331,7 +331,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error summary</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <ErrorSummaryExample />
                 </div>
               </div>
@@ -349,7 +349,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Switch</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Subscribe to the newsletter" htmlFor="field-news" labelPosition="start">
                     <Switch id="field-news" ariaLabel="Subscribe to the newsletter" />
                   </Field>
@@ -367,7 +367,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>FieldSet</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <FieldSet
                     legend="Billing address"
                     description="Where the card is billed"

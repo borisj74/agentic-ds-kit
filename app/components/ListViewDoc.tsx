@@ -125,7 +125,7 @@ export function ListViewDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="People" items={PEOPLE} />
                 </div>
               </div>
@@ -147,7 +147,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Gliding highlight</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="Glide demo" items={PEOPLE} interaction="drill" />
                 </div>
               </div>
@@ -162,7 +162,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Icon</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="Files" items={FILES} />
                 </div>
               </div>
@@ -177,7 +177,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Single select</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="Pick a person"
                     items={PEOPLE}
@@ -194,7 +194,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Value and group total</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="Invoices"
                     items={INVOICES}
@@ -229,7 +229,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Multiple · check</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="Choose people"
                     items={PEOPLE}
@@ -246,7 +246,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Drill</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="Open a person" items={PEOPLE} interaction="drill" />
                 </div>
               </div>
@@ -261,7 +261,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Group headers</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="Directory"
                     items={GROUPED}
@@ -281,7 +281,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overflow actions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="People" items={OVERFLOW} />
                 </div>
               </div>
@@ -293,7 +293,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Truncate</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewNarrow}>
+                <div className={styles.frameSm}>
                   <ListView label="Account" items={LONG_EMAILS} truncate="secondary" />
                 </div>
               </div>
@@ -316,7 +316,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Size sm</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView label="Compact people" items={PEOPLE} size="sm" selection="single" />
                 </div>
               </div>
@@ -328,7 +328,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Size xs · priority · one verb</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="Needs attention"
                     size="xs"
@@ -371,7 +371,7 @@ export function ListViewDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ListView
                     label="People"
                     items={[]}

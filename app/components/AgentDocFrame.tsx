@@ -29,6 +29,7 @@ export function AgentDocFrame({
   usage,
   code,
   variants,
+  frame,
 }: {
   id: string;
   name: string;
@@ -42,8 +43,12 @@ export function AgentDocFrame({
   usage: string;
   code: string;
   variants: AgentVariantDoc[];
+  /** Docs preview frame for the preview and every variant: sm 390, md 480, full canvas. Unset leaves each demo to size itself. */
+  frame?: "sm" | "md" | "full";
 }) {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
+  const frameClass = frame === "sm" ? styles.frameSm : frame === "md" ? styles.frameMd : frame === "full" ? styles.frameFull : undefined;
+  const framed = (node: ReactNode) => (frameClass ? <div className={frameClass}>{node}</div> : node);
   return (
     <div>
       <header className={styles.hero}>
@@ -65,12 +70,12 @@ export function AgentDocFrame({
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 {onReset || actions?.length ? (
-                  <div className={styles.canvasStack}>
+                  <div className={frameClass ? `${styles.canvasStack} ${frameClass}` : styles.canvasStack}>
                     {preview}
                     <DemoActions onReset={onReset} actions={actions} />
                   </div>
                 ) : (
-                  preview
+                  framed(preview)
                 )}
               </div>
             </div>
@@ -87,7 +92,7 @@ export function AgentDocFrame({
             {variants.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>{framed(doc.render)}</div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

@@ -154,7 +154,7 @@ export function RedactionPreviewDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={agentDoc.trail}>
+                  <div className={styles.frameMd}>
                     <div className={agentDoc.stack}>
                       <RedactionPreview
                         destination="Claude (Anthropic API)"
@@ -212,7 +212,7 @@ export function RedactionPreviewDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

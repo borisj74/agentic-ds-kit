@@ -62,7 +62,7 @@ export function ProgressStepsDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={styles.previewFill}>
+                  <div className={styles.frameMd}>
                     <ProgressSteps steps={STEPS} current={current} onStepClick={(index) => setCurrent(index)} />
                   </div>
                   <DemoActions onReset={() => setCurrent(1)} />
@@ -87,7 +87,7 @@ export function ProgressStepsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Labels only</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ProgressSteps steps={LABELS_ONLY} current={1} />
                 </div>
               </div>
@@ -106,7 +106,7 @@ export function ProgressStepsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Compact</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewNarrow}>
+                <div className={styles.frameSm}>
                   <ProgressSteps steps={STEPS} current={1} />
                 </div>
               </div>
@@ -122,7 +122,7 @@ export function ProgressStepsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Vertical</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ProgressSteps steps={STEPS} current={1} orientation="vertical" />
                 </div>
               </div>
@@ -140,7 +140,7 @@ export function ProgressStepsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ProgressSteps
                     current={1}
                     steps={[
@@ -172,7 +172,7 @@ export function ProgressStepsDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <ProgressSteps steps={LABELS_ONLY} current={2} size="sm" />
                 </div>
               </div>

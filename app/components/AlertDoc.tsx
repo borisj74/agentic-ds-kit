@@ -85,7 +85,7 @@ export function AlertDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Alert variant="info" title={current.title}>
                     {current.body}
                   </Alert>
@@ -112,7 +112,7 @@ export function AlertDoc() {
               <section key={option} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{option[0].toUpperCase() + option.slice(1)}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={styles.previewFill}>
+                  <div className={styles.frameMd}>
                     <Alert variant={option} title={COPY[option].title}>
                       {COPY[option].body}
                     </Alert>
@@ -131,7 +131,7 @@ export function AlertDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Inline with header and actions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Alert
                     variant="warning"
                     placement="inline"
@@ -161,7 +161,7 @@ export function AlertDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Page with one primary</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Alert
                     variant="danger"
                     eyebrow="Billing"
@@ -185,7 +185,7 @@ export function AlertDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error summary</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Alert
                     variant="danger"
                     title="Not saved. Fix 1 field first"

@@ -13,7 +13,7 @@ import {
   sampleInvoice,
 } from "../../packages/kit/ui/ReviewQueueScreen/reviewQueue.sample";
 import { AgentDocFrame } from "./AgentDocFrame";
-import agentDoc from "./AgentDoc.module.css";
+import frames from "./ComponentDoc.module.css";
 import styles from "./DocumentPreviewDoc.module.css";
 
 const INVOICE = sampleInvoice(SAMPLE_GLOBEX_VALUES, SAMPLE_GLOBEX_SENDER, SAMPLE_GLOBEX_LINES);
@@ -43,7 +43,7 @@ export function DocumentPreviewDoc() {
       summary="Select a highlight to make it active. The issue is the full warning tone, low confidence a softer dashed tint, and each name says so."
       preview={
         <DocumentPreview
-          className={`${agentDoc.full} ${styles.frame}`}
+          className={`${frames.frameFull} ${styles.frame}`}
           fileName="Globex-INV-7731.pdf"
           regions={REGIONS}
           activeId={active}
@@ -69,7 +69,7 @@ export function DocumentPreviewDoc() {
           about: "The tax line is linked to the field being edited: the strong outline sits over its soft warning tint.",
           code: `<DocumentPreview fileName="INV-7731.pdf" src={pageImage} regions={regions} activeId="tax" />`,
           render: (
-            <DocumentPreview className={`${agentDoc.full} ${styles.frame}`} fileName="Globex-INV-7731.pdf" regions={REGIONS} activeId="tax">
+            <DocumentPreview className={`${frames.frameFull} ${styles.frame}`} fileName="Globex-INV-7731.pdf" regions={REGIONS} activeId="tax">
               {page}
             </DocumentPreview>
           ),
@@ -79,7 +79,7 @@ export function DocumentPreviewDoc() {
           about: "Zoom scales the page and its highlights together; the page scrolls in its frame.",
           code: `<DocumentPreview fileName="INV-7731.pdf" src={pageImage} regions={regions} defaultZoom={150} />`,
           render: (
-            <DocumentPreview className={`${agentDoc.full} ${styles.frame}`} fileName="Globex-INV-7731.pdf" regions={REGIONS} defaultZoom={150}>
+            <DocumentPreview className={`${frames.frameFull} ${styles.frame}`} fileName="Globex-INV-7731.pdf" regions={REGIONS} defaultZoom={150}>
               {page}
             </DocumentPreview>
           ),
@@ -88,7 +88,7 @@ export function DocumentPreviewDoc() {
           title: "Loading",
           about: "The toolbar stays; the page is a Skeleton until the file arrives.",
           code: `<DocumentPreview fileName="INV-7731.pdf" loading />`,
-          render: <DocumentPreview className={`${agentDoc.full} ${styles.frame}`} fileName="Globex-INV-7731.pdf" loading />,
+          render: <DocumentPreview className={`${frames.frameFull} ${styles.frame}`} fileName="Globex-INV-7731.pdf" loading />,
         },
       ]}
     />

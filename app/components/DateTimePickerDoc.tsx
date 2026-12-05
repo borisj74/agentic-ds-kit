@@ -10,7 +10,6 @@ import { DocTabList } from "./DocTabList";
 
 /** Room under the field so the open panel shows in full. */
 const OVERLAY_CANVAS = { minHeight: "36rem", alignItems: "start", overflow: "visible" } as const;
-const FILL = { maxWidth: "20rem" } as const;
 
 export function DateTimePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -35,7 +34,7 @@ export function DateTimePickerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={`${styles.canvas} ${styles.canvasMenu}`}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Starts" htmlFor="starts">
                     <DateTimePicker id="starts" value={value} onValueChange={setValue} />
                   </Field>
@@ -55,7 +54,7 @@ export function DateTimePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Deadline" htmlFor="deadline">
                     <DateTimePicker id="deadline" placeholder="Pick a date and time" />
                   </Field>
@@ -70,7 +69,7 @@ export function DateTimePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Min and max</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Call back" htmlFor="callback" hint="Within the next two weeks">
                     <DateTimePicker id="callback" defaultValue={{ date: "2026-11-26", time: "14:30" }} minDate="2026-11-24" maxDate="2026-12-08" />
                   </Field>
@@ -85,7 +84,7 @@ export function DateTimePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>24-hour clock</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Departs" htmlFor="departs">
                     <DateTimePicker id="departs" hourCycle="24" defaultValue={{ date: "2026-11-18", time: "18:45" }} />
                   </Field>
@@ -100,7 +99,7 @@ export function DateTimePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Starts, small" htmlFor="starts-size-sm">
                     <DateTimePicker id="starts-size-sm" size="sm" defaultValue={{ date: "2026-11-06", time: "09:30" }} />
                   </Field>

@@ -126,7 +126,7 @@ export function HelpPopoverDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With Field</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Invoice date" htmlFor="help-invoice-date" help={HELP}>
                     <Input id="help-invoice-date" placeholder="2026-09-20" />
                   </Field>

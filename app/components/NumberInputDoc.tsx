@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 export function NumberInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -36,7 +35,7 @@ export function NumberInputDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Quantity" htmlFor="number-qty">
                     <NumberInput id="number-qty" min={1} max={99} step={1} value={qty} onChange={setQty} />
                   </Field>
@@ -59,7 +58,7 @@ export function NumberInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Locale</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Amount" htmlFor="number-de" hint="de-DE grouping and decimal mark">
                     <NumberInput id="number-de" locale="de-DE" value={de} onChange={setDe} steppers={false} />
                   </Field>
@@ -77,7 +76,7 @@ export function NumberInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Min and max</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Seats" htmlFor="number-seats" hint="1 to 10. A typed value outside the range is clamped on blur.">
                     <NumberInput id="number-seats" min={1} max={10} value={seats} onChange={setSeats} />
                   </Field>
@@ -95,7 +94,7 @@ export function NumberInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Quantity (small)" htmlFor="number-sm">
                     <NumberInput id="number-sm" size="sm" min={1} max={99} defaultValue={12} />
                   </Field>

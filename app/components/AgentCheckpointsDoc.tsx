@@ -179,10 +179,10 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     code: `<AgentCheckpoints title="Weekly invoice digest" attempts={[]} />`,
     render: (
       <div className={agentDoc.stack}>
-        <div className={agentDoc.full}>
+        <div className={styles.frameFull}>
           <AgentCheckpoints title="Weekly invoice digest" icon="GitCommitVertical" tag="example" attempts={[]} />
         </div>
-        <div className={agentDoc.full}>
+        <div className={styles.frameFull}>
           <AgentCheckpoints
             title="Weekly invoice digest"
             icon="GitCommitVertical"
@@ -240,8 +240,8 @@ export function AgentCheckpointsDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.canvasStack}>
-                  <div className={agentDoc.trail}>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <div className={styles.frameMd}>
                     <AgentCheckpoints
                       key={run}
                       title="Weekly invoice digest"
@@ -282,7 +282,7 @@ export function AgentCheckpointsDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={doc.narrow ? agentDoc.narrow : agentDoc.trail}>{doc.render}</div>
+                  <div className={doc.narrow ? styles.frameSm : styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

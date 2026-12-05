@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AgentLanes } from "agentic-ds-kit";
 import type { AgentLanesAgent, AgentLanesTask } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const NOW = Date.UTC(2026, 10, 10, 14, 0, 0);
 const M = 60_000;
@@ -54,7 +54,7 @@ export function AgentLanesDoc() {
       summary="Open a block for what it did; open a Needs you block to decide on it. Switch the window to zoom."
       preview={
         <AgentLanes
-          className={agentDoc.full}
+          className={styles.frameFull}
           agents={AGENTS}
           tasks={TASKS}
           now={NOW}
@@ -83,25 +83,25 @@ export function AgentLanesDoc() {
           title: "Live — blocks grow into now, live handoff",
           about: "Open tasks (no end) grow to now; running blocks shimmer on transform. handoffTo draws the line into the next agent's block.",
           code: `<AgentLanes agents={agents} tasks={tasks} onOpenTaskChange={setOpenId} />`,
-          render: <AgentLanes className={agentDoc.full} agents={AGENTS} tasks={TASKS} now={NOW} onOpenTaskChange={noop} />,
+          render: <AgentLanes className={styles.frameFull} agents={AGENTS} tasks={TASKS} now={NOW} onOpenTaskChange={noop} />,
         },
         {
           title: "Block opened — what got done",
           about: "openTaskId opens a dark detail on the lane (below it, or above when the board has no room) with the summary lines and Open.",
           code: `<AgentLanes … openTaskId="tests" onOpen={openRun} />`,
-          render: <AgentLanes className={agentDoc.full} agents={AGENTS} tasks={TASKS} now={NOW} openTaskId="tests" onOpenTaskChange={noop} onOpen={noop} />,
+          render: <AgentLanes className={styles.frameFull} agents={AGENTS} tasks={TASKS} now={NOW} openTaskId="tests" onOpenTaskChange={noop} onOpen={noop} />,
         },
         {
           title: "Needs you — decision on the block",
           about: "A waiting task opens a decision: Reject (Esc) and Approve (⏎).",
           code: `<AgentLanes … openTaskId="migrate" onApprove={approve} onReject={reject} />`,
-          render: <AgentLanes className={agentDoc.full} agents={AGENTS} tasks={TASKS} now={NOW} openTaskId="migrate" onOpenTaskChange={noop} onApprove={noop} onReject={noop} />,
+          render: <AgentLanes className={styles.frameFull} agents={AGENTS} tasks={TASKS} now={NOW} openTaskId="migrate" onOpenTaskChange={noop} onApprove={noop} onReject={noop} />,
         },
         {
           title: "Zoomed in — last 3 minutes",
           about: "span sets the window; onSpanChange shows the zoom control.",
           code: `<AgentLanes … span={180000} onSpanChange={setSpan} />`,
-          render: <AgentLanes className={agentDoc.full} agents={AGENTS} tasks={TASKS} now={NOW} span={3 * M} onSpanChange={noop} onOpenTaskChange={noop} />,
+          render: <AgentLanes className={styles.frameFull} agents={AGENTS} tasks={TASKS} now={NOW} span={3 * M} onSpanChange={noop} onOpenTaskChange={noop} />,
         },
       ]}
     />

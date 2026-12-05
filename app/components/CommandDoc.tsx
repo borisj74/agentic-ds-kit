@@ -147,7 +147,6 @@ const DISABLED_CODE = `<Command
   onSelect={(id) => {}}
 />`;
 
-const PREVIEW_MAX = { maxWidth: "24rem" } as const;
 
 export function CommandDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -217,7 +216,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Gliding highlight</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={MASTER_GROUPS} />
                 </div>
               </div>
@@ -232,7 +231,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Inline</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={MASTER_GROUPS} />
                 </div>
               </div>
@@ -248,7 +247,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Recent, search and Ask</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command placeholder="Search pages and actions" groups={PALETTE_GROUPS} onAsk={() => {}} />
                 </div>
               </div>
@@ -266,7 +265,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Loading</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={PALETTE_GROUPS.slice(0, 1)} loading />
                 </div>
               </div>
@@ -283,7 +282,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={[]} />
                 </div>
               </div>
@@ -299,7 +298,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With icons and shortcuts</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={MASTER_GROUPS} />
                 </div>
               </div>
@@ -317,7 +316,7 @@ export function CommandDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled item</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_MAX}>
+                <div className={styles.frameSm}>
                   <Command groups={DISABLED_GROUPS} />
                 </div>
               </div>

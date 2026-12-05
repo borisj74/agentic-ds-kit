@@ -139,7 +139,7 @@ export function CardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <LoginCard idPrefix="card-login" size="md" />
                 </div>
               </div>
@@ -160,7 +160,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Basic</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card title="Workspace" description="Defaults for the current team.">
                     <p>Notification preferences and shared project settings live here.</p>
                   </Card>
@@ -180,7 +180,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Login</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <LoginCard idPrefix="card-variant-login" />
                 </div>
               </div>
@@ -231,7 +231,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With a date field</h2>
               <div className={styles.exampleCanvas} style={{ overflow: "visible" }}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card title="Request time off" description="Pick the days you will be away.">
                     <Field label="Dates" htmlFor="card-variant-time-off-dates">
                       <DatePicker id="card-variant-time-off-dates" mode="range" />
@@ -264,7 +264,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With image</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card
                     title="Feature"
                     description="A framed summary with a full-bleed image."
@@ -290,7 +290,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Flush (table card)</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "100%" }}>
+                <div className={styles.frameFull}>
                   <TableCardExample />
                 </div>
               </div>
@@ -308,7 +308,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card
                     title="Compact tile"
                     description="sm tightens padding and the title."
@@ -332,7 +332,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small flush (table card)</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <SmallTableCardExample />
                 </div>
               </div>
@@ -349,7 +349,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Header row, source and Ask</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card
                     title="Revenue by plan"
                     icon="ChartBar"
@@ -399,7 +399,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Header row, small</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "24rem" }}>
+                <div className={styles.frameSm}>
                   <Card
                     size="sm"
                     title="Revenue by plan"

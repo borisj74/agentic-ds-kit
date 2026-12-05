@@ -78,7 +78,7 @@ export function PieChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart title="Properties by status" data={SAMPLE} />
                 </div>
               </div>
@@ -99,7 +99,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Entrance animation</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     key={replay}
                     title="Properties by status"
@@ -139,7 +139,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Six-segment cap</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Traffic by source"
                     description="Nine sources, folded to six"
@@ -167,7 +167,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Stack layout</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewNarrow}>
+                <div className={styles.frameSm}>
                   <PieChart title="Properties by status" layout="stack" data={SAMPLE} />
                 </div>
               </div>
@@ -190,7 +190,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>When not to use it</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Revenue by region"
                     description="Close values, the wrong job for this form"
@@ -216,7 +216,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Traffic by source"
                     description="Sessions, last 30 days"

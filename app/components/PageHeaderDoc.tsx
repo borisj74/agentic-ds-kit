@@ -265,7 +265,7 @@ export function PageHeaderDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Compact profile on a phone</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewPage} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewPage} ${styles.frameSm}`}>
                   <PageHeader {...PROFILE_COVER_HEADER} />
                 </div>
               </div>
@@ -287,7 +287,7 @@ export function PageHeaderDoc() {
                   <div className={styles.previewPage}>
                     <PageHeader {...INVOICES_HEADER} />
                   </div>
-                  <div className={styles.previewPage} style={{ maxWidth: "24rem" }}>
+                  <div className={`${styles.previewPage} ${styles.frameSm}`}>
                     <PageHeader {...INVOICES_HEADER} />
                   </div>
                 </div>

@@ -168,12 +168,6 @@
   gap: var(--space-2);
 }
 
-.previewFill {
-  width: 100%;
-  max-width: min(36rem, 100%);
-  min-width: 0;
-}
-
 /* A sidebar-wide column, for examples about narrow space (truncation). */
 /* Page-wide examples such as PageHeader, which changes layout under 40rem. */
 .previewPage {
@@ -183,14 +177,9 @@
   min-width: 0;
 }
 
-.previewNarrow {
-  width: min(100%, var(--layout-sidebar));
-  min-width: 0;
-}
-
 .previewSurface {
   width: 100%;
-  max-width: 25rem;
+  max-width: min(var(--docs-frame-md), 100%);
   min-width: 0;
   padding: var(--space-4);
   border-radius: var(--radius-surface-sm);
@@ -201,7 +190,7 @@
   display: grid;
   gap: var(--space-3);
   width: 100%;
-  max-width: 36rem;
+  max-width: min(var(--docs-frame-md), 100%);
 }
 
 .previewRow {
@@ -210,6 +199,23 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
+}
+
+/* Docs preview frames: the one width system for every demo. sm is a phone (390), md a card (480),
+   full the whole canvas. Values live in globals.css as --docs-frame-*, not kit tokens. */
+.frameSm,
+.frameMd,
+.frameFull {
+  width: 100%;
+  min-width: 0;
+}
+
+.frameSm {
+  max-width: min(var(--docs-frame-sm), 100%);
+}
+
+.frameMd {
+  max-width: min(var(--docs-frame-md), 100%);
 }
 
 .docs {

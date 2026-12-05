@@ -43,7 +43,7 @@ export function TextareaDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameSm}>
                   <Field label="Notes" htmlFor="textarea-master" hint="Keep it under 240 characters">
                     <Textarea id="textarea-master" size="md" placeholder="Add a note..." />
                   </Field>
@@ -65,7 +65,7 @@ export function TextareaDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "25.4rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameMd}`}>
                   <Field label="Notes" htmlFor="textarea-lg">
                     <Textarea id="textarea-lg" size="lg" placeholder="Large" />
                   </Field>
@@ -89,7 +89,7 @@ export function TextareaDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Label start</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "35.56rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameMd}`}>
                   <Field label="Notes" htmlFor="textarea-label-start" labelPosition="start">
                     <Textarea id="textarea-label-start" placeholder="Add a note..." />
                   </Field>
@@ -110,7 +110,7 @@ export function TextareaDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Hover and focus</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "25.4rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameMd}`}>
                   <Field label="Notes, hover" htmlFor="textarea-demo-hover">
                     <Textarea id="textarea-demo-hover" demo="hover" placeholder="Add a note..." />
                   </Field>
@@ -135,7 +135,7 @@ export function TextareaDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewRow} style={{ width: "25.4rem" }}>
+                <div className={`${styles.previewRow} ${styles.frameMd}`}>
                   <Field label="Notes" htmlFor="textarea-error" error="Notes can't be empty">
                     <Textarea id="textarea-error" error placeholder="Add a note..." />
                   </Field>

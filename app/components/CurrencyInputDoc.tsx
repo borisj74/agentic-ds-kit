@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 export function CurrencyInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -35,7 +34,7 @@ export function CurrencyInputDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Amount" htmlFor="currency-amount">
                     <CurrencyInput id="currency-amount" currency="USD" value={amount} onChange={setAmount} />
                   </Field>
@@ -58,7 +57,7 @@ export function CurrencyInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Euro, de-DE</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Amount" htmlFor="currency-eur">
                     <CurrencyInput
                       id="currency-eur"
@@ -83,7 +82,7 @@ export function CurrencyInputDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Amount, small" htmlFor="currency-size-sm">
                     <CurrencyInput id="currency-size-sm" size="sm" currency="USD" defaultValue={1280} />
                   </Field>

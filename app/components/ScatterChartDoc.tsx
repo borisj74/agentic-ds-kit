@@ -96,7 +96,7 @@ export function ScatterChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ScatterChart
                     title="Accounts by revenue and tickets"
                     description="Last 30 days"
@@ -125,7 +125,7 @@ export function ScatterChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Groups and size</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ScatterChart
                     title="Accounts by plan"
                     description="Dot size is seats"
@@ -162,7 +162,7 @@ export function ScatterChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <ScatterChart title="Accounts by revenue and tickets" xLabel="Monthly revenue" yLabel="Support tickets" data={[]} />
                 </div>
               </div>

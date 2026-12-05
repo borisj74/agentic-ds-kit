@@ -8,7 +8,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 /** Demo data: a brand palette. These hex values are user content, not kit styling. */
 const BRAND: ColorPickerSwatch[] = [
@@ -54,7 +53,7 @@ export function ColorPickerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <ColorPicker value={hex} onChange={setHex} swatches={BRAND} />
                 </div>
               </div>
@@ -83,7 +82,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>In a Field</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Brand colour"
                     htmlFor="doc-brand-colour"
@@ -115,7 +114,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Field error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Accent colour"
                     htmlFor="doc-accent-colour"
@@ -147,7 +146,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Opacity</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <ColorPicker defaultValue="#2F6FEBB3" showAlpha ariaLabel="Overlay colour" />
                 </div>
               </div>
@@ -163,7 +162,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <ColorPicker defaultValue="#7E3AF2" swatches={BRAND.slice(0, 4)} disabled />
                 </div>
               </div>

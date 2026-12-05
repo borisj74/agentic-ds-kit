@@ -81,7 +81,7 @@ export function CollapsibleDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger={MASTER_TRIGGER} open={open} onOpenChange={setOpen}>
                     <OrderRows />
                   </Collapsible>
@@ -104,7 +104,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Closed</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Order #4189">
                     <OrderRows />
                   </Collapsible>
@@ -120,7 +120,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Open</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Order #4189" defaultOpen>
                     <OrderRows />
                   </Collapsible>
@@ -136,7 +136,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Product details</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Product details" defaultOpen>
                     <Badge tone="info">In stock</Badge>
                     <p>Walnut finish. Ships from Belgrade.</p>

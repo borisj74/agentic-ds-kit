@@ -125,7 +125,7 @@ export function ToolCallCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.canvasStack} key={play.run}>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`} key={play.run}>
                   <ToolCallCard
                     name="search_files"
                     summary={play.frame.searchDone ? "3 matches in 2 files" : 'query: "invoice total"'}

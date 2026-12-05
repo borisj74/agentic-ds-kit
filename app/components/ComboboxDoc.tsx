@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const CITIES = [
   { value: "amsterdam", label: "Amsterdam" },
   { value: "berlin", label: "Berlin" },
@@ -56,7 +55,7 @@ export function ComboboxDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="City" htmlFor="combobox-city">
                     <Combobox
                       id="combobox-city"
@@ -88,7 +87,7 @@ export function ComboboxDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Gliding highlight</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="City" htmlFor="combobox-glide">
                     <Combobox id="combobox-glide" placeholder="Search cities" options={CITIES} value={glideCity} onChange={setGlideCity} />
                   </Field>
@@ -105,7 +104,7 @@ export function ComboboxDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Async</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="City" htmlFor="combobox-async">
                     <Combobox
                       id="combobox-async"
@@ -152,7 +151,7 @@ export function ComboboxDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Custom value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Label" htmlFor="combobox-custom">
                     <Combobox
                       id="combobox-custom"
@@ -177,7 +176,7 @@ export function ComboboxDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="City, small" htmlFor="combobox-size-sm">
                     <Combobox id="combobox-size-sm" size="sm" placeholder="Search cities" options={CITIES} />
                   </Field>

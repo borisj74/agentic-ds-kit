@@ -43,7 +43,7 @@ export function SwitchDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Switch label={MASTER_LABEL} size="md" checked={checked} onChange={setChecked} />
                 </div>
               </div>
@@ -91,7 +91,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch size="sm" label="Small" defaultChecked />
                   <Switch size="md" label="Medium" defaultChecked />
                   <Switch size="lg" label="Large" defaultChecked />
@@ -111,7 +111,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch label={MASTER_LABEL} disabled />
                   <Switch label={MASTER_LABEL} disabled defaultChecked />
                 </div>
@@ -131,7 +131,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Settings list</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch label="Notifications" defaultChecked />
                   <Switch label="Dark mode" />
                   <Switch label="Weekly digest" defaultChecked />

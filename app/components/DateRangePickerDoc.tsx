@@ -10,7 +10,6 @@ import { DocNotes } from "./DocNotes";
 
 /** Room under the field so the open panel shows in full. */
 const OVERLAY_CANVAS = { minHeight: "36rem", alignItems: "start", overflow: "visible" } as const;
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const QUARTERS = [
   { id: "q1", label: "Q1", start: "2026-01-01", end: "2026-03-31" },
   { id: "q2", label: "Q2", start: "2026-04-01", end: "2026-06-30" },
@@ -48,7 +47,7 @@ export function DateRangePickerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={`${styles.canvas} ${styles.canvasMenu}`}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Period" htmlFor="range-period">
                     <DateRangePicker id="range-period" value={range} onValueChange={setRange} />
                   </Field>
@@ -71,7 +70,7 @@ export function DateRangePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Custom presets</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Quarter" htmlFor="range-quarter">
                     <DateRangePicker
                       id="range-quarter"
@@ -94,7 +93,7 @@ export function DateRangePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>No presets, unavailable days</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Stay" htmlFor="range-stay" hint="Booked nights are unavailable">
                     <DateRangePicker
                       id="range-stay"
@@ -121,7 +120,7 @@ export function DateRangePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Period, small" htmlFor="range-size-sm">
                     <DateRangePicker id="range-size-sm" size="sm" defaultValue={{ start: "2026-11-01", end: "2026-11-30" }} />
                   </Field>

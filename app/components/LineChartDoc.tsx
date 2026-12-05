@@ -93,7 +93,7 @@ export function LineChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Weekly active users"
                     description="Daily average, last 7 days"
@@ -118,7 +118,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Entrance animation</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     key={replay}
                     title="Revenue, year over year"
@@ -161,7 +161,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Multiple series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Revenue"
                     description="Year over year"
@@ -195,7 +195,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Area variant</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart title="Sessions" variant="area" data={SAMPLE} />
                 </div>
               </div>
@@ -218,7 +218,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Stacked</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Active seats by plan"
                     description="2026, by month"
@@ -256,7 +256,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Percent</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Share of seats by plan"
                     description="2026, by month"
@@ -280,7 +280,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Reference line and comparison</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Weekly signups"
                     description="Against the goal, with the previous eight weeks dashed"
@@ -316,7 +316,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Latest value, change strip and compare</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="MRR"
                     description="Last 30 days, Oct 22 to Nov 20"
@@ -373,7 +373,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="MRR"
                     description="Last 30 days"
@@ -405,7 +405,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Weekly active users"
                     description="Daily average, last 7 days"
@@ -427,7 +427,7 @@ export function LineChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Header actions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <LineChart
                     title="Weekly active users"
                     description="Daily average"

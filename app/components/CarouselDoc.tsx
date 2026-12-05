@@ -50,7 +50,7 @@ export function CarouselDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={`${styles.previewFill} ${doc.previewPad}`}>
+                <div className={`${styles.frameFull} ${doc.previewPad}`}>
                   <Carousel items={numberedPanels(5)} showIndex />
                 </div>
               </div>
@@ -70,7 +70,7 @@ export function CarouselDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Three-up</h2>
               <div className={styles.exampleCanvas}>
-                <div className={`${styles.previewFill} ${doc.previewPad} ${doc.previewPadWide}`}>
+                <div className={`${styles.frameFull} ${doc.previewPad} ${doc.previewPadWide}`}>
                   <Carousel items={numberedPanels(5)} slidesPerView={3} />
                 </div>
               </div>
@@ -89,7 +89,7 @@ export function CarouselDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Loop</h2>
               <div className={styles.exampleCanvas}>
-                <div className={`${styles.previewFill} ${doc.previewPad}`}>
+                <div className={`${styles.frameFull} ${doc.previewPad}`}>
                   <Carousel items={numberedPanels(5)} loop />
                 </div>
               </div>
@@ -110,7 +110,7 @@ export function CarouselDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Vertical</h2>
               <div className={styles.exampleCanvas}>
-                <div className={`${styles.previewFill} ${doc.previewPad} ${doc.previewPadVertical}`}>
+                <div className={`${styles.frameFull} ${doc.previewPad} ${doc.previewPadVertical}`}>
                   <Carousel items={numberedPanels(5)} orientation="vertical" ariaLabel="Vertical slides" />
                 </div>
               </div>

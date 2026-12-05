@@ -167,7 +167,7 @@ export function BreadcrumbDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With PageHeader</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PageHeader
                     title="Breadcrumb"
                     subtitle="Path to this page"

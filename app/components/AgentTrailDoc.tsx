@@ -5,7 +5,6 @@ import { AgentTrail } from "agentic-ds-kit";
 import type { AgentTrailStep } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
@@ -95,7 +94,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 />`,
     render: (
       <AgentTrail
-        className={agentDoc.trail}
+        className={styles.frameMd}
         title="Implement login rate limit"
         icon="GitPullRequest"
         tag="feat/rate-limit"
@@ -108,7 +107,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     about:
       "header={false} drops the title and the counter, for a trail that sits under a heading of its own (CitedAnswer's web search trail). The section is then named by aria-label={title}.",
     code: `<AgentTrail variant="list" header={false} title="Searched 2 queries" steps={steps} />`,
-    render: <AgentTrail className={agentDoc.trail} variant="list" header={false} title="Searched 2 queries" steps={RUNNING_STEPS} />,
+    render: <AgentTrail className={styles.frameMd} variant="list" header={false} title="Searched 2 queries" steps={RUNNING_STEPS} />,
   },
   {
     title: "Current step running",
@@ -121,7 +120,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     { id: "test", label: "Run unit tests", status: "pending" },
   ]}
 />`,
-    render: <AgentTrail className={agentDoc.trail} title="Current · running" steps={RUNNING_STEPS} />,
+    render: <AgentTrail className={styles.frameMd} title="Current · running" steps={RUNNING_STEPS} />,
   },
   {
     title: "Failed step",
@@ -134,14 +133,14 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     { id: "pr", label: "Open pull request", status: "pending" },
   ]}
 />`,
-    render: <AgentTrail className={agentDoc.trail} title="Implement login rate limit" steps={FAILED_STEPS} />,
+    render: <AgentTrail className={styles.frameMd} title="Implement login rate limit" steps={FAILED_STEPS} />,
   },
   {
     title: "Complete",
     about: "Every step done: the counter reads 5/5 and the rail is strong end to end.",
     code: `<AgentTrail title="Implement login rate limit" icon="GitPullRequest" steps={doneSteps} />`,
     render: (
-      <AgentTrail className={agentDoc.trail} title="Implement login rate limit" icon="GitPullRequest" steps={DONE_STEPS} />
+      <AgentTrail className={styles.frameMd} title="Implement login rate limit" icon="GitPullRequest" steps={DONE_STEPS} />
     ),
   },
 ];
@@ -180,10 +179,10 @@ export function AgentTrailDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.canvasStack}>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
                   <AgentTrail
                     key={play.run}
-                    className={agentDoc.trail}
+                    className={styles.frameMd}
                     title="Implement login rate limit"
                     icon="GitPullRequest"
                     tag="feat/rate-limit"
@@ -209,7 +208,9 @@ export function AgentTrailDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

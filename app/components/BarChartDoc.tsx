@@ -83,7 +83,7 @@ export function BarChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Revenue by region"
                     description="Close values, the right job for this form"
@@ -108,7 +108,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Entrance animation</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     key={replay}
                     title="Quarterly revenue"
@@ -151,7 +151,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Grouped series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Quarterly revenue"
                     categories={QUARTER_LABELS}
@@ -181,7 +181,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Single series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart title="Traffic by source" data={TRAFFIC} />
                 </div>
               </div>
@@ -208,7 +208,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Horizontal</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart title="Traffic by source, ranked" orientation="horizontal" data={TRAFFIC} />
                 </div>
               </div>
@@ -236,7 +236,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Many categories</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Cash flow, 30 days"
                     description="Thousands, 24 Feb to 25 Mar"
@@ -270,7 +270,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Traffic by source"
                     description="Close values, the right job for this form"

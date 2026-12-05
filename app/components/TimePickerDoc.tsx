@@ -7,7 +7,6 @@ import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
 
-const FILL = { maxWidth: "16rem" } as const;
 
 export function TimePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -32,7 +31,7 @@ export function TimePickerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Start time" htmlFor="time-start">
                     <TimePicker id="time-start" size="md" hourCycle="12" value={time} onValueChange={setTime} />
                   </Field>
@@ -52,7 +51,7 @@ export function TimePickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Start time, small" htmlFor="time-size-sm">
                     <TimePicker id="time-size-sm" size="sm" hourCycle="12" defaultValue="09:30" />
                   </Field>

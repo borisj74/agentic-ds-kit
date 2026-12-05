@@ -9,7 +9,6 @@ import { DocNotes } from "./DocNotes";
 
 const MASTER_MIN = 0;
 const MASTER_MAX = 100;
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 function masterCode(value: number) {
   return `<Field label="Volume" htmlFor="volume">\n  <Slider id="volume" value={${value}} min={${MASTER_MIN}} max={${MASTER_MAX}} onValueChange={setValue} />\n</Field>`;
@@ -45,7 +44,7 @@ export function SliderDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div
                     style={{
                       display: "grid",
@@ -93,7 +92,7 @@ export function SliderDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Range</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Slider aria-label="Price range" value={range} onValueChange={(next) => setRange(next as number[])} />
                 </div>
               </div>
@@ -111,7 +110,7 @@ export function SliderDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Slider aria-label="Volume" value={50} disabled />
                 </div>
               </div>

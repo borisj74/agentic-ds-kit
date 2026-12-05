@@ -88,7 +88,7 @@ export function BarListDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                <div className={styles.frameMd}>
                   <Section title="Top pages">
                     <BarList label="Top pages by views" maxRows={5} data={PAGES} />
                   </Section>
@@ -112,7 +112,7 @@ export function BarListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Share, change and icons</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "24rem" }}>
+                <div className={styles.frameSm}>
                   <Section title="Top plans">
                     <BarList label="Top plans by MRR" scale="total" maxRows={3} valueFormatter={usd} data={PLANS} />
                   </Section>
@@ -144,7 +144,7 @@ export function BarListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Formatted values</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                <div className={styles.frameMd}>
                   <Section title="Top customers">
                     <BarList label="Top customers by revenue" data={REVENUE} valueFormatter={euro} />
                   </Section>
@@ -166,7 +166,7 @@ export function BarListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Kept order</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                <div className={styles.frameMd}>
                   <Section title="How the agent ended">
                     <BarList label="How the agent ended, share of runs" sort="none" data={MODELS} valueFormatter={percent} />
                   </Section>
@@ -184,7 +184,7 @@ export function BarListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "26rem" }}>
+                <div className={styles.frameMd}>
                   <Section title="Top pages">
                     <BarList label="Top pages by views" data={[]} />
                   </Section>

@@ -67,7 +67,6 @@ const STATUSES: SelectOption[] = [
   { value: "paid", label: "Paid", dot: "success" },
   { value: "overdue", label: "Overdue", dot: "danger" },
 ];
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 const MASTER_CODE = `<Field label="Fruit" htmlFor="fruit">
   <Select
@@ -126,7 +125,7 @@ export function SelectDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Fruit" htmlFor="select-fruit">
                     <Select
                       id="select-fruit"
@@ -156,7 +155,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={PREVIEW_FILL}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field label="Fruit, small" htmlFor="select-size-sm">
                     <Select id="select-size-sm" size="sm" placeholder="Select a fruit" options={FRUITS} />
                   </Field>
@@ -185,7 +184,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Multiple</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Fruits" htmlFor="select-fruits">
                     <Select
                       id="select-fruits"
@@ -211,7 +210,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Checkboxes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Fruits" htmlFor="select-checkboxes">
                     <Select
                       id="select-checkboxes"
@@ -244,7 +243,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tags</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="select-tags">
                     <Select
                       id="select-tags"
@@ -279,7 +278,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Search</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="City" htmlFor="select-search">
                     <Select
                       id="select-search"
@@ -307,7 +306,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Team member</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Team member" htmlFor="select-member">
                     <Select
                       id="select-member"
@@ -333,7 +332,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Assignee</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Assignee" htmlFor="select-assignee">
                     <Select
                       id="select-assignee"
@@ -358,7 +357,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Status</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Status" htmlFor="select-status">
                     <Select
                       id="select-status"
@@ -382,7 +381,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tags with avatars</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Reviewers" htmlFor="select-reviewers">
                     <Select
                       id="select-reviewers"
@@ -410,7 +409,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tags with dots</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Statuses" htmlFor="select-status-tags">
                     <Select
                       id="select-status-tags"

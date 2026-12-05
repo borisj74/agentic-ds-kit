@@ -5,7 +5,6 @@ import { AgentFleet } from "agentic-ds-kit";
 import type { AgentFleetAgent } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
@@ -87,7 +86,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     about:
       "Each card sums up its sub-agents: count, one bar segment per sub-agent, a text legend, cost and time. The fleet chip totals them by default; totals=\"\" hides it, as here.",
     code: `<AgentFleet agents={agents} totals="" onExpandedChange={setOpenId} />`,
-    render: <AgentFleet className={agentDoc.full} agents={AGENTS} totals="" onExpandedChange={noop} />,
+    render: <AgentFleet className={styles.frameFull} agents={AGENTS} totals="" onExpandedChange={noop} />,
   },
   {
     title: "Focused — one agent opens, others compact",
@@ -95,7 +94,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
       "expandedId opens one card into its sub-agent tree with cost, time, done and waiting. The others shrink to a compact column. Focus moves into the card and back on close.",
     code: `<AgentFleet agents={agents} expandedId="billing" onExpandedChange={setOpenId} onReview={review} />`,
     render: (
-      <AgentFleet className={agentDoc.full} agents={AGENTS} totals="" expandedId="billing" onExpandedChange={noop} onReview={noop} />
+      <AgentFleet className={styles.frameFull} agents={AGENTS} totals="" expandedId="billing" onExpandedChange={noop} onReview={noop} />
     ),
   },
   {
@@ -104,7 +103,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     code: `<AgentFleet agents={agents} totals="Fleet · 3 agents · 12 sub-agents · 1 needs you · 1 failed · $2.17 · 19m 57s" onExpandedChange={setOpenId} onReview={review} />`,
     render: (
       <AgentFleet
-        className={agentDoc.full}
+        className={styles.frameFull}
         agents={WAITING}
         totals="Fleet · 3 agents · 12 sub-agents · 1 needs you · 1 failed · $2.17 · 19m 57s"
         onExpandedChange={noop}
@@ -116,19 +115,19 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     title: "All idle",
     about: "Idle agents keep empty bars and no time.",
     code: `<AgentFleet agents={idleAgents} />`,
-    render: <AgentFleet className={agentDoc.full} agents={IDLE} totals="Fleet · 3 agents · 12 sub-agents · all idle · $0.00 today" />,
+    render: <AgentFleet className={styles.frameFull} agents={IDLE} totals="Fleet · 3 agents · 12 sub-agents · all idle · $0.00 today" />,
   },
   {
     title: "Loading",
     about: "loading shows skeleton cards.",
     code: `<AgentFleet agents={[]} loading />`,
-    render: <AgentFleet className={agentDoc.full} agents={[]} loading />,
+    render: <AgentFleet className={styles.frameFull} agents={[]} loading />,
   },
   {
     title: "Empty",
     about: "No agents: the kit Empty with Start an agent.",
     code: `<AgentFleet agents={[]} onStart={start} />`,
-    render: <AgentFleet className={agentDoc.narrow} agents={[]} onStart={noop} />,
+    render: <AgentFleet className={styles.frameSm} agents={[]} onStart={noop} />,
   },
 ];
 
@@ -169,7 +168,7 @@ export function AgentFleetDoc() {
                 <div className={styles.canvasStack}>
                   <AgentFleet
                     key={play.run}
-                    className={agentDoc.full}
+                    className={styles.frameFull}
                     agents={play.playing ? play.frame : agents}
                     expandedId={play.playing ? "billing" : openId}
                     onExpandedChange={(id) => {
