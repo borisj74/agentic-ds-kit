@@ -187,3 +187,10 @@
 .root .shell[data-size="lg"]:has(> :first-child:not(.native)) > .native {
   padding-inline-start: var(--space-3);
 }
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}

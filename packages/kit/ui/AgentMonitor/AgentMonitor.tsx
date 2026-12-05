@@ -13,6 +13,7 @@ import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import type { AgentMonitorProps, AgentMonitorStatus, AgentMonitorStep } from "./AgentMonitor.types";
+import { LoadError } from "../LoadError";
 import styles from "./AgentMonitor.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
 import { ShimmerText } from "../ShimmerText";
@@ -346,7 +347,7 @@ export function AgentMonitor({
               {headlineNote ? <span className={styles.headlineNote}>{headlineNote}</span> : null}
             </p>
           ) : null}
-          {status === "failed" && error ? <p className={styles.error}>{error}</p> : null}
+          {status === "failed" && error ? <LoadError size="sm" message={error} /> : null}
           {status === "failed" ? (
             <p className={styles.failedClock}>
               <span className={cx(styles.clock, styles.clockSmall)} role="timer" aria-live="off">

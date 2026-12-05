@@ -38,5 +38,11 @@ export interface ScatterChartProps extends Omit<ComponentPropsWithoutRef<"figure
   title?: string;
   description?: string;
   height?: number;
+  /** Shows the chart's loading skeleton in place of the plot. */
+  isLoading?: boolean;
+  /** When set, the chart shows the kit's "Couldn't load" row with this message in place of the plot. */
+  error?: string;
+  /** Shows Retry on the error row. */
+  onRetry?: () => void;
   ref?: Ref<HTMLElement>;
 }

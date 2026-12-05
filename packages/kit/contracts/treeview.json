@@ -38,12 +38,19 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md"],
+      "values": [
+        "sm",
+        "md"
+      ],
       "default": "md"
     },
     "selection": {
       "type": "enum",
-      "values": ["none", "single", "multiple"],
+      "values": [
+        "none",
+        "single",
+        "multiple"
+      ],
       "default": "none"
     },
     "expanded": {
@@ -136,7 +143,8 @@
     "Do not use Select or RadioGroup for a nested tree",
     "Do not invent a local nested list, folder row, tree checkbox, or move handle — compose kit Checkbox and DropdownMenu",
     "Do not add Density",
-    "Do not use Material Symbols or raw hex"
+    "Do not use Material Symbols or raw hex",
+    "TreeView has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<TreeView label=\"Workspace\" selection=\"multiple\" showIcons showLines reorderable defaultExpanded={['org', 'design']} defaultSelected={['design', 'sienna']} items={workspace} onItemsChange={setWorkspace} />"
 }

@@ -157,8 +157,8 @@ export function Table({
         <span>{column.header}</span>
         <LucideByName
           name={icon}
-          size={14}
-          className={active ? styles.sortIconActive : styles.sortIcon}
+          size={12}
+          className={cx(active ? styles.sortIconActive : styles.sortIcon, styles.metaIcon)}
         />
       </button>
     );

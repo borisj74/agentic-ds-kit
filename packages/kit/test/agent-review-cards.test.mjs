@@ -114,10 +114,10 @@ describe("PermissionRequest", () => {
     assert.match(out, />Grant<\/span>[\s\S]*?>⌘⏎</, "Grant shows ⌘⏎");
   });
 
-  test("error Retry is a kit Button", () => {
+  test("the error is a kit LoadError with Try again", () => {
     const out = html("PermissionRequest", { scopes: [scope], status: "error", onGrant() {} });
     assert.match(out, /role="alert"/);
-    assert.match(out, /<button[^>]*type="button"[^>]*>.*Retry/);
+    assert.match(out, /<button[^>]*type="button"[^>]*>.*Try again/);
   });
 
   test("⌘/Ctrl+Enter grants, Escape denies", () => {

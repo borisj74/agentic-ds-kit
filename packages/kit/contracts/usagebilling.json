@@ -138,7 +138,8 @@
     "Do not rebuild UsageBilling from local cards; import the block",
     "Do not add a second solid primary; Upgrade on the plan card is the one",
     "Do not pass onUpgrade to the UsageMeter inside it",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "UsageBilling has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<UsageBilling plan={plan} allowance={credits} limits={limits} invoices={invoices} onUpgrade={upgrade} onManagePayment={openPortal} onDownloadInvoice={download} />"
 }

@@ -246,29 +246,6 @@
   color: var(--text-fg-subtle);
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border: var(--border-width-thin) solid var(--status-danger-border);
-  border-radius: var(--radius-surface-md);
-}
-
-.errorIcon {
-  flex-shrink: 0;
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--status-danger-text);
-}
-
 .granting svg {
   animation: permission-spin 1s linear infinite;
 }

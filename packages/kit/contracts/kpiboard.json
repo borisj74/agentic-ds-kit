@@ -133,7 +133,8 @@
     "Do not put more than six KPIs in it",
     "Do not use raw hex",
     "No solid primary Button in the block; leave it to the page",
-    "Do not hand-roll card onClick picking; the Scoreboard selectable strip is the picker"
+    "Do not hand-roll card onClick picking; the Scoreboard selectable strip is the picker",
+    "KpiBoard has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<KpiBoard metrics={metrics} series={series} rows={rows} ranges={[{ value: \"7d\", label: \"7 days\" }, { value: \"30d\", label: \"30 days\" }, { value: \"90d\", label: \"90 days\" }]} defaultRange=\"30d\" />"
 }

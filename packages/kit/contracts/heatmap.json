@@ -63,6 +63,21 @@
       "required": false,
       "note": "One line under the title, like the time range."
     },
+    "isLoading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The chart frame shows its loading skeleton in place of the plot. Same as LineChart."
+    },
+    "error": {
+      "type": "string",
+      "required": false,
+      "note": "When set, the plot is replaced by the kit's \"Couldn't load\" row (role=alert) with this message. Same as LineChart."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "Shows an outline Retry Button on the error row."
+    },
     "actions": {
       "type": "slot",
       "required": false,

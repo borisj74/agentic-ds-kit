@@ -183,7 +183,7 @@ export function FailureClusters({
                         {STATUS_LABEL[cluster.status]}
                       </Badge>
                       <span className={styles.trend}>
-                        <TrendIcon size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                        <TrendIcon size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                         {trend.text}
                       </span>
                     </span>

@@ -574,6 +574,7 @@
   --icon-stroke: 2;
   --icon-stroke-strong: 2;
   --icon-size-sm: 1rem;
+  --icon-size-xs: 0.75rem;
 }
 
 @media (width < 64rem) {

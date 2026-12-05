@@ -232,7 +232,7 @@ export function TagInput({
       </div>
       <p id={noteId} className={styles.note} data-kind={notice?.kind} aria-live="polite">
         {notice?.kind === "warning" ? (
-          <CircleAlert size={14} strokeWidth={ICON_STROKE} className={styles.noteIcon} aria-hidden />
+          <CircleAlert size={12} strokeWidth={ICON_STROKE} className={cx(styles.noteIcon, styles.metaIcon)} aria-hidden />
         ) : null}
         {notice?.text}
       </p>

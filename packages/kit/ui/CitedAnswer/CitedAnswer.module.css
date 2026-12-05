@@ -313,21 +313,6 @@
   flex-shrink: 0;
 }
 
-.empty {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  /* No rule above it (agent cards have no dividers): 16 (space-4) instead, the card's 12 gap plus the difference. */
-  margin: calc(var(--space-4) - var(--space-3)) 0 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
-}
-
-.empty svg {
-  flex-shrink: 0;
-}
-
 .link {
   border-radius: var(--radius-control-sm);
   text-decoration: none;
@@ -445,22 +430,6 @@
   flex-direction: column;
   gap: var(--space-2);
   font-size: var(--type-size-caption);
-}
-
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
 }
 
 /* Web search trail (trail prop): the summary pill, then the steps and the pages read, in the same glide fold as the sources. */
@@ -585,4 +554,11 @@
   .chevron {
     transition: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

@@ -65,6 +65,9 @@ export function Heatmap({
   valueFormatter = formatValue,
   title,
   description,
+  isLoading = false,
+  error,
+  onRetry,
   className,
   ref,
   ...rest
@@ -144,6 +147,9 @@ export function Heatmap({
       description={description}
       table={<HeatmapTable rows={rows} columns={columns} cells={cells} format={valueFormatter} />}
       isEmpty={isEmpty}
+      isLoading={isLoading}
+      error={error}
+      onRetry={onRetry}
       className={className}
     >
       <div ref={plotRef} className={styles.plot}>

@@ -69,7 +69,7 @@ export function Field({
 
   const changedNode = changed ? (
     <span id={changedId} className={styles.changed}>
-      <Pencil className={styles.changedIcon} size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+      <Pencil className={cx(styles.changedIcon, styles.metaIcon)} size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
       {labels.edited}
     </span>
   ) : null;

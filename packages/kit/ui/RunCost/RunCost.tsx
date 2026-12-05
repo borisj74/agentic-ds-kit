@@ -113,19 +113,19 @@ export function RunCost({
           {status === "running" ? <ShimmerText size="sm">{labels.running}</ShimmerText> : null}
           {status === "near-cap" ? (
             <>
-              <TriangleAlert size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <TriangleAlert size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
               {labels.runNearCap}
             </>
           ) : null}
           {status === "paused" ? (
             <>
-              <CirclePause size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <CirclePause size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
               {labels.paused}
             </>
           ) : null}
           {status === "done" ? (
             <>
-              <CircleCheck size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              <CircleCheck size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
               {labels.runDone}
             </>
           ) : null}

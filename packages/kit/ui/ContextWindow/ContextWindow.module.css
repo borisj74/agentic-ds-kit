@@ -209,33 +209,6 @@
   border-top: 0;
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: calc(var(--space-2) + var(--space-px)) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
-}
-
-.error > svg {
-  flex-shrink: 0;
-  color: var(--icon-danger);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-}
-
-.retry {
-  flex-shrink: 0;
-}
-
 .loading {
   display: flex;
   flex-direction: column;
@@ -407,4 +380,11 @@
   .glide .rest {
     transition: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

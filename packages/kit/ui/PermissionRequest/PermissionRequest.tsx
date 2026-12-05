@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type KeyboardEvent } from "react";
-import { CircleX, KeyRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { Badge } from "../Badge";
@@ -15,6 +15,7 @@ import { useResolvedFocus } from "../shared/useResolvedFocus";
 import { ResolvedRow, reviewStyles } from "../shared/ResolvedRow";
 import { handleReviewKeys } from "../shared/reviewKeys";
 import type { PermissionAccess, PermissionRequestProps, PermissionScope } from "./PermissionRequest.types";
+import { LoadError } from "../LoadError";
 import styles from "./PermissionRequest.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -195,15 +196,7 @@ export function PermissionRequest({
       </ul>
 
       {status === "error" ? (
-        <div className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} className={styles.errorIcon} aria-hidden="true" />
-          <span className={styles.errorText}>{errorMessage}</span>
-          {onRetry ?? onGrant ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="RotateCcw" onClick={onRetry ?? onGrant}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
+        <LoadError size="sm" message={errorMessage} onRetry={onRetry ?? onGrant} />
       ) : standing ? (
         <Alert variant="warning">{standing}</Alert>
       ) : null}

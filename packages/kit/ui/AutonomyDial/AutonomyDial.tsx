@@ -89,17 +89,17 @@ export function AutonomyDial({
             ) : null}
             {saving ? (
               <span className={styles.note}>
-                <LoaderCircle size={14} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />
+                <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
                 Saving…
               </span>
             ) : disabled && disabledReason ? (
               <span className={styles.note}>
-                <Lock size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                <Lock size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                 {disabledReason}
               </span>
             ) : savedAt ? (
               <span className={styles.note}>
-                <Check size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                <Check size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                 Saved {savedAt}
               </span>
             ) : null}

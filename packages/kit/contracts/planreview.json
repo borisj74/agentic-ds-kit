@@ -183,7 +183,8 @@
     "Do not use raw hex",
     "Do not reorder steps with drag only; pass reorderable",
     "Do not pin the decision row with your own CSS on the block's parts; pass stickyDecision",
-    "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area"
+    "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
+    "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<PlanReview planTitle=\"Add rate limiting to the public API\" agent=\"Backend agent\" target=\"acme/api\" steps={steps} onStepsChange={setSteps} changes={changes} onApprove={({ autonomy, steps }) => run(autonomy, steps)} onRequestChanges={sendBack} onReject={reject} />"
 }

@@ -281,9 +281,14 @@
           "doNot": "Do not use on regular icons, or on chart, Progress, Meter, or PieChart strokes"
         },
         "--icon-size-sm": {
-          "note": "Small Lucide icon box, 1rem (16px).",
-          "useWhen": "Sizing an icon in CSS beside caption or body-sm text, such as a trend arrow next to a delta",
-          "doNot": "Do not use for spacing, or for Avatar and illustration sizes"
+          "note": "Small Lucide icon box, 1rem (16px). The icon size for rows, buttons and headers.",
+          "useWhen": "Sizing an icon in CSS in a row, a button or a header, beside body-sm text",
+          "doNot": "Do not use for spacing, or for Avatar and illustration sizes. Icons in a 12px meta (caption) line use --icon-size-xs"
+        },
+        "--icon-size-xs": {
+          "note": "Extra-small Lucide icon box, 0.75rem (12px). The one icon size for meta (caption) lines, matching the 12px meta text.",
+          "useWhen": "Sizing an icon in CSS inside a caption or meta line, such as a trend arrow next to a delta, a status mark in a note, or a table sort arrow",
+          "doNot": "Do not use in rows, buttons or headers (use --icon-size-sm), for spacing, or for Avatar and illustration sizes"
         },
         "--bg-canvas": {
           "note": "Page canvas behind surfaces.",
@@ -1281,7 +1286,8 @@
         "Do not build a metric picker from Scorecard toggles by hand — use selectable",
         "Do not use selectable for actions; each card picks a view, it does not navigate",
         "Do not wrap Scoreboard in Conveyor or scroll it sideways — more figures wrap",
-        "Do not use Conveyor as a metric picker — use selectable"
+        "Do not use Conveyor as a metric picker — use selectable",
+        "Scoreboard has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "aria-label": {
@@ -3614,6 +3620,26 @@
         "emptyMessage": {
           "type": "string",
           "default": "No results."
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "loading",
+            "empty",
+            "error"
+          ],
+          "required": false,
+          "note": "Same as Table. loading: header stays, rows are Skeleton bars, table aria-busy. empty: a small Empty with emptyMessage. error: LoadError with errorMessage and onRetry. Without state, rows render (and no rows is empty)."
+        },
+        "errorMessage": {
+          "type": "string",
+          "default": "Couldn’t load this table.",
+          "note": "state error: what failed, named, like Couldn’t load invoices."
+        },
+        "onRetry": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. state error: shows the Try again Button."
         },
         "onSelectionChange": {
           "type": "function",
@@ -6430,7 +6456,7 @@
         "data": {
           "type": "array",
           "required": true,
-          "note": "One row per item, in any order: sort decides the order shown. An empty array shows No data."
+          "note": "One row per item, in any order: sort decides the order shown. An empty array shows a small kit Empty, No data."
         },
         "sort": {
           "type": "enum",
@@ -6636,6 +6662,21 @@
           "type": "string",
           "required": false,
           "note": "One line under the title, like the time range."
+        },
+        "isLoading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The chart frame shows its loading skeleton in place of the plot. Same as LineChart."
+        },
+        "error": {
+          "type": "string",
+          "required": false,
+          "note": "When set, the plot is replaced by the kit's \"Couldn't load\" row (role=alert) with this message. Same as LineChart."
+        },
+        "onRetry": {
+          "type": "function",
+          "required": false,
+          "note": "Shows an outline Retry Button on the error row."
         },
         "actions": {
           "type": "slot",
@@ -7974,6 +8015,21 @@
           "type": "number",
           "default": 280
         },
+        "isLoading": {
+          "type": "boolean",
+          "default": false,
+          "note": "The chart frame shows its loading skeleton in place of the plot. Same as LineChart."
+        },
+        "error": {
+          "type": "string",
+          "required": false,
+          "note": "When set, the plot is replaced by the kit's \"Couldn't load\" row (role=alert) with this message. Same as LineChart."
+        },
+        "onRetry": {
+          "type": "function",
+          "required": false,
+          "note": "Shows an outline Retry Button on the error row."
+        },
         "actions": {
           "type": "slot",
           "required": false,
@@ -9155,7 +9211,8 @@
         "Do not use Select or RadioGroup for a nested tree",
         "Do not invent a local nested list, folder row, tree checkbox, or move handle — compose kit Checkbox and DropdownMenu",
         "Do not add Density",
-        "Do not use Material Symbols or raw hex"
+        "Do not use Material Symbols or raw hex",
+        "TreeView has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "items": {
@@ -9262,7 +9319,8 @@
         "Do not invent a local progress bar — compose kit Progress with showValue={false} and ariaLabel.",
         "Do not invent a local icon set — use TriangleAlert and CircleAlert from lucide-react, same as Alert and Toast.",
         "Do not use it to rank items by one measure, like top pages or top customers — use BarList",
-        "Do not use raw hex or primitive --color-* ramps"
+        "Do not use raw hex or primitive --color-* ramps",
+        "UsageList has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "items": {
@@ -9895,7 +9953,8 @@
         "Do not invent a local GuessList, AssumptionCard or ConfidenceBar",
         "Do not show confidence as colour alone",
         "Do not use it for questions the agent waits on (DecisionCard)",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "AssumptionLog has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "items": {
@@ -9963,7 +10022,8 @@
         "Do not invent a local AgentTrail, RunLog, or StepList",
         "Do not use Timeline or ProgressSteps for an agent run",
         "Do not use raw hex for status colors",
-        "Do not put actions in the trail; approvals go in ApprovalCard"
+        "Do not put actions in the trail; approvals go in ApprovalCard",
+        "AgentTrail has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "title": {
@@ -10490,7 +10550,7 @@
         "errorMessage": {
           "type": "string",
           "default": "Couldn't save the grant.",
-          "note": "Error row with a kit Button Retry."
+          "note": "A small kit LoadError with Retry."
         },
         "requestedAt": {
           "type": "string",
@@ -10722,7 +10782,7 @@
         "idleText": {
           "type": "string",
           "required": false,
-          "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the line drops its clock icon. Takes the place of emptyText; ignored while items run or load."
+          "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the small kit Empty drops its clock icon. Takes the place of emptyText; ignored while items run or load."
         }
       }
     },
@@ -10751,7 +10811,8 @@
         "Do not render times on the server; pass now or let the list's clock run after mount",
         "Do not use raw hex for status colours",
         "Do not make New schedule a solid primary Button; it is a ghost header action",
-        "Do not add a Run now or other per-row button; turning the Switch on starts a run"
+        "Do not add a Run now or other per-row button; turning the Switch on starts a run",
+        "ScheduledRuns has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "runs": {
@@ -11420,7 +11481,8 @@
         "Do not invent a local AgentLanes, Gantt, or AgentTimeline",
         "Do not encode status by color only; blocks and lanes carry text",
         "Do not use raw hex",
-        "Waiting uses caution tokens until an attention role exists"
+        "Waiting uses caution tokens until an attention role exists",
+        "AgentLanes has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "agents": {
@@ -11588,7 +11650,7 @@
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "Load error Retry."
+          "note": "Retry on the kit LoadError."
         }
       }
     },
@@ -11791,7 +11853,8 @@
         "Do not invent a local Checklist, CriteriaCard or AcceptanceList",
         "Do not count unverified as met",
         "Accept result is the one solid primary only when every check is met",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "DoneCheck has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "title": {
@@ -12279,7 +12342,8 @@
         "Do not offer \"Use this one\" on running or failed attempts",
         "Do not show progress as a bar or after an attempt settles",
         "Do not colour failed attempts with a fill; danger goes on the mark and word only",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "ParallelAttempts has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "title": {
@@ -15341,7 +15405,8 @@
         "Do not put more than six KPIs in it",
         "Do not use raw hex",
         "No solid primary Button in the block; leave it to the page",
-        "Do not hand-roll card onClick picking; the Scoreboard selectable strip is the picker"
+        "Do not hand-roll card onClick picking; the Scoreboard selectable strip is the picker",
+        "KpiBoard has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "metrics": {
@@ -15429,7 +15494,8 @@
         "Do not rebuild UsageBilling from local cards; import the block",
         "Do not add a second solid primary; Upgrade on the plan card is the one",
         "Do not pass onUpgrade to the UsageMeter inside it",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "UsageBilling has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "plan": {
@@ -15656,7 +15722,8 @@
         "Do not use raw hex",
         "Do not reorder steps with drag only; pass reorderable",
         "Do not pin the decision row with your own CSS on the block's parts; pass stickyDecision",
-        "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area"
+        "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
+        "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "planTitle": {
@@ -15784,7 +15851,8 @@
         "Do not rebuild ChangeReview from a local file list and diff; import the block",
         "Only one solid primary: Accept all. InlineDiff gets no onAccept and the thread's Comment is soft",
         "Do not show a file's change by colour alone; keep InlineDiff's + / − marks and the counts in words",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "ChangeReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "files": {
@@ -15998,7 +16066,8 @@
         "Do not list single runs as clusters (AgentInbox)",
         "Open issue is outline neutral and last; Mark known and Mute are ghost before it. No solid primary in the block",
         "Do not use raw hex",
-        "Do not colour the trend with status tones; the Badge says whether it is a problem"
+        "Do not colour the trend with status tones; the Badge says whether it is a problem",
+        "FailureClusters has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
       "props": {
         "clusters": {

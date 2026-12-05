@@ -19,6 +19,7 @@ import { ToolCallCard } from "../ToolCallCard";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
+import { LoadError } from "../LoadError";
 import styles from "./AgentPlan.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
@@ -511,7 +512,7 @@ export function AgentPlan({
                       {waitingLabel}
                     </p>
                   ) : null}
-                  {state === "failed" && step.error ? <p className={styles.error}>{step.error}</p> : null}
+                  {state === "failed" && step.error ? <LoadError size="sm" message={step.error} /> : null}
                   {calls.length ? (
                     <ToolCallCard
                       className={styles.calls}

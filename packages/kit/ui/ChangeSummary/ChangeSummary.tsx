@@ -139,14 +139,14 @@ function Row({ item }: { item: ChangeItem }) {
         <span className={styles.label}>{item.label}</span>
         <span className={styles.values}>
           <span className={styles.before}>{item.before}</span>
-          <ArrowRight size={12} strokeWidth={ICON_STROKE} className={styles.valuesArrow} />
+          <ArrowRight size={12} strokeWidth={ICON_STROKE} className={cx(styles.valuesArrow, styles.metaIcon)} />
           <span className={styles.after}>{item.after}</span>
           <span className={styles.sentiment}>· {sentiment}</span>
         </span>
         {item.why ? <span className={styles.why}>{item.why}</span> : null}
       </span>
       <span className={cx(styles.delta, styles[`delta_${sentiment}`])} aria-hidden="true">
-        <Arrow size={12} strokeWidth={ICON_STROKE} />
+        <Arrow size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
         {item.delta}
       </span>
     </li>

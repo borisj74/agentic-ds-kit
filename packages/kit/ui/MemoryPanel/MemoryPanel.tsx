@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Brain, CircleX, Lock } from "lucide-react";
+import { Brain, Lock } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { AlertDialog } from "../AlertDialog";
 import { Badge } from "../Badge";
@@ -14,6 +14,7 @@ import { Skeleton } from "../Skeleton";
 import { Textarea } from "../Textarea";
 import { cx } from "../shared/cx";
 import type { MemoryItem, MemoryPanelProps } from "./MemoryPanel.types";
+import { LoadError } from "../LoadError";
 import styles from "./MemoryPanel.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -181,15 +182,7 @@ export function MemoryPanel({
     );
   } else if (error) {
     body = (
-      <p className={styles.error} role="alert">
-        <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-        <span className={styles.errorText}>{error}</span>
-        {onRetry ? (
-          <button type="button" className={styles.retry} onClick={onRetry}>
-            Retry
-          </button>
-        ) : null}
-      </p>
+      <LoadError size="md" message={error} onRetry={onRetry} />
     );
   } else if (items.length === 0 && !adding) {
     body = (
@@ -255,7 +248,7 @@ export function MemoryPanel({
         className={styles.footer}
         start={
           <p className={styles.privacy}>
-            <Lock size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <Lock size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {privacyNote}
           </p>
         }

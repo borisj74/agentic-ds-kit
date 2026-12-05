@@ -1,6 +1,6 @@
 {
   "$comment": "Written by npm run sync:paper-tokens: the tokens last written to the Paper design system file. CI checks it against tokens.css (npm run check:paper-tokens -- --offline).",
-  "count": 491,
+  "count": 492,
   "tokens": [
     {
       "name": "--text-fg",
@@ -1546,6 +1546,11 @@
       "value": "16px"
     },
     {
+      "name": "--icon-size-xs",
+      "type": "spacing",
+      "value": "12px"
+    },
+    {
       "name": "--radius-base",
       "type": "radius",
       "value": "8px"
@@ -3044,6 +3049,10 @@
     },
     {
       "name": "--motion-enter-blur",
+      "reason": "no Paper token type"
+    },
+    {
+      "name": "--motion-press-scale",
       "reason": "no Paper token type"
     },
     {

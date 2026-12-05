@@ -222,12 +222,12 @@ describe("agent-permissions request", { skip }, () => {
     assert.match(row(container, "Issue refunds").textContent, /Up to \$250/);
   });
 
-  test("a failed grant shows the error with Retry; Retry grants", async () => {
+  test("a failed grant shows the error with Try again; Try again grants", async () => {
     let fail = true;
     const container = await mount({ onGrant: () => (fail ? ((fail = false), Promise.reject(new Error("x"))) : Promise.resolve()) });
     await click(button(container, "Grant"));
     assert.match(container.querySelector('[role="alert"]').textContent, /Stripe didn't answer\. The limit is still \$250\./);
-    await click(button(container, "Retry"));
+    await click(button(container, "Try again"));
     assert.ok(container.querySelector('[aria-label="Granted: Refund up to $500 without asking"]'));
   });
 });

@@ -12,6 +12,7 @@ import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import type { AgentInboxFilter, AgentInboxItem, AgentInboxItemType, AgentInboxProps } from "./AgentInbox.types";
+import { LoadError } from "../LoadError";
 import styles from "./AgentInbox.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -92,7 +93,7 @@ function Detail({ item, props }: { item: AgentInboxItem; props: DetailHandlers }
         <ul className={styles.lines}>
           {item.detail.lines.map((line) => (
             <li key={line} className={styles.line}>
-              {item.type === "recap" ? <Check size={14} strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
+              {item.type === "recap" ? <Check size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
               {line}
             </li>
           ))}
@@ -181,15 +182,7 @@ export function AgentInbox(props: AgentInboxProps) {
     );
   } else if (error) {
     body = (
-      <div className={styles.error} role="alert">
-        <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-        <span className={styles.errorText}>{error}</span>
-        {onRetry ? (
-          <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : null}
-      </div>
+      <LoadError size="md" message={error} onRetry={onRetry} />
     );
   } else if (items.length === 0) {
     body = <Empty icon="Inbox" title="All caught up" description="Approvals, questions, failures and recaps from your agents land here." />;

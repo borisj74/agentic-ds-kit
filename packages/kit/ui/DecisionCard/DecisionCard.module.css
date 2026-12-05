@@ -59,19 +59,6 @@
   opacity: var(--opacity-muted);
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-sm);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--status-danger-text);
-}
-
 .spin svg {
   animation: decision-spin 1s linear infinite;
 }

@@ -145,13 +145,6 @@
   white-space: nowrap;
 }
 
-.empty {
-  margin: 0;
-  padding-block: var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--type-size-body-sm);
-}
-
 /* The small ghost Button insets its text by its padding and border; pull it back so "Show all" lines
    up with the row labels, which sit var(--space-2) inside their bars. */
 .footer {

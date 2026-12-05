@@ -113,7 +113,8 @@
     "Do not invent a local AgentTrail, RunLog, or StepList",
     "Do not use Timeline or ProgressSteps for an agent run",
     "Do not use raw hex for status colors",
-    "Do not put actions in the trail; approvals go in ApprovalCard"
+    "Do not put actions in the trail; approvals go in ApprovalCard",
+    "AgentTrail has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<AgentTrail title=\"Implement login rate limit\" icon=\"GitPullRequest\" steps={[{ id: \"1\", label: \"Read auth module\", status: \"done\", duration: \"4.1s\" }, { id: \"2\", label: \"Awaiting approval\", status: \"approval\", timer: \"18s\", sublabel: \"write_file src/middleware/auth.ts\" }, { id: \"3\", label: \"Run unit tests\", status: \"pending\" }]} />"
 }

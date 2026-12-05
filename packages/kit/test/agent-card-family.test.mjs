@@ -112,9 +112,9 @@ describe("agent card family", () => {
     is(button(foot, "Open trail"), "ghost", "neutral");
   });
 
-  test("error Retry is a kit Button, outline neutral sm", () => {
-    is(button(h(AgentSteering, { name: "Billing refactor", onSteer: noop, error: "Couldn't send", onRetry: noop }), "Retry"), "outline", "neutral");
-    is(button(h(ContextWindow, { used: 1000, limit: 2000, error: "Couldn't load", onRetry: noop }), "Retry"), "outline", "neutral");
+  test("error is the kit LoadError: Try again is outline neutral sm", () => {
+    is(button(h(AgentSteering, { name: "Billing refactor", onSteer: noop, error: "Couldn't send", onRetry: noop }), "Try again"), "outline", "neutral");
+    is(button(h(ContextWindow, { used: 1000, limit: 2000, error: "Couldn't load", onRetry: noop }), "Try again"), "outline", "neutral");
   });
 
   test("AgentMonitor paused: Resume outline neutral, then Cancel run outline danger, in the footer", () => {
@@ -158,7 +158,7 @@ describe("agent card family", () => {
     assert.equal(solidPrimaries(out), 1);
   });
 
-  test("PermissionRequest: error Retry is ghost neutral sm; Deny and Grant stay md in the footer", () => {
+  test("PermissionRequest: the LoadError's Try again is outline neutral sm; Deny and Grant stay md in the footer", () => {
     const out = h(PermissionRequest, {
       title: "Read the ledger",
       scopes: [{ id: "s", resource: "~/acme/ledger", access: "read" }],
@@ -168,7 +168,7 @@ describe("agent card family", () => {
       onGrant: noop,
       onDeny: noop,
     });
-    is(button(out, "Retry"), "ghost", "neutral");
+    is(button(out, "Try again"), "outline", "neutral");
     const foot = footer(out);
     is(button(foot, "Deny"), "outline", "neutral", "md");
   });

@@ -34,6 +34,7 @@ import { DataGridStack, DataGridStackTotals } from "./DataGridStack";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import { useNarrow } from "../shared/useNarrow";
+import { Empty } from "../Empty";
 import styles from "./DataGrid.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
@@ -388,7 +389,7 @@ export function DataGrid({
             {empty ? (
               <tr>
                 <td className={classNames(styles.td, styles.empty)} colSpan={Math.max(colSpan, 1)}>
-                  {emptyLabel}
+                  <Empty size="sm" kind="no-data" title={emptyLabel} />
                 </td>
               </tr>
             ) : (

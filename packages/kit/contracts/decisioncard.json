@@ -137,7 +137,7 @@
       "free text is a Field-wrapped Textarea with a hint",
       "Confirm and Skip carry aria-keyshortcuts; ⌘/Ctrl+Enter confirms and Escape skips (not on another control) inside the card; Confirm shows ⌘⏎ as an aria-hidden key chip, hidden on touch screens and below --grid-breakpoint-sm",
       "sending sets aria-busy and announces in a status region",
-      "the error is role=alert",
+      "the error is a small kit LoadError (role=alert)",
       "once resolved, focus moves to the one-line row",
       "motion is opacity and transform only, off under prefers-reduced-motion"
     ]

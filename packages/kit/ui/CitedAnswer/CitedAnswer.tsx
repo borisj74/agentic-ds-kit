@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Bot, ChevronDown, CircleX, ExternalLink, Info, LoaderCircle } from "lucide-react";
+import { Bot, ChevronDown, CircleX, ExternalLink, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { AgentTrail, type AgentTrailStep } from "../AgentTrail";
 import { Avatar } from "../Avatar";
 import { BlurCrossfade } from "../BlurCrossfade";
-import { Button } from "../Button";
 import { HoverCard } from "../HoverCard";
 import { ShimmerText } from "../ShimmerText";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { useKitLabels } from "../shared/labels";
 import type { Citation, CitedAnswerProps, CitedAnswerTrail, CitedAnswerTrailSource } from "./CitedAnswer.types";
+import { LoadError } from "../LoadError";
+import { Empty } from "../Empty";
 import styles from "./CitedAnswer.module.css";
 import motion from "../shared/motion.module.css";
 import glideStyles from "../shared/glide.module.css";
@@ -178,7 +179,7 @@ function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingT
         <BlurCrossfade contentKey={done ? "done" : `live|${summary}`} className={styles.trailLabel}>
           {done ? summary : <ShimmerText size="sm" className={styles.trailLive}>{summary}</ShimmerText>}
         </BlurCrossfade>
-        <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
+        <ChevronDown size={12} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen, styles.metaIcon)} aria-hidden="true" />
       </button>
       <span className={styles.srOnly} aria-live="polite">
         {liveText}
@@ -337,7 +338,7 @@ export function CitedAnswer({
     <article {...rest} {...nisthaAttr("citedanswer", rest)} ref={ref} className={cx(styles.answer, className)} aria-busy={loading || undefined}>
       <header className={styles.header}>
         <span className={styles.authorIcon} aria-hidden="true">
-          <Bot size={14} strokeWidth={ICON_STROKE} />
+          <Bot size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
         </span>
         <span className={styles.author}>{author}</span>
         {time ? <span className={styles.time}>· {time}</span> : null}
@@ -348,7 +349,7 @@ export function CitedAnswer({
       {loading ? (
         <div className={styles.loading}>
           <p className={styles.loadingLine}>
-            <LoaderCircle size={14} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />
+            <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
             <ShimmerText size="sm">{loadingText}</ShimmerText>
           </p>
           <Skeleton width="92%" size="sm" />
@@ -356,15 +357,7 @@ export function CitedAnswer({
           <Skeleton width="55%" size="sm" />
         </div>
       ) : error ? (
-        <div className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span className={styles.errorText}>{error}</span>
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
+        <LoadError size="sm" message={error} onRetry={onRetry} />
       ) : (
         <>
           <p className={styles.content}>{parts}</p>
@@ -376,7 +369,7 @@ export function CitedAnswer({
                   <SourceMarks sites={citedSites} />
                   {labels.sourceCount(citations.length)}
                   {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
-                  <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
+                  <ChevronDown size={12} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen, styles.metaIcon)} aria-hidden="true" />
                 </button>
               )}
               <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
@@ -404,7 +397,7 @@ export function CitedAnswer({
                             {citation.missing ? (
                               <>
                                 <span className={cx(styles.title, styles.missingTitle)}>
-                                  <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                  <CircleX size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                                   Missing: {citation.title}
                                 </span>
                                 <span className={styles.snippet}>{citation.missingReason ?? "Moved or removed after this answer was written."}</span>
@@ -414,7 +407,7 @@ export function CitedAnswer({
                                 {citation.href ? (
                                   <a className={cx(styles.title, styles.link)} href={citation.href} target="_blank" rel="noreferrer">
                                     {citation.title}
-                                    <ExternalLink size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                    <ExternalLink size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                                     <span className={styles.srOnly}> (opens in a new tab)</span>
                                   </a>
                                 ) : (
@@ -438,10 +431,7 @@ export function CitedAnswer({
               </div>
             </div>
           ) : emptyText ? (
-            <p className={styles.empty}>
-              <Info size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
-              {emptyText}
-            </p>
+            <Empty size="sm" kind="no-data" title={emptyText} />
           ) : null}
         </>
       )}
