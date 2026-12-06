@@ -1,2 +1,2 @@
 export { PricingPlans } from "./PricingPlans";
-export type { PricingPlansProps, PricingPlan, PricingInterval, PricingLayout } from "./PricingPlans.types";
+export type { PricingPlansProps, PricingPlan, PricingInterval, PricingLayout, PricingLimit, PricingIntegration } from "./PricingPlans.types";

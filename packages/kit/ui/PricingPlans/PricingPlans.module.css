@@ -238,3 +238,118 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* Limits: icon and label on the left, the value in one right column (mono). */
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.planWide .limits {
+  display: grid;
+  gap: var(--space-2) var(--grid-gutter-md);
+}
+
+.limit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.limitLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.limitValue {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+/* Limits sit above the features with the card's divider rhythm. */
+.limits + .featuresLead,
+.limits + .features,
+.limits + .more {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* Not included and Connects: a short head (Badge, or word and count Badge), then the rows. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.excluded {
+  color: var(--text-fg-subtle);
+}
+
+.excluded .check {
+  color: var(--icon-muted);
+}
+
+/* Connected apps: one 28 tile per logo, the mark at 16. */
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logo {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
+  padding-inline: var(--space-1);
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+}
+
+.logoMark {
+  display: inline-flex;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.logoMark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.logoName {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}

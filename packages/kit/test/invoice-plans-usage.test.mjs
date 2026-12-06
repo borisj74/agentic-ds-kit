@@ -124,11 +124,14 @@ describe("PricingPlans", () => {
   test("the price is read as one phrase: plan, price, unit and billing; the visible unit and billing line are hidden", () => {
     const yearly = [{ id: "pro", name: "Pro", price: 29, yearlyPrice: 24, features: ["5 workspaces"] }];
     const out = h(PricingPlans, { plans: yearly, interval: "year", onIntervalChange() {}, onSelect() {} });
-    assert.ok(out.includes("Pro: $24 per seat per month, billed yearly, save 17%"));
+    assert.ok(out.includes("Pro: $24 per seat per month, billed yearly"));
     assert.match(out, /aria-hidden="true">\/ seat \/ month</);
-    assert.match(out, /aria-hidden="true">billed yearly · save 17%</);
+    assert.match(out, /aria-hidden="true">Billed yearly</);
+    // Savings are said once, by savingsLabel next to the switch, never on the card.
+    assert.doesNotMatch(out, /save 17%/);
     const monthly = h(PricingPlans, { plans: yearly, interval: "month", onIntervalChange() {}, onSelect() {} });
     assert.ok(monthly.includes("Pro: $29 per seat per month, billed monthly"));
+    assert.match(monthly, /aria-hidden="true">Billed monthly</);
   });
 
   test("recommendedLabel renames the info Badge; only the first recommended plan is highlighted", () => {
@@ -169,5 +172,63 @@ describe("PricingPlans", () => {
     assert.match(wide, /_gridWide_/);
     assert.equal((wide.match(/<li class="[^"]*layout-split--secondary/g) ?? []).length, plans.length);
     assert.equal((wide.match(/<ul class="[^"]*layout-split[" ]/g) ?? []).length, plans.length);
+  });
+
+  test("ledger: limits are a dl with mono values; not included and connects are named lists under neutral Badges", () => {
+    const one = [
+      {
+        id: "pro",
+        name: "Pro",
+        price: 24,
+        features: ["Payment reminders"],
+        limits: [
+          { label: "Workspaces", value: "5", icon: "LayoutGrid" },
+          { label: "Seats", value: "Up to 10" },
+        ],
+        notIncluded: ["SSO and audit log"],
+        integrations: [{ name: "Stripe", src: "/stripe.svg" }, { name: "Slack", logo: React.createElement("svg", {}) }, { name: "Plain" }],
+        integrationsTotal: 8,
+      },
+    ];
+    const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.match(out, /<dl[^>]*aria-label="Pro limits"/);
+    assert.match(out, /<dt[^>]*><span class="[^"]*_icon_\w+[^"]*" aria-hidden="true"><svg[^>]*width="16"[^]*?<\/span>Workspaces<\/dt><dd class="[^"]*_limitValue_\w+[^"]*">5<\/dd>/);
+    assert.match(out, /<dt[^>]*>Seats<\/dt><dd[^>]*>Up to 10<\/dd>/);
+    assert.match(out, /<ul[^>]*aria-label="Pro does not include"[^>]*>[^]*SSO and audit log/);
+    assert.match(out, /_neutral_\w+[^>]*>Not included</);
+    assert.match(out, /<ul[^>]*aria-label="Pro connects, 3 of 8"/);
+    assert.match(out, /_neutral_\w+[^>]*>3 of 8</);
+    assert.match(out, /<img[^>]*src="\/stripe.svg"[^>]*alt="Stripe"/);
+    assert.match(out, /role="img" aria-label="Slack"/);
+    assert.match(out, />Plain</);
+    // Limits come before the features.
+    assert.ok(out.indexOf("Pro limits") < out.indexOf("Pro includes"));
+  });
+
+  test("ledger: without integrationsTotal the count Badge is the number alone", () => {
+    const one = [{ id: "pro", name: "Pro", price: 24, features: ["x"], integrations: [{ name: "Stripe" }, { name: "Slack" }] }];
+    const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.match(out, /aria-label="Pro connects, 2"/);
+    assert.match(out, /_neutral_\w+[^>]*>2</);
+  });
+
+  test("featuresVisible folds the rest into a Collapsible, in order", () => {
+    const features = ["a1", "a2", "a3", "a4", "a5"];
+    const one = [{ id: "pro", name: "Pro", price: 24, features }];
+    const out = h(PricingPlans, { plans: one, featuresVisible: 2, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.match(out, /aria-expanded="false"/);
+    assert.match(out, />All 5 features</);
+    const shown = out.match(/aria-label="Pro includes"[^>]*>([^]*?)<\/ul>/)[1];
+    assert.ok(shown.includes("a1") && shown.includes("a2") && !shown.includes("a3"));
+    const folded = out.match(/aria-label="Pro also includes"[^>]*>([^]*?)<\/ul>/)[1];
+    assert.ok(folded.indexOf("a3") < folded.indexOf("a4") && folded.indexOf("a4") < folded.indexOf("a5"));
+    // featuresVisible at or above the count: no Collapsible.
+    const all = h(PricingPlans, { plans: one, featuresVisible: 5, interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.doesNotMatch(all, /aria-expanded/);
+  });
+
+  test("without the ledger props nothing new renders", () => {
+    const out = html();
+    assert.doesNotMatch(out, /<dl|Not included|connects|aria-expanded/);
   });
 });
