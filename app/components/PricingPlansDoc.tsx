@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PricingPlans, type PricingInterval, type PricingPlan } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
+import { GitHubLogo, GmailLogo, GoogleDriveLogo, LinearLogo, NotionLogo, SalesforceLogo, SlackLogo, StripeLogo } from "./logos";
 import styles from "./ComponentDoc.module.css";
 
 const PLANS: PricingPlan[] = [
@@ -55,26 +56,103 @@ const WIDE: PricingPlan[] = [
     recommended: true,
   },
 ];
+/** Ledger: limits with values, the apps each plan connects to, and what it leaves out. */
+const APPS = [
+  { name: "Stripe", logo: <StripeLogo /> },
+  { name: "Slack", logo: <SlackLogo /> },
+  { name: "Notion", logo: <NotionLogo /> },
+  { name: "Gmail", logo: <GmailLogo /> },
+  { name: "Google Drive", logo: <GoogleDriveLogo /> },
+  { name: "Salesforce", logo: <SalesforceLogo /> },
+  { name: "GitHub", logo: <GitHubLogo /> },
+  { name: "Linear", logo: <LinearLogo /> },
+];
+const limits = (workspaces: string, invoices: string, seats: string, reply: string): PricingPlan["limits"] => [
+  { label: "Workspaces", value: workspaces, icon: "LayoutGrid" },
+  { label: "Invoices a month", value: invoices, icon: "FileText" },
+  { label: "Seats", value: seats, icon: "Users" },
+  { label: "Support reply", value: reply, icon: "Clock" },
+];
+const LEDGER: PricingPlan[] = [
+  {
+    id: "starter",
+    name: "Starter",
+    tagline: "For one person sending invoices",
+    price: 9,
+    yearlyPrice: 7,
+    current: true,
+    limits: limits("1", "100", "Up to 3", "2 days"),
+    features: ["Payment reminders"],
+    notIncluded: ["Custom invoice domain", "SSO and audit log", "Approval rules", "Custom roles", "Revenue reports", "Data residency", "Dedicated manager", "Priority support"],
+    integrations: APPS.slice(0, 1),
+    integrationsTotal: APPS.length,
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    tagline: "For small finance teams",
+    price: 29,
+    yearlyPrice: 24,
+    recommended: true,
+    ctaLabel: "Upgrade to Pro",
+    limits: limits("5", "Unlimited", "Up to 10", "4 h"),
+    features: ["Payment reminders", "Custom invoice domain"],
+    notIncluded: ["SSO and audit log", "Approval rules", "Custom roles", "Data residency", "Dedicated manager"],
+    integrations: APPS.slice(0, 5),
+    integrationsTotal: APPS.length,
+  },
+  {
+    id: "business",
+    name: "Business",
+    tagline: "For finance teams with approvals",
+    price: 79,
+    yearlyPrice: 66,
+    limits: limits("20", "Unlimited", "Unlimited", "1 h"),
+    features: ["Payment reminders", "Custom invoice domain", "SSO and audit log", "Approval rules", "Custom roles", "Revenue reports", "Data residency", "Dedicated manager", "Priority support"],
+    integrations: APPS,
+    integrationsTotal: APPS.length,
+  },
+];
 const noop = () => {};
 
 export function PricingPlansDoc() {
-  const [interval, setInterval] = useState<PricingInterval>("month");
+  const [interval, setInterval] = useState<PricingInterval>("year");
   return (
     <AgentDocFrame
       frame="full"
       id="pricingplans"
       name="PricingPlans"
       lede="An in-product plan comparison for upgrades, not a marketing page."
-      summary="Switch Monthly and Yearly: prices roll with NumberTransition."
-      preview={<PricingPlans {...COMMON} plans={PLANS} interval={interval} onIntervalChange={setInterval} onSelect={noop} />}
+      summary="Switch Monthly and Yearly: prices roll with NumberTransition. Each plan lists its limits, the apps it connects to and its features; All N features shows the rest."
+      preview={
+        <PricingPlans
+          description="Northwind Studio is on Starter · 3 seats · 3 workspaces"
+          savingsLabel="2 months free with yearly"
+          footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
+          plans={LEDGER}
+          featuresVisible={4}
+          interval={interval}
+          onIntervalChange={setInterval}
+          onSelect={noop}
+        />
+      }
       usage="The recommended plan's CTA is the one solid primary and only that card is highlighted; mark one plan recommended. When it is the current plan, the CTA reads Current plan, is disabled and outline. The recommended label (recommendedLabel, default Recommended) and Current plan (neutral) are Badge words. layout stacked (default) puts one card per plan in a row; wide puts one plan per row with features in two columns and falls back to stacked below --grid-breakpoint-md. Below 30rem the cards become a TileGroup with one button."
       code={`<PricingPlans
-  plans={plans}
+  plans={[{
+    id: "pro", name: "Pro", tagline: "For small finance teams", price: 29, yearlyPrice: 24,
+    limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }, …],
+    integrations: [{ name: "Stripe", logo: <StripeLogo /> }, …],
+    integrationsTotal: 8,
+    features: ["Payment reminders", "Custom invoice domain"],
+    notIncluded: ["SSO and audit log", "Approval rules", …],
+    recommended: true,
+  }, …]}
+  featuresVisible={4}
   interval={interval}
   onIntervalChange={setInterval}
   onSelect={choose}
-  savingsLabel="Save 17% with yearly"
-  footnote="Prices exclude tax. Change or cancel any time."
+  savingsLabel="2 months free with yearly"
+  footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
 />`}
       variants={[
         {
@@ -92,8 +170,14 @@ export function PricingPlansDoc() {
           render: <PricingPlans {...COMMON} layout="wide" plans={WIDE} interval="month" onIntervalChange={noop} onSelect={noop} />,
         },
         {
+          title: "Features only",
+          about: "Without limits, integrations or notIncluded, each card is name, price, CTA and one feature list.",
+          code: `<PricingPlans plans={[{ id: "pro", name: "Pro", price: 29, yearlyPrice: 24, features: ["5 workspaces", …] }, …]} interval="month" … />`,
+          render: <PricingPlans {...COMMON} plans={PLANS} interval="month" onIntervalChange={noop} onSelect={noop} />,
+        },
+        {
           title: "Yearly — prices roll",
-          about: "Yearly prices with the saving per plan.",
+          about: "Yearly prices. Each card says Billed yearly; savingsLabel by the switch says the saving once.",
           code: `<PricingPlans plans={plans} interval="year" … />`,
           render: <PricingPlans {...COMMON} plans={PLANS} interval="year" onIntervalChange={noop} onSelect={noop} />,
         },

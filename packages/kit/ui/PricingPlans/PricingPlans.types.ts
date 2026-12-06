@@ -1,7 +1,21 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
+import type { LogoStripLogo } from "../LogoStrip/LogoStrip.types";
 
 export type PricingInterval = "month" | "year";
+
+/** One limit row: icon, label, and a value in one right column (mono), e.g. { label: "Workspaces", value: "5", icon: "LayoutGrid" }. */
+export interface PricingLimit {
+  /** Default: label. */
+  id?: string;
+  label: string;
+  value: string;
+  /** Decorative bare 16 Lucide icon before the label. */
+  icon?: KitIcon;
+}
+
+/** One app a plan connects to. Same shape as a LogoStrip logo: name is the accessible name; src for an image, logo for a node. */
+export type PricingIntegration = Pick<LogoStripLogo, "name" | "src" | "logo">;
 
 /** stacked: one card per plan in a row. wide: one plan per row, features in two columns. */
 export type PricingLayout = "stacked" | "wide";
@@ -16,6 +30,14 @@ export interface PricingPlan {
   /** Price per unit per month when billed yearly. Default: same as price. */
   yearlyPrice?: number;
   features: string[];
+  /** Limits as rows with the value in one right column (mono). Shown before the features. */
+  limits?: PricingLimit[];
+  /** Things this plan does not include: plain rows with a Minus icon in subtle text, right after the included features, in their own list. */
+  notIncluded?: string[];
+  /** Apps this plan connects to, as logos. */
+  integrations?: PricingIntegration[];
+  /** Total apps in the catalogue: the mono count text after "Connects" reads "5 of 8". Without it the count reads "5". */
+  integrationsTotal?: number;
   /** One line above the features, e.g. "Everything in Starter, plus". Plain text, not a heading. */
   featuresLead?: string;
   /** Decorative bare 16 Lucide icon before the plan name. */
@@ -50,6 +72,8 @@ export interface PricingPlansProps extends Omit<ComponentPropsWithoutRef<"sectio
   layout?: PricingLayout;
   /** The Badge word on the recommended plan, e.g. "Most popular". Default "Recommended". */
   recommendedLabel?: string;
+  /** Feature rows shown before the rest fold behind a small ghost Button, "All N features", that reveals them. N counts included and not-included rows. Default: all. */
+  featuresVisible?: number;
   /** Default "$". */
   currency?: string;
   /** Default "/ seat / month". */

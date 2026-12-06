@@ -100,8 +100,8 @@ describe("Plans render", () => {
   });
 
   test("yearly prices when the interval is yearly", () => {
-    assert.match(render({ interval: "year" }), /billed yearly · save 21%/);
-    assert.match(render({ defaultInterval: "month" }), /billed monthly/);
+    assert.match(render({ interval: "year" }), />Billed yearly</);
+    assert.match(render({ defaultInterval: "month" }), />Billed monthly</);
   });
 
   test("layout and recommendedLabel pass through to PricingPlans", () => {

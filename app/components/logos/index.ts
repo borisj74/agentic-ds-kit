@@ -4,3 +4,6 @@ export { FigmaLogo } from "./FigmaLogo";
 export { LinearLogo } from "./LinearLogo";
 export { NotionLogo } from "./NotionLogo";
 export { GoogleDriveLogo } from "./GoogleDriveLogo";
+export { StripeLogo } from "./StripeLogo";
+export { GmailLogo } from "./GmailLogo";
+export { SalesforceLogo } from "./SalesforceLogo";
