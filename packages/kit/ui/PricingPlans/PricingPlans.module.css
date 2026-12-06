@@ -49,7 +49,7 @@
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
-  color: var(--status-success-text);
+  color: var(--text-fg-muted);
 }
 
 /* Cards are at least 15rem (space-16 × 3.75) and share the row. */
@@ -71,7 +71,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-5);
   background-color: var(--bg-surface);
   border: var(--border-width-thin) solid var(--border-faint);
@@ -79,20 +79,33 @@
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
-/* Main column (name, price, CTA) and the features: stacked one above the other, or side by side when wide. */
+/* Main column (name, price, CTA) and the ledger: stacked one above the other, or side by side when wide. */
 .planMain,
 .planFeatures {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.planFeatures {
+/* Name and tagline; price and billed line: tight pairs inside the main column. */
+.planIntro,
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Each ledger part (limits, connects, features) starts with a hairline. */
+.section {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
-  margin: var(--space-1) 0 0;
+  margin: 0;
   padding: var(--space-4) 0 0;
   border-block-start: var(--border-width-thin) solid var(--border-faint);
+  min-width: 0;
 }
 
 /* Wide: the row is a kit layout-split--secondary (1 : 2 columns); these keep the card's own grid, gap and stretch. */
@@ -103,10 +116,13 @@
 }
 
 .planWide .planFeatures {
-  margin: 0;
   padding: 0 0 0 var(--grid-gutter-md);
-  border-block-start: 0;
   border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.planWide .section:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
 }
 
 .planHighlight {
@@ -158,7 +174,13 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  margin: 0;
+}
+
+/* The price is the card's one large figure (title size, above NumberTransition's lg). */
+.price .amount {
+  font-size: var(--type-size-title);
+  line-height: var(--type-line-title);
 }
 
 .amount {
@@ -174,7 +196,7 @@
 }
 
 .billed {
-  margin: 0 0 var(--space-1);
+  margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
@@ -242,9 +264,6 @@
 /* Limits: icon and label on the left, the value in one right column (mono). */
 .limits {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
 }
 
 .planWide .limits {
@@ -270,6 +289,12 @@
   color: var(--text-fg-muted);
 }
 
+.limitIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-fg-subtle);
+}
+
 .limitValue {
   flex-shrink: 0;
   margin: 0;
@@ -281,24 +306,8 @@
   color: var(--text-fg);
 }
 
-/* Limits sit above the features with the card's divider rhythm. */
-.limits + .featuresLead,
-.limits + .features,
-.limits + .more {
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-width-thin) solid var(--border-faint);
-}
-
-/* Not included and Connects: a short head (Badge, or word and count Badge), then the rows. */
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-width-thin) solid var(--border-faint);
-}
-
-.groupHead {
+/* Connects: the word, the count in mono on the right, then one 28 tile per logo with the mark at 16. */
+.connectsHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -306,15 +315,21 @@
   margin: 0;
 }
 
-.excluded {
-  color: var(--text-fg-subtle);
+.connectsLabel {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
 }
 
-.excluded .check {
-  color: var(--icon-muted);
+.connectsCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
-/* Connected apps: one 28 tile per logo, the mark at 16. */
 .logos {
   display: flex;
   flex-wrap: wrap;
@@ -352,4 +367,20 @@
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+}
+
+/* Not included: right after the included rows, Minus and subtle text. */
+.excluded {
+  color: var(--text-fg-subtle);
+}
+
+.minus {
+  flex-shrink: 0;
+  color: var(--border-strong);
+}
+
+/* "All N features": a small ghost Button under the rows. */
+.fold {
+  display: flex;
+  padding-block-start: var(--space-1);
 }

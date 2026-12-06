@@ -10,7 +10,6 @@ import { Button } from "../Button";
 import { NumberTransition } from "../NumberTransition";
 import { SegmentedControl } from "../SegmentedControl";
 import { TileGroup } from "../TileGroup";
-import { Collapsible } from "../Collapsible";
 import { Skeleton } from "../Skeleton";
 import { LoadError } from "../LoadError";
 import { cx } from "../shared/cx";
@@ -39,8 +38,8 @@ const breakpointMdPx = () => {
  * An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per
  * plan with price, limits, features and one CTA. Recommended and current are words. Built on kit SegmentedControl,
  * Badge, Button and NumberTransition. Stacked (one card per plan) or wide (one plan per row, features in two
- * columns). Limits, not-included rows and connected apps are optional; long feature lists fold into a kit
- * Collapsible. Below 30rem the cards become a kit TileGroup with one button.
+ * columns). Limits, connected apps and not-included rows are optional; long feature lists fold behind an
+ * "All N features" Button. Below 30rem the cards become a kit TileGroup with one button.
  */
 export function PricingPlans({
   plans,
@@ -83,6 +82,15 @@ export function PricingPlans({
   const spokenUnit = unitLabel.replace(/\//g, "per").trim();
   const choosable = plans.filter((plan) => !plan.current);
   const [picked, setPicked] = useState<string | undefined>(undefined);
+  // Plans whose folded feature rows are shown.
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleFold = (id: string) =>
+    setUnfolded((open) => {
+      const next = new Set(open);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const pickedPlan =
     plans.find((plan) => plan.id === picked && !plan.current) ?? choosable.find((plan) => plan.id === recommendedId) ?? choosable[0];
   const priceOf = (plan: PricingPlan) => (yearly && plan.yearlyPrice !== undefined ? plan.yearlyPrice : plan.price);
@@ -108,6 +116,7 @@ export function PricingPlans({
         </div>
         {!error ? (
           <div className={styles.interval}>
+            {savingsLabel ? <span className={styles.savings}>{savingsLabel}</span> : null}
             <SegmentedControl
               size="sm"
               ariaLabel="Billing interval"
@@ -119,7 +128,6 @@ export function PricingPlans({
                 { value: "year", label: "Yearly" },
               ]}
             />
-            {savingsLabel ? <span className={styles.savings}>{savingsLabel}</span> : null}
           </div>
         ) : null}
       </header>
@@ -142,60 +150,63 @@ export function PricingPlans({
                 const highlight = plan.id === recommendedId;
                 const nameId = `${titleId}-${plan.id}`;
                 const leadId = `${nameId}-lead`;
-                const shown = featuresVisible !== undefined ? Math.max(0, featuresVisible) : plan.features.length;
-                const visibleFeatures = plan.features.slice(0, shown);
-                const foldedFeatures = plan.features.slice(shown);
-                const featureItems = (features: string[]) =>
-                  features.map((feature) => (
-                    <li key={feature} className={styles.feature}>
-                      <Check size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.check} />
-                      {feature}
-                    </li>
-                  ));
+                const listId = `${nameId}-features`;
+                // Included rows, then not-included rows; past featuresVisible they fold behind "All N features".
+                const notIncluded = plan.notIncluded ?? [];
+                const rowCount = plan.features.length + notIncluded.length;
+                const canFold = featuresVisible !== undefined && rowCount > Math.max(0, featuresVisible);
+                const open = unfolded.has(plan.id);
+                const shown = canFold && !open ? Math.max(0, featuresVisible) : rowCount;
+                const shownFeatures = plan.features.slice(0, shown);
+                const shownExcluded = notIncluded.slice(0, Math.max(0, shown - plan.features.length));
                 const integrations = plan.integrations ?? [];
                 const connectsCount =
                   plan.integrationsTotal !== undefined ? `${integrations.length} of ${plan.integrationsTotal}` : `${integrations.length}`;
                 return (
                   <li key={plan.id} className={cx(styles.plan, wide && "layout-split--secondary", wide && styles.planWide, highlight && styles.planHighlight)}>
                     <div className={styles.planMain}>
-                      <div className={styles.planHead}>
-                        <div className={styles.planTitle}>
-                          {plan.icon ? (
-                            <span className={styles.icon} aria-hidden="true">
-                              <LucideByName name={plan.icon} size={16} className={styles.glyph} />
-                            </span>
+                      <div className={styles.planIntro}>
+                        <div className={styles.planHead}>
+                          <div className={styles.planTitle}>
+                            {plan.icon ? (
+                              <span className={styles.icon} aria-hidden="true">
+                                <LucideByName name={plan.icon} size={16} className={styles.glyph} />
+                              </span>
+                            ) : null}
+                            <h4 id={nameId} className={styles.planName}>
+                              {plan.name}
+                            </h4>
+                          </div>
+                          {plan.current ? (
+                            <Badge tone="neutral" size="sm">
+                              Current plan
+                            </Badge>
+                          ) : highlight ? (
+                            <Badge tone="info" size="sm">
+                              {recommendedLabel}
+                            </Badge>
                           ) : null}
-                          <h4 id={nameId} className={styles.planName}>
-                            {plan.name}
-                          </h4>
                         </div>
-                        {plan.current ? (
-                          <Badge tone="neutral" size="sm">
-                            Current plan
-                          </Badge>
-                        ) : highlight ? (
-                          <Badge tone="info" size="sm">
-                            {recommendedLabel}
-                          </Badge>
-                        ) : null}
+                        {plan.tagline ? <p className={styles.tagline}>{plan.tagline}</p> : null}
+                        {plan.fit ? <p className={styles.fit}>{plan.fit}</p> : null}
                       </div>
-                      {plan.tagline ? <p className={styles.tagline}>{plan.tagline}</p> : null}
-                      {plan.fit ? <p className={styles.fit}>{plan.fit}</p> : null}
-                      <p className={styles.price}>
-                        <NumberTransition
-                          className={styles.amount}
-                          size="lg"
-                          value={price}
-                          format={(value) => `${currency}${value}`}
-                          label={`${plan.name}: ${currency}${price} ${spokenUnit}, ${spokenBilled}`}
-                        />
-                        <span className={styles.unit} aria-hidden="true">
-                          {unitLabel}
-                        </span>
-                      </p>
-                      <p className={styles.billed} aria-hidden="true">
-                        {billed}
-                      </p>
+                      <div className={styles.priceBlock}>
+                        <p className={styles.price}>
+                          <NumberTransition
+                            className={styles.amount}
+                            size="lg"
+                            value={price}
+                            format={(value) => `${currency}${value}`}
+                            label={`${plan.name}: ${currency}${price} ${spokenUnit}, ${spokenBilled}`}
+                          />
+                          <span className={styles.unit} aria-hidden="true">
+                            {unitLabel}
+                          </span>
+                        </p>
+                        <p className={styles.billed} aria-hidden="true">
+                          {billed}
+                        </p>
+                      </div>
                       <Button
                         block
                         size="md"
@@ -210,12 +221,12 @@ export function PricingPlans({
                     </div>
                     <div className={styles.planFeatures}>
                       {plan.limits?.length ? (
-                        <dl className={cx(styles.limits, wide && "layout-split")} aria-label={`${plan.name} limits`}>
+                        <dl className={cx(styles.section, styles.limits, wide && "layout-split")} aria-label={`${plan.name} limits`}>
                           {plan.limits.map((limit) => (
                             <div key={limit.id ?? limit.label} className={styles.limit}>
                               <dt className={styles.limitLabel}>
                                 {limit.icon ? (
-                                  <span className={styles.icon} aria-hidden="true">
+                                  <span className={styles.limitIcon} aria-hidden="true">
                                     <LucideByName name={limit.icon} size={16} className={styles.glyph} />
                                   </span>
                                 ) : null}
@@ -226,58 +237,12 @@ export function PricingPlans({
                           ))}
                         </dl>
                       ) : null}
-                      {plan.featuresLead ? (
-                        <p id={leadId} className={styles.featuresLead}>
-                          {plan.featuresLead}
-                        </p>
-                      ) : null}
-                      {visibleFeatures.length ? (
-                        <ul
-                          className={cx(styles.features, wide && "layout-split")}
-                          aria-label={`${plan.name} includes`}
-                          aria-describedby={plan.featuresLead ? leadId : undefined}
-                        >
-                          {featureItems(visibleFeatures)}
-                        </ul>
-                      ) : null}
-                      {foldedFeatures.length ? (
-                        <Collapsible trigger={`All ${plan.features.length} features`} className={styles.more}>
-                          <ul
-                            className={cx(styles.features, wide && "layout-split")}
-                            aria-label={visibleFeatures.length ? `${plan.name} also includes` : `${plan.name} includes`}
-                          >
-                            {featureItems(foldedFeatures)}
-                          </ul>
-                        </Collapsible>
-                      ) : null}
-                      {plan.notIncluded?.length ? (
-                        <div className={styles.group}>
-                          {/* The list name says it; the Badge is its visible heading. */}
-                          <span className={styles.groupHead} aria-hidden="true">
-                            <Badge tone="neutral" size="sm">
-                              Not included
-                            </Badge>
-                          </span>
-                          <ul
-                            className={cx(styles.features, wide && "layout-split")}
-                            aria-label={`${plan.name} does not include`}
-                          >
-                            {plan.notIncluded.map((item) => (
-                              <li key={item} className={cx(styles.feature, styles.excluded)}>
-                                <Minus size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.check} />
-                                {item}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
                       {integrations.length ? (
-                        <div className={styles.group}>
-                          <p className={styles.groupHead} aria-hidden="true">
-                            <span className={styles.featuresLead}>Connects</span>
-                            <Badge tone="neutral" size="sm">
-                              {connectsCount}
-                            </Badge>
+                        <div className={styles.section}>
+                          {/* The list name says it; this row is its visible heading. */}
+                          <p className={styles.connectsHead} aria-hidden="true">
+                            <span className={styles.connectsLabel}>Connects</span>
+                            <span className={styles.connectsCount}>{connectsCount}</span>
                           </p>
                           <ul className={styles.logos} aria-label={`${plan.name} connects, ${connectsCount}`}>
                             {integrations.map((app) => (
@@ -294,6 +259,54 @@ export function PricingPlans({
                               </li>
                             ))}
                           </ul>
+                        </div>
+                      ) : null}
+                      {rowCount || plan.featuresLead ? (
+                        <div id={listId} className={styles.section}>
+                          {plan.featuresLead ? (
+                            <p id={leadId} className={styles.featuresLead}>
+                              {plan.featuresLead}
+                            </p>
+                          ) : null}
+                          {shownFeatures.length ? (
+                            <ul
+                              className={cx(styles.features, wide && "layout-split")}
+                              aria-label={`${plan.name} includes`}
+                              aria-describedby={plan.featuresLead ? leadId : undefined}
+                            >
+                              {shownFeatures.map((feature) => (
+                                <li key={feature} className={styles.feature}>
+                                  <Check size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.check} />
+                                  {feature}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {shownExcluded.length ? (
+                            <ul className={cx(styles.features, wide && "layout-split")} aria-label={`${plan.name} does not include`}>
+                              {shownExcluded.map((item) => (
+                                <li key={item} className={cx(styles.feature, styles.excluded)}>
+                                  <Minus size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.minus} />
+                                  {item}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {canFold ? (
+                            <div className={styles.fold}>
+                              <Button
+                                size="sm"
+                                appearance="ghost"
+                                mode="neutral"
+                                iconEnd={open ? "ChevronUp" : "ChevronDown"}
+                                aria-expanded={open}
+                                aria-controls={listId}
+                                onClick={() => toggleFold(plan.id)}
+                              >
+                                {open ? "Fewer features" : `All ${rowCount} features`}
+                              </Button>
+                            </div>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>

@@ -113,3 +113,13 @@ Branch `feat/pricingplans-ledger` from `main`, one PR. Lint, both `tsc --noEmit`
 6. Meter removed, so no `usage` prop.
 7. No 390 picked-plan panel.
 8. Reuse LogoStrip's logo shape: yes.
+
+## Matched to the Paper board (Boris, Dec 6)
+
+After the first build Boris asked for the code to match the A Ledger board. This replaces "Words", "Behaviour per layout" and "Mismatches" above where they differ:
+
+- Card order: name and tagline, price and billed line, CTA, then limits, connects, features. Each ledger part starts with a hairline; 16 between parts, 8 inside one.
+- Connects count is mono muted text ("5 of 8"), not a Badge. Not-included rows sit right after the included rows, with no "Not included" Badge.
+- The fold is a small ghost neutral Button, "All N features" with a ChevronDown after it, not a Collapsible. N counts included and not-included rows.
+- Price is title size (32). `savingsLabel` is muted and sits before the switch.
+- Kept from Boris's answers: no Meter, no yearly total line ("Billed yearly" only), no 390 panel.

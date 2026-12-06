@@ -174,7 +174,7 @@ describe("PricingPlans", () => {
     assert.equal((wide.match(/<ul class="[^"]*layout-split[" ]/g) ?? []).length, plans.length);
   });
 
-  test("ledger: limits are a dl with mono values; not included and connects are named lists under neutral Badges", () => {
+  test("ledger: limits, then connects, then features; counts in mono text; not-included rows after the included ones", () => {
     const one = [
       {
         id: "pro",
@@ -192,43 +192,50 @@ describe("PricingPlans", () => {
     ];
     const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
     assert.match(out, /<dl[^>]*aria-label="Pro limits"/);
-    assert.match(out, /<dt[^>]*><span class="[^"]*_icon_\w+[^"]*" aria-hidden="true"><svg[^>]*width="16"[^]*?<\/span>Workspaces<\/dt><dd class="[^"]*_limitValue_\w+[^"]*">5<\/dd>/);
+    assert.match(out, /<dt[^>]*><span class="[^"]*_limitIcon_\w+[^"]*" aria-hidden="true"><svg[^>]*width="16"[^]*?<\/span>Workspaces<\/dt><dd class="[^"]*_limitValue_\w+[^"]*">5<\/dd>/);
     assert.match(out, /<dt[^>]*>Seats<\/dt><dd[^>]*>Up to 10<\/dd>/);
-    assert.match(out, /<ul[^>]*aria-label="Pro does not include"[^>]*>[^]*SSO and audit log/);
-    assert.match(out, /_neutral_\w+[^>]*>Not included</);
     assert.match(out, /<ul[^>]*aria-label="Pro connects, 3 of 8"/);
-    assert.match(out, /_neutral_\w+[^>]*>3 of 8</);
+    assert.match(out, /_connectsCount_\w+[^>]*>3 of 8</);
     assert.match(out, /<img[^>]*src="\/stripe.svg"[^>]*alt="Stripe"/);
     assert.match(out, /role="img" aria-label="Slack"/);
     assert.match(out, />Plain</);
-    // Limits come before the features.
-    assert.ok(out.indexOf("Pro limits") < out.indexOf("Pro includes"));
+    assert.match(out, /<ul[^>]*aria-label="Pro does not include"[^>]*>[^]*SSO and audit log/);
+    assert.doesNotMatch(out, /Not included/);
+    // Order on the card: limits, connects, included, not included.
+    const order = ["Pro limits", "Pro connects", "Pro includes", "Pro does not include"].map((label) => out.indexOf(label));
+    assert.deepEqual([...order].sort((x, y) => x - y), order);
   });
 
-  test("ledger: without integrationsTotal the count Badge is the number alone", () => {
+  test("ledger: without integrationsTotal the count is the number alone", () => {
     const one = [{ id: "pro", name: "Pro", price: 24, features: ["x"], integrations: [{ name: "Stripe" }, { name: "Slack" }] }];
     const out = h(PricingPlans, { plans: one, interval: "month", onIntervalChange() {}, onSelect() {} });
     assert.match(out, /aria-label="Pro connects, 2"/);
-    assert.match(out, /_neutral_\w+[^>]*>2</);
+    assert.match(out, /_connectsCount_\w+[^>]*>2</);
   });
 
-  test("featuresVisible folds the rest into a Collapsible, in order", () => {
-    const features = ["a1", "a2", "a3", "a4", "a5"];
-    const one = [{ id: "pro", name: "Pro", price: 24, features }];
-    const out = h(PricingPlans, { plans: one, featuresVisible: 2, interval: "month", onIntervalChange() {}, onSelect() {} });
-    assert.match(out, /aria-expanded="false"/);
-    assert.match(out, />All 5 features</);
+  test("featuresVisible shows the first rows (included, then not included) and folds the rest behind a ghost Button", () => {
+    const one = [{ id: "pro", name: "Pro", price: 24, features: ["a1", "a2"], notIncluded: ["n1", "n2", "n3"] }];
+    const out = h(PricingPlans, { plans: one, featuresVisible: 3, interval: "month", onIntervalChange() {}, onSelect() {} });
+    const fold = out.match(/<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]+)"[^>]*>[^]*?All 5 features/);
+    assert.ok(fold, "fold button");
+    assert.match(out, new RegExp(`<div id="${fold[1]}"`));
     const shown = out.match(/aria-label="Pro includes"[^>]*>([^]*?)<\/ul>/)[1];
-    assert.ok(shown.includes("a1") && shown.includes("a2") && !shown.includes("a3"));
-    const folded = out.match(/aria-label="Pro also includes"[^>]*>([^]*?)<\/ul>/)[1];
-    assert.ok(folded.indexOf("a3") < folded.indexOf("a4") && folded.indexOf("a4") < folded.indexOf("a5"));
-    // featuresVisible at or above the count: no Collapsible.
+    assert.ok(shown.includes("a1") && shown.includes("a2"));
+    const excluded = out.match(/aria-label="Pro does not include"[^>]*>([^]*?)<\/ul>/)[1];
+    assert.ok(excluded.includes("n1") && !excluded.includes("n2") && !out.includes("n3"));
+    // featuresVisible at or above the row count: no fold.
     const all = h(PricingPlans, { plans: one, featuresVisible: 5, interval: "month", onIntervalChange() {}, onSelect() {} });
     assert.doesNotMatch(all, /aria-expanded/);
+    assert.ok(all.includes("n3"));
+  });
+
+  test("savingsLabel sits before the switch", () => {
+    const out = h(PricingPlans, { plans, savingsLabel: "2 months free with yearly", interval: "month", onIntervalChange() {}, onSelect() {} });
+    assert.ok(out.indexOf("2 months free with yearly") < out.indexOf('aria-label="Billing interval"'));
   });
 
   test("without the ledger props nothing new renders", () => {
     const out = html();
-    assert.doesNotMatch(out, /<dl|Not included|connects|aria-expanded/);
+    assert.doesNotMatch(out, /<dl|does not include|connects|aria-expanded/);
   });
 });

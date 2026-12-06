@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PricingPlans, type PricingInterval, type PricingPlan } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
-import { FigmaLogo, GitHubLogo, GoogleDriveLogo, LinearLogo, NotionLogo, SlackLogo } from "./logos";
+import { GitHubLogo, GmailLogo, GoogleDriveLogo, LinearLogo, NotionLogo, SalesforceLogo, SlackLogo, StripeLogo } from "./logos";
 import styles from "./ComponentDoc.module.css";
 
 const PLANS: PricingPlan[] = [
@@ -56,74 +56,61 @@ const WIDE: PricingPlan[] = [
     recommended: true,
   },
 ];
-/** Ledger: limits with values, what each plan leaves out, and the apps it connects to. */
-const APPS = {
-  slack: { name: "Slack", logo: <SlackLogo /> },
-  notion: { name: "Notion", logo: <NotionLogo /> },
-  drive: { name: "Google Drive", logo: <GoogleDriveLogo /> },
-  linear: { name: "Linear", logo: <LinearLogo /> },
-  github: { name: "GitHub", logo: <GitHubLogo /> },
-  figma: { name: "Figma", logo: <FigmaLogo /> },
-};
+/** Ledger: limits with values, the apps each plan connects to, and what it leaves out. */
+const APPS = [
+  { name: "Stripe", logo: <StripeLogo /> },
+  { name: "Slack", logo: <SlackLogo /> },
+  { name: "Notion", logo: <NotionLogo /> },
+  { name: "Gmail", logo: <GmailLogo /> },
+  { name: "Google Drive", logo: <GoogleDriveLogo /> },
+  { name: "Salesforce", logo: <SalesforceLogo /> },
+  { name: "GitHub", logo: <GitHubLogo /> },
+  { name: "Linear", logo: <LinearLogo /> },
+];
+const limits = (workspaces: string, invoices: string, seats: string, reply: string): PricingPlan["limits"] => [
+  { label: "Workspaces", value: workspaces, icon: "LayoutGrid" },
+  { label: "Invoices a month", value: invoices, icon: "FileText" },
+  { label: "Seats", value: seats, icon: "Users" },
+  { label: "Support reply", value: reply, icon: "Clock" },
+];
 const LEDGER: PricingPlan[] = [
   {
     id: "starter",
     name: "Starter",
-    icon: "Layers",
+    tagline: "For one person sending invoices",
     price: 9,
     yearlyPrice: 7,
-    fit: "Over the limit: you have 3 workspaces",
     current: true,
-    limits: [
-      { label: "Workspaces", value: "1", icon: "LayoutGrid" },
-      { label: "Invoices a month", value: "100", icon: "FileText" },
-      { label: "Seats", value: "Up to 3", icon: "Users" },
-      { label: "Support reply", value: "2 days", icon: "Clock" },
-    ],
-    featuresLead: "Includes",
-    features: ["Card and bank payments", "CSV export"],
-    notIncluded: ["Payment reminders", "SSO and audit log"],
-    integrations: [APPS.slack, APPS.drive],
-    integrationsTotal: 6,
+    limits: limits("1", "100", "Up to 3", "2 days"),
+    features: ["Payment reminders"],
+    notIncluded: ["Custom invoice domain", "SSO and audit log", "Approval rules", "Custom roles", "Revenue reports", "Data residency", "Dedicated manager", "Priority support"],
+    integrations: APPS.slice(0, 1),
+    integrationsTotal: APPS.length,
   },
   {
     id: "pro",
     name: "Pro",
-    icon: "Users",
+    tagline: "For small finance teams",
     price: 29,
     yearlyPrice: 24,
-    fit: "Fits your 3 workspaces, room for 2 more",
     recommended: true,
     ctaLabel: "Upgrade to Pro",
-    limits: [
-      { label: "Workspaces", value: "5", icon: "LayoutGrid" },
-      { label: "Invoices a month", value: "Unlimited", icon: "FileText" },
-      { label: "Seats", value: "Up to 10", icon: "Users" },
-      { label: "Support reply", value: "4 h", icon: "Clock" },
-    ],
-    featuresLead: "Everything in Starter, plus",
-    features: ["Payment reminders", "Custom invoice domain", "Revenue reports", "Approval queue", "Priority support"],
-    notIncluded: ["SSO and audit log"],
-    integrations: [APPS.slack, APPS.notion, APPS.drive, APPS.linear],
-    integrationsTotal: 6,
+    limits: limits("5", "Unlimited", "Up to 10", "4 h"),
+    features: ["Payment reminders", "Custom invoice domain"],
+    notIncluded: ["SSO and audit log", "Approval rules", "Custom roles", "Data residency", "Dedicated manager"],
+    integrations: APPS.slice(0, 5),
+    integrationsTotal: APPS.length,
   },
   {
     id: "business",
     name: "Business",
-    icon: "Rocket",
+    tagline: "For finance teams with approvals",
     price: 79,
     yearlyPrice: 66,
-    fit: "Fits up to 20 workspaces",
-    limits: [
-      { label: "Workspaces", value: "20", icon: "LayoutGrid" },
-      { label: "Invoices a month", value: "Unlimited", icon: "FileText" },
-      { label: "Seats", value: "Unlimited", icon: "Users" },
-      { label: "Support reply", value: "1 h", icon: "Clock" },
-    ],
-    featuresLead: "Everything in Pro, plus",
-    features: ["SSO and audit log", "Approval rules", "Custom roles", "Dedicated manager", "Data residency"],
-    integrations: Object.values(APPS),
-    integrationsTotal: 6,
+    limits: limits("20", "Unlimited", "Unlimited", "1 h"),
+    features: ["Payment reminders", "Custom invoice domain", "SSO and audit log", "Approval rules", "Custom roles", "Revenue reports", "Data residency", "Dedicated manager", "Priority support"],
+    integrations: APPS,
+    integrationsTotal: APPS.length,
   },
 ];
 const noop = () => {};
@@ -163,29 +150,30 @@ export function PricingPlansDoc() {
           render: <PricingPlans {...COMMON} layout="wide" plans={WIDE} interval="month" onIntervalChange={noop} onSelect={noop} />,
         },
         {
-          title: "Ledger — limits, not included, connects",
+          title: "Ledger — limits, connects, features",
           about:
-            "limits are rows with the value in one right column (mono), before the features. notIncluded rows sit under a neutral Not included Badge. integrations show as logo tiles after Connects and a count Badge (5 of 8 with integrationsTotal). featuresVisible folds the rest of a long list into a Collapsible. Logos here are demo SVGs from svgl; the kit bundles none.",
+            "limits are rows with the value in one right column (mono). integrations show as logo tiles after Connects and a mono count (5 of 8 with integrationsTotal). notIncluded rows follow the included ones with a Minus in subtle text. featuresVisible shows the first rows and folds the rest behind All N features. Logos are demo SVGs from svgl; the kit bundles none.",
           code: `<PricingPlans
   plans={[{
     id: "pro", name: "Pro", price: 29, yearlyPrice: 24,
-    limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }],
-    features: ["Payment reminders", …],
-    notIncluded: ["SSO and audit log"],
-    integrations: [{ name: "Slack", logo: <SlackLogo /> }, { name: "Notion", src: "/notion.svg" }],
-    integrationsTotal: 6,
+    limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }, …],
+    integrations: [{ name: "Stripe", logo: <StripeLogo /> }, …],
+    integrationsTotal: 8,
+    features: ["Payment reminders", "Custom invoice domain"],
+    notIncluded: ["SSO and audit log", "Approval rules", …],
   }, …]}
-  featuresVisible={3}
+  featuresVisible={4}
+  savingsLabel="2 months free with yearly"
   interval="year"
   …
 />`,
           render: (
             <PricingPlans
-              {...COMMON}
-              description="You are on Starter · 3 seats"
-              savingsLabel="Save up to 22% with yearly"
+              description="Northwind Studio is on Starter · 3 seats · 3 workspaces"
+              savingsLabel="2 months free with yearly"
+              footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
               plans={LEDGER}
-              featuresVisible={3}
+              featuresVisible={4}
               interval="year"
               onIntervalChange={noop}
               onSelect={noop}
