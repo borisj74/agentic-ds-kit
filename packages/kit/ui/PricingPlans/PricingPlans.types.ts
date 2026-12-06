@@ -32,11 +32,11 @@ export interface PricingPlan {
   features: string[];
   /** Limits as rows with the value in one right column (mono). Shown before the features. */
   limits?: PricingLimit[];
-  /** Things this plan does not include, after the features, under a neutral "Not included" Badge. */
+  /** Things this plan does not include: plain rows with a Minus icon in subtle text, right after the included features, in their own list. */
   notIncluded?: string[];
   /** Apps this plan connects to, as logos. */
   integrations?: PricingIntegration[];
-  /** Total apps in the catalogue: the count Badge reads "5 of 8". Without it the Badge reads "5". */
+  /** Total apps in the catalogue: the mono count text after "Connects" reads "5 of 8". Without it the count reads "5". */
   integrationsTotal?: number;
   /** One line above the features, e.g. "Everything in Starter, plus". Plain text, not a heading. */
   featuresLead?: string;
@@ -72,7 +72,7 @@ export interface PricingPlansProps extends Omit<ComponentPropsWithoutRef<"sectio
   layout?: PricingLayout;
   /** The Badge word on the recommended plan, e.g. "Most popular". Default "Recommended". */
   recommendedLabel?: string;
-  /** Features shown before the rest fold into a kit Collapsible "All N features". Default: all. */
+  /** Feature rows shown before the rest fold behind a small ghost Button, "All N features", that reveals them. N counts included and not-included rows. Default: all. */
   featuresVisible?: number;
   /** Default "$". */
   currency?: string;
