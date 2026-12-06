@@ -116,23 +116,43 @@ const LEDGER: PricingPlan[] = [
 const noop = () => {};
 
 export function PricingPlansDoc() {
-  const [interval, setInterval] = useState<PricingInterval>("month");
+  const [interval, setInterval] = useState<PricingInterval>("year");
   return (
     <AgentDocFrame
       frame="full"
       id="pricingplans"
       name="PricingPlans"
       lede="An in-product plan comparison for upgrades, not a marketing page."
-      summary="Switch Monthly and Yearly: prices roll with NumberTransition."
-      preview={<PricingPlans {...COMMON} plans={PLANS} interval={interval} onIntervalChange={setInterval} onSelect={noop} />}
+      summary="Switch Monthly and Yearly: prices roll with NumberTransition. Each plan lists its limits, the apps it connects to and its features; All N features shows the rest."
+      preview={
+        <PricingPlans
+          description="Northwind Studio is on Starter · 3 seats · 3 workspaces"
+          savingsLabel="2 months free with yearly"
+          footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
+          plans={LEDGER}
+          featuresVisible={4}
+          interval={interval}
+          onIntervalChange={setInterval}
+          onSelect={noop}
+        />
+      }
       usage="The recommended plan's CTA is the one solid primary and only that card is highlighted; mark one plan recommended. When it is the current plan, the CTA reads Current plan, is disabled and outline. The recommended label (recommendedLabel, default Recommended) and Current plan (neutral) are Badge words. layout stacked (default) puts one card per plan in a row; wide puts one plan per row with features in two columns and falls back to stacked below --grid-breakpoint-md. Below 30rem the cards become a TileGroup with one button."
       code={`<PricingPlans
-  plans={plans}
+  plans={[{
+    id: "pro", name: "Pro", tagline: "For small finance teams", price: 29, yearlyPrice: 24,
+    limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }, …],
+    integrations: [{ name: "Stripe", logo: <StripeLogo /> }, …],
+    integrationsTotal: 8,
+    features: ["Payment reminders", "Custom invoice domain"],
+    notIncluded: ["SSO and audit log", "Approval rules", …],
+    recommended: true,
+  }, …]}
+  featuresVisible={4}
   interval={interval}
   onIntervalChange={setInterval}
   onSelect={choose}
-  savingsLabel="Save 17% with yearly"
-  footnote="Prices exclude tax. Change or cancel any time."
+  savingsLabel="2 months free with yearly"
+  footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
 />`}
       variants={[
         {
@@ -150,35 +170,10 @@ export function PricingPlansDoc() {
           render: <PricingPlans {...COMMON} layout="wide" plans={WIDE} interval="month" onIntervalChange={noop} onSelect={noop} />,
         },
         {
-          title: "Ledger — limits, connects, features",
-          about:
-            "limits are rows with the value in one right column (mono). integrations show as logo tiles after Connects and a mono count (5 of 8 with integrationsTotal). notIncluded rows follow the included ones with a Minus in subtle text. featuresVisible shows the first rows and folds the rest behind All N features. Logos are demo SVGs from svgl; the kit bundles none.",
-          code: `<PricingPlans
-  plans={[{
-    id: "pro", name: "Pro", price: 29, yearlyPrice: 24,
-    limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }, …],
-    integrations: [{ name: "Stripe", logo: <StripeLogo /> }, …],
-    integrationsTotal: 8,
-    features: ["Payment reminders", "Custom invoice domain"],
-    notIncluded: ["SSO and audit log", "Approval rules", …],
-  }, …]}
-  featuresVisible={4}
-  savingsLabel="2 months free with yearly"
-  interval="year"
-  …
-/>`,
-          render: (
-            <PricingPlans
-              description="Northwind Studio is on Starter · 3 seats · 3 workspaces"
-              savingsLabel="2 months free with yearly"
-              footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
-              plans={LEDGER}
-              featuresVisible={4}
-              interval="year"
-              onIntervalChange={noop}
-              onSelect={noop}
-            />
-          ),
+          title: "Features only",
+          about: "Without limits, integrations or notIncluded, each card is name, price, CTA and one feature list.",
+          code: `<PricingPlans plans={[{ id: "pro", name: "Pro", price: 29, yearlyPrice: 24, features: ["5 workspaces", …] }, …]} interval="month" … />`,
+          render: <PricingPlans {...COMMON} plans={PLANS} interval="month" onIntervalChange={noop} onSelect={noop} />,
         },
         {
           title: "Yearly — prices roll",

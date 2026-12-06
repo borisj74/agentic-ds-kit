@@ -306,7 +306,7 @@
   color: var(--text-fg);
 }
 
-/* Connects: the word, the count in mono on the right, then one 28 tile per logo with the mark at 16. */
+/* Connects: the word, the count in mono on the right, then one 40 tile per logo with the mark at 20 (the outline neutral Button surface). */
 .connectsHead {
   display: flex;
   align-items: center;
@@ -344,18 +344,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(var(--space-6) + var(--space-1));
-  height: calc(var(--space-6) + var(--space-1));
-  padding-inline: var(--space-1);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-control-sm);
+  min-inline-size: var(--space-10);
+  block-size: var(--space-10);
+  padding-inline: var(--space-2);
+  background-color: var(--bg-control);
+  border: var(--border-control) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  box-shadow: var(--shadow-xs);
 }
 
 .logoMark {
   display: inline-flex;
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--space-5);
+  height: var(--space-5);
 }
 
 .logoMark svg {
