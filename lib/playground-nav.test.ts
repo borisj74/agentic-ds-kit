@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
+import { ALL_BLOCK_DOCS, BLOCK_GROUPS, blockDoc } from "./blocks";
 import {
   COMPONENT_GROUPS,
   COMPONENT_GROUP_ICONS,
@@ -150,5 +151,21 @@ describe("docs site nav", () => {
     const appended: unknown[] = [];
     new Function("sessionStorage", "document", NAV_OPEN_INIT_SCRIPT)({ getItem: () => null }, { head: { appendChild: (n: unknown) => appended.push(n) } });
     assert.equal(appended.length, 0);
+  });
+});
+
+describe("/blocks overview groups", () => {
+  test("every block sits in exactly one job group, and every group slug is a block", () => {
+    const listed = BLOCK_GROUPS.flatMap((entry) => entry.slugs);
+    assert.equal(new Set(listed).size, listed.length, "a block is in two groups");
+    for (const slug of listed) assert.ok(blockDoc(slug), `${slug} is not a block`);
+    assert.deepEqual([...listed].sort(), ALL_BLOCK_DOCS.map((doc) => doc.slug).sort());
+  });
+
+  test("groups run Watch, Decide, Debug, Ship, Business, Productivity, Marketing", () => {
+    assert.deepEqual(
+      BLOCK_GROUPS.map((entry) => entry.label),
+      ["Watch", "Decide", "Debug", "Ship", "Business", "Productivity", "Marketing"],
+    );
   });
 });

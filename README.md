@@ -52,11 +52,11 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 
 <!-- catalog:counts -->
 - 153 components
-- 13 blocks
+- 12 blocks
 - 13 screens
 - 16 patterns
 
-Deprecated (still exported): 4 — AgentFleet, AgentLanes, LiveSession, AppDirectory
+Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans
 <!-- /catalog:counts -->
 
 ### Foundations
@@ -87,7 +87,6 @@ Blocks are larger kit components for a whole area of a screen (`"kind": "block"`
 - **Productivity** — WorkBoard, ActivityFeed
 - **Analytics** — KpiBoard
 - **Billing** — UsageBilling
-- **Pricing** — Plans
 - **Social proof** — LogoStrip
 <!-- /catalog:blocks -->
 

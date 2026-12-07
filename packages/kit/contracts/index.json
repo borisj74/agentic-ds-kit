@@ -1271,46 +1271,24 @@
   {
     "id": "plans",
     "kind": "block",
-    "intent": "Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
+    "intent": "Deprecated: use PricingPlans, with your own heading and an Accordion for questions if you need them. Plans will be removed in the next minor release. Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
     "group": "component",
     "path": "contracts/plans.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "block",
     "category": "Pricing",
     "summary": "A pricing section: plans with a monthly / yearly switch and the questions people ask before they buy."
   },
   {
-    "id": "livesession",
-    "kind": "block",
-    "intent": "Deprecated: use RunDetail with messages and onSend for the Ask panel, and AgentOverview for who is working and what needs you. Block: a live session with running agents. The conversation (Chat) beside who is working (RunningNow), the oldest open approval (ApprovalCard) and steering for one agent (AgentSteering).",
-    "group": "component",
-    "path": "contracts/livesession.json",
-    "status": "deprecated",
-    "level": "block",
-    "category": "Agents",
-    "summary": "Work alongside agents while they run: talk, see who is working, steer one, and approve what they ask."
-  },
-  {
     "id": "rundetail",
     "kind": "block",
-    "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. Replaces LiveSession. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
+    "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
     "group": "component",
     "path": "contracts/rundetail.json",
     "status": "stable",
     "level": "block",
     "category": "Agents",
     "summary": "One agent run on one screen: clock and cost, every step, who started whom, the selected step's tool call, and Ask."
-  },
-  {
-    "id": "appdirectory",
-    "kind": "block",
-    "intent": "Deprecated: use IntegrationPicker with connectFlow=\"detail\" and showConnected. AppDirectory now renders exactly that and will be removed in a later release. Block: an app directory with a Connected filter over the catalogue; a tile's Connect or Manage opens a Drawer with the app's detail, what it can access, and Connect or Disconnect.",
-    "group": "component",
-    "path": "contracts/appdirectory.json",
-    "status": "deprecated",
-    "level": "block",
-    "category": "Integrations",
-    "summary": "Browse, search and connect the apps your workspace works with."
   },
   {
     "id": "workboard",

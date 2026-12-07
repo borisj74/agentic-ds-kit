@@ -7,7 +7,7 @@ import { RelatedCards } from "../_components/Related";
 import { CodeBlock } from "../components/CodeBlock";
 import { DocPageExtras } from "../components/DocPageExtras";
 import { blockPrompt } from "@/lib/pattern-prompt";
-import { blockDoc, isDeprecatedBlock } from "@/lib/blocks";
+import { blockDoc, blockDocById, isDeprecatedBlock } from "@/lib/blocks";
 import { levelLabel } from "@/lib/component-gallery";
 import { componentLabel } from "@/lib/playground-nav";
 import { relatedFor } from "@/lib/related";
@@ -24,6 +24,13 @@ function List({ items }: { items?: string[] }) {
       ))}
     </ul>
   );
+}
+
+/** A "Built from" chip: another block links to its block page, anything else to its component page. */
+function builtFromLink(id: string): { href: string; label: string } {
+  const block = blockDocById(id);
+  if (block) return { href: `/blocks/${block.slug}`, label: block.name };
+  return { href: `/components/${id}`, label: componentLabel(id) };
 }
 
 /** A block's page: preview, when to use it, usage, props and what it is built from. */
@@ -114,15 +121,24 @@ export function BlockView({ slug }: { slug: string }) {
           <h2 id={`${slug}-built`} className={styles.sectionTitle}>
             Built from
           </h2>
-          <ul className={styles.chips}>
-            {contract.contains.map((id) => (
-              <li key={id}>
-                <Link href={`/components/${id}`} className={styles.chip}>
-                  {componentLabel(id)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {contract.contains.length > 0 ? (
+            <ul className={styles.chips}>
+              {contract.contains.map((id) => {
+                const link = builtFromLink(id);
+                return (
+                  <li key={id}>
+                    <Link href={link.href} className={styles.chip}>
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={playground.body}>
+              No other kit components: {name} is its own markup, styled only with kit tokens.
+            </p>
+          )}
         </section>
 
         {related.length > 0 ? (

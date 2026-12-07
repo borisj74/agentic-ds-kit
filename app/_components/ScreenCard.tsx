@@ -13,6 +13,7 @@ export function ScreenCard({
   title,
   description,
   tag,
+  tagTone = "neutral",
   thumb,
   href,
   onSelect,
@@ -24,6 +25,8 @@ export function ScreenCard({
   description?: string;
   /** A short category label shown as a kit Badge over the thumbnail's caption, e.g. "Agents". */
   tag?: string;
+  /** The tag's tone: neutral for a category, warning for a status such as Deprecated. */
+  tagTone?: "neutral" | "warning";
   thumb: ReactNode;
   href?: string;
   onSelect?: () => void;
@@ -53,7 +56,7 @@ export function ScreenCard({
       <div className={styles.screenMeta}>
         <div className={styles.screenText}>
           {tag ? (
-            <Badge size="sm" tone="neutral" className={styles.screenTag}>
+            <Badge size="sm" tone={tagTone} className={styles.screenTag}>
               {tag}
             </Badge>
           ) : null}

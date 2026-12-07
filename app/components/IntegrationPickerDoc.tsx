@@ -45,7 +45,7 @@ export function IntegrationPickerDoc() {
           onRequest={noop}
         />
       }
-      usage="Every tile ends in a status word (Not connected, Connected, Connecting…, Coming soon) and at most one action, Connect or Manage. Connecting and Coming soon have no button. showConnected adds a Connected segment with its count. connectFlow detail opens a Drawer with what the app can access and Connect or Disconnect; it replaces AppDirectory. tileSize compact puts each tile on one row. Use the integration-settings pattern for one connected integration."
+      usage="Every tile ends in a status word (Not connected, Connected, Connecting…, Coming soon) and at most one action, Connect or Manage. Connecting and Coming soon have no button. showConnected adds a Connected segment with its count. connectFlow detail opens a Drawer with what the app can access and Connect or Disconnect. tileSize compact puts each tile on one row. Use the integration-settings pattern for one connected integration."
       code={`<IntegrationPicker
   note="example providers"
   items={integrations}
@@ -74,7 +74,7 @@ export function IntegrationPickerDoc() {
           render: <IntegrationPicker note="example providers" items={ITEMS} categories={CATEGORIES} showConnected category="connected" onConnect={noop} onManage={noop} />,
         },
         {
-          title: "Detail flow (replaces AppDirectory)",
+          title: "Detail flow",
           about: "Connect and Manage open a Drawer with the app's detail, what it can access, and Connect or Disconnect. The drawer's Connect is the one solid primary.",
           code: `<IntegrationPicker title="Apps" items={apps} showConnected connectFlow="detail" onConnect={connect} onDisconnect={disconnect} />`,
           render: <IntegrationPicker title="Apps" note="example providers" items={ITEMS.slice(0, 4)} categories={CATEGORIES} showConnected connectFlow="detail" onConnect={noop} onDisconnect={noop} />,
