@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { CURSOR_REF_GUARD_SCRIPT } from "./_components/cursor-ref-guard";
+import { DevFeedback } from "./_components/DevFeedback";
 import { PlaygroundShell } from "./_components/PlaygroundShell";
 import { ReleaseCursorRefGuard } from "./_components/ReleaseCursorRefGuard";
 import { PLAYGROUND_THEME_INIT_SCRIPT } from "@/lib/playground-theme";
@@ -29,7 +30,7 @@ const inter = Inter({
   preload: false,
 });
 
-/** The embedded-browser ref guard only matters while developing (N14). */
+/** The embedded-browser ref guard and the Agentation toolbar only run while developing (N14). */
 const isDev = process.env.NODE_ENV === "development";
 
 const tagline = "Nistha — a code-only design system for coding agents and product UI.";
@@ -77,6 +78,7 @@ export default function RootLayout({
       <body>
         {isDev ? <ReleaseCursorRefGuard /> : null}
         <PlaygroundShell>{children}</PlaygroundShell>
+        {isDev ? <DevFeedback /> : null}
       </body>
     </html>
   );
