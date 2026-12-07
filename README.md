@@ -190,6 +190,8 @@ npm run dev
 
 Open [http://localhost:43123](http://localhost:43123).
 
+To leave feedback, use the [Agentation](https://www.agentation.com) toolbar in the bottom-right corner (dev server only): click an element, write a note, then copy the markdown into your agent.
+
 ## Build
 
 ```bash
