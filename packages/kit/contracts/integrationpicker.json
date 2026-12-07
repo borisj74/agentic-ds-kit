@@ -211,7 +211,7 @@
     ]
   },
   "doNot": [
-    "Do not invent a local IntegrationGrid or AppDirectory",
+    "Do not invent a local IntegrationGrid or app directory; use connectFlow=\"detail\" with showConnected",
     "Do not use a real provider's logo or name without labelling it an example",
     "Do not put more than one action on a tile; extra actions go in tileMenu",
     "Do not put a disabled Connect on a coming-soon or connecting tile; the status word says it",

@@ -72,7 +72,6 @@ export const BLOCK_CATEGORIES = {
   Productivity: ["WorkBoard", "ActivityFeed"],
   Analytics: ["KpiBoard"],
   Billing: ["UsageBilling"],
-  Pricing: ["Plans"],
   "Social proof": ["LogoStrip"],
 };
 
@@ -97,7 +96,7 @@ export const SCREEN_NAMES = {
 };
 
 /** Display names for deprecated rows, which are not in a README group. Lowercase form is the id. */
-export const DEPRECATED_NAMES = ["AgentFleet", "AgentLanes", "LiveSession", "AppDirectory"];
+export const DEPRECATED_NAMES = ["AgentFleet", "AgentLanes", "Plans"];
 
 /** Reads the index and checks it against the category maps. Returns { catalog, errors }. */
 export function loadCatalog(index = JSON.parse(readFileSync(indexPath, "utf8"))) {

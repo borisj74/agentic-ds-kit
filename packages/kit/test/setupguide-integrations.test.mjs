@@ -1,7 +1,7 @@
 /**
  * SetupGuide and integrations: SetupGuide status words, blocked tasks and inline provider tiles;
  * IntegrationPicker status words, the Connected segment, compact tiles and connectFlow "detail";
- * AppDirectory as a deprecated wrapper. Runs against the built kit (dist): build first
+ * AppDirectory is gone (use IntegrationPicker connectFlow "detail"). Runs against the built kit (dist): build first
  * (npm run build -w agentic-ds-kit). CSS imports are stubbed so components render on the server.
  */
 import assert from "node:assert/strict";
@@ -49,7 +49,6 @@ before(async () => {
   kit = {
     ...(await import("../dist/ui/SetupGuide/SetupGuide.js")),
     ...(await import("../dist/ui/IntegrationPicker/IntegrationPicker.js")),
-    ...(await import("../dist/ui/AppDirectory/AppDirectory.js")),
   };
   pickerLogic = await import("../dist/ui/IntegrationPicker/integrationPicker.logic.js");
   guideLogic = await import("../dist/ui/SetupGuide/setupGuide.logic.js");
@@ -151,27 +150,27 @@ describe("IntegrationPicker", () => {
   });
 });
 
-describe("AppDirectory (deprecated)", () => {
-  test("renders IntegrationPicker with Connected as a segment", () => {
-    const text = html("AppDirectory", { apps, onConnect() {}, onDisconnect() {} });
-    assert.match(text, /<h3[^>]*>Apps<\/h3>/);
-    assert.ok(text.includes("Connected 1"));
-    for (const app of apps) assert.ok(text.includes(app.name), app.name);
-  });
-
-  test("connectedOnly shows connected apps only", () => {
-    const text = html("AppDirectory", { apps, connectedOnly: true, onConnect() {}, onDisconnect() {} });
-    assert.ok(text.includes("Ledger (example)") && !text.includes("Chat (example)"));
-  });
-
-  test("the catalog hides it by default (deprecated) but still returns it on request", async () => {
+describe("AppDirectory and LiveSession (removed)", () => {
+  test("the catalog no longer knows them, even with deprecated pieces included", async () => {
     const { getComponent, listComponents } = await import("../bin/catalog.mjs");
-    assert.equal(listComponents().components.find((item) => item.id === "appdirectory"), undefined);
-    const row = listComponents({ includeDeprecated: true }).components.find((item) => item.id === "appdirectory");
-    assert.equal(row?.name, "AppDirectory");
-    assert.equal(row.kind, "block");
-    const { component } = getComponent("AppDirectory");
+    const ids = listComponents({ includeDeprecated: true }).components.map((item) => item.id);
+    for (const id of ["appdirectory", "livesession"]) assert.ok(!ids.includes(id), id);
+    assert.throws(() => getComponent("AppDirectory"), /No component named/);
+    assert.throws(() => getComponent("LiveSession"), /No component named/);
+  });
+
+  test("the package entry no longer exports them", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8");
+    assert.doesNotMatch(src, /AppDirectory|LiveSession/);
+  });
+});
+
+describe("Plans (deprecated)", () => {
+  test("the catalog hides it by default and points to PricingPlans", async () => {
+    const { getComponent, listComponents } = await import("../bin/catalog.mjs");
+    assert.equal(listComponents().components.find((item) => item.id === "plans"), undefined);
+    const { component } = getComponent("Plans");
     assert.equal(component.status, "deprecated");
-    assert.equal(component.import, 'import { AppDirectory } from "agentic-ds-kit";');
   });
 });

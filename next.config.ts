@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
       { source: "/installation", destination: "/get-started#installation", permanent: true },
       // AppNav was renamed DocsNav; its old doc page lands on the new one.
       { source: "/components/appnav", destination: "/components/docsnav", permanent: true },
+      // LiveSession and AppDirectory were removed; their pages land on what replaced them.
+      { source: "/blocks/live-session", destination: "/blocks/run-detail", permanent: true },
+      { source: "/blocks/app-directory", destination: "/components/integrationpicker", permanent: true },
     ];
   },
 };

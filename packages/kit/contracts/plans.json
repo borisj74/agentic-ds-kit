@@ -3,9 +3,9 @@
   "kind": "block",
   "category": "Pricing",
   "summary": "A pricing section: plans with a monthly / yearly switch and the questions people ask before they buy.",
-  "status": "stable",
+  "status": "deprecated",
   "level": "block",
-  "intent": "Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
+  "intent": "Deprecated: use PricingPlans, with your own heading and an Accordion for questions if you need them. Plans will be removed in the next minor release. Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
   "useWhen": [
     "a public pricing page or the pricing section of a landing page",
     "plans need the common questions answered beside them",
@@ -153,6 +153,7 @@
     ]
   },
   "doNot": [
+    "Do not use in new screens; use PricingPlans, with your own heading and a kit Accordion for questions",
     "Do not rebuild Plans from local plan cards or a pricing table; import the block",
     "Do not show more than one solid primary; only the recommended plan's CTA is solid",
     "Do not add a second Monthly / Yearly switch; the PricingPlans one drives the whole block",

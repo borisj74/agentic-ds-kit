@@ -13738,7 +13738,7 @@
         "a plain list of links — LinkList"
       ],
       "doNot": [
-        "Do not invent a local IntegrationGrid or AppDirectory",
+        "Do not invent a local IntegrationGrid or app directory; use connectFlow=\"detail\" with showConnected",
         "Do not use a real provider's logo or name without labelling it an example",
         "Do not put more than one action on a tile; extra actions go in tileMenu",
         "Do not put a disabled Connect on a coming-soon or connecting tile; the status word says it",
@@ -14819,7 +14819,7 @@
     {
       "id": "plans",
       "group": "component",
-      "intent": "Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
+      "intent": "Deprecated: use PricingPlans, with your own heading and an Accordion for questions if you need them. Plans will be removed in the next minor release. Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
       "useWhen": [
         "a public pricing page or the pricing section of a landing page",
         "plans need the common questions answered beside them",
@@ -14832,6 +14832,7 @@
         "invoices and the billing schedule — the billing-schedule pattern"
       ],
       "doNot": [
+        "Do not use in new screens; use PricingPlans, with your own heading and a kit Accordion for questions",
         "Do not rebuild Plans from local plan cards or a pricing table; import the block",
         "Do not show more than one solid primary; only the recommended plan's CTA is solid",
         "Do not add a second Monthly / Yearly switch; the PricingPlans one drives the whole block",
@@ -14930,117 +14931,9 @@
       }
     },
     {
-      "id": "livesession",
-      "group": "component",
-      "intent": "Deprecated: use RunDetail with messages and onSend for the Ask panel, and AgentOverview for who is working and what needs you. Block: a live session with running agents. The conversation (Chat) beside who is working (RunningNow), the oldest open approval (ApprovalCard) and steering for one agent (AgentSteering).",
-      "useWhen": [
-        "a workspace where people chat with agents as they work",
-        "redirect or pause an agent mid-run without leaving the conversation",
-        "approve an agent's action in the flow of the chat"
-      ],
-      "doNotUseWhen": [
-        "one run in detail — RunDetail",
-        "many agents since your last look — AgentOverview",
-        "only a chat — Chat",
-        "only steering — AgentSteering"
-      ],
-      "doNot": [
-        "Do not use in new screens; use RunDetail with messages and onSend for the Ask panel, and AgentOverview for who is working and what needs you.",
-        "Do not rebuild LiveSession from local panels; import the block",
-        "Do not show every open request at once; one inline approval, the rest counted",
-        "Do not use raw hex",
-        "Only one solid primary in the view: the chat send, or the approval's approve while one waits (the chat send and the steer send go soft)"
-      ],
-      "props": {
-        "messages": {
-          "type": "array",
-          "required": true,
-          "note": "Chat messages: { id?, role: \"user\" | \"assistant\", content, timestamp? }[]."
-        },
-        "agents": {
-          "type": "array",
-          "required": true,
-          "note": "{ id, name, status: \"running\" | \"waiting\" | \"paused\" | \"failed\" | \"done\", activity?, meta?, elapsed?, suggestions?, applied? }[]. Not-done agents are in Working now."
-        },
-        "requests": {
-          "type": "array",
-          "required": false,
-          "note": "{ id, agentId, title, description?, risk?, action }[] oldest first. The first is an inline ApprovalCard; the rest are counted."
-        },
-        "thinking": {
-          "type": "boolean",
-          "default": false,
-          "note": "The chat shows the kit thinking state."
-        },
-        "suggestions": {
-          "type": "string[]",
-          "required": false,
-          "note": "Prompt chips over the chat composer."
-        },
-        "selectedAgentId": {
-          "type": "string",
-          "required": false,
-          "note": "Controlled steered agent."
-        },
-        "defaultSelectedAgentId": {
-          "type": "string",
-          "required": false,
-          "note": "Uncontrolled starting agent. Default: the first agent still working."
-        },
-        "onSelectAgent": {
-          "type": "function",
-          "required": false,
-          "note": "(agentId) => void. A Working now row was picked; steering moves to it."
-        },
-        "onSend": {
-          "type": "function",
-          "required": false,
-          "note": "(text) => void. Chat message."
-        },
-        "onSteer": {
-          "type": "function",
-          "required": false,
-          "note": "(agentId, text) => void"
-        },
-        "onPause": {
-          "type": "function",
-          "required": false,
-          "note": "(agentId) => void"
-        },
-        "onResume": {
-          "type": "function",
-          "required": false,
-          "note": "(agentId) => void"
-        },
-        "onStop": {
-          "type": "function",
-          "required": false,
-          "note": "(agentId) => void. After a kit AlertDialog confirm."
-        },
-        "onApprove": {
-          "type": "function",
-          "required": false,
-          "note": "(requestId) => void"
-        },
-        "onDeny": {
-          "type": "function",
-          "required": false,
-          "note": "(requestId) => void"
-        },
-        "chatTitle": {
-          "type": "string",
-          "default": "Conversation"
-        },
-        "title": {
-          "type": "string",
-          "default": "Live session"
-        }
-      }
-    },
-    {
       "id": "rundetail",
       "group": "component",
-      "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. Replaces LiveSession. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
+      "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
       "useWhen": [
         "open one run from a list or an overview",
         "see why a step failed and retry it",
@@ -15056,7 +14949,7 @@
       "doNot": [
         "Do not rebuild RunDetail from local cards; import the block",
         "Do not keep a second selection in one of the parts; the block's one selected step drives them all",
-        "Do not add a LiveSession beside RunDetail; pass messages and onSend",
+        "Do not add a separate chat panel beside RunDetail; pass messages and onSend",
         "Do not use raw hex",
         "a waiting run or Ask needs calls=\"selected\"",
         "Only one solid primary in the view: the ApprovalCard's approve while waiting, else Resume while paused, else the Ask send; a failed or running calls=\"all\" run has none"
@@ -15159,116 +15052,6 @@
         "title": {
           "type": "string",
           "default": "Run detail"
-        }
-      }
-    },
-    {
-      "id": "appdirectory",
-      "group": "component",
-      "intent": "Deprecated: use IntegrationPicker with connectFlow=\"detail\" and showConnected. AppDirectory now renders exactly that and will be removed in a later release. Block: an app directory with a Connected filter over the catalogue; a tile's Connect or Manage opens a Drawer with the app's detail, what it can access, and Connect or Disconnect.",
-      "useWhen": [
-        "an Integrations or Apps area where people find, connect and disconnect apps",
-        "show which apps are connected and what each one can access",
-        "a connect flow that needs a detail step before the connection"
-      ],
-      "doNotUseWhen": [
-        "only the catalogue, connecting straight from the tile — IntegrationPicker",
-        "settings for one connected app — the integration-settings pattern",
-        "choosing a plan — PricingPlans"
-      ],
-      "doNot": [
-        "Do not use AppDirectory in new code; use IntegrationPicker connectFlow=\"detail\"",
-        "Do not use a real provider's logo or name without labelling it an example",
-        "Do not use raw hex"
-      ],
-      "props": {
-        "apps": {
-          "type": "array",
-          "required": true,
-          "note": "IntegrationPicker items plus drawer detail: { id, name, description, category?, status: 'available'|'connected'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote? }[]"
-        },
-        "title": {
-          "type": "string",
-          "default": "Apps"
-        },
-        "note": {
-          "type": "string",
-          "required": false,
-          "note": "Muted note on the catalogue, e.g. \"example providers\"."
-        },
-        "categories": {
-          "type": "string[]",
-          "required": false,
-          "note": "Category order for the filter. Default: in order of appearance."
-        },
-        "category": {
-          "type": "string",
-          "required": false,
-          "note": "Controlled category: \"all\" or a name."
-        },
-        "onCategoryChange": {
-          "type": "function",
-          "required": false
-        },
-        "connectedOnly": {
-          "type": "boolean",
-          "required": false,
-          "note": "Controlled Connected filter (the picker's \"connected\" category)."
-        },
-        "defaultConnectedOnly": {
-          "type": "boolean",
-          "default": false
-        },
-        "onConnectedOnlyChange": {
-          "type": "function",
-          "required": false,
-          "note": "(connectedOnly) => void"
-        },
-        "selectedId": {
-          "type": "string",
-          "required": false,
-          "note": "Controlled: the app whose drawer is open, or null."
-        },
-        "defaultSelectedId": {
-          "type": "string",
-          "required": false
-        },
-        "onSelectedChange": {
-          "type": "function",
-          "required": false,
-          "note": "(id | null) => void"
-        },
-        "onConnect": {
-          "type": "function",
-          "required": true,
-          "note": "(id) => void. The drawer's Connect."
-        },
-        "onDisconnect": {
-          "type": "function",
-          "required": true,
-          "note": "(id) => void. A connected app's Disconnect."
-        },
-        "connectingId": {
-          "type": "string",
-          "required": false,
-          "note": "That app's Connect reads Connecting… and is announced."
-        },
-        "onRequest": {
-          "type": "function",
-          "required": false,
-          "note": "Request an integration, when search or the directory finds nothing."
-        },
-        "loading": {
-          "type": "boolean",
-          "default": false
-        },
-        "error": {
-          "type": "string",
-          "required": false
-        },
-        "onRetry": {
-          "type": "function",
-          "required": false
         }
       }
     },

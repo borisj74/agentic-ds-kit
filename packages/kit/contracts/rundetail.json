@@ -5,7 +5,7 @@
   "summary": "One agent run on one screen: clock and cost, every step, who started whom, the tool calls, and Ask.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. Replaces LiveSession. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
+  "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
   "useWhen": [
     "open one run from a list or an overview",
     "see why a step failed and retry it",
@@ -169,7 +169,7 @@
   "doNot": [
     "Do not rebuild RunDetail from local cards; import the block",
     "Do not keep a second selection in one of the parts; the block's one selected step drives them all",
-    "Do not add a LiveSession beside RunDetail; pass messages and onSend",
+    "Do not add a separate chat panel beside RunDetail; pass messages and onSend",
     "Do not use raw hex",
     "a waiting run or Ask needs calls=\"selected\"",
     "Only one solid primary in the view: the ApprovalCard's approve while waiting, else Resume while paused, else the Ask send; a failed or running calls=\"all\" run has none"

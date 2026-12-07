@@ -93,7 +93,7 @@ export interface RunDetailProps extends Omit<ComponentPropsWithoutRef<"section">
   onRetry?: (stepId: string) => void;
   /** Ask panel: the conversation with the agent on this run (kit Chat). Shows with messages or onSend. */
   messages?: ChatMessage[];
-  /** (text) => void. One box to ask or steer the agent; replaces LiveSession's chat and steering. */
+  /** (text) => void. One box to ask or steer the agent. */
   onSend?: (text: string) => void;
   /** The agent is answering: the Ask panel shows the kit thinking state. */
   thinking?: boolean;

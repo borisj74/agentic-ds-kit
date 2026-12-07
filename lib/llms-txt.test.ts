@@ -71,7 +71,7 @@ describe("llms.txt", () => {
     const deprecated = rows.filter((row) => row.group !== "foundation" && !live(row));
     assert.ok(deprecated.length > 0);
     for (const row of deprecated) assert.ok(!text.includes(`/${row.id})`), `deprecated ${row.id} is listed`);
-    for (const slug of ["live-session", "app-directory"]) assert.ok(!text.includes(`/blocks/${slug})`));
+    for (const slug of ["plans"]) assert.ok(!text.includes(`/blocks/${slug})`));
   });
 
   test("each entry is one line with a description", () => {

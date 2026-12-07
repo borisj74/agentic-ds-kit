@@ -37,7 +37,7 @@ function traceStatus(status: RunDetailRun["status"]): TraceStatus {
  * Block: one agent run on one screen. AgentMonitor (clock, cost, step strip, pending approval),
  * the selected step's ToolCallCard, AgentTree (who started whom) and AgentTrail (the step log),
  * all on one selected step. With messages or onSend, an Ask panel (kit Chat) to ask or steer the
- * agent sits under the trail; it replaces LiveSession.
+ * agent sits under the trail.
  */
 export function RunDetail(props: RunDetailProps) {
   const {

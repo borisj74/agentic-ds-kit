@@ -6,7 +6,7 @@ export const plansDoc: BlockDoc = {
   label: "Plans",
   name: "Plans",
   contract,
-  lead: "A whole pricing section: plan cards, a Monthly / Yearly switch and the questions people ask before they buy.",
+  lead: "Deprecated: use PricingPlans, which will replace Plans in the next minor release. A whole pricing section: plan cards, a Monthly / Yearly switch and the questions people ask before they buy.",
   details:
     "Plan cards with one Monthly / Yearly switch and the questions people ask before they buy. The recommended plan's button is the one primary.",
   usage: `import { Plans } from "agentic-ds-kit";
