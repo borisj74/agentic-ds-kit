@@ -160,7 +160,7 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   "sign-in": "Centered sign-in card: SSO, email and password, then a one-time code step.",
   "app-shell": "Side nav with a workspace switcher, quick actions and a Notifications panel around the page, inset or flat, with a narrow drawer.",
   layouts: "Top bar and side nav, composed from kit components.",
-  "billing-schedule": "Next charge, a failed-payment notice, and every charge with its status.",
+  "billing-schedule": "Deprecated: use the BillingSchedule component, which will replace this pattern in the next minor release. Next charge, a failed-payment notice, and every charge with its status.",
   integrations: "Every integration on one page, with Connect, permissions and a Configure panel per tool.",
   "integration-settings": "One integration's status and last sync, the sync error with Retry, sync settings, and Disconnect kept away from Save.",
   settings: "A settings nav in two groups (Workspace, You) beside each section, with a scope line under the title; an index page of two lists at 390.",

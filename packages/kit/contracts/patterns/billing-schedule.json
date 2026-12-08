@@ -1,6 +1,6 @@
 {
   "id": "billing-schedule",
-  "status": "stable",
+  "status": "deprecated",
   "level": "template",
   "role": "example",
   "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add billing-schedule",
   "import": "import { BillingSchedulePattern } from \"@/components/patterns/billing-schedule\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/billing-schedule/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
+  "intent": "Deprecated: use the kit BillingSchedule component (view full, nextOnly, failed or summary) with your own edit Drawer; the billing-schedule pattern will be removed in the next minor release. Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
   "contains": [
     "billingschedule",
     "card",
@@ -51,6 +51,7 @@
     "Loading is the Table loading state in the same four columns (header stays, Skeleton rows); empty is a kit Empty (CalendarDays, a curated icon) with one muted line; a load error is a danger Alert with Retry (outline, RotateCcw through action.icon)"
   ],
   "doNot": [
+    "Do not use in new screens; import BillingSchedule from agentic-ds-kit (view full, nextOnly, failed or summary) and open your own kit Drawer from onEditCharge",
     "Do not split upcoming and billed charges into two tables",
     "Do not put an icon in the status Badges or mark status by colour alone",
     "Do not reach into kit markup (Card, Table, Badge or Alert internals) from the pattern stylesheet",

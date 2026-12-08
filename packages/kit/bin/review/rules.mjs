@@ -561,7 +561,8 @@ function patternFinding(kit, used, ctx) {
   };
   const matches = [];
   for (const pattern of kit.patterns) {
-    if (own.includes(pattern) || explained(pattern)) continue;
+    // A deprecated pattern is going away, so review never points a file at it.
+    if (pattern.status === "deprecated" || own.includes(pattern) || explained(pattern)) continue;
     const match = shareMatch(kit, pattern.contains, usedIds, { allowSmall: true });
     if (match) matches.push({ pattern, match, size: [match.share, match.usedAll.length, pattern.contains.length] });
   }

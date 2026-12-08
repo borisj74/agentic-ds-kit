@@ -115,7 +115,13 @@ function money(value: number, currency: string): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
 }
 
+/** The deprecation warning prints once per page load, not once per mount. */
+let warnedDeprecated = false;
+
 /**
+ * @deprecated Use the kit BillingSchedule from agentic-ds-kit (view full, nextOnly, failed or summary) and open
+ * your own kit Drawer from onEditCharge. The billing-schedule pattern will be removed in the next minor release.
+ *
  * Billing schedule for one customer, built on the kit BillingSchedule (view "full", or "nextOnly"):
  * the Card, the one Table of charges, the failure Alert and the states all come from it. The pattern adds
  * the edit Drawer and Skip AlertDialog on scheduled rows, and a summary card for a Billing page.
@@ -142,6 +148,15 @@ export function BillingSchedulePattern({
   onSaveCharge,
   onSkipCharge,
 }: BillingSchedulePatternProps) {
+  useEffect(() => {
+    if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
+      warnedDeprecated = true;
+      console.warn(
+        "[agentic-ds-kit] The billing-schedule pattern is deprecated and will be removed in the next minor release. Use the BillingSchedule component from agentic-ds-kit.",
+      );
+    }
+  }, []);
+
   // Local copy so the demo can move and skip rows; a new `charges` prop replaces it.
   const [rows, setRows] = useState(charges);
   const [source, setSource] = useState(charges);
