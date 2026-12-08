@@ -32,7 +32,7 @@ const skip = JSDOM ? false : "jsdom is not installed";
 
 const kitDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = mkdtempSync(join(kitDir, ".settings-test-"));
-const FOLDERS = ["SettingsPattern", "BillingSchedulePattern", "IntegrationSettingsPattern"];
+const FOLDERS = ["SettingsPattern", "IntegrationSettingsPattern"];
 
 let h;
 let act;

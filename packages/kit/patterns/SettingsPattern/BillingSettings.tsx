@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Alert } from "../../ui/Alert";
 import { Badge } from "../../ui/Badge";
+import { BillingSchedule } from "../../ui/BillingSchedule";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Drawer } from "../../ui/Drawer";
@@ -12,7 +13,6 @@ import { ListView } from "../../ui/ListView";
 import { PricingPlans } from "../../ui/PricingPlans";
 import { Skeleton } from "../../ui/Skeleton";
 import { UsageMeter } from "../../ui/UsageMeter";
-import { BillingSchedulePattern } from "../BillingSchedulePattern";
 import {
   CREDITS,
   INVOICES,
@@ -53,7 +53,7 @@ const INVOICE_COLUMNS = [
 /**
  * Billing page: the plan (Compare plans opens kit PricingPlans in a Drawer), the payment method,
  * AI credits in a compact kit UsageMeter (its Upgrade is the one solid primary), invoices in a kit DataTable,
- * then the billing-schedule example in its summary mode. Narrow puts AI credits first and lists
+ * then the kit BillingSchedule in its summary view. Narrow puts AI credits first and lists
  * invoices in a ListView. Overdue puts a danger Alert on top and makes Pay now the one solid
  * primary; Upgrade steps away.
  */
@@ -232,7 +232,7 @@ export function BillingSettings({
 
   const schedule = (
     <Card>
-      <BillingSchedulePattern charges={RECENT_CHARGES} description="Upcoming and recent charges" summary onViewAll={onViewAllCharges} />
+      <BillingSchedule view="summary" charges={RECENT_CHARGES} description="Upcoming and recent charges" onViewAll={onViewAllCharges} />
     </Card>
   );
 

@@ -253,7 +253,7 @@ describe("mcp server", { timeout: 20_000 }, () => {
 
     // A pattern built on another lists it, so an agent knows add copies both.
     const settings = await call("get_pattern", { id: "settings" });
-    assert.deepEqual(settings.pattern.requires, ["billing-schedule", "integration-settings"]);
+    assert.deepEqual(settings.pattern.requires, ["integration-settings"]);
 
     // Deprecated patterns leave the list but stay reachable, with the replacement in doNot.
     assert.ok(deprecatedPatternIds.length > 0);

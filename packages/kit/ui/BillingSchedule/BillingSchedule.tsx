@@ -43,6 +43,12 @@ const COLUMNS: TableColumn[] = [
   { key: "amount", header: "Amount", align: "end", numeric: true },
 ];
 
+/** summary: two columns, so the card fits a half-width column. */
+const SUMMARY_COLUMNS: TableColumn[] = [
+  { key: "charge", header: "Charge" },
+  { key: "amount", header: "Amount", align: "end", numeric: true },
+];
+
 /** Each view's own empty and error copy. */
 const COPY: Record<BillingScheduleView, { emptyTitle: string; emptyDescription: string; errorTitle: string }> = {
   full: {
@@ -59,6 +65,11 @@ const COPY: Record<BillingScheduleView, { emptyTitle: string; emptyDescription: 
     emptyTitle: "No failed payments",
     emptyDescription: "Every charge has gone through",
     errorTitle: "Couldn’t load failed payments",
+  },
+  summary: {
+    emptyTitle: "No charges yet",
+    emptyDescription: "Charges show here once the first one is scheduled",
+    errorTitle: "Couldn’t load the billing schedule",
   },
 };
 
@@ -90,8 +101,8 @@ function openFailure(billed: Charge[]): Charge | undefined {
 /**
  * Billing schedule for one customer in a kit Card with its own header. `view` picks full (one Table of
  * upcoming and billed charges, the next charge marked in words), nextOnly (the next-charge panel) or failed
- * (the open failed payment as a danger Alert over the charges still owed). Each view has its own empty,
- * loading and error states.
+ * (the open failed payment as a danger Alert over the charges still owed) or summary (the first `limit`
+ * charges in two columns, with View all). Each view has its own empty, loading and error states.
  */
 export function BillingSchedule({
   view = "full",
@@ -100,10 +111,12 @@ export function BillingSchedule({
   description,
   failureDetail,
   emptyDescription,
+  limit = 3,
   loading = false,
   error,
   onRetry,
   onAsk,
+  onViewAll,
   onDownloadAll,
   onEditCharge,
   onDownloadInvoice,
@@ -131,14 +144,17 @@ export function BillingSchedule({
       ? failure
         ? [failure, ...[...upcoming, ...billed].filter((c) => OUTSTANDING.includes(c.status)).sort((a, b) => b.date.localeCompare(a.date))]
         : []
-      : [...upcoming, ...billed];
+      : view === "summary"
+        ? [...upcoming, ...billed].slice(0, Math.max(0, limit))
+        : [...upcoming, ...billed];
 
   const isEmpty = view === "nextOnly" ? !next : rows.length === 0;
   const ready = !loading && !error && !isEmpty;
-  const showFailure = ready && view !== "nextOnly" && failure !== undefined;
+  const showFailure = ready && (view === "full" || view === "failed") && failure !== undefined;
 
   const headerActions: CardAction[] = [];
   if (onAsk) headerActions.push({ label: "Ask", onClick: onAsk, iconStart: "MessageCircle", appearance: "outline" });
+  if (view === "summary" && onViewAll) headerActions.push({ label: "View all", onClick: onViewAll, appearance: "ghost" });
   if (ready && view === "full" && !showFailure && onDownloadAll)
     headerActions.push({ label: "Download all", onClick: onDownloadAll, iconStart: "Download", appearance: "ghost" });
 
@@ -161,7 +177,9 @@ export function BillingSchedule({
   const hasRowActions = Boolean((view === "full" && onEditCharge) || onDownloadInvoice);
 
   let body;
-  if (loading) {
+  if (view === "summary" && (loading || error || !isEmpty)) {
+    body = <SummaryBody rows={rows} limit={limit} loading={loading} error={error} onRetry={onRetry} />;
+  } else if (loading) {
     body =
       view === "nextOnly" ? (
         <NextChargeSkeleton />
@@ -245,6 +263,72 @@ export function BillingSchedule({
     >
       <div className={styles.body}>{body}</div>
     </Card>
+  );
+}
+
+/**
+ * summary: one small Table in two columns (charge with its status Badge and date, then amount). Loading keeps the
+ * header with `limit` Skeleton rows; an error is the Table's LoadError with Try again, inside the same card.
+ */
+function SummaryBody({
+  rows,
+  limit,
+  loading,
+  error,
+  onRetry,
+}: {
+  rows: Charge[];
+  limit: number;
+  loading: boolean;
+  error?: string;
+  onRetry?: () => void;
+}) {
+  if (loading) {
+    return (
+      <Table
+        aria-label="Charges"
+        size="sm"
+        columns={SUMMARY_COLUMNS}
+        rows={Array.from({ length: Math.max(1, limit) }, (_, index) => ({
+          charge: (
+            <span className={styles.description}>
+              <Skeleton width="10rem" size="sm" label={index === 0 ? "Loading charges" : ""} />
+              <Skeleton width="5rem" size="sm" label="" />
+            </span>
+          ),
+          amount: <Skeleton width="4rem" size="sm" label="" />,
+        }))}
+      />
+    );
+  }
+  if (error) {
+    return (
+      <Table aria-label="Charges" size="sm" columns={SUMMARY_COLUMNS} rows={[]} state="error" errorMessage={error} onRetry={onRetry} />
+    );
+  }
+  return (
+    <Table
+      aria-label="Charges"
+      data-charge-table="summary"
+      size="sm"
+      columns={SUMMARY_COLUMNS}
+      rows={rows.map((charge) => ({
+        charge: (
+          <span className={styles.description}>
+            <span className={styles.line}>
+              {charge.label}{" "}
+              <Badge tone={STATUS[charge.status].tone} size="sm">
+                {STATUS[charge.status].label}
+              </Badge>
+            </span>
+            <span className={cx(styles.date, styles.note)}>{longDate(charge.date)}</span>
+          </span>
+        ),
+        amount: (
+          <span className={cx(styles.amount, charge.status === "waived" && styles.amountWaived)}>{charge.amount}</span>
+        ),
+      }))}
+    />
   );
 }
 

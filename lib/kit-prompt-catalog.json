@@ -13995,7 +13995,7 @@
         "show what a credit note reduces"
       ],
       "doNotUseWhen": [
-        "a list of charges over time — the billing-schedule pattern",
+        "a list of charges over time — BillingSchedule",
         "a generic data table — DataTable",
         "printing or generating PDFs"
       ],
@@ -14123,11 +14123,12 @@
     {
       "id": "billingschedule",
       "group": "component",
-      "intent": "A customer's billing schedule in a kit Card, one closed view: full (all charges in one Table), nextOnly (the next charge and its card) or failed (the open failed payment). Each view has its own empty, loading and error.",
+      "intent": "A customer's billing schedule in a kit Card, one closed view: full (all charges in one Table), nextOnly (the next charge and its card), failed (the open failed payment) or summary (the first few charges, View all). Each view has its own empty, loading and error.",
       "useWhen": [
         "a dashboard card with the next charge — view=\"nextOnly\"",
         "an account page that flags a failed payment — view=\"failed\"",
-        "billing settings with the full charge table — view=\"full\""
+        "billing settings with the full charge table — view=\"full\"",
+        "a Billing overview card beside other cards — view=\"summary\""
       ],
       "doNotUseWhen": [
         "one invoice or credit note as a document — InvoiceDocument",
@@ -14147,16 +14148,17 @@
           "values": [
             "full",
             "nextOnly",
-            "failed"
+            "failed",
+            "summary"
           ],
           "default": "full",
           "required": false,
-          "note": "Closed. full: every charge, upcoming first (oldest first) then billed (newest first). nextOnly: the next-charge panel. failed: the open failed charge first, then invoiced or retrying charges."
+          "note": "Closed. full: every charge, upcoming first (oldest first) then billed (newest first). nextOnly: the next-charge panel. failed: the open failed charge first, then invoiced or retrying charges. summary: the first `limit` charges in that same order, in two columns (charge with status and date, amount); no failure Alert or row actions."
         },
         "charges": {
           "type": "array",
           "required": false,
-          "note": "{ id, date (YYYY-MM-DD), label, amount (pre-formatted), value?, status, invoice?, note?, splitLabel? }[]. status: scheduled, retrying, invoiced, paid, failed or waived. full and failed read it."
+          "note": "{ id, date (YYYY-MM-DD), label, amount (pre-formatted), value?, status, invoice?, note?, splitLabel? }[]. status: scheduled, retrying, invoiced, paid, failed or waived. full, failed and summary read it."
         },
         "next": {
           "type": "object",
@@ -14178,25 +14180,36 @@
           "required": false,
           "note": "The empty state's one line. Defaults per view."
         },
+        "limit": {
+          "type": "number",
+          "default": 3,
+          "required": false,
+          "note": "summary only: how many charges show, after sorting."
+        },
         "loading": {
           "type": "boolean",
           "required": false,
-          "note": "full and failed: the Table loading state (header plus Skeleton rows). nextOnly: the panel with Skeleton lines."
+          "note": "full and failed: the Table loading state (header plus Skeleton rows). nextOnly: the panel with Skeleton lines. summary: the header plus `limit` Skeleton rows."
         },
         "error": {
           "type": "string",
           "required": false,
-          "note": "What failed to load. A danger Alert titled for the view."
+          "note": "What failed to load. full, nextOnly and failed: a danger Alert titled for the view. summary: the Table's LoadError with Try again (onRetry), inside the card."
         },
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "Retry (outline, RotateCcw) in the error Alert."
+          "note": "Retry (outline, RotateCcw) in the error Alert; Try again in the summary LoadError."
         },
         "onAsk": {
           "type": "function",
           "required": false,
           "note": "Ask (outline, MessageCircle) in the Card header."
+        },
+        "onViewAll": {
+          "type": "function",
+          "required": false,
+          "note": "summary only: View all (ghost) in the Card header, after Ask. Shown only when set."
         },
         "onDownloadAll": {
           "type": "function",
@@ -14829,7 +14842,7 @@
         "only the plan cards, e.g. a small upgrade dialog — PricingPlans",
         "usage against a plan limit — UsageMeter or UsageList",
         "picking options in a form — TileGroup",
-        "invoices and the billing schedule — the billing-schedule pattern"
+        "invoices and the billing schedule — BillingSchedule"
       ],
       "doNot": [
         "Do not use in new screens; use PricingPlans, with your own heading and a kit Accordion for questions",
@@ -16430,8 +16443,9 @@
     {
       "id": "billing-schedule",
       "group": "pattern",
-      "intent": "Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
+      "intent": "Deprecated: use the kit BillingSchedule component (view full, nextOnly, failed or summary) with your own edit Drawer; the billing-schedule pattern will be removed in the next minor release. Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
       "doNot": [
+        "Do not use in new screens; import BillingSchedule from agentic-ds-kit (view full, nextOnly, failed or summary) and open your own kit Drawer from onEditCharge",
         "Do not split upcoming and billed charges into two tables",
         "Do not put an icon in the status Badges or mark status by colour alone",
         "Do not reach into kit markup (Card, Table, Badge or Alert internals) from the pattern stylesheet",
@@ -16597,7 +16611,7 @@
         "Page layout uses kit layout classes (layout-shell--inset, layout-canvas, layout-header, layout-content, layout-split*) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
         "Wrap every labeled input in Field; Switches in a table row get an accessible name that says the row and the channel",
         "Status is a word in a kit Badge (Active, Invited, Paid, On, Off…), never colour alone",
-        "Billing charges come from the billing-schedule example (summary mode); do not build a second charges list",
+        "Billing charges are the kit BillingSchedule (view=\"summary\"); do not build a second charges list",
         "An overdue invoice is a kit Alert (danger) that says the invoice, the amount and what happens next; Pay now is then the one solid primary and Upgrade steps away",
         "Danger actions sit in their own group after every card that saves",
         "Delete workspace sits on Security, in a Danger zone (a kit Section heading) after every card that saves, in its own Card, as a danger action behind a kit AlertDialog where you type the name; Cancel returns focus to it",

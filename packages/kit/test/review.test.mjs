@@ -138,6 +138,25 @@ describe("review rules", () => {
     assert.equal(listDetail.findings[0].fix, "npx agentic-ds-kit add list-detail");
   });
 
+  test("pattern-fits never points at a deprecated pattern", () => {
+    const deprecated = loadKit().patterns.filter((p) => p.status === "deprecated");
+    assert.ok(deprecated.some((p) => p.id === "billing-schedule"));
+    // Every part of the billing-schedule pattern, used by hand: no warning, the pattern is going away.
+    const code = `import { AlertDialog, BillingSchedule, Button, CurrencyInput, DatePicker, Drawer, Field, RadioGroup } from "agentic-ds-kit";
+export function Page() {
+  return (
+    <>
+      <BillingSchedule view="full" charges={[]} />
+      <Drawer open title="Edit"><Field label="Date"><DatePicker /></Field><Field label="Amount"><CurrencyInput /></Field><RadioGroup legend="Apply to" options={[]} /></Drawer>
+      <AlertDialog open title="Skip?" actionLabel="Skip" />
+      <Button>Save</Button>
+    </>
+  );
+}`;
+    const ids = reviewCode(code, "x.tsx").findings.filter((f) => f.rule === "pattern-fits").map((f) => f.contractId);
+    for (const p of deprecated) assert.ok(!ids.includes(p.id), `points at deprecated ${p.id}`);
+  });
+
   test("thresholds: two distinctive parts, two thirds of them and of the whole list", () => {
     const kit = loadKit();
     const overview = kit.byId.get("agentoverview").contains;

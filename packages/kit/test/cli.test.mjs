@@ -67,12 +67,13 @@ describe("agentic-ds-kit CLI", () => {
     assert.match(run("add", "run-detail", "--cwd", cwd), /Deprecated: use the RunDetail block/);
     assert.match(run("add", "agent-activity", "--cwd", cwd), /Deprecated: use the ActivityFeed block/);
     assert.match(run("add", "insight-stack", "--cwd", cwd), /Deprecated: stack kit InsightCards/);
+    assert.match(run("add", "billing-schedule", "--cwd", cwd), /Deprecated: use the kit BillingSchedule component/);
     assert.doesNotMatch(run("add", "dashboard", "--cwd", cwd, "--force"), /Deprecated/);
   });
 
   test("add --list leaves deprecated patterns out", () => {
     const list = run("add", "--list");
-    for (const id of ["run-detail", "agent-activity", "insight-stack"]) assert.doesNotMatch(list, new RegExp(`^  ${id} `, "m"));
+    for (const id of ["run-detail", "agent-activity", "insight-stack", "billing-schedule"]) assert.doesNotMatch(list, new RegExp(`^  ${id} `, "m"));
     assert.match(list, /^ {2}dashboard /m);
   });
 });

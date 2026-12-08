@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 
-/** Which part of the schedule to show. Closed: one of three views, each with its own empty, loading and error. */
-export type BillingScheduleView = "full" | "nextOnly" | "failed";
+/** Which part of the schedule to show. Closed: one of four views, each with its own empty, loading and error. */
+export type BillingScheduleView = "full" | "nextOnly" | "failed" | "summary";
 
 /**
  * scheduled: will be charged. retrying: a retry of a failed invoice.
@@ -41,9 +41,12 @@ type BillingScheduleOwnedKeys = "children" | "title" | "aria-labelledby" | "aria
 
 /** `ref`, `className` and other native attributes land on the Card's root `<article>`. */
 export interface BillingScheduleProps extends Omit<ComponentPropsWithoutRef<"article">, BillingScheduleOwnedKeys> {
-  /** full (default): every charge in one Table. nextOnly: the next-charge panel. failed: the open failed payment. */
+  /**
+   * full (default): every charge in one Table. nextOnly: the next-charge panel. failed: the open failed payment.
+   * summary: the overview card for a Billing page, the first `limit` charges in two columns.
+   */
   view?: BillingScheduleView;
-  /** Upcoming and billed charges, in any order. full and failed read them. */
+  /** Upcoming and billed charges, in any order. full, failed and summary read them. */
   charges?: Charge[];
   /** The nextOnly panel. Without it nextOnly shows its empty state. */
   next?: NextCharge;
@@ -54,11 +57,15 @@ export interface BillingScheduleProps extends Omit<ComponentPropsWithoutRef<"art
   /** The empty state's one line. Each view has a default. */
   emptyDescription?: string;
   loading?: boolean;
-  /** What failed to load; shows a danger Alert with Retry when `onRetry` is set. */
+  /** summary only: how many charges show, after sorting. Default 3. */
+  limit?: number;
+  /** What failed to load. full, nextOnly, failed: a danger Alert with Retry when `onRetry` is set. summary: the Table's LoadError with Try again. */
   error?: string;
   onRetry?: () => void;
   /** Ask (outline, MessageCircle) in the Card header. */
   onAsk?: () => void;
+  /** summary only: View all (ghost) in the Card header, to the full schedule. Shown only when set. */
+  onViewAll?: () => void;
   /** full only: Download all (ghost) in the Card header; hidden while the failure Alert shows. */
   onDownloadAll?: () => void;
   /** full only: an edit pencil on scheduled rows, named with the charge and date. */

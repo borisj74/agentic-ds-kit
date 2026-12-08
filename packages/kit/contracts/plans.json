@@ -15,7 +15,7 @@
     "only the plan cards, e.g. a small upgrade dialog — PricingPlans",
     "usage against a plan limit — UsageMeter or UsageList",
     "picking options in a form — TileGroup",
-    "invoices and the billing schedule — the billing-schedule pattern"
+    "invoices and the billing schedule — BillingSchedule"
   ],
   "contains": [
     "accordion",

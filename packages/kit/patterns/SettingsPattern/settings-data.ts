@@ -1,7 +1,7 @@
 /** Demo data for SettingsPattern. Every value is an example; replace it with your workspace's data. */
 import { Building2, KeyRound, Monitor, ShieldCheck, Smartphone } from "lucide-react";
 import type { KitIcon } from "../../ui/Button";
-import type { Charge } from "../BillingSchedulePattern";
+import type { Charge } from "../../ui/BillingSchedule";
 
 export type SettingsSection = "general" | "billing" | "team" | "integrations" | "security" | "profile" | "notifications" | "sign-in";
 

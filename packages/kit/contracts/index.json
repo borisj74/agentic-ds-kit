@@ -1184,7 +1184,7 @@
   },
   {
     "id": "billingschedule",
-    "intent": "A customer's billing schedule in a kit Card, one closed view: full (all charges in one Table), nextOnly (the next charge and its card) or failed (the open failed payment). Each view has its own empty, loading and error.",
+    "intent": "A customer's billing schedule in a kit Card, one closed view: full (all charges in one Table), nextOnly (the next charge and its card), failed (the open failed payment) or summary (the first few charges, View all). Each view has its own empty, loading and error.",
     "group": "component",
     "path": "contracts/billingschedule.json",
     "status": "stable",
@@ -1451,10 +1451,10 @@
   },
   {
     "id": "billing-schedule",
-    "intent": "Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
+    "intent": "Deprecated: use the kit BillingSchedule component (view full, nextOnly, failed or summary) with your own edit Drawer; the billing-schedule pattern will be removed in the next minor release. Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
     "group": "pattern",
     "path": "contracts/patterns/billing-schedule.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add billing-schedule"
