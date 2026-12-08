@@ -6,6 +6,7 @@ import { LayoutsPreview } from "../_components/LayoutsDemo";
 import { ScaledFrame, frameUrl } from "../_components/PatternPreview";
 import { ScreenCard } from "../_components/ScreenCard";
 import { usePatternTheme } from "../_components/ThemeScope";
+import { isDeprecatedPattern } from "@/lib/pattern-contracts";
 import { PATTERN_ADD, PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
 import playground from "../playground.module.css";
 import styles from "./patterns.module.css";
@@ -19,6 +20,8 @@ interface ScreenEntry {
   slug: ScreenSlug | null;
   view: string | null;
   copy?: string;
+  /** A Deprecated badge on the card. */
+  deprecated?: boolean;
 }
 
 const SCENE_WIDTH = 1200;
@@ -54,7 +57,7 @@ function LayoutsThumb({ children }: { children: ReactNode }) {
 
 /**
  * One card per pattern, like a screens catalogue: a live thumbnail of its first state, one line
- * and Copy add. A card opens the pattern page, where the state switch shows the rest.
+ * and Copy add. A deprecated pattern's card shows a Deprecated badge. A card opens the pattern page, where the state switch shows the rest.
  */
 export function PatternsIndex() {
   const theme = usePatternTheme();
@@ -75,6 +78,7 @@ export function PatternsIndex() {
       slug,
       view: PATTERN_VIEWS[slug][0].id,
       copy: PATTERN_ADD[slug],
+      deprecated: isDeprecatedPattern(slug),
     };
   });
 
@@ -96,6 +100,8 @@ export function PatternsIndex() {
               description={screen.description}
               href={screen.href}
               copyText={screen.copy}
+              tag={screen.deprecated ? "Deprecated" : undefined}
+              tagTone={screen.deprecated ? "warning" : undefined}
               thumb={
                 screen.slug && screen.view ? (
                   <ScaledFrame src={frameUrl(screen.slug, screen.view, mode)} title={screen.title} interactive={false} deferUntilVisible />

@@ -14,7 +14,7 @@
   "doNotUseWhen": [
     "a live incident with phases and responders — the incident-timeline screen",
     "failed agent runs grouped by cause — FailureClusters",
-    "a ranked list of findings across metrics — the insight-stack pattern",
+    "a ranked list of findings across metrics — stack InsightCards",
     "approve the fix itself — PlanReview or ApprovalCard, after Review fix"
   ],
   "contains": [

@@ -1,6 +1,6 @@
 {
   "id": "agent-activity",
-  "status": "stable",
+  "status": "deprecated",
   "level": "template",
   "role": "example",
   "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add agent-activity",
   "import": "import { AgentActivityPattern } from \"@/components/patterns/agent-activity\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/agent-activity/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
+  "intent": "Deprecated: use the ActivityFeed block with variant=\"agent\", which will replace the agent-activity pattern in the next minor release. What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
   "contains": [
     "activityfeed",
     "alert",
@@ -47,6 +47,9 @@
     "The first page is the two newest days with a matching step; Load earlier days brings the rest",
     "The load error is a kit Alert (danger) with an outline Retry in place of the Card; the filtered empty state is a kit Empty with Clear filters",
     "Below 640 the subtitle drops \"Newest first.\", the count and Clear all hide, more than one picked value shows as a count, and the note on undone and final steps shortens to sit beside its Badge"
+  ],
+  "doNot": [
+    "Do not use in new screens; import the ActivityFeed block from agentic-ds-kit with variant=\"agent\" inside your page's main"
   ],
   "snippet": "<AgentActivityPattern view=\"default\" />"
 }

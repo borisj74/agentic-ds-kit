@@ -1,6 +1,6 @@
 {
   "id": "run-detail",
-  "status": "stable",
+  "status": "deprecated",
   "level": "template",
   "role": "example",
   "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add run-detail",
   "import": "import { RunDetailPattern } from \"@/components/patterns/run-detail\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/run-detail/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
+  "intent": "Deprecated: use the RunDetail block, which will replace the run-detail pattern in the next minor release. One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
   "contains": [
     "appheader",
     "avatar",
@@ -31,6 +31,9 @@
     "One agent, so no agents prop and no AgentTree; trace passes TraceWaterfall spans and shows compact under the trail",
     "Ask is a neutral sm outline Button with MessageCircle, in the PageHeader actions (wide) or the back bar (narrow)",
     "Below 640 the headline shortens to the step count, the meta line drops \"today\", and the trace hides; time and cost stay in the monitor bar"
+  ],
+  "doNot": [
+    "Do not use in new screens; import the RunDetail block from agentic-ds-kit (calls=\"all\" and trace for this layout) inside your page's main"
   ],
   "snippet": "<RunDetailPattern state=\"failed\" />"
 }

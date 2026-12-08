@@ -10,8 +10,9 @@
  * Text outside the markers is left alone.
  *
  * Components (blocks not included), blocks and patterns are counted separately, and each count
- * leaves out `status: "deprecated"` rows. Deprecated rows are still exported, so they get their own
- * line with a count and their names. The name lists leave them out too.
+ * leaves out `status: "deprecated"` rows. Deprecated components and blocks are still exported, so they
+ * get their own line with a count and their names; deprecated patterns get a line of their ids (add
+ * still copies them). The name lists leave them out too.
  * The index has no display names or README groups, so CATEGORIES below holds both: each entry is
  * a PascalCase name whose lowercase form is the index id. Every non-deprecated component and block
  * in the index must appear in CATEGORIES (or BLOCK_CATEGORIES), every deprecated one in
@@ -142,8 +143,10 @@ export function loadCatalog(index = JSON.parse(readFileSync(indexPath, "utf8")))
     else if (live(row)) errors.push(`${name} is not deprecated in contracts/index.json; move it out of DEPRECATED_NAMES.`);
   }
   // Deprecated rows in index order, so the line follows the index rather than the map.
+  // Deprecated patterns are listed by id on their own line: they are copied in, not exported.
+  const deprecatedPatternIds = patterns.filter((row) => !live(row)).map((row) => row.id);
   for (const row of index) {
-    if (row.group === "foundation" || live(row)) continue;
+    if (row.group === "foundation" || row.group === "pattern" || live(row)) continue;
     const name = DEPRECATED_NAMES.find((item) => item.toLowerCase() === row.id);
     if (name) deprecatedNames.push(name);
     else errors.push(`${row.id} is deprecated in contracts/index.json but not in DEPRECATED_NAMES in scripts/sync-readme-catalog.mjs.`);
@@ -178,8 +181,9 @@ export function loadCatalog(index = JSON.parse(readFileSync(indexPath, "utf8")))
       patternCount: patterns.filter(live).length,
       screenCount: screenNames.length,
       screenNames,
-      deprecatedCount: index.filter((row) => row.group !== "foundation" && !live(row)).length,
+      deprecatedCount: index.filter((row) => row.group !== "foundation" && row.group !== "pattern" && !live(row)).length,
       deprecatedNames,
+      deprecatedPatternIds,
       componentGroups,
       blockGroups,
       patternIds: patterns.filter(live).map((row) => row.id),
@@ -192,6 +196,12 @@ const deprecatedLine = (c) =>
     ? "Deprecated (still exported): 0"
     : `Deprecated (still exported): ${c.deprecatedCount} — ${c.deprecatedNames.join(", ")}`;
 
+/** Empty when no pattern is deprecated; otherwise one line naming them by id. */
+const deprecatedPatternsLine = (c, code = (id) => id) =>
+  c.deprecatedPatternIds.length === 0
+    ? ""
+    : `Deprecated patterns (add still copies them): ${c.deprecatedPatternIds.length} — ${c.deprecatedPatternIds.map(code).join(", ")}`;
+
 const bullets = (groups) =>
   groups.filter((group) => group.names.length > 0).map((group) => `- **${group.label}** — ${group.names.join(", ")}`).join("\n");
 
@@ -199,7 +209,7 @@ const bullets = (groups) =>
 export const RENDERERS = {
   "README.md": {
     counts: (c) =>
-      `\n- ${c.componentCount} components\n- ${c.blockCount} blocks\n- ${c.screenCount} ${c.screenCount === 1 ? "screen" : "screens"}\n- ${c.patternCount} patterns\n\n${deprecatedLine(c)}\n`,
+      `\n- ${c.componentCount} components\n- ${c.blockCount} blocks\n- ${c.screenCount} ${c.screenCount === 1 ? "screen" : "screens"}\n- ${c.patternCount} patterns\n\n${deprecatedLine(c)}\n${c.deprecatedPatternIds.length ? `\n${deprecatedPatternsLine(c, (id) => `\`${id}\``)}\n` : ""}`,
     components: (c) => `\n${bullets(c.componentGroups)}\n`,
     blocks: (c) => `\n${bullets(c.blockGroups)}\n`,
     screens: (c) => `\n${c.screenNames.join(", ")}\n`,
@@ -209,7 +219,7 @@ export const RENDERERS = {
     counts: (c) => `${c.componentCount} components and ${c.blockCount} **blocks**`,
     blocks: (c) => c.blockGroups.flatMap((group) => group.names).join(", "),
     screens: (c) => `${c.screenCount} **${c.screenCount === 1 ? "screen" : "screens"}**: ${c.screenNames.join(", ")}`,
-    deprecated: (c) => deprecatedLine(c),
+    deprecated: (c) => [deprecatedLine(c), deprecatedPatternsLine(c)].filter(Boolean).join(". "),
     patterns: (c) => `${c.patternCount}: ${c.patternIds.join(", ")}`,
   },
 };

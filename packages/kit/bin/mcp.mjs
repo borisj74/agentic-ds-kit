@@ -165,7 +165,7 @@ function createServer() {
     {
       title: "List patterns",
       description:
-        "List copy-in screen patterns. Each entry has an id, its level (always template, the biggest level), a one-line description, and the npx agentic-ds-kit add command that copies it into an app.",
+        "List copy-in screen patterns. Deprecated patterns are left out (get_pattern still returns them, with status and a doNot line naming the replacement). Each entry has an id, its level (always template, the biggest level), a one-line description, and the npx agentic-ds-kit add command that copies it into an app.",
     },
     () => listPatterns(),
   );
@@ -175,7 +175,7 @@ function createServer() {
     {
       title: "Get pattern",
       description:
-        "Get one pattern by id (dashboard or app-shell). Returns its level (template), the description, the npx agentic-ds-kit add command, and the contract must and defaults.",
+        "Get one pattern by id (dashboard or app-shell). Returns its level (template), status (stable or deprecated), the description, the npx agentic-ds-kit add command, and the contract must, defaults and doNot. A deprecated pattern's doNot names its replacement.",
       inputSchema: objectSchema({ id: { type: "string", description: "Pattern id, such as dashboard or app-shell." } }, ["id"]),
     },
     ({ id }) => getPattern(id),

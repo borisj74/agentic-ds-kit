@@ -1,6 +1,6 @@
 {
   "id": "insight-stack",
-  "status": "stable",
+  "status": "deprecated",
   "level": "template",
   "role": "example",
   "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
@@ -8,7 +8,7 @@
   "add": "npx agentic-ds-kit add insight-stack",
   "import": "import { InsightStackPattern } from \"@/components/patterns/insight-stack\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/insight-stack/) with this contract beside it. You own the copy: replace the demo findings in insight-stack-data.ts and keep the `must` lines. The single InsightCard stays the kit component for one finding.",
-  "intent": "A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
+  "intent": "Deprecated: stack kit InsightCards in an ordered list; the insight-stack pattern will be removed in the next minor release. A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
   "useWhen": [
     "Several AI findings about the same data, ranked, where people want to know why each one is there",
     "A dashboard or home summary that changes daily, with a way to ask about it in Chat"
@@ -193,6 +193,9 @@
     "Three findings, the first one ranked with an info Count",
     "Lightbulb in the header, CircleCheck when all clear",
     "Footer right-aligned: See all, then Ask in Chat"
+  ],
+  "doNot": [
+    "Do not use in new screens; stack kit InsightCards, most important first: <ol>{insights.map((i) => <li key={i.id}><InsightCard size=\"sm\" title={i.title} description={i.detail} tone={i.tone} confidence={i.confidence} /></li>)}</ol>"
   ],
   "snippet": "<InsightStackPattern size=\"lg\" eyebrow=\"Summary · 3 of 7 insights\" meta=\"09:00\" title=\"Three things changed this month\" source=\"Billing, product and CRM · last 30 days\" items={insights} seeAllLabel=\"See all 7\" onSeeAll={openInsights} askLabel=\"Ask in Chat\" onAsk={openChat} onDismiss={hide} />"
 }

@@ -19,6 +19,7 @@ import signIn from "../packages/kit/contracts/patterns/sign-in.json";
 /** The pattern contract fields the docs read (packages/kit/contracts/patterns/<id>.json). */
 export interface PatternContract {
   id: string;
+  status?: string;
   add: string;
   import?: string;
   intent?: string;
@@ -50,3 +51,8 @@ export const PATTERN_CONTRACTS: Record<Exclude<PatternSlug, "layouts">, PatternC
   "agent-activity": agentActivity,
   "agent-permissions": agentPermissions,
 };
+
+/** True for a pattern whose contract is deprecated: its page and index card show a Deprecated badge. */
+export function isDeprecatedPattern(slug: PatternSlug): boolean {
+  return slug !== "layouts" && PATTERN_CONTRACTS[slug].status === "deprecated";
+}

@@ -38,9 +38,9 @@ The package exports <!-- catalog:counts -->153 components and 12 **blocks**<!-- 
 
 It also exports <!-- catalog:screens -->13 **screens**: SettingsPreferencesScreen, WorkflowBuilderScreen, AgentsListScreen, AgentChatWorkspaceScreen, BillingOpsCommandCenterScreen, IncidentTimelineScreen, EvalCompareScreen, AuditLogScreen, CustomerDetailScreen, NotificationsInboxScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen<!-- /catalog:screens -->: whole pages with their own nav, `<main>`, and built-in loading and empty states. Import one, pass your data and callbacks, and don't wrap it in another `<main>`. Browse them on the docs site at `/screens`.
 
-<!-- catalog:deprecated -->Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans<!-- /catalog:deprecated -->. Deprecated components and blocks are not counted or listed above.
+<!-- catalog:deprecated -->Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans. Deprecated patterns (add still copies them): 3 — run-detail, agent-activity, insight-stack<!-- /catalog:deprecated -->. Deprecated components, blocks and patterns are not counted or listed above.
 
-The package exports components only. Patterns (<!-- catalog:patterns -->16: dashboard, settings-form, list-detail, empty-first-run, app-shell, sign-in, billing-schedule, integrations, integration-settings, assistant-start, run-detail, agent-activity, agent-permissions, settings, onboarding, insight-stack<!-- /catalog:patterns -->) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
+The package exports components only. Patterns (<!-- catalog:patterns -->13: dashboard, settings-form, list-detail, empty-first-run, app-shell, sign-in, billing-schedule, integrations, integration-settings, assistant-start, agent-permissions, settings, onboarding<!-- /catalog:patterns -->) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
 
 ```bash
 npx agentic-ds-kit add --list

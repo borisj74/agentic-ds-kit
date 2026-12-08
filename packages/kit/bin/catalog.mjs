@@ -266,10 +266,12 @@ function load(root = packageRoot) {
       return {
         id: entry.id,
         level: contract.level ?? entry.level ?? "template",
+        status: contract.status ?? entry.status ?? "stable",
         description: oneLine(contract.intent || entry.intent),
         add: contract.add || entry.add || `npx agentic-ds-kit add ${entry.id}`,
         must: lines(contract.must),
         defaults: lines(contract.defaults),
+        doNot: lines(contract.doNot),
         contains: lines(contract.contains),
         requires: lines(contract.requires),
       };
@@ -416,11 +418,12 @@ export function getTokens(group) {
   return { kit: data.version, group: group ?? null, tokens };
 }
 
-export function listPatterns() {
+/** Deprecated patterns are skipped unless includeDeprecated is true; get_pattern still returns them. */
+export function listPatterns({ includeDeprecated = false } = {}) {
   const data = load();
   return {
     kit: data.version,
-    patterns: data.patterns.map(({ id, level, description, add }) => ({ id, level, description, add })),
+    patterns: data.patterns.filter((pattern) => includeDeprecated || !isDeprecated(pattern)).map(({ id, level, description, add }) => ({ id, level, description, add })),
   };
 }
 

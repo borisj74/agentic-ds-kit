@@ -165,11 +165,11 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   "integration-settings": "One integration's status and last sync, the sync error with Retry, sync settings, and Disconnect kept away from Save.",
   settings: "A settings nav in two groups (Workspace, You) beside each section, with a scope line under the title; an index page of two lists at 390.",
   onboarding: "Four setup steps (business, plan, billing, review) with progress, a validation error and a creating state.",
-  "insight-stack": "A ranked AI summary card: findings with a change and a Why? panel, a loading state and an all-clear state.",
+  "insight-stack": "Deprecated: stack kit InsightCards in an ordered list; this pattern will be removed in the next minor release. A ranked AI summary card: findings with a change and a Why? panel, a loading state and an all-clear state.",
   "assistant-start": "An assistant's start page: a greeting with the key figures, prompts that send, and the connected apps answers come from.",
   "agent-permissions": "What each agent may do on its own: a waiting request to Grant or Deny, a table of actions and levels with Edit, a switch to stop all agents, and the default for new actions.",
-  "run-detail": "One agent run: a status bar with time and cost, the step trail and trace, and every tool call with Retry on the failed one.",
-  "agent-activity": "What your agents did, by day: filters, Undo before its deadline, and Undone and Final steps.",
+  "run-detail": "Deprecated: use the RunDetail block, which will replace this pattern in the next minor release. One agent run: a status bar with time and cost, the step trail and trace, and every tool call with Retry on the failed one.",
+  "agent-activity": "Deprecated: use the ActivityFeed block with variant=\"agent\", which will replace this pattern in the next minor release. What your agents did, by day: filters, Undo before its deadline, and Undone and Final steps.",
 };
 
 /** Each screen pattern's add command. Docs slugs are the pattern ids. */

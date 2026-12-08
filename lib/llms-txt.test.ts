@@ -59,8 +59,9 @@ describe("llms.txt", () => {
     assert.ok(text.includes("[SettingsPreferencesScreen]"));
   });
 
-  test("every pattern page is listed at /patterns/{id}, and nothing else", () => {
-    const patterns = Object.keys(PATTERN_VIEWS);
+  test("every non-deprecated pattern page is listed at /patterns/{id}, and nothing else", () => {
+    const deprecated = new Set(rows.filter((row) => row.group === "pattern" && !live(row)).map((row) => row.id));
+    const patterns = Object.keys(PATTERN_VIEWS).filter((id) => !deprecated.has(id));
     for (const id of patterns) assert.ok(entryFor(`${SITE}/patterns/${id}`), `missing pattern ${id}`);
     const listed = lines.filter((line) => line.includes(`](${SITE}/patterns/`));
     assert.equal(listed.length, patterns.length);
@@ -70,7 +71,11 @@ describe("llms.txt", () => {
   test("deprecated rows are left out", () => {
     const deprecated = rows.filter((row) => row.group !== "foundation" && !live(row));
     assert.ok(deprecated.length > 0);
-    for (const row of deprecated) assert.ok(!text.includes(`/${row.id})`), `deprecated ${row.id} is listed`);
+    // A pattern id can match a live block's slug (run-detail), so patterns are checked by their /patterns/ URL.
+    for (const row of deprecated) {
+      const url = row.group === "pattern" ? `/patterns/${row.id})` : `/${row.id})`;
+      assert.ok(!text.includes(url), `deprecated ${row.id} is listed`);
+    }
     for (const slug of ["plans"]) assert.ok(!text.includes(`/blocks/${slug})`));
   });
 
