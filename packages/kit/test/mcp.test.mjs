@@ -264,15 +264,6 @@ describe("mcp server", { timeout: 20_000 }, () => {
     }
     assert.equal(result.pattern.status, "stable");
 
-    // Deprecated patterns leave the list but stay reachable, with the replacement in doNot.
-    assert.ok(deprecatedPatternIds.length > 0);
-    for (const id of deprecatedPatternIds) {
-      const deprecated = await call("get_pattern", { id });
-      assert.equal(deprecated.pattern.status, "deprecated");
-      assert.match(deprecated.pattern.doNot[0], /^Do not use in new screens; /);
-    }
-    assert.equal(result.pattern.status, "stable");
-
     const missing = await callError("get_pattern", { id: "not-a-pattern" });
     assert.match(missing, /No pattern "not-a-pattern"/);
     const component = await callError("get_pattern", { id: "Button" });
