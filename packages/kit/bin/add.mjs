@@ -112,6 +112,22 @@ export async function screenEntries() {
   }
 }
 
+/**
+ * The deprecation line for a pattern whose contract is deprecated (contracts/index.json), else
+ * null: the intent's leading "Deprecated: ..." sentence, which names the replacement.
+ */
+export async function deprecationNotice(id) {
+  try {
+    const index = JSON.parse(await readFile(join(pkgRoot, "contracts/index.json"), "utf8"));
+    const entry = index.find((row) => row.group === "pattern" && row.id === id);
+    if (entry?.status !== "deprecated") return null;
+    const lead = /^Deprecated: [^.]*\./.exec(entry.intent ?? "")?.[0];
+    return lead ?? `Deprecated: ${id} will be removed in the next minor release.`;
+  } catch {
+    return null;
+  }
+}
+
 /** Manifests from before recipes have no `kind`: every entry is a pattern. */
 export const kindOf = (entry) => entry.kind ?? "pattern";
 
@@ -189,6 +205,8 @@ export async function addPattern({ cwd, name, dir, force = false, log = console.
     log(`\nNo longer imported (patterns now use plain CSS); delete them once any edits are moved over:`);
     for (const file of stale) log(`  ${rel}/${file}`);
   }
+  const deprecated = await deprecationNotice(pattern.id);
+  if (deprecated) log(`\n${deprecated}`);
   const spec = (await aliasImport(cwd, target)) ?? rel;
   const contracts = pattern.files.filter((f) => f.endsWith(".contract.json")).join(", ");
   const rules =

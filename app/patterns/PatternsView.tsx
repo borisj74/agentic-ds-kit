@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Breadcrumb } from "agentic-ds-kit";
+import { Badge, Breadcrumb } from "agentic-ds-kit";
 import { LayoutsDemo } from "../_components/LayoutsDemo";
 import { PatternPreview } from "../_components/PatternPreview";
 import { RelatedCards } from "../_components/Related";
@@ -10,7 +10,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
 import { patternPrompt } from "@/lib/pattern-prompt";
 import { PATTERN_ITEMS, type PatternSlug } from "@/lib/playground-nav";
-import { PATTERN_CONTRACTS } from "@/lib/pattern-contracts";
+import { PATTERN_CONTRACTS, isDeprecatedPattern } from "@/lib/pattern-contracts";
 import { relatedFor } from "@/lib/related";
 import styles from "./patterns.module.css";
 import playground from "../playground.module.css";
@@ -81,6 +81,13 @@ function ScreenPatternView({
     <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={crumbs} />
+        {isDeprecatedPattern(slug) ? (
+          <div className={`${styles.chips} ${playground.screenTag}`}>
+            <Badge size="sm" tone="warning" appearance="soft">
+              deprecated
+            </Badge>
+          </div>
+        ) : null}
         <h1 className={playground.pageTitle}>{title}</h1>
         <p className={playground.pageLead}>{PATTERN_BLURBS[slug]}</p>
 

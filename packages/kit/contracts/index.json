@@ -1491,20 +1491,20 @@
   },
   {
     "id": "run-detail",
-    "intent": "One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
+    "intent": "Deprecated: use the RunDetail block, which will replace the run-detail pattern in the next minor release. One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
     "group": "pattern",
     "path": "contracts/patterns/run-detail.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add run-detail"
   },
   {
     "id": "agent-activity",
-    "intent": "What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
+    "intent": "Deprecated: use the ActivityFeed block with variant=\"agent\", which will replace the agent-activity pattern in the next minor release. What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
     "group": "pattern",
     "path": "contracts/patterns/agent-activity.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add agent-activity"
@@ -1541,10 +1541,10 @@
   },
   {
     "id": "insight-stack",
-    "intent": "A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
+    "intent": "Deprecated: stack kit InsightCards in an ordered list; the insight-stack pattern will be removed in the next minor release. A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
     "group": "pattern",
     "path": "contracts/patterns/insight-stack.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add insight-stack"

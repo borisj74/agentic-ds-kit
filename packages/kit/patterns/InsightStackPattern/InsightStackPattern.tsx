@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useId, useState, type ComponentPropsWithoutRef } from "react";
 import { ChevronDown, ChevronRight, CircleCheck, Lightbulb } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Count } from "../../ui/Count";
@@ -184,7 +184,13 @@ function LoadingRows() {
   );
 }
 
+/** The deprecation warning prints once per page load, not once per mount. */
+let warnedDeprecated = false;
+
 /**
+ * @deprecated Stack kit InsightCards in an ordered list, most important first. The insight-stack
+ * pattern will be removed in the next minor release.
+ *
  * A ranked AI summary in one card: header (icon, eyebrow, time, X), title and source, then the
  * findings as an ordered list. Each finding has a Why? toggle that opens its confidence Meter and
  * evidence. Loading shows Skeleton rows; no findings is the compact all-clear card.
@@ -210,6 +216,15 @@ export function InsightStackPattern({
   className,
   ...rest
 }: InsightStackPatternProps) {
+  useEffect(() => {
+    if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
+      warnedDeprecated = true;
+      console.warn(
+        "[agentic-ds-kit] The insight-stack pattern is deprecated and will be removed in the next minor release. Stack kit InsightCards in an ordered list: <ol>{insights.map((i) => <li key={i.id}><InsightCard size=\"sm\" title={i.title} description={i.detail} tone={i.tone} /></li>)}</ol>",
+      );
+    }
+  }, []);
+
   const labels = useKitLabels();
   const titleId = useId();
   const sourceId = useId();

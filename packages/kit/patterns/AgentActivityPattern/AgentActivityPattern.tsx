@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActivityFeed, type ActivityAgentEvent } from "../../ui/ActivityFeed";
 import { Alert } from "../../ui/Alert";
 import { AppHeader } from "../../ui/AppHeader";
@@ -107,13 +107,28 @@ function Frame({ topBar, className, children }: { topBar: boolean; className: st
   return topBar ? <div className={className}>{children}</div> : <>{children}</>;
 }
 
+/** The deprecation warning prints once per page load, not once per mount. */
+let warnedDeprecated = false;
+
 /**
+ * @deprecated Use the ActivityFeed block from agentic-ds-kit with variant="agent". The agent-activity
+ * pattern will be removed in the next minor release.
+ *
  * Agent activity page: AppHeader, a PageHeader with Ask, a FilterBar (Agent, Allowed by, App) with the
  * step count, then one Card holding the kit ActivityFeed (variant="agent"): day groups on the rail, Undo
  * with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a Toast
  * confirms it.
  */
 export function AgentActivityPattern({ view = "default", onAsk = noop, viewport = true, topBar = true }: AgentActivityPatternProps) {
+  useEffect(() => {
+    if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
+      warnedDeprecated = true;
+      console.warn(
+        "[agentic-ds-kit] The agent-activity pattern is deprecated and will be removed in the next minor release. Use the ActivityFeed block from agentic-ds-kit with variant=\"agent\".",
+      );
+    }
+  }, []);
+
   const narrow = useNarrow();
   const [filters, setFilters] = useState<Filters>(START[view]);
   const [openId, setOpenId] = useState<string | undefined>();

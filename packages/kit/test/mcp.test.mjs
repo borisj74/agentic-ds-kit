@@ -28,7 +28,8 @@ const componentIds = index
   .filter((entry) => (entry.group === "component" || entry.group === "screen") && entry.status !== "deprecated")
   .map((entry) => entry.id);
 const screenIds = index.filter((entry) => entry.group === "screen").map((entry) => entry.id);
-const patternIds = index.filter((entry) => entry.group === "pattern").map((entry) => entry.id);
+const patternIds = index.filter((entry) => entry.group === "pattern" && entry.status !== "deprecated").map((entry) => entry.id);
+const deprecatedPatternIds = index.filter((entry) => entry.group === "pattern" && entry.status === "deprecated").map((entry) => entry.id);
 
 const TOOLS = [
   "get_component",
@@ -253,6 +254,15 @@ describe("mcp server", { timeout: 20_000 }, () => {
     // A pattern built on another lists it, so an agent knows add copies both.
     const settings = await call("get_pattern", { id: "settings" });
     assert.deepEqual(settings.pattern.requires, ["billing-schedule", "integration-settings"]);
+
+    // Deprecated patterns leave the list but stay reachable, with the replacement in doNot.
+    assert.ok(deprecatedPatternIds.length > 0);
+    for (const id of deprecatedPatternIds) {
+      const deprecated = await call("get_pattern", { id });
+      assert.equal(deprecated.pattern.status, "deprecated");
+      assert.match(deprecated.pattern.doNot[0], /^Do not use in new screens; /);
+    }
+    assert.equal(result.pattern.status, "stable");
 
     const missing = await callError("get_pattern", { id: "not-a-pattern" });
     assert.match(missing, /No pattern "not-a-pattern"/);

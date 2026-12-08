@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "../../ui/AppHeader";
 import { Avatar } from "../../ui/Avatar";
@@ -44,7 +44,13 @@ function useNarrow(): boolean {
 
 const noop = () => {};
 
+/** The deprecation warning prints once per page load, not once per mount. */
+let warnedDeprecated = false;
+
 /**
+ * @deprecated Use the RunDetail block from agentic-ds-kit (calls="all" and trace for this layout). The run-detail
+ * pattern will be removed in the next minor release.
+ *
  * Run detail page: AppHeader, a PageHeader with a Runs breadcrumb and Ask, then the kit RunDetail
  * block with every started step's call (calls="all") and the run trace. One agent, so no AgentTree.
  */
@@ -57,6 +63,15 @@ export function RunDetailPattern({
   onStop = noop,
   viewport = true,
 }: RunDetailPatternProps) {
+  useEffect(() => {
+    if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
+      warnedDeprecated = true;
+      console.warn(
+        "[agentic-ds-kit] The run-detail pattern is deprecated and will be removed in the next minor release. Use the RunDetail block from agentic-ds-kit.",
+      );
+    }
+  }, []);
+
   const narrow = useNarrow();
   const data = RUNS[state];
   const run = narrow ? { ...data.run, headline: data.headlineShort } : data.run;

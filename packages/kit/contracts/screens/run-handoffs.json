@@ -13,7 +13,7 @@
     "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
   ],
   "doNotUseWhen": [
-    "one agent's steps, tool calls and Ask — start from the run-detail pattern (RunDetail)",
+    "one agent's steps, tool calls and Ask — use the RunDetail block",
     "every agent at a glance — AgentOverview",
     "only the lanes inside another page — RunLanes"
   ],

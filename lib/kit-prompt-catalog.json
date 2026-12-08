@@ -15746,7 +15746,7 @@
       "doNotUseWhen": [
         "a live incident with phases and responders — the incident-timeline screen",
         "failed agent runs grouped by cause — FailureClusters",
-        "a ranked list of findings across metrics — the insight-stack pattern",
+        "a ranked list of findings across metrics — stack InsightCards",
         "approve the fix itself — PlanReview or ApprovalCard, after Review fix"
       ],
       "doNot": [
@@ -16519,7 +16519,10 @@
     {
       "id": "run-detail",
       "group": "pattern",
-      "intent": "One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
+      "intent": "Deprecated: use the RunDetail block, which will replace the run-detail pattern in the next minor release. One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
+      "doNot": [
+        "Do not use in new screens; import the RunDetail block from agentic-ds-kit (calls=\"all\" and trace for this layout) inside your page's main"
+      ],
       "must": [
         "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (monitors, step lists, call cards, traces, dialogs)",
         "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
@@ -16534,7 +16537,10 @@
     {
       "id": "agent-activity",
       "group": "pattern",
-      "intent": "What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
+      "intent": "Deprecated: use the ActivityFeed block with variant=\"agent\", which will replace the agent-activity pattern in the next minor release. What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
+      "doNot": [
+        "Do not use in new screens; import the ActivityFeed block from agentic-ds-kit with variant=\"agent\" inside your page's main"
+      ],
       "must": [
         "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (step rows, rails, undo buttons, badges, filter chips, toasts)",
         "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
@@ -16621,7 +16627,7 @@
     {
       "id": "insight-stack",
       "group": "pattern",
-      "intent": "A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
+      "intent": "Deprecated: stack kit InsightCards in an ordered list; the insight-stack pattern will be removed in the next minor release. A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
       "useWhen": [
         "Several AI findings about the same data, ranked, where people want to know why each one is there",
         "A dashboard or home summary that changes daily, with a way to ask about it in Chat"
@@ -16631,6 +16637,9 @@
         "One KPI number — use Scorecard",
         "A list of things a person must act on — use NeedsAttention or AgentInbox",
         "Inline page status — use Alert"
+      ],
+      "doNot": [
+        "Do not use in new screens; stack kit InsightCards, most important first: <ol>{insights.map((i) => <li key={i.id}><InsightCard size=\"sm\" title={i.title} description={i.detail} tone={i.tone} confidence={i.confidence} /></li>)}</ol>"
       ],
       "must": [
         "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (chips, meters, skeletons, buttons, rules)",
@@ -17913,7 +17922,7 @@
         "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
       ],
       "doNotUseWhen": [
-        "one agent's steps, tool calls and Ask — start from the run-detail pattern (RunDetail)",
+        "one agent's steps, tool calls and Ask — use the RunDetail block",
         "every agent at a glance — AgentOverview",
         "only the lanes inside another page — RunLanes"
       ],
