@@ -1,7 +1,3 @@
-.root {
-  animation: redaction-in var(--motion-normal) var(--motion-ease-out);
-}
-
 .body {
   container: redaction / inline-size;
   display: flex;
@@ -10,26 +6,36 @@
   min-width: 0;
 }
 
-.summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .none {
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg-muted);
+}
+
+/* Title row, as AgentSteering builds its header: the title takes the room left and the region Badge
+   sits at the end, centred with it. Same title look as a Card title (14/550). */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-primary);
+}
+
+.region {
+  flex-shrink: 0;
 }
 
 /* Payload: read-only mono text, wraps; no inner scroll so chip tooltips are not clipped */
@@ -104,54 +110,156 @@
   text-underline-offset: var(--space-1);
 }
 
-/* Rules */
+/* Rules: one row per type, Switch first, then label, placeholder and count. One tray on bg-subtle, no dividers. */
 .rules {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.rulesLegend {
-  margin-bottom: var(--space-2);
-  padding: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-}
-
-.ruleList {
+.rulesHead {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rule {
-  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.lockedNote {
-  white-space: nowrap;
+.rulesLegend {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.rulesMeta {
+  flex-shrink: 0;
   font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-1) 0;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-surface-sm);
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  box-sizing: border-box;
+}
+
+.ruleText {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ruleName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Our own label, so a locked rule reads at text-fg (the Switch stays disabled). */
+.ruleLabel {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  cursor: pointer;
+}
+
+.lockIcon {
+  flex-shrink: 0;
+  color: var(--text-fg-subtle);
+}
+
+.lockedReason {
+  min-width: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
 
-.hint {
-  margin: 0;
+.rule:has(:disabled) .ruleLabel {
+  cursor: default;
+}
+
+.sentAs {
+  margin-inline-start: auto;
+  min-width: 0;
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body-sm);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  text-align: end;
+}
+
+.sentWritten {
+  color: var(--status-warning-text);
+}
+
+.ruleCount {
+  flex-shrink: 0;
+  width: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* A placeholder or payload value whose rule just flipped crossfades in. Never on first load. */
+.swap {
+  animation: redaction-fade var(--motion-fast) var(--motion-ease-out);
+}
+
+/* Container queries cannot read var(): 24rem is --layout-drawer-md. Narrow: the placeholder moves under
+   the label and "sent as" drops; a locked reason follows the placeholder. */
+@container redaction (max-width: 24rem) {
+  .ruleText {
+    flex-wrap: wrap;
+    column-gap: var(--space-1);
+    row-gap: 0;
+  }
+
+  .ruleName {
+    flex-basis: 100%;
+  }
+
+  .sentAs {
+    order: 1;
+    margin-inline-start: 0;
+    text-align: start;
+  }
+
+  .sentAsWord {
+    display: none;
+  }
+
+  .lockedReason {
+    order: 2;
+  }
+
+  .lockedReason::before {
+    content: "· " / "";
+  }
 }
 
 /* Kit CardFooter without its divider, edge to edge in the Card body: agent cards have no dividers. The
@@ -162,15 +270,6 @@
   /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
   padding-block: 0 var(--card-spacing);
   border-top: 0;
-}
-
-/* The note takes the room left beside the actions and wraps, so the actions stay on one row. */
-.footerNote {
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
 }
 
 /* Resolved: one line */
@@ -234,17 +333,6 @@
   white-space: nowrap;
 }
 
-@keyframes redaction-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-1));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes redaction-fade {
   from {
     opacity: 0;
@@ -255,8 +343,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root,
-  .resolved {
+  .resolved,
+  .swap {
     animation: none;
   }
 

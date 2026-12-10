@@ -10641,7 +10641,7 @@
         "region": {
           "type": "string",
           "required": false,
-          "note": "Data region of the destination, a Badge (\"EU region\")."
+          "note": "Data region of the destination, a Badge (sm soft neutral) at the end of the title row (\"EU region\")."
         },
         "payload": {
           "type": "string",
@@ -10665,11 +10665,11 @@
             "password",
             "secret"
           ],
-          "note": "Always masked; their Switch is locked on with lockedReason as the hint."
+          "note": "Always masked; their Switch is locked on, with a Lock and lockedReason beside the label."
         },
         "lockedReason": {
           "type": "string",
-          "default": "Secrets always stay masked. They are never sent to a model or outside tool."
+          "default": "Secrets stay masked, always"
         },
         "typeLabels": {
           "type": "object",
@@ -10684,7 +10684,7 @@
         "onSend": {
           "type": "function",
           "required": false,
-          "note": "(maskedPayload) => void. Send, the one solid primary. Masked values are replaced by \"[type]\", or \"[Label •••• tail]\" with keepLast."
+          "note": "(maskedPayload) => void. Send, the one solid primary. Masked values are replaced by their label, \"[Email]\", or \"[Label •••• tail]\" with keepLast."
         },
         "onCancel": {
           "type": "function",
