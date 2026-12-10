@@ -75,7 +75,7 @@ export function AgentInboxDoc() {
       id="agentinbox"
       name="AgentInbox"
       lede="What agents need from you. Not Toast. Not Chat."
-      summary="Filter by type, select a row to open its detail, mark everything read."
+      summary="One request at a time: the item in front shows in full with a pager, the rest wait under Up next. Filter by type, mark everything read."
       preview={
         <AgentInbox
           className={styles.frameFull}
@@ -107,13 +107,19 @@ export function AgentInboxDoc() {
 />`}
       variants={[
         {
-          title: "Unread and read, every type — approval selected",
+          title: "Nothing selected — the first item is in front",
+          about: "With no selectedId the first item shows. The pager steps through the filtered items and calls onSelect; Up next leaves out the item in front.",
+          code: `<AgentInbox items={items} onSelect={select} onFilterChange={setFilter} onMarkAllRead={markAll} onApprove={approve} onDeny={deny} />`,
+          render: <AgentInbox className={styles.frameFull} items={ITEMS} onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onApprove={noop} onDeny={noop} />,
+        },
+        {
+          title: "Unread and read, every type — approval in front",
           about: "Unread rows show the agent name in bold and say unread in text. An approval opens a kit ApprovalCard.",
           code: `<AgentInbox items={items} selectedId="migrate" onSelect={select} onFilterChange={setFilter} onMarkAllRead={markAll} onApprove={approve} onDeny={deny} />`,
           render: <AgentInbox className={styles.frameFull} items={ITEMS} selectedId="migrate" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onApprove={noop} onDeny={noop} />,
         },
         {
-          title: "Recap selected — read",
+          title: "Recap in front — read",
           about: "A recap lists what got done with View diff and Open trail.",
           code: `<AgentInbox … selectedId="billing" onViewDiff={viewDiff} onOpenTrail={openTrail} />`,
           render: <AgentInbox className={styles.frameFull} items={ITEMS} selectedId="billing" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onViewDiff={noop} onOpenTrail={noop} />,
