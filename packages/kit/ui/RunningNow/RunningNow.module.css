@@ -248,6 +248,21 @@
   white-space: nowrap;
 }
 
+/* With Stop: the ghost button's own box already pads its icon, so it sits closer to the clock and to
+   the next agent. Keeps three agents with Stop on one line at 576. */
+.withStops {
+  column-gap: var(--space-1);
+}
+
+/* Its last Stop lines up with the Stop beside a chip (chip padding-inline-end is --space-1 too). */
+.quietRow:has(.withStops) {
+  padding-inline-end: var(--space-1);
+}
+
+.quietCell .stop {
+  margin-inline-start: calc(var(--space-1) * -1);
+}
+
 .quietCell .elapsed {
   color: var(--text-fg-subtle);
 }

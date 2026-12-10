@@ -209,7 +209,7 @@ export function RunningNow({
             {running.length > 0 || hidden > 0 ? (
               <li className={styles.quietRow}>
                 {running.length > 0 ? <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={styles.spinner} aria-hidden="true" /> : null}
-                <ul className={styles.quietList}>
+                <ul className={cx(styles.quietList, onStop && styles.withStops)}>
                   {running.map((item) => (
                     <QuietItem key={item.id} item={item} onSelect={onSelect} onStop={onStop} arrived={arrived} />
                   ))}
