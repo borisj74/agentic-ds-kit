@@ -44,7 +44,7 @@ Call MCP tool `jev_triage` (Claude Code: `mcp__jev__jev_triage`, server in `.mcp
     {
       "id": "uses_only_tokens",
       "type": "check",
-      "question": "In this UI file, every color, type (font family/size/weight/line-height), spacing, and grid value is expressed via kit semantic CSS variables (e.g. var(--text-*), var(--surface-*), var(--type-*), var(--space-*), var(--grid-*)). There are no raw hex/rgb literals, no primitive --color-* ramps used as the styling API, and no raw px/rem in grid-template-columns, gap, max-width, or @media widths when a --grid-* token exists. Lucide icons use strokeWidth ICON_STROKE (1.5, var(--icon-stroke)) or ICON_STROKE_STRONG (2, var(--icon-stroke-strong)) for tiny marks. Chart, Progress, Meter, and PieChart strokes are data lines and are out of scope."
+      "question": "In this UI file, every color, type (font family/size/weight/line-height), spacing, and grid value is expressed via kit semantic CSS variables (e.g. var(--text-*), var(--surface-*), var(--type-*), var(--space-*), var(--grid-*)). There are no raw hex/rgb literals, no primitive --color-* ramps used as the styling API, and no raw px/rem in grid-template-columns, gap, max-width, or @media widths when a --grid-* token exists. Lucide icons use strokeWidth ICON_STROKE (2, var(--icon-stroke)) or ICON_STROKE_STRONG (also 2, var(--icon-stroke-strong)). Chart, Progress, Meter, and PieChart strokes are data lines and are out of scope."
     },
     {
       "id": "token_correctness",
