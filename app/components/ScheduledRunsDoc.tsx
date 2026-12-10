@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ScheduledRuns } from "agentic-ds-kit";
-import type { ScheduledRun } from "agentic-ds-kit";
+import type { ScheduledRun, ScheduledRunsProps } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
@@ -100,7 +100,26 @@ function advance(runs: ScheduledRun[], flight: InFlight, now: number): { runs: S
 /** A fixed clock for the static variants, so their times never drift. */
 const FIXED_NOW = Date.UTC(2026, 11, 3, 8, 56);
 const FIXED = startRuns(FIXED_NOW);
-const noop = () => {};
+
+/**
+ * A variant that starts in its documented runs but keeps its Switches live: the row state comes from
+ * runs, so noop onPause / onResume would pin every Switch. On the fixed clock, a resumed row is back
+ * on schedule an hour from now.
+ */
+function LiveScheduledRuns({ runs: start, now = FIXED_NOW, ...props }: ScheduledRunsProps) {
+  const [runs, setRuns] = useState<ScheduledRun[]>(start);
+  const set = (id: string, change: Partial<ScheduledRun>) =>
+    setRuns((list) => list.map((run) => (run.id === id ? { ...run, ...change } : run)));
+  return (
+    <ScheduledRuns
+      {...props}
+      now={now}
+      runs={runs}
+      onPause={(id) => set(id, { state: "paused", nextRunAt: undefined })}
+      onResume={(id) => set(id, { state: "active", nextRunAt: now + HOUR })}
+    />
+  );
+}
 
 const RUNS_CODE = `runs={[
     { id: "digest", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt, lastRun: { result: "done", at } },
@@ -112,20 +131,18 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     title: "Paused: no next run",
     about: "A paused row's Switch is off, its text is muted, and it says Paused where the next run was. It keeps its last result.",
     code: `<ScheduledRuns runs={[{ id: "sweep", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun }]} onPause={pause} onResume={resume} />`,
-    render: <ScheduledRuns now={FIXED_NOW} runs={FIXED.filter((run) => run.id === "sweep")} onPause={noop} onResume={noop} />,
+    render: <LiveScheduledRuns now={FIXED_NOW} runs={FIXED.filter((run) => run.id === "sweep")} />,
   },
   {
     title: "Failed and skipped",
     about: "The last result is an icon plus a word: a failed run is also said in danger text, a skipped one in quiet text.",
     code: `<ScheduledRuns runs={runs} onPause={pause} onResume={resume} />`,
     render: (
-      <ScheduledRuns
+      <LiveScheduledRuns
         now={FIXED_NOW}
         runs={FIXED.filter((run) => run.id === "scoring" || run.id === "backup").map((run) =>
           run.id === "scoring" ? { ...run, state: "active" as const, nextRunAt: FIXED_NOW + 9 * HOUR + 4 * MINUTE } : run,
         )}
-        onPause={noop}
-        onResume={noop}
       />
     ),
   },
@@ -134,11 +151,9 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     about: "A run in progress says Running… in ShimmerText and shows no next run. When it finishes live, its check or cross draws in. Turning the Switch off stops it.",
     code: `<ScheduledRuns runs={[{ ...run, state: "running" }]} onPause={pause} onResume={resume} />`,
     render: (
-      <ScheduledRuns
+      <LiveScheduledRuns
         now={FIXED_NOW}
         runs={[{ ...FIXED[1], state: "running" }]}
-        onPause={noop}
-        onResume={noop}
       />
     ),
   },
