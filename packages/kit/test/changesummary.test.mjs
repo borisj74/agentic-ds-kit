@@ -81,3 +81,28 @@ describe("ChangeSummary", () => {
     assert.ok(!html.includes("Ask in Chat"));
   });
 });
+
+
+describe("ChangeSummary row delta", () => {
+  test("each change is a kit Delta level with the label, toned by sentiment, never by direction", () => {
+    const html = render();
+    // Delta sits on the label line, inside the aria-hidden visual row.
+    assert.match(html, /_labelLine_[^"]*"><span class="_label_[^"]*">MRR<\/span><span[^>]*_delta_[^>]*>/);
+    // Up and good is success; up and bad is danger; down and good stays success; no sentiment is neutral.
+    const toneOf = (value) => {
+      const at = html.indexOf(`>${value}</span>`);
+      const open = html.lastIndexOf('<span class="_delta_', at);
+      return html.slice(open, html.indexOf(">", open));
+    };
+    assert.match(toneOf("+10.9%"), /_success_/);
+    assert.match(toneOf("+2.4 pt"), /_danger_/);
+    assert.match(toneOf("−0.5 pt"), /_success_/);
+    assert.match(toneOf("0 pt"), /_neutral_/);
+  });
+
+  test("no header icon; the spoken sentence is unchanged", () => {
+    const html = render({ summary: "A strong month." });
+    assert.ok(!html.includes("lucide-trending-up"));
+    assert.match(html, /MRR up \+10\.9%, good\. \$372\.1k to \$412\.6k\. Upgrades from Growth to Scale\./);
+  });
+});

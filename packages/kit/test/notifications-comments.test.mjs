@@ -72,6 +72,25 @@ describe("NotificationStack", () => {
     assert.doesNotMatch(html, /<button[^>]*>(?:(?!<\/button>).)*<button/s);
   });
 
+  test("first render: no footer hairline, read rows keep the marker slot without the unread fill", () => {
+    const html = render(h(NotificationStack, { inline: true, items: ITEMS, onItemClick: noop, onMarkAll: noop, onViewAll: noop }));
+    assert.match(html, /<footer class="_footer_[^"]*"/);
+    assert.doesNotMatch(html, /_footerDivided_/, "the hairline shows only once the list scrolls");
+    assert.equal((html.match(/_marker_/g) ?? []).length, 3, "every row keeps its 12px marker slot");
+    assert.equal((html.match(/_markerUnread_/g) ?? []).length, 2);
+  });
+
+  test("CSS: the bell panel caps at 32rem and scrolls under fixed header and footer; times fit their content", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/NotificationStack/NotificationStack.module.css", import.meta.url), "utf8");
+    assert.match(css, /--notifications-max-height: 32rem;/);
+    assert.match(css, /\.popoverPanel \.panel \{[^}]*max-height: var\(--notifications-max-height\);/);
+    assert.match(css, /\.body \{[^}]*min-height: 0;[^}]*overflow-y: auto;/);
+    assert.match(css, /\.footerDivided \{\s*border-block-start-color: var\(--border-faint\);/);
+    assert.match(css, /\.marker \{[^}]*border: var\(--border-width-thin\) solid transparent;/);
+    assert.match(css, /\.time \{[^}]*min-width: var\(--space-10\);[^}]*white-space: nowrap;/);
+  });
+
   test("the bell is named with the unread count", () => {
     const html = render(h(NotificationStack, { items: ITEMS }));
     assert.match(html, /aria-label="Notifications, 2 unread"/);

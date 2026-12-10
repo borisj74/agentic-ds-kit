@@ -1,16 +1,17 @@
 "use client";
 
 import { useId } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, TrendingUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
+import { Delta, type DeltaTone } from "../Delta";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { LoadError } from "../LoadError";
 import { cx } from "../shared/cx";
-import type { ChangeItem, ChangeSummaryProps } from "./ChangeSummary.types";
+import type { ChangeItem, ChangeSentiment, ChangeSummaryProps } from "./ChangeSummary.types";
 import { groupBySentiment } from "./changeSummary.logic";
 import styles from "./ChangeSummary.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -18,6 +19,8 @@ import { nisthaAttr } from "../shared/inspect";
 export type { ChangeSummaryProps, ChangeItem, ChangeDirection, ChangeSentiment, ChangeGroupBy } from "./ChangeSummary.types";
 
 const DIRECTION_WORD = { up: "up", down: "down", flat: "unchanged" } as const;
+/** Colour follows the sentiment set per metric, never the direction: churn going down stays green. */
+const SENTIMENT_TONE: Record<ChangeSentiment, DeltaTone> = { good: "success", bad: "danger", neutral: "neutral" };
 /**
  * A compact "what moved" card for a period: each metric shows before → after and a delta. Good and bad
  * are set per metric, and direction and sentiment are always spelled out, never colour alone. An optional
@@ -50,7 +53,6 @@ export function ChangeSummary({
   return (
     <section {...rest} {...nisthaAttr("changesummary", rest)} ref={ref} className={cx(styles.card, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
       <header className={styles.header}>
-        <TrendingUp size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.headerIcon} />
         <h3 id={titleId} className={styles.title}>
           {title}
         </h3>
@@ -129,14 +131,16 @@ export function ChangeSummary({
 
 function Row({ item }: { item: ChangeItem }) {
   const sentiment = item.sentiment ?? "neutral";
-  const Arrow = item.direction === "up" ? ArrowUp : item.direction === "down" ? ArrowDown : ArrowRight;
   const why = item.why ? ` ${item.why}.` : "";
   const spoken = `${item.label} ${DIRECTION_WORD[item.direction]} ${item.delta}, ${sentiment}. ${item.before} to ${item.after}.${why}`;
   return (
     <li className={styles.row}>
       <span className={styles.srOnly}>{spoken}</span>
       <span className={styles.main} aria-hidden="true">
-        <span className={styles.label}>{item.label}</span>
+        <span className={styles.labelLine}>
+          <span className={styles.label}>{item.label}</span>
+          <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="md" className={styles.delta} />
+        </span>
         <span className={styles.values}>
           <span className={styles.before}>{item.before}</span>
           <ArrowRight size={12} strokeWidth={ICON_STROKE} className={cx(styles.valuesArrow, styles.metaIcon)} />
@@ -144,10 +148,6 @@ function Row({ item }: { item: ChangeItem }) {
           <span className={styles.sentiment}>· {sentiment}</span>
         </span>
         {item.why ? <span className={styles.why}>{item.why}</span> : null}
-      </span>
-      <span className={cx(styles.delta, styles[`delta_${sentiment}`])} aria-hidden="true">
-        <Arrow size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
-        {item.delta}
       </span>
     </li>
   );

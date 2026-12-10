@@ -21,11 +21,6 @@
   gap: var(--space-2);
 }
 
-.headerIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
-}
-
 .title {
   flex: 1 1 0;
   min-width: 0;
@@ -49,7 +44,7 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
-  color: var(--text-fg-muted);
+  color: var(--text-fg);
 }
 
 .group {
@@ -102,7 +97,17 @@
   min-width: 0;
 }
 
+/* The label and its kit Delta share one 20px line: label on the left, the change on the right. */
+.labelLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .label {
+  min-width: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
@@ -145,27 +150,7 @@
 }
 
 .delta {
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.delta_good {
-  color: var(--status-success-text);
-}
-
-.delta_bad {
-  color: var(--status-danger-text);
-}
-
-.delta_neutral {
-  color: var(--text-fg-muted);
 }
 
 /* Kit CardFooter without its divider, inside the card's padding: Ask in Chat on the left, View all on the right.

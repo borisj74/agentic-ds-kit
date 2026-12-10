@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -176,6 +176,18 @@ function Panel({
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const arrived = useArrivals(items.map((item) => item.id));
   useArrivalGlide(bodyRef, arrived);
+  // The list scrolls under a fixed header and footer; a hairline tops the footer only while it scrolls.
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || typeof ResizeObserver === "undefined") return undefined;
+    const update = () => setScrolls(body.scrollHeight > body.clientHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(body);
+    for (const child of Array.from(body.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [items, loading, error]);
   const ready = !loading && !error;
   const canMarkAll = Boolean(onMarkAll) && unread > 0 && ready;
   const markAll = () => {
@@ -248,7 +260,7 @@ function Panel({
       </div>
 
       {onViewAll && !sheet ? (
-        <footer className={styles.footer}>
+        <footer className={cx(styles.footer, scrolls && styles.footerDivided)}>
           <ViewAll onViewAll={onViewAll} />
         </footer>
       ) : null}

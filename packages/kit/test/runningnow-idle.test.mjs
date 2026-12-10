@@ -52,17 +52,27 @@ describe("RunningNow idleText", () => {
   });
 });
 
-describe("RunningNow item without activity", () => {
-  test("waiting or failed with no activity: no empty .sub line, the word stays for screen readers", () => {
-    for (const status of ["waiting", "failed"]) {
+describe("RunningNow status word", () => {
+  test("waiting or failed with no activity: the visible word alone takes the sub line", () => {
+    for (const [status, word] of [["waiting", "Needs you"], ["failed", "Failed"]]) {
       const out = html({ layout: "stack", items: [{ id: "m", name: "Migrate DB", status, elapsed: "00:31" }] });
-      assert.doesNotMatch(out, /class="_sub_/, `${status}: no sub line`);
-      assert.match(out, /_srOnly_[^>]*>(Needs you|Failed), </, `${status}: word kept for screen readers`);
+      assert.match(out, new RegExp(`class="_sub_[^"]*"><span class="_status_[^"]*">${word}<span class="_srOnly_[^"]*">, </span></span></span>`), `${status}: visible word`);
+      assert.doesNotMatch(out, /_activity_/, `${status}: no empty activity`);
+      assert.doesNotMatch(out, / ·</, `${status}: no separator without activity`);
     }
   });
 
-  test("with activity the word and the activity share the sub line", () => {
+  test("with activity the visible word and a dot come before the activity", () => {
     const out = html({ layout: "stack", items: [{ id: "m", name: "Migrate DB", status: "waiting", activity: "waiting for OK" }] });
-    assert.match(out, /class="_sub_[^"]*"><span class="_srOnly_[^"]*">Needs you, <\/span><span class="_activity_[^"]*">waiting for OK</);
+    assert.match(out, /class="_status_[^"]*">Needs you<span aria-hidden="true"> ·<\/span><span class="_srOnly_[^"]*">, <\/span><\/span><span class="_activity_[^"]*">waiting for OK</);
+    const failed = html({ layout: "row", items: [{ id: "f", name: "Flaky test hunt", status: "failed", activity: "3 tests failed" }] });
+    assert.match(failed, /_status_[^"]*">Failed<span aria-hidden="true"> ·</);
+  });
+
+  test("running keeps its word for screen readers only and has no sub line without activity", () => {
+    const out = html({ layout: "stack", items: [{ id: "r", name: "Docs sweep", status: "running" }] });
+    assert.doesNotMatch(out, /_status_/);
+    assert.doesNotMatch(out, /class="_sub_/);
+    assert.match(out, /_srOnly_[^>]*>, Running</);
   });
 });
