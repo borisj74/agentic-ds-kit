@@ -12,6 +12,32 @@
   color: var(--text-fg-muted);
 }
 
+/* Title row, as AgentSteering builds its header: the title takes the room left and the region Badge
+   sits at the end, centred with it. Same title look as a Card title (14/550). */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-primary);
+}
+
+.region {
+  flex-shrink: 0;
+}
+
 /* Payload: read-only mono text, wraps; no inner scroll so chip tooltips are not clipped */
 .payloadWrap {
   display: flex;

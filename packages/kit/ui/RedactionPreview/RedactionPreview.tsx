@@ -191,21 +191,23 @@ export function RedactionPreview({
       {...rest}
       {...nisthaAttr("redactionpreview", rest)}
       ref={ref}
-      title={`Sending to ${destination}`}
       size="sm"
-      badgePlacement="end"
-      badge={
-        region ? (
-          <Badge tone="neutral" appearance="soft" size="sm">
-            {`${region} region`}
-          </Badge>
-        ) : undefined
-      }
+      aria-label={`Sending to ${destination}`}
       className={cx(styles.root, className)}
       onFocusCapture={focus.onFocusCapture}
       onBlurCapture={focus.onBlurCapture}
     >
       <div className={styles.body}>
+        {/* Title row as AgentSteering builds it: the title grows, the region Badge sits at the end. */}
+        <header className={styles.header}>
+          <h2 id={`${base}-title`} className={styles.title}>{`Sending to ${destination}`}</h2>
+          {region ? (
+            <Badge tone="neutral" appearance="soft" size="sm" className={styles.region}>
+              {`${region} region`}
+            </Badge>
+          ) : null}
+        </header>
+
         {counts.length > 0 ? (
           <div className={styles.rules} role="group" aria-labelledby={`${base}-rules`}>
             <div className={styles.rulesHead}>

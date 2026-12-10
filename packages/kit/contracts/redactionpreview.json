@@ -30,7 +30,7 @@
     "region": {
       "type": "string",
       "required": false,
-      "note": "Data region of the destination, a Badge at the end of the title row (\"EU region\")."
+      "note": "Data region of the destination, a Badge (sm soft neutral) at the end of the title row (\"EU region\")."
     },
     "payload": {
       "type": "string",
@@ -148,7 +148,7 @@
   "a11y": {
     "element": "article",
     "requirements": [
-      "the Card is aria-labelledby \"Sending to <destination>\"",
+      "the Card is named \"Sending to <destination>\", the same words as its h2 title",
       "masked spans are buttons named \"masked <type>\"; a Tooltip gives the type and aria-pressed tracks Reveal, which shows the value to the viewer only",
       "unmasked spans carry hidden \"unmasked <type>:\" text, never colour alone",
       "each mask rule is a labelled Switch; locked Switches are disabled and described by the reason",

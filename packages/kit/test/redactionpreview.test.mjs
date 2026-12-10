@@ -97,12 +97,12 @@ describe("RedactionPreview logic", () => {
 describe("RedactionPreview render", () => {
   test("a labelled Card: region Badge in the header, rules before the text, then Send", () => {
     const html = render({ onSend() {}, onCancel() {} });
-    assert.match(html, /<article[^>]*aria-labelledby="[^"]+"[^>]*>.*<h2[^>]*>Sending to Claude<\/h2>/s);
+    assert.match(html, /<article[^>]*aria-label="Sending to Claude"[^>]*>.*<h2[^>]*>Sending to Claude<\/h2>/s);
     for (const text of ["EU region", "Email", "API key", "Found in this message", "3 of 3 masked", "sent as ", "[Email]", "What Claude receives", "Send", "Cancel"]) {
       assert.ok(html.includes(text), text);
     }
     assert.ok(html.indexOf("EU region") < html.indexOf("Found in this message"), "region sits in the header");
-    assert.match(html, /_titleRow_[^"]*"><h2[^>]*>Sending to Claude<\/h2><div class="[^"]*_badge_[^"]*"><span[^>]*_soft_[^>]*>.*?EU region/s, "Badge sm soft at the end of the title row");
+    assert.match(html, /<header class="[^"]*_header_[^"]*"><h2[^>]*>Sending to Claude<\/h2><span[^>]*_soft_[^>]*_neutral_[^>]*_sm_[^>]*>.*?EU region/s, "title row: h2, then Badge sm soft neutral at the end");
     assert.ok(html.indexOf("Found in this message") < html.indexOf("What Claude receives"), "rules come before the text");
     for (const gone of ["Mask before sending", "Locked on", "Sensitive values found", "values masked"]) {
       assert.ok(!html.includes(gone), gone);

@@ -5,8 +5,6 @@ import type { KitLinkComponent } from "../shared/link";
 
 export type CardSize = "sm" | "md";
 
-export type CardBadgePlacement = "below" | "end";
-
 /** Heading element for the title. Visual size never changes. */
 export type CardHeadingLevel = 1 | 2 | 3 | 4;
 
@@ -52,11 +50,6 @@ export interface CardProps extends Omit<ComponentPropsWithoutRef<"article">, Car
   icon?: KitIcon;
   /** A kit Badge right under the title, 4 below it, such as a connection status. */
   badge?: ReactNode;
-  /**
-   * Where `badge` sits: "below" the title (default) or at the "end" of the title row, centred with the
-   * title, 8 after it, while the title takes the room left.
-   */
-  badgePlacement?: CardBadgePlacement;
   /** Header row: short grey label, e.g. "Analytics". Your copy, not a heading. */
   eyebrow?: string;
   /** Header row: timestamp on the right, e.g. "12:04". Tabular numbers. */
