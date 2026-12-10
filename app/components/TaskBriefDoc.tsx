@@ -77,7 +77,8 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Filled — goal, three checks, limits",
-    about: "Limits are optional and stack on phones. Tools limit what the agent may call; the check-in level is a kit AutonomyDial.",
+    about:
+      "Goal and checks lead. Limits, tools, model and the check-in level fold into one Collapsible, Limits and access, whose closed row reads the limits back (\"$5.00 · 30 min · 40 steps · 2 tools\", or \"No limits\"). Open it to edit: limits three to a row, tools and model two to a row, stacked in a narrow card; the check-in level is a flush kit AutonomyDial.",
     code: `<TaskBrief value={brief} onChange={setBrief} tools={tools} models={models} onStart={start} onSaveDraft={save} />`,
     render: <Controlled initial={FILLED} />,
   },

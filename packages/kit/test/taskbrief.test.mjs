@@ -91,6 +91,14 @@ describe("TaskBrief logic", () => {
     assert.equal(logic.foldSummary(filled, "EUR"), "2 checks · €5 cap · 30 min · 40 steps");
   });
 
+  test("the Limits and access read-back: caps with their decimals, tools, or No limits", () => {
+    assert.equal(logic.accessSummary(filled), "$5.00 · 30 min · 40 steps · 1 tool");
+    assert.equal(logic.accessSummary({ ...filled, tools: ["a", "b"] }), "$5.00 · 30 min · 40 steps · 2 tools");
+    assert.equal(logic.accessSummary({ goal: "x", criteria: ["a"] }), "No limits");
+    assert.equal(logic.accessSummary({ goal: "x", criteria: ["a"], maxSteps: 1 }), "1 step");
+    assert.equal(logic.formatCap(5, "EUR"), "€5.00");
+  });
+
   test("rows add up to eight and one always stays", () => {
     assert.equal(logic.addCriterion(Array(8).fill("a")).length, 8);
     assert.deepEqual(logic.addCriterion(["a"]), ["a", ""]);
@@ -107,6 +115,22 @@ describe("TaskBrief render", () => {
     }
     assert.match(html, /aria-label="Check 1"/);
     assert.match(html, /aria-label="Remove check 1"/);
+  });
+
+  test("goal and checks lead; everything optional folds into a closed Collapsible", () => {
+    const html = render({ onStart() {} });
+    assert.ok(!html.includes("One sentence on what the agent should do."), "no Goal hint");
+    assert.match(html, /<textarea[^>]*rows="2"/);
+    assert.ok(html.includes("The agent is done when every check passes"));
+    assert.match(html, />3 of 8</);
+    assert.match(html, /aria-expanded="false"[^>]*>.*Limits and access · \$5\.00 · 30 min · 40 steps · 1 tool/s);
+    assert.match(html, /role="group" aria-label="Limits"/);
+    assert.ok(html.indexOf("Limits and access") < html.indexOf("Spend cap"));
+    assert.ok(html.indexOf("Done when") < html.indexOf("Limits and access"));
+  });
+
+  test("nothing set reads No limits", () => {
+    assert.ok(render({ value: { goal: "", criteria: [""] }, tools: [] }).includes("Limits and access · No limits"));
   });
 
   test("Start is the one solid primary and waits for a goal and a check", () => {
