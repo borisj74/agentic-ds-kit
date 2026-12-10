@@ -6,7 +6,8 @@
   "useWhen": [
     "set an agent's autonomy level in settings or before a run",
     "show a policy-locked autonomy level and why",
-    "save a new level with a visible saving state"
+    "save a new level with a visible saving state",
+    "inside another framed container (Collapsible, Card): surface=\"flush\""
   ],
   "doNotUseWhen": [
     "a numeric value on a range — Slider",
@@ -71,6 +72,15 @@
         "md"
       ],
       "default": "md"
+    },
+    "surface": {
+      "type": "enum",
+      "values": [
+        "card",
+        "flush"
+      ],
+      "default": "card",
+      "note": "card has its own frame. flush drops the border, background and padding, for use inside another framed container (Collapsible, Card)."
     }
   },
   "passthrough": {
@@ -110,6 +120,7 @@
     "Do not invent a local AutonomyDial, AutonomySlider, or TrustLevel picker",
     "Do not use a Slider for autonomy stops",
     "Do not add a Save primary Button",
+    "Do not use surface=\"flush\" on its own; it needs a framed container around it",
     "Do not use raw hex"
   ],
   "snippet": "<AutonomyDial value={level} onValueChange={setLevel} appliesTo=\"Research agent · acme/ledger\" />"

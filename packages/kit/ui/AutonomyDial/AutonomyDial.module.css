@@ -16,6 +16,15 @@
   font-family: var(--font-sans);
 }
 
+/* Flush: no frame of its own, for use inside another framed container (Collapsible, Card). */
+.flush {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

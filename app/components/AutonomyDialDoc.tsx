@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AutonomyDial, type AutonomyStop } from "agentic-ds-kit";
+import { AutonomyDial, Collapsible, type AutonomyStop } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import styles from "./ComponentDoc.module.css";
 
@@ -111,6 +111,21 @@ export function AutonomyDialDoc() {
           about: "saving shows a spinner and Saving… on the meta line.",
           code: `<AutonomyDial value="tell" saving />`,
           render: <AutonomyDial className={styles.frameMd} value="tell" appliesTo={APPLIES} saving />,
+        },
+        {
+          title: "Flush — inside another frame",
+          about:
+            "surface=\"flush\" drops the dial's own border, background and padding so it sits inside a Collapsible or Card without a box in a box. Never use flush on its own.",
+          code: `<Collapsible trigger="Limits and access" defaultOpen>
+  <AutonomyDial surface="flush" size="sm" label="Check-in level" />
+</Collapsible>`,
+          render: (
+            <div className={styles.frameMd}>
+              <Collapsible trigger="Limits and access" defaultOpen>
+                <AutonomyDial surface="flush" size="sm" label="Check-in level" />
+              </Collapsible>
+            </div>
+          ),
         },
       ]}
     />

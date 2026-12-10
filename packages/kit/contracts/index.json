@@ -1200,7 +1200,7 @@
   },
   {
     "id": "taskbrief",
-    "intent": "The brief a person hands an agent before it plans: a goal, one-line \"done when\" checks, optional spend, time and step limits, allowed tools, model and check-in level. Start, then one line.",
+    "intent": "The brief a person hands an agent before it plans: a goal and one-line \"done when\" checks up top; spend, time and step limits, allowed tools, model and check-in level folded into one Collapsible that reads the limits back. Start, then one line.",
     "group": "component",
     "path": "contracts/taskbrief.json",
     "status": "stable",

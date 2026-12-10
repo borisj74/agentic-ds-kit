@@ -8,6 +8,7 @@ import { AutonomyDial, AUTONOMY_STOPS } from "../AutonomyDial";
 import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
 import { Card } from "../Card";
+import { Collapsible } from "../Collapsible";
 import { CurrencyInput } from "../CurrencyInput";
 import { Field } from "../Field";
 import { FieldSet } from "../FieldSet";
@@ -22,6 +23,7 @@ import { useResolvedFocus } from "../shared/useResolvedFocus";
 import { nisthaAttr } from "../shared/inspect";
 import {
   MAX_CRITERIA,
+  accessSummary,
   addCriterion,
   canStart,
   filledCriteria,
@@ -110,10 +112,10 @@ export function TaskBrief({
       onBlurCapture={focus.onBlurCapture}
     >
       <div className={styles.form}>
-        <Field label="Goal" htmlFor={ids.goal} hint="One sentence on what the agent should do." error={goalError}>
+        <Field label="Goal" htmlFor={ids.goal} error={goalError}>
           <Textarea
             id={ids.goal}
-            rows={3}
+            rows={2}
             required
             aria-required="true"
             disabled={busy}
@@ -124,7 +126,7 @@ export function TaskBrief({
           />
         </Field>
 
-        <FieldSet legend="Done when" description={`One line per check, up to ${MAX_CRITERIA}. The agent is done when every check passes.`}>
+        <FieldSet legend="Done when" description="The agent is done when every check passes">
           <ol className={styles.criteria}>
             {criteria.map((line, index) => (
               <li key={index} className={styles.criterion}>
@@ -160,7 +162,7 @@ export function TaskBrief({
               {criteriaError}
             </p>
           ) : null}
-          <div>
+          <div className={styles.addRow}>
             <Button
               appearance="ghost"
               mode="neutral"
@@ -171,73 +173,82 @@ export function TaskBrief({
             >
               Add check
             </Button>
+            <span className={styles.count}>
+              {criteria.length} of {MAX_CRITERIA}
+            </span>
           </div>
         </FieldSet>
 
-        <FieldSet legend="Limits" description="Optional. The agent stops when it reaches one.">
-          <div className={styles.limits}>
-            <Field label="Spend cap" htmlFor={ids.spend}>
-              <CurrencyInput
-                id={ids.spend}
-                currency={currency}
-                locale={locale}
-                min={0}
-                disabled={busy}
-                placeholder="No cap"
-                value={value.spendCap ?? null}
-                onChange={(spendCap) => patch({ spendCap })}
-              />
-            </Field>
-            <Field label="Minutes" htmlFor={ids.minutes}>
-              <NumberInput
-                id={ids.minutes}
-                min={1}
-                locale={locale}
-                disabled={busy}
-                placeholder="No limit"
-                value={value.minutes ?? null}
-                onChange={(minutes) => patch({ minutes })}
-              />
-            </Field>
-            <Field label="Max steps" htmlFor={ids.steps}>
-              <NumberInput
-                id={ids.steps}
-                min={1}
-                locale={locale}
-                disabled={busy}
-                placeholder="No limit"
-                value={value.maxSteps ?? null}
-                onChange={(maxSteps) => patch({ maxSteps })}
-              />
-            </Field>
-          </div>
-        </FieldSet>
+        <Collapsible trigger={`Limits and access · ${accessSummary(value, currency, locale)}`}>
+          <div className={styles.access}>
+            <div className={styles.limits} role="group" aria-label="Limits">
+              <Field label="Spend cap" htmlFor={ids.spend}>
+                <CurrencyInput
+                  id={ids.spend}
+                  currency={currency}
+                  locale={locale}
+                  min={0}
+                  disabled={busy}
+                  placeholder="No cap"
+                  value={value.spendCap ?? null}
+                  onChange={(spendCap) => patch({ spendCap })}
+                />
+              </Field>
+              <Field label="Minutes" htmlFor={ids.minutes}>
+                <NumberInput
+                  id={ids.minutes}
+                  min={1}
+                  locale={locale}
+                  disabled={busy}
+                  placeholder="No limit"
+                  value={value.minutes ?? null}
+                  onChange={(minutes) => patch({ minutes })}
+                />
+              </Field>
+              <Field label="Max steps" htmlFor={ids.steps}>
+                <NumberInput
+                  id={ids.steps}
+                  min={1}
+                  locale={locale}
+                  disabled={busy}
+                  placeholder="No limit"
+                  value={value.maxSteps ?? null}
+                  onChange={(maxSteps) => patch({ maxSteps })}
+                />
+              </Field>
+            </div>
 
-        {tools.length > 0 ? (
-          <Field label="Tools" htmlFor={ids.tools} hint="The agent can use only these.">
-            <MultiSelect
-              id={ids.tools}
-              options={tools}
+            {tools.length > 0 || (models && models.length > 0) ? (
+              <div className={styles.pair}>
+                {tools.length > 0 ? (
+                  <Field label="Tools" htmlFor={ids.tools}>
+                    <MultiSelect
+                      id={ids.tools}
+                      options={tools}
+                      disabled={busy}
+                      placeholder="Choose tools"
+                      value={value.tools ?? []}
+                      onChange={(next) => patch({ tools: next })}
+                    />
+                  </Field>
+                ) : null}
+                {models && models.length > 0 ? (
+                  <ModelPicker label="Model" models={models} value={value.model} onValueChange={(model) => patch({ model })} />
+                ) : null}
+              </div>
+            ) : null}
+
+            <AutonomyDial
+              label="Check-in level"
+              size="sm"
+              surface="flush"
+              options={autonomyOptions}
+              value={value.autonomy ?? autonomyOptions[0]?.id}
               disabled={busy}
-              placeholder="Choose tools"
-              value={value.tools ?? []}
-              onChange={(next) => patch({ tools: next })}
+              onValueChange={(autonomy) => patch({ autonomy })}
             />
-          </Field>
-        ) : null}
-
-        {models && models.length > 0 ? (
-          <ModelPicker label="Model" models={models} value={value.model} onValueChange={(model) => patch({ model })} />
-        ) : null}
-
-        <AutonomyDial
-          label="Check-in level"
-          size="sm"
-          options={autonomyOptions}
-          value={value.autonomy ?? autonomyOptions[0]?.id}
-          disabled={busy}
-          onValueChange={(autonomy) => patch({ autonomy })}
-        />
+          </div>
+        </Collapsible>
 
         {status === "error" ? <Alert variant="danger">{errorMessage}</Alert> : null}
 
