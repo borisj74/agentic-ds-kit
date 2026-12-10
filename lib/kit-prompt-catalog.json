@@ -13676,7 +13676,7 @@
         "threads": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, preview, count, resolved?, updatedAt, context? }[]. context names the record (e.g. \"INV-1842 · Northwind\") and leads the open thread's meta line: \"INV-1842 · 3 comments · Open\". Use one date format for updatedAt, e.g. \"Nov 20, 10:26\"."
+          "note": "{ id, title, preview, count, resolved?, updatedAt, context?, anchor?, lastAuthor?, participants? }[]. context names the record (e.g. \"INV-1842 · Northwind\") and leads the open thread's meta line: \"INV-1842 · 3 comments\". anchor is where the thread is pinned (\"Line 2\", \"Invoice\"), in mono before the title. lastAuthor { name, initials?, avatarSrc? } leads the row with an Avatar, the name and the time; participants (same shape) show as an AvatarGroup beside the count. Without them the row is title, preview and \"3 comments · time\". Use one date format for updatedAt, e.g. \"Nov 20, 10:26\"."
         },
         "open": {
           "type": "boolean",
@@ -13712,6 +13712,21 @@
           "type": "function",
           "required": false
         },
+        "sort": {
+          "type": "enum",
+          "values": [
+            "newest",
+            "oldest",
+            "document"
+          ],
+          "default": "newest",
+          "note": "Controlled order, checked in the sort menu (\"document\" reads Invoice order). The panel does not reorder threads: pass them already sorted."
+        },
+        "onSortChange": {
+          "type": "function",
+          "required": false,
+          "note": "(sort) => void. Shows the icon-only sort menu (kit DropdownMenu, ListFilter, \"Sort threads\") beside the filter; without it there is no menu."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -13720,7 +13735,7 @@
         "composer": {
           "type": "ReactNode",
           "required": false,
-          "note": "Shown under the list, e.g. a page-level CommentThread."
+          "note": "Shown under the list: a page-level comment, usually a CommentThread with comments={[]} and emptyTitle=\"\" so only its composer shows (your Avatar, the field, Send)."
         },
         "label": {
           "type": "string",

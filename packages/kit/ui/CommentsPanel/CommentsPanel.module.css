@@ -36,25 +36,12 @@
   border-block-end: var(--border-width-thin) solid var(--border-faint);
 }
 
-.inlineHeaderIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
-}
-
 .inlineTitle {
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
-}
-
-.inlineCount {
-  /* Same caption as NotificationStack's "3 unread", so both panel headers read alike. */
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-fg-muted);
 }
 
 .spacer {
@@ -88,6 +75,19 @@
   list-style: none;
 }
 
+/* Filter on the start, the icon-only sort menu on the end. */
+.listBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Rows are split by a hairline inside the row padding, never after the last one. */
+.row + .row {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
 .thread {
   display: flex;
   align-items: flex-start;
@@ -113,36 +113,84 @@
   outline-offset: calc(var(--border-focus-width) * -1);
 }
 
+.threadAvatar {
+  flex-shrink: 0;
+  /* Kit Avatar centres itself; on a row it sits beside the name line. */
+  align-self: flex-start;
+}
+
 .threadText {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: var(--space-stack-2xs);
+  gap: var(--space-1);
   min-width: 0;
   /* The one-line preview must not set the panel's minimum width (it overflowed at 375px);
      it truncates with an ellipsis instead. */
   contain: inline-size;
 }
 
-.threadTitle {
+.threadHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.threadAuthor {
+  overflow: hidden;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Where, what and the latest words, as one wrapping paragraph. */
+.threadBody,
+.threadLine {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+/* B's margin mark: the line the thread is pinned to, in mono before the title. */
+.threadAnchor {
+  margin-inline-end: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  color: var(--text-fg-muted);
+}
+
+.threadTitle {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   color: var(--text-fg);
 }
 
 .threadPreview {
   overflow: hidden;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
   color: var(--text-fg-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.threadCount {
+.threadFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.threadMeta {
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--text-fg-subtle);
 }
 
@@ -150,8 +198,13 @@
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
+}
+
+/* A thread that arrives while the panel is open rises in once. */
+.arrived {
+  animation: rowIn var(--motion-duration-200) var(--motion-ease-out);
 }
 
 .detailBar {
@@ -210,6 +263,17 @@
 }
 
 /* "Thread list ↔ thread crossfade." */
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes viewIn {
   from {
     opacity: 0;
@@ -222,7 +286,8 @@
 @media (prefers-reduced-motion: reduce) {
   .listView,
   .emptyWrap,
-  .detail {
+  .detail,
+  .arrived {
     animation: none;
   }
 
