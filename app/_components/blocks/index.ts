@@ -13,8 +13,8 @@ import { EvalSuiteDemo } from "./EvalSuiteDemo";
 import { FailureClustersDemo } from "./FailureClustersDemo";
 import { AnomalyDetailDemo } from "./AnomalyDetailDemo";
 
-/** The live demo each block's preview frame renders, by docs slug. */
-export const BLOCK_DEMOS: Record<string, ComponentType> = {
+/** The live demo each block's preview frame renders, by docs slug. `example` picks a variant example. */
+export const BLOCK_DEMOS: Record<string, ComponentType<{ example?: string }>> = {
   "agent-overview": AgentOverviewDemo,
   "logo-strip": LogoStripDemo,
   plans: PlansDemo,

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { CircleAlert, Flag, Lock, Undo2 } from "lucide-react";
+import { Flag, Lock, Undo2 } from "lucide-react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Empty } from "../Empty";
+import { LoadError } from "../LoadError";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
@@ -23,6 +24,7 @@ const FEED_ONLY = new Set([
   "statusChips",
   "statusChip",
   "onStatusChipChange",
+  "since",
 ]);
 
 /** The Avatar marker per actor kind: agents info, people neutral, systems a neutral square. */
@@ -247,21 +249,11 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     );
   }
 
-  const errorState = error ? (
-    <Empty
-      outlined
-      icon={CircleAlert}
-      title="Couldn't load activity"
-      description={error}
-      actions={
-        onRetry ? (
-          <Button size="sm" appearance="outline" mode="neutral" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : undefined
-      }
-    />
+  // The steps failed: a kit LoadError with Try again, a card when it replaces the steps, a line under them otherwise.
+  const loadError = error ? (
+    <LoadError size={events.length ? "sm" : "md"} message={`Couldn't load activity. ${error}`} onRetry={onRetry} />
   ) : null;
+  const errorState = loadError && !events.length ? <div className={styles.loadError}>{loadError}</div> : loadError;
 
   let body;
   if (!events.length && errorState) {

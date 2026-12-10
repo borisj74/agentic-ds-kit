@@ -1,28 +1,32 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleCheck, CircleX, Clock, type LucideIcon } from "lucide-react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
 import { Empty } from "../Empty";
 import { FilterButton } from "../FilterButton";
+import { LoadError } from "../LoadError";
 import { Popover } from "../Popover";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import {
   ACTIVITY_TYPES,
   NO_FILTERS,
-  TYPE_LABEL,
   TYPE_PLURAL,
   actorsOf,
   chipState,
+  digestLine,
   eventSentence,
   groupByDay,
   isFiltered,
   loadedMessage,
+  sinceLabel,
   summaryLine,
   timeLabel,
   timeOf,
@@ -34,6 +38,7 @@ import type { ActivityEvent, ActivityFeedEventProps, ActivityFeedFilters, Activi
 import styles from "./ActivityFeed.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { ActivityFeedAgent } from "./ActivityFeedAgent";
+import { DigestBody } from "./ActivityFeedDigest";
 
 export type {
   ActivityActor,
@@ -48,6 +53,27 @@ export type {
 } from "./ActivityFeed.types";
 
 type OpenFilter = "type" | "person" | null;
+
+/* The outcome Badge's icon per tone; the word carries the meaning, the icon backs it up. */
+const STATUS_ICON: Partial<Record<BadgeTone, LucideIcon>> = { success: CircleCheck, danger: CircleX, warning: Clock };
+
+/**
+ * Events that arrived live: new since the last render and newer than the newest event before
+ * them. Rows that Load more appends are older, so they come in still; so does the first render.
+ */
+function useLiveArrivals(events: ActivityEvent[]): ReadonlyMap<string, number> {
+  const fresh = useArrivals(events.map((event) => event.id));
+  const newest = events.reduce((max, event) => Math.max(max, timeOf(event)), -Infinity);
+  const [frame, setFrame] = useState({ newest, before: Infinity });
+  if (frame.newest !== newest) setFrame({ newest, before: frame.newest });
+  return useMemo(() => {
+    const live = new Map<string, number>();
+    for (const event of events) {
+      if (fresh.has(event.id) && timeOf(event) > frame.before) live.set(event.id, live.size);
+    }
+    return live;
+  }, [events, fresh, frame.before]);
+}
 
 function SkeletonRows({ count, label }: { count: number; label: string }) {
   return (
@@ -97,6 +123,7 @@ function EventFeed(props: ActivityFeedEventProps) {
     onStatusChipChange,
     error,
     onRetry,
+    since,
     className,
     ref,
     ...rest
@@ -111,11 +138,15 @@ function EventFeed(props: ActivityFeedEventProps) {
   const [innerChip, setInnerChip] = useState<string | null>(null);
   const chip = chipProp !== undefined ? chipProp : innerChip;
   const history = variant === "history";
+  const digest = variant === "digest";
   const filtered = isFiltered(filters) || chip !== null;
   const [openFilter, setOpenFilter] = useState<OpenFilter>(null);
   const [announcement, setAnnouncement] = useState("");
   const pending = useRef<Set<string> | null>(null);
   const eventRefs = useRef(new Map<string, HTMLLIElement>());
+  const daysRef = useRef<HTMLDivElement>(null);
+  const arrived = useLiveArrivals(events);
+  useArrivalGlide(daysRef, arrived);
 
   const shown = useMemo(() => visibleEvents(events, filters, chip), [events, filters, chip]);
   const days = useMemo(() => groupByDay(shown, now, locale, timeZone), [shown, now, locale, timeZone]);
@@ -248,11 +279,80 @@ function EventFeed(props: ActivityFeedEventProps) {
     );
   }
 
+  // The outcome Badge at the end of the verb line, with its tone icon.
+  function renderStatus(event: ActivityEvent) {
+    if (!event.status) return null;
+    const tone = event.status.tone ?? "neutral";
+    return (
+      <>
+        {" "}
+        <span className={styles.status}>
+          <Badge size="sm" appearance="soft" tone={tone} icon={STATUS_ICON[tone]}>
+            {event.status.label}
+          </Badge>
+        </span>
+      </>
+    );
+  }
+
+  function rowRef(eventId: string) {
+    return (el: HTMLLIElement | null) => {
+      if (el) eventRefs.current.set(eventId, el);
+      else eventRefs.current.delete(eventId);
+    };
+  }
+
+  // Reply (comments) and Open at the row end, named by the actor and the object.
+  function renderActions(event: ActivityEvent, id: string) {
+    const reply = onReply && event.type === "comment" && event.canReply !== false;
+    if (!onOpen && !reply) return null;
+    return (
+      <div className={styles.actions}>
+        {/* Hidden name parts: Open + the object, Reply to + the actor. */}
+        {onOpen ? (
+          <span id={`${id}-object`} className={styles.srOnly}>
+            {event.object}
+          </span>
+        ) : null}
+        {reply ? (
+          <span id={`${id}-to`} className={styles.srOnly}>
+            to {event.actor.name}
+          </span>
+        ) : null}
+        {reply ? (
+          <Button
+            id={`${id}-reply`}
+            size="sm"
+            appearance="ghost"
+            mode="neutral"
+            iconStart="Reply"
+            aria-labelledby={`${id}-reply ${id}-to`}
+            onClick={() => onReply(event.id)}
+          >
+            Reply
+          </Button>
+        ) : null}
+        {onOpen ? (
+          <Button
+            id={`${id}-open`}
+            className={styles.open}
+            size="sm"
+            appearance="ghost"
+            mode="neutral"
+            iconStart="ArrowUpRight"
+            ariaLabel="Open"
+            aria-labelledby={`${id}-open ${id}-object`}
+            onClick={() => onOpen(event.id)}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
   function renderEvent(event: ActivityEvent) {
     const id = `${uid}-${event.id}`;
     const time = timeOf(event);
     const agent = event.actor.kind === "agent";
-    const reply = onReply && event.type === "comment" && event.canReply !== false;
     return (
       <li
         key={event.id}
@@ -262,16 +362,19 @@ function EventFeed(props: ActivityFeedEventProps) {
         }}
         className={styles.event}
         tabIndex={-1}
+        {...arrivalProps(arrived, event.id)}
       >
         <p id={`${id}-sentence`} className={styles.srOnly}>
           {eventSentence(event, now, locale, timeZone)}
         </p>
         <div className={styles.eventBody} aria-hidden="true">
+          {/* Tint says kind: agents info, people neutral. The Agent Badge says it in words. */}
           <Avatar
             className={styles.avatar}
             name={event.actor.name}
             src={event.actor.src}
             initials={event.actor.initials}
+            tone={agent ? "info" : "neutral"}
             size="sm"
           />
           <div className={styles.copy}>
@@ -286,79 +389,24 @@ function EventFeed(props: ActivityFeedEventProps) {
                 </>
               ) : null}{" "}
               {event.verb} <span className={styles.object}>{event.object}</span>
+              {renderStatus(event)}
             </p>
-            {event.detail ? <p className={styles.detail}>{event.detail}</p> : null}
-            <p className={styles.meta}>
-              <time dateTime={new Date(time).toISOString()}>{timeLabel(time, locale, timeZone)}</time>
-              <span className={styles.type}>{TYPE_LABEL[event.type]}</span>
-              {event.status ? (
-                <Badge size="sm" appearance="soft" tone={event.status.tone ?? "neutral"}>
-                  {event.status.label}
-                </Badge>
-              ) : null}
-            </p>
+            {event.detail ? <p className={agent ? styles.detail : styles.quote}>{event.detail}</p> : null}
           </div>
+          <time className={styles.time} dateTime={new Date(time).toISOString()}>
+            {timeLabel(time, locale, timeZone)}
+          </time>
         </div>
-        {onOpen || reply ? (
-          <div className={styles.actions}>
-            {/* Hidden name parts: Open + the object, Reply to + the actor. */}
-            {onOpen ? (
-              <span id={`${id}-object`} className={styles.srOnly}>
-                {event.object}
-              </span>
-            ) : null}
-            {reply ? (
-              <span id={`${id}-to`} className={styles.srOnly}>
-                to {event.actor.name}
-              </span>
-            ) : null}
-            {reply ? (
-              <Button
-                id={`${id}-reply`}
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                iconStart="Reply"
-                aria-labelledby={`${id}-reply ${id}-to`}
-                onClick={() => onReply(event.id)}
-              >
-                Reply
-              </Button>
-            ) : null}
-            {onOpen ? (
-              <Button
-                id={`${id}-open`}
-                className={styles.open}
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                iconStart="ArrowUpRight"
-                ariaLabel="Open"
-                aria-labelledby={`${id}-open ${id}-object`}
-                onClick={() => onOpen(event.id)}
-              />
-            ) : null}
-          </div>
-        ) : null}
+        {renderActions(event, id)}
       </li>
     );
   }
 
-  const errorState = error ? (
-    <Empty
-      outlined
-      icon={CircleAlert}
-      title="Couldn't load activity"
-      description={error}
-      actions={
-        onRetry ? (
-          <Button size="sm" appearance="outline" mode="neutral" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : undefined
-      }
-    />
+  // The feed failed: a kit LoadError with Try again, a card when it replaces the feed, a line under the list otherwise.
+  const loadError = error ? (
+    <LoadError size={events.length ? "sm" : "md"} message={`Couldn't load activity. ${error}`} onRetry={onRetry} />
   ) : null;
+  const errorState = loadError && !events.length ? <div className={styles.loadError}>{loadError}</div> : loadError;
 
   let body;
   if (!events.length && errorState) {
@@ -396,13 +444,37 @@ function EventFeed(props: ActivityFeedEventProps) {
         }
       />
     );
+  } else if (digest) {
+    body = (
+      <div ref={daysRef}>
+        <DigestBody
+          events={shown}
+          uid={uid}
+          now={now}
+          locale={locale}
+          timeZone={timeZone}
+          arrived={arrived}
+          onOpen={onOpen}
+          sentence={(event) => eventSentence(event, now, locale, timeZone)}
+          status={renderStatus}
+          actions={renderActions}
+          rowRef={rowRef}
+        />
+      </div>
+    );
   } else {
     body = (
-      <div className={cx(styles.days, history && styles.historyDays)}>
+      <div ref={daysRef} className={cx(styles.days, history && styles.historyDays)}>
         {days.map((day) => (
           <section key={day.key} className={styles.day} aria-labelledby={`${uid}-day-${day.key}`}>
             <h3 id={`${uid}-day-${day.key}`} className={styles.dayTitle}>
               {day.label}
+              {history ? null : (
+                <span className={styles.dayCount} aria-hidden="true">
+                  {" · "}
+                  {day.events.length}
+                </span>
+              )}
               <span className={styles.srOnly}>, {day.events.length === 1 ? "1 event" : `${day.events.length} events`}</span>
             </h3>
             <ol className={cx(styles.list, history && styles.historyList)}>
@@ -427,7 +499,13 @@ function EventFeed(props: ActivityFeedEventProps) {
                 ? "Loading…"
                 : error && !events.length
                   ? "Couldn't load events"
-                  : summaryLine(events.length, shown.length, filtered, history))}
+                  : digest && !filtered
+                    ? digestLine(
+                        shown.length,
+                        shown.filter((event) => event.needsYou).length,
+                        since === undefined ? null : sinceLabel(timeOf({ at: since }), locale, timeZone),
+                      )
+                    : summaryLine(events.length, shown.length, filtered, history))}
           </p>
         </div>
         {events.length && statusChips?.length ? (

@@ -1,4 +1,4 @@
-import type { ActivityActor, ActivityEvent } from "agentic-ds-kit";
+import type { ActivityActor, ActivityAgentItem, ActivityEvent } from "agentic-ds-kit";
 
 /**
  * Sample workspace activity for the ActivityFeed docs: people and agents in a small product team.
@@ -52,6 +52,26 @@ export const ACTIVITY_PAGES: ActivityEvent[][] = [
   ],
 ];
 
+/** variant="digest": the handover since Wed 18:00. Two events wait on someone; the rest fold by person or agent. */
+export const DIGEST_SINCE = ACTIVITY_NOW - 20 * HOUR - 30 * MIN;
+
+const NEEDS_YOU: Record<string, ActivityEvent["needsYou"]> = {
+  a10: { reason: "Sits with you since yesterday 16:15, the oldest open item", action: "Review" },
+  a04: { reason: "Two sources timed out after 3 retries. Today 12:25", action: "Open run" },
+};
+
+export const DIGEST_EVENTS: ActivityEvent[] = ACTIVITY_PAGES[0]
+  // What happened since, plus anything older that still waits on someone.
+  .filter((event) => (event.at as number) >= DIGEST_SINCE || NEEDS_YOU[event.id])
+  .map((event) => (NEEDS_YOU[event.id] ? { ...event, needsYou: NEEDS_YOU[event.id] } : event));
+
+/** Events that arrive while the page is open, newest last; each is newer than everything above. */
+export const LIVE_EVENTS: ActivityEvent[] = [
+  { id: "l01", type: "comment", actor: priya, verb: "commented on", object: "Pricing page copy", at: ago(6 * MIN), detail: "Yearly first works. Keep the monthly price one line under it." },
+  { id: "l02", type: "run", actor: relay, verb: "asked for approval on", object: "Refund for Globex", at: ago(2 * MIN), status: { label: "Waiting", tone: "warning" } },
+  { id: "l03", type: "change", actor: tomas, verb: "merged", object: "PR #486 Yearly price toggle", at: ago(1 * MIN) },
+];
+
 const northwind: ActivityActor = { id: "northwind", name: "Northwind Ltd" };
 const billingAgent: ActivityActor = { id: "billing-agent", name: "Billing agent", kind: "agent", initials: "BA" };
 
@@ -64,4 +84,12 @@ export const INVOICE_HISTORY: ActivityEvent[] = [
   { id: "i3", type: "billing", actor: maya, verb: "marked", object: "INV-1842 paid", at: Date.UTC(2026, 10, 11, 16, 40), detail: "€2,400.00, Pro plan", status: { label: "Paid", tone: "success" } },
   { id: "i2", type: "billing", actor: billingAgent, verb: "sent", object: "INV-1842", at: Date.UTC(2026, 10, 11, 11, 18), detail: "to finance@northwind.example", status: { label: "Sent" } },
   { id: "i1", type: "billing", actor: maya, verb: "created", object: "INV-1842", at: Date.UTC(2026, 10, 9, 10, 2), detail: "Pro plan, Nov 2026", status: { label: "Created" } },
+];
+
+/** variant="agent": the Collections agent's steps today. The newest can still be undone. */
+export const AGENT_STEPS: ActivityAgentItem[] = [
+  { id: "s4", at: ACTIVITY_NOW - 4 * MIN, actor: { id: "collections", name: "Collections agent", kind: "agent" }, sentence: "Sent a reminder for INV-1842 to Northwind", meta: "Collections agent · Gmail · Overdue follow-up · On its own", reason: "INV-1842 is 7 days overdue.", undo: { until: ACTIVITY_NOW + 26 * MIN, onUndo: () => {} } },
+  { id: "s3", at: ACTIVITY_NOW - 50 * MIN, actor: { id: "collections", name: "Collections agent", kind: "agent" }, sentence: "Paused dunning for Acme Corp", meta: "Collections agent · Billing · Overdue follow-up · Allowed by Maya Chen", reason: "A refund for Acme Corp is waiting on approval.", state: "final" },
+  { id: "s2", at: ACTIVITY_NOW - 2 * HOUR, actor: { id: "collections", name: "Collections agent", kind: "agent" }, sentence: "Drafted a payment plan for Globex", meta: "Collections agent · Docs · Overdue follow-up · On its own", state: "undone", note: "Undone by Maya Chen: Globex pays in full on Friday." },
+  { id: "s1", at: ACTIVITY_NOW - 3 * HOUR, actor: { id: "maya", name: "Maya Chen", kind: "person" }, sentence: "Started the overdue follow-up", meta: "Maya Chen · Billing · Overdue follow-up" },
 ];

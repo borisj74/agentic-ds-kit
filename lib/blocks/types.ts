@@ -29,4 +29,19 @@ export interface BlockDoc {
   /** The rest of what the page says about it, shown under Usage. */
   details?: string;
   usage: string;
+  /** Desktop preview width in px, when the block's board is narrower than the 1440 default. */
+  previewWidth?: number;
+  /** Other variants, each shown lower on the page in its own frame (/frame/blocks/<slug>?example=<id>). */
+  examples?: BlockExample[];
+}
+
+/** One variant example on a block page. */
+export interface BlockExample {
+  /** Passed to the block's demo as `example`. */
+  id: string;
+  title: string;
+  about: string;
+  code: string;
+  /** Frame height in px; the frame scrolls past it. */
+  height: number;
 }
