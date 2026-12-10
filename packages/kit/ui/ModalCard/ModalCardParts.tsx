@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
 import { LucideByName } from "../Button/lucideName";
 import { IconButton } from "../IconButton";
 import { cx } from "../shared/cx";
@@ -21,10 +21,33 @@ const TONE_ICON: Record<Exclude<ModalCardTone, "neutral">, string> = {
   danger: "CircleX",
 };
 
+/**
+ * Internal: lets a rich (ReactNode) description name the dialog with its text only. The overlay provides the
+ * description id; OverlayDescriptionText takes it and reports that it is there, so the overlay sets
+ * aria-describedby only when it points at real text, never at controls beside it.
+ */
+export const OverlayDescriptionContext = createContext<{ id: string; onText: (present: boolean) => void } | null>(null);
+
+/** Internal: the text part of a rich overlay description. It alone is the dialog's aria-describedby. */
+export function OverlayDescriptionText({ children, className }: { children: ReactNode; className?: string }) {
+  const context = useContext(OverlayDescriptionContext);
+  useLayoutEffect(() => {
+    if (!context) return undefined;
+    context.onText(true);
+    return () => context.onText(false);
+  }, [context]);
+  return (
+    <span id={context?.id} className={className}>
+      {children}
+    </span>
+  );
+}
+
 export interface OverlayHeaderProps {
   title: string;
   titleId: string;
-  description?: string;
+  /** A string is a <p> carrying descriptionId. Anything else renders as is; see OverlayDescriptionText. */
+  description?: ReactNode;
   descriptionId: string;
   eyebrow?: string;
   tone?: ModalCardTone;
@@ -34,7 +57,7 @@ export interface OverlayHeaderProps {
   className?: string;
 }
 
-/** Tone icon + eyebrow and Close on top, then the h2 title and the one-sentence description. */
+/** Tone icon + eyebrow and Close on top, then the h2 title and the description (one sentence, or rich content). */
 export function OverlayHeader({ title, titleId, description, descriptionId, eyebrow, tone = "neutral", onClose, icon, className }: OverlayHeaderProps) {
   const labels = useKitLabels();
   const status = tone === "neutral" ? null : tone;
@@ -60,10 +83,14 @@ export function OverlayHeader({ title, titleId, description, descriptionId, eyeb
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          {description ? (
-            <p id={descriptionId} className={styles.description}>
-              {description}
-            </p>
+          {typeof description === "string" ? (
+            description ? (
+              <p id={descriptionId} className={styles.description}>
+                {description}
+              </p>
+            ) : null
+          ) : description ? (
+            <div className={styles.description}>{description}</div>
           ) : null}
         </div>
         {hasTop ? null : close}

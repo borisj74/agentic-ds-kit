@@ -22,7 +22,11 @@ type DrawerOwnedKeys =
 export interface DrawerProps extends Omit<ComponentPropsWithoutRef<"div">, DrawerOwnedKeys> {
   open: boolean;
   title: string;
-  description?: string;
+  /**
+   * Under the title. A string (the usual case) is the dialog's aria-describedby. Rich content, like a count
+   * and a Button, renders as is; it is not read as the description.
+   */
+  description?: ReactNode;
   /** Short area name above the title, like "Billing · Invoices". */
   eyebrow?: string;
   /** Tone icon and status word before the eyebrow. Default neutral: no icon. */

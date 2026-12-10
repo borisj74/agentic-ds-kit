@@ -7121,8 +7121,9 @@
           "required": true
         },
         "description": {
-          "type": "string",
-          "required": false
+          "type": "ReactNode",
+          "required": false,
+          "note": "Under the title. A string still works and stays the usual case: one sentence, the dialog's aria-describedby. Rich content (a count and a kit Button, say) renders as is and is not read as the description, so controls in it are never announced as one."
         },
         "eyebrow": {
           "type": "string",
@@ -13940,7 +13941,8 @@
         },
         "title": {
           "type": "string",
-          "default": "Choose a plan"
+          "required": false,
+          "note": "The h3 block title, like 'Choose a plan'. Leave it out to render no heading (the section is then unnamed), e.g. inside a block or page that already has its own heading. No default."
         },
         "description": {
           "type": "string",
@@ -14204,12 +14206,12 @@
         "error": {
           "type": "string",
           "required": false,
-          "note": "What failed to load. full, nextOnly and failed: a danger Alert titled for the view. summary: the Table's LoadError with Try again (onRetry), inside the card."
+          "note": "What failed to load, as the kit LoadError message (name it, like \"Couldn't load charges.\"). full, failed and summary: the Table's LoadError inside the card. nextOnly: a md LoadError in the card body. Try again shows when onRetry is set."
         },
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "Retry (outline, RotateCcw) in the error Alert; Try again in the summary LoadError."
+          "note": "Try again in the LoadError, in every view."
         },
         "onAsk": {
           "type": "function",
@@ -14913,7 +14915,7 @@
         "plansTitle": {
           "type": "string",
           "default": "Choose a plan",
-          "note": "PricingPlans heading (h3)."
+          "note": "Deprecated: no longer rendered. Plans shows one block title, its h2 (title), and passes no title to PricingPlans. The prop is kept so existing code still compiles."
         },
         "faqTitle": {
           "type": "string",

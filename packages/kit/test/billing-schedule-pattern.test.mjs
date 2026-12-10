@@ -261,10 +261,10 @@ describe("BillingSchedulePattern", () => {
     const loading = ssr({ loading: true });
     assert.match(loading, /aria-busy="true"/);
     assert.match(loading, /<th[^>]*>Date<\/th>/);
-    const error = ssr({ error: "Check your connection, then try again", onRetry: () => {} });
+    const error = ssr({ error: "Couldn’t load the billing schedule.", onRetry: () => {} });
     assert.match(error, /role="alert"/);
-    assert.match(error, /Couldn’t load the billing schedule/);
-    assert.match(error, /<button[^>]*>(?:(?!<\/button>)[\s\S])*lucide-rotate-ccw(?:(?!<\/button>)[\s\S])*Retry<\/span><\/button>/, "Retry has the RotateCcw icon");
+    assert.match(error, /Couldn’t load the billing schedule\./);
+    assert.match(error, /<button[^>]*>(?:(?!<\/button>)[\s\S])*Try again<\/span><\/button>/, "the kit LoadError's Try again");
   });
 
   test("summary mode still renders two columns and View all for the Settings Billing page", () => {

@@ -6,6 +6,7 @@ import { Card } from "../Card";
 import type { CardAction } from "../Card/Card.types";
 import { Divider } from "../Divider";
 import { Empty } from "../Empty";
+import { LoadError } from "../LoadError";
 import { Skeleton } from "../Skeleton";
 import { Table } from "../Table";
 import type { TableColumn, TableRowAction } from "../Table/Table.types";
@@ -49,27 +50,23 @@ const SUMMARY_COLUMNS: TableColumn[] = [
   { key: "amount", header: "Amount", align: "end", numeric: true },
 ];
 
-/** Each view's own empty and error copy. */
-const COPY: Record<BillingScheduleView, { emptyTitle: string; emptyDescription: string; errorTitle: string }> = {
+/** Each view's own empty copy. */
+const COPY: Record<BillingScheduleView, { emptyTitle: string; emptyDescription: string }> = {
   full: {
     emptyTitle: "No charges yet",
     emptyDescription: "Charges show here once the first one is scheduled",
-    errorTitle: "Couldn’t load the billing schedule",
   },
   nextOnly: {
     emptyTitle: "No upcoming charge",
     emptyDescription: "Nothing is scheduled to be charged",
-    errorTitle: "Couldn’t load the next charge",
   },
   failed: {
     emptyTitle: "No failed payments",
     emptyDescription: "Every charge has gone through",
-    errorTitle: "Couldn’t load failed payments",
   },
   summary: {
     emptyTitle: "No charges yet",
     emptyDescription: "Charges show here once the first one is scheduled",
-    errorTitle: "Couldn’t load the billing schedule",
   },
 };
 
@@ -187,15 +184,19 @@ export function BillingSchedule({
         <Table aria-label="Charges" size="lg" stack columns={COLUMNS} rows={[]} state="loading" />
       );
   } else if (error) {
-    body = (
-      <Alert
-        variant="danger"
-        title={copy.errorTitle}
-        action={onRetry ? { label: "Retry", onClick: onRetry, appearance: "outline", icon: "RotateCcw" } : undefined}
-      >
-        {error}
-      </Alert>
-    );
+    // The same LoadError (Try again) every view uses: in the Table for the charge views, in the card body for nextOnly.
+    body =
+      view === "nextOnly" ? (
+        <LoadError size="md" message={error} onRetry={onRetry} />
+      ) : (
+        <Table
+          aria-label={view === "failed" ? "Failed and unpaid charges" : "Charges"}
+          size="lg"
+          stack
+          columns={COLUMNS}
+          rows={[]}
+          state="error" errorMessage={error} onRetry={onRetry} />
+      );
   } else if (isEmpty) {
     body = (
       <Empty

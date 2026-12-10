@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { OverlayFooter, OverlayHeader } from "../ModalCard/ModalCardParts";
+import { OverlayDescriptionContext, OverlayFooter, OverlayHeader } from "../ModalCard/ModalCardParts";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import type { DrawerProps } from "./Drawer.types";
@@ -46,6 +46,11 @@ export function Drawer({
 }: DrawerProps) {
   const titleId = useId();
   const descriptionId = useId();
+  // A string description is the aria-describedby text. Rich content is described only by the kit's
+  // OverlayDescriptionText inside it (a count, not the Button beside it), and only while that text is there.
+  const [richText, setRichText] = useState(false);
+  const descriptionContext = useMemo(() => ({ id: descriptionId, onText: setRichText }), [descriptionId]);
+  const describedBy = typeof description === "string" ? (description ? descriptionId : undefined) : richText && description ? descriptionId : undefined;
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const setPanelRef = useMemo(() => mergeRefs(panelRef, ref), [ref]);
@@ -135,20 +140,22 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-describedby={describedBy}
         className={cx(styles.panel, styles[side], SIZE_CLASS[size], className)}
         tabIndex={-1}
       >
-        <OverlayHeader
-          className={styles.header}
-          title={title}
-          titleId={titleId}
-          description={description}
-          descriptionId={descriptionId}
-          eyebrow={eyebrow}
-          tone={tone}
-          onClose={showClose ? onClose : undefined}
-        />
+        <OverlayDescriptionContext.Provider value={descriptionContext}>
+          <OverlayHeader
+            className={styles.header}
+            title={title}
+            titleId={titleId}
+            description={description}
+            descriptionId={descriptionId}
+            eyebrow={eyebrow}
+            tone={tone}
+            onClose={showClose ? onClose : undefined}
+          />
+        </OverlayDescriptionContext.Provider>
         <div className={styles.body} data-part="body">
           <DrawerBodyContext.Provider value>{children}</DrawerBodyContext.Provider>
         </div>

@@ -72,11 +72,12 @@
   width: 100%;
 }
 
-.sheetBar {
+/* The narrow Drawer's description: the unread count, then Mark all read on the right. */
+.sheetMeta {
   display: flex;
-  flex-shrink: 0;
-  justify-content: flex-end;
-  padding-block-end: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .header {

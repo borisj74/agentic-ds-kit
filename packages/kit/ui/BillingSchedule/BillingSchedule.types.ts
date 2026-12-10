@@ -59,7 +59,7 @@ export interface BillingScheduleProps extends Omit<ComponentPropsWithoutRef<"art
   loading?: boolean;
   /** summary only: how many charges show, after sorting. Default 3. */
   limit?: number;
-  /** What failed to load. full, nextOnly, failed: a danger Alert with Retry when `onRetry` is set. summary: the Table's LoadError with Try again. */
+  /** What failed to load, as the LoadError message. full, failed and summary: the Table's LoadError. nextOnly: a md LoadError in the card body. Try again shows when `onRetry` is set. */
   error?: string;
   onRetry?: () => void;
   /** Ask (outline, MessageCircle) in the Card header. */

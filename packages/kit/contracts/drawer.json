@@ -26,8 +26,9 @@
       "required": true
     },
     "description": {
-      "type": "string",
-      "required": false
+      "type": "ReactNode",
+      "required": false,
+      "note": "Under the title. A string still works and stays the usual case: one sentence, the dialog's aria-describedby. Rich content (a count and a kit Button, say) renders as is and is not read as the description, so controls in it are never announced as one."
     },
     "eyebrow": {
       "type": "string",
@@ -133,7 +134,7 @@
     "element": "dialog",
     "requirements": [
       "role=dialog and aria-modal",
-      "Title (h2, the shared ModalCard header) is the accessible name, description is aria-describedby when present",
+      "Title (h2, the shared ModalCard header) is the accessible name; a string description is aria-describedby, rich description content is not (controls in it are never read as the description)",
       "Focus starts on the first field in the body, not Close; with no field the panel itself takes focus",
       "Focus is trapped while open and the page behind is inert",
       "Escape closes, unless an open panel inside it (Select, DatePicker) handles that Escape first",

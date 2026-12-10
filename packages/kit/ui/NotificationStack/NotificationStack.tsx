@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bell } from "lucide-react";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { LucideByName, type KitIcon } from "../Button/lucideName";
 import { Drawer } from "../Drawer";
+import { OverlayDescriptionText } from "../ModalCard/ModalCardParts";
 import { Empty } from "../Empty";
 import { Popover } from "../Popover";
 import { Skeleton } from "../Skeleton";
@@ -70,6 +71,18 @@ export function NotificationStack({
     onOpenChange?.(next);
   };
   const narrow = useMediaQuery(NARROW_QUERY);
+  const ready = !loading && !error;
+  const [announce, setAnnounce] = useState("");
+  const markAll = () => {
+    onMarkAll?.();
+    setAnnounce("All notifications marked read");
+  };
+  const markAllButton = onMarkAll ? (
+    <Button size="sm" appearance="ghost" mode="neutral" iconStart="CheckCheck" onClick={markAll} disabled={!(unread > 0 && ready)}>
+      Mark all read
+    </Button>
+  ) : null;
+  const unreadLabel = unread > 0 && ready ? `${unread} unread` : null;
 
   const panelProps = {
     items,
@@ -77,13 +90,14 @@ export function NotificationStack({
     unread,
     onItemClick,
     onMarkRead,
-    onMarkAll,
     onViewAll,
     emptyTitle,
     emptyDescription,
     loading,
     error,
     onRetry,
+    markAllButton,
+    announce,
   };
 
   if (inline) {
@@ -104,7 +118,15 @@ export function NotificationStack({
           <Drawer
             open={open}
             title={label}
-            description={unread > 0 && !loading && !error ? `${unread} unread` : undefined}
+            description={
+              unreadLabel || markAllButton ? (
+                // Only the count is the Drawer's description; Mark all read sits beside it, not inside it.
+                <span className={styles.sheetMeta}>
+                  {unreadLabel ? <OverlayDescriptionText>{unreadLabel}</OverlayDescriptionText> : null}
+                  {markAllButton}
+                </span>
+              ) : undefined
+            }
             side="right"
             size="sm"
             onClose={() => setOpen(false)}
@@ -145,13 +167,14 @@ function Panel({
   unread,
   onItemClick,
   onMarkRead,
-  onMarkAll,
   onViewAll,
   emptyTitle,
   emptyDescription,
   loading,
   error,
   onRetry,
+  markAllButton,
+  announce,
   sheet = false,
 }: {
   items: NotificationItem[];
@@ -159,18 +182,20 @@ function Panel({
   unread: number;
   onItemClick?: (id: string) => void;
   onMarkRead?: (id: string) => void;
-  onMarkAll?: () => void;
   onViewAll?: () => void;
   emptyTitle: string;
   emptyDescription: string;
   loading: boolean;
   error?: string;
   onRetry?: () => void;
-  /** Inside the narrow Drawer: the Drawer shows the title, count and View all. */
+  /** Mark all read (ghost sm), built once by NotificationStack: in the header here, in the Drawer description when narrow. */
+  markAllButton: ReactNode;
+  /** The polite status text after Mark all read. */
+  announce: string;
+  /** Inside the narrow Drawer: the Drawer shows the title, count, Mark all read and View all. */
   sheet?: boolean;
 }) {
   const titleId = useId();
-  const [announce, setAnnounce] = useState("");
   // Items that arrive while the panel is open open their height, so the rows below glide down
   // instead of jumping; then their content rises in. The first render stays still.
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -189,22 +214,10 @@ function Panel({
     return () => observer.disconnect();
   }, [items, loading, error]);
   const ready = !loading && !error;
-  const canMarkAll = Boolean(onMarkAll) && unread > 0 && ready;
-  const markAll = () => {
-    onMarkAll?.();
-    setAnnounce("All notifications marked read");
-  };
-  const markAllButton = onMarkAll ? (
-    <Button size="sm" appearance="ghost" mode="neutral" iconStart="CheckCheck" onClick={markAll} disabled={!canMarkAll}>
-      Mark all read
-    </Button>
-  ) : null;
 
   return (
     <>
-      {sheet ? (
-        markAllButton ? <div className={styles.sheetBar}>{markAllButton}</div> : null
-      ) : (
+      {sheet ? null : (
         <header className={styles.header}>
           <h3 id={titleId} className={styles.title}>
             {label}

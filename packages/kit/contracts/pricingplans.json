@@ -45,7 +45,8 @@
     },
     "title": {
       "type": "string",
-      "default": "Choose a plan"
+      "required": false,
+      "note": "The h3 block title, like 'Choose a plan'. Leave it out to render no heading (the section is then unnamed), e.g. inside a block or page that already has its own heading. No default."
     },
     "description": {
       "type": "string",
@@ -106,32 +107,48 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
-    "line.default",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
-    "radius.surfaceMd",
-    "type.size.bodySm",
-    "type.size.caption",
-    "type.weight.label",
-    "type.weight.metric",
-    "type.weight.heading",
-    "type.family.mono",
-    "status.dangerSubtle",
-    "status.dangerText",
+    "bg.surface",
+    "bg.control",
+    "border.faint",
+    "border.strong",
+    "border.control",
+    "border.width.thin",
     "primary",
-    "status.successText",
-    "type.size.uiLg",
-    "grid.gutter.md",
     "icon.muted",
+    "radius.surfaceMd",
+    "radius.controlMd",
+    "shadow.xs",
+    "type.family.sans",
+    "type.family.mono",
+    "type.size.caption",
+    "type.size.bodyMd",
+    "type.size.uiLg",
+    "type.size.title",
+    "type.weight.label",
+    "type.weight.heading",
+    "type.weight.metric",
+    "type.tracking.heading",
+    "type.line.uiXs",
+    "type.line.uiMd",
+    "type.line.uiLg",
+    "type.line.heading4",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "space.5",
+    "space.10",
+    "space.16",
+    "grid.gutter.md",
     "grid.breakpoint.md"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
-      "section aria-labelledby the h3 title; each plan name is an h4",
+      "section aria-labelledby the h3 title when title is set (no title: no h3 and no name); each plan name is an h4",
       "the interval is a kit SegmentedControl radio group",
       "the recommended label (default Recommended) and Current plan are Badge words, not colour alone; the recommended plan also has the one solid primary CTA; Current plan is a neutral Badge",
       "prices roll with NumberTransition and are read as one phrase: plan, price, unit and billing, e.g. 'Pro: $20 per seat per month, billed yearly'; the visible unit and Billed line are aria-hidden. Savings are said once, by savingsLabel",
@@ -148,5 +165,5 @@
     "Do not mark the recommended plan by border colour alone",
     "Do not use raw hex"
   ],
-  "snippet": "<PricingPlans plans={plans} interval={interval} onIntervalChange={setInterval} onSelect={choose} savingsLabel=\"Save 17% with yearly\" footnote=\"Prices exclude tax. Change or cancel any time.\" />"
+  "snippet": "<PricingPlans title=\"Choose a plan\" plans={plans} interval={interval} onIntervalChange={setInterval} onSelect={choose} savingsLabel=\"Save 17% with yearly\" footnote=\"Prices exclude tax. Change or cancel any time.\" />"
 }

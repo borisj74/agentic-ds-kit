@@ -46,7 +46,7 @@ export function PricingPlans({
   interval,
   onIntervalChange,
   onSelect,
-  title = "Choose a plan",
+  title,
   description,
   savingsLabel,
   footnote,
@@ -104,16 +104,21 @@ export function PricingPlans({
       {...nisthaAttr("pricingplans", rest)}
       ref={ref}
       className={cx(styles.root, className)}
-      aria-labelledby={titleId}
+      aria-labelledby={title ? titleId : undefined}
       aria-busy={loading || undefined}
     >
       <header className={styles.header}>
-        <div className={styles.heading}>
-          <h3 id={titleId} className={styles.title}>
-            {title}
-          </h3>
-          {description ? <p className={styles.description}>{description}</p> : null}
-        </div>
+        {/* No title, no h3: inside a block that already has its own heading (Plans) there is one block title. */}
+        {title || description ? (
+          <div className={styles.heading}>
+            {title ? (
+              <h3 id={titleId} className={styles.title}>
+                {title}
+              </h3>
+            ) : null}
+            {description ? <p className={styles.description}>{description}</p> : null}
+          </div>
+        ) : null}
         {!error ? (
           <div className={styles.interval}>
             {savingsLabel ? <span className={styles.savings}>{savingsLabel}</span> : null}

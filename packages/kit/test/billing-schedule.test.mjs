@@ -133,10 +133,12 @@ describe("BillingSchedule view=full", () => {
     assert.deepEqual(headers(loading), ["Date", "Description", "Status", "Amount"], "the header stays");
     assert.ok(!text(loading).includes("Download all"));
 
-    const error = h({ view: "full", error: "Check your connection, then try again", onRetry: noop });
-    assert.ok(text(error).includes("Couldn’t load the billing schedule"));
-    assert.ok(text(error).includes("Check your connection, then try again"));
-    assert.ok(text(error).includes("Retry"));
+    const error = h({ view: "full", error: "Couldn’t load the billing schedule.", onRetry: noop });
+    assert.match(error, /role="alert"/, "the kit LoadError, not an Alert");
+    assert.deepEqual(headers(error), ["Date", "Description", "Status", "Amount"], "inside the Table");
+    assert.ok(text(error).includes("Couldn’t load the billing schedule."));
+    assert.ok(text(error).includes("Try again"));
+    assert.ok(!text(error).includes("Retry"));
   });
 });
 
@@ -167,9 +169,12 @@ describe("BillingSchedule view=nextOnly", () => {
     assert.equal((loading.match(/Loading the next charge/g) ?? []).length, 1, "announces once");
     assert.ok(!text(loading).includes("Visa ending 4242"));
 
-    const error = text(h({ view: "nextOnly", error: "Check your connection, then try again", onRetry: noop }));
-    assert.ok(error.includes("Couldn’t load the next charge"));
-    assert.ok(error.includes("Retry"));
+    const errorHtml = h({ view: "nextOnly", error: "Couldn’t load the next charge.", onRetry: noop });
+    assert.ok(!errorHtml.includes("<table"), "a card-body LoadError, not the table");
+    assert.match(errorHtml, /role="alert"/);
+    const error = text(errorHtml);
+    assert.ok(error.includes("Couldn’t load the next charge."));
+    assert.ok(error.includes("Try again"));
   });
 });
 
@@ -205,8 +210,10 @@ describe("BillingSchedule view=failed", () => {
     assert.deepEqual(headers(loading), ["Date", "Description", "Status", "Amount"]);
     assert.ok(!text(loading).includes("failed on"));
 
-    const error = text(h({ view: "failed", error: "Check your connection, then try again", onRetry: noop }));
-    assert.ok(error.includes("Couldn’t load failed payments"));
-    assert.ok(error.includes("Retry"));
+    const errorHtml = h({ view: "failed", error: "Couldn’t load failed payments.", onRetry: noop });
+    assert.match(errorHtml, /aria-label="Failed and unpaid charges"/);
+    const error = text(errorHtml);
+    assert.ok(error.includes("Couldn’t load failed payments."));
+    assert.ok(error.includes("Try again"));
   });
 });
