@@ -154,6 +154,15 @@
       "required": false,
       "note": "One kit Badge right under the title, 4 below it, such as a connection status (a word plus an icon). Not for actions or long text."
     },
+    "badgePlacement": {
+      "type": "enum",
+      "values": [
+        "below",
+        "end"
+      ],
+      "default": "below",
+      "note": "Where badge sits: below the title, or at the end of the title row, centred with the title, 8 after it. The title takes the room left."
+    },
     "eyebrow": {
       "type": "string",
       "required": false,

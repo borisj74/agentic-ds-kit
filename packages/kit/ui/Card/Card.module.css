@@ -68,6 +68,23 @@
   display: flex;
 }
 
+/* badgePlacement="end": the title takes the room left and the Badge sits at the end, centred with it. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.titleRow > .title {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.titleRow > .badge {
+  flex-shrink: 0;
+}
+
 /* Card is the smallest of three title sizes: page 24, section 18, card 14 at weight 550, the same as the agent cards. */
 .title {
   margin: 0;
