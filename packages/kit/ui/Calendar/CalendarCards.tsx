@@ -98,7 +98,6 @@ export function QuickCreate({
     <div className={styles.quick}>
       <Input
         id={inputId}
-       
         ariaLabel="Title"
         value={title}
         onChange={onTitle}

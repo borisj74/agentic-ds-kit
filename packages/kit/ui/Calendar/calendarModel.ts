@@ -46,6 +46,27 @@ export const timeText = (date: Date) => fmt(date, { hour: "numeric", minute: "2-
 export const hourText = (hour: number) => `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
 export const shortTime = (date: Date) =>
   `${date.getHours() % 12 || 12}${date.getMinutes() ? `:${pad(date.getMinutes())}` : ""}${date.getHours() < 12 ? "am" : "pm"}`;
+/** "2:00" plus "am" or "pm", lowercase. */
+const clockParts = (date: Date) => ({
+  clock: `${date.getHours() % 12 || 12}:${pad(date.getMinutes())}`,
+  meridiem: date.getHours() < 12 ? "am" : "pm",
+});
+
+/** A time range: "2:00 – 3:00 pm" with one am/pm when both share it, else "11:00 am – 1:00 pm". */
+export function timeRange(start: Date, end: Date) {
+  const from = clockParts(start);
+  const to = clockParts(end);
+  return from.meridiem === to.meridiem
+    ? `${from.clock} – ${to.clock} ${to.meridiem}`
+    : `${from.clock} ${from.meridiem} – ${to.clock} ${to.meridiem}`;
+}
+
+/** One time: "2:00 pm". */
+const clockText = (date: Date) => {
+  const { clock, meridiem } = clockParts(date);
+  return `${clock} ${meridiem}`;
+};
+
 export const longDate = (date: Date) => fmt(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 export const monthTitle = (date: Date) => fmt(date, { month: "long", year: "numeric" });
 
@@ -105,7 +126,7 @@ export function whenText(placed: PlacedEvent) {
   return `${fmt(placed.start, { month: "short", day: "numeric" })}, ${timeText(placed.start)} to ${endLabel}`;
 }
 
-/** The when line in the event and New event cards: "Tue, Sep 22 · 1:00 PM – 2:00 PM". */
+/** The when line in the event and New event cards: "Tue, Sep 22 · 1:00 – 2:00 pm". */
 export function cardWhen(start: Date, end: Date, allDay: boolean, allDayText: string) {
   const day = (date: Date) => fmt(date, { weekday: "short", month: "short", day: "numeric" });
   if (allDay) {
@@ -113,8 +134,8 @@ export function cardWhen(start: Date, end: Date, allDay: boolean, allDayText: st
     return sameDay(start, last) ? `${day(start)} · ${allDayText}` : `${day(start)} – ${day(last)} · ${allDayText}`;
   }
   return sameDay(start, end)
-    ? `${day(start)} · ${timeText(start)} – ${timeText(end)}`
-    : `${day(start)}, ${timeText(start)} – ${day(end)}, ${timeText(end)}`;
+    ? `${day(start)} · ${timeRange(start, end)}`
+    : `${day(start)}, ${clockText(start)} – ${day(end)}, ${clockText(end)}`;
 }
 
 /** Turns a draft into start and end dates (end exclusive for all-day), or null when they don't parse. */

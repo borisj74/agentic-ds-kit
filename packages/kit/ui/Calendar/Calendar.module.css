@@ -673,6 +673,7 @@ section + section > .listDay {
 /* Event, New event and form cards: one width, the Popover's widest. */
 .card {
   width: calc(var(--space-16) * 5);
+  gap: var(--space-3);
 }
 
 .details,
@@ -718,16 +719,21 @@ section + section > .listDay {
   overflow-wrap: anywhere;
 }
 
+/* Key hints: 12px between the pairs, 6px between a key and its word. */
 .hints {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
+  font-family: var(--font-sans);
   font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-muted);
 }
 
-.hints > kbd:not(:first-child) {
-  margin-inline-start: var(--space-2);
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--space-px));
 }
 
 .confirm {

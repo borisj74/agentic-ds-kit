@@ -140,6 +140,26 @@ const events = [
 ];
 
 describe("Calendar cards", { skip }, () => {
+  test("the card's when line shares one lowercase am/pm, or shows both when they differ", async () => {
+    const mixed = [
+      ...events,
+      { id: "lunch", title: "Lunch talk", start: "2026-09-22T11:00", end: "2026-09-22T13:00", calendar: "team" },
+      { id: "late", title: "Late call", start: "2026-09-22T23:00", end: "2026-09-23T01:30", calendar: "team" },
+    ];
+    const view = await render(h(Calendar, { calendars, defaultEvents: mixed, defaultView: "week", defaultDate: "2026-09-22" }));
+    const when = async (title) => {
+      await click(eventButton(view.container, title));
+      const text = dialog(title).textContent;
+      await press("Escape");
+      return text;
+    };
+    assert.match(await when("Design review"), /Tue, Sep 22 · 1:00 – 2:00 pm/);
+    assert.match(await when("Billing run"), /Tue, Sep 22 · 8:00 – 9:00 am/);
+    assert.match(await when("Lunch talk"), /Tue, Sep 22 · 11:00 am – 1:00 pm/);
+    assert.match(await when("Late call"), /Tue, Sep 22, 11:00 pm – Wed, Sep 23, 1:30 am/);
+    await view.unmount();
+  });
+
   test("an event opens its card beside it; focus on Edit; Escape returns focus to the event", async () => {
     const view = await render(h(Calendar, { calendars, defaultEvents: events, defaultView: "week", defaultDate: "2026-09-22" }));
     assert.equal(view.container.querySelector("[data-nistha='drawer'], [role='dialog']")?.outerHTML ?? null, null, "nothing open at first");

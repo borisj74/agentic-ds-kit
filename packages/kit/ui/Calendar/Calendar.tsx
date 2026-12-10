@@ -379,7 +379,12 @@ export function Calendar({
       label: labels.newEvent,
       footerStart: (
         <span className={styles.hints}>
-          <Kbd>Enter</Kbd> {labels.kbdSave} <Kbd>Esc</Kbd> {labels.kbdDiscard}
+          <span className={styles.hint}>
+            <Kbd size="sm">Enter</Kbd> {labels.kbdSave}
+          </span>
+          <span className={styles.hint}>
+            <Kbd size="sm">Esc</Kbd> {labels.kbdDiscard}
+          </span>
         </span>
       ),
       footer: (
