@@ -3,7 +3,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  /* 16 between header, steer group and footer; the composer and its quick steers group at 8. */
+  gap: var(--space-4);
   width: 100%;
   min-width: 0;
   /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
@@ -104,6 +105,13 @@
   color: var(--text-fg-muted);
 }
 
+.steerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .composer {
   display: flex;
   align-items: center;
@@ -143,18 +151,17 @@
   list-style: none;
 }
 
-/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
-   card's 12 (space-3) gap plus the difference. */
+/* Kit CardFooter without its divider: agent cards have no dividers. The card's 16 gap sits above it. */
 .card > .footer {
-  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-block: 0 calc(-1 * var(--card-spacing));
   margin-inline: calc(-1 * var(--card-spacing));
   /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
   padding-block: 0 var(--card-spacing);
   border-top: 0;
 }
 
-/* A quiet reminder, plain text: the keycap was heavier than the run controls beside it. */
-/* Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+/* The footer's start: the pause note, or a quiet Enter reminder in plain text.
+   Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
 .hint,
 .footer .stopped {
   flex: 1 1 0;
@@ -162,6 +169,7 @@
 }
 
 .hint {
+  margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
@@ -205,25 +213,4 @@
   .spin svg {
     animation: none;
   }
-}
-
-/* Running status word: kit ShimmerText takes this spot's own colour and type. */
-.liveWord {
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-/* Pause and its hidden note: an inline box so the tooltip anchors to the button. */
-.pauseWrap {
-  display: inline-flex;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

@@ -8,13 +8,11 @@ import { Button } from "../Button";
 import { CardFooter } from "../Card/CardFooter";
 import { Input } from "../Input";
 import { Skeleton } from "../Skeleton";
-import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
 import { LoadError } from "../LoadError";
 import styles from "./AgentSteering.module.css";
 import { BlurCrossfade } from "../BlurCrossfade";
-import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { AgentSteeringProps, AgentSteeringStatus } from "./AgentSteering.types";
@@ -58,6 +56,7 @@ export function AgentSteering({
   const pauseNoteId = useId();
   const [confirming, setConfirming] = useState(false);
   const finished = status === "done";
+  const showPauseNote = Boolean(pauseNote) && status === "running";
 
   const header = (
     <header className={styles.header}>
@@ -73,7 +72,7 @@ export function AgentSteering({
       <span className={cx(styles.status, styles[`status-${status}`])}>
         <span className={styles.dot} aria-hidden="true" />
         <BlurCrossfade contentKey={`${status}|${STATUS_LABEL[status]}`}>
-          {status === "running" ? <ShimmerText className={styles.liveWord}>{STATUS_LABEL[status]}</ShimmerText> : STATUS_LABEL[status]}
+          {STATUS_LABEL[status]}
         </BlurCrossfade>
       </span>
       {elapsed ? (
@@ -145,7 +144,7 @@ export function AgentSteering({
       ? "Add a note before resuming…"
       : applied
         ? "Steer again…"
-        : "Steer: e.g. focus on refunds";
+        : `Redirect ${name}`;
 
   return (
     <section {...rest} {...nisthaAttr("agentsteering", rest)} ref={ref} className={cx(styles.card, className)} aria-labelledby={nameId} aria-busy={sending || undefined}>
@@ -158,58 +157,66 @@ export function AgentSteering({
         </p>
       ) : null}
 
-      <form className={styles.composer} onSubmit={submit} aria-busy={sending || undefined}>
-        <Input
-          id={inputId}
-          className={styles.input}
-          ariaLabel={`Steer ${name}`}
-          placeholder={placeholder}
-          iconStart={Compass}
-          value={value}
-          // Sending locks the field but keeps its text readable (read-only, not disabled).
-          disabled={finished}
-          readOnly={sending}
-          onChange={(next) => onValueChange?.(next)}
-        />
-        <Button
-          type="submit"
-          appearance={sendAppearance}
-          mode="primary"
-          iconStart={sending ? "LoaderCircle" : "Send"}
-          ariaLabel={sending ? "Sending steer" : "Send steer"}
-          className={sending ? styles.spin : undefined}
-          disabled={finished || (!value.trim() && !sending)}
-        />
-      </form>
+      {/* The composer and its quick steers group at 8; the card puts 16 around them. */}
+      <div className={styles.steerGroup}>
+        <form className={styles.composer} onSubmit={submit} aria-busy={sending || undefined}>
+          <Input
+            id={inputId}
+            className={styles.input}
+            ariaLabel={`Steer ${name}`}
+            placeholder={placeholder}
+            iconStart={Compass}
+            value={value}
+            // Sending locks the field but keeps its text readable (read-only, not disabled).
+            disabled={finished}
+            readOnly={sending}
+            onChange={(next) => onValueChange?.(next)}
+          />
+          <Button
+            type="submit"
+            appearance={sendAppearance}
+            mode="primary"
+            iconStart={sending ? "LoaderCircle" : "Send"}
+            ariaLabel={sending ? "Sending steer" : "Send steer"}
+            className={sending ? styles.spin : undefined}
+            disabled={finished || (!value.trim() && !sending)}
+          />
+        </form>
 
-      {error ? (
-        <LoadError size="sm" message={error} onRetry={onRetry} />
-      ) : null}
+        {error ? (
+          <LoadError size="sm" message={error} onRetry={onRetry} />
+        ) : null}
 
-      {/* A finished run keeps its quick steers in view, disabled, like the rest of the controls. */}
-      {suggestions.length ? (
-        <ul className={styles.suggestions} aria-label="Quick steers">
-          {suggestions.map((suggestion) => (
-            <li key={suggestion}>
-              <Button
-                size="sm"
-                appearance="outline"
-                mode="neutral"
-                disabled={finished || status !== "running" || sending}
-                onClick={() => onValueChange?.(suggestion)}
-              >
-                {suggestion}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+        {/* A finished run keeps its quick steers in view, disabled, like the rest of the controls.
+            Soft, not outline, so they read apart from Pause and Stop below. */}
+        {suggestions.length ? (
+          <ul className={styles.suggestions} aria-label="Quick steers">
+            {suggestions.map((suggestion) => (
+              <li key={suggestion}>
+                <Button
+                  size="sm"
+                  appearance="soft"
+                  mode="neutral"
+                  disabled={finished || status !== "running" || sending}
+                  onClick={() => onValueChange?.(suggestion)}
+                >
+                  {suggestion}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
 
       <CardFooter
         className={styles.footer}
         start={
-          // pauseNote lives in the Pause tooltip, so a running card with one leaves the left side empty.
-          (pauseNote && status === "running") || finished ? null : (
+          // A running card with a pauseNote says what Pause does, beside it; otherwise the Enter hint.
+          showPauseNote ? (
+            <p id={pauseNoteId} className={styles.hint}>
+              {pauseNote}
+            </p>
+          ) : finished ? null : (
             <span className={cx(styles.hint, styles.hintKey)} aria-hidden="true">
               steer with ⏎
             </span>
@@ -222,28 +229,17 @@ export function AgentSteering({
                 Resume
               </Button>
             ) : (
-              <Tooltip content={pauseNote ?? ""} disabled={!pauseNote || finished}>
-                {/* The tooltip wraps a span: it sets aria-describedby on its child only while open. The
-                    Button points at its own hidden copy, so screen readers hear the note on focus. */}
-                <span className={styles.pauseWrap}>
-                  <Button
-                    size="sm"
-                    appearance="outline"
-                    mode="neutral"
-                    iconStart="Pause"
-                    disabled={finished}
-                    aria-describedby={pauseNote && !finished ? pauseNoteId : undefined}
-                    onClick={onPause}
-                  >
-                    Pause
-                  </Button>
-                  {pauseNote && !finished ? (
-                    <span id={pauseNoteId} className={styles.srOnly}>
-                      {pauseNote}
-                    </span>
-                  ) : null}
-                </span>
-              </Tooltip>
+              <Button
+                size="sm"
+                appearance="outline"
+                mode="neutral"
+                iconStart="Pause"
+                disabled={finished}
+                aria-describedby={showPauseNote ? pauseNoteId : undefined}
+                onClick={onPause}
+              >
+                Pause
+              </Button>
             )}
             <Button size="sm" appearance="outline" mode="danger" iconStart="Square" disabled={finished} onClick={stop}>
               Stop

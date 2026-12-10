@@ -93,16 +93,23 @@ describe("agent card family", () => {
     is(button(foot, "Stop"), "outline", "danger");
   });
 
-  test("AgentSteering pauseNote: no note on the left; Pause is described by it for screen readers", () => {
-    const out = h(AgentSteering, { name: "Billing refactor", status: "running", pauseNote: "Finishes this step, then pauses", onSteer: noop, onPause: noop, onStop: noop });
+  test("AgentSteering pauseNote: the note on the left, and it describes Pause", () => {
+    const out = h(AgentSteering, { name: "Billing refactor", status: "running", pauseNote: "Pause finishes step 6 first", onSteer: noop, onPause: noop, onStop: noop });
     const foot = footer(out);
     const left = foot.slice(foot.indexOf(">") + 1, foot.indexOf("<button")).replace(/<[^>]+>/g, "").trim();
-    assert.equal(left, "", "nothing before the actions");
+    assert.equal(left, "Pause finishes step 6 first", "the note sits before the actions");
+    assert.doesNotMatch(foot, /steer with/, "the note replaces the Enter hint");
     assert.ok(foot.indexOf(">Pause<") < foot.indexOf(">Stop<"), "Pause before Stop");
     const describedBy = foot.match(/<button[^>]*aria-describedby="([^"]+)"[^>]*>(?:(?!<\/button>).)*Pause/s)?.[1];
     assert.ok(describedBy, "Pause has aria-describedby");
     const note = foot.match(new RegExp(`id="${describedBy.replace(/[:]/g, "\\$&")}"[^>]*>([^<]*)<`))?.[1];
-    assert.equal(note, "Finishes this step, then pauses");
+    assert.equal(note, "Pause finishes step 6 first");
+  });
+
+  test("AgentSteering paused: the pause note gives way to the Enter hint", () => {
+    const foot = footer(h(AgentSteering, { name: "Billing refactor", status: "paused", pauseNote: "Pause finishes step 6 first", onSteer: noop, onResume: noop, onStop: noop }));
+    assert.doesNotMatch(foot, /Pause finishes step 6 first/);
+    assert.match(foot, /steer with/);
   });
 
   test("AgentSteering stopped: the note on the left, Open trail on the right", () => {
