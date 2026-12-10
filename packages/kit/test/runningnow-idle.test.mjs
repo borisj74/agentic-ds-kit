@@ -53,26 +53,65 @@ describe("RunningNow idleText", () => {
 });
 
 describe("RunningNow status word", () => {
-  test("waiting or failed with no activity: the visible word alone takes the sub line", () => {
-    for (const [status, word] of [["waiting", "Needs you"], ["failed", "Failed"]]) {
+  test("waiting and failed say their word in a kit Badge, with no activity line when there is none", () => {
+    for (const [status, word, tone] of [["waiting", "Needs you", "warning"], ["failed", "Failed", "danger"]]) {
       const out = html({ layout: "stack", items: [{ id: "m", name: "Migrate DB", status, elapsed: "00:31" }] });
-      assert.match(out, new RegExp(`class="_sub_[^"]*"><span class="_status_[^"]*">${word}<span class="_srOnly_[^"]*">, </span></span></span>`), `${status}: visible word`);
+      assert.match(out, new RegExp(`<span class="_badge_[^"]*_soft_[^"]*_${tone}_[^"]*_sm_[^"]*">${word}</span>`), `${status}: Badge sm soft ${tone}`);
       assert.doesNotMatch(out, /_activity_/, `${status}: no empty activity`);
-      assert.doesNotMatch(out, / ·</, `${status}: no separator without activity`);
     }
   });
 
-  test("with activity the visible word and a dot come before the activity", () => {
-    const out = html({ layout: "stack", items: [{ id: "m", name: "Migrate DB", status: "waiting", activity: "waiting for OK" }] });
-    assert.match(out, /class="_status_[^"]*">Needs you<span aria-hidden="true"> ·<\/span><span class="_srOnly_[^"]*">, <\/span><\/span><span class="_activity_[^"]*">waiting for OK</);
-    const failed = html({ layout: "row", items: [{ id: "f", name: "Flaky test hunt", status: "failed", activity: "3 tests failed" }] });
-    assert.match(failed, /_status_[^"]*">Failed<span aria-hidden="true"> ·</);
+  test("the name, word and activity are read apart", () => {
+    const out = html({ items: [{ id: "m", name: "Migrate DB", status: "waiting", activity: "waiting for OK" }] });
+    assert.match(out, /Migrate DB<\/span><span class="_srOnly_[^"]*">, <\/span>/);
+    assert.match(out, /_srOnly_[^"]*">, <\/span><span class="_activity_[^"]*">waiting for OK</);
   });
 
-  test("running keeps its word for screen readers only and has no sub line without activity", () => {
-    const out = html({ layout: "stack", items: [{ id: "r", name: "Docs sweep", status: "running" }] });
-    assert.doesNotMatch(out, /_status_/);
-    assert.doesNotMatch(out, /class="_sub_/);
+  test("running keeps its word and activity for screen readers only", () => {
+    const out = html({ items: [{ id: "r", name: "Docs sweep", status: "running", activity: "reading 14 pages" }] });
+    assert.doesNotMatch(out, />Needs you<|>Failed</);
+    assert.match(out, /_srOnly_[^>]*>, reading 14 pages</);
     assert.match(out, /_srOnly_[^>]*>, Running</);
+    assert.doesNotMatch(out, /class="_activity_/, "no visible activity in the quiet line");
+  });
+});
+
+describe("RunningNow tiers", () => {
+  const items = [
+    { id: "a", name: "Alpha", status: "running" },
+    { id: "b", name: "Bravo", status: "failed" },
+    { id: "c", name: "Charlie", status: "waiting" },
+    { id: "d", name: "Delta", status: "running" },
+    { id: "e", name: "Echo", status: "waiting" },
+    { id: "f", name: "Foxtrot", status: "failed" },
+  ];
+  const order = (out) => [...out.matchAll(/>(Alpha|Bravo|Charlie|Delta|Echo|Foxtrot)</g)].map((m) => m[1]);
+
+  test("sorts waiting, then failed, then running, keeping the caller's order inside each group", () => {
+    assert.deepEqual(order(html({ items, maxVisible: 6 })), ["Charlie", "Echo", "Bravo", "Foxtrot", "Alpha", "Delta"]);
+  });
+
+  test("exceptions take the visible places first; only the rest folds into N more", () => {
+    const out = html({ items, maxVisible: 4 });
+    assert.deepEqual(order(out), ["Charlie", "Echo", "Bravo", "Foxtrot"]);
+    assert.match(out, />2 more running</);
+  });
+
+  test("running agents share one quiet line with one spinner", () => {
+    const out = html({ items: [items[0], items[3], items[1]], maxVisible: 3 });
+    assert.equal(out.match(/lucide-loader-circle/g)?.length, 1);
+    assert.match(out, /class="_quietList_[^"]*"><li[^>]*>.*Alpha.*Delta/);
+  });
+
+  test("onStop: Stop beside a waiting chip and after each running clock, none on failed", () => {
+    const out = html({ items: [items[0], items[1], items[2]], maxVisible: 3, onStop: () => {} });
+    assert.match(out, /aria-label="Stop Charlie"/);
+    assert.match(out, /aria-label="Stop Alpha"/);
+    assert.doesNotMatch(out, /aria-label="Stop Bravo"/);
+  });
+
+  test("View all sits on the label line whenever onShowAll is set", () => {
+    const out = html({ items: [items[0]], onShowAll: () => {} });
+    assert.match(out, /aria-label="View all running"[^>]*>View all</);
   });
 });

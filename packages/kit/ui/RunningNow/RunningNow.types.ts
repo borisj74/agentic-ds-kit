@@ -19,17 +19,20 @@ type RunningNowOwnedKeys = "children" | "onSelect";
 /** `ref`, `className` and other native attributes land on the root `<section>`. */
 export interface RunningNowProps extends Omit<ComponentPropsWithoutRef<"section">, RunningNowOwnedKeys> {
   items: RunningNowItem[];
-  /** row: chips that wrap, for a header. stack: one line each, for a sidebar. */
+  /**
+   * Both put Needs you and Failed first as chips, then running agents in one quiet line of name and clock.
+   * row: for a header; the activity moves under the name below a 30rem container. stack: always that narrow look, for a sidebar.
+   */
   layout?: RunningNowLayout;
-  /** Items shown before the overflow. Default 3 for row, 4 for stack. */
+  /** Items shown before the overflow, counted after the sort (waiting, failed, running). Default 3 for row, 4 for stack. */
   maxVisible?: number;
   /** Default "Running now". */
   label?: string;
   /** Click an item. Without it items are plain text. */
   onSelect?: (id: string) => void;
-  /** The "+N" / "View all" overflow. */
+  /** "View all" on the label line. */
   onShowAll?: () => void;
-  /** Stop a running or waiting item. Adds an icon-only Stop named "Stop <name>" to the item. */
+  /** Stop a running or waiting item: an icon-only Stop named "Stop <name>" beside the chip, or after the clock in the quiet line. */
   onStop?: (id: string) => void;
   loading?: boolean;
   /** Empty text. Default "Nothing running right now". */
