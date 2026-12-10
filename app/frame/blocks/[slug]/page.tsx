@@ -16,12 +16,13 @@ export default async function BlockFramePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ mode?: string | string[] }>;
+  searchParams: Promise<{ mode?: string | string[]; example?: string | string[] }>;
 }) {
   const { slug } = await params;
   if (!isBlockSlug(slug)) notFound();
   const query = await searchParams;
   const mode = Array.isArray(query.mode) ? query.mode[0] : query.mode;
+  const example = Array.isArray(query.example) ? query.example[0] : query.example;
   const label = blockDoc(slug)?.label ?? slug;
-  return <BlockFrame slug={slug} label={label} mode={mode} />;
+  return <BlockFrame slug={slug} label={label} mode={mode} example={example} />;
 }

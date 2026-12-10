@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Badge, Breadcrumb } from "agentic-ds-kit";
+import { BlockExamples } from "../_components/BlockExamples";
 import { BlockPreview } from "../_components/BlockPreview";
 import { RelatedCards } from "../_components/Related";
 import { CodeBlock } from "../components/CodeBlock";
@@ -70,6 +71,7 @@ export function BlockView({ slug }: { slug: string }) {
             contract={JSON.stringify(contract, null, 2)}
             prompt={blockPrompt(name, contract, "default")}
             cursorPrompt={blockPrompt(name, contract, "cursor")}
+            desktopWidth={doc.previewWidth}
           />
         </div>
 
@@ -105,6 +107,10 @@ export function BlockView({ slug }: { slug: string }) {
           {details ? <p className={playground.body}>{details}</p> : null}
           <CodeBlock code={usage} />
         </section>
+
+        {doc.examples?.length ? (
+          <BlockExamples slug={slug} title={title} width={doc.previewWidth ?? 1440} examples={doc.examples} />
+        ) : null}
 
         {contract.layout?.length ? (
           <section className={styles.section} aria-labelledby={`${slug}-layout`}>

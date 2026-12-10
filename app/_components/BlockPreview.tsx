@@ -36,6 +36,7 @@ export function BlockPreview({
   states = [],
   state = "",
   onStateChange = () => {},
+  desktopWidth,
 }: {
   slug: string;
   title: string;
@@ -53,6 +54,8 @@ export function BlockPreview({
   /** The state shown. */
   state?: string;
   onStateChange?: (id: string) => void;
+  /** Desktop frame width in px when the block is shown at its board width (e.g. 640), not 1440. */
+  desktopWidth?: number;
 }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
@@ -120,7 +123,12 @@ export function BlockPreview({
       </div>
 
       {tab === "preview" ? (
-        <ScaledFrame src={src} title={`${title} ${frameLabel}`} device={device} />
+        <ScaledFrame
+          src={src}
+          title={`${title} ${frameLabel}`}
+          device={device}
+          size={desktopWidth && device === "desktop" ? { width: desktopWidth, height: 1000 } : undefined}
+        />
       ) : (
         <CodeSnippet
           tabs={[

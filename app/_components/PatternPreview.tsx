@@ -36,6 +36,7 @@ export function ScaledFrame({
   deferUntilVisible = false,
   crop,
   className,
+  size: sizeOverride,
 }: {
   src: string;
   title: string;
@@ -53,12 +54,14 @@ export function ScaledFrame({
    */
   crop?: number;
   className?: string;
+  /** The size the page renders at, in place of the device's (a block shown at its board width). */
+  size?: { width: number; height: number };
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [hostWidth, setHostWidth] = useState(0);
   const [visible, setVisible] = useState(!deferUntilVisible);
-  const size = DEVICES[device];
+  const size = sizeOverride ?? DEVICES[device];
 
   useEffect(() => {
     if (visible) return;

@@ -368,8 +368,9 @@
 }
 
 /* digest, narrow: the action goes under the reason, lined up with the text; in an open fold the
-   time sits above each line and Reply goes under it. 40rem is --grid-breakpoint-sm. */
-@container activityfeed (max-width: 40rem) {
+   time sits above each line and Reply goes under it. 40rem is --grid-breakpoint-sm; at exactly 640
+   (board C) the row stays wide. */
+@container activityfeed (width < 40rem) {
   .need {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-3);

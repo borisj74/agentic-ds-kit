@@ -9,9 +9,10 @@ import styles from "../playground.module.css";
 
 /**
  * One block alone in the viewport, inside a <main>, for the block pages' iframe preview and
- * "Open full screen". Follows the saved theme; `mode` from the URL sets light or dark.
+ * "Open full screen". Follows the saved theme; `mode` from the URL sets light or dark. `example`
+ * picks one of the block's variant examples (BlockDoc.examples), shown lower on its page.
  */
-export function BlockFrame({ slug, label, mode }: { slug: string; label: string; mode?: string }) {
+export function BlockFrame({ slug, label, mode, example }: { slug: string; label: string; mode?: string; example?: string }) {
   const Demo = BLOCK_DEMOS[slug];
   const [stored, setStored] = useState<ThemeState | null>(null);
 
@@ -34,7 +35,7 @@ export function BlockFrame({ slug, label, mode }: { slug: string; label: string;
   return (
     <ThemeScope theme={theme} className={styles.frameScreen}>
       <main className={frame.frameMain} aria-label={`${label} preview`}>
-        {Demo ? <Demo /> : null}
+        {Demo ? <Demo example={example} /> : null}
       </main>
     </ThemeScope>
   );
