@@ -148,7 +148,7 @@
   "a11y": {
     "element": "section",
     "requirements": [
-      "section aria-labelledby the h3 title when title is set (no title: no h3 and no name); each plan name is an h4",
+      "section aria-labelledby the h3 title when title is set; each plan name is then an h4. With no title there is no h3 and no name, and each plan name is an h3, so headings never skip a level",
       "the interval is a kit SegmentedControl radio group",
       "the recommended label (default Recommended) and Current plan are Badge words, not colour alone; the recommended plan also has the one solid primary CTA; Current plan is a neutral Badge",
       "prices roll with NumberTransition and are read as one phrase: plan, price, unit and billing, e.g. 'Pro: $20 per seat per month, billed yearly'; the visible unit and Billed line are aria-hidden. Savings are said once, by savingsLabel",

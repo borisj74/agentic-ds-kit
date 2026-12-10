@@ -83,18 +83,16 @@ export function OverlayHeader({ title, titleId, description, descriptionId, eyeb
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          {typeof description === "string" ? (
-            description ? (
-              <p id={descriptionId} className={styles.description}>
-                {description}
-              </p>
-            ) : null
-          ) : description ? (
-            <div className={styles.description}>{description}</div>
+          {typeof description === "string" && description ? (
+            <p id={descriptionId} className={styles.description}>
+              {description}
+            </p>
           ) : null}
         </div>
         {hasTop ? null : close}
       </div>
+      {/* Rich content (a count and a Button) takes the full header width, so its controls line up with Close. */}
+      {typeof description !== "string" && description ? <div className={styles.description}>{description}</div> : null}
     </header>
   );
 }

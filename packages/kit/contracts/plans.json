@@ -146,7 +146,7 @@
     "element": "section",
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
-      "PricingPlans has no heading of its own (the h2 is the one block title); each plan name is an h4; the FAQ is a section labelled by its h3",
+      "PricingPlans has no heading of its own (the h2 is the one block title); each plan name is an h3 under it; the FAQ is a section labelled by its h3",
       "the interval is the PricingPlans SegmentedControl radio group named Billing interval",
       "FAQ headers are Accordion buttons with aria-expanded and aria-controls",
       "no motion of its own; prices roll with NumberTransition, which honours reduced motion"
