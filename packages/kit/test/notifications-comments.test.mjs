@@ -137,6 +137,31 @@ describe("CommentThread mentions", () => {
     assert.match(html, /aria-label="More actions on your comment"/);
     assert.match(html, /to send/);
   });
+
+  test("polish: Reply above the replies, md and sm avatars, thread line, Send IconButton, your Avatar and a Kbd sm hint", () => {
+    const comments = [
+      { id: "c1", author: PRIYA, createdAt: "Nov 20, 09:12", body: "Can you check?" },
+      { id: "c2", author: DANIEL, createdAt: "Nov 20, 10:03", body: "Yes.", parentId: "c1" },
+      { id: "c3", author: PRIYA, createdAt: "Nov 20, 10:26", body: "Holding.", parentId: "c1", edited: true },
+    ];
+    const props = { title: "Invoice INV-1842", comments, members: MEMBERS, currentUserId: "p", value: "", onValueChange: noop, onSubmit: noop, onReply: noop };
+    const html = render(h(CommentThread, props));
+    const reply = html.indexOf('data-action="reply"');
+    const replies = html.indexOf('aria-label="Replies to Priya Shah"');
+    assert.ok(reply > 0 && replies > reply, "Reply sits under the question, above its replies");
+    assert.match(html, /class="[^"]*_line_[^"]*" aria-hidden="true"/, "the thread line is decorative");
+    assert.match(html, /Holding\. <span class="[^"]*edited[^"]*">\(edited\)<\/span>/, "(edited) ends the body");
+    assert.doesNotMatch(html, /· edited/);
+    assert.match(html, />3 comments</);
+    assert.doesNotMatch(html, />· 3 comments</);
+    assert.match(html, /aria-label="Comment"/, "Send is an IconButton named Comment");
+    assert.doesNotMatch(html, />Comment<\/button>|>Sending…</);
+    assert.match(html, /composerAvatar/, "your Avatar leads the composer");
+    assert.match(html, /hintIndent/);
+    const unknown = render(h(CommentThread, { ...props, currentUserId: "nobody" }));
+    assert.doesNotMatch(unknown, /composerAvatar/, "no Avatar when you are not found");
+    assert.doesNotMatch(unknown, /hintIndent/);
+  });
 });
 
 describe("CommentsPanel follow-up", () => {

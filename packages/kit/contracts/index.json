@@ -1144,7 +1144,7 @@
   },
   {
     "id": "commentthread",
-    "intent": "One conversation on a document, invoice or task: comments, one level of replies, @mentions shown as brand text, in-place edit and delete for your own comments (in a More menu), and a composer. Not the assistant Chat. Built on kit Avatar, Textarea, Button, DropdownMenu, Kbd and AlertDialog.",
+    "intent": "One conversation on a document, invoice or task: comments, one level of replies, @mentions shown as names at label weight, in-place edit and delete for your own comments (in a More menu), and a composer. Not the assistant Chat. Replies hang from the comment on one thread line. Built on kit Avatar, Textarea, Button, IconButton, Tooltip, DropdownMenu, Kbd and AlertDialog.",
     "group": "component",
     "path": "contracts/commentthread.json",
     "status": "stable",

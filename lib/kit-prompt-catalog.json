@@ -13516,7 +13516,7 @@
     {
       "id": "commentthread",
       "group": "component",
-      "intent": "One conversation on a document, invoice or task: comments, one level of replies, @mentions shown as brand text, in-place edit and delete for your own comments (in a More menu), and a composer. Not the assistant Chat. Built on kit Avatar, Textarea, Button, DropdownMenu, Kbd and AlertDialog.",
+      "intent": "One conversation on a document, invoice or task: comments, one level of replies, @mentions shown as names at label weight, in-place edit and delete for your own comments (in a More menu), and a composer. Not the assistant Chat. Replies hang from the comment on one thread line. Built on kit Avatar, Textarea, Button, IconButton, Tooltip, DropdownMenu, Kbd and AlertDialog.",
       "useWhen": [
         "people discuss a record (invoice, document, task) with replies and @mentions",
         "show the thread for one line or the whole page",
@@ -13531,7 +13531,7 @@
         "Do not use Chat for people commenting on a record",
         "Do not nest replies more than one level",
         "Do not style Reply, Edit or Delete as text links: Reply is a ghost sm Button, Edit and Delete live in the More menu",
-        "Do not show more than one solid primary; Comment is it unless submitAppearance is soft",
+        "Do not show more than one solid primary; Send is it unless submitAppearance is soft",
         "Do not use raw hex"
       ],
       "props": {
@@ -13543,12 +13543,12 @@
         "comments": {
           "type": "array",
           "required": true,
-          "note": "{ id, author: { id, name, initials?, avatarSrc? }, createdAt, body, edited?, parentId? }[]; replies nest one level. createdAt is shown in mono as given: use one format, e.g. \"Nov 20, 10:03\". \"@Full Name\" of anyone in the thread renders as a mention."
+          "note": "{ id, author: { id, name, initials?, avatarSrc? }, createdAt, body, edited?, parentId? }[]; replies nest one level. createdAt is shown in mono as given: use one format, e.g. \"Nov 20, 10:03\". \"@Full Name\" of anyone in the thread renders as a mention. Edited comments end with \"(edited)\"."
         },
         "currentUserId": {
           "type": "string",
           "required": false,
-          "note": "Your comments get Edit and Delete."
+          "note": "Your comments get Edit and Delete. Your Avatar leads the composer when this id is in members or among the authors."
         },
         "members": {
           "type": "array",
@@ -13566,7 +13566,7 @@
         "onSubmit": {
           "type": "function",
           "required": true,
-          "note": "Comment, an md Button on the composer row; ⌘/Ctrl+Enter posts."
+          "note": "Send, an md IconButton named \"Comment\" with a Tooltip, ends the composer row; ⌘/Ctrl+Enter posts."
         },
         "submitAppearance": {
           "type": "enum",
@@ -13584,7 +13584,7 @@
         "onReply": {
           "type": "function",
           "required": false,
-          "note": "(id) => void; one ghost sm Reply under each top-level thread; focus moves to the composer."
+          "note": "(id) => void; one ghost sm Reply under each top-level comment, above its replies; focus moves to the composer."
         },
         "onEdit": {
           "type": "function",

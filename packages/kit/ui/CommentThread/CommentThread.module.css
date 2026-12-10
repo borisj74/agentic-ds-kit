@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
   font-family: var(--font-sans);
 }
@@ -22,11 +22,6 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.headerIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
 }
 
 .title {
@@ -49,8 +44,7 @@
   color: var(--text-fg-subtle);
 }
 
-.list,
-.replies {
+.list {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -59,19 +53,89 @@
   list-style: none;
 }
 
-.replies {
-  margin-block-start: var(--space-4);
-}
-
+/* Thread line: 1px, its left edge 15px into the 32 avatar column (the avatar's centre line). Replies
+   hang from it on elbows that curve into the 24 reply avatar's centre (12 down). */
 .comment {
+  --thread-line-inset: calc(var(--space-4) - var(--border-width-thin));
+  --thread-elbow-width: calc(var(--space-6) + var(--border-width-thin));
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  flex-direction: column;
   animation: commentIn var(--motion-duration-200) var(--motion-ease-out);
 }
 
-/* Avatar centres itself (align-self); comments read from the top. */
-.comment > .avatar {
+.row {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-start;
+  width: var(--space-8);
+}
+
+.line {
+  flex: 1 1 0;
+  width: var(--border-width-thin);
+  margin-block-start: var(--space-1);
+  margin-inline-start: var(--thread-line-inset);
+  background-color: var(--border-strong);
+}
+
+.hasReplies > .row > .content {
+  padding-block-end: var(--space-2);
+}
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--thread-line-inset);
+  list-style: none;
+}
+
+.reply {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-inline-start: calc(var(--thread-elbow-width) + var(--space-1));
+  animation: commentIn var(--motion-duration-200) var(--motion-ease-out);
+}
+
+.reply:not(:last-child) {
+  padding-block-end: var(--space-4);
+}
+
+/* The elbow into this reply. */
+.reply::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: var(--thread-elbow-width);
+  height: var(--space-3);
+  border-inline-start: var(--border-width-thin) solid var(--border-strong);
+  border-block-end: var(--border-width-thin) solid var(--border-strong);
+  border-end-start-radius: var(--radius-surface-sm);
+}
+
+/* The line runs on past this reply to the next one. */
+.reply:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-width-thin);
+  background-color: var(--border-strong);
+}
+
+.avatar {
   flex-shrink: 0;
   align-self: flex-start;
 }
@@ -84,41 +148,55 @@
   min-width: 0;
 }
 
-.metaRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  min-width: 0;
+.reply > .content {
+  gap: var(--space-px);
 }
 
+/* Name and time sit on the avatar's centre line: 32 for a comment, 24 for a reply. */
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--space-8);
+}
+
+.reply .metaRow {
+  min-height: var(--space-6);
+}
+
+/* Name, then time. In a narrow column the time drops under the name rather than cutting it. */
 .meta {
   display: flex;
   flex: 1 1 0;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-2);
+  column-gap: var(--space-2);
   min-width: 0;
   margin: 0;
   line-height: var(--type-line-ui-sm);
 }
 
 .author {
+  min-width: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
   color: var(--text-fg);
+  overflow-wrap: anywhere;
 }
 
-/* One date format everywhere: mono "Nov 20, 10:03", "· edited" in the same run. */
+/* One date format everywhere: mono "Nov 20, 10:03". Never breaks inside. */
 .time {
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   color: var(--text-fg-subtle);
+  white-space: nowrap;
 }
 
-/* The More menu sits on the name line and never pushes it taller. */
+/* The More menu (32) sits on the name line and never pushes it taller. */
 .menu {
   flex-shrink: 0;
-  margin-block: calc(var(--space-1) * -1.5);
+  margin-block: calc(var(--space-1) * -1);
 }
 
 .body {
@@ -129,10 +207,16 @@
   overflow-wrap: anywhere;
 }
 
-/* Mentions read as brand text at heading weight; no chip, no underline. */
+/* Mentions read like the shared mention list's names (Chat): primary text at label weight; no chip. */
 .mention {
-  font-weight: var(--type-weight-heading);
-  color: var(--text-brand);
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+/* "(edited)" in words after the body, so the name and time line fits at 390. */
+.edited {
+  font-size: var(--type-size-caption);
+  color: var(--text-fg-subtle);
 }
 
 /* Reply is a ghost sm Button; pull it left so its icon lines up with the body text. */
@@ -157,6 +241,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* @ member list: opens upward, above the field, so a phone keyboard never hides it. Rows are 40 high. */
@@ -164,11 +250,17 @@
   position: relative;
 }
 
-/* Textarea md and the Comment button share one 36 row; the field grows to 4 lines. */
+/* Your Avatar, Textarea md and the Send IconButton share one 36 row; the field grows to 4 lines. */
 .composerRow {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
+}
+
+/* Centred on the first 36 line: (36 - 24) / 2. */
+.composerAvatar {
+  flex-shrink: 0;
+  margin-block-start: calc(var(--space-1) + var(--space-px));
 }
 
 .composerField.composerField {
@@ -180,22 +272,20 @@
   max-block-size: calc(var(--type-line-body-sm) * 4 + var(--space-4));
 }
 
+/* Kbd sm and a 12px word, like the Calendar New event card: 6px between key and word. */
 .hint {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: calc(var(--space-1) + var(--space-px));
   margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
 }
 
-.spacer {
-  flex: 1 1 0;
-}
-
-.sending svg {
-  animation: commentSpin 1s linear infinite;
+/* Lines up with the field when your Avatar leads the row. */
+.hintIndent {
+  padding-inline-start: calc(var(--space-6) + var(--space-2));
 }
 
 .loading {
@@ -238,15 +328,9 @@
   }
 }
 
-@keyframes commentSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .comment,
-  .sending svg {
+  .reply {
     animation: none;
   }
 }
