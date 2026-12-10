@@ -2,7 +2,6 @@
 
 import { RunningNow } from "agentic-ds-kit";
 import type { RunningNowItem } from "agentic-ds-kit";
-import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { AgentDocFrame } from "./AgentDocFrame";
 import { useDemoPlay } from "./useDemoPlay";
@@ -26,9 +25,8 @@ const PLAY_FRAMES: RunningNowItem[][] = [
 ];
 
 const noop = () => {};
-/** The picked board's widths: 576 for a header, 390 for a phone. The kit component fills its frame. */
-const WIDE = agentDoc.frameDrawerLg;
-const PHONE = styles.frameSm;
+/** Every demo at the picked board's width (576); the kit component itself fills its parent. */
+const W = agentDoc.frameDrawerLg;
 
 export function RunningNowDoc() {
   const play = useDemoPlay(PLAY_FRAMES, 1600);
@@ -38,51 +36,33 @@ export function RunningNowDoc() {
       id="runningnow"
       name="RunningNow"
       lede="Many agents, small. Not AgentMonitor. Not AgentFleet."
-      summary="Exceptions first: Needs you and Failed lead as chips, and running agents fold into one quiet line of name and clock. Shown at 576 and 390. Replay plays Migrate DB stopping for an OK."
+      summary="Exceptions first: Needs you and Failed lead as chips, and running agents fold into one quiet line of name and clock. Replay plays Migrate DB stopping for an OK."
       preview={
-        <div className={agentDoc.stack}>
-          <RunningNow key={`wide-${play.run}`} className={WIDE} items={play.frame} maxVisible={5} onSelect={noop} onShowAll={noop} />
-          <RunningNow key={`phone-${play.run}`} className={PHONE} items={play.frame} maxVisible={5} onSelect={noop} onShowAll={noop} />
-        </div>
+        <RunningNow key={play.run} className={W} items={play.frame} maxVisible={5} onSelect={noop} onShowAll={noop} />
       }
       actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
       usage="RunningNow lives in app chrome. It sorts what needs the person first: waiting, then failed, then running, keeping your order inside each group. Hover or focus a running name for what it does. Each item links to its agent; open one in an AgentMonitor. Never nest a monitor in the strip."
       code={'<RunningNow items={items} onSelect={openAgent} onShowAll={openList} onStop={stopAgent} />'}
       variants={[
         {
-          title: "Exceptions first — 576 and 390",
+          title: "Exceptions first",
           about:
             "Needs you and Failed each get a chip with a kit Badge sm soft. Below a 30rem strip the activity moves under the name and the quiet line wraps between agents, never inside a name.",
           code: `<RunningNow items={items} maxVisible={5} onSelect={openAgent} onShowAll={openList} />`,
-          render: (
-            <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={BOARD} maxVisible={5} onSelect={noop} onShowAll={noop} />
-              <RunningNow className={PHONE} items={BOARD} maxVisible={5} onSelect={noop} onShowAll={noop} />
-            </div>
-          ),
+          render: <RunningNow className={W} items={BOARD} maxVisible={5} onSelect={noop} onShowAll={noop} />,
         },
         {
           title: "All fine — one quiet line",
           about: "Nothing needs the person, so there are no chips: in a row the label and the quiet line share one line.",
           code: `<RunningNow items={items} onSelect={openAgent} />`,
-          render: (
-            <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={ALL_FINE} onSelect={noop} />
-              <RunningNow className={PHONE} items={ALL_FINE} onSelect={noop} />
-            </div>
-          ),
+          render: <RunningNow className={W} items={ALL_FINE} onSelect={noop} />,
         },
         {
           title: "With Stop",
           about:
             "onStop adds an icon-only Stop named \"Stop <name>\": beside a Needs you chip, never inside its button, and after each clock in the quiet line. Failed runs have nothing to stop.",
           code: `<RunningNow items={items} maxVisible={5} onSelect={openAgent} onStop={stopAgent} />`,
-          render: (
-            <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={BOARD} maxVisible={5} onSelect={noop} onStop={noop} />
-              <RunningNow className={PHONE} items={BOARD} maxVisible={5} onSelect={noop} onStop={noop} />
-            </div>
-          ),
+          render: <RunningNow className={W} items={BOARD} maxVisible={5} onSelect={noop} onStop={noop} />,
         },
         {
           title: "Overflow — row and stack",
@@ -92,8 +72,8 @@ export function RunningNowDoc() {
 <RunningNow layout="stack" items={items} onSelect={openAgent} onShowAll={openList} />`,
           render: (
             <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={SIDEBAR} onSelect={noop} onShowAll={noop} />
-              <RunningNow className={PHONE} layout="stack" items={SIDEBAR} onSelect={noop} onShowAll={noop} />
+              <RunningNow className={W} items={SIDEBAR} onSelect={noop} onShowAll={noop} />
+              <RunningNow className={W} layout="stack" items={SIDEBAR} onSelect={noop} onShowAll={noop} />
             </div>
           ),
         },
@@ -104,8 +84,8 @@ export function RunningNowDoc() {
 <RunningNow items={[]} idleText="Idle · last run 2h ago" />`,
           render: (
             <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={[]} />
-              <RunningNow className={PHONE} items={[]} idleText="Idle · last run 2h ago" />
+              <RunningNow className={W} items={[]} />
+              <RunningNow className={W} items={[]} idleText="Idle · last run 2h ago" />
             </div>
           ),
         },
@@ -113,12 +93,7 @@ export function RunningNowDoc() {
           title: "Loading",
           about: "loading shows skeleton lines and marks the strip aria-busy.",
           code: `<RunningNow items={[]} loading />`,
-          render: (
-            <div className={agentDoc.stack}>
-              <RunningNow className={WIDE} items={[]} loading />
-              <RunningNow className={PHONE} layout="stack" items={[]} loading />
-            </div>
-          ),
+          render: <RunningNow className={W} items={[]} loading />,
         },
       ]}
     />
