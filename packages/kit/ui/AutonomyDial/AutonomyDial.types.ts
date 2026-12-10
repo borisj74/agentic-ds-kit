@@ -5,6 +5,7 @@ export interface AutonomyStop {
   id: string;
   label: string;
   description: string;
+  /** @deprecated Not rendered since the track polish. Kept so existing options still type-check. */
   icon?: KitIcon;
 }
 
@@ -20,16 +21,16 @@ export interface AutonomyDialProps extends Omit<ComponentPropsWithoutRef<"sectio
   onValueChange?: (value: string) => void;
   /** Ordered from more oversight to more autonomy. Default: ask · risk · tell · run. */
   options?: AutonomyStop[];
-  /** The stop marked "default". Default "risk". */
+  /** The stop marked "Default" on the meta line. Default "risk". */
   defaultValue?: string;
-  /** e.g. "Research agent · acme/ledger". */
+  /** Shown as is next to the label, e.g. "Research agent · acme/ledger". */
   appliesTo?: string;
   disabled?: boolean;
-  /** Shown when disabled, e.g. "Set by workspace policy". */
+  /** Shown with a lock on the meta line when disabled, e.g. "Set by workspace policy". */
   disabledReason?: string;
-  /** Saving a new stop: the description shows "Saving…". */
+  /** Saving a new stop: the meta line shows a spinner and "Saving…". */
   saving?: boolean;
-  /** When the current stop was last saved, e.g. "14:01". The panel note reads "Saved 14:01". */
+  /** When the current stop was last saved, e.g. "14:01". The meta line reads "Saved 14:01". */
   savedAt?: string;
   size?: "sm" | "md";
   ref?: Ref<HTMLElement>;

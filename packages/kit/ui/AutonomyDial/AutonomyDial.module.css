@@ -3,7 +3,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
   /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
   --card-spacing: var(--space-4);
@@ -18,8 +18,18 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.title {
+  flex: 1 1 auto;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .icon {
@@ -28,7 +38,6 @@
 }
 
 .label {
-  flex: 1 1 auto;
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
@@ -43,21 +52,58 @@
   color: var(--text-fg-subtle);
 }
 
+/* The scale: which way the stops lean, named right above the track. */
+.scale {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "start end"
+    "track track";
+  row-gap: var(--space-1);
+}
+
+.endStart,
+.endEnd {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.endStart {
+  grid-area: start;
+}
+
+.endEnd {
+  grid-area: end;
+  justify-self: end;
+}
+
 .control {
-  width: 100%;
+  grid-area: track;
 }
 
-/* The control is stretched to the dial's width; its stops grow into the extra space, so the
-   track's inside padding is the same on both ends instead of leaving a gap after the last stop. */
-.control > * {
-  flex: 1 1 0;
-}
+/* 30rem is the 480 stack point (no token for it, and container queries cannot read var()). Under it the
+   dial's own width is too narrow for the stops in a row, so the track stacks: one stop per row, the label
+   at the start, the ends named above the first stop and below the last. */
+@container autonomydial (width < 30rem) {
+  .applies {
+    flex-basis: 100%;
+    padding-inline-start: var(--space-6);
+  }
 
-/* A narrow dial (under 40rem of its own width, --grid-breakpoint-sm; container queries cannot read
-   var()): one stop per row, icon and label at the start, so the icons line up down the list. It
-   follows the dial's own width, not the viewport, so a dial in a side column never wraps its
-   scale 3 + 1. */
-@container autonomydial (max-width: 40rem) {
+  .scale {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "start"
+      "track"
+      "end";
+  }
+
+  .endEnd {
+    justify-self: start;
+  }
+
   .control {
     flex-direction: column;
     align-items: stretch;
@@ -65,7 +111,6 @@
 
   .control > * {
     justify-content: flex-start;
-    gap: var(--space-inline-sm);
     text-align: start;
   }
 
@@ -82,77 +127,48 @@
     border-width: 0 var(--border-width-medium) var(--border-width-medium) 0;
     transform: rotate(45deg);
   }
-
-  /* The rows already run top to bottom, so the end labels would only repeat the order. */
-  .dial > .ends {
-    display: none;
-  }
 }
 
-/* End labels under the control: which way the stops lean. */
-.ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
-}
-
-.panel {
+/* The promise: what the agent will do at this stop, on the card itself. */
+.promise {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-sm);
+  gap: var(--space-2);
   animation: dial-fade var(--motion-duration-200) var(--motion-ease-out);
 }
 
-.panelHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.description {
   margin: 0;
-}
-
-.panelIcon {
-  flex-shrink: 0;
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
   color: var(--text-fg);
 }
 
-.panelTitle {
+.sm .description {
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
 }
 
-.note {
-  display: inline-flex;
+.meta {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
-  margin-inline-start: auto;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
 }
 
-.description {
-  margin: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .spin {
   animation: dial-spin 1s linear infinite;
-}
-
-.sm .panel {
-  padding: var(--space-2) var(--space-3);
 }
 
 @keyframes dial-fade {
@@ -171,7 +187,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
+  .promise,
   .spin {
     animation: none;
   }
