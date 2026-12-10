@@ -128,6 +128,11 @@ function FileRow({
   );
 }
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/text-inputs/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function FileUpload({
   id,
   variant = "zone",

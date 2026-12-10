@@ -36,7 +36,12 @@ function chipChildren(children: ReactNode): ReactNode[] {
   return out;
 }
 
-/** Text that navigates. Inline inside a sentence, or standalone on its own line. Not an action: use Button. */
+/**
+ * Text that navigates. Inline inside a sentence, or standalone on its own line. Not an action: use Button.
+ *
+ * The canvas for this component is at tempo/designs/design-system/buttons/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
 export function Link({
   href,
   children,

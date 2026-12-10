@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     "packages/kit/dist/**",
     // Other sessions' git worktrees (each lints itself).
     ".claude/worktrees/**",
+    // Tempo canvas host: its own Next app with its own build output.
+    "tempo/**",
   ]),
 ]);
 
