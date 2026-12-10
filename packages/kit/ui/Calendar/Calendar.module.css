@@ -14,7 +14,7 @@
   min-width: 0;
   font-family: var(--font-sans);
   color: var(--text-primary);
-  container-type: inline-size;
+  container: calendar / inline-size;
 }
 
 .pending {
@@ -142,14 +142,14 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  width: 100%;
+  width: 100cqw;
   min-width: 0;
   height: var(--calendar-event);
-  padding: 0 var(--space-1);
-  border: var(--border-width-thin) solid var(--tone-mark);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-control-sm);
   background: var(--tone-bg);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: 1;
   color: var(--text-primary);
 }
@@ -161,13 +161,26 @@
 .continues {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-  border-inline-start-style: dashed;
 }
 
 .carries {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
-  border-inline-end-style: dashed;
+}
+
+/* The New event draft while its card is open. */
+.draft {
+  outline: var(--border-width-thin) dashed var(--border-strong);
+  outline-offset: calc(var(--border-width-thin) * -1);
+  color: var(--text-muted);
+}
+
+/* The event whose card is open. */
+.pill[aria-expanded="true"],
+.item[aria-expanded="true"],
+.block[aria-expanded="true"],
+.listRow[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--action-primary);
 }
 
 .item {
@@ -175,7 +188,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  width: 100%;
+  width: 100cqw;
   min-width: 0;
   height: var(--calendar-event);
   padding: 0 var(--space-1);
@@ -198,12 +211,13 @@
 
 .itemTime {
   flex: none;
-  color: var(--tone-text);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .chipTitle {
   min-width: 0;
+  font-weight: var(--type-weight-label);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -216,8 +230,8 @@
 }
 
 .weekday {
-  padding: var(--space-1) 0;
-  text-align: center;
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
   font-size: var(--type-size-caption);
   color: var(--text-muted);
   border-bottom: var(--border-width-thin) solid var(--border-subtle);
@@ -254,12 +268,12 @@
   background: var(--surface-muted);
 }
 
-.day.selected {
-  background: var(--fill-info-subtle);
+.day.outside {
+  background: var(--surface-muted);
 }
 
 .dayNumber {
-  align-self: flex-end;
+  align-self: flex-start;
   display: grid;
   place-items: center;
   min-width: var(--calendar-event);
@@ -331,8 +345,10 @@
 }
 
 .colHead {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-10);
   padding: var(--space-1) 0;
   min-width: 0;
   border-inline-start: var(--border-width-thin) solid var(--border-subtle);
@@ -345,7 +361,11 @@
   border-bottom: var(--border-width-thin) solid var(--border-subtle);
 }
 
-.colHeadButton {
+.colHeadButton,
+.colHeadText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius-control-sm);
   line-height: var(--calendar-row);
@@ -355,14 +375,40 @@
   background: var(--surface-muted);
 }
 
-.colHeadButton.today,
+.colWeekday {
+  color: var(--text-muted);
+}
+
+.colDate {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--calendar-event);
+  height: var(--calendar-event);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.colHead.today .colWeekday,
+.colHead.today .colHeadText,
 .todayText {
   color: var(--text-brand);
   font-weight: var(--type-weight-label);
 }
 
+.colHead.today .colDate {
+  padding: 0 var(--space-1);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.todayCol {
+  background-color: var(--surface-muted);
+}
+
 .allDay {
-  border-bottom: var(--border-width-medium) double var(--border-faint);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
 }
 
 .allDayLabel {
@@ -378,8 +424,9 @@
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  min-height: calc(var(--calendar-row) * 3);
+  min-height: var(--space-8);
   padding: var(--space-1);
+  box-sizing: border-box;
   border-inline-start: var(--border-width-thin) solid var(--border-subtle);
 }
 
@@ -398,13 +445,9 @@
   padding-inline-end: var(--space-2);
   text-align: end;
   font-size: var(--type-size-caption);
+  padding-top: var(--space-1);
   line-height: 1;
   color: var(--text-muted);
-  transform: translateY(-50%);
-}
-
-.hour:first-child {
-  transform: none;
 }
 
 .col {
@@ -422,29 +465,48 @@
   background-color: var(--surface-muted);
 }
 
-.block {
+/* Event holders: each is a size container, so the event button inside its card Popover can take the
+   holder's full width (100cqw) without the Calendar styling the Popover's own markup. */
+.slot,
+.dayEvents,
+.allDayCell,
+.listItem {
+  container-type: inline-size;
+}
+
+/* Positions one event in its day column; --event-len is its length in hours. */
+.slot {
   position: absolute;
+  margin-top: var(--border-width-thin);
+}
+
+.slot:hover {
+  z-index: 1;
+}
+
+.block {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  width: 100cqw;
+  height: calc(var(--calendar-hour) * var(--event-len) - var(--border-width-medium));
+  gap: var(--space-px);
+  min-width: 0;
   overflow: hidden;
-  margin-top: var(--border-width-thin);
   padding: var(--space-1) var(--space-2);
-  border: var(--border-width-thin) solid var(--tone-mark);
   border-radius: var(--radius-control-sm);
   background: var(--tone-bg);
   box-shadow: 0 0 0 var(--border-width-thin) var(--surface-card);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-heading);
+  line-height: var(--type-line-ui-xs);
 }
 
 .block:hover {
   background: var(--surface-muted);
-  z-index: 1;
 }
 
 .blockTime {
+  flex: none;
   font-size: var(--type-size-caption);
   color: var(--text-muted);
   white-space: nowrap;
@@ -453,7 +515,12 @@
 }
 
 .blockTitle {
+  flex: none;
   color: var(--text-primary);
+  font-weight: var(--type-weight-label);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .blockShort {
@@ -464,7 +531,6 @@
 }
 
 .blockShort .blockTitle {
-  order: -1;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -475,7 +541,7 @@
   inset-inline: 0;
   z-index: 1;
   height: 0;
-  border-top: var(--border-width-medium) solid var(--status-danger);
+  border-top: var(--border-width-medium) solid var(--action-primary);
   pointer-events: none;
 }
 
@@ -487,7 +553,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--status-danger);
+  background: var(--action-primary);
   transform: translate(-50%, calc(-50% - var(--border-width-thin)));
 }
 
@@ -519,7 +585,7 @@ section + section > .listDay {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  width: 100%;
+  width: 100cqw;
   min-height: var(--calendar-event);
   padding: var(--space-2) var(--space-4);
   font-size: var(--type-size-body-sm);
@@ -559,7 +625,7 @@ section + section > .listDay {
 .sources {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -573,10 +639,10 @@ section + section > .listDay {
 
 .sourceSwatch {
   flex: none;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--space-3);
+  height: var(--space-3);
   box-sizing: border-box;
-  border-radius: var(--radius-control-sm);
+  border-radius: var(--radius-xs);
   background: var(--tone-mark);
 }
 
@@ -590,20 +656,147 @@ section + section > .listDay {
   background: var(--tone-bg);
 }
 
+/* Event, New event and form cards: one width, the Popover's widest. */
+.card {
+  width: calc(var(--space-16) * 5);
+}
+
+.details,
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.quick {
+  gap: var(--space-3);
+}
+
+.detail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+.detailIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-5);
+  color: var(--text-muted);
+}
+
+.detailSwatch {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--tone-mark);
+}
+
+.detailNote {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hints {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-size-caption);
+  color: var(--text-muted);
+}
+
+.hints > kbd:not(:first-child) {
+  margin-inline-start: var(--space-2);
+}
+
+.confirm {
+  font-size: var(--type-size-body-sm);
+  color: var(--text-primary);
+}
+
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
+/* Date and time side by side: the date takes the wider share so "Sep 23, 2026" fits a 320px card. */
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--space-3);
   align-items: start;
 }
 
-@container (max-width: 37.5rem) {
+.pair > :only-child {
+  grid-column: 1 / -1;
+}
+
+.timeWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Narrow Week: the day row and the one-day head show only under 32.5rem of container width. */
+.dayStrip,
+.narrowHead {
+  display: none;
+}
+
+/* The seven days stay on one row; when they don't fit, the row scrolls sideways instead of wrapping. */
+.dayStrip {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dayStripTrack {
+  width: max-content;
+  min-width: 100%;
+}
+
+.narrowHead {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
+  font-size: var(--type-size-body-sm);
+}
+
+.narrowDay {
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+/* 32.5rem (520px): no --grid-breakpoint-* token fits, and @container conditions can't read custom properties. */
+@container calendar (max-width: 32.5rem) {
+  .dayStrip {
+    display: block;
+  }
+
+  .weekGrid .narrowHead {
+    display: flex;
+  }
+
+  .weekGrid .timeHead,
+  .weekGrid .offFocus {
+    display: none;
+  }
+
+  .weekGrid .timeRow {
+    grid-template-columns: var(--calendar-gutter) minmax(0, 1fr);
+  }
+}
+
+@container calendar (max-width: 37.5rem) {
   .item .itemTime,
   .item .chipTitle,
   .pill .chipTitle {

@@ -105,6 +105,26 @@ export function whenText(placed: PlacedEvent) {
   return `${fmt(placed.start, { month: "short", day: "numeric" })}, ${timeText(placed.start)} to ${endLabel}`;
 }
 
+/** The when line in the event and New event cards: "Tue, Sep 22 · 1:00 PM – 2:00 PM". */
+export function cardWhen(start: Date, end: Date, allDay: boolean, allDayText: string) {
+  const day = (date: Date) => fmt(date, { weekday: "short", month: "short", day: "numeric" });
+  if (allDay) {
+    const last = addDays(end, -1);
+    return sameDay(start, last) ? `${day(start)} · ${allDayText}` : `${day(start)} – ${day(last)} · ${allDayText}`;
+  }
+  return sameDay(start, end)
+    ? `${day(start)} · ${timeText(start)} – ${timeText(end)}`
+    : `${day(start)}, ${timeText(start)} – ${day(end)}, ${timeText(end)}`;
+}
+
+/** Turns a draft into start and end dates (end exclusive for all-day), or null when they don't parse. */
+export function draftRange(draft: EventDraft) {
+  const start = draft.allDay ? parseStamp(draft.startDate) : parseStamp(`${draft.startDate}T${draft.startTime}`);
+  const end = draft.allDay ? parseStamp(draft.endDate) : parseStamp(`${draft.endDate}T${draft.endTime}`);
+  if (!start || !end) return null;
+  return { start, end: draft.allDay ? addDays(end, 1) : end };
+}
+
 export const eventName = (placed: PlacedEvent) =>
   [placed.ev.title, whenText(placed), placed.source].filter(Boolean).join(", ");
 

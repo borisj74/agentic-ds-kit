@@ -4122,11 +4122,11 @@
         },
         "onEventClick": {
           "type": "function",
-          "note": "Called when an event is clicked, before the edit drawer opens (or instead of it when readOnly)."
+          "note": "Called when an event is clicked, before its card opens. With readOnly the card shows details only."
         },
         "calendars": {
           "type": "CalendarSource[]",
-          "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars drawer. hidden starts one hidden. Without calendars there is no Calendars button."
+          "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars popover. hidden starts one hidden. Without calendars there is no Calendars button."
         },
         "view": {
           "note": "Controlled view. Leave it out to let the switch change it."
