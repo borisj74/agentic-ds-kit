@@ -10756,12 +10756,13 @@
             "row",
             "stack"
           ],
-          "default": "row"
+          "default": "row",
+          "note": "Both sort waiting, then failed, then running (caller order inside each group). Needs you and Failed lead as chips with a kit Badge; running agents fold into one quiet line of name and clock. row: one line per chip, the activity under the name below a 30rem container. stack: always the narrow look, for a sidebar."
         },
         "maxVisible": {
           "type": "number",
           "required": false,
-          "note": "Default 3 (row) or 4 (stack); the rest is said as \"N more\" (row: on the label line) or \"+N more running\" (stack), with \"View all\" when onShowAll is set."
+          "note": "Default 3 (row) or 4 (stack), counted after the sort, so exceptions show first; the rest is said as \"N more\" at the end of the quiet line."
         },
         "label": {
           "type": "string",
@@ -10775,12 +10776,12 @@
         "onShowAll": {
           "type": "function",
           "required": false,
-          "note": "The overflow control."
+          "note": "\"View all\" on the label line, named with how many more when some are hidden."
         },
         "onStop": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Running and waiting items get an icon-only Stop named \"Stop <name>\", beside the item, never inside its button."
+          "note": "(id) => void. Waiting chips get an icon-only Stop beside the chip, never inside its button; running agents get an icon-only Stop after their clock in the quiet line. Each is named \"Stop <name>\"."
         },
         "loading": {
           "type": "boolean",

@@ -1,8 +1,7 @@
+/* The strip fills its container. Its own width decides the narrow look (container query below). */
 .strip {
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  container: runningnow / inline-size;
   min-width: 0;
   padding: var(--space-3);
   background-color: var(--bg-surface);
@@ -12,26 +11,66 @@
   font-family: var(--font-sans);
 }
 
-.layout-stack {
-  gap: calc(var(--space-1) + var(--space-px));
-}
-
-/* Row: as wide as its chips, not the whole container. */
-.layout-row {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.head {
-  display: flex;
+/* Label and View all on top, the list below. */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label more"
+    "body body";
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-4);
   min-width: 0;
 }
 
-.headMore {
-  flex-shrink: 0;
+/* All fine in a row: label, quiet line and View all share one line. */
+.calm {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "label body more";
+  align-items: start;
+  /* Margins, not column-gap: without View all its empty column would still take a gap. */
+  column-gap: 0;
+}
+
+.calm .list {
+  margin-inline-start: var(--space-3);
+}
+
+.calm .viewAll {
+  margin-inline-start: var(--space-3);
+}
+
+/* When the quiet line wraps, the label and View all stay on its first line. */
+.calm .label,
+.calm .viewAll {
+  min-height: var(--space-6);
+}
+
+.label {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+  white-space: nowrap;
+}
+
+.dot {
+  color: var(--text-fg-subtle);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
+}
+
+.viewAll {
+  grid-area: more;
+  justify-self: end;
   margin: 0;
   padding: 0;
   border: 0;
@@ -42,76 +81,67 @@
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.headMore:focus-visible {
-  outline: none;
-  box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
+.viewAll:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
 }
 
-.headMoreText {
-  color: var(--text-fg-muted);
-  cursor: default;
-}
-
-.label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
-}
-
-.count {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-fg-muted);
+.list,
+.loading,
+.body {
+  grid-area: body;
+  min-width: 0;
 }
 
 .list {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.layout-row .list {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.layout-stack .list {
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
 .cell {
   display: flex;
   min-width: 0;
-  animation: running-in var(--motion-duration-200) var(--motion-ease-out);
 }
 
+/* Tier 1 · Needs you and Failed: a chip of their own, one step up from the surface, no hairline. */
 .item {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  margin: 0;
-  color: inherit;
-}
-
-/* The select button (or plain text) fills the item; Stop sits beside it, never inside it. */
-.main {
   box-sizing: border-box;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.exception {
+  min-height: var(--space-10);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-surface-sm);
+}
+
+.exception.withStop {
+  padding-block: var(--space-1);
+  padding-inline-end: var(--space-1);
+}
+
+/* Icon, name, Badge, activity, clock on one line. */
+.main {
+  box-sizing: border-box;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, auto) auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon name badge activity clock";
+  align-items: center;
+  column-gap: var(--space-2);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -123,32 +153,131 @@
   text-align: start;
 }
 
-.chip {
-  min-height: var(--space-8);
-  padding-inline: var(--space-3);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-sm);
+.icon {
+  grid-area: icon;
+  flex-shrink: 0;
 }
 
-.chip.withStop {
-  padding-inline-end: var(--space-1);
+.waiting .icon {
+  color: var(--status-warning);
 }
 
-.line {
-  width: 100%;
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-surface-sm);
-  background: transparent;
+.failed .icon {
+  color: var(--status-danger);
 }
 
-.line.withStop {
-  padding-block: var(--space-1);
+.name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  grid-area: badge;
+  justify-self: start;
+}
+
+.activity {
+  grid-area: activity;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.elapsed {
+  grid-area: clock;
+  flex-shrink: 0;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
 }
 
 .stop {
   flex-shrink: 0;
+}
+
+/* Tier 2 · running agents fold into one quiet line of name and clock, with one spinner. */
+.quietRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-inline: var(--space-3);
+}
+
+.calm .quietRow {
+  padding-inline: 0;
+}
+
+.spinner {
+  flex-shrink: 0;
+  margin-block: var(--space-1);
+  color: var(--text-fg-subtle);
+  animation: running-spin 1s linear infinite;
+}
+
+/* Wraps between agents, never inside a name. */
+.quietList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quietCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+  white-space: nowrap;
+}
+
+.quietCell .elapsed {
+  color: var(--text-fg-subtle);
+}
+
+.quietButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.quietName {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.quietButton.button:hover .quietName {
+  text-decoration: underline;
+}
+
+.more {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
 .button {
@@ -165,158 +294,54 @@
   box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
 }
 
-.icon {
-  flex-shrink: 0;
-  color: var(--status-info);
+/* Narrow (a 390 phone, a sidebar): the activity moves under the name; Badge and clock stay on the first line.
+   30rem: no --grid-breakpoint-* token fits, and @container conditions can't read custom properties. */
+@container runningnow (max-width: 30rem) {
+  .calm {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label more"
+      "body body";
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .calm .list,
+  .calm .viewAll {
+    margin-inline-start: 0;
+  }
+
+  .calm .quietRow {
+    padding-inline: var(--space-3);
+  }
+
+  .main {
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon name badge clock"
+      ". activity activity activity";
+  }
 }
 
-/* Stack rows: icon, name over activity, clock — 12px apart. */
-.line .main {
-  gap: var(--space-3);
-}
-
-.line .activity {
-  color: var(--text-fg-muted);
-}
-
-.waiting .activity {
-  color: var(--status-warning-text);
-}
-
-.failed .activity {
-  color: var(--status-danger-text);
-}
-
-/* The visible status word ("Needs you ·", "Failed ·") before the activity, in the same status text as the activity. */
-.status {
-  flex-shrink: 0;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  white-space: nowrap;
-}
-
-.waiting .status {
-  color: var(--status-warning-text);
-}
-
-.failed .status {
-  color: var(--status-danger-text);
-}
-
-.running .icon {
-  animation: running-spin 1s linear infinite;
-}
-
-.sub {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.waiting .icon {
-  color: var(--status-warning);
-}
-
-.failed .icon {
-  color: var(--status-danger);
-}
-
-.text {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.line .main .text {
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 0;
-}
-
-.name {
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-  white-space: nowrap;
-}
-
-.line .name {
-  font-size: var(--type-size-body-sm);
-}
-
-.activity {
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.elapsed {
-  flex-shrink: 0;
-  margin-inline-start: auto;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-fg-muted);
-}
-
-.viewAll {
-  margin: var(--space-2) 0 0 var(--space-2);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  color: var(--link-default);
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  cursor: pointer;
-}
-
-.viewAll:hover:not(:disabled) {
-  color: var(--link-hover);
-  text-decoration: underline;
-}
-
-.viewAll:disabled {
-  color: var(--text-fg-muted);
-  cursor: default;
+/* A stack is for a sidebar: always the narrow look. */
+.layout-stack .main {
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon name badge clock"
+    ". activity activity activity";
 }
 
 .loading {
   display: flex;
-  gap: var(--space-2);
-}
-
-/* Row skeleton chips keep their own widths instead of sharing the row. */
-.layout-row .loading > * {
-  flex: none;
-  width: auto;
-}
-
-.layout-stack .loading {
   flex-direction: column;
-  gap: 0;
-}
-
-.layout-stack .skeletonLine {
-  align-items: center;
-  padding: var(--space-2);
+  gap: var(--space-2);
 }
 
 .skeletonLine {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
+  padding-inline: var(--space-3);
 }
 
 .skeletonText {
@@ -333,6 +358,13 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Only rows that arrive live move in (a run turning into a chip, a new run); the first load stays still. */
+.cell[data-arrived],
+.quietCell[data-arrived] {
+  animation: running-in var(--motion-duration-200) var(--motion-ease-out) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200));
 }
 
 @keyframes running-in {
@@ -353,8 +385,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell,
-  .running .icon {
+  .cell[data-arrived],
+  .quietCell[data-arrived],
+  .spinner {
     animation: none;
   }
 }
