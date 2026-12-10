@@ -5,6 +5,7 @@
  * Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import { before, describe, test } from "node:test";
 
@@ -61,8 +62,15 @@ describe("AgentSteering polish", () => {
     assert.match(html({ status: "paused" }), /placeholder="Add a note before resuming…"/);
   });
 
-  test("the agent mark keeps its pill, as in AgentMonitor and AgentLanes", () => {
+  test("the agent mark is a bare icon with no pill, in all three agent cards", () => {
     assert.match(html({}), /_agentIcon_/);
+    for (const card of ["AgentSteering", "AgentMonitor", "AgentLanes"]) {
+      const css = readFileSync(new URL(`../ui/${card}/${card}.module.css`, import.meta.url), "utf8");
+      const rule = css.match(/\.agentIcon\s*\{([^}]*)\}/)?.[1];
+      assert.ok(rule, `${card} has .agentIcon`);
+      assert.doesNotMatch(rule, /background-color|border:|border-radius/, `${card} mark has no pill`);
+      assert.match(rule, /color:\s*var\(--text-fg-subtle\)/, `${card} mark is text-fg-subtle`);
+    }
   });
 
   test("Pause has no tooltip: its note is in the footer", () => {
