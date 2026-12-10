@@ -29,7 +29,7 @@ export function CommentThreadDoc() {
       id="commentthread"
       name="CommentThread"
       lede="One conversation on a document, invoice or task, with one level of replies."
-      summary="Write a comment and press Comment (or ⌘/Ctrl+Enter). Type @ to pick a member from the list above the field. @mentions of people in the thread read as brand text. Edit or Delete your own comments from the More menu; Reply focuses the composer."
+      summary="Write a comment and press Send (or ⌘/Ctrl+Enter). Type @ to pick a member from the list above the field. @mentions of people in the thread read as names at label weight. Replies hang from the comment on one thread line. Edit or Delete your own comments from the More menu; Reply focuses the composer."
       preview={
         <CommentThread
           title={TITLE}
@@ -46,7 +46,7 @@ export function CommentThreadDoc() {
           onDelete={(id) => setComments((current) => current.filter((c) => c.id !== id))}
         />
       }
-      usage="Use CommentThread for people discussing a record. Comment is the solid primary on its own; pass submitAppearance soft when the page already has one (Retry payment on an invoice). Replies nest one level. Use Chat for the assistant and CommentsPanel for a page's threads."
+      usage="Use CommentThread for people discussing a record. Send (named Comment) is the solid primary on its own; pass submitAppearance soft when the page already has one (Retry payment on an invoice). Replies nest one level. Use Chat for the assistant and CommentsPanel for a page's threads."
       code={`<CommentThread
   title="Invoice INV-1842"
   comments={comments}
@@ -62,25 +62,25 @@ export function CommentThreadDoc() {
       variants={[
         {
           title: "Populated with replies",
-          about: "A comment with two replies and one Reply under the thread. Mentions read as brand text at heading weight.",
+          about: "A comment with two replies hanging from one thread line, and Reply under the question. Mentions read as names at label weight.",
           code: `<CommentThread title="Invoice INV-1842" comments={comments} value="" onValueChange={setDraft} onSubmit={post} onReply={reply} />`,
           render: <CommentThread title={TITLE} comments={THREAD} value="" onValueChange={noop} onSubmit={noop} onReply={noop} />,
         },
         {
           title: "Composer with a draft",
-          about: "Textarea md and Comment share one 36 row; the field grows to four lines. ⌘/Ctrl+Enter posts.",
+          about: "Your Avatar, Textarea md and the Send IconButton share one 36 row; the field grows to four lines. ⌘/Ctrl+Enter posts; the hint under the field says so.",
           code: `<CommentThread … value="@Daniel Okafor is the new Visa on file yet?" />`,
           render: <CommentThread title={TITLE} comments={THREAD.slice(0, 2)} value="@Daniel Okafor is the new Visa on file yet?" onValueChange={noop} onSubmit={noop} onReply={noop} />,
         },
         {
           title: "Your comments — Edit and Delete",
-          about: "With currentUserId, your comments get a More menu (kit DropdownMenu) with Edit and Delete. Edit swaps the body for a Textarea with Cancel and Save ⏎; Delete confirms in an AlertDialog. Focus returns to the More button.",
+          about: "With currentUserId, your comments get a More menu (kit DropdownMenu) with Edit and Delete. Edit swaps the body for a Textarea with Cancel and Save ⏎; an edited comment ends with (edited). Delete confirms in an AlertDialog. Focus returns to the More button.",
           code: `<CommentThread … currentUserId={me.id} onEdit={edit} onDelete={remove} />`,
           render: <CommentThread title={TITLE} comments={THREAD} currentUserId={PRIYA.id} value="" onValueChange={noop} onSubmit={noop} onReply={noop} onEdit={noop} onDelete={noop} />,
         },
         {
           title: "Sending",
-          about: "The button reads Sending… and the thread is busy.",
+          about: "Send shows a spinner and the thread is busy; a status line says Sending your comment.",
           code: `<CommentThread … value="Retrying now." submitting />`,
           render: <CommentThread title={TITLE} comments={THREAD} value="Retrying now." onValueChange={noop} onSubmit={noop} submitting />,
         },

@@ -1,16 +1,17 @@
 "use client";
 
 import { Fragment, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CornerDownRight, MessageCircle } from "lucide-react";
-import { ICON_STROKE } from "../../lib/icon";
+import { CornerDownRight } from "lucide-react";
 import { AlertDialog } from "../AlertDialog";
 import { Avatar } from "../Avatar";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
 import { Empty } from "../Empty";
+import { IconButton } from "../IconButton";
 import { Kbd } from "../Kbd";
 import { Skeleton } from "../Skeleton";
 import { Textarea } from "../Textarea";
+import { Tooltip } from "../Tooltip";
 import { LoadError } from "../LoadError";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -61,7 +62,7 @@ export function matchMembers(members: CommentMember[], query: string): CommentMe
 
 /**
  * One conversation on a document, invoice or task: comments, one level of replies, in-place edit, and a
- * composer. Not the assistant Chat. Built on kit Avatar, Textarea, Button and AlertDialog.
+ * composer. Not the assistant Chat. Built on kit Avatar, Textarea, IconButton, Tooltip and AlertDialog.
  */
 export function CommentThread({
   title,
@@ -98,6 +99,10 @@ export function CommentThread({
   const roots = comments.filter((comment) => !comment.parentId || !comments.some((c) => c.id === comment.parentId));
   const repliesOf = (id: string) => comments.filter((comment) => comment.parentId === id);
   const canPost = value.trim().length > 0 && !submitting;
+  // Your Avatar beside the composer: found in members, then among the authors; none when unknown.
+  const me = currentUserId
+    ? (members?.find((member) => member.id === currentUserId) ?? comments.find((comment) => comment.author.id === currentUserId)?.author)
+    : undefined;
   const knownNames = [...comments.map((comment) => comment.author.name), ...(members ?? []).map((member) => member.name)];
   const listId = useId();
   const [mention, setMention] = useState<{ start: number; query: string } | null>(null);
@@ -194,91 +199,116 @@ export function CommentThread({
       },
     ];
     const hasMenu = menuGroups[0].items.length > 0 && !editing;
-    return (
-      <li key={comment.id} className={cx(styles.comment, reply && styles.reply)} data-comment={comment.id}>
-        <Avatar
-          className={styles.avatar}
-          size="sm"
-          name={comment.author.name}
-          initials={comment.author.initials ?? initialsOf(comment.author.name)}
-          src={comment.author.avatarSrc}
-        />
-        <div className={styles.content}>
-          <div className={styles.metaRow}>
-            <p className={styles.meta}>
-              <span id={`${composerId}-author-${comment.id}`} className={styles.author}>
-                {comment.author.name}
-              </span>
-              <span className={styles.time}>
-                {comment.createdAt}
-                {comment.edited ? " · edited" : null}
-              </span>
-            </p>
-            {hasMenu ? (
-              <span data-action="menu" className={styles.menu}>
-                <DropdownMenu
-                  size="sm"
-                  appearance="ghost"
-                  mode="neutral"
-                  iconStart="Ellipsis"
-                  ariaLabel={`More actions on your comment`}
-                  align="end"
-                  groups={menuGroups}
-                  onSelect={(id) => {
-                    if (id === "edit") startEdit(comment);
-                    if (id === "delete") setDeleteId(comment.id);
-                  }}
-                />
-              </span>
-            ) : null}
-          </div>
-          {editing ? (
-            <div className={styles.editor}>
-              <Textarea
-                id={`${composerId}-edit-${comment.id}`}
-                aria-label={`Edit your comment`}
-                rows={2}
-                value={draft}
-                onChange={setDraft}
-                onKeyDown={editKeys}
-                autoFocus
-              />
-              <div className={styles.editActions}>
-                <Button size="sm" appearance="ghost" mode="neutral" onClick={cancelEdit}>
-                  Cancel
-                </Button>
-                <Button size="sm" appearance="outline" mode="neutral" shortcut="⏎" aria-keyshortcuts="Enter" disabled={!draft.trim()} onClick={saveEdit}>
-                  Save
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <p className={styles.body}>{renderBody(comment.body)}</p>
-          )}
-          {replies.length ? (
-            <ul className={styles.replies} aria-label={`Replies to ${comment.author.name}`}>
-              {replies.map((child) => renderComment(child, true))}
-            </ul>
-          ) : null}
-          {onReply && !reply ? (
-            <div className={styles.actions}>
-              <Button
+    const avatar = (
+      <Avatar
+        className={styles.avatar}
+        size={reply ? "sm" : "md"}
+        name={comment.author.name}
+        initials={comment.author.initials ?? initialsOf(comment.author.name)}
+        src={comment.author.avatarSrc}
+      />
+    );
+    const content = (
+      <div className={styles.content}>
+        <div className={styles.metaRow}>
+          <p className={styles.meta}>
+            <span id={`${composerId}-author-${comment.id}`} className={styles.author}>
+              {comment.author.name}
+            </span>
+            <span className={styles.time}>{comment.createdAt}</span>
+          </p>
+          {hasMenu ? (
+            <span data-action="menu" className={styles.menu}>
+              <DropdownMenu
                 size="sm"
                 appearance="ghost"
                 mode="neutral"
-                iconStart={CornerDownRight}
-                data-action="reply"
-                aria-describedby={`${composerId}-author-${comment.id}`}
-                onClick={() => {
-                  onReply(comment.id);
-                  focusComposer();
+                iconStart="Ellipsis"
+                ariaLabel={`More actions on your comment`}
+                align="end"
+                groups={menuGroups}
+                onSelect={(id) => {
+                  if (id === "edit") startEdit(comment);
+                  if (id === "delete") setDeleteId(comment.id);
                 }}
-              >
-                Reply
-              </Button>
-            </div>
+              />
+            </span>
           ) : null}
         </div>
+        {editing ? (
+          <div className={styles.editor}>
+            <Textarea
+              id={`${composerId}-edit-${comment.id}`}
+              aria-label={`Edit your comment`}
+              rows={2}
+              value={draft}
+              onChange={setDraft}
+              onKeyDown={editKeys}
+              autoFocus
+            />
+            <div className={styles.editActions}>
+              <Button size="sm" appearance="ghost" mode="neutral" onClick={cancelEdit}>
+                Cancel
+              </Button>
+              <Button size="sm" appearance="outline" mode="neutral" shortcut="⏎" aria-keyshortcuts="Enter" disabled={!draft.trim()} onClick={saveEdit}>
+                Save
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className={styles.body}>
+            {renderBody(comment.body)}
+            {comment.edited ? (
+              <>
+                {" "}
+                <span className={styles.edited}>(edited)</span>
+              </>
+            ) : null}
+          </p>
+        )}
+        {onReply && !reply ? (
+          <div className={styles.actions}>
+            <Button
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              iconStart={CornerDownRight}
+              data-action="reply"
+              aria-describedby={`${composerId}-author-${comment.id}`}
+              onClick={() => {
+                onReply(comment.id);
+                focusComposer();
+              }}
+            >
+              Reply
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    );
+    if (reply) {
+      // The elbow (and the line on to the next reply) is CSS on the li.
+      return (
+        <li key={comment.id} className={styles.reply} data-comment={comment.id}>
+          {avatar}
+          {content}
+        </li>
+      );
+    }
+    return (
+      <li key={comment.id} className={cx(styles.comment, replies.length > 0 && styles.hasReplies)} data-comment={comment.id}>
+        <div className={styles.row}>
+          <div className={styles.rail}>
+            {avatar}
+            {replies.length ? <span className={styles.line} aria-hidden="true" /> : null}
+          </div>
+          {content}
+        </div>
+        {replies.length ? (
+          <ul className={styles.replies} aria-label={`Replies to ${comment.author.name}`}>
+            {replies.map((child) => renderComment(child, true))}
+          </ul>
+        ) : null}
       </li>
     );
   };
@@ -294,11 +324,10 @@ export function CommentThread({
     >
       {title ? (
         <header className={styles.header}>
-          <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.headerIcon} />
           <h3 id={titleId} className={styles.title}>
             {title}
           </h3>
-          <span className={styles.count}>· {loading ? "…" : error ? "—" : `${count} ${count === 1 ? "comment" : "comments"}`}</span>
+          <span className={styles.count}>{loading ? "…" : error ? "—" : `${count} ${count === 1 ? "comment" : "comments"}`}</span>
         </header>
       ) : null}
 
@@ -306,7 +335,7 @@ export function CommentThread({
         <div className={styles.loading}>
           {[0, 1, 2].map((row) => (
             <div key={row} className={styles.loadingRow}>
-              <Skeleton shape="circle" width="var(--space-6)" height="var(--space-6)" />
+              <Skeleton shape="circle" width="var(--space-8)" height="var(--space-8)" />
               <div className={styles.loadingText}>
                 <Skeleton width="30%" size="sm" />
                 <Skeleton width="85%" size="sm" />
@@ -343,6 +372,15 @@ export function CommentThread({
               />
             ) : null}
             <div className={styles.composerRow}>
+              {me ? (
+                <Avatar
+                  className={styles.composerAvatar}
+                  size="sm"
+                  name={me.name}
+                  initials={me.initials ?? initialsOf(me.name)}
+                  src={me.avatarSrc}
+                />
+              ) : null}
               <Textarea
                 id={composerId}
                 size="md"
@@ -367,20 +405,22 @@ export function CommentThread({
                 aria-activedescendant={listOpen ? triggerOptionId(listId, suggestions[activeIndex].id) : undefined}
                 disabled={submitting}
               />
-              <Button
-                size="md"
-                appearance={submitAppearance}
-                iconStart={submitting ? "LoaderCircle" : undefined}
-                className={submitting ? styles.sending : undefined}
-                aria-keyshortcuts="Meta+Enter Control+Enter"
-                disabled={!submitting && !canPost}
-                onClick={submitting ? undefined : onSubmit}
-              >
-                {submitting ? "Sending…" : "Comment"}
-              </Button>
+              <Tooltip content="Comment">
+                <IconButton
+                  icon="Send"
+                  ariaLabel="Comment"
+                  size="md"
+                  appearance={submitAppearance}
+                  mode="primary"
+                  loading={submitting}
+                  aria-keyshortcuts="Meta+Enter Control+Enter"
+                  disabled={!submitting && !canPost}
+                  onClick={submitting ? undefined : onSubmit}
+                />
+              </Tooltip>
             </div>
-            <p id={hintId} className={styles.hint}>
-              <Kbd>⌘ Enter</Kbd> to send
+            <p id={hintId} className={cx(styles.hint, me && styles.hintIndent)}>
+              <Kbd size="sm">⌘ Enter</Kbd> to send
             </p>
             <span className={styles.srOnly} role="status">
               {submitting ? "Sending your comment" : ""}
