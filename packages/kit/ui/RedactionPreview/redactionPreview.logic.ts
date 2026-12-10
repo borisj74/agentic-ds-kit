@@ -74,7 +74,8 @@ export function segments(payload: string, spans: RedactionSpan[]): Segment[] {
 export type KeepLast = Record<string, number>;
 
 /**
- * The mask that replaces a value: "[type]", or "[Label •••• 4242]" when keepLast keeps its tail.
+ * The mask that replaces a value: "[Label]", e.g. "[Card number]", or "[Label •••• 4242]" when
+ * keepLast keeps its tail. The same label names the rule, so the person and the model read one name.
  * Locked types (secrets) never keep any characters.
  */
 export function maskText(
@@ -84,10 +85,11 @@ export function maskText(
   labels: Record<string, string> = {},
   locked: string[] = DEFAULT_LOCKED,
 ): string {
+  const name = typeLabel(type, labels);
   const keep = locked.includes(type) ? 0 : Math.floor(keepLast[type] ?? 0);
-  if (keep <= 0) return `[${type}]`;
+  if (keep <= 0) return `[${name}]`;
   const tail = value.replace(/\s+/g, "").slice(-keep);
-  return `[${typeLabel(type, labels)} •••• ${tail}]`;
+  return `[${name} •••• ${tail}]`;
 }
 
 /** What actually leaves: masked spans replaced by their mask (see maskText). */

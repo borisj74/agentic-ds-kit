@@ -9,6 +9,7 @@ import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 /** Spans for each [value, type] pair, found in the text (first match from the last one on). */
 function find(text: string, pairs: [string, string][]): RedactionSpan[] {
@@ -51,6 +52,15 @@ const CRM_SPANS = find(CRM, [
 ]);
 
 const noop = () => {};
+
+// The preview plays a decision: Email is switched off (both emails go out as written), back on, then Send.
+// First load is still; only the flipped rule's placeholders crossfade.
+const PLAY_FRAMES: { rules: RedactionRules; status: RedactionStatus }[] = [
+  { rules: {}, status: "pending" },
+  { rules: { email: false }, status: "pending" },
+  { rules: {}, status: "pending" },
+  { rules: {}, status: "sent" },
+];
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
@@ -132,6 +142,12 @@ export function RedactionPreviewDoc() {
   const [rules, setRules] = useState<RedactionRules>({});
   const [status, setStatus] = useState<RedactionStatus>("pending");
   const [sentText, setSentText] = useState<string | null>(null);
+  const play = useDemoPlay(PLAY_FRAMES, 1600);
+  // Remount only on Replay, so a person's first flip after the play-through still crossfades.
+  const [replays, setReplays] = useState(0);
+  // While the play-through runs it drives the card; the first touch hands it to the person.
+  const shownRules = play.playing ? play.frame.rules : rules;
+  const shownStatus = play.playing ? play.frame.status : status;
 
   return (
     <div>
@@ -145,7 +161,10 @@ export function RedactionPreviewDoc() {
           <h2 id="redactionpreview-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Flip a rule, reveal a chip, then Send. onSend gets the masked text.</p>
+          <p className={styles.masterSummary}>
+            The rules come first, one row per type with its placeholder and count, then the text as Claude receives it. It plays
+            Email off, back on, then Send. Flip a rule or reveal a chip yourself; onSend gets the masked text.
+          </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -154,31 +173,50 @@ export function RedactionPreviewDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.canvasStack}>
-                  <div className={styles.frameMd}>
+                  <div className={agentDoc.frameDrawerLg}>
                     <div className={agentDoc.stack}>
                       <RedactionPreview
+                        key={replays}
                         destination="Claude (Anthropic API)"
                         region="EU"
                         payload={TICKET}
                         spans={TICKET_SPANS}
-                        rules={rules}
-                        status={status}
-                        onRulesChange={setRules}
+                        keepLast={{ card: 4 }}
+                        rules={shownRules}
+                        status={shownStatus}
+                        onRulesChange={(next) => {
+                          if (play.playing) play.stop();
+                          setStatus("pending");
+                          setRules(next);
+                        }}
                         onSend={(masked) => {
+                          if (play.playing) play.stop();
+                          setRules(shownRules);
                           setSentText(masked);
                           setStatus("sent");
                         }}
-                        onCancel={() => setStatus("cancelled")}
+                        onCancel={() => {
+                          if (play.playing) play.stop();
+                          setStatus("cancelled");
+                        }}
                       />
                       {sentText ? <CodeBlock code={sentText} /> : null}
                     </div>
                   </div>
                   <DemoActions
-                    onReset={() => {
-                      setStatus("pending");
-                      setRules({});
-                      setSentText(null);
-                    }}
+                    actions={[
+                      {
+                        label: "Replay",
+                        icon: "Play",
+                        onClick: () => {
+                          setStatus("pending");
+                          setRules({});
+                          setSentText(null);
+                          setReplays((n) => n + 1);
+                          play.replay();
+                        },
+                      },
+                    ]}
                   />
                 </div>
               </div>
@@ -199,6 +237,7 @@ export function RedactionPreviewDoc() {
   payload={ticket}
   spans={[{ start: 47, end: 76, type: "email" }, { start: 120, end: 139, type: "card" }]}
   rules={rules}
+  keepLast={{ card: 4 }}
   onRulesChange={setRules}
   onSend={(maskedPayload) => send(maskedPayload)}
   onCancel={cancel}

@@ -115,11 +115,26 @@ describe("RedactionPreview reveal", { skip }, () => {
     const chips = () => [...container.querySelectorAll("button[aria-pressed]")];
     assert.equal(chips().length, 2);
     await act(async () => chips()[0].dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
-    assert.deepEqual(chips().map((chip) => chip.textContent), ["ana@acme.dev", "[email]"]);
+    assert.deepEqual(chips().map((chip) => chip.textContent), ["ana@acme.dev", "[Email]"]);
 
     // Same values, other order in the payload and in the spans array.
     await draw(reordered, spansFor(reordered, values).reverse());
-    assert.deepEqual(chips().map((chip) => chip.textContent), ["[email]", "ana@acme.dev"]);
+    assert.deepEqual(chips().map((chip) => chip.textContent), ["[Email]", "ana@acme.dev"]);
     assert.deepEqual(chips().map((chip) => chip.getAttribute("aria-pressed")), ["false", "true"]);
+  });
+});
+
+describe("RedactionPreview crossfade", { skip }, () => {
+  test("only a flipped rule's placeholders crossfade; first render stays static", async () => {
+    const payload = "Mail ana@acme.dev, key k-123.";
+    const spans = spansFor(payload, [["ana@acme.dev", "email"], ["k-123", "apiKey"]]);
+    const draw = (rules) => act(async () => root.render(h(RedactionPreview, { destination: "Claude", payload, spans, rules })));
+    await draw({});
+    assert.equal(container.querySelectorAll("[class*='_swap_']").length, 0);
+    await draw({ email: false });
+    const swapped = [...container.querySelectorAll("[class*='_swap_']")].map((el) => el.textContent);
+    assert.ok(swapped.some((text) => text.includes("ana@acme.dev")), "the unmasked email crossfades in the text");
+    assert.ok(swapped.includes("sent as written"), "its rule says sent as written");
+    assert.ok(!swapped.some((text) => text.includes("API key")), "other rules stay still");
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CircleX, ShieldCheck } from "lucide-react";
+import { CircleX, Lock, ShieldCheck } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { Badge } from "../Badge";
@@ -9,7 +9,6 @@ import { Button } from "../Button";
 import { Card } from "../Card";
 import { CardFooter } from "../Card/CardFooter";
 import { Switch } from "../Switch";
-import { Tag } from "../Tag";
 import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -42,7 +41,7 @@ export function RedactionPreview({
   spans,
   rules = {},
   lockedTypes = DEFAULT_LOCKED,
-  lockedReason = "Secrets always stay masked. They are never sent to a model or outside tool.",
+  lockedReason = "Secrets stay masked, always",
   typeLabels,
   onRulesChange,
   onSend,
@@ -69,6 +68,15 @@ export function RedactionPreview({
   const [showBefore, setShowBefore] = useState(false);
   const retryRef = useRef<HTMLButtonElement | null>(null);
   const failed = status === "error";
+
+  // Types whose mask flipped since mount. Only their placeholders crossfade, so first load stays static.
+  const maskState: Record<string, boolean> = Object.fromEntries(counts.map(({ type }) => [type, isMasked(type, rules, lockedTypes)]));
+  const [seen, setSeen] = useState<{ state: Record<string, boolean>; live: string[] }>(() => ({ state: maskState, live: [] }));
+  const flippedNow = counts.map(({ type }) => type).filter((type) => type in seen.state && seen.state[type] !== maskState[type]);
+  if (JSON.stringify(seen.state) !== JSON.stringify(maskState)) {
+    setSeen({ state: maskState, live: [...new Set([...seen.live, ...flippedNow])] });
+  }
+  const swap = (type: string) => (seen.live.includes(type) ? styles.swap : undefined);
 
   // A send that fails moves focus to Try again (not when the card first renders failed).
   const wasFailed = useRef(failed);
@@ -114,6 +122,8 @@ export function RedactionPreview({
 
   const lockedHintId = `${base}-locked`;
   const send = () => onSend?.(maskedPayload(payload, spans, rules, lockedTypes, keepLast, typeLabels));
+  // A rule's placeholder uses the first value of its type, so keepLast shows a real tail.
+  const firstValue = (type: string) => segments(payload, spans).find((seg) => seg.kind === "span" && seg.span.type === type)?.text ?? "";
   const mask = (type: string, value: string) => maskText(type, value, keepLast, typeLabels, lockedTypes);
 
   const inlinePayload = segments(payload, spans).map((seg, i) => {
@@ -121,7 +131,7 @@ export function RedactionPreview({
     const name = label(seg.span.type);
     if (!isMasked(seg.span.type, rules, lockedTypes)) {
       return (
-        <mark key={i} className={styles.unmasked}>
+        <mark key={i} className={cx(styles.unmasked, swap(seg.span.type))}>
           <span className={styles.srOnly}>{`unmasked ${name.toLowerCase()}: `}</span>
           {seg.text}
         </mark>
@@ -132,7 +142,7 @@ export function RedactionPreview({
       <Tooltip key={seg.key} content={shown ? `${name}, shown to you only. It is still masked when sent.` : `${name}, masked. Select to show it to you only.`}>
         <button
           type="button"
-          className={cx(styles.chip, shown && styles.chipShown)}
+          className={cx(styles.chip, shown && styles.chipShown, swap(seg.span.type))}
           aria-pressed={shown}
           aria-label={shown ? `masked ${name.toLowerCase()}, shown to you: ${seg.text}` : `masked ${name.toLowerCase()}`}
           onClick={() => toggleReveal(seg.key)}
@@ -162,14 +172,14 @@ export function RedactionPreview({
     const name = label(seg.span.type);
     if (!isMasked(seg.span.type, rules, lockedTypes)) {
       return (
-        <mark key={i} className={styles.unmasked}>
+        <mark key={i} className={cx(styles.unmasked, swap(seg.span.type))}>
           <span className={styles.srOnly}>{`unmasked ${name.toLowerCase()}: `}</span>
           {seg.text}
         </mark>
       );
     }
     return (
-      <span key={i} className={styles.masked}>
+      <span key={i} className={cx(styles.masked, swap(seg.span.type))}>
         <span className={styles.srOnly}>{`masked ${name.toLowerCase()}: `}</span>
         {mask(seg.span.type, seg.text)}
       </span>
@@ -183,31 +193,80 @@ export function RedactionPreview({
       ref={ref}
       title={`Sending to ${destination}`}
       size="sm"
+      badge={
+        region ? (
+          <Badge tone="neutral" appearance="outline" size="sm">
+            {`${region} region`}
+          </Badge>
+        ) : undefined
+      }
       className={cx(styles.root, className)}
       onFocusCapture={focus.onFocusCapture}
       onBlurCapture={focus.onBlurCapture}
     >
       <div className={styles.body}>
-        <div className={styles.summary}>
-          {region ? (
-            <Badge tone="neutral" appearance="outline" size="sm">
-              {`${region} region`}
-            </Badge>
-          ) : null}
-          {counts.length > 0 ? (
-            <ul className={styles.tags} aria-label="Sensitive values found">
-              {counts.map(({ type, count }) => (
-                <li key={type}>
-                  <Tag size="sm" count={count} dot={isMasked(type, rules, lockedTypes) ? undefined : "warning"}>
-                    {label(type)}
-                  </Tag>
-                </li>
-              ))}
+        {counts.length > 0 ? (
+          <div className={styles.rules} role="group" aria-labelledby={`${base}-rules`}>
+            <div className={styles.rulesHead}>
+              <p className={styles.rulesLegend} id={`${base}-rules`}>
+                Found in this message
+              </p>
+              <span className={styles.rulesMeta}>{`${masked} of ${total} masked`}</span>
+            </div>
+            <ul className={styles.ruleList}>
+              {counts.map(({ type, count }) => {
+                const locked = lockedTypes.includes(type);
+                const on = isMasked(type, rules, lockedTypes);
+                const switchId = `${base}-rule-${type}`;
+                const sentId = `${base}-sent-${type}`;
+                const placeholder = on ? mask(type, firstValue(type)) : "";
+                return (
+                  <li key={type} className={styles.rule}>
+                    <Switch
+                      id={switchId}
+                      size="sm"
+                      ariaLabel={`${label(type)} (${count})`}
+                      checked={on}
+                      disabled={locked}
+                      describedBy={locked ? `${sentId} ${lockedHintId}` : sentId}
+                      onChange={(next) => setRule(type, next)}
+                    />
+                    <span className={styles.ruleText}>
+                      <span className={styles.ruleName}>
+                        <label htmlFor={switchId} className={styles.ruleLabel}>
+                          {label(type)}
+                        </label>
+                        {locked ? <Lock size={16} strokeWidth={ICON_STROKE} className={styles.lockIcon} aria-hidden="true" /> : null}
+                      </span>
+                      {locked ? (
+                        <span id={lockedHintId} className={styles.lockedReason}>
+                          {lockedReason}
+                        </span>
+                      ) : null}
+                      <span id={sentId} className={cx(styles.sentAs, !on && styles.sentWritten)}>
+                        {on ? (
+                          <span key={placeholder} className={swap(type)}>
+                            <span className={styles.sentAsWord}>sent as </span>
+                            {placeholder}
+                          </span>
+                        ) : (
+                          <span key="written" className={swap(type)}>
+                            sent as written
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <span className={styles.ruleCount} aria-hidden="true">
+                      {count}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
-          ) : (
-            <span className={styles.none}>No sensitive values found</span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <span className={styles.none}>No sensitive values found</span>
+        )}
 
         {failed ? (
           <Alert variant="danger" title="Couldn't send. Nothing left the product.">
@@ -242,42 +301,13 @@ export function RedactionPreview({
         ) : (
           <div className={styles.payloadWrap}>
             <p className={styles.payloadLabel} id={`${base}-payload`}>
-              What will be sent
+              {`What ${destination} receives`}
             </p>
             <pre className={styles.payload} aria-labelledby={`${base}-payload`} tabIndex={0}>
               {inlinePayload}
             </pre>
           </div>
         )}
-
-        {counts.length > 0 ? (
-          <fieldset className={styles.rules}>
-            <legend className={styles.rulesLegend}>Mask before sending</legend>
-            <ul className={styles.ruleList}>
-              {counts.map(({ type, count }) => {
-                const locked = lockedTypes.includes(type);
-                return (
-                  <li key={type} className={styles.rule}>
-                    <Switch
-                      size="sm"
-                      label={`${label(type)} (${count})`}
-                      checked={isMasked(type, rules, lockedTypes)}
-                      disabled={locked}
-                      describedBy={locked ? lockedHintId : undefined}
-                      onChange={(on) => setRule(type, on)}
-                    />
-                    {locked ? <span className={styles.lockedNote}>Locked on</span> : null}
-                  </li>
-                );
-              })}
-            </ul>
-            {counts.some((c) => lockedTypes.includes(c.type)) ? (
-              <p id={lockedHintId} className={styles.hint}>
-                {lockedReason}
-              </p>
-            ) : null}
-          </fieldset>
-        ) : null}
 
         {unmasked > 0 ? (
           <Alert variant="warning" title="Some values go out unmasked">
@@ -287,7 +317,6 @@ export function RedactionPreview({
 
         <CardFooter
           className={styles.footer}
-          start={<span className={styles.footerNote}>{failed ? "Nothing left the product" : `${plural(masked, "value")} masked`}</span>}
           end={
             <>
               {onCancel ? (
