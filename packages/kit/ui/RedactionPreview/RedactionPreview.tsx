@@ -193,9 +193,10 @@ export function RedactionPreview({
       ref={ref}
       title={`Sending to ${destination}`}
       size="sm"
+      badgePlacement="end"
       badge={
         region ? (
-          <Badge tone="neutral" appearance="outline" size="sm">
+          <Badge tone="neutral" appearance="soft" size="sm">
             {`${region} region`}
           </Badge>
         ) : undefined

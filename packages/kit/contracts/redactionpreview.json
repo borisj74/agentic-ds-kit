@@ -30,7 +30,7 @@
     "region": {
       "type": "string",
       "required": false,
-      "note": "Data region of the destination, a Badge in the header (\"EU region\")."
+      "note": "Data region of the destination, a Badge at the end of the title row (\"EU region\")."
     },
     "payload": {
       "type": "string",

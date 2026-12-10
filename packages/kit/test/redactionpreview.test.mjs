@@ -102,6 +102,7 @@ describe("RedactionPreview render", () => {
       assert.ok(html.includes(text), text);
     }
     assert.ok(html.indexOf("EU region") < html.indexOf("Found in this message"), "region sits in the header");
+    assert.match(html, /_titleRow_[^"]*"><h2[^>]*>Sending to Claude<\/h2><div class="[^"]*_badge_[^"]*"><span[^>]*_soft_[^>]*>.*?EU region/s, "Badge sm soft at the end of the title row");
     assert.ok(html.indexOf("Found in this message") < html.indexOf("What Claude receives"), "rules come before the text");
     for (const gone of ["Mask before sending", "Locked on", "Sensitive values found", "values masked"]) {
       assert.ok(!html.includes(gone), gone);
