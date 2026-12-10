@@ -265,6 +265,31 @@ describe("Calendar inline New event", { skip }, () => {
     assert.ok(buttonIn(card, "Save") && buttonIn(card, "Cancel"));
     await view.unmount();
   });
+
+  test("Picking from a Select in the card keeps the card open", async () => {
+    const view = await render(h(Calendar, { calendars, defaultEvents: events, defaultView: "week", defaultDate: "2026-09-22" }));
+    await click(view.container.querySelector('button[aria-label="New event"]'));
+    await click(buttonIn(dialog("New event"), "More options"));
+    const byLabel = (card, text) => {
+      const label = [...card.querySelectorAll("label")].find((node) => node.textContent.trim() === text);
+      return card.querySelector(`[id="${label.htmlFor}"]`);
+    };
+    const trigger = byLabel(dialog("New event"), "Start time");
+    await click(trigger);
+    const option = [...document.querySelectorAll('[role="option"], [role="menuitemradio"], [role="menuitem"]')].find(
+      (node) => node.textContent.trim() === "1:00 PM",
+    );
+    assert.ok(option, "the time list is open");
+    assert.ok(!dialog("New event").contains(option), "the list is portaled outside the card");
+    await act(async () => {
+      option.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+      option.click();
+    });
+    const card = dialog("New event");
+    assert.ok(card, "the card stays open");
+    assert.match(byLabel(card, "Start time").textContent, /1:00 PM/);
+    await view.unmount();
+  });
 });
 
 describe("Calendar Calendars popover", { skip }, () => {

@@ -469,6 +469,10 @@ export function Calendar({
   };
 
   /** Wraps an event button (or the grid draft) in its card. Only the open card renders its content. */
+  // Select and DatePicker portal their lists, so a pick there reads as a click outside the card.
+  // While one of them is open in the card, that click only closes the list.
+  const menuOpenInCard = () => document.querySelector(`.${styles.card} [aria-expanded="true"]`) !== null;
+
   const anchor = (key: string, item: PlacedEvent, button: ReactElement): ReactNode => {
     const isDraft = item.ev.id === DRAFT_ID;
     const open = isDraft ? card?.kind === "new" && card.anchored : card?.kind === "event" && card.key === key;
@@ -481,6 +485,7 @@ export function Calendar({
         className={styles.card}
         open={open}
         onOpenChange={(next) => {
+          if (!next && menuOpenInCard()) return;
           if (isDraft) {
             if (!next) closeCard();
           } else if (next) {
@@ -558,7 +563,7 @@ export function Calendar({
                   open={toolbarCardOpen}
                   onOpenChange={(next) => {
                     if (next) openCreate(focus);
-                    else if (toolbarCardOpen) closeCard();
+                    else if (toolbarCardOpen && !menuOpenInCard()) closeCard();
                   }}
                 />
               </Tooltip>

@@ -178,7 +178,6 @@
 /* The event whose card is open. */
 .pill[aria-expanded="true"],
 .item[aria-expanded="true"],
-.block[aria-expanded="true"],
 .listRow[aria-expanded="true"] {
   box-shadow: inset 0 0 0 var(--border-width-thin) var(--action-primary);
 }
@@ -474,10 +473,17 @@
   container-type: inline-size;
 }
 
-/* Positions one event in its day column; --event-len is its length in hours. */
+/* Positions one event in its day column: --event-start and --event-len are hours, --event-col and
+   --event-cols place overlapping events side by side. The block sits --space-px in from its slot on
+   top, left and right (and from its neighbour), and its bottom stays on the end time. */
 .slot {
   position: absolute;
-  margin-top: var(--border-width-thin);
+  top: calc(var(--calendar-hour) * var(--event-start) + var(--space-px));
+  left: calc((100% - var(--space-px)) * var(--event-col) / var(--event-cols) + var(--space-px));
+  width: calc((100% - var(--space-px)) / var(--event-cols) - var(--space-px));
+  /* Flex, so the card trigger inside sits at the slot's top with no inline baseline gap. */
+  display: flex;
+  align-items: flex-start;
 }
 
 .slot:hover {
@@ -489,14 +495,13 @@
   display: flex;
   flex-direction: column;
   width: 100cqw;
-  height: calc(var(--calendar-hour) * var(--event-len) - var(--border-width-medium));
+  height: calc(var(--calendar-hour) * var(--event-len) - var(--space-px));
   gap: var(--space-px);
   min-width: 0;
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control-sm);
   background: var(--tone-bg);
-  box-shadow: 0 0 0 var(--border-width-thin) var(--surface-card);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
 }

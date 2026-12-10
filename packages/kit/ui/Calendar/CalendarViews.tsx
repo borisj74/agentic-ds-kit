@@ -219,10 +219,10 @@ function TimeBlock({ placed, day, top, len, col, cols, props }: {
       className={styles.slot}
       style={
         {
+          "--event-start": top,
           "--event-len": len,
-          top: `calc(var(--calendar-hour) * ${top})`,
-          left: `${(col / cols) * 100}%`,
-          width: `${100 / cols}%`,
+          "--event-col": col,
+          "--event-cols": cols,
         } as CSSProperties
       }
     >
