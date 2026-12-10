@@ -2,7 +2,7 @@
   "id": "experimentcard",
   "status": "stable",
   "level": "organism",
-  "intent": "A compact A/B or A/B/n experiment: status in words, the metric and traffic split under each variant's value (\"paid within 7 days · 50%\"), a confidence note in plain words and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
+  "intent": "A compact A/B or A/B/n experiment drawn as a race: each variant is a row with its letter, value, lift against the control (\"+12.2% vs control · 50%\") and a bar sized against the best value, then a confidence bar and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
   "useWhen": [
     "show a running or finished experiment in a product or growth view",
     "let someone ship the winner or stop a test with a confirmation",
@@ -15,8 +15,11 @@
   ],
   "contains": [
     "alertdialog",
+    "avatar",
     "badge",
     "button",
+    "delta",
+    "meter",
     "skeleton"
   ],
   "props": {
@@ -27,7 +30,7 @@
     "metricLabel": {
       "type": "string",
       "required": true,
-      "note": "Shown in the meta line and, lowercased, under each value with the traffic share."
+      "note": "Shown once, in the meta line with the dates: \"Conversion rate · 02–16 Nov\"."
     },
     "status": {
       "type": "enum",
@@ -43,16 +46,22 @@
     "variants": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, traffic, value?, isWinner?, isLeading? }[]; lettered A, B, C…"
+      "note": "{ id, label, traffic, value?, isWinner?, isLeading? }[]; lettered A, B, C… as square Avatars (A neutral, B info, C and beyond accent). The first variant is the control: it reads \"control · 50%\" and every other row reads its lift against it (\"+12.2% vs control · 50%\", a kit Delta, neutral until concluded, then success on the winner). value starts with the number (\"4.6%\"): its leading number sizes the bar and gives the lift; a value that does not start with a number gets no bar and no lift. Bars assume higher is better: the longest bar is the highest value. The winner's bar, or the leading one while running, is brand; the rest are neutral."
     },
     "dates": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "After the metric in the meta line, e.g. \"02–16 Nov\"."
     },
     "confidenceNote": {
       "type": "string",
       "required": false,
-      "note": "Plain words, e.g. \"88% sure B is better. 95% in about 3 days.\" Body-sm in muted text."
+      "note": "Plain words above the confidence bar, e.g. \"84% sure B is better · needs 95%, about 4 days\" or \"past 95%, ready to ship\". Caption in muted text."
+    },
+    "confidence": {
+      "type": "number",
+      "required": false,
+      "note": "0 to 1. Draws the confidence bar (Meter sm, neutral ink) with a mark at 95%. Say the target in confidenceNote too; the mark is drawing only."
     },
     "onView": {
       "type": "function",
@@ -105,14 +114,10 @@
   },
   "tokens": [
     "bg.surface",
-    "bg.tray",
-    "line.default",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
-    "radius.controlSm",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
@@ -120,8 +125,11 @@
     "type.family.mono",
     "status.dangerSubtle",
     "status.dangerText",
-    "primary.subtleStrong",
-    "motion.duration200"
+    "motion.duration200",
+    "bg.subtle",
+    "primary.subtle",
+    "border.faint",
+    "radius.surfaceSm"
   ],
   "a11y": {
     "element": "article",
@@ -129,6 +137,8 @@
       "article aria-labelledby the h3 name",
       "status, Winner and Leading are words in a kit Badge, not colour alone",
       "variants are a list; each says \"Variant B:\" to screen readers; a missing value says \"no data yet\"",
+      "the letter Avatar and each variant's bar are hidden from screen readers; the value and lift are read as text",
+      "the confidence bar is a progressbar named Confidence; its 95% mark is drawing only, so say the target in confidenceNote",
       "Ship and Stop open a kit AlertDialog; Cancel returns focus to the button that opened it",
       "aria-busy while loading; the error is role=alert"
     ]
@@ -137,7 +147,8 @@
     "Do not invent a local ABTestCard or VariantList",
     "Do not ship or stop without the AlertDialog",
     "Do not mark the winner by colour alone",
+    "Do not draw variant bars or a lift chip by hand — the card uses kit Meter and Delta",
     "Do not use raw hex"
   ],
-  "snippet": "<ExperimentCard name=\"Checkout button copy\" metricLabel=\"Conversion rate\" status=\"running\" dates=\"Started 02 Nov · ends 16 Nov\" variants={variants} confidenceNote=\"84% confidence · needs ~4 more days for 95%\" onStop={stop} onView={view} />"
+  "snippet": "<ExperimentCard name=\"Checkout button copy\" metricLabel=\"Conversion rate\" status=\"running\" dates=\"02–16 Nov\" variants={variants} confidence={0.84} confidenceNote=\"84% sure B is better · needs 95%, about 4 days\" onStop={stop} onView={view} />"
 }
