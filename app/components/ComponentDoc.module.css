@@ -218,6 +218,13 @@
   max-width: min(var(--docs-frame-md), 100%);
 }
 
+/* A panel at the Drawer's md width (384), for demos of what opens in an md Drawer (CommentsPanel). */
+.frameDrawerMd {
+  width: 100%;
+  min-width: 0;
+  max-width: min(var(--layout-drawer-md), 100%);
+}
+
 /* Full frame: the canvas less --docs-frame-full-inset each side. max-width, not padding, since
    frameFull often sits on the component itself. On a canvas no wider than the 390 frame (a phone)
    the inset gives way, so wide demos keep the room they need. Inside a 390 or 480 frame it fills

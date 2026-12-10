@@ -10,10 +10,12 @@ export const THREAD: ThreadComment[] = [
   { id: "c3", author: PRIYA, createdAt: "Nov 20, 10:26", body: "Holding. I'll retry once the new card is in.", edited: true, parentId: "c1" },
 ];
 
+export const SAM = { id: "sam", name: "Sam Ortiz", initials: "SO" };
+
 export const THREADS: CommentThreadSummary[] = [
-  { id: "t1", title: "Card declined", context: "INV-1842", preview: "Holding. I'll retry once the new card is in.", count: 3, updatedAt: "Nov 20, 10:26" },
-  { id: "t2", title: "Line 2 · API calls over 2M", context: "INV-1842", preview: "Should this be $0.11 per 1K after the tier?", count: 2, updatedAt: "Nov 19, 16:40" },
-  { id: "t3", title: "Due date", context: "INV-1842", preview: "Moved to Nov 20.", count: 1, updatedAt: "Nov 14, 11:05", resolved: true },
+  { id: "t1", anchor: "Invoice", title: "Card declined", context: "INV-1842", preview: "Holding. I'll retry once the new card is in.", count: 3, updatedAt: "Nov 20, 10:26", lastAuthor: PRIYA, participants: [PRIYA, DANIEL] },
+  { id: "t2", anchor: "Line 2", title: "API calls over 2M", context: "INV-1842", preview: "Should this be $0.11 per 1K after the tier?", count: 2, updatedAt: "Nov 19, 16:40", lastAuthor: SAM, participants: [DANIEL, SAM] },
+  { id: "t3", anchor: "Invoice", title: "Due date", context: "INV-1842", preview: "Moved to Nov 20.", count: 1, updatedAt: "Nov 14, 11:05", resolved: true, lastAuthor: DANIEL, participants: [DANIEL] },
 ];
 
 export const MEMBERS: CommentMember[] = [

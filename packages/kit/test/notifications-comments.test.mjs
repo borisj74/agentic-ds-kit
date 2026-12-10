@@ -177,7 +177,7 @@ describe("CommentsPanel follow-up", () => {
 
   test("the open thread's meta line leads with its context", () => {
     const html = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, selectedId: "t1", onSelect: noop }));
-    assert.match(html, />INV-1842 · 3 comments · Open</);
+    assert.match(html, />INV-1842 · 3 comments<span class="[^"]*srOnly[^"]*"> · Open<\/span></, "Open is said, not shown");
     const plain = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, selectedId: "t2", onSelect: noop }));
     assert.match(plain, />1 comment · Resolved</);
   });
@@ -199,6 +199,54 @@ describe("CommentsPanel follow-up", () => {
     assert.doesNotMatch(html, /role="dialog"/);
     assert.doesNotMatch(html, /role="complementary"/);
     assert.doesNotMatch(html, /INV-1842 · 3 comments/, "the open thread is not rendered before the query resolves");
+  });
+
+  const PEOPLE_THREADS = [
+    {
+      id: "p1",
+      anchor: "Line 2",
+      title: "API calls over 2M",
+      preview: "Should this be $0.11?",
+      count: 2,
+      updatedAt: "Nov 19, 16:40",
+      lastAuthor: { name: "Sam Ortiz", initials: "SO" },
+      participants: [{ name: "Daniel Okafor" }, { name: "Sam Ortiz" }],
+    },
+  ];
+
+  test("a thread with people leads with the last author, the anchor in mono and the participants", () => {
+    const html = render(h(CommentsPanel, { inline: true, threads: PEOPLE_THREADS, open: true, onOpenChange: noop, onSelect: noop }));
+    assert.match(html, /data-nistha="avatar"|_avatar_|role="img"/);
+    assert.match(html, /threadAuthor[^"]*">Sam Ortiz</);
+    assert.match(html, /threadAnchor[^"]*">Line 2</);
+    assert.ok(html.indexOf(">Line 2<") < html.indexOf(">API calls over 2M"), "anchor sits before the title");
+    assert.match(html, />With Daniel Okafor, Sam Ortiz\. </, "participants are named in words");
+    assert.match(html, /threadMeta[^"]*">2 comments</);
+  });
+
+  test("a thread without people renders no avatars and keeps the count · time caption", () => {
+    const html = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, onSelect: noop }));
+    assert.doesNotMatch(html, /threadAvatar|threadAuthor|role="group"/);
+    assert.match(html, />3 comments · <time/);
+  });
+
+  test("the docked header has no icon or open count", () => {
+    const html = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, onSelect: noop }));
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    assert.doesNotMatch(header, /lucide-message-circle|1 open/);
+  });
+
+  test("the sort menu shows only with onSortChange", () => {
+    const without = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, onSelect: noop }));
+    assert.doesNotMatch(without, /aria-label="Sort threads"/);
+    const withSort = render(h(CommentsPanel, { inline: true, threads: THREADS, open: true, onOpenChange: noop, onSelect: noop, sort: "document", onSortChange: noop }));
+    assert.match(withSort, /aria-label="Sort threads"/);
+  });
+
+  test("the Drawer opens at md (384)", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const src = await readFile(new URL("../ui/CommentsPanel/CommentsPanel.tsx", import.meta.url), "utf8");
+    assert.match(src, /<Drawer[\s\S]*?side="right"\s+size="md"/);
   });
 
   test("panelPlacement waits for the client in auto mode, then docks wide and drawers narrow", () => {
