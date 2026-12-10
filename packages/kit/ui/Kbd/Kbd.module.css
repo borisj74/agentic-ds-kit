@@ -18,3 +18,12 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Inline hints in compact UI: 20px, faint border, muted text. */
+.sm {
+  min-width: var(--space-5);
+  height: var(--space-5);
+  border-color: var(--border-faint);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}

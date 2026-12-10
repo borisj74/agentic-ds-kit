@@ -2,6 +2,8 @@
 
 - **Calendar KitLabels: `newEvent`, `moreOptions`, `deleteEventConfirm(title)`, `keep`, `kbdSave`, `kbdDiscard` and `dayOfWeek`.** English by default; override them through `KitLabelsProvider`.
 
+- **Kbd `size="sm"`.** A 20px key chip with a faint border, small radius and muted text, for inline hints in compact UI such as "Enter save · Esc discard". `size="md"` is the default and looks as before.
+
 ### Changed
 
 - **Calendar no longer opens a Drawer.** Clicking an event opens a card beside it (a kit Popover) with Edit and Delete, and Delete asks inline first. Clicking free time in Week or Day, or a day in Month, adds a draft New event in place with the title box focused: Enter saves, Escape or a click outside discards, and More options shows the full form in the same card. The Calendars list is now a Popover from its toolbar button, and its switches apply at once, so the Done button is gone.
