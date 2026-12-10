@@ -10,6 +10,24 @@ import { DocNotes } from "./DocNotes";
 
 const SIZES: CheckboxSize[] = ["sm", "md", "lg"];
 
+/** Starts mixed, as documented; a click settles it to checked or not, as a real Select all would. */
+function IndeterminateDemo() {
+  const [mixed, setMixed] = useState(true);
+  const [checked, setChecked] = useState(true);
+  return (
+    <Checkbox
+      id="indeterminate-demo"
+      label="Select all"
+      indeterminate={mixed}
+      checked={checked}
+      onChange={(next) => {
+        setMixed(false);
+        setChecked(next);
+      }}
+    />
+  );
+}
+
 const MASTER_LABEL = "Send me product updates";
 const MASTER_ARIA = "Select row";
 
@@ -168,7 +186,7 @@ export function CheckboxDoc() {
               <h2 className={styles.exampleTitle}>Indeterminate</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
-                  <Checkbox id="indeterminate-demo" label="Select all" indeterminate defaultChecked />
+                  <IndeterminateDemo />
                 </div>
               </div>
               <div>

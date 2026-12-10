@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { RedactionPreview } from "agentic-ds-kit";
-import type { RedactionRules, RedactionSpan, RedactionStatus } from "agentic-ds-kit";
+import type { RedactionPreviewProps, RedactionRules, RedactionSpan, RedactionStatus } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
@@ -62,26 +62,35 @@ const PLAY_FRAMES: { rules: RedactionRules; status: RedactionStatus }[] = [
   { rules: {}, status: "sent" },
 ];
 
+/**
+ * A variant that starts in its documented rules but keeps its Switches live: RedactionPreview's
+ * rules are controlled, so a static rules prop with no onRulesChange would pin every Switch.
+ */
+function LiveRedaction({ rules: start = {}, ...props }: RedactionPreviewProps) {
+  const [rules, setRules] = useState<RedactionRules>(start);
+  return <RedactionPreview {...props} rules={rules} onRulesChange={setRules} />;
+}
+
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
     title: "Support ticket — everything masked",
     about:
       "Every sensitive value is a chip. Hover or focus a chip for its type; select it to see the value yourself. The API key is a secret, so its rule is locked on.",
     code: `<RedactionPreview destination="Claude (Anthropic API)" region="EU" payload={ticket} spans={spans} onSend={send} onCancel={cancel} />`,
-    render: <RedactionPreview destination="Claude (Anthropic API)" region="EU" payload={TICKET} spans={TICKET_SPANS} onSend={noop} onCancel={noop} />,
+    render: <LiveRedaction destination="Claude (Anthropic API)" region="EU" payload={TICKET} spans={TICKET_SPANS} onSend={noop} onCancel={noop} />,
   },
   {
     title: "CRM record — JSON payload",
     about: "The payload is shown exactly as it will be sent, here a JSON record for an outside enrichment tool.",
     code: `<RedactionPreview destination="Clearbit enrichment" region="US" payload={record} spans={spans} … />`,
-    render: <RedactionPreview destination="Clearbit enrichment" region="US" payload={CRM} spans={CRM_SPANS} onSend={noop} onCancel={noop} />,
+    render: <LiveRedaction destination="Clearbit enrichment" region="US" payload={CRM} spans={CRM_SPANS} onSend={noop} onCancel={noop} />,
   },
   {
     title: "One type unmasked — warning",
     about: "With the Name rule off, names go out as written: they are marked in the text and a warning Alert says how many.",
     code: `<RedactionPreview rules={{ name: false }} … />`,
     render: (
-      <RedactionPreview
+      <LiveRedaction
         destination="Claude (Anthropic API)"
         region="EU"
         payload={TICKET}
@@ -98,7 +107,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
       "layout=\"split\" puts what only you see beside exactly what is sent. keepLast={{ card: 4 }} sends the card as its label and last four digits. On a narrow card After shows first and Before sits behind Show before.",
     code: `<RedactionPreview layout="split" keepLast={{ card: 4 }} … />`,
     render: (
-      <RedactionPreview
+      <LiveRedaction
         destination="Claude (Anthropic API)"
         region="EU"
         payload={TICKET}
@@ -115,7 +124,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     about: "status error keeps the card, says nothing left the product in a danger Alert, and turns Send into Try again with focus on it.",
     code: `<RedactionPreview status="error" errorText="Claude didn't answer in 30 seconds. Your mask rules are kept." onRetry={retry} … />`,
     render: (
-      <RedactionPreview
+      <LiveRedaction
         destination="Claude (Anthropic API)"
         region="EU"
         payload={TICKET}
@@ -133,7 +142,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     title: "Sent — one line",
     about: "status sent folds to one line with how many values left masked.",
     code: `<RedactionPreview status="sent" … />`,
-    render: <RedactionPreview status="sent" destination="Claude (Anthropic API)" payload={TICKET} spans={TICKET_SPANS} />,
+    render: <LiveRedaction status="sent" destination="Claude (Anthropic API)" payload={TICKET} spans={TICKET_SPANS} />,
   },
 ];
 
