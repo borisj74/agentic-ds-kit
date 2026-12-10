@@ -101,4 +101,13 @@ describe("AutonomyDial", () => {
   test("no primary Button: the dial saves on change", () => {
     assert.doesNotMatch(render(), /<button[^>]*data-appearance="solid"/);
   });
+
+  test("surface: card by default, flush adds the flush class and keeps the same parts", () => {
+    const card = render();
+    assert.doesNotMatch(card, /class="[^"]*_flush_/);
+    const flush = render({ surface: "flush", label: "Check-in level" });
+    assert.match(flush, /<section[^>]*class="[^"]*_flush_/);
+    assert.equal((flush.match(/role="radio"/g) ?? []).length, 4);
+    assert.ok(flush.includes(">Check-in level<"));
+  });
 });

@@ -36,6 +36,7 @@ export function AutonomyDial({
   saving = false,
   savedAt,
   size = "md",
+  surface = "card",
   className,
   ref,
   ...rest
@@ -66,7 +67,7 @@ export function AutonomyDial({
   const showDefault = isDefault && !(disabled && disabledReason && !saving);
 
   return (
-    <section {...rest} {...nisthaAttr("autonomydial", rest)} ref={ref} className={cx(styles.dial, styles[size], className)} aria-labelledby={labelId}>
+    <section {...rest} {...nisthaAttr("autonomydial", rest)} ref={ref} className={cx(styles.dial, styles[size], surface === "flush" && styles.flush, className)} aria-labelledby={labelId}>
       <header className={styles.header}>
         <span className={styles.title}>
           <Gauge size={16} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />

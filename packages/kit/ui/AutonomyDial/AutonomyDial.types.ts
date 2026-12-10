@@ -33,5 +33,7 @@ export interface AutonomyDialProps extends Omit<ComponentPropsWithoutRef<"sectio
   /** When the current stop was last saved, e.g. "14:01". The meta line reads "Saved 14:01". */
   savedAt?: string;
   size?: "sm" | "md";
+  /** "card" (default) has its own frame. "flush" drops border, background and padding, for use inside another framed container (Collapsible, Card). */
+  surface?: "card" | "flush";
   ref?: Ref<HTMLElement>;
 }
