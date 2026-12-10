@@ -14,7 +14,6 @@
     "approving one action — ApprovalCard"
   ],
   "contains": [
-    "badge",
     "segmentedcontrol"
   ],
   "props": {
@@ -34,17 +33,17 @@
     "options": {
       "type": "array",
       "required": false,
-      "note": "{ id, label, description, icon? }[] from more oversight to more autonomy. Default ask · risk · tell · run (exported as AUTONOMY_STOPS)."
+      "note": "{ id, label, description, icon? }[] from more oversight to more autonomy. Default ask · risk · tell · run (exported as AUTONOMY_STOPS). icon is deprecated: not rendered since the track polish."
     },
     "defaultValue": {
       "type": "string",
       "default": "risk",
-      "note": "Marks that stop \"default\"."
+      "note": "Marks that stop \"Default\" on the meta line."
     },
     "appliesTo": {
       "type": "string",
       "required": false,
-      "note": "e.g. \"Research agent · acme/ledger\"."
+      "note": "Shown as is next to the label, e.g. \"Research agent · acme/ledger\"."
     },
     "disabled": {
       "type": "boolean",
@@ -53,17 +52,17 @@
     "disabledReason": {
       "type": "string",
       "required": false,
-      "note": "e.g. \"Set by workspace policy\" with a lock."
+      "note": "e.g. \"Set by workspace policy\", with a lock on the meta line under the promise."
     },
     "saving": {
       "type": "boolean",
       "default": false,
-      "note": "The selected stop's icon spins; the panel shows Saving…"
+      "note": "The meta line under the promise shows a spinner and Saving…"
     },
     "savedAt": {
       "type": "string",
       "required": false,
-      "note": "When the current stop was saved, e.g. \"14:01\". The panel note reads \"Saved 14:01\" with a check."
+      "note": "When the current stop was saved, e.g. \"14:01\". The meta line reads \"Saved 14:01\" with a check."
     },
     "size": {
       "type": "enum",
@@ -81,9 +80,7 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.subtle",
     "line.default",
-    "line.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
@@ -93,7 +90,6 @@
     "type.weight.label",
     "type.family.mono",
     "motion.fast",
-    "primary.base",
     "surface.card",
     "border.faint",
     "shadow.xs",
@@ -103,8 +99,8 @@
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 label",
-      "the stops are a kit SegmentedControl (role=radiogroup, arrow keys) described by the panel",
-      "the panel is aria-live polite",
+      "the stops are a kit SegmentedControl (role=radiogroup, arrow keys) described by the promise",
+      "the promise is aria-live polite",
       "end labels are aria-hidden",
       "no primary Button; the control saves on change",
       "motion is opacity and transform, off under prefers-reduced-motion"

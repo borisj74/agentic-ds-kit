@@ -11942,17 +11942,17 @@
         "options": {
           "type": "array",
           "required": false,
-          "note": "{ id, label, description, icon? }[] from more oversight to more autonomy. Default ask · risk · tell · run (exported as AUTONOMY_STOPS)."
+          "note": "{ id, label, description, icon? }[] from more oversight to more autonomy. Default ask · risk · tell · run (exported as AUTONOMY_STOPS). icon is deprecated: not rendered since the track polish."
         },
         "defaultValue": {
           "type": "string",
           "default": "risk",
-          "note": "Marks that stop \"default\"."
+          "note": "Marks that stop \"Default\" on the meta line."
         },
         "appliesTo": {
           "type": "string",
           "required": false,
-          "note": "e.g. \"Research agent · acme/ledger\"."
+          "note": "Shown as is next to the label, e.g. \"Research agent · acme/ledger\"."
         },
         "disabled": {
           "type": "boolean",
@@ -11961,17 +11961,17 @@
         "disabledReason": {
           "type": "string",
           "required": false,
-          "note": "e.g. \"Set by workspace policy\" with a lock."
+          "note": "e.g. \"Set by workspace policy\", with a lock on the meta line under the promise."
         },
         "saving": {
           "type": "boolean",
           "default": false,
-          "note": "The selected stop's icon spins; the panel shows Saving…"
+          "note": "The meta line under the promise shows a spinner and Saving…"
         },
         "savedAt": {
           "type": "string",
           "required": false,
-          "note": "When the current stop was saved, e.g. \"14:01\". The panel note reads \"Saved 14:01\" with a check."
+          "note": "When the current stop was saved, e.g. \"14:01\". The meta line reads \"Saved 14:01\" with a check."
         },
         "size": {
           "type": "enum",

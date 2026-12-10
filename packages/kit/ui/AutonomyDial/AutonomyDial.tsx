@@ -3,8 +3,6 @@
 import { useId } from "react";
 import { Check, Gauge, LoaderCircle, Lock } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
-import { Badge } from "../Badge";
-import { LucideByName } from "../Button/lucideName";
 import { SegmentedControl } from "../SegmentedControl";
 import { cx } from "../shared/cx";
 import type { AutonomyDialProps, AutonomyStop } from "./AutonomyDial.types";
@@ -25,7 +23,7 @@ export const AUTONOMY_STOPS: AutonomyStop[] = [
   { id: "run", label: "Act until I stop", icon: "Play", description: "Runs to the end without pausing. Press Esc or Stop any time." },
 ];
 
-/** How far an agent may go without asking: readable stops on a kit SegmentedControl, the current stop explained below. */
+/** How far an agent may go without asking: a scale of named stops on a kit SegmentedControl, the current stop's promise below. */
 export function AutonomyDial({
   label = "Autonomy",
   value = "risk",
@@ -47,64 +45,68 @@ export function AutonomyDial({
   const index = Math.max(0, options.findIndex((option) => option.id === value));
   const current = options[index];
 
+  const isDefault = current?.id === defaultValue;
+  const note = saving ? (
+    <>
+      <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
+      Saving…
+    </>
+  ) : disabled && disabledReason ? (
+    <>
+      <Lock size={12} strokeWidth={ICON_STROKE} className={styles.metaIcon} aria-hidden="true" />
+      {disabledReason}
+    </>
+  ) : savedAt ? (
+    <>
+      <Check size={12} strokeWidth={ICON_STROKE} className={styles.metaIcon} aria-hidden="true" />
+      Saved {savedAt}
+    </>
+  ) : null;
+  // A lock reason stands alone on the meta line; Default joins Saved or Saving.
+  const showDefault = isDefault && !(disabled && disabledReason && !saving);
+
   return (
     <section {...rest} {...nisthaAttr("autonomydial", rest)} ref={ref} className={cx(styles.dial, styles[size], className)} aria-labelledby={labelId}>
       <header className={styles.header}>
-        <Gauge size={16} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
-        <h3 id={labelId} className={styles.label}>
-          {label}
-        </h3>
-        {appliesTo ? <span className={styles.applies}>Applies to: {appliesTo}</span> : null}
+        <span className={styles.title}>
+          <Gauge size={16} strokeWidth={ICON_STROKE} className={styles.icon} aria-hidden="true" />
+          <h3 id={labelId} className={styles.label}>
+            {label}
+          </h3>
+        </span>
+        {appliesTo ? <span className={styles.applies}>{appliesTo}</span> : null}
       </header>
 
-      <SegmentedControl
-        className={styles.control}
-        size={size}
-        ariaLabel={label}
-        value={current?.id}
-        disabled={disabled}
-        aria-describedby={descriptionId}
-        onChange={(next) => onValueChange?.(next)}
-        items={options.map((option) => ({
-          value: option.id,
-          label: option.label,
-          icon: saving && option.id === current?.id ? "LoaderCircle" : option.icon,
-        }))}
-      />
-
-      <div className={styles.ends} aria-hidden="true">
-        <span>More oversight</span>
-        <span>More autonomy</span>
+      <div className={styles.scale}>
+        <span className={styles.endStart} aria-hidden="true">
+          More oversight
+        </span>
+        <span className={styles.endEnd} aria-hidden="true">
+          More autonomy
+        </span>
+        <SegmentedControl
+          className={styles.control}
+          size={size}
+          fullWidth
+          ariaLabel={label}
+          value={current?.id}
+          disabled={disabled}
+          describedBy={descriptionId}
+          onChange={(next) => onValueChange?.(next)}
+          items={options.map((option) => ({ value: option.id, label: option.label }))}
+        />
       </div>
 
       {current ? (
-        <div id={descriptionId} key={current.id} className={styles.panel} aria-live="polite">
-          <p className={styles.panelHead}>
-            <LucideByName name={current.icon} size={16} className={styles.panelIcon} />
-            <span className={styles.panelTitle}>{current.label}</span>
-            {current.id === defaultValue ? (
-              <Badge tone="primary" size="sm">
-                default
-              </Badge>
-            ) : null}
-            {saving ? (
-              <span className={styles.note}>
-                <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
-                Saving…
-              </span>
-            ) : disabled && disabledReason ? (
-              <span className={styles.note}>
-                <Lock size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                {disabledReason}
-              </span>
-            ) : savedAt ? (
-              <span className={styles.note}>
-                <Check size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                Saved {savedAt}
-              </span>
-            ) : null}
-          </p>
+        <div id={descriptionId} key={current.id} className={styles.promise} aria-live="polite">
           <p className={styles.description}>{current.description}</p>
+          {showDefault || note ? (
+            <p className={styles.meta}>
+              {showDefault ? <span>Default</span> : null}
+              {showDefault && note ? <span aria-hidden="true">·</span> : null}
+              {note ? <span className={styles.note}>{note}</span> : null}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </section>

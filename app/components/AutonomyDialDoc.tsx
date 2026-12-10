@@ -39,7 +39,7 @@ export function AutonomyDialDoc() {
       id="autonomydial"
       name="AutonomyDial"
       lede="How far an agent may go without asking. Not Slider. Not Switch."
-      summary="Pick a stop with the arrow keys or a click. It saves on change; the panel explains the stop."
+      summary="Pick a stop with the arrow keys or a click. It saves on change; the stop's promise reads below the scale."
       preview={
         <AutonomyDial
           className={styles.frameMd}
@@ -67,7 +67,7 @@ export function AutonomyDialDoc() {
         },
         {
           title: "Stop 2 — Ask on high risk (default)",
-          about: "defaultValue marks the default stop with a badge.",
+          about: "defaultValue marks the default stop with a quiet Default on the meta line.",
           code: `<AutonomyDial value="risk" appliesTo="…" />`,
           render: <AutonomyDial className={styles.frameMd} value="risk" appliesTo={APPLIES} />,
         },
@@ -85,20 +85,20 @@ export function AutonomyDialDoc() {
         },
         {
           title: "Disabled — locked by policy",
-          about: "disabled with disabledReason shows a lock and why.",
+          about: "disabled with disabledReason dims the track; the lock and the reason take the meta line.",
           code: `<AutonomyDial value="risk" disabled disabledReason="Set by workspace policy" />`,
           render: <AutonomyDial className={styles.frameMd} value="risk" appliesTo={APPLIES} disabled disabledReason="Set by workspace policy" />,
         },
         {
           title: "Saved — with the time",
-          about: "savedAt shows when the stop was saved, as \"Saved 14:01\" in the panel.",
+          about: "savedAt shows when the stop was saved, as \"Saved 14:01\" on the meta line.",
           code: `<AutonomyDial value="risk" savedAt="14:01" />`,
           render: <AutonomyDial className={styles.frameMd} value="risk" appliesTo={APPLIES} savedAt="14:01" />,
         },
         {
           title: "Your own stops — billing words, narrow column",
           about:
-            "options takes your own four stops, here billing words with a money limit. In a narrow column the stops stack as rows; the selected row gets a check and the end labels hide.",
+            "options takes your own four stops, here billing words with a money limit. Under 480 of its own width the stops stack as rows; the selected row gets a check and the ends stay named, above and below.",
           code: `<AutonomyDial options={billingStops} value="refunds" defaultValue="remind" appliesTo="Dunning agent" savedAt="14:01" />`,
           render: (
             <div className={styles.frameSm}>
@@ -108,7 +108,7 @@ export function AutonomyDialDoc() {
         },
         {
           title: "Loading — saving a new stop",
-          about: "saving spins the stop's icon and shows Saving… in the panel.",
+          about: "saving shows a spinner and Saving… on the meta line.",
           code: `<AutonomyDial value="tell" saving />`,
           render: <AutonomyDial className={styles.frameMd} value="tell" appliesTo={APPLIES} saving />,
         },
