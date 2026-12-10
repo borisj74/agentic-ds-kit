@@ -53,9 +53,8 @@ describe("ShimmerText highlight sweep", () => {
 });
 
 describe("running status words", () => {
-  test("AgentSteering shimmers its status only while running", () => {
-    assert.equal(shimmers(render(h(kit.AgentSteering, { name: "Researcher", status: "running" }))), 1);
-    for (const status of ["waiting", "paused", "done", "failed"]) {
+  test("AgentSteering never shimmers: the live dot already says Running", () => {
+    for (const status of ["running", "paused", "done", "stopped"]) {
       const html = render(h(kit.AgentSteering, { name: "Researcher", status }));
       assert.equal(shimmers(html), 0, status);
     }

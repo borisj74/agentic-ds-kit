@@ -15,3 +15,11 @@
   gap: var(--grid-gutter-md);
   width: 100%;
 }
+
+/* The width of a component's picked Paper board when it is a drawer-wide card (576). Docs only: the
+   kit component still fills its parent. */
+.frameDrawerLg {
+  width: 100%;
+  min-width: 0;
+  max-width: min(var(--layout-drawer-lg), 100%);
+}

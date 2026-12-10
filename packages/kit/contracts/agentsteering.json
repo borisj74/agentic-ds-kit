@@ -87,7 +87,7 @@
     "suggestions": {
       "type": "string[]",
       "required": false,
-      "note": "Quick steers: outline sm Buttons that fill the composer; they stay after a steer is applied."
+      "note": "Quick steers: soft neutral sm Buttons that fill the composer, so they read apart from Pause and Stop; they stay after a steer is applied."
     },
     "onPause": {
       "type": "function",
@@ -96,7 +96,7 @@
     "pauseNote": {
       "type": "string",
       "required": false,
-      "note": "What Pause does, in a tooltip on Pause, e.g. \"Finishes this step, then pauses\". Also linked with aria-describedby, so screen readers hear it on focus."
+      "note": "What Pause does, e.g. \"Pause finishes step 6 first\". Shown beside Pause in the footer while running, and linked with aria-describedby, so screen readers hear it on focus."
     },
     "onResume": {
       "type": "function",
