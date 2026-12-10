@@ -3,6 +3,7 @@
 import { ChangeSummary, type ChangeItem } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import { useDemoPlay } from "./useDemoPlay";
 
 const MIXED: ChangeItem[] = [
   { id: "mrr", label: "MRR", before: "$48.2K", after: "$52.9K", delta: "+9.8%", direction: "up", sentiment: "good" },
@@ -30,17 +31,36 @@ const HEADLINE = "Growth came from upgrades and the annual offer; Starter churn 
 const QUIET = "No metric moved more than 2%. The biggest change was trial conversion, −0.2 pt.";
 const noop = () => {};
 
+// The preview plays the month closing: the card loads, then the rows land, then a late metric (failed payments)
+// joins Worse. ChangeSummary has no entrance motion, so the first frame and every step render still.
+const PLAY_FRAMES: { loading: boolean; items: ChangeItem[] }[] = [
+  { loading: true, items: [] },
+  { loading: false, items: NARRATED.filter((item) => item.id !== "failed") },
+  { loading: false, items: NARRATED },
+];
+
 export function ChangeSummaryDoc() {
+  const play = useDemoPlay(PLAY_FRAMES, 1400);
   return (
     <AgentDocFrame
       frame="md"
       id="changesummary"
       name="ChangeSummary"
       lede="A compact “what moved” card: a headline sentence, then before → after, a delta and a why per metric."
-      summary="The narrated month, grouped by sentiment. Colour follows the sentiment set per metric, not the direction. Variants shows other data sets."
+      summary="The narrated month, grouped by sentiment. Each change is a kit Delta level with its label; colour follows the sentiment set per metric, not the direction. Variants shows other data sets."
       preview={
-        <ChangeSummary title="Revenue · What moved" period="Oct → Nov" summary={HEADLINE} groupBy="sentiment" items={NARRATED} onViewAll={noop} onAsk={noop} />
+        <ChangeSummary
+          title="Revenue · What moved"
+          period="Oct → Nov"
+          summary={HEADLINE}
+          groupBy="sentiment"
+          loading={play.frame.loading}
+          items={play.frame.items}
+          onViewAll={noop}
+          onAsk={noop}
+        />
       }
+      actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
       usage="Each metric sets its own sentiment: churn going down is good. The word good, bad or neutral is always visible, and each row reads as one sentence to screen readers. Lead with summary, group with groupBy sentiment and give each row a short why (no trailing period). onAsk adds an Ask in Chat Button. Use Scoreboard for a row of KPIs and LineChart for a series."
       code={`<ChangeSummary
   title="Revenue · What moved"

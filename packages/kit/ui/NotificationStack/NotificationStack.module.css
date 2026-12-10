@@ -42,8 +42,9 @@
 }
 
 .panel {
-  /* The bell Popover is 24rem wide; inline, the panel fills its container. */
+  /* The bell Popover is 24rem wide and at most 32rem tall; inline, the panel fills its container. */
   --notifications-width: 24rem;
+  --notifications-max-height: 32rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -55,6 +56,7 @@
 /* In the Popover the panel sets the width; keep a 16px gutter on small windows. */
 .popoverPanel .panel {
   width: min(var(--notifications-width), calc(100vw - var(--space-8)));
+  max-height: var(--notifications-max-height);
 }
 
 .inline {
@@ -72,12 +74,14 @@
 
 .sheetBar {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-end;
   padding-block-end: var(--space-2);
 }
 
 .header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
   /* One header height with CommentsPanel: a 32 control plus 12 above and below. */
@@ -109,9 +113,13 @@
   box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
 }
 
+/* The list scrolls between the fixed header and footer once the panel reaches its max height. */
 .body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .list {
@@ -175,15 +183,15 @@
   background-color: var(--bg-subtle);
 }
 
-/* Rail marker shared with Timeline: 12px, filled brand when unread, hollow when read. Centred on the title line. */
+/* Rail marker shared with Timeline: 12px, filled brand when unread. Read rows keep the empty 12px slot, with no ring,
+   so titles stay in one lane. Centred on the title line. */
 .marker {
   flex-shrink: 0;
   box-sizing: border-box;
   width: var(--space-3);
   height: var(--space-3);
   margin-block-start: calc((var(--type-line-ui-sm) - var(--space-3)) / 2);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--border-strong);
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-pill);
 }
 
@@ -254,10 +262,11 @@
   flex-shrink: 0;
 }
 
-/* Mono clock time in a fixed 40px column so times line up down the list. */
+/* Mono time at least 40px wide so clock times line up down the list; dates like "Dec 12" grow it, never wrap. */
 .time {
   flex-shrink: 0;
-  width: var(--space-10);
+  min-width: var(--space-10);
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-sm);
@@ -271,9 +280,15 @@
   color: var(--text-fg-muted);
 }
 
-/* No divider above View all, as on agent cards; the dividers between groups stay. */
+/* No divider above View all while the whole list fits; a hairline tops it while the list scrolls under it. */
 .footer {
+  flex-shrink: 0;
   padding: var(--space-3) var(--space-4);
+  border-block-start: var(--border-width-thin) solid transparent;
+}
+
+.footerDivided {
+  border-block-start-color: var(--border-faint);
 }
 
 /* The row action lines up with the title text: past the 12px marker and the 12px gap. */

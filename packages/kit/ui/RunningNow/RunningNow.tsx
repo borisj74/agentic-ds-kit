@@ -33,22 +33,28 @@ function Item({
   draw?: boolean;
 }) {
   const Icon = STATUS_ICON[item.status];
-  // The icon and the activity's colour show the state; the word is read to screen readers.
-  const word = item.status === "running" ? null : <span className={styles.srOnly}>{STATUS_TEXT[item.status]}, </span>;
+  // Waiting and failed say their status as visible text before the activity ("Needs you · waiting for OK").
+  // Running is named for screen readers only; the spinner shows it.
+  const word =
+    item.status === "running" ? null : (
+      <span className={styles.status}>
+        {STATUS_TEXT[item.status]}
+        {item.activity ? <span aria-hidden="true"> ·</span> : null}
+        <span className={styles.srOnly}>, </span>
+      </span>
+    );
   const body = (
     <>
       <Icon size={16} strokeWidth={ICON_STROKE} className={cx(styles.icon, draw && item.status === "failed" && motion.strokeDraw)} aria-hidden="true" />
       <span className={styles.text}>
         <span className={styles.name}>{item.name}</span>
-        {/* No activity: the word stays for screen readers, with no empty visible line under the name. */}
-        {item.activity ? (
+        {/* No activity: the status word alone takes the sub line. Running with no activity has no sub line. */}
+        {item.activity || word ? (
           <span className={styles.sub}>
             {word}
-            <span className={styles.activity}>{item.activity}</span>
+            {item.activity ? <span className={styles.activity}>{item.activity}</span> : null}
           </span>
-        ) : (
-          word
-        )}
+        ) : null}
       </span>
       {item.elapsed ? <span className={styles.elapsed}>{item.elapsed}</span> : null}
       {item.status === "running" ? <span className={styles.srOnly}>, {STATUS_TEXT.running}</span> : null}

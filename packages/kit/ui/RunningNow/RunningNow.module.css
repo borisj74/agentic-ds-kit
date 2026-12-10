@@ -187,6 +187,23 @@
   color: var(--status-danger-text);
 }
 
+/* The visible status word ("Needs you ·", "Failed ·") before the activity, in the same status text as the activity. */
+.status {
+  flex-shrink: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  white-space: nowrap;
+}
+
+.waiting .status {
+  color: var(--status-warning-text);
+}
+
+.failed .status {
+  color: var(--status-danger-text);
+}
+
 .running .icon {
   animation: running-spin 1s linear infinite;
 }

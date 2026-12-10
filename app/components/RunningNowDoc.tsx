@@ -34,14 +34,14 @@ const noop = () => {};
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
-    title: "Several running — row, overflow +2",
-    about: "row wraps chips for a header. Past maxVisible (3) the rest is a +N chip that calls onShowAll.",
+    title: "Several running — row, 2 more",
+    about: "row wraps chips for a header. Past maxVisible (3) the rest is said on the label line as \"2 more · View all\", which calls onShowAll.",
     code: `<RunningNow items={items} onSelect={openAgent} onShowAll={openList} />`,
     render: <RunningNow className={styles.frameFull} items={ITEMS} onSelect={noop} onShowAll={noop} />,
   },
   {
     title: "One awaiting approval — row",
-    about: "A waiting item says Needs you in caution text, then why. Status is always a word plus colour.",
+    about: "A waiting item says \"Needs you ·\" in caution text before why; a failed one says \"Failed ·\". Status is always a visible word plus colour.",
     code: `<RunningNow items={items} onSelect={openAgent} />`,
     render: <RunningNow className={styles.frameFull} items={WAITING} onSelect={noop} />,
   },
