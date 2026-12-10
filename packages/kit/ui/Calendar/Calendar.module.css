@@ -3,6 +3,9 @@
   --calendar-hour: var(--space-12);
   --calendar-row: var(--space-6);
   --calendar-gutter: var(--space-12);
+  /* Hover and today tint for days and columns: lighter than --surface-muted, which is also the neutral
+     event fill, so a neutral event never blends into the day behind it. */
+  --calendar-tint: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
   --calendar-month-row: calc(var(--space-6) * 5);
   --calendar-grid-height: calc(var(--space-12) * 12);
   --calendar-swatch: var(--space-4);
@@ -102,7 +105,8 @@
 }
 
 .toneAccent {
-  --tone-bg: var(--fill-subtle);
+  /* No --fill-accent-subtle token exists; events have no border, so the fill carries the accent. */
+  --tone-bg: color-mix(in srgb, var(--fill-accent) 16%, var(--surface-card));
   --tone-mark: var(--fill-accent);
   --tone-text: var(--text-primary);
 }
@@ -154,8 +158,10 @@
   color: var(--text-primary);
 }
 
-.pill:hover {
-  background: var(--surface-muted);
+/* Hover keeps the event's own colour, a step deeper. */
+.pill:hover,
+.block:hover {
+  background: color-mix(in srgb, var(--tone-mark) 12%, var(--tone-bg));
 }
 
 .continues {
@@ -264,7 +270,7 @@
 }
 
 .day.canAdd:hover {
-  background: var(--surface-muted);
+  background: var(--calendar-tint);
 }
 
 .day.outside {
@@ -403,7 +409,7 @@
 }
 
 .todayCol {
-  background-color: var(--surface-muted);
+  background-color: var(--calendar-tint);
 }
 
 .allDay {
@@ -430,7 +436,7 @@
 }
 
 .allDayCell.canAdd:hover {
-  background: var(--surface-muted);
+  background: var(--calendar-tint);
 }
 
 .hours {
@@ -461,7 +467,7 @@
 }
 
 .col.canAdd:hover {
-  background-color: var(--surface-muted);
+  background-color: var(--calendar-tint);
 }
 
 /* Event holders: each is a size container, so the event button inside its card Popover can take the
@@ -504,10 +510,6 @@
   background: var(--tone-bg);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-}
-
-.block:hover {
-  background: var(--surface-muted);
 }
 
 .blockTime {
