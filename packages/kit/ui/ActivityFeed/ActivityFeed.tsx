@@ -21,10 +21,12 @@ import {
   TYPE_PLURAL,
   actorsOf,
   chipState,
+  digestLine,
   eventSentence,
   groupByDay,
   isFiltered,
   loadedMessage,
+  sinceLabel,
   summaryLine,
   timeLabel,
   timeOf,
@@ -36,6 +38,7 @@ import type { ActivityEvent, ActivityFeedEventProps, ActivityFeedFilters, Activi
 import styles from "./ActivityFeed.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { ActivityFeedAgent } from "./ActivityFeedAgent";
+import { DigestBody } from "./ActivityFeedDigest";
 
 export type {
   ActivityActor,
@@ -120,6 +123,7 @@ function EventFeed(props: ActivityFeedEventProps) {
     onStatusChipChange,
     error,
     onRetry,
+    since,
     className,
     ref,
     ...rest
@@ -134,6 +138,7 @@ function EventFeed(props: ActivityFeedEventProps) {
   const [innerChip, setInnerChip] = useState<string | null>(null);
   const chip = chipProp !== undefined ? chipProp : innerChip;
   const history = variant === "history";
+  const digest = variant === "digest";
   const filtered = isFiltered(filters) || chip !== null;
   const [openFilter, setOpenFilter] = useState<OpenFilter>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -274,12 +279,80 @@ function EventFeed(props: ActivityFeedEventProps) {
     );
   }
 
+  // The outcome Badge at the end of the verb line, with its tone icon.
+  function renderStatus(event: ActivityEvent) {
+    if (!event.status) return null;
+    const tone = event.status.tone ?? "neutral";
+    return (
+      <>
+        {" "}
+        <span className={styles.status}>
+          <Badge size="sm" appearance="soft" tone={tone} icon={STATUS_ICON[tone]}>
+            {event.status.label}
+          </Badge>
+        </span>
+      </>
+    );
+  }
+
+  function rowRef(eventId: string) {
+    return (el: HTMLLIElement | null) => {
+      if (el) eventRefs.current.set(eventId, el);
+      else eventRefs.current.delete(eventId);
+    };
+  }
+
+  // Reply (comments) and Open at the row end, named by the actor and the object.
+  function renderActions(event: ActivityEvent, id: string) {
+    const reply = onReply && event.type === "comment" && event.canReply !== false;
+    if (!onOpen && !reply) return null;
+    return (
+      <div className={styles.actions}>
+        {/* Hidden name parts: Open + the object, Reply to + the actor. */}
+        {onOpen ? (
+          <span id={`${id}-object`} className={styles.srOnly}>
+            {event.object}
+          </span>
+        ) : null}
+        {reply ? (
+          <span id={`${id}-to`} className={styles.srOnly}>
+            to {event.actor.name}
+          </span>
+        ) : null}
+        {reply ? (
+          <Button
+            id={`${id}-reply`}
+            size="sm"
+            appearance="ghost"
+            mode="neutral"
+            iconStart="Reply"
+            aria-labelledby={`${id}-reply ${id}-to`}
+            onClick={() => onReply(event.id)}
+          >
+            Reply
+          </Button>
+        ) : null}
+        {onOpen ? (
+          <Button
+            id={`${id}-open`}
+            className={styles.open}
+            size="sm"
+            appearance="ghost"
+            mode="neutral"
+            iconStart="ArrowUpRight"
+            ariaLabel="Open"
+            aria-labelledby={`${id}-open ${id}-object`}
+            onClick={() => onOpen(event.id)}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
   function renderEvent(event: ActivityEvent) {
     const id = `${uid}-${event.id}`;
     const time = timeOf(event);
     const agent = event.actor.kind === "agent";
-    const reply = onReply && event.type === "comment" && event.canReply !== false;
-    const tone = event.status?.tone ?? "neutral";
     return (
       <li
         key={event.id}
@@ -316,16 +389,7 @@ function EventFeed(props: ActivityFeedEventProps) {
                 </>
               ) : null}{" "}
               {event.verb} <span className={styles.object}>{event.object}</span>
-              {event.status ? (
-                <>
-                  {" "}
-                  <span className={styles.status}>
-                    <Badge size="sm" appearance="soft" tone={tone} icon={STATUS_ICON[tone]}>
-                      {event.status.label}
-                    </Badge>
-                  </span>
-                </>
-              ) : null}
+              {renderStatus(event)}
             </p>
             {event.detail ? <p className={agent ? styles.detail : styles.quote}>{event.detail}</p> : null}
           </div>
@@ -333,47 +397,7 @@ function EventFeed(props: ActivityFeedEventProps) {
             {timeLabel(time, locale, timeZone)}
           </time>
         </div>
-        {onOpen || reply ? (
-          <div className={styles.actions}>
-            {/* Hidden name parts: Open + the object, Reply to + the actor. */}
-            {onOpen ? (
-              <span id={`${id}-object`} className={styles.srOnly}>
-                {event.object}
-              </span>
-            ) : null}
-            {reply ? (
-              <span id={`${id}-to`} className={styles.srOnly}>
-                to {event.actor.name}
-              </span>
-            ) : null}
-            {reply ? (
-              <Button
-                id={`${id}-reply`}
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                iconStart="Reply"
-                aria-labelledby={`${id}-reply ${id}-to`}
-                onClick={() => onReply(event.id)}
-              >
-                Reply
-              </Button>
-            ) : null}
-            {onOpen ? (
-              <Button
-                id={`${id}-open`}
-                className={styles.open}
-                size="sm"
-                appearance="ghost"
-                mode="neutral"
-                iconStart="ArrowUpRight"
-                ariaLabel="Open"
-                aria-labelledby={`${id}-open ${id}-object`}
-                onClick={() => onOpen(event.id)}
-              />
-            ) : null}
-          </div>
-        ) : null}
+        {renderActions(event, id)}
       </li>
     );
   }
@@ -420,6 +444,24 @@ function EventFeed(props: ActivityFeedEventProps) {
         }
       />
     );
+  } else if (digest) {
+    body = (
+      <div ref={daysRef}>
+        <DigestBody
+          events={shown}
+          uid={uid}
+          now={now}
+          locale={locale}
+          timeZone={timeZone}
+          arrived={arrived}
+          onOpen={onOpen}
+          sentence={(event) => eventSentence(event, now, locale, timeZone)}
+          status={renderStatus}
+          actions={renderActions}
+          rowRef={rowRef}
+        />
+      </div>
+    );
   } else {
     body = (
       <div ref={daysRef} className={cx(styles.days, history && styles.historyDays)}>
@@ -457,7 +499,13 @@ function EventFeed(props: ActivityFeedEventProps) {
                 ? "Loading…"
                 : error && !events.length
                   ? "Couldn't load events"
-                  : summaryLine(events.length, shown.length, filtered, history))}
+                  : digest && !filtered
+                    ? digestLine(
+                        shown.length,
+                        shown.filter((event) => event.needsYou).length,
+                        since === undefined ? null : sinceLabel(timeOf({ at: since }), locale, timeZone),
+                      )
+                    : summaryLine(events.length, shown.length, filtered, history))}
           </p>
         </div>
         {events.length && statusChips?.length ? (

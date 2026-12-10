@@ -205,6 +205,26 @@ describe("ActivityFeed variant=\"agent\"", () => {
     assert.equal(container.querySelectorAll("[data-arrived]").length, 0);
   });
 
+  test("digest: the chevron opens a fold to its rows with Reply, and says so", { skip }, async () => {
+    const maya = { id: "m", name: "Maya Chen" };
+    const events = [
+      { id: "a", type: "comment", actor: maya, verb: "commented on", object: "Pricing", at: NOW - MIN, detail: "Yearly first?" },
+      { id: "b", type: "change", actor: maya, verb: "edited", object: "Q4 plan", at: NOW - 60 * MIN },
+    ];
+    const container = await mount(h(ActivityFeed, { variant: "digest", events, now: NOW, timeZone: "UTC", onReply() {}, onOpen() {} }));
+    const chevron = container.querySelector('button[aria-label="Show Maya Chen\'s 2 events"]');
+    assert.ok(chevron);
+    const panel = document.getElementById(chevron.getAttribute("aria-controls"));
+    assert.ok(panel.hidden);
+    await act(async () => chevron.click());
+    assert.equal(chevron.getAttribute("aria-expanded"), "true");
+    assert.equal(chevron.getAttribute("aria-label"), "Hide Maya Chen's 2 events");
+    assert.ok(!panel.hidden);
+    assert.equal(panel.querySelectorAll("li").length, 2);
+    assert.ok(panel.textContent.includes("Yearly first?"));
+    assert.ok([...panel.querySelectorAll("button")].some((b) => b.textContent.trim() === "Reply"));
+  });
+
   test("clicking Undo calls onUndo; the page marks the step undone and focus moves to it", { skip }, async () => {
     let calls = 0;
     function Page() {

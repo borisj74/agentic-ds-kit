@@ -52,6 +52,19 @@ export const ACTIVITY_PAGES: ActivityEvent[][] = [
   ],
 ];
 
+/** variant="digest": the handover since Wed 18:00. Two events wait on someone; the rest fold by person or agent. */
+export const DIGEST_SINCE = ACTIVITY_NOW - 20 * HOUR - 30 * MIN;
+
+const NEEDS_YOU: Record<string, ActivityEvent["needsYou"]> = {
+  a10: { reason: "Sits with you since yesterday 16:15, the oldest open item", action: "Review" },
+  a04: { reason: "Two sources timed out after 3 retries. Today 12:25", action: "Open run" },
+};
+
+export const DIGEST_EVENTS: ActivityEvent[] = ACTIVITY_PAGES[0]
+  // What happened since, plus anything older that still waits on someone.
+  .filter((event) => (event.at as number) >= DIGEST_SINCE || NEEDS_YOU[event.id])
+  .map((event) => (NEEDS_YOU[event.id] ? { ...event, needsYou: NEEDS_YOU[event.id] } : event));
+
 /** Events that arrive while the page is open, newest last; each is newer than everything above. */
 export const LIVE_EVENTS: ActivityEvent[] = [
   { id: "l01", type: "comment", actor: priya, verb: "commented on", object: "Pricing page copy", at: ago(6 * MIN), detail: "Yearly first works. Keep the monthly price one line under it." },

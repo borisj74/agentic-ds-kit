@@ -153,6 +153,48 @@ export function summaryLine(loaded: number, shown: number, filtered: boolean, hi
   return `${shown} of ${plural(loaded, "event")} match the filters`;
 }
 
+/** digest: "Since Wed 18:00", the weekday and the time, so it reads the same on any day. */
+export function sinceLabel(time: number, locale = "en-GB", timeZone?: string): string {
+  const weekday = new Intl.DateTimeFormat(locale, { timeZone, weekday: "short" }).format(time);
+  return `Since ${weekday} ${timeLabel(time, locale, timeZone)}`;
+}
+
+/** digest: the count line. Counts the real events shown, and how many of them need someone. */
+export function digestLine(shown: number, needs: number, since: string | null): string {
+  const counts = `${plural(shown, "event")}${needs ? `, ${needs} need${needs === 1 ? "s" : ""} you` : ""}`;
+  return since ? `${since} · ${counts}` : counts;
+}
+
+export interface ActivityFold {
+  actor: ActivityActor;
+  /** The actor's events, newest first. */
+  events: ActivityEvent[];
+  latest: number;
+}
+
+/** digest: one fold per person or agent, ordered by each one's latest event. Takes sorted events. */
+export function foldsByActor(events: ActivityEvent[]): ActivityFold[] {
+  const byId = new Map<string, ActivityFold>();
+  for (const event of events) {
+    const fold = byId.get(event.actor.id);
+    if (fold) fold.events.push(event);
+    else byId.set(event.actor.id, { actor: event.actor, events: [event], latest: timeOf(event) });
+  }
+  return [...byId.values()].sort((a, b) => b.latest - a.latest);
+}
+
+/** digest: what a fold's line says after the name. One event: its verb and object. More: the count and what they touched. */
+export function foldSummary(fold: ActivityFold): string {
+  if (fold.events.length === 1) return `${fold.events[0].verb} ${fold.events[0].object}`;
+  const objects = [...new Set(fold.events.map((event) => event.object))];
+  return `${plural(fold.events.length, "event")} · ${objects.join(", ")}`;
+}
+
+/** digest: the disclosure's name, with the person: "Show Maya Chen's 2 events". */
+export function foldToggleLabel(fold: ActivityFold, open: boolean): string {
+  return `${open ? "Hide" : "Show"} ${fold.actor.name}'s ${plural(fold.events.length, "event")}`;
+}
+
 /** The polite announcement after Load more: how many new events, and how many of them show. */
 export function loadedMessage(added: number, addedShown: number, filtered: boolean, hasMore: boolean): string {
   const end = hasMore ? "" : " That's all the activity.";

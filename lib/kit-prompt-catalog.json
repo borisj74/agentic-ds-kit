@@ -15397,7 +15397,8 @@
         "catch up on what people and agents did since yesterday",
         "jump from an event to the thing it happened to, or reply to a comment",
         "one record's history, like an invoice created, sent, viewed and paid — variant=\"history\"",
-        "an agent activity log where recent steps can be undone and the rest are final — variant=\"agent\" under a page FilterBar"
+        "an agent activity log where recent steps can be undone and the rest are final — variant=\"agent\" under a page FilterBar",
+        "a lead catching up after time away: what needs them first, the rest folded by person or agent — variant=\"digest\" with since"
       ],
       "doNotUseWhen": [
         "the steps of one agent run — AgentTrail or RunDetail",
@@ -15420,7 +15421,7 @@
         "events": {
           "type": "array",
           "required": true,
-          "note": "{ id, type: \"comment\" | \"change\" | \"run\" | \"member\" | \"billing\", actor: { id, name, kind?: \"person\" | \"agent\", src?, initials? }, verb, object, at: epoch ms | ISO string, detail?, status?: { label, tone? }, canReply? }[]. Any order; shown newest first in day groups. verb is lower case (\"commented on\") so the line reads actor + verb + object. variant=\"agent\" takes { id, at: epoch ms | ISO string, actor: { id, name, initials?, kind?: \"agent\" | \"person\" | \"system\" }, sentence: string | inline nodes, meta: string (agent · app · task · who allowed it), reason?: string, undo?: { until: epoch ms | ISO string, onUndo }, state?: \"undone\" | \"final\", note?: string }[] instead. actor.kind sets the rail Avatar: agent an info circle, person a neutral circle, system a neutral square; left out, the tint comes from the name. The marker is hidden from screen readers, so meta says who it was in words. A row may instead be a marker { id, kind: \"marker\", at, label, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" }: a point in time that splits the steps, like a phase (Detected, Mitigated, Resolved). It sorts with the steps by time and is not counted as a step."
+          "note": "{ id, type: \"comment\" | \"change\" | \"run\" | \"member\" | \"billing\", actor: { id, name, kind?: \"person\" | \"agent\", src?, initials? }, verb, object, at: epoch ms | ISO string, detail?, status?: { label, tone? }, canReply?, needsYou?: { reason?, action? } }[]. needsYou (variant=\"digest\") pins the event in the Needs you card: reason is the line under it (default detail), action the sm outline Button's label (default Open); the Button calls onOpen. Any order; shown newest first in day groups. verb is lower case (\"commented on\") so the line reads actor + verb + object. variant=\"agent\" takes { id, at: epoch ms | ISO string, actor: { id, name, initials?, kind?: \"agent\" | \"person\" | \"system\" }, sentence: string | inline nodes, meta: string (agent · app · task · who allowed it), reason?: string, undo?: { until: epoch ms | ISO string, onUndo }, state?: \"undone\" | \"final\", note?: string }[] instead. actor.kind sets the rail Avatar: agent an info circle, person a neutral circle, system a neutral square; left out, the tint comes from the name. The marker is hidden from screen readers, so meta says who it was in words. A row may instead be a marker { id, kind: \"marker\", at, label, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" }: a point in time that splits the steps, like a phase (Detected, Mitigated, Resolved). It sorts with the steps by time and is not counted as a step."
         },
         "filters": {
           "type": "object",
@@ -15490,10 +15491,11 @@
           "values": [
             "feed",
             "history",
-            "agent"
+            "agent",
+            "digest"
           ],
           "default": "feed",
-          "note": "feed: Avatars tinted by kind (agent info, person neutral; the Agent Badge stays), Type and Person filters, Open and Reply, the status Badge with a tone icon (CircleCheck success, CircleX danger, Clock warning) at the end of the verb line and a mono time column at the row end. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left."
+          "note": "feed: Avatars tinted by kind (agent info, person neutral; the Agent Badge stays), Type and Person filters, Open and Reply, the status Badge with a tone icon (CircleCheck success, CircleX danger, Clock warning) at the end of the verb line and a mono time column at the row end. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left. digest: a handover with the feed's head and filters. Events with needsYou lead in a Needs you card, oldest first so the longest wait is read first (Avatar md, the sentence with its status Badge, the reason, one sm outline action that calls onOpen); the rest fold by actor in an Everything else card, one line each (Avatar sm, name · count · what they touched, a one-event fold's Badge, the latest mono time, an sm ghost chevron IconButton). The chevron opens the actor's full rows with a mono time margin, Reply and Open. Folds start closed. No day groups; times from an earlier day carry the weekday."
         },
         "statusChips": {
           "type": "array",
@@ -15514,6 +15516,11 @@
           "type": "string",
           "required": false,
           "note": "The events could not load: the reason, shown after \"Couldn't load activity.\" in a kit LoadError. With no events it replaces the feed (md, in the feed's card); with events it replaces Load more (sm)."
+        },
+        "since": {
+          "type": "number | string",
+          "required": false,
+          "note": "variant=\"digest\": epoch ms or ISO string for the start of what the events cover. The count line reads \"Since Wed 18:00 · 10 events, 2 need you\". It labels only; pass the events since then."
         },
         "onRetry": {
           "type": "function",

@@ -24,6 +24,7 @@ const FEED_ONLY = new Set([
   "statusChips",
   "statusChip",
   "onStatusChipChange",
+  "since",
 ]);
 
 /** The Avatar marker per actor kind: agents info, people neutral, systems a neutral square. */

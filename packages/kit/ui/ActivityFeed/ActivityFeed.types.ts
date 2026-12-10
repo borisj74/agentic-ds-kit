@@ -30,6 +30,12 @@ export interface ActivityEvent {
   status?: { label: string; tone?: BadgeTone };
   /** Comments show Reply when onReply is set; set false to hide it on one event. */
   canReply?: boolean;
+  /**
+   * variant="digest": the event waits on someone, so it is pinned in the Needs you card. reason is
+   * the line under the sentence (default: detail). action is the sm outline Button's label (default
+   * Open); it calls onOpen with the event id.
+   */
+  needsYou?: { reason?: string; action?: string };
 }
 
 /** Controlled filter value. Empty arrays mean no filter on that axis. */
@@ -86,8 +92,10 @@ export type ActivityAgentItem = ActivityAgentEvent | ActivityAgentMarker;
 
 /** feed: workspace activity with Avatars, Type and Person filters, Open and Reply. history: one record's
  *  events on a rail with a time column and a status word, like an invoice's history. agent: an agent's
- *  steps on the rail with Avatar markers, Undo, Undone and Final, and no built-in filters. */
-export type ActivityFeedVariant = "feed" | "history" | "agent";
+ *  steps on the rail with Avatar markers, Undo, Undone and Final, and no built-in filters. digest: a
+ *  handover, the events that need someone pinned in a Needs you card and the rest folded by person
+ *  or agent. */
+export type ActivityFeedVariant = "feed" | "history" | "agent" | "digest";
 
 /** Root attributes the block sets itself. */
 type ActivityFeedOwnedKeys = "children" | "aria-labelledby" | "title";
@@ -124,15 +132,20 @@ interface ActivityFeedBaseProps extends Omit<ComponentPropsWithoutRef<"section">
   onStatusChipChange?: (chip: string | null) => void;
   /** The events could not load: the reason, shown under "Couldn't load activity". */
   error?: string;
-  /** Retry after an error. Shows an outline Retry button. */
+  /** Retry after an error. Shows the kit LoadError's Try again button. */
   onRetry?: () => void;
+  /**
+   * The start of what the events cover, as epoch ms or an ISO string. The count line reads
+   * "Since Wed 18:00 · 10 events, 2 need you". It labels only: pass the events since then.
+   */
+  since?: number | string;
   ref?: Ref<HTMLElement>;
 }
 
-/** feed and history: workspace or record events. */
+/** feed, history and digest: workspace or record events. */
 export interface ActivityFeedEventProps extends ActivityFeedBaseProps {
-  /** feed (default) or history. */
-  variant?: "feed" | "history";
+  /** feed (default), history or digest. */
+  variant?: "feed" | "history" | "digest";
   /** Loaded events, any order; the feed shows newest first, grouped by day. */
   events: ActivityEvent[];
 }

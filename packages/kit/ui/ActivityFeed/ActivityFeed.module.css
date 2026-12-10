@@ -233,6 +233,169 @@
   min-width: 0;
 }
 
+/* digest: a handover. The Needs you card leads, then one fold per person or agent. */
+.needList,
+.foldList {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.need,
+.fold {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.need:first-child,
+.fold:first-child {
+  border-block-start: 0;
+}
+
+.need:focus,
+.foldRow:focus {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+/* Avatar md, the sentence with its Badge and the reason, then the one action at the end. */
+.need {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.needBody {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.need .copy {
+  gap: var(--space-1);
+  /* The 20px first line sits centred on the 32px Avatar. */
+  padding-block-start: calc((var(--space-8) - var(--type-line-body-sm)) / 2);
+}
+
+.needAction {
+  display: flex;
+  padding-block-start: var(--space-1);
+}
+
+/* A fold: Avatar, the one-line summary, a one-event fold's Badge, the latest time and the chevron. */
+.foldHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding-inline: var(--space-3) var(--space-2);
+}
+
+.foldLine {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foldStatus {
+  display: flex;
+  flex: none;
+}
+
+.foldHead .time {
+  padding-block-start: 0;
+}
+
+/* The open fold: the rows indented past the Avatar, each with its time in a mono margin. */
+.foldRows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-12) + var(--space-1));
+  list-style: none;
+}
+
+.foldRows[hidden] {
+  display: none;
+}
+
+.foldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.foldRowBody {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.foldTime {
+  flex: none;
+  width: calc(var(--space-16) + var(--space-2));
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fold[data-arrived],
+.need[data-arrived],
+.foldRow[data-arrived] {
+  animation:
+    feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
+    feed-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold[data-arrived],
+  .need[data-arrived],
+  .foldRow[data-arrived] {
+    animation: none;
+  }
+}
+
+/* digest, narrow: the action goes under the reason, lined up with the text; in an open fold the
+   time sits above each line and Reply goes under it. 40rem is --grid-breakpoint-sm. */
+@container activityfeed (max-width: 40rem) {
+  .need {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+
+  .needAction {
+    padding-block-start: 0;
+    padding-inline-start: calc(var(--space-8) + var(--space-3));
+  }
+
+  .foldRow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+
+  .foldRowBody {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .foldRow .actions {
+    justify-content: start;
+    margin-inline-start: calc(-1 * var(--button-pad));
+  }
+}
+
 /* The error that replaces the feed sits in the feed's card. */
 .loadError {
   border: var(--border-width-thin) solid var(--border-faint);

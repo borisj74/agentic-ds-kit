@@ -7,6 +7,8 @@ import {
   ACTIVITY_NOW,
   ACTIVITY_PAGES,
   ACTIVITY_TIME_ZONE,
+  DIGEST_EVENTS,
+  DIGEST_SINCE,
   INVOICE_HISTORY,
   INVOICE_STATUS_CHIPS,
   LIVE_EVENTS,
@@ -15,9 +17,10 @@ import {
 const LOAD_MS = 900;
 
 /**
- * ActivityFeed with the sample workspace. Load more waits a moment (Skeleton rows), then appends
- * the next page; the block announces what came in. Add a live event brings in a newer event, which
- * rises in once (the first load stays still). Open and Reply are announced here. Below it,
+ * ActivityFeed variant="digest" first: the two events that need someone in their own card, the rest
+ * folded by person or agent, since Wed 18:00. Add a live event brings in a newer event, which rises
+ * in once (the first load stays still). Then the feed with the sample workspace. Load more waits a moment (Skeleton rows), then appends
+ * the next page; the block announces what came in. Open and Reply are announced here. Below it,
  * variant="history" shows one invoice's events with status chips.
  */
 export function ActivityFeedDemo() {
@@ -29,8 +32,9 @@ export function ActivityFeedDemo() {
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const events: ActivityEvent[] = [...LIVE_EVENTS.slice(0, live), ...ACTIVITY_PAGES.slice(0, pages).flat()];
-  const find = (id: string) => events.find((event) => event.id === id);
+  const events: ActivityEvent[] = ACTIVITY_PAGES.slice(0, pages).flat();
+  const digest: ActivityEvent[] = [...LIVE_EVENTS.slice(0, live), ...DIGEST_EVENTS];
+  const find = (id: string) => [...digest, ...events].find((event) => event.id === id);
 
   return (
     <>
@@ -45,6 +49,15 @@ export function ActivityFeedDemo() {
           Add a live event
         </Button>
       </div>
+      <ActivityFeed
+        variant="digest"
+        events={digest}
+        since={DIGEST_SINCE}
+        now={ACTIVITY_NOW}
+        timeZone={ACTIVITY_TIME_ZONE}
+        onOpen={(id) => setStatus(`Opened ${find(id)?.object ?? id}`)}
+        onReply={(id) => setStatus(`Replying to ${find(id)?.actor.name ?? id}`)}
+      />
       <ActivityFeed
         events={events}
         now={ACTIVITY_NOW}

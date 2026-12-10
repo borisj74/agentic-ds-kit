@@ -191,6 +191,68 @@ describe("ActivityFeed feed rows (polish)", () => {
   });
 });
 
+describe("ActivityFeed digest variant (board C)", () => {
+  const SINCE = Date.UTC(2026, 10, 11, 18, 0); // Wed 11 Nov, 18:00 UTC
+  const digestEvents = [
+    { id: "n1", type: "run", actor: relay, verb: "asked for approval on", object: "Refund for Acme Corp", at: NOW - 22 * HOUR, status: { label: "Waiting", tone: "warning" }, needsYou: { reason: "The oldest open item", action: "Review" } },
+    { id: "d1", type: "comment", actor: maya, verb: "commented on", object: "Pricing page copy", at: NOW - 1 * HOUR, detail: "Yearly first?" },
+    { id: "d2", type: "change", actor: maya, verb: "edited", object: "Q4 launch plan", at: NOW - 19 * HOUR },
+    { id: "d3", type: "run", actor: relay, verb: "finished", object: "Weekly churn report", at: NOW - 2 * HOUR, status: { label: "Done", tone: "success" } },
+    { id: "d4", type: "change", actor: tomas, verb: "merged", object: "PR #482", at: NOW - 3 * HOUR },
+  ];
+  const renderDigest = (props = {}) => render({ variant: "digest", events: digestEvents, since: SINCE, ...props });
+
+  test("logic: folds by actor, newest actor first; the line says count and what they touched", () => {
+    const sorted = logic.visibleEvents(digestEvents.filter((e) => !e.needsYou), logic.NO_FILTERS);
+    const folds = logic.foldsByActor(sorted);
+    assert.deepEqual(folds.map((f) => [f.actor.id, f.events.length]), [["maya", 2], ["relay", 1], ["tomas", 1]]);
+    assert.equal(logic.foldSummary(folds[0]), "2 events · Pricing page copy, Q4 launch plan");
+    assert.equal(logic.foldSummary(folds[1]), "finished Weekly churn report");
+    assert.equal(logic.foldToggleLabel(folds[0], false), "Show Maya Chen's 2 events");
+    assert.equal(logic.foldToggleLabel(folds[2], true), "Hide Tomás Rivera's 1 event");
+  });
+
+  test("the since-line counts the real events and how many need you", () => {
+    assert.equal(logic.sinceLabel(SINCE, "en-GB", "UTC"), "Since Wed 18:00");
+    assert.match(renderDigest(), /Since Wed 18:00 · 5 events, 1 needs you/);
+    assert.match(renderDigest({ since: undefined }), />5 events, 1 needs you</);
+  });
+
+  test("Needs you and Everything else are sections labelled by headings with counts", () => {
+    const html = renderDigest();
+    assert.match(html, /<section[^>]*aria-labelledby="([^"]+-needs)"[\s\S]*?<h3 id="\1"[^>]*>Needs you<span[^>]*aria-hidden="true"> · 1<\/span><span[^>]*>, 1 event<\/span><\/h3>/);
+    assert.match(html, /<h3 id="[^"]+-rest"[^>]*>Everything else<span[^>]*aria-hidden="true"> · 4<\/span><span[^>]*>, 4 events<\/span><\/h3>/);
+  });
+
+  test("a Needs you row: its reason and one sm outline action named with the object; it reuses onOpen", () => {
+    const html = renderDigest();
+    assert.ok(html.includes("The oldest open item"));
+    const button = html.match(/<button id="([^"]+-n1-action)"[^>]*>/)?.[0] ?? "";
+    assert.match(button, /aria-labelledby="[^"]+-n1-action [^"]+-n1-object"/);
+    assert.match(button, /_outline_/);
+    assert.match(html, /-n1-action"[^>]*>(<span>)?Review</);
+    assert.match(html, /id="[^"]+-n1-object"[^>]*>Refund for Acme Corp</);
+    assert.ok(!render({ variant: "digest", events: digestEvents, onOpen: undefined }).includes(">Review<"));
+  });
+
+  test("folds start closed: a chevron IconButton with aria-expanded and aria-controls, named with the person", () => {
+    const html = renderDigest();
+    const chevron = html.match(/<button[^>]*aria-label="Show Maya Chen&#x27;s 2 events"[^>]*>/)?.[0] ?? "";
+    assert.match(chevron, /aria-expanded="false"/);
+    const panel = chevron.match(/aria-controls="([^"]+-fold-maya)"/)?.[1];
+    assert.ok(panel);
+    assert.match(html, new RegExp(`<ol id="${panel}"[^>]*hidden=""`));
+    assert.ok(!html.includes("Yearly first?"), "closed folds render no rows");
+    assert.match(html, /lucide-circle-check[\s\S]*?Done/, "a one-event fold shows its Badge");
+  });
+
+  test("feed is still the default and keeps day groups", () => {
+    const html = render({ events: digestEvents });
+    assert.match(html, />Today<span/);
+    assert.doesNotMatch(html, />Needs you</);
+  });
+});
+
 describe("ActivityFeed history variant", () => {
   test("status chip filters on status.label; summary drops 'across the workspace'", () => {
     assert.deepEqual(logic.visibleEvents(events, logic.NO_FILTERS, "Paid").map((e) => e.id), ["e5"]);
