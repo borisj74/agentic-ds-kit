@@ -6,6 +6,9 @@
   /* Hover and today tint for days and columns: lighter than --surface-muted, which is also the neutral
      event fill, so a neutral event never blends into the day behind it. */
   --calendar-tint: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+  /* Accent event fill: no --fill-accent-subtle token exists, and events have no border, so the fill
+     carries the accent. */
+  --calendar-accent-fill: color-mix(in srgb, var(--fill-accent) 16%, var(--surface-card));
   --calendar-month-row: calc(var(--space-6) * 5);
   --calendar-grid-height: calc(var(--space-12) * 12);
   --calendar-swatch: var(--space-4);
@@ -105,8 +108,7 @@
 }
 
 .toneAccent {
-  /* No --fill-accent-subtle token exists; events have no border, so the fill carries the accent. */
-  --tone-bg: color-mix(in srgb, var(--fill-accent) 16%, var(--surface-card));
+  --tone-bg: var(--calendar-accent-fill);
   --tone-mark: var(--fill-accent);
   --tone-text: var(--text-primary);
 }
@@ -158,10 +160,15 @@
   color: var(--text-primary);
 }
 
-/* Hover keeps the event's own colour, a step deeper. */
+/* Hover keeps the event's own colour, a step deeper. Set on the event, where its tone is known. */
+.pill,
+.block {
+  --calendar-event-hover: color-mix(in srgb, var(--tone-mark) 12%, var(--tone-bg));
+}
+
 .pill:hover,
 .block:hover {
-  background: color-mix(in srgb, var(--tone-mark) 12%, var(--tone-bg));
+  background: var(--calendar-event-hover);
 }
 
 .continues {
