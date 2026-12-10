@@ -5,6 +5,8 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
+  /* One item at a time reads best at a drawer's width; wider parents leave the rest free. */
+  max-width: var(--layout-drawer-lg);
   /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
   --card-spacing: var(--space-4);
   --card-footer-block: var(--space-3);
@@ -41,15 +43,16 @@
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 /* The filter stays one row and scrolls sideways when the inbox is narrow, instead of wrapping. */
 .filter {
   flex-wrap: nowrap;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -58,17 +61,114 @@
   flex-shrink: 0;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--grid-gutter-md);
+.markText {
+  display: contents;
 }
 
-/* Container queries cannot read var(): 40rem is --grid-breakpoint-sm. */
-@container agentinbox (max-width: 40rem) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
+.markIcon {
+  display: none;
+}
+
+/* Narrow (under 30rem, the kit's narrow container width, as Pagination and Table stack; container
+   queries cannot read var()): the filter takes the toolbar and Mark all read moves into the header
+   as an icon with a tooltip. */
+@container agentinbox (max-width: 30rem) {
+  .markText {
+    display: none;
   }
+
+  .markIcon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .filter {
+    flex: 1 1 auto;
+  }
+
+  .filter > * {
+    flex-grow: 1;
+  }
+}
+
+/* The item in front: meta line with the pager, then its detail. */
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-2);
+  border-radius: var(--radius-control-lg);
+}
+
+.focus:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-px);
+}
+
+.focusMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+}
+
+.focusType {
+  flex-shrink: 0;
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.focusTime {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-fg-subtle);
+}
+
+.pager {
+  flex-shrink: 0;
+}
+
+.focusBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A new item in front fades in; the first one shown does not. */
+.swapped {
+  animation: inbox-fade var(--motion-duration-150) var(--motion-ease-out);
+}
+
+.embedded {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Up next: the rest of the queue, one line each, under a faint rule. */
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.queueLabel {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-1);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
 }
 
 .list {
@@ -76,38 +176,33 @@
   flex-direction: column;
   gap: var(--space-px);
   margin: 0;
-  padding: 0 var(--grid-gutter-md) 0 0;
-  border-inline-end: var(--border-width-thin) solid var(--border-faint);
+  padding: 0;
   list-style: none;
 }
 
-/* Stacked (40rem is --grid-breakpoint-sm), the side rule becomes a rule under the list and rows
-   take the full width. This sits after .list so it wins. */
-@container agentinbox (max-width: 40rem) {
-  .list {
-    padding: 0 0 var(--space-3);
-    border-inline-end: 0;
-    border-block-end: var(--border-width-thin) solid var(--border-faint);
-  }
+/* Live: a row that shows up after the first render opens (useArrivalGlide), then its content rises in. */
+.cell[data-arrived] {
+  animation: inbox-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
 }
 
-.cell {
-  animation: inbox-in var(--motion-duration-200) var(--motion-ease-out);
-}
-
+/* Fixed lanes (dot, icon, agent, preview, time) so every row lines up. */
 .row {
   box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
+  min-height: var(--space-8);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-control-lg);
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
   text-align: start;
   cursor: pointer;
 }
@@ -121,18 +216,11 @@
   outline-offset: calc(var(--border-focus-width) * -1);
 }
 
-/* Selected: the strong primary tint, a step past hover's control tint, so the two stay apart. */
-.selected,
-.selected:hover {
-  background-color: var(--primary-subtle-strong);
-}
-
-/* Unread: a 6px primary dot in a fixed slot before the icon. */
+/* Unread: a 6px primary dot in a fixed slot. */
 .dot {
   flex-shrink: 0;
   width: calc(var(--space-1) + var(--space-px));
   height: calc(var(--space-1) + var(--space-px));
-  margin-top: var(--space-1);
   border-radius: var(--radius-pill);
 }
 
@@ -140,16 +228,9 @@
   background-color: var(--primary);
 }
 
-/* Subtle text drops below 4.5:1 on the selected tint; use the muted role there. */
-.selected .type,
-.selected .time {
-  color: var(--text-fg-muted);
-}
-
-/* Approval waits on you (caution), a question asks (info), a failure is red, a recap is done. */
+/* Hue only where it needs you (approval, caution) or broke (failure, danger). */
 .typeIcon {
   flex-shrink: 0;
-  margin-top: var(--space-px);
   color: var(--icon-muted);
 }
 
@@ -157,36 +238,17 @@
   color: var(--icon-warning);
 }
 
-.question .typeIcon {
-  color: var(--icon-info);
-}
-
 .failure .typeIcon {
   color: var(--icon-danger);
 }
 
-.recap .typeIcon {
-  color: var(--icon-success);
-}
-
-.rowText {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--space-px);
-  min-width: 0;
-}
-
-.rowHead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-1);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
-/* Unread names read heavier than read ones. */
+/* 7rem lane: names line up across rows and long ones ellipsize. */
 .agent {
+  flex: 0 0 calc(var(--space-8) * 3.5);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: var(--type-weight-heading);
   color: var(--text-fg);
 }
@@ -195,20 +257,12 @@
   font-weight: var(--type-weight-label);
 }
 
-.type {
-  color: var(--text-fg-subtle);
-}
-
-.time {
-  margin-inline-start: auto;
-  font-family: var(--font-mono);
-  color: var(--text-fg-subtle);
-}
-
 .rowPreview {
-  overflow-wrap: anywhere;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-fg);
 }
 
@@ -216,38 +270,10 @@
   color: var(--text-fg-muted);
 }
 
-/* The detail fills the row so an embedded card's actions sit on the
-   list's last row. */
-.pane {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.paneInner {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  animation: inbox-fade var(--motion-duration-150) var(--motion-ease-out);
-}
-
-.embedded {
-  flex: 1 1 auto;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  animation: none;
-}
-
-.embedded > :last-child {
-  margin-top: auto;
-}
-
-.hint {
-  margin: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
+.time {
+  flex: 0 0 var(--space-8);
+  font-family: var(--font-mono);
+  text-align: end;
   color: var(--text-fg-subtle);
 }
 
@@ -269,8 +295,8 @@
   color: var(--icon-muted);
 }
 
-.detail.recap .detailIcon {
-  color: var(--icon-success);
+.detail.failure .detailIcon {
+  color: var(--icon-danger);
 }
 
 .detailTitle {
@@ -310,7 +336,7 @@
 
 .line svg {
   flex-shrink: 0;
-  color: var(--icon-success);
+  color: var(--icon-muted);
 }
 
 .detail.failure .line {
@@ -320,7 +346,7 @@
 
 .preview {
   margin: 0;
-  font-size: var(--type-size-caption);
+  font-size: var(--type-size-body-sm);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg-muted);
 }
@@ -328,27 +354,41 @@
 .detailActions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-2);
+}
+
+.detailActions:empty {
+  display: none;
 }
 
 .loading {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.skeletonFocus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeletonQueue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .skeletonRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
-}
-
-.skeletonText {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--space-2);
+  min-height: var(--space-6);
+  padding: 0 var(--space-2);
 }
 
 .srOnly {
@@ -363,11 +403,7 @@
 @keyframes inbox-in {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(var(--space-1));
   }
 }
 
@@ -375,19 +411,12 @@
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell,
-  .paneInner {
+  .cell[data-arrived],
+  .swapped {
     animation: none;
-  }
-
-  .unread {
-    transition: none;
   }
 }
 

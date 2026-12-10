@@ -19,8 +19,12 @@
     "button",
     "decisioncard",
     "empty",
+    "iconbutton",
+    "loaderror",
+    "pagination",
     "segmentedcontrol",
-    "skeleton"
+    "skeleton",
+    "tooltip"
   ],
   "props": {
     "items": {
@@ -117,14 +121,13 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.subtle",
     "bg.controlHover",
-    "line.default",
     "line.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
     "radius.surfaceMd",
+    "radius.controlLg",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
@@ -132,15 +135,11 @@
     "type.family.mono",
     "motion.fast",
     "primary.base",
-    "primary.subtleStrong",
-    "icon.info",
     "icon.danger",
-    "icon.success",
     "icon.warning",
     "icon.muted",
-    "status.dangerSubtle",
     "status.dangerText",
-    "grid.gutter.md",
+    "layout.drawerLg",
     "surface.card",
     "border.faint",
     "shadow.xs"
@@ -149,12 +148,13 @@
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title",
-      "rows are buttons with aria-expanded (true on the selected row) and aria-controls on the detail region; the selected row also has aria-current",
-      "unread is said in text, not only the bold agent name",
-      "the filter is a kit SegmentedControl (radio group)",
-      "the detail region is aria-live polite",
-      "load error is a kit LoadError (role=alert) with Retry",
-      "row and detail motion is opacity and transform, off under prefers-reduced-motion"
+      "the item in front is a labelled region (type and agent) with aria-live polite and tabIndex -1; picking an Up next row moves focus to it",
+      "Up next rows are buttons with aria-controls on that region; the Up next count is aria-live polite",
+      "the pager is a kit Pagination (compact); its \"1 of 5\" status is announced politely",
+      "unread is said in text, not only the dot or the bold agent name",
+      "the filter is a kit SegmentedControl (radio group); narrow, Mark all read is a kit IconButton named \"Mark all read\" with a Tooltip",
+      "load error is a kit LoadError (role=alert) with Try again",
+      "motion only on live changes (a new item in front, a row that arrives), opacity and transform, off under prefers-reduced-motion"
     ]
   },
   "doNot": [

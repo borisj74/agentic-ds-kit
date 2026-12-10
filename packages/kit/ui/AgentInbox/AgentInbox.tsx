@@ -8,9 +8,13 @@ import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { DecisionCard } from "../DecisionCard";
 import { Empty } from "../Empty";
+import { IconButton } from "../IconButton";
+import { Pagination } from "../Pagination";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
+import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import type { AgentInboxFilter, AgentInboxItem, AgentInboxItemType, AgentInboxProps } from "./AgentInbox.types";
 import { LoadError } from "../LoadError";
 import styles from "./AgentInbox.module.css";
@@ -122,7 +126,10 @@ function Detail({ item, props }: { item: AgentInboxItem; props: DetailHandlers }
   );
 }
 
-/** A queue of what agents need from you: approvals, questions, failed runs and finished recaps. A row opens its detail. */
+/**
+ * A queue of what agents need from you, one at a time: the selected item (or the first one) shows
+ * in full with a pager, and the rest wait under Up next as one-line rows.
+ */
 export function AgentInbox(props: AgentInboxProps) {
   const {
     items,
@@ -147,46 +154,67 @@ export function AgentInbox(props: AgentInboxProps) {
     ...rest
   } = props;
   const titleId = useId();
-  const detailId = useId();
-  const paneRef = useRef<HTMLDivElement>(null);
+  const focusId = useId();
+  const queueLabelId = useId();
+  const focusRef = useRef<HTMLDivElement>(null);
+  const queueRef = useRef<HTMLUListElement>(null);
 
-  // Stacked (narrow), the detail sits under the list: bring it into view after a row is picked.
-  function select(id: string) {
-    onSelect?.(id);
-    requestAnimationFrame(() => {
-      const pane = paneRef.current;
-      const list = pane?.previousElementSibling as HTMLElement | null;
-      if (!pane || !list || pane.offsetTop <= list.offsetTop) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      pane.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-    });
-  }
   const unread = items.filter((item) => !item.read).length;
   const shown = filter === "all" ? items : items.filter((item) => item.type === filter);
-  const selected = shown.find((item) => item.id === selectedId);
+  // Nothing picked (or the pick is filtered out): the first shown item takes the focus.
+  const focused = shown.find((item) => item.id === selectedId) ?? shown[0];
+  const focusedIndex = focused ? shown.indexOf(focused) : -1;
+  const queue = focused ? shown.filter((item) => item !== focused) : [];
+
+  // Motion only for live changes: rows that arrive after the first render, and a focus that changes
+  // after one was first shown. The first load stays still.
+  const arrived = useArrivals(items.map((item) => item.id));
+  useArrivalGlide(queueRef, arrived);
+  const [lastFocus, setLastFocus] = useState(focused?.id);
+  const [focusSwapped, setFocusSwapped] = useState(false);
+  if (lastFocus !== focused?.id) {
+    setLastFocus(focused?.id);
+    if (lastFocus !== undefined) setFocusSwapped(true);
+  }
+
+  // A queue row leaves the list once picked, so keyboard focus moves to the item it opened.
+  function pickFromQueue(id: string) {
+    onSelect?.(id);
+    requestAnimationFrame(() => {
+      const region = focusRef.current;
+      if (!region) return;
+      region.focus({ preventScroll: true });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      region.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    });
+  }
 
   let body;
   if (loading) {
     body = (
       <div className={styles.loading} aria-busy="true">
-        {[0, 1, 2, 3].map((row) => (
-          <div key={row} className={styles.skeletonRow}>
-            <Skeleton shape="circle" width="var(--space-4)" />
-            <div className={styles.skeletonText}>
-              <Skeleton width="40%" size="sm" />
-              <Skeleton width="75%" size="sm" />
+        <div className={styles.skeletonFocus}>
+          <Skeleton width="30%" size="sm" />
+          <Skeleton width="55%" />
+          <Skeleton width="90%" size="sm" />
+          <Skeleton width="70%" size="sm" />
+        </div>
+        <div className={styles.skeletonQueue}>
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className={styles.skeletonRow}>
+              <Skeleton shape="circle" width="var(--space-4)" />
+              <Skeleton width="25%" size="sm" />
+              <Skeleton width="50%" size="sm" />
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   } else if (error) {
-    body = (
-      <LoadError size="md" message={error} onRetry={onRetry} />
-    );
+    body = <LoadError size="md" message={error} onRetry={onRetry} />;
   } else if (items.length === 0) {
     body = <Empty icon="Inbox" title="All caught up" description="Approvals, questions, failures and recaps from your agents land here." />;
-  } else if (shown.length === 0) {
+  } else if (!focused) {
     body = (
       <Empty
         icon="Filter"
@@ -196,52 +224,81 @@ export function AgentInbox(props: AgentInboxProps) {
     );
   } else {
     body = (
-      <div className={styles.split}>
-        <ul className={styles.list} aria-label={`${FILTER_LABEL[filter]} items`}>
-          {shown.map((item) => {
-            const Icon = TYPE_ICON[item.type];
-            const isSelected = item.id === selectedId;
-            return (
-              <li key={item.id} className={styles.cell}>
-                <button
-                  type="button"
-                  className={cx(styles.row, styles[item.type], item.read && styles.read, isSelected && styles.selected)}
-                  aria-current={isSelected ? "true" : undefined}
-                  aria-expanded={isSelected}
-                  aria-controls={detailId}
-                  onClick={() => select(item.id)}
-                >
-                  {/* Unread dot in a fixed slot, so read rows keep their icons in the same lane. */}
-                  <span className={cx(styles.dot, !item.read && styles.dotUnread)} aria-hidden="true" />
-                  <Icon size={16} strokeWidth={ICON_STROKE} className={styles.typeIcon} aria-hidden="true" />
-                  <span className={styles.rowText}>
-                    <span className={styles.rowHead}>
-                      <span className={styles.agent}>{item.agentName}</span>
-                      <span className={styles.type}>· {TYPE_LABEL[item.type]}</span>
-                      {!item.read ? <span className={styles.srOnly}>, unread</span> : null}
-                      {item.time ? <span className={styles.time}>{item.time}</span> : null}
-                    </span>
-                    <span className={styles.rowPreview}>{item.preview}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div ref={paneRef} id={detailId} className={styles.pane} role="region" aria-label="Item detail" aria-live="polite">
-          {selected ? (
-            <div key={selected.id} className={styles.paneInner}>
-              <Detail item={selected} props={{ onApprove, onDeny, onAnswer, onRetryItem, onViewDiff, onOpenTrail, renderDetail }} />
-            </div>
-          ) : (
-            <p className={styles.hint}>Select an item to see the detail.</p>
-          )}
+      <>
+        <div
+          ref={focusRef}
+          id={focusId}
+          className={styles.focus}
+          role="region"
+          aria-label={`${TYPE_LABEL[focused.type]} from ${focused.agentName}`}
+          aria-live="polite"
+          tabIndex={-1}
+        >
+          <div className={styles.focusMeta}>
+            <span className={cx(styles.dot, !focused.read && styles.dotUnread)} aria-hidden="true" />
+            <span className={styles.focusType}>{TYPE_LABEL[focused.type]}</span>
+            {!focused.read ? <span className={styles.srOnly}>, unread</span> : null}
+            <span className={styles.focusTime}>
+              {focused.time ? `· ${focused.type === "approval" || focused.type === "question" ? "waiting " : ""}${focused.time}` : null}
+            </span>
+            {shown.length > 1 ? (
+              <Pagination
+                className={styles.pager}
+                compact
+                size="sm"
+                aria-label={`${FILTER_LABEL[filter]} items`}
+                page={focusedIndex + 1}
+                pageCount={shown.length}
+                onPageChange={(page) => {
+                  const next = shown[page - 1];
+                  if (next) onSelect?.(next.id);
+                }}
+              />
+            ) : null}
+          </div>
+          <div key={focused.id} className={cx(styles.focusBody, focusSwapped && styles.swapped)}>
+            <Detail item={focused} props={{ onApprove, onDeny, onAnswer, onRetryItem, onViewDiff, onOpenTrail, renderDetail }} />
+          </div>
         </div>
-      </div>
+        {queue.length > 0 ? (
+          <div className={styles.queue}>
+            <p id={queueLabelId} className={styles.queueLabel} aria-live="polite">
+              Up next · {queue.length}
+            </p>
+            <ul ref={queueRef} className={styles.list} aria-labelledby={queueLabelId}>
+              {queue.map((item) => {
+                const Icon = TYPE_ICON[item.type];
+                return (
+                  <li key={item.id} className={styles.cell} {...arrivalProps(arrived, item.id)}>
+                    <button
+                      type="button"
+                      className={cx(styles.row, styles[item.type], item.read && styles.read)}
+                      aria-controls={focusId}
+                      onClick={() => pickFromQueue(item.id)}
+                    >
+                      {/* Unread dot in a fixed slot, so read rows keep their icons in the same lane. */}
+                      <span className={cx(styles.dot, !item.read && styles.dotUnread)} aria-hidden="true" />
+                      <Icon size={16} strokeWidth={ICON_STROKE} className={styles.typeIcon} aria-hidden="true" />
+                      <span className={styles.agent}>{item.agentName}</span>
+                      <span className={styles.srOnly}>
+                        , {TYPE_LABEL[item.type]}
+                        {!item.read ? ", unread" : ""}:
+                      </span>
+                      <span className={styles.rowPreview}>{item.preview}</span>
+                      <span className={styles.time}>{item.time}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+      </>
     );
   }
 
   const filters: AgentInboxFilter[] = ["all", "approval", "question", "failure", "recap"];
+  const canMarkAll = Boolean(onMarkAllRead && unread && !loading && !error);
 
   return (
     <section {...rest} {...nisthaAttr("agentinbox", rest)} ref={ref} className={cx(styles.inbox, className)} aria-labelledby={titleId}>
@@ -255,8 +312,16 @@ export function AgentInbox(props: AgentInboxProps) {
             {`${unread} unread`}
           </Badge>
         ) : null}
+        {canMarkAll ? (
+          // Narrow: the toolbar has no room beside the filter, so Mark all read moves up as an icon.
+          <span className={styles.markIcon}>
+            <Tooltip content="Mark all read">
+              <IconButton icon="CheckCheck" ariaLabel="Mark all read" size="sm" appearance="ghost" mode="neutral" onClick={onMarkAllRead} />
+            </Tooltip>
+          </span>
+        ) : null}
       </header>
-      {items.length > 0 && !loading && !error ? (
+      {items.length > 0 && !loading && !error && (onFilterChange || canMarkAll) ? (
         <div className={styles.toolbar}>
           {onFilterChange ? (
             <SegmentedControl
@@ -270,10 +335,12 @@ export function AgentInbox(props: AgentInboxProps) {
           ) : (
             <span />
           )}
-          {onMarkAllRead && unread ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="Check" onClick={onMarkAllRead}>
-              Mark all read
-            </Button>
+          {canMarkAll ? (
+            <span className={styles.markText}>
+              <Button size="sm" appearance="ghost" mode="neutral" iconStart="CheckCheck" onClick={onMarkAllRead}>
+                Mark all read
+              </Button>
+            </span>
           ) : null}
         </div>
       ) : null}
