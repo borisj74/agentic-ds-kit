@@ -80,18 +80,27 @@
   min-width: 0;
 }
 
-/* Same look as a ListView group header. */
+/* The day label in ink with its count quiet beside it, like a ListView group header. */
 .dayTitle {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
-  line-height: var(--type-line-body);
-  color: var(--text-secondary);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
 }
 
+.dayCount {
+  font-family: var(--font-mono);
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rows share one actions column (subgrid), so the time margin lines up down the day. */
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -104,11 +113,12 @@
 
 .event {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: start;
   gap: var(--space-3);
   padding: var(--space-3);
-  border-block-start: var(--border-divider) solid var(--border-faint);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .event:first-child {
@@ -135,7 +145,8 @@
 
 .copy {
   display: grid;
-  gap: var(--space-1);
+  flex: 1;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -153,30 +164,43 @@
   color: var(--text-fg);
 }
 
+/* The outcome joins the sentence at the end of the verb line. */
+.status {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+/* An agent's detail (a run summary, an amount) is quiet; a person's words sit behind a rule. */
 .detail {
   margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width-medium) solid var(--border-strong);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
   color: var(--text-fg);
   overflow-wrap: anywhere;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 0;
+/* The time margin: mono at the row end, so the times form a column you can scan. */
+.time {
+  flex: none;
+  min-width: var(--space-10);
+  padding-block-start: var(--space-px);
+  text-align: end;
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body-xs);
-  color: var(--text-fg-muted);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-subtle);
   font-variant-numeric: tabular-nums;
-}
-
-/* The event type is quiet meta after the time; the verb already says it, so it is not a Badge. */
-.type::before {
-  content: "·";
-  margin-inline-end: var(--space-2);
+  white-space: nowrap;
 }
 
 .actions {
@@ -207,6 +231,14 @@
 .skeletonCopy {
   flex: 1;
   min-width: 0;
+}
+
+/* The error that replaces the feed sits in the feed's card. */
+.loadError {
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  background: var(--surface-card);
 }
 
 .more {
@@ -392,11 +424,11 @@
 @container activityfeed (max-width: 40rem) {
   /* A lone icon-only Open stays at the row end; only rows with Reply move their actions down. */
   .event:not(:has(.open:only-of-type)) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    row-gap: var(--space-2);
   }
 
   .event:not(:has(.open:only-of-type)) .actions {
+    grid-column: 1 / -1;
     justify-content: start;
     padding-inline-start: var(--space-8);
   }
@@ -689,6 +721,7 @@
 }
 
 /* Live: a row that shows up after the first render opens, its content rises in, then a brand wash fades once. Opacity and transform only (no blur on whole rows). Reduced motion zeroes both durations. */
+.event[data-arrived],
 .agentEvent[data-arrived] {
   animation:
     feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
@@ -712,6 +745,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .event[data-arrived],
   .agentEvent[data-arrived] {
     animation: none;
   }

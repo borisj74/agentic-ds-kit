@@ -108,7 +108,7 @@ describe("ActivityFeed render", () => {
     assert.match(html, /<section[^>]*aria-labelledby="[^"]+"/);
     assert.match(html, /<h2[^>]*>Activity<\/h2>/);
     assert.ok(html.includes("5 events across the workspace"));
-    assert.match(html, /<h3[^>]*>Today<span[^>]*>, 2 events<\/span><\/h3>/);
+    assert.match(html, /<h3[^>]*>Today<span[^>]*aria-hidden="true"> · 2<\/span><span[^>]*>, 2 events<\/span><\/h3>/);
     assert.match(html, /<h3[^>]*>Yesterday/);
     assert.match(html, /role="group" aria-label="Filter activity"/);
     assert.ok(html.includes(">Type<") && html.includes(">Person<"));
@@ -163,6 +163,34 @@ describe("ActivityFeed render", () => {
   });
 });
 
+describe("ActivityFeed feed rows (polish)", () => {
+  test("Avatar tint says kind: agents info, people neutral; the Agent Badge stays", () => {
+    const html = render({});
+    const relayRow = html.slice(html.indexOf("Weekly churn report"), html.indexOf("PR #482"));
+    assert.match(relayRow, /_tintInfo_/);
+    assert.ok(relayRow.includes(">Agent<"));
+    const mayaRow = html.slice(html.indexOf("Pricing page copy"), html.indexOf("Weekly churn report"));
+    assert.match(mayaRow, /_tintNeutral_/);
+  });
+
+  test("status Badge carries a tone icon; the type word is read out, not shown", () => {
+    const html = render({});
+    assert.match(html, /lucide-circle-x[\s\S]*?Failed/);
+    assert.match(html, /lucide-circle-check[\s\S]*?Paid/);
+    assert.ok(!html.includes(">Agent run<") && !html.includes(">Comment<"));
+  });
+
+  test("a mono time per row and a visible day count", () => {
+    const html = render({});
+    assert.match(html, /<time[^>]*>14:00<\/time>/);
+    assert.match(html, /Today<span[^>]*aria-hidden="true"> · 2<\/span>/);
+  });
+
+  test("first render comes in still: no data-arrived", () => {
+    assert.doesNotMatch(render({}), /data-arrived/);
+  });
+});
+
 describe("ActivityFeed history variant", () => {
   test("status chip filters on status.label; summary drops 'across the workspace'", () => {
     assert.deepEqual(logic.visibleEvents(events, logic.NO_FILTERS, "Paid").map((e) => e.id), ["e5"]);
@@ -187,10 +215,11 @@ describe("ActivityFeed history variant", () => {
     assert.ok(!html.includes("Weekly churn report"));
   });
 
-  test("error: Couldn't load activity with Retry; with events it replaces Load more", () => {
+  test("error: a kit LoadError, Couldn't load activity with Try again; with events it replaces Load more", () => {
     const empty = render({ events: [], error: "Check the connection, then try again.", onRetry() {} });
     assert.ok(empty.includes("Couldn&#x27;t load activity") || empty.includes("Couldn't load activity"));
-    assert.ok(empty.includes(">Retry<") && !empty.includes("No activity yet"));
+    assert.match(empty, /data-nistha="loaderror"[^>]*role="alert"|role="alert"[^>]*data-nistha="loaderror"|role="alert"/);
+    assert.ok(empty.includes("Try again") && !empty.includes(">Retry<") && !empty.includes("No activity yet"));
     const more = render({ error: "Check the connection, then try again.", hasMore: true, onLoadMore() {} });
     assert.ok(!more.includes("Load more") && more.includes("load activity"));
   });

@@ -1,21 +1,23 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleCheck, CircleX, Clock, type LucideIcon } from "lucide-react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
 import { Empty } from "../Empty";
 import { FilterButton } from "../FilterButton";
+import { LoadError } from "../LoadError";
 import { Popover } from "../Popover";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
+import { arrivalProps, useArrivalGlide, useArrivals } from "../shared/useArrivals";
 import {
   ACTIVITY_TYPES,
   NO_FILTERS,
-  TYPE_LABEL,
   TYPE_PLURAL,
   actorsOf,
   chipState,
@@ -48,6 +50,27 @@ export type {
 } from "./ActivityFeed.types";
 
 type OpenFilter = "type" | "person" | null;
+
+/* The outcome Badge's icon per tone; the word carries the meaning, the icon backs it up. */
+const STATUS_ICON: Partial<Record<BadgeTone, LucideIcon>> = { success: CircleCheck, danger: CircleX, warning: Clock };
+
+/**
+ * Events that arrived live: new since the last render and newer than the newest event before
+ * them. Rows that Load more appends are older, so they come in still; so does the first render.
+ */
+function useLiveArrivals(events: ActivityEvent[]): ReadonlyMap<string, number> {
+  const fresh = useArrivals(events.map((event) => event.id));
+  const newest = events.reduce((max, event) => Math.max(max, timeOf(event)), -Infinity);
+  const [frame, setFrame] = useState({ newest, before: Infinity });
+  if (frame.newest !== newest) setFrame({ newest, before: frame.newest });
+  return useMemo(() => {
+    const live = new Map<string, number>();
+    for (const event of events) {
+      if (fresh.has(event.id) && timeOf(event) > frame.before) live.set(event.id, live.size);
+    }
+    return live;
+  }, [events, fresh, frame.before]);
+}
 
 function SkeletonRows({ count, label }: { count: number; label: string }) {
   return (
@@ -116,6 +139,9 @@ function EventFeed(props: ActivityFeedEventProps) {
   const [announcement, setAnnouncement] = useState("");
   const pending = useRef<Set<string> | null>(null);
   const eventRefs = useRef(new Map<string, HTMLLIElement>());
+  const daysRef = useRef<HTMLDivElement>(null);
+  const arrived = useLiveArrivals(events);
+  useArrivalGlide(daysRef, arrived);
 
   const shown = useMemo(() => visibleEvents(events, filters, chip), [events, filters, chip]);
   const days = useMemo(() => groupByDay(shown, now, locale, timeZone), [shown, now, locale, timeZone]);
@@ -253,6 +279,7 @@ function EventFeed(props: ActivityFeedEventProps) {
     const time = timeOf(event);
     const agent = event.actor.kind === "agent";
     const reply = onReply && event.type === "comment" && event.canReply !== false;
+    const tone = event.status?.tone ?? "neutral";
     return (
       <li
         key={event.id}
@@ -262,16 +289,19 @@ function EventFeed(props: ActivityFeedEventProps) {
         }}
         className={styles.event}
         tabIndex={-1}
+        {...arrivalProps(arrived, event.id)}
       >
         <p id={`${id}-sentence`} className={styles.srOnly}>
           {eventSentence(event, now, locale, timeZone)}
         </p>
         <div className={styles.eventBody} aria-hidden="true">
+          {/* Tint says kind: agents info, people neutral. The Agent Badge says it in words. */}
           <Avatar
             className={styles.avatar}
             name={event.actor.name}
             src={event.actor.src}
             initials={event.actor.initials}
+            tone={agent ? "info" : "neutral"}
             size="sm"
           />
           <div className={styles.copy}>
@@ -286,18 +316,22 @@ function EventFeed(props: ActivityFeedEventProps) {
                 </>
               ) : null}{" "}
               {event.verb} <span className={styles.object}>{event.object}</span>
-            </p>
-            {event.detail ? <p className={styles.detail}>{event.detail}</p> : null}
-            <p className={styles.meta}>
-              <time dateTime={new Date(time).toISOString()}>{timeLabel(time, locale, timeZone)}</time>
-              <span className={styles.type}>{TYPE_LABEL[event.type]}</span>
               {event.status ? (
-                <Badge size="sm" appearance="soft" tone={event.status.tone ?? "neutral"}>
-                  {event.status.label}
-                </Badge>
+                <>
+                  {" "}
+                  <span className={styles.status}>
+                    <Badge size="sm" appearance="soft" tone={tone} icon={STATUS_ICON[tone]}>
+                      {event.status.label}
+                    </Badge>
+                  </span>
+                </>
               ) : null}
             </p>
+            {event.detail ? <p className={agent ? styles.detail : styles.quote}>{event.detail}</p> : null}
           </div>
+          <time className={styles.time} dateTime={new Date(time).toISOString()}>
+            {timeLabel(time, locale, timeZone)}
+          </time>
         </div>
         {onOpen || reply ? (
           <div className={styles.actions}>
@@ -344,21 +378,11 @@ function EventFeed(props: ActivityFeedEventProps) {
     );
   }
 
-  const errorState = error ? (
-    <Empty
-      outlined
-      icon={CircleAlert}
-      title="Couldn't load activity"
-      description={error}
-      actions={
-        onRetry ? (
-          <Button size="sm" appearance="outline" mode="neutral" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : undefined
-      }
-    />
+  // The feed failed: a kit LoadError with Try again, a card when it replaces the feed, a line under the list otherwise.
+  const loadError = error ? (
+    <LoadError size={events.length ? "sm" : "md"} message={`Couldn't load activity. ${error}`} onRetry={onRetry} />
   ) : null;
+  const errorState = loadError && !events.length ? <div className={styles.loadError}>{loadError}</div> : loadError;
 
   let body;
   if (!events.length && errorState) {
@@ -398,11 +422,17 @@ function EventFeed(props: ActivityFeedEventProps) {
     );
   } else {
     body = (
-      <div className={cx(styles.days, history && styles.historyDays)}>
+      <div ref={daysRef} className={cx(styles.days, history && styles.historyDays)}>
         {days.map((day) => (
           <section key={day.key} className={styles.day} aria-labelledby={`${uid}-day-${day.key}`}>
             <h3 id={`${uid}-day-${day.key}`} className={styles.dayTitle}>
               {day.label}
+              {history ? null : (
+                <span className={styles.dayCount} aria-hidden="true">
+                  {" · "}
+                  {day.events.length}
+                </span>
+              )}
               <span className={styles.srOnly}>, {day.events.length === 1 ? "1 event" : `${day.events.length} events`}</span>
             </h3>
             <ol className={cx(styles.list, history && styles.historyList)}>

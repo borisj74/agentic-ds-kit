@@ -27,6 +27,7 @@
     "checkbox",
     "empty",
     "filterbutton",
+    "loaderror",
     "popover",
     "segmentedcontrol",
     "skeleton"
@@ -108,7 +109,7 @@
         "agent"
       ],
       "default": "feed",
-      "note": "feed: Avatars, Type and Person filters, Open and Reply. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left."
+      "note": "feed: Avatars tinted by kind (agent info, person neutral; the Agent Badge stays), Type and Person filters, Open and Reply, the status Badge with a tone icon (CircleCheck success, CircleX danger, Clock warning) at the end of the verb line and a mono time column at the row end. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left."
     },
     "statusChips": {
       "type": "array",
@@ -128,12 +129,12 @@
     "error": {
       "type": "string",
       "required": false,
-      "note": "The events could not load: the reason, shown under \"Couldn't load activity\". With no events it replaces the feed; with events it replaces Load more."
+      "note": "The events could not load: the reason, shown after \"Couldn't load activity.\" in a kit LoadError. With no events it replaces the feed (md, in the feed's card); with events it replaces Load more (sm)."
     },
     "onRetry": {
       "type": "function",
       "required": false,
-      "note": "() => void. Shows an outline Retry button in the error state."
+      "note": "() => void. Shows the kit LoadError's Try again button in the error state."
     }
   },
   "passthrough": {
@@ -144,8 +145,8 @@
   },
   "layout": [
     "head: h2 and count line, with the filter group (Type, Person, Clear filters) at the end; it wraps under the title when narrow",
-    "one section per day, labelled by its h3 (Today, Yesterday, Mon 9 Nov), over a card-surface ordered list of events",
-    "an event row is Avatar, the copy (verb line, optional detail, time with Badges) and its actions at the end",
+    "one section per day, labelled by its h3 (Today, Yesterday, Mon 9 Nov) with a quiet mono count, over a card-surface ordered list of events split by border-faint hairlines",
+    "an event row is Avatar (agent info, person neutral), the copy (verb line ending in the status Badge with its tone icon; then the detail: a person's words behind a 2px border-strong rule, an agent's muted), a mono time at the row end so times form a column, then its actions; the type word is read out, not shown",
     "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the actions move under the copy",
     "history: the block is one card (surface-card, border-faint, radius-surface-md). Each event is a time column (space-12, mono), the rail and the copy with the status word at the end; the rail line runs only to the next event of the same day. Below --grid-breakpoint-sm the time column goes and time and status join a meta line under the copy, and Load more fills the width",
     "agent: no frame of its own (put it in a kit Card); the h2 and count line are screen-reader only. Days are split by a divider, each labelled by its h3 caption. A step is a time column (space-10, mono), the rail (Avatar sm, 1px line in --border-strong to the next step of the same day), the copy (sentence 14/20, meta and reason 12/16) and the end column (Undo over its deadline, or the Badge). Below --grid-breakpoint-sm the time column goes and the time leads the meta line, the end column moves under the copy (Undo beside its deadline), and an undone or final step with a note drops the line under the meta and shows the note beside its Badge. Load more reads Load earlier days and fills the width"
@@ -154,6 +155,8 @@
     "text.fg",
     "text.fgMuted",
     "text.secondary",
+    "text.fgSubtle",
+    "border.widthMedium",
     "surface.card",
     "border.subtle",
     "border.divider",
@@ -196,10 +199,10 @@
       "Load more is a real button described by the count line; while loading it stays focusable and says Loading…",
       "what Load more brings in is announced in a polite status region (\"5 more events loaded, 2 match the filters.\"); filter changes are announced there too",
       "when the last page arrives and Load more goes away, focus moves to the first new event that shows",
-      "no motion of its own; Skeleton's shimmer stops under prefers-reduced-motion",
+      "motion only for live changes: an event newer than the newest shown rises in once (enter tokens, one highlight); the first render and Load more pages come in still, and prefers-reduced-motion turns it off. Skeleton's shimmer stops there too",
       "history keeps the one-sentence list items; time, rail and status columns are hidden from screen readers, and the status word is part of the sentence, so colour never stands alone",
       "status chips are a SegmentedControl radiogroup named Filter activity; a chip change is announced in the status region",
-      "the error state is a kit Empty with a real Retry button",
+      "the error state is a kit LoadError (role alert) with a real Try again button",
       "agent: each step is a list item read in order (time, sentence, meta, reason, then Undo or the Badge); the Avatar marker is hidden since the meta names the agent",
       "agent: Undo is a real button described by the step's sentence and its deadline; after the page marks the step undone, focus moves to that step",
       "agent: a marker row reads its label and time; its dot and rule are hidden, and the label is a word in a Badge, never colour alone",

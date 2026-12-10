@@ -170,7 +170,7 @@ describe("ActivityFeed variant=\"agent\"", () => {
     assert.match(render({ hasMore: true, onLoadMore() {} }), />Load earlier days</);
     assert.doesNotMatch(render({ onLoadMore() {} }), />Load earlier days</);
     assert.match(render({ events: [] }), /No steps yet/);
-    assert.match(render({ events: [], error: "Network", onRetry() {} }), /Couldn&#x27;t load activity[\s\S]*Retry/);
+    assert.match(render({ events: [], error: "Network", onRetry() {} }), /Couldn&#x27;t load activity[\s\S]*Try again/);
   });
 
   test("feed and history are unchanged", () => {
@@ -183,6 +183,26 @@ describe("ActivityFeed variant=\"agent\"", () => {
     );
     assert.match(html, /Filter activity/);
     assert.doesNotMatch(html, /_agentTime_/);
+  });
+
+  test("feed: a live event newer than the rest rises in; a Load more page comes in still", { skip }, async () => {
+    const maya = { id: "m", name: "Maya" };
+    const base = [{ id: "a", type: "comment", actor: maya, verb: "commented on", object: "Pricing", at: NOW - 60 * MIN }];
+    const live = { id: "b", type: "change", actor: maya, verb: "edited", object: "Q4 plan", at: NOW - MIN };
+    const older = { id: "c", type: "change", actor: maya, verb: "merged", object: "PR #9", at: NOW - 30 * 60 * MIN };
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    mounted.push(root);
+    const feed = (events) => h(ActivityFeed, { events, now: NOW, timeZone: "UTC" });
+    await act(async () => root.render(feed(base)));
+    assert.equal(container.querySelectorAll("[data-arrived]").length, 0);
+    await act(async () => root.render(feed([live, ...base])));
+    const arrived = [...container.querySelectorAll("[data-arrived]")];
+    assert.equal(arrived.length, 1);
+    assert.match(arrived[0].textContent, /Q4 plan/);
+    await act(async () => root.render(feed([live, ...base, older])));
+    assert.equal(container.querySelectorAll("[data-arrived]").length, 0);
   });
 
   test("clicking Undo calls onUndo; the page marks the step undone and focus moves to it", { skip }, async () => {

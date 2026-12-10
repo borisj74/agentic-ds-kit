@@ -52,6 +52,13 @@ export const ACTIVITY_PAGES: ActivityEvent[][] = [
   ],
 ];
 
+/** Events that arrive while the page is open, newest last; each is newer than everything above. */
+export const LIVE_EVENTS: ActivityEvent[] = [
+  { id: "l01", type: "comment", actor: priya, verb: "commented on", object: "Pricing page copy", at: ago(6 * MIN), detail: "Yearly first works. Keep the monthly price one line under it." },
+  { id: "l02", type: "run", actor: relay, verb: "asked for approval on", object: "Refund for Globex", at: ago(2 * MIN), status: { label: "Waiting", tone: "warning" } },
+  { id: "l03", type: "change", actor: tomas, verb: "merged", object: "PR #486 Yearly price toggle", at: ago(1 * MIN) },
+];
+
 const northwind: ActivityActor = { id: "northwind", name: "Northwind Ltd" };
 const billingAgent: ActivityActor = { id: "billing-agent", name: "Billing agent", kind: "agent", initials: "BA" };
 
