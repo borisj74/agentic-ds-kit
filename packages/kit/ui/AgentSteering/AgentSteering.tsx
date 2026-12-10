@@ -87,7 +87,7 @@ export function AgentSteering({
     return (
       <section {...rest} {...nisthaAttr("agentsteering", rest)} ref={ref} className={cx(styles.card, className)} aria-busy="true" aria-label={`${name}, loading`}>
         <div className={styles.header}>
-          <Skeleton shape="circle" width="calc(var(--space-6) + var(--space-1))" />
+          <Skeleton shape="circle" width="var(--space-4)" />
           <div className={styles.heading}>
             <Skeleton width="50%" size="sm" />
             <Skeleton width="30%" size="sm" />

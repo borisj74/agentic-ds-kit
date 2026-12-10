@@ -24,19 +24,16 @@
   gap: var(--space-3);
 }
 
-/* Decorative agent mark, as in AgentMonitor and AgentLanes. */
+/* Decorative agent mark: a bare 16px Bot in the subtle text colour, no pill (as in AgentMonitor and AgentLanes). */
 .agentIcon {
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: calc(var(--space-6) + var(--space-1));
-  height: calc(var(--space-6) + var(--space-1));
-  background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-pill);
-  color: var(--text-fg);
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--text-fg-subtle);
 }
 
 .heading {

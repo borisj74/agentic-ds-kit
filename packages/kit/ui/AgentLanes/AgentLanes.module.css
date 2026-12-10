@@ -153,6 +153,8 @@
   min-width: 0;
 }
 
+/* Decorative agent mark: bare icon in the subtle text colour, no pill (as in AgentMonitor and AgentSteering).
+   The 24px box keeps the lane rows lined up. */
 .agentIcon {
   display: inline-flex;
   flex-shrink: 0;
@@ -160,7 +162,7 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  color: var(--text-fg);
+  color: var(--text-fg-subtle);
 }
 
 .agentText {

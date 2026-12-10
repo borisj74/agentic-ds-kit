@@ -176,7 +176,7 @@ export function AgentMonitor({
     return (
       <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.monitor, className)} aria-busy="true" aria-label={`${name}, loading`}>
         <div className={styles.header}>
-          <Skeleton shape="circle" size="md" />
+          <Skeleton shape="circle" width="var(--space-4)" />
           <div className={styles.heading}>
             <Skeleton width="60%" />
             <Skeleton width="40%" size="sm" />
@@ -206,7 +206,7 @@ export function AgentMonitor({
     const running = status === "running";
     return (
       <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.collapsed, className)} aria-labelledby={nameId}>
-        <span className={cx(styles.agentIcon, styles.agentIconBar)} aria-hidden="true">
+        <span className={styles.agentIcon} aria-hidden="true">
           <Bot size={16} strokeWidth={ICON_STROKE} />
         </span>
         <div className={styles.barHeading}>
