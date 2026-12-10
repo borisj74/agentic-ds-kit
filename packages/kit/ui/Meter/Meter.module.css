@@ -124,6 +124,17 @@
   background: var(--icon-primary);
 }
 
+/* Target: one thin tick a space-px past the track on each side, in subtle ink, so it reads as a goal, not a value. */
+.target {
+  position: absolute;
+  top: calc(var(--space-px) * -1);
+  bottom: calc(var(--space-px) * -1);
+  width: var(--border-width-medium);
+  transform: translateX(-50%);
+  border-radius: var(--radius-xs);
+  background: var(--text-muted);
+}
+
 .tipRow {
   position: relative;
   height: calc(var(--type-size-caption) * var(--type-line-body) + var(--space-1) * 2 + var(--border-control) * 2);

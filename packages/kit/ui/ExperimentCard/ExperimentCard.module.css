@@ -3,7 +3,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: 100%;
   min-width: 0;
   --card-spacing: var(--space-4);
@@ -17,13 +17,15 @@
 
 .header {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: var(--space-stack-2xs);
+  min-width: 0;
 }
 
-.headerIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .title {
@@ -37,28 +39,19 @@
   color: var(--text-fg);
 }
 
+/* Metric and dates in one family: "Conversion rate · 02–16 Nov". */
 .meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+  margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-}
-
-.metric {
-  font-weight: var(--type-weight-label);
-  color: var(--text-fg-muted);
-}
-
-.dates {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-fg-subtle);
 }
 
 .variants {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,48 +59,30 @@
 
 .variant {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
-  border-block-end: var(--border-width-thin) solid var(--border-faint);
+  flex-direction: column;
+  gap: var(--space-2);
+  border-radius: var(--radius-surface-sm);
   transition: background-color var(--motion-duration-200) var(--motion-ease-standard);
 }
 
-.variant:last-child,
-.variant:has(+ .variantWinner) {
-  border-block-end-color: transparent;
-}
-
-/* The winner row fills into the card padding so its text stays on the same line as the others. */
+/* The winner row fills out into a space-2 halo; the negative margin keeps every row's text on the same lines. */
 .variantWinner {
-  margin-inline: calc(var(--space-3) * -1);
-  padding-inline: var(--space-3);
-  background-color: var(--primary-subtle-strong);
-  border-block-end-color: transparent;
-  border-radius: var(--radius-surface-sm);
+  margin: calc(var(--space-2) * -1);
+  padding: var(--space-2);
+  background-color: var(--primary-subtle);
 }
 
-/* Variant letter as a small tinted tile, so A / B read as labels, not stray text. */
-.letter {
-  display: inline-flex;
-  flex-shrink: 0;
+.variantRow {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-control-sm);
-  background-color: var(--bg-tray);
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  color: var(--text-fg);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .variantText {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  gap: var(--space-stack-2xs);
   min-width: 0;
 }
 
@@ -122,49 +97,53 @@
   color: var(--text-fg);
 }
 
-.result {
+/* Lift and its baseline under the name, at every width: "+12.2% vs control · 50%". */
+.lift {
   display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: end;
-}
-
-.traffic {
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-1);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
+  white-space: pre;
+  color: var(--text-fg-subtle);
 }
 
 .value {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: var(--type-size-body-md);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-md);
+  line-height: var(--type-line-ui-sm);
   font-variant-numeric: tabular-nums;
+  text-align: end;
   color: var(--text-fg);
 }
 
-.note {
+/* The bar starts under the name: the avatar (space-6) plus the row gap (space-2). */
+.bar {
+  padding-inline-start: calc(var(--space-6) + var(--space-2));
+}
+
+.confidence {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-surface-sm);
+  background-color: var(--bg-subtle);
+}
+
+.note {
   margin: 0;
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
 
-.noteIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-subtle);
-}
-
-/* Kit CardFooter without its divider, inside the card's padding: Stop, Edit or View on the left, the next step on the right.
-   16 (space-4) above it: the card's 12 (space-3) gap plus the difference. */
+/* Kit CardFooter without its divider, inside the card's padding: every action sits at the end. */
 .card > .footer {
-  margin-block-start: calc(var(--space-4) - var(--space-3));
   padding: 0;
   border-top: 0;
 }

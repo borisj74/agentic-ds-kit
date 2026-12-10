@@ -1136,7 +1136,7 @@
   },
   {
     "id": "experimentcard",
-    "intent": "A compact A/B or A/B/n experiment: status in words, the metric and traffic split under each variant's value (\"paid within 7 days · 50%\"), a confidence note in plain words and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
+    "intent": "A compact A/B or A/B/n experiment drawn as a race: each variant is a row with its letter, value, lift against the control (\"+12.2% vs control · 50%\") and a bar sized against the best value, then a confidence bar and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
     "group": "component",
     "path": "contracts/experimentcard.json",
     "status": "stable",
