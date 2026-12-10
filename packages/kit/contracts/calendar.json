@@ -15,7 +15,9 @@
   "contains": [
     "button",
     "tabs",
-    "drawer",
+    "popover",
+    "segmentedcontrol",
+    "kbd",
     "field",
     "input",
     "textarea",
@@ -49,12 +51,12 @@
     "onEventClick": {
       "type": "function",
       "signature": "(event: CalendarEvent) => void",
-      "note": "Called when an event is clicked, before the edit drawer opens (or instead of it when readOnly)."
+      "note": "Called when an event is clicked, before its card opens. With readOnly the card shows details only."
     },
     "calendars": {
       "type": "CalendarSource[]",
       "itemShape": "{ id: string; name: string; tone?: CalendarTone; hidden?: boolean }",
-      "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars drawer. hidden starts one hidden. Without calendars there is no Calendars button."
+      "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars popover. hidden starts one hidden. Without calendars there is no Calendars button."
     },
     "view": {
       "enum": ["month", "week", "day", "list"],
@@ -157,9 +159,12 @@
       "Every event is a button named title + time + calendar. Color is never the only cue",
       "Month event chips, +N more, and day numbers are at least 24px tall",
       "Icon-only Previous and Next are kit Buttons with a kit Tooltip; aria-labels name the step (month, week, or day)",
-      "The event form and the Calendars list open in a kit Drawer, which traps focus",
+      "Event click opens a kit Popover card beside the event: role=dialog named by the event title; focus goes to its first action (Edit, never Delete); Escape or a click outside closes it, and Escape returns focus to the event. Edit and Delete are in the card; Delete asks inline first; in the edit form Save is the one primary",
+      "Click on free time (Week, Day) or a day (Month), or Enter on a Month day, adds a draft New event and its kit Popover card with the title box focused. Enter saves; an empty title, Escape or a click outside discards it. More options shows the full form in the same card",
+      "The Calendars list is a kit Popover from its toolbar button; each Switch applies at once",
+      "Under 32.5rem of container width, Week shows one day and a kit SegmentedControl of the seven days (short names, like Mon 21), named by dayOfWeek",
       "+N more and the day numbers open Day view",
-      "built-in labels (chooseMonth, calendarView, month, allDay) come from KitLabelsProvider; English by default"
+      "built-in labels (chooseMonth, calendarView, month, allDay, newEvent, moreOptions, deleteEventConfirm, keep, kbdSave, kbdDiscard, dayOfWeek, edit) come from KitLabelsProvider; English by default"
     ]
   },
   "doNot": [

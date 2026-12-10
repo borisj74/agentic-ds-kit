@@ -4122,11 +4122,11 @@
         },
         "onEventClick": {
           "type": "function",
-          "note": "Called when an event is clicked, before the edit drawer opens (or instead of it when readOnly)."
+          "note": "Called when an event is clicked, before its card opens. With readOnly the card shows details only."
         },
         "calendars": {
           "type": "CalendarSource[]",
-          "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars drawer. hidden starts one hidden. Without calendars there is no Calendars button."
+          "note": "Sources. Color events, fill the event-form Calendar field, list in the Calendars popover. hidden starts one hidden. Without calendars there is no Calendars button."
         },
         "view": {
           "note": "Controlled view. Leave it out to let the switch change it."
@@ -9794,7 +9794,8 @@
       "intent": "A shortcut chip for one keyboard key. Place several in a row for a chord.",
       "useWhen": [
         "Showing a keyboard shortcut next to an action or command",
-        "A single key or a chord such as ⌘ K"
+        "A single key or a chord such as ⌘ K",
+        "Inline key hints in compact UI, such as Enter save · Esc discard in a card (size sm)"
       ],
       "doNotUseWhen": [
         "Status or category — use Badge",
@@ -9811,6 +9812,15 @@
           "type": "node",
           "required": true,
           "note": "The key label, such as ⌘ or K."
+        },
+        "size": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md"
+          ],
+          "default": "md",
+          "note": "md 24px (space-6), strong border, primary text: shortcuts beside actions. sm 20px (space-5), border-faint, radius-sm, muted text: inline hints in compact UI. Both mono 12px."
         }
       }
     },

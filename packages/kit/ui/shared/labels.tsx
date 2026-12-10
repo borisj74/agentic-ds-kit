@@ -102,6 +102,14 @@ export interface KitLabels {
   calendarView: string;
   month: string;
   allDay: string;
+  /** Calendar: the inline New event card, its full form and the narrow Week day row. */
+  newEvent: string;
+  moreOptions: string;
+  deleteEventConfirm: (title: string) => string;
+  keep: string;
+  kbdSave: string;
+  kbdDiscard: string;
+  dayOfWeek: string;
   /** Chat. */
   conversation: string;
   suggestedPrompts: string;
@@ -433,6 +441,13 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   calendarView: "Calendar view",
   month: "Month",
   allDay: "All day",
+  newEvent: "New event",
+  moreOptions: "More options",
+  deleteEventConfirm: (title) => `Delete ${title}?`,
+  keep: "Keep",
+  kbdSave: "save",
+  kbdDiscard: "discard",
+  dayOfWeek: "Day of week",
   conversation: "Conversation",
   suggestedPrompts: "Suggested prompts",
   send: "Send",
