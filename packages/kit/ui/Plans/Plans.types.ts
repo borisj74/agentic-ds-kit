@@ -34,7 +34,7 @@ export interface PlansProps extends Omit<ComponentPropsWithoutRef<"section">, Pl
   title?: string;
   /** One line under the heading. */
   description?: string;
-  /** PricingPlans heading (h3). Default "Choose a plan". */
+  /** @deprecated Not rendered: Plans shows one block title, its own h2 (`title`). Kept so existing code still compiles. */
   plansTitle?: string;
   /** FAQ heading (h3). Default "Questions". */
   faqTitle?: string;

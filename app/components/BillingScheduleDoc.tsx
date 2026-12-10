@@ -32,7 +32,7 @@ function propsFor(view: BillingScheduleView, state: State): BillingScheduleProps
     next: state === "empty" ? undefined : NEXT,
     failureDetail: FAILURE_DETAIL,
     loading: state === "loading",
-    error: state === "error" ? "Check your connection, then try again" : undefined,
+    error: state === "error" ? "Couldn’t load the billing schedule." : undefined,
     onRetry: noop,
     onDownloadAll: noop,
     onChangeCard: noop,

@@ -31,7 +31,8 @@ export function Plans(props: PlansProps) {
     faqs,
     title = "Pricing",
     description,
-    plansTitle = "Choose a plan",
+    // Deprecated: taken out so it never reaches the DOM, but not rendered. Plans has one block title, its h2.
+    plansTitle,
     faqTitle = "Questions",
     savingsLabel,
     footnote,
@@ -66,6 +67,12 @@ export function Plans(props: PlansProps) {
     }
   }, []);
 
+  useEffect(() => {
+    if (plansTitle !== undefined && process.env.NODE_ENV !== "production") {
+      console.warn("[agentic-ds-kit] Plans plansTitle is deprecated and not rendered: Plans shows one block title, its h2 (title).");
+    }
+  }, [plansTitle]);
+
   return (
     <section {...rest} {...nisthaAttr("plans", rest)} ref={ref} className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.heading}>
@@ -80,7 +87,6 @@ export function Plans(props: PlansProps) {
         interval={interval}
         onIntervalChange={handlers.changeInterval}
         onSelect={handlers.choose}
-        title={plansTitle}
         savingsLabel={savingsLabel}
         footnote={footnote}
         currency={currency}

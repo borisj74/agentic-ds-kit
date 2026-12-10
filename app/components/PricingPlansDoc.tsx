@@ -21,6 +21,7 @@ const PLANS: PricingPlan[] = [
 ];
 const CURRENT = PLANS.map((plan) => (plan.id === "pro" ? { ...plan, current: true } : plan));
 const COMMON = {
+  title: "Choose a plan",
   description: "Prices are example data.",
   savingsLabel: "Save 17% with yearly",
   footnote: "Prices exclude tax. Change or cancel any time.",
@@ -126,6 +127,7 @@ export function PricingPlansDoc() {
       summary="Switch Monthly and Yearly: prices roll with NumberTransition. Each plan lists its limits, the apps it connects to and its features; All N features shows the rest."
       preview={
         <PricingPlans
+          title="Choose a plan"
           description="Northwind Studio is on Starter · 3 seats · 3 workspaces"
           savingsLabel="2 months free with yearly"
           footnote="Prices exclude tax. Change or cancel any time, unused days carry over."
@@ -138,6 +140,7 @@ export function PricingPlansDoc() {
       }
       usage="The recommended plan's CTA is the one solid primary and only that card is highlighted; mark one plan recommended. When it is the current plan, the CTA reads Current plan, is disabled and outline. The recommended label (recommendedLabel, default Recommended) and Current plan (neutral) are Badge words. layout stacked (default) puts one card per plan in a row; wide puts one plan per row with features in two columns and falls back to stacked below --grid-breakpoint-md. Below 30rem the cards become a TileGroup with one button."
       code={`<PricingPlans
+  title="Choose a plan"
   plans={[{
     id: "pro", name: "Pro", tagline: "For small finance teams", price: 29, yearlyPrice: 24,
     limits: [{ label: "Workspaces", value: "5", icon: "LayoutGrid" }, …],

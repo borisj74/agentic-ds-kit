@@ -43,6 +43,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  /* Stays on the right when there is no heading. */
+  margin-inline-start: auto;
 }
 
 .savings {

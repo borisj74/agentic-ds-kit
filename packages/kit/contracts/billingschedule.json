@@ -20,6 +20,7 @@
     "badge",
     "alert",
     "button",
+    "loaderror",
     "divider",
     "empty",
     "skeleton"
@@ -76,12 +77,12 @@
     "error": {
       "type": "string",
       "required": false,
-      "note": "What failed to load. full, nextOnly and failed: a danger Alert titled for the view. summary: the Table's LoadError with Try again (onRetry), inside the card."
+      "note": "What failed to load, as the kit LoadError message (name it, like \"Couldn't load charges.\"). full, failed and summary: the Table's LoadError inside the card. nextOnly: a md LoadError in the card body. Try again shows when onRetry is set."
     },
     "onRetry": {
       "type": "function",
       "required": false,
-      "note": "Retry (outline, RotateCcw) in the error Alert; Try again in the summary LoadError."
+      "note": "Try again in the LoadError, in every view."
     },
     "onAsk": {
       "type": "function",
@@ -149,7 +150,7 @@
       "Row actions are icon Buttons named with the charge and date, or the invoice",
       "The nextOnly panel is a section named Next charge",
       "aria-busy on the Card while loading; Skeletons announce Loading once",
-      "A load error and an open failed payment are kit Alerts (danger) with the amount and date in the failure title; summary shows a load error as the Table LoadError",
+      "A load error is the kit LoadError (role=alert, Try again) in every view; an open failed payment is a kit Alert (danger) with the amount and date in its title",
       "summary is a Table named Charges; each charge's status is a Badge word beside its label"
     ]
   },

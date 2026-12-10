@@ -108,6 +108,18 @@ describe("PricingPlans", () => {
   ];
   const html = () => h(PricingPlans, { plans, interval: "month", onIntervalChange() {}, onSelect() {} });
 
+  test("title is optional: with it an h3 names the section, without it there is no heading and no name", () => {
+    const titled = h(PricingPlans, { plans, title: "Choose a plan", interval: "month", onIntervalChange() {}, onSelect() {} });
+    const id = titled.match(/^<section[^>]*aria-labelledby="([^"]+)"/)[1];
+    assert.match(titled, new RegExp(`<h3 id="${id}"[^>]*>Choose a plan</h3>`));
+    assert.equal((titled.match(/<h4[ >]/g) ?? []).length, 3, "plan names are h4 under the h3 title");
+    const bare = html();
+    assert.doesNotMatch(bare, /<h4/);
+    assert.equal((bare.match(/<h3[ >]/g) ?? []).length, 3, "no title: plan names are the h3s, no skipped level");
+    assert.doesNotMatch(bare, /^<section[^>]*aria-labelledby=/);
+    assert.match(bare, /role="radiogroup"[^>]*aria-label="Billing interval"/, "the interval switch stays");
+  });
+
   test("fit lines render; only the recommended card is highlighted and Current plan is a neutral word", () => {
     const out = html();
     assert.ok(out.includes("Fits with 13,760 spare") && out.includes("Too small for 11,240"));

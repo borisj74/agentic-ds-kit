@@ -46,7 +46,7 @@ export function PricingPlans({
   interval,
   onIntervalChange,
   onSelect,
-  title = "Choose a plan",
+  title,
   description,
   savingsLabel,
   footnote,
@@ -63,6 +63,8 @@ export function PricingPlans({
   ...rest
 }: PricingPlansProps) {
   const titleId = useId();
+  // One heading step at a time: plan names sit under the h3 title, or are the h3s when the title is left out.
+  const PlanName = title ? "h4" : "h3";
   const yearly = interval === "year";
   // Below 30rem of width the cards become one TileGroup and one button. Only one of the two is rendered,
   // so there is never more than one solid primary; before measuring (SSR) the cards show.
@@ -104,16 +106,21 @@ export function PricingPlans({
       {...nisthaAttr("pricingplans", rest)}
       ref={ref}
       className={cx(styles.root, className)}
-      aria-labelledby={titleId}
+      aria-labelledby={title ? titleId : undefined}
       aria-busy={loading || undefined}
     >
       <header className={styles.header}>
-        <div className={styles.heading}>
-          <h3 id={titleId} className={styles.title}>
-            {title}
-          </h3>
-          {description ? <p className={styles.description}>{description}</p> : null}
-        </div>
+        {/* No title, no h3: inside a block that already has its own heading (Plans) there is one block title. */}
+        {title || description ? (
+          <div className={styles.heading}>
+            {title ? (
+              <h3 id={titleId} className={styles.title}>
+                {title}
+              </h3>
+            ) : null}
+            {description ? <p className={styles.description}>{description}</p> : null}
+          </div>
+        ) : null}
         {!error ? (
           <div className={styles.interval}>
             {savingsLabel ? <span className={styles.savings}>{savingsLabel}</span> : null}
@@ -173,9 +180,9 @@ export function PricingPlans({
                                 <LucideByName name={plan.icon} size={16} className={styles.glyph} />
                               </span>
                             ) : null}
-                            <h4 id={nameId} className={styles.planName}>
+                            <PlanName id={nameId} className={styles.planName}>
                               {plan.name}
-                            </h4>
+                            </PlanName>
                           </div>
                           {plan.current ? (
                             <Badge tone="neutral" size="sm">

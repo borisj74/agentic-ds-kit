@@ -57,11 +57,17 @@ describe("Plans render", () => {
     assert.match(html, /^<section[^>]*aria-labelledby="([^"]+)"/);
     const id = html.match(/^<section[^>]*aria-labelledby="([^"]+)"/)[1];
     assert.match(html, new RegExp(`<h2 id="${id}"[^>]*>Pricing</h2>`));
-    assert.match(html, />Choose a plan</);
+    assert.doesNotMatch(html, />Choose a plan</, "one block title: PricingPlans renders no h3 of its own");
+    assert.equal((html.match(/<h2[ >]/g) ?? []).length, 1, "one block title, the Plans h2");
+    assert.doesNotMatch(html, /<h4/, "no h2 -> h4 jump: plan names are h3 under the h2");
     assert.doesNotMatch(html, /<table/);
     assert.match(html, />Questions</);
     assert.match(html, /role="radiogroup"[^>]*aria-label="Billing interval"/);
     assert.equal((html.match(/aria-expanded="false"/g) ?? []).length, 2);
+  });
+
+  test("plansTitle is deprecated and no longer rendered", () => {
+    assert.doesNotMatch(render({ plansTitle: "Pick one" }), />Pick one</);
   });
 
   test("one solid primary: the recommended plan's CTA", () => {

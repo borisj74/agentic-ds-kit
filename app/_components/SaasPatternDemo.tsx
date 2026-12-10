@@ -22,7 +22,7 @@ export function BillingScheduleScreen({ view = "history" }: { view?: string }) {
         summary={billing === "summary"}
         onViewAll={billing === "summary" ? noop : undefined}
         loading={billing === "loading"}
-        error={billing === "error" ? "Check your connection, then try again" : undefined}
+        error={billing === "error" ? "Couldn’t load the billing schedule." : undefined}
         onRetry={noop}
         onDownloadAll={noop}
         onChangeCard={noop}

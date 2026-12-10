@@ -275,3 +275,66 @@ describe("page lock and focus restore", { skip }, () => {
     page.remove();
   });
 });
+
+describe("Drawer description", { skip }, () => {
+  test("a string is the aria-describedby text, as before", async () => {
+    const view = await render(h(Open, { kind: "Drawer", props: { title: "Filters", description: "Narrow the list." } }, fields()));
+    const dialog = document.querySelector('[role="dialog"]');
+    const described = document.getElementById(dialog.getAttribute("aria-describedby"));
+    assert.equal(described?.tagName, "P");
+    assert.equal(described.textContent, "Narrow the list.");
+    await view.unmount();
+  });
+
+  test("rich content renders as is and is not read as the description", async () => {
+    const description = h("span", null, "3 unread ", h(kit.Button, { size: "sm", appearance: "ghost", mode: "neutral" }, "Mark all read"));
+    const view = await render(h(Open, { kind: "Drawer", props: { title: "Notifications", description } }, fields()));
+    const dialog = document.querySelector('[role="dialog"]');
+    assert.ok(dialog.querySelector("header")?.textContent.includes("Mark all read"));
+    assert.equal(dialog.getAttribute("aria-describedby"), null);
+    await view.unmount();
+  });
+
+  test("the kit's description text inside rich content is the aria-describedby, not the Button beside it", async () => {
+    const { OverlayDescriptionText } = await import("../dist/ui/ModalCard/ModalCardParts.js");
+    const description = h("span", null, h(OverlayDescriptionText, null, "3 unread"), h(kit.Button, { size: "sm", appearance: "ghost", mode: "neutral" }, "Mark all read"));
+    const view = await render(h(Open, { kind: "Drawer", props: { title: "Notifications", description } }, fields()));
+    const dialog = document.querySelector('[role="dialog"]');
+    const described = document.getElementById(dialog.getAttribute("aria-describedby"));
+    assert.equal(described?.textContent, "3 unread");
+    await view.unmount();
+  });
+});
+
+describe("NotificationStack narrow Drawer", { skip }, () => {
+  test("Mark all read sits in the Drawer description; only the unread count describes the dialog", async () => {
+    const wide = window.matchMedia;
+    const narrow = (query) => ({ matches: query.includes("max-width"), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    window.matchMedia = narrow;
+    globalThis.matchMedia = narrow;
+    try {
+      const { NotificationStack } = await import("../dist/ui/NotificationStack/NotificationStack.js");
+      const items = [
+        { id: "a", title: "Payment failed", createdAt: "09:42", read: false },
+        { id: "b", title: "New sign-in", createdAt: "08:10", read: false },
+        { id: "c", title: "Invoice paid", createdAt: "Yesterday", read: true },
+      ];
+      let marked = 0;
+      const view = await render(h(NotificationStack, { items, defaultOpen: true, onMarkAll: () => (marked += 1) }));
+      const dialog = document.querySelector('[role="dialog"]');
+      const header = dialog.querySelector("header");
+      const button = [...header.querySelectorAll("button")].find((b) => b.textContent.includes("Mark all read"));
+      assert.ok(button, "Mark all read is in the Drawer header, not a bar in the body");
+      assert.ok(![...dialog.querySelectorAll('[data-part="body"] button')].some((b) => b.textContent.includes("Mark all read")));
+      const described = document.getElementById(dialog.getAttribute("aria-describedby"));
+      assert.equal(described?.textContent, "2 unread");
+      await act(async () => button.click());
+      assert.equal(marked, 1);
+      assert.ok(dialog.querySelector('[role="status"]')?.textContent.includes("All notifications marked read"));
+      await view.unmount();
+    } finally {
+      window.matchMedia = wide;
+      globalThis.matchMedia = wide;
+    }
+  });
+});

@@ -61,7 +61,7 @@ export interface PricingPlansProps extends Omit<ComponentPropsWithoutRef<"sectio
   interval: PricingInterval;
   onIntervalChange: (interval: PricingInterval) => void;
   onSelect: (id: string) => void;
-  /** Default "Choose a plan". */
+  /** The h3 block title, like "Choose a plan". Leave it out to render no heading, e.g. under a page or block heading of your own. */
   title?: string;
   description?: string;
   /** Next to the interval switch, e.g. "Save 17% with yearly". */
