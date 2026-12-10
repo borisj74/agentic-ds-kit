@@ -75,6 +75,13 @@
   opacity: var(--opacity-disabled);
 }
 
+/* A disabled group still shows what is set: the checked segment keeps a solid thumb and darker text than the
+   faded segments around it, but muted text, not primary, so the track still reads as off. */
+.item:disabled[data-state="checked"] {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
 .icon {
   display: block;
   flex: none;
