@@ -2057,7 +2057,7 @@
         "animate": {
           "type": "boolean",
           "default": false,
-          "note": "Lines, dashed ones included, areas and the fillBetween band are revealed left to right by a growing clip when the chart first appears (stacked bands still draw in); chips and pins fade in after. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
+          "note": "Lines, dashed ones included, areas and the fillBetween band sweep in left to right by a growing clip (680ms, in-out ease) when the chart first appears (stacked bands still draw in); pins, callouts and end tags fade in over the last fifth of the sweep. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
         },
         "actions": {
           "type": "slot",

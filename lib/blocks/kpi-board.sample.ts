@@ -280,22 +280,54 @@ export const KPI_METRICS: KpiBoardMetric[] = [
   },
 ];
 
-/** A steady trend with a weekly wave, the same on every load. `growth` is per range: churn rises in 30 days and falls over 90. */
-function wave(range: Range, base: number, growth: number, swing: number, digits = 0): Datum[] {
+/** Same-every-load jitter in -1..1 for point i of a series. */
+function jitter(i: number, seed: number): number {
+  const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+}
+
+/** Day dates behind a daily range (none for the weekly 90 days). */
+const datesFor = (range: Range) => (range === "7d" ? DAYS.slice(-7) : range === "30d" ? DAYS : []);
+
+/** Smooth 0..1 step centred on `at` (0..1 of the range) with width `w`. */
+const ease = (t: number, at: number, w: number) => 1 / (1 + Math.exp(-(t - at) / w));
+
+function series(range: Range, value: (t: number, i: number, weekend: boolean) => number, digits = 0): Datum[] {
   const labels = POINTS[range];
+  const dates = datesFor(range);
   const step = 10 ** digits;
   return labels.map((label, i) => {
     const t = i / Math.max(1, labels.length - 1);
-    const weekly = range === "90d" ? Math.sin(i * 1.3) * 0.4 : Math.sin((i / 7) * Math.PI * 2 + 0.8);
-    return { label, value: Math.round((base * (1 + growth * t) + swing * weekly) * step) / step };
+    const day = dates[i]?.getUTCDay();
+    return { label, value: Math.round(value(t, i, day === 0 || day === 6) * step) / step };
   });
 }
 
+/** Daily actives: weekdays high, weekends about a third lower, slow growth. Weekly over 90 days. */
+const usersSeries = (range: Range) =>
+  range === "90d"
+    ? series(range, (t, i) => 21000 * (0.91 + 0.1 * t) + 520 * jitter(i, 1))
+    : series(range, (t, i, weekend) => 4300 * (1 + 0.05 * t) * (weekend ? 0.66 : 1) + 160 * jitter(i, 2));
+
+/** Trial-to-paid rate: lifts after the onboarding email (30 days) and a pricing test (90 days). */
+const conversionSeries = (range: Range) => {
+  if (range === "7d") return series(range, (t, i) => 4.95 - 0.5 * t + 0.18 * jitter(i, 3), 1);
+  if (range === "90d") return series(range, (t, i) => 4.6 + 0.45 * ease(t, 0.3, 0.04) - 0.3 * ease(t, 0.75, 0.05) + 0.12 * jitter(i, 4), 1);
+  return series(range, (t, i, weekend) => 4.6 + 0.7 * ease(t, 0.42, 0.04) - (weekend ? 0.25 : 0) + 0.2 * jitter(i, 5), 1);
+};
+
+/** Churn rate: flat, then a clear late rise (Worse +0.3 pt on 30 days); falling over 90 days. */
+const churnSeries = (range: Range) => {
+  if (range === "7d") return series(range, (t, i) => 1.42 + 0.14 * t + 0.03 * jitter(i, 6), 2);
+  if (range === "90d") return series(range, (t, i) => 4.3 - 0.8 * t + 0.25 * Math.exp(-((t - 0.55) ** 2) / 0.006) + 0.07 * jitter(i, 7), 2);
+  return series(range, (t, i) => 1.2 + 0.38 * ease(t, 0.78, 0.05) + 0.04 * jitter(i, 8), 2);
+};
+
 const SERIES_MAKERS: Record<string, (range: Range) => Datum[]> = {
   revenue: (r) => POINTS[r].map((label, i) => ({ label, value: REVENUE[r].now[i] })),
-  users: (r) => wave(r, r === "90d" ? 4700 : 3900, 0.12, r === "90d" ? 220 : 640),
-  conversion: (r) => wave(r, 4.7, 0.08, 0.35, 1),
-  churn: (r) => wave(r, r === "90d" ? 1.5 : 1.2, r === "90d" ? -0.2 : 0.25, 0.08, 2),
+  users: usersSeries,
+  conversion: conversionSeries,
+  churn: churnSeries,
 };
 
 function byRange<T>(make: (range: Range) => T): Record<string, T> {
