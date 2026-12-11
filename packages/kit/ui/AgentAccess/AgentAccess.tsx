@@ -231,9 +231,15 @@ function SystemsCard({ title, systems, searchLabel, defaultOpenId, loading, onSc
   const connected = systems.filter((system) => system.status !== "error").length;
 
   return (
-    <Card headingLevel={3} size="sm" title={title} meta={`${connected} connected`} flush className={styles.systems}>
-      <div className={styles.search}>
-        <Input id={`${uid}-search`} type="search" size="sm" iconStart="Search" placeholder={searchLabel} ariaLabel={searchLabel} value={query} onChange={setQuery} />
+    <Card flush className={styles.systems} aria-labelledby={`${uid}-title`}>
+      <div className={styles.systemsHead}>
+        <h3 id={`${uid}-title`} className={styles.systemsTitle}>
+          {title}
+        </h3>
+        <span className={styles.connected}>{`${connected} connected`}</span>
+        <div className={styles.search}>
+          <Input id={`${uid}-search`} type="search" size="sm" iconStart="Search" placeholder={searchLabel} ariaLabel={searchLabel} value={query} onChange={setQuery} />
+        </div>
       </div>
       <div className={styles.columnsHead} aria-hidden="true">
         <span>System</span>
