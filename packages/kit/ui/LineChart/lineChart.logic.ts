@@ -97,3 +97,56 @@ export function lastFiniteIndex(data: readonly (number | undefined)[]): number {
   }
   return -1;
 }
+
+/** Index runs to draw as one line each. With gap, missing values split the series; otherwise one run over every index. */
+export function finiteRuns(data: readonly (number | undefined)[], length: number, gap: boolean): number[][] {
+  const all = Array.from({ length }, (_, index) => index);
+  if (!gap) return length ? [all] : [];
+  const runs: number[][] = [];
+  let run: number[] = [];
+  for (const index of all) {
+    const value = data[index];
+    if (value !== undefined && Number.isFinite(value)) {
+      run.push(index);
+    } else if (run.length) {
+      runs.push(run);
+      run = [];
+    }
+  }
+  if (run.length) runs.push(run);
+  return runs;
+}
+
+/** Every place a series rises past `threshold`, as fractional label indexes. */
+export function crossingsAbove(data: readonly (number | undefined)[], threshold: number): number[] {
+  const out: number[] = [];
+  for (let index = 1; index < data.length; index += 1) {
+    const a = data[index - 1];
+    const b = data[index];
+    if (a === undefined || b === undefined || !Number.isFinite(a) || !Number.isFinite(b)) continue;
+    if (a <= threshold && b > threshold) out.push(index - 1 + (threshold - a) / (b - a));
+  }
+  return out;
+}
+
+/** A pin chip to place: its stem x and its width. */
+export type PinBox = { x: number; width: number };
+
+/**
+ * Stack pin chips so none overlap: left to right, each takes the lowest level whose chips it clears
+ * by `gap`. Returns one level per pin (0 nearest the line), in the input order.
+ */
+export function pinLevels(boxes: readonly PinBox[], gap: number): number[] {
+  const order = boxes.map((box, index) => ({ ...box, index })).sort((a, b) => a.x - b.x);
+  const placed: { left: number; right: number; level: number }[] = [];
+  const levels = new Array<number>(boxes.length).fill(0);
+  for (const box of order) {
+    const left = box.x - box.width / 2;
+    const right = box.x + box.width / 2;
+    let level = 0;
+    while (placed.some((p) => p.level === level && left < p.right + gap && right > p.left - gap)) level += 1;
+    placed.push({ left, right, level });
+    levels[box.index] = level;
+  }
+  return levels;
+}

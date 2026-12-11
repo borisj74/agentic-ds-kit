@@ -220,3 +220,132 @@
   pointer-events: none;
   transform: translate(calc(-100% + var(--space-1)), calc(-100% - var(--space-2)));
 }
+
+/* Past the reference line (referenceLine.overTone): the same line, clipped above the guide, in danger. */
+.lineOver {
+  stroke: var(--status-danger);
+}
+
+.dotOver {
+  fill: var(--status-danger);
+}
+
+/* Hollow ring: a pinned point, or where a line crosses the reference. */
+.ring {
+  fill: var(--surface-card);
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-medium);
+  pointer-events: none;
+}
+
+.ringDanger,
+.pinDanger .ring {
+  stroke: var(--status-danger);
+}
+
+/* x band: a quiet stretch behind the lines; danger tints it and its label. */
+.xBand rect {
+  fill: var(--bg-tray);
+}
+
+.xBandDanger rect {
+  fill: var(--status-danger-subtle);
+}
+
+.xBandLabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+}
+
+.xBandDanger .xBandLabel {
+  fill: var(--status-danger-text);
+}
+
+.categoryLabelDanger {
+  fill: var(--status-danger-text);
+  font-weight: var(--type-weight-label);
+}
+
+.pin {
+  pointer-events: none;
+}
+
+.pinStem {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+}
+
+.pinDanger .pinStem {
+  stroke: var(--status-danger);
+}
+
+/* Pin chip: label then value, its bottom edge on the stem's top. */
+.pinChip {
+  position: absolute;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.pinValue {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.pinChip.pinDanger {
+  border-color: var(--status-danger-border);
+}
+
+.pinChip.pinDanger .pinValue {
+  color: var(--status-danger-text);
+}
+
+/* End tag: below and right of the last point, or above and left near the right edge (clear of the
+   reference label, which sits at the line's right end). */
+.endTag {
+  position: absolute;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-control-sm);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(var(--space-3), calc(-50% + var(--space-2)));
+}
+
+.endTagLeft {
+  transform: translate(calc(-100% - var(--space-2)), calc(-100% - var(--space-2)));
+}
+
+/* A solid series is where things stand now: the strong chip. */
+.endTagStrong {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+/* A dashed series is a projection: an outlined chip. */
+.endTagOutline {
+  border-color: var(--border-faint);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.endTagOver {
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
+}
