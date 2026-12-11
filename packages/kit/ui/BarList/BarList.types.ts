@@ -5,6 +5,9 @@ export type BarListSort = "descending" | "ascending" | "none";
 /** What a bar is measured against: the largest value, or the sum of every value (a share of the whole). */
 export type BarListScale = "max" | "total";
 
+/** Which way is good for the change Badge: `higher` (revenue, views) or `lower` (cost, latency). */
+export type BarListGoodWhen = "higher" | "lower";
+
 export interface BarListDatum {
   /** What the row is. Labels are the row keys, so keep them unique. */
   label: string;
@@ -34,6 +37,8 @@ export interface BarListProps extends Omit<ComponentPropsWithoutRef<"div">, BarL
   maxRows?: number;
   /** Value text, like a currency or a percent. Defaults to the chart format (1,240 · 12.4k · 1.2M). */
   valueFormatter?: (value: number) => string;
+  /** Which way is good. `higher` (default): Up is success, Down is danger. `lower`, for costs: Up is danger, Down is success. The words stay the same. */
+  goodWhen?: BarListGoodWhen;
   /** Names the list for screen readers, like Top pages by views. */
   label?: string;
   ref?: Ref<HTMLDivElement>;

@@ -1,4 +1,4 @@
-import type { BarListDatum, BarListScale, BarListSort } from "./BarList.types";
+import type { BarListDatum, BarListGoodWhen, BarListScale, BarListSort } from "./BarList.types";
 
 /** A value the list can draw: finite and zero or more. Anything else counts as zero. */
 export function safeValue(value: number): number {
@@ -49,4 +49,13 @@ export function changeFrom(value: number, previous: number | undefined): BarList
   if (percent === 0) return { direction: "flat", text: "No change" };
   const amount = `${Math.abs(percent).toFixed(1)}%`;
   return percent > 0 ? { direction: "up", text: `Up ${amount}` } : { direction: "down", text: `Down ${amount}` };
+}
+
+export type BarListChangeTone = "success" | "danger" | "neutral";
+
+/** The change Badge tone. goodWhen higher: up is success. goodWhen lower (costs): up is danger. Flat stays neutral. */
+export function changeTone(direction: BarListChange["direction"], goodWhen: BarListGoodWhen = "higher"): BarListChangeTone {
+  if (direction === "flat") return "neutral";
+  const good = goodWhen === "lower" ? "down" : "up";
+  return direction === good ? "success" : "danger";
 }

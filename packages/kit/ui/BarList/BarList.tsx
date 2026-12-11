@@ -1,26 +1,26 @@
 "use client";
 
 import { useId, useMemo, useState, type CSSProperties } from "react";
-import { Badge, type BadgeTone } from "../Badge";
+import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { formatValue } from "../shared/chartMath";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { barPercent, changeFrom, scaleBase, shareText, sortRows, safeValue, visibleCount, type BarListChange } from "./barList.logic";
+import { barPercent, changeFrom, changeTone, scaleBase, shareText, sortRows, safeValue, visibleCount } from "./barList.logic";
 import type { BarListProps } from "./BarList.types";
 import { Empty } from "../Empty";
 import styles from "./BarList.module.css";
 
-export type { BarListDatum, BarListProps, BarListScale, BarListSort } from "./BarList.types";
+export type { BarListDatum, BarListGoodWhen, BarListProps, BarListScale, BarListSort } from "./BarList.types";
 
 /** The change Badge says Up, Down or No change in words, so its tone is never the only signal. */
-const CHANGE_TONE: Record<BarListChange["direction"], BadgeTone> = { up: "success", down: "danger", flat: "neutral" };
 
 export function BarList({
   data,
   sort = "descending",
   scale = "max",
   maxRows,
+  goodWhen = "higher",
   valueFormatter = formatValue,
   label = "Ranked list",
   className,
@@ -72,7 +72,7 @@ export function BarList({
                 <span className={styles.end}>
                   <span className={styles.value}>{value}</span>
                   {change ? (
-                    <Badge size="sm" tone={CHANGE_TONE[change.direction]}>
+                    <Badge size="sm" tone={changeTone(change.direction, goodWhen)}>
                       {change.text}
                     </Badge>
                   ) : null}
