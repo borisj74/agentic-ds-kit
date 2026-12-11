@@ -1,6 +1,7 @@
-/* The board's panel: 384 × 720, the height of a work panel, so answers with a table and a chart fit. */
+/* The board's panel: the lg drawer (576) × 720, the height of a work panel, so an answer with
+   figures, a chart and a table reads as a page. */
 .frame {
-  width: min(24rem, 100%);
+  width: min(var(--layout-drawer-lg), 100%);
   min-block-size: 45rem;
   block-size: 45rem;
 }
