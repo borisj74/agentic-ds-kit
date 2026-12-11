@@ -55,6 +55,7 @@ let ListView;
 let CommentThread;
 let Checkbox;
 let InlineDiff;
+let Card;
 
 before(async () => {
   logic = await import("../dist/ui/ChangeReview/changeReview.logic.js");
@@ -66,6 +67,7 @@ before(async () => {
   ({ CommentThread } = await import("../dist/ui/CommentThread/CommentThread.js"));
   ({ Checkbox } = await import("../dist/ui/Checkbox/Checkbox.js"));
   ({ InlineDiff } = await import("../dist/ui/InlineDiff/InlineDiff.js"));
+  ({ Card } = await import("../dist/ui/Card/Card.js"));
 });
 
 const handlers = { onAccept() {}, onReject() {}, onAcceptAll() {}, onComment() {}, onReviewedChange() {} };
@@ -179,7 +181,13 @@ describe("ChangeReview render", () => {
     assert.ok(html.includes("File 1 of 3"));
     assert.ok(html.includes("Comments on README.md"));
     assert.match(html, /role="progressbar"[^>]*aria-label="2 of 3 files reviewed"|aria-label="2 of 3 files reviewed"[^>]*role="progressbar"/);
+    // The Changed files head is one row inside the Card: icon, h3 and count; Card gets no icon, title or meta.
+    assert.match(html, /<header[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><h3[^>]*>Changed files<\/h3><span[^>]*>3<\/span><\/header>/s);
     const node = tree({ ...handlers, summary: [] });
+    const card = findAll(node, Card)[0];
+    assert.equal(card.props.icon, undefined);
+    assert.equal(card.props.meta, undefined);
+    assert.equal(card.props.title, undefined);
     assert.equal(findAll(node, ListView)[0].props.flush, true);
     assert.equal(findAll(node, InlineDiff)[0].props.wrapLines, true);
   });

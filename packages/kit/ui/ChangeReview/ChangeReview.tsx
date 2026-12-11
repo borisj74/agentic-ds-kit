@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Files } from "lucide-react";
+import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { CardFooter } from "../Card/CardFooter";
@@ -197,19 +198,28 @@ export function ChangeReview(props: ChangeReviewProps) {
 
       <div className={cx("layout-split--secondary", styles.columns)}>
         <div className={styles.files}>
-          <Card size="sm" flush headingLevel={3} icon={Files} title="Changed files" meta={String(files.length)}>
-            <ListView
-              label={`Changed files, ${files.length} · ${progress.done} reviewed`}
-              size="sm"
-              flush
-              selection="single"
-              selected={file ? [file.id] : []}
-              onSelectedChange={(ids) => select(ids[0] ?? null)}
-              truncate="both"
-              items={items}
-              groups={groups}
-              empty={{ title: "No changed files", description: "Files the agent changes show here.", icon: "FileDiff" }}
-            />
+          {/* One-row head (icon, title, count) inside a flush Card: Card's own icon and meta stack into two rows. */}
+          <Card size="sm" flush>
+            {/* One child: the Card body's gap would otherwise open between the head and the list. */}
+            <div>
+              <header className={styles.filesHead}>
+                <Files size={16} strokeWidth={ICON_STROKE} className={styles.filesIcon} aria-hidden="true" />
+                <h3 className={styles.filesTitle}>Changed files</h3>
+                <span className={styles.filesCount}>{files.length}</span>
+              </header>
+              <ListView
+                label={`Changed files, ${files.length} · ${progress.done} reviewed`}
+                size="sm"
+                flush
+                selection="single"
+                selected={file ? [file.id] : []}
+                onSelectedChange={(ids) => select(ids[0] ?? null)}
+                truncate="both"
+                items={items}
+                groups={groups}
+                empty={{ title: "No changed files", description: "Files the agent changes show here.", icon: "FileDiff" }}
+              />
+            </div>
           </Card>
         </div>
 

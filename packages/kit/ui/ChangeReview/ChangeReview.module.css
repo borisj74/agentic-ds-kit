@@ -25,19 +25,21 @@
 
 .progress {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
 }
 
-/* 160: a short track that reads as a checklist, not a page load. */
+/* 160: a short track that reads as a checklist, not a page load. On a narrow block the track gives up
+   width first (down to 64) so the words stay on its row. */
 .progressBar {
-  flex: 0 0 calc(var(--space-10) * 4);
+  flex: 0 1 calc(var(--space-10) * 4);
+  min-width: var(--space-16);
 }
 
 .progressText {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 var(--space-2);
@@ -128,6 +130,39 @@
   /* A long list scrolls on its own instead of running past the bottom of the screen. */
   max-block-size: calc(100dvh - var(--space-4) * 2);
   overflow-y: auto;
+}
+
+/* The Changed files head: icon, title and count on one row over the flush list. */
+.filesHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.filesIcon {
+  flex-shrink: 0;
+  color: var(--icon-default);
+}
+
+.filesTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.filesCount {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-subtle);
 }
 
 .files > *,
