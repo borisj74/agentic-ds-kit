@@ -26,6 +26,7 @@ export function Textarea({
   name,
   demo,
   describedBy,
+  bare = false,
   className,
   ref,
   ...rest
@@ -45,7 +46,7 @@ export function Textarea({
       aria-invalid={error || undefined}
       aria-describedby={describedBy}
       data-demo={disabled ? undefined : demo}
-      className={cx(styles.textarea, SIZE_CLASS[size], error && styles.error, className)}
+      className={cx(styles.textarea, SIZE_CLASS[size], error && styles.error, bare && styles.bare, className)}
     />
   );
 }
