@@ -1,0 +1,82 @@
+{
+  "id": "agentaccess",
+  "kind": "block",
+  "category": "Agents",
+  "summary": "What one agent can reach and do in each system, in plain words, with its limits editable in place.",
+  "status": "stable",
+  "level": "block",
+  "intent": "Block: what one agent may reach and do, as a plain ledger. A head with the agent (Avatar, name, success Badge), one plain sentence as the h2, a meta line, a ghost danger Revoke all access and an outline Add connection; a Systems and data Card with a search Input and one row per system (initials tile, name with a status dot, mono account, scope, plain words) that opens in place to a Read / Draft / Act SegmentedControl, its rules as a sentence of sm CurrencyInput and Select fields with a primary changed dot, a sm Meter and a ghost danger Revoke; a This week Card and an Access history ListView on the right; and a bordered save Card at the foot while there are unsaved changes, with Save changes as the one solid primary.",
+  "useWhen": [
+    "review and change what an agent can read, draft or do in each connected system",
+    "edit an agent's money and approval limits in one plain sentence and save them together",
+    "see what the agent did this week and who changed its access, beside the limits"
+  ],
+  "doNotUseWhen": [
+    "an agent asks for new access right now — PermissionRequest",
+    "a flat list of tools with Off / Ask / Allow — ToolConnections",
+    "set up a new agent before it goes live — AgentSetup",
+    "a form page with a sticky save bar — SaveBar"
+  ],
+  "contains": ["avatar", "badge", "button", "card", "currencyinput", "iconbutton", "input", "listview", "meter", "segmentedcontrol", "select", "skeleton"],
+  "props": {
+    "name": { "type": "string", "required": true, "note": "Agent name beside its initials, e.g. \"Collections agent\"." },
+    "initials": { "type": "string", "required": false },
+    "badge": { "type": "string", "required": false, "note": "Success Badge after the name, e.g. \"Active\"." },
+    "headline": { "type": "AgentAccessText", "required": true, "note": "What it may do, in one plain line: the block's h2. A string, or parts with { mono } runs for amounts, e.g. [\"Can move up to \", { mono: \"$2,000\" }, \" a day.\"]." },
+    "meta": { "type": "string", "required": false, "note": "Muted line under the headline: systems, who set it up, the last change." },
+    "onRevokeAll": { "type": "function", "required": false, "note": "Ghost danger Revoke all access in the head. Ask with AlertDialog first." },
+    "revokeAllLabel": { "type": "string", "default": "Revoke all access" },
+    "onAddConnection": { "type": "function", "required": false, "note": "Outline neutral Add connection with Plus in the head." },
+    "addConnectionLabel": { "type": "string", "default": "Add connection" },
+    "systemsTitle": { "type": "string", "default": "Systems and data" },
+    "systems": { "type": "array", "required": true, "note": "{ id, name, initials?, account?, status?: 'connected' | 'error', scope: 'read' | 'draft' | 'act', summary: AgentAccessText, rules?: (string | field)[][], usage?: { value, label: AgentAccessText, meterLabel? } }[]. A field is { kind: 'currency', id, ariaLabel, value, currency?, min?, max?, changed? } | { kind: 'select', id, ariaLabel, value, options, changed? }. changed draws the primary dot and a hidden KitLabels edited word. A row with rules, usage or onRevoke opens in place." },
+    "searchLabel": { "type": "string", "default": "Find a system", "note": "Placeholder and name of the search Input; it filters rows by name and account." },
+    "defaultOpenId": { "type": "string", "required": false, "note": "Row open on first render. Left out, the first row with rules." },
+    "onScopeChange": { "type": "function", "required": false, "note": "(systemId, scope) => void. Without it the open row shows the scope as a word." },
+    "onFieldChange": { "type": "function", "required": false, "note": "(systemId, fieldId, value) => void. Set changed on the field yourself when the value differs from the last save." },
+    "onRevoke": { "type": "function", "required": false, "note": "(systemId) => void. Ghost danger Revoke in an open row." },
+    "activityTitle": { "type": "string", "default": "This week" },
+    "activityMeta": { "type": "string", "required": false, "note": "Card meta, e.g. \"18 actions · 1 blocked\"." },
+    "activity": { "type": "array", "required": false, "note": "{ id, text: AgentAccessText, detail?, time, state?: 'blocked' | 'waiting' }[]. A blocked or waiting row leads with a danger or warning Badge." },
+    "historyTitle": { "type": "string", "default": "Access history" },
+    "history": { "type": "array", "required": false, "note": "{ id, text, who, detail?, date }[] as a sm ListView with an Avatar for who." },
+    "unsavedCount": { "type": "number", "required": false, "note": "Left out, the fields marked changed are counted. The save card shows while it is above 0 and onSave is set." },
+    "unsavedDetail": { "type": "string", "required": false, "note": "Muted line naming the changes, e.g. \"Stripe: refunds up to $300 each (was $250)\"." },
+    "savedAt": { "type": "string", "required": false, "note": "Pre-formatted, e.g. \"02 Dec by Priya Shah\"; adds \"last saved …\"." },
+    "onSave": { "type": "function", "required": false, "note": "Save changes: the view's one solid primary." },
+    "onDiscard": { "type": "function", "required": false, "note": "Outline neutral Discard." },
+    "saving": { "type": "boolean", "default": false, "note": "Save shows its spinner and Discard is disabled." },
+    "saveLabel": { "type": "string", "default": "Save changes", "note": "Also names the save region." },
+    "discardLabel": { "type": "string", "default": "Discard" },
+    "loading": { "type": "boolean", "default": false }
+  },
+  "passthrough": { "root": "section", "ref": "section", "className": "root", "rest": "section" },
+  "layout": [
+    "head (agent row, h2 headline, meta; head actions on the right) over layout-split--primary: Systems and data beside a rail of This week over Access history; the save card full width at the foot",
+    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width it is one column: head, Systems and data, This week, Access history, save card",
+    "below --grid-breakpoint-sm (40rem) the head actions go under the headline, the column head goes, the scope sits beside the chevron and the plain words under the name; an open row puts Read / Draft / Act under the name and its rules full width",
+    "the save card under 30rem of its width: status on top, then Save changes over Discard, both full width"
+  ],
+  "tokens": ["text.fg", "text.fgMuted", "text.fgSubtle", "bg.subtle", "bg.surface", "border.divider", "status.success", "status.danger", "action.primary", "icon.warning", "radius.controlMd", "radius.pill", "type.size.heading5", "type.size.bodyMd", "type.size.bodySm", "type.size.caption", "type.weight.label", "type.weight.heading", "type.family.mono", "type.family.heading", "control.height.sm", "layout.gutter.md", "space.1", "space.2", "space.3", "space.4", "space.6", "grid.breakpoint.md", "grid.breakpoint.sm"],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "section aria-labelledby the h2 headline; place it inside the page's <main>",
+      "the column head row is aria-hidden; each row says its scope in words (a hidden \"Scope:\" before it) and the status dot's word is hidden text beside it",
+      "a row that opens has a ghost IconButton named \"{name} rules\" with aria-expanded and aria-controls; its region stays mounted and inert while closed and glides open (shared motion glide, fade)",
+      "every rule field is a kit control named by its ariaLabel; the changed dot is aria-hidden and the KitLabels edited word follows it as hidden text",
+      "the save card is role=region named by saveLabel; its status line is role=status, aria-live polite",
+      "Save changes is the one solid primary; Revoke all access and Revoke are ghost danger",
+      "motion only on live changes: a changed dot fades in, new activity rows rise in, a row glides open; the first load is still and nothing moves under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not rebuild AgentAccess from local cards and inputs; import the block",
+    "Only one solid primary: Save changes",
+    "Do not put steppers on the rule's CurrencyInput",
+    "Do not open a system row in a Drawer; it opens in place",
+    "Do not show a changed field by colour alone; keep the hidden word and the save card's words",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AgentAccess name=\"Collections agent\" badge=\"Active\" headline={headline} meta={meta} onRevokeAll={revokeAll} onAddConnection={connect} systems={systems} onScopeChange={setScope} onFieldChange={setField} onRevoke={revoke} activity={activity} history={history} unsavedDetail={detail} savedAt=\"02 Dec by Priya Shah\" onSave={save} onDiscard={discard} />"
+}
