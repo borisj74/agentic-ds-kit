@@ -16,6 +16,7 @@ import { EvalSuiteDemo } from "./EvalSuiteDemo";
 import { FailureClustersDemo } from "./FailureClustersDemo";
 import { AnomalyDetailDemo } from "./AnomalyDetailDemo";
 import { AskDataDemo } from "./AskDataDemo";
+import { InvoiceAdjustmentDemo } from "./InvoiceAdjustmentDemo";
 
 /** The live demo each block's preview frame renders, by docs slug. `example` picks a variant example. */
 export const BLOCK_DEMOS: Record<string, ComponentType<{ example?: string }>> = {
@@ -36,4 +37,5 @@ export const BLOCK_DEMOS: Record<string, ComponentType<{ example?: string }>> = 
   "failure-clusters": FailureClustersDemo,
   "anomaly-detail": AnomalyDetailDemo,
   "ask-data": AskDataDemo,
+  "invoice-adjustment": InvoiceAdjustmentDemo,
 };
