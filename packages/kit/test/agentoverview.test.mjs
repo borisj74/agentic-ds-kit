@@ -1,6 +1,6 @@
 /**
- * AgentOverview: agent status (icon plus word), Needs you, the All agents rows and filter, the
- * Since rail and the Timeline view. Runs against the built kit (dist):
+ * AgentOverview: agent status (icon plus word), Needs you, Triage (failed rows, the quiet line and
+ * the All agents panel with its filter), the Since rail and the Timeline view. Runs against the built kit (dist):
  * build first (npm run build -w agentic-ds-kit). CSS imports are stubbed so the block renders
  * on the server with react-dom/server.
  */
@@ -22,9 +22,9 @@ const NOW = Date.UTC(2026, 10, 12, 12, 0, 0);
 const SINCE = NOW - 2 * 60 * MINUTE;
 
 const agents = [
-  { id: "plan", name: "Planner" },
+  { id: "plan", name: "Planner", now: "split into 6 tickets" },
   { id: "code", name: "Coder" },
-  { id: "test", name: "Tester" },
+  { id: "test", name: "Tester", now: "stopped at 3 of 48 specs", cost: "$0.31", retryLabel: "Retry from 4" },
   { id: "docs", name: "Docs writer" },
 ];
 
@@ -101,17 +101,47 @@ describe("AgentOverview status and filter", () => {
     assert.deepEqual(logic.requestsFor(events).map((e) => e.id), ["e3", "e4"]);
   });
 
-  test("total spent only when every agent has a dollar cost", () => {
-    assert.equal(logic.totalSpent([{ id: "a", name: "A", cost: "$0.18" }, { id: "b", name: "B", cost: "$0.82" }]), "$1.00 spent");
-    assert.equal(logic.totalSpent([{ id: "a", name: "A", cost: "$0.18" }, { id: "b", name: "B" }]), undefined);
-  });
-
   test("the Since rail lists events since the last visit, newest first, with status words", () => {
     const rail = logic.railFor(agents, events, SINCE, NOW);
     assert.ok(!rail.some((e) => e.id === "old"));
     assert.equal(rail[0].id, "e4");
     assert.deepEqual(rail.find((e) => e.id === "e5").status, { label: "Failed", tone: "danger" });
     assert.equal(rail.find((e) => e.id === "e3").object, "Run 0042_drop_legacy.sql on staging?");
+  });
+
+  test("lead line counts by status and leaves zeros out", () => {
+    assert.equal(logic.leadLine(agents, events, SINCE), `Since ${logic.formatClock(SINCE)} · 2 needs you, 1 failed, 1 done`);
+    assert.equal(logic.leadLine([{ id: "q", name: "Q" }], [], SINCE), `Since ${logic.formatClock(SINCE)} · 1 agent`);
+  });
+
+  test("triage: failed rows with reason, time and cost; one quiet line for the rest", () => {
+    const { failed, quiet } = logic.triageFor(agents, events);
+    assert.deepEqual(failed, [
+      {
+        agentId: "test",
+        name: "Tester",
+        title: "Tester stopped at 3 of 48 specs",
+        detail: `3 of 48 specs failed · ${logic.formatClock(NOW - 25 * MINUTE)} · $0.31 so far`,
+        eventId: "e5",
+        retryLabel: "Retry from 4",
+      },
+    ]);
+    assert.deepEqual(quiet, { lead: { agentId: "plan", name: "Planner", status: "done", text: "done · split into 6 tickets" }, more: 0, running: 0 });
+    const bare = logic.triageFor([{ id: "t", name: "T", status: "failed" }], []);
+    assert.equal(bare.failed[0].title, "T failed");
+    assert.equal(bare.failed[0].eventId, undefined);
+    assert.deepEqual(bare.quiet, { lead: undefined, more: 0, running: 0 });
+  });
+
+  test("the rail keeps the latest N and counts the rest; 0 keeps all", () => {
+    const rail = logic.railFor(agents, events, SINCE, NOW);
+    assert.equal(rail.length, 5);
+    const capped = logic.capRail(rail, 3);
+    assert.deepEqual(capped.events.map((e) => e.id), rail.slice(0, 3).map((e) => e.id));
+    assert.equal(capped.earlier, 2);
+    assert.equal(logic.capRail(rail, 0).events.length, 5);
+    assert.equal(logic.railNote(3, 2), "Latest 3 · 2 earlier");
+    assert.equal(logic.railNote(1, 0), "1 event");
   });
 
   test("toAgentStatus maps the older words", () => {
@@ -122,40 +152,58 @@ describe("AgentOverview status and filter", () => {
 });
 
 describe("AgentOverview rendered", () => {
-  test("one filter radio group with counts in the names", () => {
-    const html = render();
-    assert.match(html, /role="radiogroup"[^>]*aria-label="Show agents"/);
-    for (const label of ["All 4", "Running 0", "Needs you 2", "Failed 1"]) assert.ok(html.includes(label), label);
-  });
-
-  test("Needs you: one ApprovalCard for the oldest request, the rest counted, announced politely", () => {
+  test("Needs you: one ApprovalCard with the mark in its eyebrow, the rest counted, announced politely", () => {
     const html = render();
     assert.ok(html.includes("Coder asks"));
     assert.ok(html.includes("Run 0042_drop_legacy.sql on staging?"));
+    assert.ok(html.includes(`<span>Coder · ${logic.formatClock(NOW - 6 * MINUTE)}</span></div>`), "who asks and when sit in the card eyebrow");
     assert.equal((html.match(/<span>Approve<\/span>/g) ?? []).length, 1, "the second request is counted, not shown as a card");
     assert.ok(html.includes("1 more request waiting"));
     assert.match(html, /aria-live="polite"[^>]*>2 requests need you/);
   });
 
-  test("status is an icon plus the word; one solid primary", () => {
-    const html = render({ onReview: () => {} });
-    assert.ok(html.includes('aria-label="Tester, Failed"'), "the word is in the row name");
-    assert.ok(html.includes(">Failed<"), "and visible");
-    assert.ok(html.includes(">Review<"));
-    assert.ok(html.includes(">Review Tester<"), "the button is named for its agent");
-    assert.ok(!html.includes(">Ask<"), "no running agent, no Ask");
+  test("triage: Failed heading with its count, Review and a labelled Retry only with onRetry", () => {
+    const plain = render({ onReview: () => {} });
+    assert.match(plain, />Failed <span[^>]*>1<\/span><\/h3>/);
+    assert.ok(plain.includes("Tester stopped at 3 of 48 specs"));
+    assert.ok(plain.includes(">Review Tester</span>"), "Review is named for its agent");
+    assert.ok(!plain.includes("Retry from 4"), "no onRetry, no Retry");
+    const retry = render({ onReview: () => {}, onRetry: () => {} });
+    assert.ok(retry.includes("Retry from 4"));
+    assert.ok(retry.includes(">Retry from 4 · Tester</span>"));
+  });
+
+  test("the quiet line names the latest settled agent and opens every agent", () => {
+    const html = render();
+    assert.ok(html.includes("Planner</span> done · split into 6 tickets"));
+    assert.ok(html.includes("0 running"));
+    assert.match(html, /aria-expanded="false"[^>]*>.*All 4 agents/s);
+    assert.ok(!html.includes('aria-label="Show agents"'), "the full list starts closed");
+  });
+
+  test("no failures: no Failed group", () => {
+    const html = render({ events: events.filter((e) => e.id !== "e5"), agents: agents.filter((a) => a.id !== "test") });
+    assert.ok(!html.includes(">Failed <"));
+  });
+
+  test("the Since rail shows the latest 3 and counts the rest; railLimit 0 shows all", () => {
+    assert.ok(render().includes("Latest 3 · 2 earlier"));
+    assert.ok(render({ railLimit: 0 }).includes("5 events"));
+  });
+
+  test("Timeline opens All agents: one filter radio group with counts, the lanes, the list for narrow blocks", () => {
+    const html = render({ defaultView: "timeline", onReview: () => {} });
+    assert.match(html, /role="radiogroup"[^>]*aria-label="Show agents"/);
+    for (const label of ["All 4", "Running 0", "Needs you 2", "Failed 1"]) assert.ok(html.includes(label), label);
+    assert.ok(html.includes("E2E checkout suite"));
+    assert.ok(html.includes('aria-label="Tester, Failed'), "status word in the row name");
+    assert.match(html, /aria-label="View"/);
   });
 
   test("the filter narrows the list", () => {
-    const failed = render({ filter: "failed" });
-    assert.ok(failed.includes('aria-label="Tester, Failed"'));
+    const failed = render({ filter: "failed", defaultView: "timeline" });
+    assert.ok(failed.includes('aria-label="Tester, Failed'));
     assert.ok(!failed.includes('aria-label="Planner'));
-  });
-
-  test("Timeline view renders the lanes; list stays for narrow blocks", () => {
-    const html = render({ defaultView: "timeline" });
-    assert.ok(html.includes("E2E checkout suite"));
-    assert.match(html, /aria-label="View"/);
   });
 
   test("New task shows only with onNewTask", () => {
@@ -178,4 +226,5 @@ describe("AgentOverview in the catalog (MCP)", () => {
     assert.equal(component.import, 'import { AgentOverview } from "agentic-ds-kit";');
     assert.deepEqual(component.variants.find((v) => v.prop === "filter").values, ["all", "running", "needs-you", "failed"]);
   });
+
 });

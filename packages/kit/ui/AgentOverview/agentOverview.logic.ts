@@ -72,24 +72,24 @@ export function requestsFor(events: AgentOverviewEvent[]): AgentOverviewEvent[] 
   return events.filter((event) => event.status === "waiting" && event.end === undefined).sort((a, b) => a.start - b.start);
 }
 
-/** "$1.00 spent" when every agent has a dollar cost; else undefined. */
-export function totalSpent(agents: AgentOverviewAgent[]): string | undefined {
-  if (!agents.length) return undefined;
-  let cents = 0;
-  for (const agent of agents) {
-    const match = agent.cost?.trim().match(/^\$(\d[\d,]*(?:\.\d+)?)$/);
-    if (!match) return undefined;
-    cents += Math.round(Number(match[1].replace(/,/g, "")) * 100);
-  }
-  return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} spent`;
+/** Lead line: "Since 08:30 · 1 needs you, 2 failed, 1 done". Zero counts are left out. */
+export function leadLine(agents: AgentOverviewAgent[], events: AgentOverviewEvent[], since: number): string {
+  const statuses = agents.map((agent) => statusOf(agent, events));
+  const count = (status: AgentStatus) => statuses.filter((item) => item === status).length;
+  const parts = LEAD_ORDER.map((status) => [count(status), LEAD_WORD[status]] as const)
+    .filter(([n]) => n > 0)
+    .map(([n, word]) => `${n} ${word}`);
+  const tally = parts.length ? parts.join(", ") : `${agents.length} ${agents.length === 1 ? "agent" : "agents"}`;
+  return `Since ${formatClock(since)} · ${tally}`;
 }
 
-/** Lead line: "Since 07:30 · 4 agents, $1.00 spent". */
-export function leadLine(agents: AgentOverviewAgent[], since: number): string {
-  const count = `${agents.length} ${agents.length === 1 ? "agent" : "agents"}`;
-  const spent = totalSpent(agents);
-  return `Since ${formatClock(since)} · ${spent ? `${count}, ${spent}` : count}`;
-}
+const LEAD_ORDER: AgentStatus[] = ["needs-you", "failed", "running", "done"];
+const LEAD_WORD: Partial<Record<AgentStatus, string>> = {
+  "needs-you": "needs you",
+  failed: "failed",
+  running: "running",
+  done: "done",
+};
 
 /** What a row says after the status word when the agent has no `now` line. */
 function fallbackNow(status: AgentStatus, openRequestAgent: boolean): string | undefined {
@@ -190,4 +190,91 @@ export function lanesFor(
   const kept = agents.filter((agent) => matchesFilter(statusOf(agent, events), filter));
   const ids = new Set(kept.map((agent) => agent.id));
   return { agents: kept, tasks: events.filter((event) => ids.has(event.agentId)) };
+}
+
+/** The latest event of an agent with this status, by when it ended (or started). */
+function latestWith(agentId: string, events: AgentOverviewEvent[], status: AgentOverviewEvent["status"]) {
+  let latest: AgentOverviewEvent | undefined;
+  for (const event of events) {
+    if (event.agentId !== agentId || event.status !== status) continue;
+    if (!latest || (event.end ?? event.start) >= (latest.end ?? latest.start)) latest = event;
+  }
+  return latest;
+}
+
+/** One failed agent in the Triage card: what stopped, why and when, and its next steps. */
+export interface AgentOverviewFailedRow {
+  agentId: string;
+  name: string;
+  /** "Tax checker stopped at 3 of 44 invoices": the name, then the agent's `now` line. */
+  title: string;
+  /** "Rate lookup timed out · 10:38 · $0.31 so far". */
+  detail: string;
+  /** The failed event Retry is for. */
+  eventId?: string;
+  retryLabel?: string;
+}
+
+/** The one quiet line under the failures: the latest settled agent, how many more, how many run. */
+export interface AgentOverviewQuiet {
+  lead?: { agentId: string; name: string; status: AgentStatus; text: string };
+  more: number;
+  running: number;
+}
+
+/**
+ * Triage: failed agents first (each with its reason and time), then one quiet line for the rest.
+ * Agents that need you are left out of both: the Needs you card has them.
+ */
+export function triageFor(
+  agents: AgentOverviewAgent[],
+  events: AgentOverviewEvent[],
+): { failed: AgentOverviewFailedRow[]; quiet: AgentOverviewQuiet } {
+  const withStatus = agents.map((agent) => ({ agent, status: statusOf(agent, events) }));
+  const failed = withStatus
+    .filter(({ status }) => status === "failed")
+    .map(({ agent }): AgentOverviewFailedRow => {
+      const event = latestWith(agent.id, events, "failed");
+      const when = event ? formatClock(event.end ?? event.start) : undefined;
+      const reason = event?.summary?.[0] ?? event?.title;
+      return {
+        agentId: agent.id,
+        name: agent.name,
+        title: agent.now ? `${agent.name} ${agent.now}` : `${agent.name} failed`,
+        detail: [reason, when, agent.cost ? `${agent.cost} so far` : undefined].filter(Boolean).join(" · "),
+        eventId: event?.id,
+        retryLabel: agent.retryLabel,
+      };
+    });
+  const rest = withStatus.filter(({ status }) => status !== "failed" && status !== "needs-you");
+  const settledAt = (agentId: string) => {
+    const event = latestWith(agentId, events, "done");
+    return event ? (event.end ?? event.start) : -Infinity;
+  };
+  const done = rest.filter(({ status }) => status === "done").sort((a, b) => settledAt(b.agent.id) - settledAt(a.agent.id));
+  const pick = done[0] ?? rest.find(({ status }) => status === "running") ?? rest[0];
+  const lead = pick
+    ? {
+        agentId: pick.agent.id,
+        name: pick.agent.name,
+        status: pick.status,
+        text: [AGENT_STATUS_WORD[pick.status].toLowerCase(), pick.agent.now].filter(Boolean).join(" · "),
+      }
+    : undefined;
+  return {
+    failed,
+    quiet: { lead, more: Math.max(0, rest.length - 1), running: withStatus.filter(({ status }) => status === "running").length },
+  };
+}
+
+/** The Since rail capped to the latest `limit` events (0 shows all), and how many were left out. */
+export function capRail(rail: ActivityEvent[], limit: number): { events: ActivityEvent[]; earlier: number } {
+  if (limit <= 0 || rail.length <= limit) return { events: rail, earlier: 0 };
+  return { events: rail.slice(0, limit), earlier: rail.length - limit };
+}
+
+/** Line under the rail title: "Latest 3 · 4 earlier", or how many events when none are left out. */
+export function railNote(shown: number, earlier: number): string {
+  if (earlier > 0) return `Latest ${shown} · ${earlier} earlier`;
+  return `${shown} ${shown === 1 ? "event" : "events"}`;
 }

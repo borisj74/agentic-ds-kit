@@ -10032,6 +10032,11 @@
         "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
       ],
       "props": {
+        "eyebrow": {
+          "type": "slot",
+          "required": false,
+          "note": "Default variant only: one short line above the title naming who asks and when, e.g. a status mark and \"Invoice reconciler · 10:41\". Left out, the card starts at the title."
+        },
         "title": {
           "type": "string",
           "required": true,
@@ -14877,11 +14882,11 @@
     {
       "id": "agentoverview",
       "group": "component",
-      "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard, the rest counted), All agents (an icon-and-word status, one fact, cost and one action per row, under one filter) and a Since rail of what happened after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
+      "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard with a caution edge and the Needs you mark inside, the rest counted), a Triage card (failed agents first, each with its reason, Review and an optional labelled Retry, then one quiet line for the rest and every agent one click away under one filter) and a Since rail of the latest events after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
       "useWhen": [
         "the first screen of an agent workspace",
         "come back after a while and see what changed and what needs you",
-        "approve the open request, review a failed agent or ask a running one from one place"
+        "approve the open request, review or retry a failed agent or ask a running one from one place"
       ],
       "doNotUseWhen": [
         "one run in detail — RunDetail",
@@ -14900,12 +14905,12 @@
         "agents": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, model?, icon?, status?, now?, cost?, subAgents? }[]. status is AgentStatus (queued | running | needs-you | paused | done | failed; older waiting and approval map to needs-you, idle to queued); default from the agent's latest event. now is one line on what it is doing. cost like \"$0.42\"; when every agent has one the lead line adds the total spent. subAgents { id, name, status, elapsed?, cost? }[] are counted on the row."
+          "note": "{ id, name, model?, icon?, status?, now?, cost?, subAgents?, retryLabel? }[]. status is AgentStatus (queued | running | needs-you | paused | done | failed; older waiting and approval map to needs-you, idle to queued); default from the agent's latest event. now is one line on what it is doing; a failed agent's Triage row reads its name then now (\"Tax checker\" + \"stopped at 3 of 44 invoices\"). cost like \"$0.42\". subAgents { id, name, status, elapsed?, cost? }[] are counted on the row. retryLabel (\"Retry from 4\") adds a labelled Retry to the agent's failed row; it calls onRetry with the agent's latest failed event."
         },
         "events": {
           "type": "array",
           "required": true,
-          "note": "AgentLanes tasks plus action? (ApprovalCard action) and risk?: { id, agentId, title, status: \"done\" | \"running\" | \"waiting\" | \"failed\", start, end?, ask?, summary?, handoffTo?, action?, risk? }[]. Open waiting events fill Needs you, oldest first; events since `since` fill the Since rail."
+          "note": "AgentLanes tasks plus action? (ApprovalCard action) and risk?: { id, agentId, title, status: \"done\" | \"running\" | \"waiting\" | \"failed\", start, end?, ask?, summary?, handoffTo?, action?, risk? }[]. Open waiting events fill Needs you, oldest first; a failed event's summary[0] is the reason on its Triage row; events since `since` fill the Since rail."
         },
         "since": {
           "type": "number",
@@ -14926,7 +14931,7 @@
             "failed"
           ],
           "required": false,
-          "note": "Controlled filter for the All agents list and the Timeline lanes, by agent status."
+          "note": "Controlled filter for the All agents list (opened from the Triage card) and the Timeline lanes, by agent status."
         },
         "defaultFilter": {
           "type": "enum",
@@ -14980,22 +14985,27 @@
         "onRetry": {
           "type": "function",
           "required": false,
-          "note": "(eventId) => void. Kept for older apps; the row action for a failed agent is Review (onReview)."
+          "note": "(eventId) => void. Retry on a failed agent's Triage row, shown when that agent has retryLabel; gets its latest failed event."
         },
         "onReview": {
           "type": "function",
           "required": false,
-          "note": "(agentId) => void. Review on a failed agent's row."
+          "note": "(agentId) => void. Review on a failed agent's Triage row and in the All agents list."
         },
         "onAsk": {
           "type": "function",
           "required": false,
-          "note": "(agentId) => void. Ask on a running agent's row."
+          "note": "(agentId) => void. Ask on a running agent's row in the All agents list."
         },
         "onNewTask": {
           "type": "function",
           "required": false,
           "note": "() => void. New task in the header: open TaskBrief."
+        },
+        "railLimit": {
+          "type": "number",
+          "default": 3,
+          "note": "How many of the latest events the Since rail lists; the rest are counted (\"Latest 3 · 4 earlier\"). 0 lists all."
         },
         "title": {
           "type": "string",
