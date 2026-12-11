@@ -124,6 +124,8 @@ export interface KitLabels {
   /** Chat: the chip above the composer when a plan waiting for approval is scrolled out of view. */
   chatPlanWaiting: string;
   chatWorking: string;
+  /** Chat: the composer placeholder once the thread has messages (the placeholder prop still wins). */
+  chatFollowupPlaceholder: string;
   /** Chat: the collapsed step row on an answer, like "3 steps · 2.4s". */
   chatSteps: (count: number, duration?: string) => string;
   /** Chat composer: the attach button, the drop zone, and the spoken notice when an upload fails. */
@@ -457,6 +459,7 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   chatStop: "Stop",
   chatPlanWaiting: "Plan waiting for approval",
   chatWorking: "Working…",
+  chatFollowupPlaceholder: "Ask a follow-up",
   chatSteps: (count, duration) => `${count} ${count === 1 ? "step" : "steps"}${duration ? ` · ${duration}` : ""}`,
   composerAttach: "Attach files",
   composerDrop: "Drop files to attach",
