@@ -108,3 +108,72 @@
 .calls > * {
   width: 100%;
 }
+
+/* calls="inline": the ApprovalCard, the monitor's header row and the trail on the left; the tree and
+   Ask on the right. Side by side, both columns end together and Ask takes the rest of the height. */
+.inline .split {
+  align-items: stretch;
+}
+
+.inline .side {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The tree keeps its own height; only Ask grows into what is left. */
+.inline .side > * {
+  flex: none;
+}
+
+.inline .side > .ask {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.inline .side > .ask > * {
+  flex: 1 1 auto;
+}
+
+/* A step's tool call opens in place under its trail row. */
+.inlineCall {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A recovered step: the passing retry, one line under the failed call. */
+.passed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline: var(--space-3);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+}
+
+.passedIcon {
+  flex-shrink: 0;
+  color: var(--icon-success);
+}
+
+.passedWord {
+  font-weight: var(--type-weight-label);
+  color: var(--status-success-text);
+}
+
+.passedMeta {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Stacked (below 64rem, --grid-breakpoint-md), Ask keeps its own height at the end. */
+@container rundetail (max-width: 64rem) {
+  .inline .side > .ask {
+    flex: none;
+  }
+}

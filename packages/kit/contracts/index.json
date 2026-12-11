@@ -1290,13 +1290,13 @@
   {
     "id": "rundetail",
     "kind": "block",
-    "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
+    "intent": "Block: one agent run in detail. By default (calls=\"inline\") the run reads as a log: a standalone compact ApprovalCard on top while the run waits, the AgentMonitor header row (clock, cost so far, status), then AgentTrail \"Steps\" where the selected step opens its ToolCallCard in place and a failed step whose retry passed folds into one recovered row; AgentTree (who started whom) and an Ask panel (kit Chat) sit beside it. One selected step drives the tree and trail. calls=\"selected\" keeps the full AgentMonitor (step strip, pending approval) over the selected step's ToolCallCard; calls=\"all\" is the one-row bar with every started step's ToolCallCard. trace renders TraceWaterfall compact.",
     "group": "component",
     "path": "contracts/rundetail.json",
     "status": "stable",
     "level": "block",
     "category": "Agents",
-    "summary": "One agent run on one screen: clock and cost, every step, who started whom, the selected step's tool call, and Ask."
+    "summary": "One agent run on one screen: the decision on top, clock and cost, every step with its tool call in place, who started whom, and Ask."
   },
   {
     "id": "workboard",
