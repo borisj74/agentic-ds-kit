@@ -49,6 +49,22 @@ export interface LineChartAnnotation {
   series?: number;
 }
 
+/**
+ * A filled band between two series where the first runs above the second, like the gain on the
+ * previous period. Fills only where `upper` is above `lower`.
+ */
+export interface LineChartFillBetween {
+  /** Position in `series` of the line on top, e.g. this period. */
+  upper: number;
+  /** Position in `series` of the line below, e.g. the dashed previous period. */
+  lower: number;
+  /** Legend and table text, e.g. "Gain on prior". */
+  label: string;
+}
+
+/** Where annotations go: `pins` (default) always draws stems and chips; `auto` lists them under the chart when it is narrow. */
+export type LineChartAnnotationLayout = "pins" | "auto";
+
 /** Which points past the reference line get the accent dot. */
 export type LineChartReferenceHighlight = "above" | "below";
 
@@ -83,6 +99,12 @@ export interface LineChartProps extends Omit<ComponentPropsWithoutRef<"figure">,
   /** A dashed horizontal line at `value` with its label; the value axis widens to include it. */
   referenceLine?: LineChartReference;
   title?: string;
+  /**
+   * The chart's point in one line, set large between `title` and `description`, like "Up $5.3k on
+   * the prior 30 days". A node can tint part of it with a kit text colour. With it the legend sits
+   * beside the Table toggle, and on its own row when the chart is narrow.
+   */
+  finding?: ReactNode;
   description?: string;
   variant?: LineChartVariant;
   /**
@@ -117,8 +139,14 @@ export interface LineChartProps extends Omit<ComponentPropsWithoutRef<"figure">,
   missing?: LineChartMissing;
   /** A shaded stretch of the x axis behind the lines, like the days past a budget. */
   xBand?: LineChartXBand;
+  /** More shaded stretches, drawn with `xBand`, like each weekend on a day axis. */
+  xBands?: LineChartXBand[];
+  /** Fill between two series where the upper one is above, like the gain on the prior period. Not with stack. */
+  fillBetween?: LineChartFillBetween;
   /** Pins on single points, like spikes, each with a stem and a chip. Read in that point's name. */
   annotations?: LineChartAnnotation[];
+  /** `auto` lists the annotations under the plot (date, label, value) below 40rem of chart width and keeps only their rings. Default `pins`. */
+  annotationLayout?: LineChartAnnotationLayout;
   /** Lines draw in and area fills fade in after when the chart first appears. Off under reduced motion. Default false. */
   animate?: boolean;
   className?: string;

@@ -342,3 +342,71 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* Finding layout (LineChart finding): the figure is its own container so the header follows the
+   chart's width, not the viewport's. */
+.lead {
+  container: chartframe / inline-size;
+}
+
+.leadHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "title legend actions"
+    "finding finding finding"
+    "description description description";
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  min-width: 0;
+}
+
+.leadTitle {
+  grid-area: title;
+  color: var(--text-secondary);
+}
+
+.leadActions {
+  grid-area: actions;
+  justify-self: end;
+}
+
+.leadLegend {
+  grid-area: legend;
+  min-width: 0;
+}
+
+.finding {
+  grid-area: finding;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-xl);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-xl);
+  letter-spacing: var(--type-tracking-heading-5);
+  color: var(--text-primary);
+}
+
+.leadDescription {
+  grid-area: description;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+/* Below --grid-breakpoint-sm (40rem; container queries cannot read var()) the legend takes its own
+   row under the description; the Table toggle stays beside the title. */
+@container chartframe (max-width: 40rem) {
+  .leadHeader {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title actions"
+      "finding finding"
+      "description description"
+      "legend legend";
+  }
+
+  .leadLegend {
+    padding-block-start: var(--space-2);
+  }
+}

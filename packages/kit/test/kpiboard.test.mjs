@@ -70,6 +70,7 @@ let renderToStaticMarkup;
 let KpiBoard;
 let Scoreboard;
 let SegmentedControl;
+let LineChart;
 
 before(async () => {
   logic = await import("../dist/ui/KpiBoard/kpiBoard.logic.js");
@@ -78,6 +79,7 @@ before(async () => {
   ({ KpiBoard } = await import("../dist/ui/KpiBoard/KpiBoard.js"));
   ({ Scoreboard } = await import("../dist/ui/Scoreboard/Scoreboard.js"));
   ({ SegmentedControl } = await import("../dist/ui/SegmentedControl/SegmentedControl.js"));
+  ({ LineChart } = await import("../dist/ui/LineChart/LineChart.js"));
 });
 
 const base = { metrics, series, rows, ranges };
@@ -186,6 +188,100 @@ describe("KpiBoard rendered", () => {
     assert.ok(html.includes("Signups · 30 days"));
     assert.ok(html.includes("Top sources · 30 days") && html.includes("Search"));
     assert.ok(!html.includes("Northwind"));
+  });
+});
+
+describe("KpiBoard lead and drivers (opt-in)", () => {
+  const lead = metrics.map((m) =>
+    m.id === "revenue"
+      ? {
+          ...m,
+          icon: "CreditCard",
+          sparklineVariant: "area",
+          sparklineTone: "trend",
+          rowsSubtitle: "Change in revenue per customer",
+          chart: {
+            "30d": {
+              finding: "Up $5.3k on the prior 30 days",
+              why: "Two customers brought half of it.",
+              prior: [9, 11],
+              annotations: [{ index: 1, label: "Northwind added seats", value: "+$1.5k" }],
+              xBands: [{ from: 0, to: 0 }],
+            },
+          },
+          breakdown: {
+            "30d": { title: "Revenue by plan", description: "Enterprise brings 44% of revenue", data: [{ label: "Enterprise", value: 21400 }, { label: "Pro", value: 9100 }] },
+          },
+        }
+      : m,
+  );
+
+  test("cards: an icon on a tinted tile and, with sparklineVariant, the metric's own series, smooth with an end dot", () => {
+    const [revenue, signups] = logic.cardsFor(lead, ranges[1], "revenue", series);
+    assert.equal(revenue.icon, "CreditCard");
+    assert.equal(revenue.iconAppearance, "tinted");
+    assert.deepEqual(revenue.sparkline, [10, 12]);
+    assert.equal(revenue.sparklineVariant, "area");
+    assert.equal(revenue.sparklineTone, "trend");
+    assert.equal(revenue.sparklineCurve, "smooth");
+    assert.equal(revenue.sparklineMarker, true);
+    assert.equal(revenue.deltaAppearance, "badge");
+    // Without the opt-in a card keeps today's look.
+    assert.equal(signups.icon, undefined);
+    assert.equal(signups.sparkline, undefined);
+  });
+
+  test("chartFor, breakdownFor and threeLabels", () => {
+    assert.equal(logic.chartFor(lead[0], "30d").why, "Two customers brought half of it.");
+    assert.equal(logic.chartFor(lead[0], "7d"), undefined);
+    assert.equal(logic.breakdownFor(lead[0], "30d").title, "Revenue by plan");
+    assert.equal(logic.breakdownFor({ ...lead[0], breakdown: { "30d": { title: "Empty", data: [] } } }, "30d"), undefined);
+    const format = logic.threeLabels(30);
+    const shown = Array.from({ length: 30 }, (_, i) => format(`d${i}`, i)).filter(Boolean);
+    assert.deepEqual(shown, ["d0", "d15", "d29"]);
+  });
+
+  test("the chart leads with the finding and why, against a dashed prior with the gain filled", () => {
+    const html = render({ metrics: lead, range: "30d" });
+    assert.ok(html.includes("Up $5.3k on the prior 30 days"));
+    assert.ok(html.includes("Two customers brought half of it."));
+    assert.ok(html.includes("This period") && html.includes("Prior 30 days") && html.includes("Gain on prior"));
+  });
+
+  test("the table sits in a Card with its subtitle; the breakdown card sits beside it", () => {
+    const html = render({ metrics: lead, range: "30d" });
+    assert.ok(html.includes("Change in revenue per customer"));
+    assert.ok(html.includes("Revenue by plan") && html.includes("Enterprise brings 44% of revenue"));
+    assert.ok(html.includes("layout-split"));
+  });
+
+  test("spacedLabels: about five labels plus the ends on a wide axis; short axes keep all", () => {
+    const shown = (count) => {
+      const format = logic.spacedLabels(count);
+      return Array.from({ length: count }, (_, i) => (format ? format(String(i), i) : String(i))).filter(Boolean).map(Number);
+    };
+    assert.deepEqual(shown(30), [0, 6, 12, 18, 24, 29]);
+    assert.deepEqual(shown(13), [0, 3, 6, 9, 12]);
+    assert.deepEqual(shown(7), [0, 1, 2, 3, 4, 5, 6]);
+    // A spaced label right before the last one is dropped.
+    assert.deepEqual(shown(21), [0, 4, 8, 12, 16, 20]);
+    assert.deepEqual(shown(22), [0, 4, 8, 12, 16, 21]);
+  });
+
+  test("the chart animates, is keyed by metric and range (so switching replays it) and takes the caller's end tag", () => {
+    const withTag = lead.map((m) => (m.id === "revenue" ? { ...m, chart: { "30d": { ...m.chart["30d"], endTag: "W2 · $12" } } } : m));
+    const chart = find(tree({ metrics: withTag, range: "30d" }), LineChart);
+    assert.equal(chart.props.animate, true);
+    assert.equal(chart.key, "revenue:30d");
+    assert.equal(chart.props.series[0].endTag, "W2 · $12");
+    const other = find(tree({ metrics: withTag, range: "7d", selectedMetric: "signups" }), LineChart);
+    assert.equal(other.key, "signups:7d");
+  });
+
+  test("without a breakdown the table takes the full width; without a prior the chart stays an area", () => {
+    const html = render({ range: "30d" });
+    assert.ok(!html.includes("layout-split"));
+    assert.ok(!html.includes("Gain on prior"));
   });
 });
 

@@ -390,3 +390,12 @@
 .emptyCell:hover {
   background-color: var(--surface-card);
 }
+
+/* Column hideBelow="sm": gone below 30rem of table width, half of --grid-breakpoint-md (32rem) less a
+   gutter, so a table in one half of a two-up split stays whole and a phone-width table drops the
+   column (container queries cannot read var()). Header and cells go together, so columns stay aligned. */
+@container datatable (max-width: 30rem) {
+  .hideSm {
+    display: none;
+  }
+}

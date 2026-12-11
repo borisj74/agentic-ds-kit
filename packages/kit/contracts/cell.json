@@ -40,13 +40,14 @@
         "avatarGroup",
         "select",
         "progress",
+        "change",
         "rating",
         "actions",
         "actionIcons",
         "actionMenu"
       ],
       "default": "text",
-      "note": "trendPositive and trendNegative render a kit Delta (direction up or down, value from label or value, default success or danger tone); put the sign in the value, e.g. +$600 or −$90. With text false they show the arrow only and the cell aria-label says Up or Down and the value."
+      "note": "trendPositive and trendNegative render a kit Delta (direction up or down, value from label or value, default success or danger tone); put the sign in the value, e.g. +$600 or −$90. With text false they show the arrow only and the cell aria-label says Up or Down and the value. change shows the signed label (e.g. +$1,501 or −$247) in success or danger text, then a short kit Progress bar (brand up, danger down) sized by value, the signed share −100 to 100 of the column's largest change; it is read as \"Up $1,501\" or \"Down $247\" and the sign and bar are aria-hidden. It stacks text over bar below 30rem of DataTable width."
     },
     "size": {
       "type": "enum",
@@ -71,6 +72,11 @@
       "type": "string",
       "required": false,
       "note": "Text shown when text is true. For type=text this is the content."
+    },
+    "meta": {
+      "type": "string",
+      "required": false,
+      "note": "type text only: a second, muted line under the label, like \"Enterprise · +18%\". Other types ignore it."
     },
     "name": {
       "type": "string",
@@ -139,7 +145,7 @@
     "value": {
       "type": "string | number",
       "required": false,
-      "note": "Trend number, progress 0-100, rating 0-5, or select value."
+      "note": "Trend number, progress 0-100, change share −100 to 100 (sign gives Up or Down), rating 0-5, or select value."
     },
     "checked": {
       "type": "boolean",

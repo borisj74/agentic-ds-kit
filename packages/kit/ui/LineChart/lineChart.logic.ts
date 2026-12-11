@@ -1,5 +1,6 @@
 import { formatValue, type ChartSeries } from "../shared/chartMath";
 import type { LineChartStack } from "./LineChart.types";
+import { linearPath, smoothPath } from "../shared/curve";
 
 /** One series as a band: where it starts (`lower`) and ends (`upper`) at each label, in axis units. */
 export interface StackLayer {
@@ -149,4 +150,27 @@ export function pinLevels(boxes: readonly PinBox[], gap: number): number[] {
     levels[box.index] = level;
   }
   return levels;
+}
+
+/**
+ * fillBetween geometry: the area under `upper` down to the floor, and a clip of the region above
+ * `lower` up to the top. Their overlap is exactly where upper runs above lower.
+ */
+export function betweenPaths(
+  upper: { x: number; y: number }[],
+  lower: { x: number; y: number }[],
+  top: number,
+  bottom: number,
+  curve: "smooth" | "linear",
+): { area: string; clip: string } | null {
+  if (upper.length < 2 || lower.length < 2) return null;
+  const draw = (points: { x: number; y: number }[]) => (curve === "linear" ? linearPath(points) : smoothPath(points));
+  const upperFirst = upper[0];
+  const upperLast = upper[upper.length - 1];
+  const lowerFirst = lower[0];
+  const lowerLast = lower[lower.length - 1];
+  return {
+    area: `${draw(upper)} L ${upperLast.x} ${bottom} L ${upperFirst.x} ${bottom} Z`,
+    clip: `${draw(lower)} L ${lowerLast.x} ${top} L ${lowerFirst.x} ${top} Z`,
+  };
 }

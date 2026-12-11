@@ -324,7 +324,7 @@ export function DataTable({
   }
 
   function columnClass(column: DataTableColumn): string {
-    const wrap = column.wrap ? ` ${styles.wrap}` : "";
+    const wrap = `${column.wrap ? ` ${styles.wrap}` : ""}${column.hideBelow === "sm" ? ` ${styles.hideSm}` : ""}`;
     if (column.type === "number") return ` ${styles.numeric}${wrap}`;
     if (isActionColumn(column, rows)) return ` ${styles.actionCell}${wrap}`;
     return wrap;
@@ -534,7 +534,7 @@ export function DataTable({
                 <tr key={rowIndex} className={styles.tr}>
                   {selectable ? <td className={`${styles.td} ${styles.checkCell}`} /> : null}
                   {visibleColumns.map((column, columnIndex) => (
-                    <td key={column.key} className={styles.td}>
+                    <td key={column.key} className={`${styles.td}${column.hideBelow === "sm" ? ` ${styles.hideSm}` : ""}`}>
                       <Skeleton width={columnIndex === 0 ? "8rem" : "4rem"} label={rowIndex === 0 && columnIndex === 0 ? "Loading" : ""} />
                     </td>
                   ))}

@@ -5,7 +5,7 @@
   "summary": "Pick a KPI to chart it and list its top rows, with one range for all.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI, a DataTable of the top rows behind it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
+  "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI (led by its finding, against a dashed prior period, when given), a DataTable of the top rows behind it with an optional breakdown BarList beside it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
   "useWhen": [
     "the first row of an analytics or reporting dashboard",
     "compare a few KPIs and drill into one without leaving the page",
@@ -18,6 +18,8 @@
     "more than six KPIs: a Scoreboard (it wraps) and a separate chart"
   ],
   "contains": [
+    "barlist",
+    "card",
     "datatable",
     "linechart",
     "scoreboard",
@@ -28,7 +30,7 @@
     "metrics": {
       "type": "array",
       "required": true,
-      "note": "3\u20136 of { id, label, goodWhen?, values: Record<range, { value, delta?, trend?, deltaTone?, hint? }>, columns: DataTableColumn[], rowsTitle?, rankBy? }. Values are pre-formatted strings; a range with no entry shows a dash. goodWhen (up for MRR, down for overdue or churn) makes the delta read Better or Worse. hint is the muted text after the delta, e.g. \"vs Oct\"; default \"last <range label>\"."
+      "note": "3\u20136 of { id, label, goodWhen?, values: Record<range, { value, delta?, trend?, deltaTone?, hint? }>, columns: DataTableColumn[], rowsTitle?, rowsSubtitle?, rankBy?, icon?, sparklineVariant?, sparklineTone?, chart?, breakdown? }. Values are pre-formatted strings; a range with no entry shows a dash. goodWhen (up for MRR, down for overdue or churn) makes the delta read Better or Worse; pass deltaTone success for a green Better. hint is the muted text after the delta, e.g. \"vs prior 30 days\"; default \"last <range label>\". icon is a Lucide name on a tinted tile. sparklineVariant (plain or area) draws the metric's series for the range on its card, smooth with a dot on the latest point; sparklineTone chart (default) or trend. chart[range] is { finding?, why?, prior?: number[], annotations?, xBands?, endTag? }: finding (a string or a node) heads the chart and why sits under it; prior, one value per label, draws a dashed \"Prior <range>\" line under \"This period\" with the gain filled as \"Gain on prior\" and an end tag on the latest point (endTag, formatted by the caller, e.g. \"12 Nov \u00b7 $1,970\"; default \"<label> \u00b7 <value>\"); annotations pin the points that moved it (a list under the chart when narrow); xBands shade stretches such as weekends. rowsSubtitle is the line under the table heading. breakdown[range] is { title, description?, data: BarListDatum[], valueFormatter?, goodWhen? }, a BarList card (scale total) beside the table; without it the table takes the full width."
     },
     "series": {
       "type": "object",
@@ -99,8 +101,9 @@
   "layout": [
     "top: heading beside the range SegmentedControl",
     "then the selectable Scoreboard of KPIs: appearance cards; below --grid-breakpoint-sm (40rem) of block width it turns divided and four go two by two; five or six wrap",
-    "then the LineChart beside the DataTable, in layout-split--primary",
-    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width the table stacks under the chart"
+    "then the LineChart of the picked KPI, full width: title, then the finding and why when given, legend beside the Table toggle (its own row when narrow); wider, about five evenly spaced axis labels plus the first and last; below 40rem the axis keeps three labels and the pins list under the chart; the chart reveals left to right on mount and on every metric or range change (keyed), off under prefers-reduced-motion",
+    "then a Card (flush) with the DataTable of top rows, beside a Card with the breakdown BarList in layout-split; without a breakdown the table card is full width",
+    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width the breakdown card stacks under the table"
   ],
   "tokens": [
     "text.fg",
@@ -122,9 +125,10 @@
       "the KPI strip is Scoreboard selectable: a radiogroup named \"<title>, pick one to chart\", each card role radio with aria-checked, roving tabindex, arrow keys move and check",
       "the checked card shows a Charted badge and its name includes it",
       "each delta reads Better or Worse with its signed value when goodWhen is set; icons are aria-hidden and colour is never the only signal",
-      "the chart title and the table caption name the metric and the range",
+      "the chart title and the table's name (its Card title and the range) name the metric and the range; the breakdown BarList is named by its title and the range",
+      "the finding and why describe the chart; the prior, the gain and the pins are read in each point's name and the chart table",
       "the LineChart keeps its table view; the DataTable keeps its caption and scroll region",
-      "no motion of its own; the parts' motion is transform and opacity and off under prefers-reduced-motion"
+      "the chart reveal (LineChart animate) is a transform on a clip and replays on a metric or range change; the parts' motion is transform and opacity and off under prefers-reduced-motion"
     ]
   },
   "doNot": [
