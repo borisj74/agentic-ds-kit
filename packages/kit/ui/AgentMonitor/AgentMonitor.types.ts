@@ -65,6 +65,12 @@ export interface AgentMonitorProps extends Omit<ComponentPropsWithoutRef<"sectio
   /** Failed: why, e.g. "3 tests failed in invoice.test.ts · exit code 1". */
   error?: string;
   collapsed?: boolean;
+  /**
+   * Header only: name over meta, the clock, "cost so far" and the status, with the run actions
+   * (Pause / Stop run, Cancel run / Resume) on a row below. No headline, strip, detail panel or
+   * pendingAction. Wins over collapsed. Default false. RunDetail calls="inline" uses it.
+   */
+  headerOnly?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   onStart?: () => void;
   onPause?: () => void;

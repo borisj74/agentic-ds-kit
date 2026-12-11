@@ -348,8 +348,20 @@
 }
 
 
+/* Row outlines (waiting, selected) paint on an overlay above the connector svg, so a line never
+   crosses a ring; the lines still sit over row fills, which keeps branches visible on tinted rows. */
+.row::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-width-thin) * -1);
+  z-index: 2;
+  border: var(--border-width-thin) solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* Waiting: a dashed caution outline on the surface, so the row reads as "your turn" without a fill. */
-.flagged.waiting {
+.flagged.waiting::after {
   border-style: dashed;
   border-color: var(--status-warning);
 }
@@ -418,6 +430,45 @@
   }
 }
 
+/* Phone width (Paper UZV-0): no time lane, and rows without fold controls drop the empty chevron
+   slot, so names, status and cost all fit. A viewport query, so a narrow desktop side column keeps
+   its time lane (Paper S27-0). 40rem is --grid-breakpoint-sm; media queries cannot read var(). */
+@media (max-width: 40rem) {
+  .row,
+  .columns,
+  .group,
+  .skeletonRow {
+    --tree-indent: var(--space-4);
+    --tree-gap: var(--space-1);
+  }
+
+  .columns {
+    grid-template-columns: var(--tree-status) var(--tree-cost);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--tree-status) var(--tree-cost);
+  }
+
+  .timeHead,
+  .time {
+    display: none;
+  }
+
+  .main {
+    gap: var(--space-2);
+  }
+
+  .toggleSlot:empty {
+    display: none;
+  }
+
+  /* The anchor measures the icon box: with the slot gone, the icon starts the row. */
+  .anchor:has(+ .toggleSlot:empty) {
+    inset-inline-start: 0;
+  }
+}
+
 @keyframes tree-spin {
   to {
     transform: rotate(360deg);
@@ -445,7 +496,7 @@
 }
 
 /* After .flagged so the selected ring wins over the flagged tint's edge. */
-.row.selected {
+.row.selected::after {
   border-style: solid;
   border-color: var(--primary);
   box-shadow: inset 0 0 0 var(--border-width-thin) var(--primary);

@@ -29,10 +29,15 @@ export interface RunDetailStep extends Omit<AgentMonitorStep, "status"> {
   error?: string | string[];
   /** Failed: "Attempt 1 of 3" beside Retry on its ToolCallCard. */
   attempt?: { n: number; max: number };
+  /**
+   * The failed step this step retried (its id). With calls="inline", once this step is done the two
+   * fold into one recovered row: "Passed on retry · failed once", the failed call open in place.
+   */
+  retryOf?: string;
 }
 
-/** Which tool calls show: the selected step's, or every started step's. */
-export type RunDetailCalls = "selected" | "all";
+/** Where tool calls show: in place under the selected trail step, the selected step's beside the trail, or every started step's. */
+export type RunDetailCalls = "inline" | "selected" | "all";
 
 /** The run as a whole: what AgentMonitor shows on top. */
 export interface RunDetailRun {
@@ -68,7 +73,9 @@ export interface RunDetailProps extends Omit<ComponentPropsWithoutRef<"section">
   /** Who started whom: the orchestrator and its sub-agents (AgentTree root). Leave it out for one agent: no AgentTree. */
   agents?: AgentTreeNode;
   /**
-   * "selected" (default): one ToolCallCard, the selected step's. "all": every started step's
+   * "inline" (default): the trail leads, and the selected step opens its ToolCallCard in place; the
+   * ApprovalCard sits on top and stays while steps open, the monitor is its header row. "selected":
+   * one ToolCallCard, the selected step's, beside the trail. "all": every started step's
    * ToolCallCard in step order, the failed one open; the monitor is the one-row bar, the trail
    * and trace sit beside the calls, and Retry shows only on the ToolCallCard.
    */
@@ -77,7 +84,7 @@ export interface RunDetailProps extends Omit<ComponentPropsWithoutRef<"section">
   trace?: TraceSpan[];
   /** Controlled selected step. null = none. */
   selectedStepId?: string | null;
-  /** Uncontrolled starting step. Default none. */
+  /** Uncontrolled starting step. Default none; calls="inline" with none given opens the last failed step's call, unselected. */
   defaultSelectedStepId?: string | null;
   onSelectStep?: (stepId: string | null) => void;
   /** Approve the pending action (from the ApprovalCard or the waiting agent in the tree). */

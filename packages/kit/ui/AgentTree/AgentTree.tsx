@@ -90,6 +90,11 @@ function offsetIn(node: HTMLElement, stop: HTMLElement): [number, number] | null
   return current === stop ? [x, y] : null;
 }
 
+/** The chevron slot holds a fold button (the tree has onFoldedChange). */
+function hasChevron(slot: HTMLElement | null): boolean {
+  return Boolean(slot?.querySelector("button"));
+}
+
 /** A length custom property on `node` in px (tokens are px; rem is turned into px). */
 function lengthOf(node: HTMLElement, name: string): number {
   const raw = getComputedStyle(node).getPropertyValue(name).trim();
@@ -100,9 +105,10 @@ function lengthOf(node: HTMLElement, name: string): number {
 }
 
 /**
- * Every open child's link, read from the rendered rows. A rail starts at the bottom of the parent's
- * chevron (or root icon) box, so it meets the mark. A branch runs to a step inside a child's chevron
- * box (the glyph's arms start there), or to half a step before a leaf's icon.
+ * Every open child's link, read from the rendered rows. A rail drops from under the parent's
+ * chevron when it has one (onFoldedChange), else from under its status icon, so it never starts in
+ * an empty chevron slot. A branch runs to a step inside a child's chevron, or to half a step before
+ * its icon when it has no chevron (a leaf, or any row without fold controls).
  */
 function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string>, radius: number): Map<string, TreeLink> {
   const find = (attr: string, id: string) => body.querySelector<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`);
@@ -117,7 +123,8 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
     if (!children.length || (!isRoot && folded.has(node.id))) return;
     const own = find("data-tree-anchor", node.id);
     const ownAt = own && offsetIn(own, body);
-    const x = isRoot ? centreX(own) : centreX(find("data-tree-toggle", node.id));
+    const ownToggle = find("data-tree-toggle", node.id);
+    const x = isRoot || !hasChevron(ownToggle) ? centreX(own) : centreX(ownToggle);
     if (!own || !ownAt || x === null) return;
     const top = ownAt[1] + own.offsetWidth / 2;
     // Each child's rail segment picks up where the sibling above turned off, so segments never overlap.
@@ -127,15 +134,17 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
       const toggle = find("data-tree-toggle", child.id);
       const anchorAt = anchor && offsetIn(anchor, body);
       const toggleAt = toggle && offsetIn(toggle, body);
-      if (!anchorAt || !toggleAt) continue;
-      const branch = (child.children?.length ?? 0) > 0;
+      // The chevron slot is only measured when it holds a chevron (it is hidden on narrow trees without one).
+      const chevron = hasChevron(toggle) ? toggleAt : null;
+      if (!anchorAt || (hasChevron(toggle) && !chevron)) continue;
+      const branch = (child.children?.length ?? 0) > 0 && chevron !== null;
       const link: TreeLink = {
         id: child.id,
         x,
         top,
         from: above ? above.y - turnOf(above, radius) : top,
         y: anchorAt[1],
-        end: branch ? toggleAt[0] + gap : anchorAt[0] - gap / 2,
+        end: branch && chevron ? chevron[0] + gap : anchorAt[0] - gap / 2,
         icon: anchorAt[0] + anchor.offsetWidth / 2,
       };
       links.set(child.id, link);
@@ -564,7 +573,7 @@ export function AgentTree({
         ) : root ? (
           <span className={styles.columns} aria-hidden="true">
             <span>status</span>
-            <span className={styles.end}>time</span>
+            <span className={cx(styles.end, styles.timeHead)}>time</span>
             <span className={styles.end}>cost</span>
           </span>
         ) : null}

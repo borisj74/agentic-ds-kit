@@ -693,3 +693,47 @@ button.selected:hover {
   font-size: inherit;
   line-height: inherit;
 }
+
+/* headerOnly: the header row alone. The block is its own container so the clock and status drop
+   under the name on a narrow card (40rem is --grid-breakpoint-sm; container queries cannot read var()). */
+.headerOnly {
+  container: agentmonitor-header / inline-size;
+}
+
+.headerOnlyRow {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.headerOnlyEnd {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerOnlyClock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-subtle);
+}
+
+.headerOnlyElapsed {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+@container agentmonitor-header (max-width: 40rem) {
+  .headerOnlyEnd {
+    flex-basis: 100%;
+    justify-content: space-between;
+    padding-inline-start: calc(var(--space-4) + var(--space-3));
+  }
+}

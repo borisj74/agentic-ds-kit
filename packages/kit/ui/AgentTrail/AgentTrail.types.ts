@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
 
 export type AgentTrailStepStatus = "done" | "running" | "approval" | "pending" | "failed";
@@ -16,6 +16,16 @@ export interface AgentTrailStep {
   timer?: string;
   /** Detail under the label, e.g. the tool call "write_file src/middleware/auth.ts". */
   sublabel?: string;
+  /**
+   * Rail only: shown on screen in place of the status word, e.g. "Passed on retry · failed once".
+   * Screen readers still hear the status word first. Default: the status word.
+   */
+  statusLabel?: string;
+  /**
+   * Rail only: content that opens in place under the step, outside its select button, e.g. the
+   * step's kit ToolCallCard. Ignored by variant="list". Default: none.
+   */
+  detail?: ReactNode;
 }
 
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
