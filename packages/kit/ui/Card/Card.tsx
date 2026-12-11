@@ -65,6 +65,7 @@ export function Card({
   flush = false,
   icon,
   badge,
+  badgeInline = false,
   eyebrow,
   meta,
   onDismiss,
@@ -103,12 +104,23 @@ export function Card({
   const copy =
     title || description ? (
       <div className={styles.copy}>
-        {title ? (
-          <TitleTag id={titleId} className={styles.title}>
-            {title}
-          </TitleTag>
-        ) : null}
-        {badge ? <div className={styles.badge}>{badge}</div> : null}
+        {badgeInline && title && badge ? (
+          <div className={styles.titleRow}>
+            <TitleTag id={titleId} className={styles.title}>
+              {title}
+            </TitleTag>
+            <div className={styles.badge}>{badge}</div>
+          </div>
+        ) : (
+          <>
+            {title ? (
+              <TitleTag id={titleId} className={styles.title}>
+                {title}
+              </TitleTag>
+            ) : null}
+            {badge ? <div className={styles.badge}>{badge}</div> : null}
+          </>
+        )}
         {description ? <p className={styles.description}>{description}</p> : null}
       </div>
     ) : null;
