@@ -27,6 +27,9 @@ export interface AgentPlanStep {
   calls?: ToolCall[];
 }
 
+/** Where a step runs at the chosen autonomy: on its own, or paused for the person's OK. */
+export type AgentPlanStepLane = "alone" | "waits";
+
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
 type AgentPlanOwnedKeys = "children" | "title" | "aria-labelledby" | "onChange" | "onKeyDown";
 
@@ -43,6 +46,28 @@ export interface AgentPlanProps extends Omit<ComponentPropsWithoutRef<"section">
   footerNote?: string;
   /** Header slot under the summary, for a compact TraceWaterfall: time and cost so far. */
   trace?: ReactNode;
+  /**
+   * Opt-in slot beside the title and summary, at the header's end, e.g. a compact AutonomyDial. Below
+   * 40rem of card width it moves under the title. Nothing when unset.
+   */
+  headerEnd?: ReactNode;
+  /**
+   * Opt-in full-width band between the header and the steps, on the subtle surface with a rule above
+   * and below, e.g. a ChangeSummary strip. Nothing when unset.
+   */
+  band?: ReactNode;
+  /**
+   * Opt-in lane per step, keyed by step id: "alone" shows "Runs alone", "waits" shows a "Waits for you"
+   * Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval
+   * badge is hidden: the lane says it. Steps without an entry get an empty lane. Nothing when unset.
+   */
+  lanes?: Record<string, AgentPlanStepLane>;
+  /**
+   * Opt-in draft footer content after Add step, behind a divider, e.g. a decision with its buttons.
+   * With it the footer gets a rule above it; below 40rem Add step moves under the steps and the
+   * footer content takes the full width. Replaces onAccept / onDeny's buttons. Nothing when unset.
+   */
+  footer?: ReactNode;
   /** Under a current step that needs approval. */
   waitingLabel?: string;
   /** Draft only: per-step Edit and Remove, plus Add step. Needs onChange. Default true. */

@@ -73,6 +73,26 @@
       "required": false,
       "note": "Header slot under the summary for a compact TraceWaterfall: time and cost so far."
     },
+    "headerEnd": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in slot at the header's end, beside the title and summary, e.g. a compact AutonomyDial. Below 40rem of card width it moves under the title."
+    },
+    "band": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in full-width band between the header and the steps, on bg.subtle between two rules, e.g. a ChangeSummary strip."
+    },
+    "lanes": {
+      "type": "Record<string, \"alone\" | \"waits\">",
+      "required": false,
+      "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides."
+    },
+    "footer": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in footer content after Add step and a divider, under a rule, e.g. a decision with its buttons. Replaces onAccept / onDeny's buttons; shown in every status but drafting. Below 40rem Add step sits under the steps and the content takes the full width."
+    },
     "waitingLabel": {
       "type": "string",
       "default": "Waiting for your OK"
@@ -208,7 +228,8 @@
     "motion.fast",
     "surface.card",
     "border.faint",
-    "shadow.xs"
+    "shadow.xs",
+    "border.divider"
   ],
   "a11y": {
     "element": "section",
@@ -227,7 +248,8 @@
       "Motion follows plan state, never a timeline: rows rise in on mount (40ms apart); the marker crossfades through kit BlurCrossfade on the tick timing when a step turns current, done or failed; the running step's marker breathes (a soft halo every 2s), not while it waits for approval; a step that fails gets one danger wash; a step that turns done or failed live draws its check or cross in once (a first load stays still). Transform, opacity, filter and that stroke draw only. Under prefers-reduced-motion nothing moves and the running step shows a still ring",
       "While running, the current step shows a live time (whole seconds, aria-hidden while it ticks) that freezes on the row when the step stops; Retry restarts it. Times are kept in the component, not in steps, so they start empty on mount",
       "With maxVisibleSteps, Show all N steps is a Button; it shows the rest and moves focus to the first step it showed",
-      "With approvalLinks, the approval count is a real link (href to the step's id) that focuses the step; each step is focusable by script (tabindex=-1)"
+      "With approvalLinks, the approval count is a real link (href to the step's id) that focuses the step; each step is focusable by script (tabindex=-1)",
+      "With lanes, each step's lane is a word (Runs alone, or a Waits for you Badge with its word), never an icon on its own; it follows the step text in reading order"
     ]
   },
   "doNot": [
@@ -239,7 +261,8 @@
     "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
     "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
     "Do not put the why into note; note is the instruction the agent follows and shows only in the step form",
-    "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter"
+    "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter",
+    "Do not show the Approval badge beside a lane; lanes already say which steps wait"
   ],
   "snippet": "<AgentPlan title=\"Fix invoice rounding\" status=\"draft\" steps={steps} onChange={setSteps} onAccept={accept} />"
 }

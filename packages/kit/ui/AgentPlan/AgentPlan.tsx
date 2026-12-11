@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
-import { ChevronDown, CircleCheck, CirclePause, CircleX, ClipboardList } from "lucide-react";
+import { ChevronDown, CircleCheck, CirclePause, CircleX, ClipboardList, Play } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -18,14 +18,14 @@ import { Textarea } from "../Textarea";
 import { ToolCallCard } from "../ToolCallCard";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
-import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
+import type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepLane, AgentPlanStepRisk } from "./AgentPlan.types";
 import { LoadError } from "../LoadError";
 import styles from "./AgentPlan.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import motion from "../shared/motion.module.css";
 import { useStatusChanges } from "../shared/useArrivals";
 
-export type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepRisk } from "./AgentPlan.types";
+export type { AgentPlanProps, AgentPlanStatus, AgentPlanStep, AgentPlanStepLane, AgentPlanStepRisk } from "./AgentPlan.types";
 
 type RowState = "numbered" | "done" | "current" | "failed" | "pending";
 
@@ -101,6 +101,26 @@ function Marker({ state, index, draw }: { state: RowState; index: number; draw?:
       {index + 1}
     </span>
   );
+}
+
+/** lanes: where a step runs at the chosen autonomy. "Runs alone" is quiet text; "Waits for you" is a warning Badge. */
+function Lane({ lane }: { lane?: AgentPlanStepLane }) {
+  if (lane === "waits") {
+    return (
+      <Badge tone="warning" size="sm" icon="CirclePause">
+        Waits for you
+      </Badge>
+    );
+  }
+  if (lane === "alone") {
+    return (
+      <span className={styles.laneAlone}>
+        <Play size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+        Runs alone
+      </span>
+    );
+  }
+  return null;
 }
 
 function StepForm({
@@ -184,6 +204,10 @@ export function AgentPlan({
   summary,
   footerNote,
   trace,
+  headerEnd,
+  band,
+  lanes,
+  footer,
   waitingLabel = "Waiting for your OK",
   editable = true,
   reorderable = false,
@@ -273,8 +297,9 @@ export function AgentPlan({
   const empty = status === "draft" && steps.length === 0 && !adding;
 
   // Collapsed is the open card's header on its own, at the same width, so nothing jumps.
-  const header = (open: boolean) => (
-    <header className={styles.header}>
+  const header = (open: boolean) => {
+    const main = (
+      <>
       <div className={styles.titleRow}>
         <ClipboardList size={16} strokeWidth={ICON_STROKE} className={styles.titleIcon} aria-hidden="true" />
         <h3 id={titleId} className={styles.title}>
@@ -297,8 +322,19 @@ export function AgentPlan({
       </div>
       <p className={styles.summary}>{line}</p>
       {trace ? <div className={styles.trace}>{trace}</div> : null}
-    </header>
-  );
+      </>
+    );
+    // headerEnd: the header splits into the title block and the slot at its end.
+    if (open && headerEnd) {
+      return (
+        <header className={cx(styles.header, styles.headerSplit)}>
+          <div className={styles.headerMain}>{main}</div>
+          <div className={styles.headerEnd}>{headerEnd}</div>
+        </header>
+      );
+    }
+    return <header className={styles.header}>{main}</header>;
+  };
 
   if (collapsed) {
     return (
@@ -346,17 +382,35 @@ export function AgentPlan({
   }
 
   const current = steps[currentIndex];
+  const hasLanes = lanes !== undefined;
+  const addStepButton = canEdit ? (
+    <Button
+      size="sm"
+      appearance="ghost"
+      mode="neutral"
+      iconStart="Plus"
+      data-plan-focus="add"
+      onClick={() => {
+        setEditingId(null);
+        setAdding(`step-${steps.length + 1}-${Date.now().toString(36)}`);
+      }}
+    >
+      Add step
+    </Button>
+  ) : null;
 
   return (
     <section
       {...rest} {...nisthaAttr("agentplan", rest)}
       ref={mergeRefs(rootRef, ref)}
-      className={cx(styles.plan, canMove && styles.reorderable, className)}
+      className={cx(styles.plan, canMove && styles.reorderable, Boolean(headerEnd || band || hasLanes || footer) && styles.slotted, hasLanes && styles.laned, className)}
       aria-labelledby={titleId}
       aria-busy={status === "drafting" || undefined}
       onKeyDown={handleKeyDown}
     >
       {header(true)}
+
+      {band ? <div className={styles.band}>{band}</div> : null}
 
       {status === "drafting" ? (
         <div className={styles.loading}>
@@ -401,6 +455,54 @@ export function AgentPlan({
             const word = stepWord(state, step.needsApproval);
             const calls = step.calls ?? [];
             const took = elapsed(step.id);
+            const rowActions = canEdit ? (
+              <span className={styles.rowActions}>
+                {canMove ? (
+                  <>
+                    <Button
+                      size="sm"
+                      appearance="ghost"
+                      mode="neutral"
+                      iconStart="ArrowUp"
+                      data-plan-focus={`up-${step.id}`}
+                      ariaLabel={`Move step ${index + 1} up: ${step.label}`}
+                      disabled={index === 0}
+                      onClick={() => moveStep(index, -1)}
+                    />
+                    <Button
+                      size="sm"
+                      appearance="ghost"
+                      mode="neutral"
+                      iconStart="ArrowDown"
+                      data-plan-focus={`down-${step.id}`}
+                      ariaLabel={`Move step ${index + 1} down: ${step.label}`}
+                      disabled={index === steps.length - 1}
+                      onClick={() => moveStep(index, 1)}
+                    />
+                  </>
+                ) : null}
+                <Button
+                  size="sm"
+                  appearance="ghost"
+                  mode="neutral"
+                  iconStart="Pencil"
+                  data-plan-focus={`edit-${step.id}`}
+                  ariaLabel={`Edit step ${index + 1}: ${step.label}`}
+                  onClick={() => {
+                    setAdding(null);
+                    setEditingId(step.id);
+                  }}
+                />
+                <Button
+                  size="sm"
+                  appearance="ghost"
+                  mode="neutral"
+                  iconStart="X"
+                  ariaLabel={`Remove step ${index + 1}: ${step.label}`}
+                  onClick={() => onChange?.(steps.filter((item) => item.id !== step.id))}
+                />
+              </span>
+            ) : null;
             return (
               <li
                 key={step.id}
@@ -428,7 +530,7 @@ export function AgentPlan({
                         {RISK_BADGE[step.risk].label}
                       </Badge>
                     ) : null}
-                    {step.needsApproval && state !== "done" ? (
+                    {step.needsApproval && state !== "done" && !hasLanes ? (
                       <Badge tone="warning" size="sm" className={styles.approval}>
                         Approval
                       </Badge>
@@ -449,54 +551,7 @@ export function AgentPlan({
                     ) : word ? (
                       <span className={styles.srOnly}>{word}</span>
                     ) : null}
-                    {canEdit ? (
-                      <span className={styles.rowActions}>
-                        {canMove ? (
-                          <>
-                            <Button
-                              size="sm"
-                              appearance="ghost"
-                              mode="neutral"
-                              iconStart="ArrowUp"
-                              data-plan-focus={`up-${step.id}`}
-                              ariaLabel={`Move step ${index + 1} up: ${step.label}`}
-                              disabled={index === 0}
-                              onClick={() => moveStep(index, -1)}
-                            />
-                            <Button
-                              size="sm"
-                              appearance="ghost"
-                              mode="neutral"
-                              iconStart="ArrowDown"
-                              data-plan-focus={`down-${step.id}`}
-                              ariaLabel={`Move step ${index + 1} down: ${step.label}`}
-                              disabled={index === steps.length - 1}
-                              onClick={() => moveStep(index, 1)}
-                            />
-                          </>
-                        ) : null}
-                        <Button
-                          size="sm"
-                          appearance="ghost"
-                          mode="neutral"
-                          iconStart="Pencil"
-                          data-plan-focus={`edit-${step.id}`}
-                          ariaLabel={`Edit step ${index + 1}: ${step.label}`}
-                          onClick={() => {
-                            setAdding(null);
-                            setEditingId(step.id);
-                          }}
-                        />
-                        <Button
-                          size="sm"
-                          appearance="ghost"
-                          mode="neutral"
-                          iconStart="X"
-                          ariaLabel={`Remove step ${index + 1}: ${step.label}`}
-                          onClick={() => onChange?.(steps.filter((item) => item.id !== step.id))}
-                        />
-                      </span>
-                    ) : null}
+                    {canEdit && !hasLanes ? rowActions : null}
                   </div>
                   {step.tool || step.target ? (
                     <p className={styles.detail}>
@@ -522,6 +577,12 @@ export function AgentPlan({
                     />
                   ) : null}
                 </div>
+                {hasLanes ? (
+                  <span className={styles.lane}>
+                    <Lane lane={lanes[step.id]} />
+                  </span>
+                ) : null}
+                {hasLanes && rowActions ? <span className={styles.laneActions}>{rowActions}</span> : null}
               </li>
             );
           })}
@@ -559,26 +620,25 @@ export function AgentPlan({
         </ol>
       )}
 
-      {status !== "drafting" && !empty ? (
+      {footer !== undefined && status !== "drafting" ? (
+        // footer slot: a rule above, Add step and a divider, then the host's content (its own actions).
+        <div className={cx(styles.slotFooter, stickyFooter && styles.footerSticky)} data-plan-footer="">
+          {addStepButton ? (
+            <>
+              <span className={styles.slotAdd}>{addStepButton}</span>
+              <span className={styles.slotDivider} aria-hidden="true" />
+            </>
+          ) : null}
+          <div className={styles.slotContent}>{footer}</div>
+        </div>
+      ) : status !== "drafting" && !empty ? (
         // Kit CardFooter: divider always, the note or Add step on the left, actions on the right.
         <div className={cx(styles.footer, stickyFooter && styles.footerSticky)} data-plan-footer="">
           {status === "draft" ? (
             <CardFooter
               start={
-                canEdit ? (
-                  <Button
-                    size="sm"
-                    appearance="ghost"
-                    mode="neutral"
-                    iconStart="Plus"
-                    data-plan-focus="add"
-                    onClick={() => {
-                      setEditingId(null);
-                      setAdding(`step-${steps.length + 1}-${Date.now().toString(36)}`);
-                    }}
-                  >
-                    Add step
-                  </Button>
+                addStepButton ? (
+                  addStepButton
                 ) : footerNote ? (
                   <span className={styles.note}>{footerNote}</span>
                 ) : linkApprovals ? (
