@@ -106,6 +106,11 @@
       "default": false,
       "note": "The one-row bar: agent mark, name over a mono \"02:14 · $0.42\" line (other statuses lead with the word, e.g. \"done · 4:02 · $0.18\"), one tile per tool the run used, then the chevron. Done, failed, waiting and paused add a status icon; done drops the tools. Picking a tool opens the card on its first step. Running shows Pause and Stop run, paused shows Cancel run and Resume, on a row below."
     },
+    "headerOnly": {
+      "type": "boolean",
+      "default": false,
+      "note": "The header row alone: agent mark, name over meta, mono clock and \"$0.38 so far\", the status dot and word; Pause and Stop run (running) or Cancel run and Resume (paused) on a row below. No headline, strip, detail panel or pendingAction. Below 40rem of card width the clock and status drop under the name. Wins over collapsed. RunDetail calls=\"inline\" uses it."
+    },
     "onCollapsedChange": {
       "type": "function",
       "required": false

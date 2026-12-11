@@ -106,6 +106,7 @@ export function AgentMonitor({
   onDeny,
   error,
   collapsed = false,
+  headerOnly = false,
   onCollapsedChange,
   onStart,
   onPause,
@@ -188,6 +189,72 @@ export function AgentMonitor({
             <Skeleton key={tile} shape="rect" width="100%" height="var(--control-height-md)" />
           ))}
         </div>
+      </section>
+    );
+  }
+
+  if (headerOnly) {
+    // Header only: the card's header row (name over meta, clock, cost so far, status) and the run
+    // actions; no headline, strip, detail or approval. RunDetail calls="inline" renders its own
+    // ApprovalCard and step detail around it.
+    const running = status === "running";
+    return (
+      <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.monitor, styles.headerOnly, className)} aria-labelledby={nameId}>
+        <header className={cx(styles.header, styles.headerOnlyRow)}>
+          <span className={styles.agentIcon} aria-hidden="true">
+            <Bot size={16} strokeWidth={ICON_STROKE} />
+          </span>
+          <div className={styles.heading}>
+            <h3 id={nameId} className={styles.name} title={name}>
+              {name}
+            </h3>
+            {meta ? (
+              <p className={styles.meta} title={meta}>
+                {meta}
+              </p>
+            ) : null}
+          </div>
+          <div className={styles.headerOnlyEnd}>
+            {elapsed || cost ? (
+              <p className={styles.headerOnlyClock}>
+                {elapsed ? (
+                  <span className={styles.headerOnlyElapsed} role="timer" aria-live="off">
+                    {elapsed}
+                  </span>
+                ) : null}
+                {cost ? <span>{`${cost} so far`}</span> : null}
+              </p>
+            ) : null}
+            {statusChip}
+          </div>
+        </header>
+        {running && (onPause || onStop) ? (
+          <div className={styles.barActions}>
+            {stopButton ?? <span />}
+            {onPause ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
+                Pause
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {status === "paused" && (onCancel || onResume) ? (
+          <div className={styles.barActions}>
+            {onCancel ? (
+              <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
+                Cancel run
+              </Button>
+            ) : (
+              <span />
+            )}
+            {onResume ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                Resume
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {stopDialog}
       </section>
     );
   }
