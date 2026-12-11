@@ -17,11 +17,11 @@ import {
 } from "../shared/chartMath";
 import { measureLabel } from "../shared/measureLabel";
 import { linearPath, reversedCurveCommands, smoothPath } from "../shared/curve";
-import { betweenPaths, crossingsAbove, finiteRuns, formatPercent, formatSigned, lastFiniteIndex, pinLevels, sharePercent, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
+import { betweenPaths, crossingsAbove, finiteRuns, formatPercent, formatSigned, gapRange, lastFiniteIndex, pinLevels, sharePercent, spreadLabels, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
 import { useChartSize } from "../shared/useChartSize";
 import { useNarrow } from "../shared/useNarrow";
 import { mergeRefs } from "../shared/mergeRefs";
-import type { LineChartChangeStrip, LineChartMarkTone, LineChartProps, LineChartReference, LineChartSeries, LineChartXBand } from "./LineChart.types";
+import type { LineChartChangeStrip, LineChartFillCallout, LineChartMarker, LineChartMarkTone, LineChartProps, LineChartReference, LineChartSeries, LineChartXBand } from "./LineChart.types";
 import styles from "./LineChart.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { cx } from "../shared/cx";
@@ -41,6 +41,11 @@ export type {
   LineChartAnnotation,
   LineChartAnnotationLayout,
   LineChartFillBetween,
+  LineChartMarker,
+  LineChartMarkerStep,
+  LineChartStepTone,
+  LineChartFillCallout,
+  LineChartLegend,
 } from "./LineChart.types";
 
 /** Space between the plot and the change strip, and the strip's own height. */
@@ -58,6 +63,17 @@ const PIN_GAP = 8;
 const PIN_CHROME = 18;
 /** Chart width (rem) below which annotationLayout "auto" lists the pins under the plot: --grid-breakpoint-sm. */
 const PIN_LIST_REM = 40;
+/** markers: the band above the plot that holds the step numbers and labels. */
+const MARKER_BAND = 32;
+/** markers: a step ring's width, the space between rings, and the label's padding. */
+const MARKER_STEP = 20;
+const MARKER_GAP = 4;
+const MARKER_LABEL_CHROME = 8;
+/** endLabel: space between the line's end and its label, and the label block's height (label over value). */
+const END_LABEL_GAP = 8;
+const END_LABEL_HEIGHT = 36;
+/** endLabel: the value is set larger than the caption the label is measured in. */
+const END_VALUE_SCALE = 1.25;
 /** animate: the reveal clip reaches past the plot by a dot's radius, so end dots are not cut. */
 const REVEAL_PAD = 8;
 
@@ -147,7 +163,10 @@ function ChartTable({
   gap = false,
   bands = [],
   fill,
+  marks = [],
 }: {
+  /** markers, read in the caption. */
+  marks?: string[];
   labels: string[];
   series: ChartSeries[];
   totals?: number[];
@@ -165,6 +184,7 @@ function ChartTable({
     reference ? `${reference.label}: ${formatValue(reference.value)}` : null,
     ...bands.map((band) => `${band.label}: ${labels[band.from]} to ${labels[band.to]}`),
     fill ? `${fill.label}: where ${fill.upper} is above ${fill.lower}` : null,
+    ...marks,
   ].filter(Boolean);
   return (
     <div className={frameStyles.tableScroll}>
@@ -209,7 +229,10 @@ function Legend({
   topFirst = false,
   strip,
   fill,
+  values,
 }: {
+  /** endLabel series on a narrow chart: the last value after the label, by series position. */
+  values?: (string | undefined)[];
   strip?: { label: string; color: string };
   /** fillBetween: a static area swatch after the series. */
   fill?: { label: string; color: string };
@@ -244,6 +267,7 @@ function Legend({
                 aria-hidden
               />
               <span>{entry.label}</span>
+              {values?.[seriesIndex] ? <span className={styles.legendValue}>{values[seriesIndex]}</span> : null}
             </button>
           </li>
         );
@@ -313,6 +337,9 @@ export function LineChart({
   fillBetween,
   annotations,
   annotationLayout = "pins",
+  markers,
+  legend = "auto",
+  gridValues,
   className,
   ref: rootRef,
   ...rest
@@ -346,13 +373,26 @@ export function LineChart({
   const svgHeight = strip ? height + STRIP_GAP + STRIP_HEIGHT : height;
   const gapMissing = missing === "gap" && !isStacked;
   const showLegend = series.filter((entry) => entry.label.trim().length > 0).length >= 2 || Boolean(strip);
+  const markersOn = Boolean(markers?.length) && !isStacked;
 
   const layout = useMemo(() => {
     if (isEmpty || width <= 0) return EMPTY_LAYOUT;
 
+    // endLabel: the widest label or value sets the room kept right of the plot.
+    // Narrow charts drop end labels: their values join the legend instead.
+    const endLabelWidth = isStacked || narrow
+      ? 0
+      : series.reduce((widest, entry) => {
+          if (!(entry as LineChartSeries).endLabel) return widest;
+          const index = lastFiniteIndex(entry.data);
+          const value = index >= 0 ? formatValue(entry.data[index]) : "";
+          const labelWidth = measureLabel(entry.label) ?? entry.label.length * 7;
+          const valueWidth = (measureLabel(value) ?? value.length * 7) * END_VALUE_SCALE;
+          return Math.max(widest, labelWidth, valueWidth);
+        }, 0);
     const plotLeft = CHART_MARGINS.left;
-    const plotRight = width - CHART_MARGINS.right;
-    const plotTop = CHART_MARGINS.top;
+    const plotRight = width - CHART_MARGINS.right - (endLabelWidth > 0 ? Math.ceil(endLabelWidth) + END_LABEL_GAP : 0);
+    const plotTop = CHART_MARGINS.top + (markersOn ? MARKER_BAND : 0);
     const plotBottom = height - CHART_MARGINS.bottom;
 
     // About one value label per 40px of plot (2 to 4): quiet guides, and short charts don't stack labels.
@@ -437,7 +477,9 @@ export function LineChart({
       y: labelsY,
     }));
 
-    const tickMarks: TickMark[] = ticks.map((tick) => ({
+    // gridValues: only the asked values inside the axis range get a gridline and label.
+    const shownTicks = gridValues?.length ? gridValues.filter((value) => Number.isFinite(value) && value >= min && value <= max) : ticks;
+    const tickMarks: TickMark[] = shownTicks.map((tick) => ({
       value: tick,
       label: isPercent ? formatPercent(tick) : formatAxisTick(tick),
       x: plotLeft - 8,
@@ -458,7 +500,7 @@ export function LineChart({
     const referenceY = refValue === null ? null : yScale(refValue);
 
     return { stacked, lines, ticks: tickMarks, categoryLabels, samples, plotLeft, plotRight, plotTop, plotBottom, referenceY, strip: stripGeom, xScale, yScale };
-  }, [curve, formatLabel, formatStrip, gapMissing, height, includeZero, isArea, isEmpty, isPercent, isStacked, labels, referenceLine, series, strip, tickInterval, width]);
+  }, [curve, formatLabel, formatStrip, gapMissing, gridValues, height, includeZero, isArea, isEmpty, isPercent, isStacked, labels, markersOn, narrow, referenceLine, series, strip, tickInterval, width]);
 
   // The plot's interactive height: down to the strip's floor when there is one.
   const hitBottom = layout.strip ? layout.strip.bottom : layout.plotBottom;
@@ -550,6 +592,81 @@ export function LineChart({
         return [{ seriesIndex: line.seriesIndex, point, text, dashed: line.dashed, over, color: line.color, nearEnd: point.x > width * 0.7 }];
       });
 
+  // End labels: the series label over its last value, right of the plot, spread so none overlap.
+  const endLabelBase = isStacked || narrow
+    ? []
+    : layout.lines.flatMap((line) => {
+        if (!(line as LineGeom & LineChartSeries).endLabel) return [];
+        const index = lastFiniteIndex(line.data);
+        const point = line.points[index];
+        if (index < 0 || !point) return [];
+        return [{ seriesIndex: line.seriesIndex, point, label: line.label, value: formatValue(line.data[index]), color: line.color }];
+      });
+  const endLabelCentres = spreadLabels(
+    endLabelBase.map((entry) => entry.point.y),
+    END_LABEL_HEIGHT,
+    layout.plotTop + END_LABEL_HEIGHT / 2,
+    layout.plotBottom,
+  );
+  const endLabels = endLabelBase.map((entry, i) => ({ ...entry, centre: endLabelCentres[i] }));
+
+  // Markers: a dotted guide per key moment; numbers and label sit in the band above the plot.
+  const markerList = markersOn && width > 0 && labels.length
+    ? (markers ?? []).flatMap((marker) => {
+        if (!Number.isFinite(marker.index) || marker.index < 0 || marker.index > labels.length - 1 || !marker.steps.length) return [];
+        const x = layout.xScale(Math.round(marker.index));
+        // Past two thirds of the plot the label goes before the numbers, so it stays inside.
+        const end = x > layout.plotLeft + (layout.plotRight - layout.plotLeft) * (2 / 3);
+        const showLabel = Boolean(marker.label) && !narrow;
+        const labelWidth = showLabel && marker.label ? (measureLabel(marker.label) ?? marker.label.length * 7) + MARKER_LABEL_CHROME : 0;
+        const groupWidth = marker.steps.length * MARKER_STEP + (marker.steps.length - 1) * MARKER_GAP + (showLabel ? MARKER_GAP + labelWidth : 0);
+        // The first number sits on the guide (the last one near the end), so the group starts here.
+        const left = end ? x + MARKER_STEP / 2 - groupWidth : x - MARKER_STEP / 2;
+        return [{ marker, x, end, showLabel, groupWidth, left }];
+      })
+    : [];
+  // Groups that would touch the next one move left, never past the chart's left edge.
+  [...markerList].sort((a, b) => b.x - a.x).forEach((entry, i, byRight) => {
+    const next = byRight[i - 1];
+    if (next && entry.left + entry.groupWidth + MARKER_GAP > next.left) {
+      entry.left = Math.max(next.left - MARKER_GAP - entry.groupWidth, 0);
+    }
+  });
+  const markerText = (marker: LineChartMarker) =>
+    [marker.steps.map((step) => step.n).join(" "), marker.label].filter(Boolean).join(" ");
+
+  // fillBetween callout: centred on the stretch where the band shows, between the two lines.
+  const fillStretch = fillOn && fillUpper && fillLower ? gapRange(fillUpper.data, fillLower.data, labels.length) : null;
+  const callout: LineChartFillCallout | undefined = fillOn && width > 0 ? fillBetween?.callout : undefined;
+  const calloutAt = callout && fillStretch && fillUpperLine && fillLowerLine
+    ? (() => {
+        const mid = (fillStretch.from + fillStretch.to) / 2;
+        const near = Math.round(mid);
+        const upperY = fillUpperLine.points[near]?.y ?? layout.plotTop;
+        const lowerY = fillLowerLine.points[near]?.y ?? layout.plotBottom;
+        return { x: layout.xScale(mid), y: (upperY + lowerY) / 2 };
+      })()
+    : null;
+  const fillCaution = fillBetween?.tone === "caution";
+  const legendShown = legend === "none" ? false : legend === "narrow" ? narrow : true;
+  const legendNode = legendShown && (showLegend || fillOn) ? (
+    <Legend
+      series={series}
+      active={highlighted}
+      onActivate={setHighlighted}
+      onClear={() => setHighlighted(null)}
+      topFirst={isStacked}
+      strip={strip ? { label: strip.label, color: accentColor } : undefined}
+      // A callout labels the gap in the plot itself, so the legend leaves it out.
+      fill={fillOn && fillBetween && fillUpper && !fillBetween.callout ? { label: fillBetween.label, color: fillCaution ? "var(--status-warning)" : (fillUpper.color ?? accentColor) } : undefined}
+      values={narrow ? layout.lines.map((line) => {
+        if (!(line as LineGeom & LineChartSeries).endLabel) return undefined;
+        const index = lastFiniteIndex(line.data);
+        return index >= 0 ? formatValue(line.data[index]) : undefined;
+      }) : undefined}
+    />
+  ) : undefined;
+
   const visibleLines = highlighted !== null
     ? layout.lines.filter((line) => line.seriesIndex === highlighted)
     : layout.lines;
@@ -598,13 +715,17 @@ export function LineChart({
         .filter(({ pin }) => pin.index === index)
         .map(({ pin }) => `, ${pin.value ? `${pin.label} ${pin.value}` : pin.label}`)
         .join("");
+      const markerPart = markerList
+        .filter(({ marker }) => Math.round(marker.index) === index)
+        .map(({ marker }) => `, ${markerText(marker)}`)
+        .join("");
       const bandPart = bands
         .filter((entry) => entry.label && index >= entry.from && index <= entry.to)
         .map((entry) => ` (${entry.label})`)
         .join("");
       const gain = fillOn && fillBetween ? fillValueAt(index) : null;
       const fillPart = gain !== null && fillBetween ? `, ${fillBetween.label} ${formatValue(gain)}` : "";
-      return `${label}${bandPart}: ${series.map((entry) => `${entry.label} ${valueText(entry)}${past(entry)}`).join(", ")}${fillPart}${stripPart}${pinPart}`;
+      return `${label}${bandPart}: ${series.map((entry) => `${entry.label} ${valueText(entry)}${past(entry)}`).join(", ")}${fillPart}${stripPart}${pinPart}${markerPart}`;
     }
     const total = stackTotals?.[index] ?? 0;
     const parts = [...series.keys()].reverse().map((seriesIndex) => {
@@ -621,19 +742,9 @@ export function LineChart({
       title={title}
       finding={finding}
       description={description}
-      legend={showLegend || fillOn ? (
-        <Legend
-          series={series}
-          active={highlighted}
-          onActivate={setHighlighted}
-          onClear={() => setHighlighted(null)}
-          topFirst={isStacked}
-          strip={strip ? { label: strip.label, color: accentColor } : undefined}
-          fill={fillOn && fillBetween && fillUpper ? { label: fillBetween.label, color: fillUpper.color ?? accentColor } : undefined}
-        />
-      ) : undefined}
+      legend={legend === "narrow" ? undefined : legendNode}
       table={showTable ? (
-        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} gap={gapMissing} bands={bands.flatMap((entry) => (entry.label ? [{ from: entry.from, to: entry.to, label: entry.label }] : []))} fill={fillOn && fillBetween && fillUpper && fillLower ? { label: fillBetween.label, upper: fillUpper.label, lower: fillLower.label } : undefined} />
+        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} gap={gapMissing} bands={bands.flatMap((entry) => (entry.label ? [{ from: entry.from, to: entry.to, label: entry.label }] : []))} fill={fillOn && fillBetween && fillUpper && fillLower ? { label: fillBetween.label, upper: fillUpper.label, lower: fillLower.label } : undefined} marks={markersOn ? (markers ?? []).filter((marker) => labels[Math.round(marker.index)] !== undefined).map((marker) => `${markerText(marker)} at ${labels[Math.round(marker.index)]}`) : undefined} />
       ) : undefined}
       isEmpty={isEmpty}
       emptyLabel={emptyLabel}
@@ -753,6 +864,17 @@ export function LineChart({
               ) : null}
             </>
           ) : null}
+          {width > 0 && showGrid && gridValues?.length ? (
+            // gridValues: the floor keeps a rule even when no asked value sits on it.
+            <line
+              className={styles.grid}
+              x1={layout.plotLeft}
+              x2={layout.plotRight}
+              y1={Math.round(layout.plotBottom) + 0.5}
+              y2={Math.round(layout.plotBottom) + 0.5}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
           {width > 0 && !showGrid ? (
             <>
               <line
@@ -789,10 +911,10 @@ export function LineChart({
               <g clipPath={`url(#${plotClipId})`} aria-hidden>
                 <g clipPath={revealOn ? `url(#${revealClipId})` : undefined}>
                 <path
-                  className={styles.fillBetween}
+                  className={cx(styles.fillBetween, fillCaution && styles.fillBetweenCaution)}
                   d={fillPaths.area}
                   clipPath={`url(#${plotClipId}-between)`}
-                  style={{ color: fillUpper.color ?? accentColor }}
+                  style={fillCaution ? undefined : { color: fillUpper.color ?? accentColor }}
                 />
                 </g>
               </g>
@@ -893,6 +1015,17 @@ export function LineChart({
           ))}
           {crossRings.map((ring) => (
             <circle key={`cross-${ring.seriesIndex}-${ring.x}`} className={`${styles.ring} ${styles.ringDanger}`} cx={ring.x} cy={ring.y} r={4} aria-hidden />
+          ))}
+          {markerList.map(({ marker, x }) => (
+            <line
+              key={`marker-${marker.index}`}
+              className={styles.markerGuide}
+              x1={Math.round(x) + 0.5}
+              x2={Math.round(x) + 0.5}
+              y1={layout.plotTop - MARKER_BAND / 2 + 12}
+              y2={layout.plotBottom}
+              aria-hidden
+            />
           ))}
           {pins.map(({ pin, point, chipBottom, tone }) => (
             <g key={`pin-${pin.index}-${pin.label}`} className={cx(styles.pin, tone === "danger" && styles.pinDanger, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))} aria-hidden>
@@ -1051,6 +1184,45 @@ export function LineChart({
             {tag.text}
           </span>
         ))}
+        {endLabels.map((entry) => (
+          <span
+            key={`end-label-${entry.seriesIndex}`}
+            className={cx(styles.endLabel, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))}
+            style={{ left: layout.plotRight + END_LABEL_GAP, top: entry.centre }}
+            aria-hidden
+          >
+            <span className={styles.endLabelName} style={{ color: entry.color }}>{entry.label}</span>
+            <span className={styles.endLabelValue}>{entry.value}</span>
+          </span>
+        ))}
+        {markerList.map(({ marker, end, left, showLabel }) => (
+          <span
+            key={`marker-chip-${marker.index}`}
+            className={cx(styles.marker, end && styles.markerEnd, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))}
+            style={{ left, top: layout.plotTop - MARKER_BAND / 2 }}
+            aria-hidden
+          >
+            {marker.steps.map((step, stepIndex) => (
+              <span key={`${step.n}-${stepIndex}`} className={cx(styles.markerStep, step.tone === "danger" && styles.markerStepDanger, step.tone === "brand" && styles.markerStepBrand)}>
+                {step.n}
+              </span>
+            ))}
+            {showLabel ? <span className={styles.markerLabel}>{marker.label}</span> : null}
+          </span>
+        ))}
+        {callout && calloutAt ? (
+          <span
+            className={cx(styles.callout, fillCaution && styles.calloutCaution, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))}
+            style={{ left: calloutAt.x, top: calloutAt.y }}
+            aria-hidden
+          >
+            <span className={styles.calloutLine}>
+              {callout.value ? <span className={styles.calloutValue}>{callout.value}</span> : null}
+              <span className={styles.calloutText}>{narrow && callout.narrowText ? callout.narrowText : callout.text}</span>
+            </span>
+            {callout.detail && !narrow ? <span className={styles.calloutDetail}>{callout.detail}</span> : null}
+          </span>
+        ) : null}
         {activeSample ? (
           <div
             className={`${frameStyles.tooltip}${flipTooltip ? ` ${frameStyles.tooltipFlip}` : ""}`}
@@ -1097,6 +1269,7 @@ export function LineChart({
           </div>
         ) : null}
       </div>
+      {legend === "narrow" && legendNode ? <div className={styles.legendBelow}>{legendNode}</div> : null}
       {listPins && pins.length ? (
         // Narrow: the pins as a short list under the plot, in axis order. The rings stay on the points.
         <ol className={styles.pinList} aria-label={`${title ? `${title}: ` : ""}marked points`}>

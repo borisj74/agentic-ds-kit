@@ -401,3 +401,146 @@
 .pinItem.pinDanger .pinValue {
   color: var(--status-danger-text);
 }
+
+/* fillBetween tone caution: the gap in the warning tone, for something held or at risk. */
+.fillBetweenCaution {
+  fill: var(--status-warning-subtle);
+  fill-opacity: 1;
+}
+
+/* fillBetween callout: centred in the band, the figure large and the words beside it. */
+.callout {
+  position: absolute;
+  display: grid;
+  gap: var(--space-1);
+  max-width: 50%;
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.calloutLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.calloutValue {
+  font-size: var(--type-size-ui-xl);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.calloutText {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+}
+
+.calloutDetail {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.calloutCaution,
+.calloutCaution .calloutValue {
+  color: var(--status-warning-text);
+}
+
+/* End label: the series name in its colour over the last value, right of the plot. */
+.endLabel {
+  position: absolute;
+  display: grid;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.endLabelName {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.endLabelValue {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Marker: step numbers and a short label in the band above the plot, the first number on the guide. */
+.marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Near the plot's end: the label first and the last number on the guide. */
+.markerEnd {
+  flex-direction: row-reverse;
+}
+
+.markerStep {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.markerStepDanger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.markerStepBrand {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.markerLabel {
+  padding-inline: var(--space-1);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  color: var(--text-primary);
+}
+
+.markerGuide {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: 2 4;
+  pointer-events: none;
+}
+
+/* endLabel on a narrow chart: the last value after the legend label. */
+.legendValue {
+  font-weight: var(--type-weight-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* legend "narrow": the legend under the plot. */
+.legendBelow {
+  padding-block-start: var(--space-2);
+}

@@ -46,6 +46,19 @@ const render = (props) =>
   );
 
 describe("LineChart marks logic", () => {
+  test("spreadLabels: neighbours move apart by the gap and stay above the floor", () => {
+    assert.deepEqual(logic.spreadLabels([100, 110], 36, 18, 200), [100, 136]);
+    assert.deepEqual(logic.spreadLabels([190, 195], 36, 18, 200), [164, 200]);
+    assert.deepEqual(logic.spreadLabels([50, 150], 36, 18, 200), [50, 150]);
+    assert.deepEqual(logic.spreadLabels([120, 100], 36, 18, 200), [136, 100]);
+  });
+
+  test("gapRange: first and last index where upper runs above lower", () => {
+    assert.deepEqual(logic.gapRange([5, 5, 9, 9], [5, 5, 2, 3], 4), { from: 2, to: 3 });
+    assert.equal(logic.gapRange([1, 2], [1, 2], 2), null);
+    assert.deepEqual(logic.gapRange([3, undefined, 4], [1, 1, 1], 3), { from: 0, to: 2 });
+  });
+
   test("finiteRuns: one run over every index by default; gap splits on missing values", () => {
     assert.deepEqual(logic.finiteRuns(spent, 5, false), [[0, 1, 2, 3, 4]]);
     assert.deepEqual(logic.finiteRuns(spent, 5, true), [[0, 1, 2]]);

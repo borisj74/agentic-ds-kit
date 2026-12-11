@@ -31,7 +31,7 @@
     "series": {
       "type": "array",
       "required": false,
-      "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name."
+      "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name. endLabel (true) writes plain text at the line's right end, outside the plot: the series label in the series colour over its last value; the plot narrows to make room and neighbouring labels move apart. Decorative (aria-hidden). Off by default."
     },
     "referenceLine": {
       "type": "object",
@@ -96,9 +96,11 @@
       "itemShape": {
         "upper": "number",
         "lower": "number",
-        "label": "string"
+        "label": "string",
+        "tone": "\"series\" | \"caution\"?",
+        "callout": "{ value?, text, detail?, narrowText? }?"
       },
-      "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower."
+      "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower. tone caution tints the band in the warning tone (status.warningSubtle) for a gap that needs attention; default series. callout sets text inside the band, centred on the stretch where it shows: value large, then text, then a quieter detail line; below 40rem of chart width narrowText replaces text and detail hides. Decorative (aria-hidden); the label and gap stay in the table and point names."
     },
     "annotations": {
       "type": "array",
@@ -116,6 +118,31 @@
       "type": "\"pins\" | \"auto\"",
       "default": "pins",
       "note": "auto: below 40rem of chart width (--grid-breakpoint-sm) the pins keep their rings and list under the plot as date · label · value, in axis order, instead of stems and chips."
+    },
+    "markers": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "index": "number",
+        "steps": "{ n: number | string, tone?: \"neutral\" | \"danger\" | \"brand\" }[]",
+        "label": "string?"
+      },
+      "note": "Numbered key moments, like \"1 2 3 · Key rotated 22:54\": a dotted vertical guide at each label index and, in a band above the plot (the plot gives up that band's height), its step numbers as small rings (danger tinted, brand filled for where things stand now) and the label. Near the plot's end the label goes before the numbers. Below 40rem of chart width the labels hide and the numbers stay. Decorative (aria-hidden); each marker's numbers and label join its point's accessible name and the table caption. Not with stack. Off by default."
+    },
+    "legend": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "none",
+        "narrow"
+      ],
+      "default": "auto",
+      "note": "auto: the legend shows with two or more series (or a strip or fillBetween), as before. none: no legend, for charts whose lines carry endLabel. narrow: the legend shows only below 40rem of chart width, under the plot."
+    },
+    "gridValues": {
+      "type": "number[]",
+      "required": false,
+      "note": "Draw gridlines and value labels only at these values, like [1000, 2000], for a quieter plot. The value axis range is unchanged; values outside it are skipped and the plot floor keeps a rule. Off by default (every nice tick)."
     },
     "title": {
       "type": "string",
@@ -254,7 +281,19 @@
     "surface.inverse",
     "text.inverse",
     "font.mono",
-    "space.3"
+    "space.3",
+    "status.warning",
+    "status.warningSubtle",
+    "status.warningText",
+    "action.primary",
+    "action.onPrimary",
+    "border.width.thin",
+    "radius.full",
+    "space.5",
+    "type.size.uiXl",
+    "type.size.bodySm",
+    "type.weight.heading",
+    "type.weight.strong"
   ],
   "a11y": {
     "element": "figure",
