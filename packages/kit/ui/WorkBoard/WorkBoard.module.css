@@ -1,5 +1,5 @@
 /* WorkBoard block: kit components on kit tokens. The block is its own container so it reflows
-   wherever it is placed. TaskBoard scrolls its columns sideways inside itself when narrow. */
+   wherever it is placed. TaskBoard stacks its columns full width when narrow (narrow="stack"). */
 .root {
   container: workboard / inline-size;
   box-sizing: border-box;
@@ -33,6 +33,127 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+/* The lead's counts that need a person: the tone repeats the word, never replaces it. */
+.leadWaiting {
+  color: var(--caution-fg);
+}
+
+.leadFailed {
+  color: var(--danger-fg);
+}
+
+/* Live card content (TaskBoard card meta and body). One live line per agent: status word and
+   agent name, the clock in mono at the end. */
+.liveLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.liveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.liveIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+.liveWord {
+  flex-shrink: 0;
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.waiting .liveWord,
+.waiting .liveIcon {
+  color: var(--caution-fg);
+}
+
+.failed .liveWord,
+.failed .liveIcon {
+  color: var(--danger-fg);
+}
+
+.done .liveWord,
+.done .liveIcon {
+  color: var(--success-fg);
+}
+
+.liveAgent {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-fg-muted);
+}
+
+.liveClock {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-subtle);
+}
+
+.liveStep {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.liveStep .mono {
+  color: var(--text-fg);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.liveReason {
+  overflow-wrap: anywhere;
+}
+
+.liveActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Handoff: a quiet box, from → to, and the note under it. */
+.handoff {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background-color: var(--bg-subtle);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+}
+
+.handoffLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-fg-muted);
+}
+
+.handoffName {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.handoffNote {
+  overflow-wrap: anywhere;
   color: var(--text-fg-muted);
 }
 

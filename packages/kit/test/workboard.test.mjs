@@ -83,6 +83,74 @@ describe("WorkBoard render", () => {
   });
 });
 
+const liveColumns = [
+  { id: "doing", label: "In progress", cardIds: ["run", "fail", "plain"] },
+  { id: "review", label: "In review", cardIds: ["wait", "hand"] },
+  { id: "done", label: "Done", cardIds: ["fin"] },
+];
+const liveTasks = [
+  { id: "run", title: "EU VAT rates for 2027", agent: { name: "Tax checker", status: "running", activity: "Checking rates", step: 19, of: 27, elapsed: "4:12" } },
+  { id: "fail", title: "Match November payouts", agent: { name: "Invoice reconciler", status: "failed", activity: "Payout file for 12 Nov is missing.", step: 42 } },
+  { id: "plain", title: "Invoice PDF footer", assigneeId: "omar" },
+  {
+    id: "wait",
+    title: "Draft dunning emails",
+    agent: { name: "Dunning agent", status: "waiting", elapsed: "12:40" },
+    approval: { title: "Send reminder 1 to 214 customers?", command: "dunning send --step 1 --to 214" },
+  },
+  { id: "hand", title: "Smart retry rules", assigneeId: "maya", handoff: { from: "Invoice reconciler", to: "Maya", note: "Drafted 3 rules." } },
+  { id: "fin", title: "Quarterly tax export", agent: { name: "Tax checker", status: "done", result: "1,284 lines exported · 2 min" } },
+];
+
+describe("WorkBoard live cards", () => {
+  const live = (props) => render({ columns: liveColumns, tasks: liveTasks, title: "Billing Q4", boardTitle: "This week", ...props });
+
+  test("the lead counts who needs you, what failed and the agents", () => {
+    const html = live({});
+    assert.match(html, /<h2[^>]*>Billing Q4<\/h2>/);
+    assert.match(html, /6 tasks · <span[^>]*>1 needs you<\/span> · <span[^>]*>1 failed<\/span> · 4 agents on the board/);
+    assert.ok(!html.includes("in Done"));
+  });
+
+  test("status lines say the state in words, with the agent and the clock", () => {
+    const html = live({});
+    for (const word of ["Running", "Waiting on you", "Failed", "Done"]) assert.ok(html.includes(word), word);
+    assert.ok(html.includes("· Tax checker"));
+    assert.ok(html.includes("4:12"));
+    assert.ok(html.includes("Checking rates · 19 of 27"));
+    assert.match(html, /role="progressbar"/);
+    assert.ok(html.includes("1,284 lines exported · 2 min"));
+    assert.ok(html.includes("Invoice reconciler") && html.includes("Drafted 3 rules."), "handoff box");
+  });
+
+  test("a waiting card holds the callout; a failed card its Retry only with onRetryTask", () => {
+    const without = live({});
+    assert.ok(without.includes("dunning send --step 1 --to 214"));
+    assert.ok(!without.includes("Retry from 42"));
+    const html = live({ onRetryTask() {}, onApproveTask() {}, onDenyTask() {} });
+    assert.ok(html.includes("Retry from 42"));
+    assert.ok(html.includes("Approve") && html.includes("Deny"));
+  });
+
+  test("no button sits inside another button", () => {
+    const html = live({ onRetryTask() {}, onApproveTask() {}, onDenyTask() {} });
+    let depth = 0;
+    for (const tag of html.match(/<\/?button\b/g)) {
+      depth += tag === "<button" ? 1 : -1;
+      assert.ok(depth <= 1, "nested button");
+    }
+  });
+
+  test("agents get the Bot avatar, people the neutral tint, a failed card the danger tone", () => {
+    const cards = logic.cardsFor(liveTasks, people);
+    assert.deepEqual(cards[0].assignee, { name: "Tax checker", kind: "agent" });
+    assert.equal(cards[2].assignee.tone, "neutral");
+    assert.equal(cards[1].tone, "danger");
+    assert.equal(cards[0].tone, undefined);
+    assert.deepEqual(logic.agentCounts(liveTasks), { waiting: 1, failed: 1, agents: 4 });
+  });
+});
+
 describe("WorkBoard callbacks", () => {
   test("Status moves to the end of the column, Assignee updates, posts carry the reply", () => {
     const calls = [];

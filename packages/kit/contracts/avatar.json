@@ -2,7 +2,7 @@
   "id": "avatar",
   "status": "stable",
   "level": "atom",
-  "intent": "Face or initials for a person (circle) or an organisation (square). Not a status chip and not a button.",
+  "intent": "Face or initials for a person (circle) or an organisation (square), or a Bot icon for an AI agent (kind=\"agent\"). Not a status chip and not a button.",
   "useWhen": [
     "Which mark: Avatar is a person or an organisation. Circle for people, square for organisations.",
     "user menus",
@@ -72,6 +72,15 @@
       ],
       "required": false,
       "note": "Fallback tint for initials; no effect while a photo shows. Left out, the tint is picked from the name (today's look). neutral bg-tray, info info-line, success success-line, warning caution-line, accent highlight-line, each with its matching -fg text. Use it to tell people apart in a list; it is not a status, so keep any status in words."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "person",
+        "agent"
+      ],
+      "default": "person",
+      "note": "agent: a Bot icon in the neutral (bg-tray) circle for an AI agent, e.g. on a WorkBoard card; no initials or photo, name stays the accessible name. person is today's look."
     }
   },
   "passthrough": {

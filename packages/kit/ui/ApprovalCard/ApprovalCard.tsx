@@ -137,7 +137,8 @@ export function ApprovalCard({
     setWasPending(pending);
     setResolvedLive(wasPending && !pending);
   }
-  const counting = pending && countdownSec !== undefined && countdownSec > 0;
+  // The callout is a box inside a board card: no visible clock, so no silent auto-deny either.
+  const counting = pending && variant !== "callout" && countdownSec !== undefined && countdownSec > 0;
   const [waited, setWaited] = useState(waitingSec);
   const [waitedFrom, setWaitedFrom] = useState(waitingSec);
   const waiting = pending && variant === "compact" && waitingSec !== undefined;
@@ -207,21 +208,70 @@ export function ApprovalCard({
 
   const lastSeconds = counting && remaining !== undefined && remaining <= 10;
   const compact = variant === "compact";
+  const callout = variant === "callout";
+  const small = compact || callout;
 
-  // One Approve for both variants: the view's one solid primary. Compact uses sm and drops the icon.
+  // One Approve for every variant: the view's one solid primary. Compact and callout use sm with the
+  // shortcut; compact drops the icon.
   const approveButton = (
     <Button
-      size={compact ? "sm" : undefined}
+      size={small ? "sm" : undefined}
       appearance="solid"
       mode="primary"
       iconStart={compact ? undefined : "Check"}
-      shortcut={compact ? "⌘⏎" : undefined}
+      shortcut={small ? "⌘⏎" : undefined}
       aria-keyshortcuts="Meta+Enter Control+Enter"
       onClick={onApprove}
     >
       {approveLabel}
     </Button>
   );
+
+  const denySmall = (
+    <Button size="sm" appearance="outline" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={onDeny}>
+      {denyLabel}
+    </Button>
+  );
+
+  if (callout) {
+    // Inside a WorkBoard waiting card: a caution box with the question, the exact command (no
+    // prompt) and small Deny / Approve. The card's status line already says it waits on you, so the
+    // risk is read out with the title, not shown. Keys stay scoped to the box's focus.
+    return (
+      <article
+        {...rest} {...nisthaAttr("approvalcard", rest)}
+        ref={ref}
+        tabIndex={-1}
+        className={cx(styles.callout, reviewStyles.focusRing, exit.exiting && styles.exiting, className)}
+        onFocusCapture={focus.onFocusCapture}
+        onBlurCapture={focus.onBlurCapture}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        onKeyDown={handleKeyDown}
+      >
+        <h4 id={titleId} className={styles.calloutTitle}>
+          {title}
+          <span className={styles.srOnly}>, {RISK_LABEL[risk]}</span>
+        </h4>
+        {description ? (
+          <p id={descriptionId} className={styles.calloutDescription}>
+            {description}
+          </p>
+        ) : null}
+        {action.kind === "command" ? (
+          <pre className={styles.calloutCode}>
+            <code>{action.command}</code>
+          </pre>
+        ) : (
+          <Preview action={action} />
+        )}
+        <footer className={styles.compactActions}>
+          {denySmall}
+          {approveButton}
+        </footer>
+      </article>
+    );
+  }
 
   if (compact) {
     // Inside AgentMonitor: the run already says it is waiting, so the card is one row, one line of
@@ -273,9 +323,7 @@ export function ApprovalCard({
           {lastSeconds ? "Denies in 10 seconds" : ""}
         </span>
         <footer className={styles.compactActions}>
-          <Button size="sm" appearance="outline" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={onDeny}>
-            {denyLabel}
-          </Button>
+          {denySmall}
           {approveButton}
         </footer>
       </article>

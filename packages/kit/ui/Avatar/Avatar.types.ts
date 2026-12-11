@@ -12,6 +12,9 @@ export type AvatarPresence = "online" | "away" | "offline";
 /** Fallback tint. Left out, the tint comes from the name, so the same person always gets the same one. */
 export type AvatarTone = "neutral" | "info" | "success" | "warning" | "accent";
 
+/** person: initials or a photo. agent: a Bot icon in the neutral circle, for an AI agent. */
+export type AvatarKind = "person" | "agent";
+
 /** Native span attributes the kit sets itself (or replaces with its own prop). */
 type AvatarOwnedKeys = "children" | "role" | "aria-label";
 
@@ -25,5 +28,7 @@ export interface AvatarProps extends Omit<ComponentPropsWithoutRef<"span">, Avat
   presence?: AvatarPresence;
   /** Fallback tint for initials. No effect while a photo shows. Default: picked from the name. */
   tone?: AvatarTone;
+  /** person (default) shows initials or a photo. agent shows a Bot icon in the neutral circle; name stays the accessible name. */
+  kind?: AvatarKind;
   ref?: Ref<HTMLSpanElement>;
 }

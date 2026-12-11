@@ -6,4 +6,8 @@ export type {
   WorkBoardTask,
   WorkBoardPerson,
   WorkBoardTaskPatch,
+  WorkBoardAgent,
+  WorkBoardAgentStatus,
+  WorkBoardApproval,
+  WorkBoardHandoff,
 } from "./WorkBoard.types";

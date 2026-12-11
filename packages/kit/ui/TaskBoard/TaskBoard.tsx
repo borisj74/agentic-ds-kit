@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Avatar } from "../Avatar";
@@ -14,7 +14,7 @@ import type { TaskBoardCard, TaskBoardColumn, TaskBoardProps } from "./TaskBoard
 import styles from "./TaskBoard.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { TaskBoardProps, TaskBoardColumn, TaskBoardCard } from "./TaskBoard.types";
+export type { TaskBoardProps, TaskBoardColumn, TaskBoardCard, TaskBoardCardTone, TaskBoardNarrow } from "./TaskBoard.types";
 
 interface Lifted {
   cardId: string;
@@ -48,6 +48,7 @@ export function TaskBoard({
   onNewTask,
   onFilter,
   maxCardsPerColumn,
+  narrow = "scroll",
   emptyTitle = "No tasks on this board",
   emptyDescription = "Create a task, or import from a CSV.",
   loading = false,
@@ -152,8 +153,84 @@ export function TaskBoard({
     setAnnouncement(`${byId.get(id)?.title} moved to ${placeText(columnId, at, without.length + 1)}.`);
   };
 
+  /** Drag handlers for a card (the button, or the article of a card with live content). */
+  const dragProps = (id: string, columnId: string) => ({
+    onDragStart: (event: DragEvent) => {
+      event.dataTransfer.setData("text/plain", id);
+      event.dataTransfer.effectAllowed = "move";
+      setDragId(id);
+    },
+    onDragEnd: () => {
+      setDragId(null);
+      setDropTarget(null);
+    },
+    onDragOver: (event: DragEvent) => {
+      if (dragId && dragId !== id) event.preventDefault();
+    },
+    onDrop: (event: DragEvent) => {
+      event.stopPropagation();
+      const realIndex = (columns.find((c) => c.id === columnId)?.cardIds ?? []).filter((cardId) => cardId !== dragId).indexOf(id);
+      dropOn(event, columnId, realIndex < 0 ? undefined : realIndex);
+    },
+  });
+
+  /** The button that opens and keyboard-moves a card: the whole card, or the title of a card with live content. */
+  const openProps = (card: TaskBoardCard, columnId: string, index: number, isLifted: boolean) => ({
+    "data-card": card.id,
+    "aria-describedby": helpId,
+    "aria-pressed": isLifted || undefined,
+    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => cardKeys(event, card, columnId, index),
+    onBlur: () => {
+      // A move remounts the card and focus follows it; only a real focus loss cancels.
+      requestAnimationFrame(() =>
+        setLifted((current) =>
+          current && current.cardId === card.id && document.activeElement?.getAttribute("data-card") !== card.id ? null : current,
+        ),
+      );
+    },
+    onClick: (event: { detail: number }) => {
+      if (event.detail === 0) return; // keyboard Space/Enter is handled in onKeyDown
+      onCardClick?.(card.id);
+    },
+  });
+
+  /** Tags, due date and assignee: the same on every card. */
+  const cardDetails = (card: TaskBoardCard): ReactNode => (
+    <>
+      {card.tags?.length ? (
+        <span className={styles.tags}>
+          {card.tags.map((tag) => (
+            <Badge key={tag} tone="neutral" appearance="outline" size="sm">
+              {tag}
+            </Badge>
+          ))}
+        </span>
+      ) : null}
+      {card.dueOn || card.assignee ? (
+        <span className={styles.cardFoot}>
+          {card.dueOn ? (
+            <span className={styles.due}>
+              <CalendarDays size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
+              {`Due ${card.dueOn}`}
+            </span>
+          ) : null}
+          {card.assignee ? (
+            <Avatar
+              size="sm"
+              name={card.assignee.name}
+              initials={card.assignee.initials ?? initialsOf(card.assignee.name)}
+              src={card.assignee.avatarSrc}
+              tone={card.assignee.tone}
+              kind={card.assignee.kind}
+            />
+          ) : null}
+        </span>
+      ) : null}
+    </>
+  );
+
   return (
-    <section {...rest} {...nisthaAttr("taskboard", rest)} ref={ref} className={cx(styles.board, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
+    <section {...rest} {...nisthaAttr("taskboard", rest)} ref={ref} className={cx(styles.board, narrow === "stack" && styles.stack, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
       <header className={styles.header}>
         <h3 id={titleId} className={styles.title}>
           {title}
@@ -241,73 +318,45 @@ export function TaskBoard({
                       const isLifted = lifted?.cardId === id;
                       return (
                         <li key={id} className={styles.cardItem}>
-                          <button
-                            type="button"
-                            className={cx(styles.card, isLifted && styles.cardLifted, dragId === id && styles.cardDragging)}
-                            data-card={id}
-                            draggable
-                            aria-describedby={helpId}
-                            aria-pressed={isLifted || undefined}
-                            onDragStart={(event) => {
-                              event.dataTransfer.setData("text/plain", id);
-                              event.dataTransfer.effectAllowed = "move";
-                              setDragId(id);
-                            }}
-                            onDragEnd={() => {
-                              setDragId(null);
-                              setDropTarget(null);
-                            }}
-                            onDragOver={(event) => {
-                              if (dragId && dragId !== id) event.preventDefault();
-                            }}
-                            onDrop={(event) => {
-                              event.stopPropagation();
-                              const realIndex = (columns.find((c) => c.id === column.id)?.cardIds ?? []).filter((cardId) => cardId !== dragId).indexOf(id);
-                              dropOn(event, column.id, realIndex < 0 ? undefined : realIndex);
-                            }}
-                            onKeyDown={(event) => cardKeys(event, card, column.id, index)}
-                            onBlur={() => {
-                              // A move remounts the card and focus follows it; only a real focus loss cancels.
-                              requestAnimationFrame(() =>
-                                setLifted((current) =>
-                                  current && current.cardId === id && document.activeElement?.getAttribute("data-card") !== id ? null : current,
-                                ),
-                              );
-                            }}
-                            onClick={(event) => {
-                              if (event.detail === 0) return; // keyboard Space/Enter is handled in onKeyDown
-                              onCardClick?.(id);
-                            }}
-                          >
-                            <span className={styles.cardTitle}>{card.title}</span>
-                            {card.tags?.length ? (
-                              <span className={styles.tags}>
-                                {card.tags.map((tag) => (
-                                  <Badge key={tag} tone="neutral" appearance="outline" size="sm">
-                                    {tag}
-                                  </Badge>
-                                ))}
-                              </span>
-                            ) : null}
-                            {card.dueOn || card.assignee ? (
-                              <span className={styles.cardFoot}>
-                                {card.dueOn ? (
-                                  <span className={styles.due}>
-                                    <CalendarDays size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                                    {`Due ${card.dueOn}`}
-                                  </span>
-                                ) : null}
-                                {card.assignee ? (
-                                  <Avatar
-                                    size="sm"
-                                    name={card.assignee.name}
-                                    initials={card.assignee.initials ?? initialsOf(card.assignee.name)}
-                                    src={card.assignee.avatarSrc}
-                                  />
-                                ) : null}
-                              </span>
-                            ) : null}
-                          </button>
+                          {card.meta || card.body ? (
+                            // A card with live content: an article whose title is the button, so the slot's
+                            // own buttons never sit inside a button. The title's cover keeps the whole card
+                            // clickable; the slot sits above it.
+                            <article
+                              className={cx(
+                                styles.card,
+                                styles.cardRich,
+                                card.tone === "danger" && styles.cardDanger,
+                                isLifted && styles.cardLifted,
+                                dragId === id && styles.cardDragging,
+                              )}
+                              draggable
+                              {...dragProps(id, column.id)}
+                            >
+                              <button type="button" className={styles.cardOpen} {...openProps(card, column.id, index, isLifted)}>
+                                <span className={styles.cardTitle}>{card.title}</span>
+                              </button>
+                              {card.meta ? <div className={styles.cardMeta}>{card.meta}</div> : null}
+                              {card.body ? <div className={styles.cardBody}>{card.body}</div> : null}
+                              {cardDetails(card)}
+                            </article>
+                          ) : (
+                            <button
+                              type="button"
+                              className={cx(
+                                styles.card,
+                                card.tone === "danger" && styles.cardDanger,
+                                isLifted && styles.cardLifted,
+                                dragId === id && styles.cardDragging,
+                              )}
+                              draggable
+                              {...dragProps(id, column.id)}
+                              {...openProps(card, column.id, index, isLifted)}
+                            >
+                              <span className={styles.cardTitle}>{card.title}</span>
+                              {cardDetails(card)}
+                            </button>
+                          )}
                         </li>
                       );
                     })}

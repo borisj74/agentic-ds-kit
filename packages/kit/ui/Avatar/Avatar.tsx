@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { User } from "lucide-react";
+import { Bot, User } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import type { AvatarProps, AvatarTone } from "./Avatar.types";
 import { cx } from "../shared/cx";
@@ -9,7 +9,7 @@ import styles from "./Avatar.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { useKitLabels } from "../shared/labels";
 
-export type { AvatarProps, AvatarSize, AvatarShape, AvatarPresence, AvatarTone } from "./Avatar.types";
+export type { AvatarProps, AvatarSize, AvatarShape, AvatarPresence, AvatarTone, AvatarKind } from "./Avatar.types";
 
 /** Fallback tints, picked from the name so the same person always gets the same one. */
 const TINTS = ["tintPrimary", "tintInfo", "tintSuccess", "tintHighlight", "tintNeutral"] as const;
@@ -66,6 +66,7 @@ export function Avatar({
   shape = "circle",
   presence,
   tone,
+  kind = "person",
   className,
   ref,
   ...rest
@@ -82,7 +83,8 @@ export function Avatar({
   const pair = resolveInitials(name, initials);
   // Two letters overflow the 20px xs circle (WW is 23px at the smallest type size), so xs shows one.
   const label = size === "xs" ? (Array.from(pair)[0] ?? "") : pair;
-  const showImage = Boolean(src) && !failed;
+  const agent = kind === "agent";
+  const showImage = Boolean(src) && !failed && !agent;
   const spoken = presence ? `${name}, ${labels[presence]}` : name;
   const rootClass = cx(styles.avatar, styles[size], shape === "square" && styles.square, className);
   const mark = presence ? <span className={cx(styles.presence, styles[presence])} aria-hidden /> : null;
@@ -100,11 +102,20 @@ export function Avatar({
     <span
       {...rest} {...nisthaAttr("avatar", rest)}
       ref={ref}
-      className={cx(rootClass, tone ? styles[TONE_TINT[tone]] : label ? styles[tintFor(name)] : styles.tintNeutral)}
+      className={cx(
+        rootClass,
+        tone ? styles[TONE_TINT[tone]] : agent || !label ? styles.tintNeutral : styles[tintFor(name)],
+      )}
       role="img"
       aria-label={spoken}
     >
-      {label ? label : <User className={styles.icon} strokeWidth={ICON_STROKE} aria-hidden />}
+      {agent ? (
+        <Bot className={styles.icon} strokeWidth={ICON_STROKE} aria-hidden />
+      ) : label ? (
+        label
+      ) : (
+        <User className={styles.icon} strokeWidth={ICON_STROKE} aria-hidden />
+      )}
       {mark}
     </span>
   );

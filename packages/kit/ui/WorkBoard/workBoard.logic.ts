@@ -5,19 +5,42 @@ import type { WorkBoardColumn, WorkBoardPerson, WorkBoardTask } from "./WorkBoar
 
 export const UNASSIGNED = "unassigned";
 
-/** Board cards: tasks with their assignee resolved from `people`. */
+/**
+ * Board cards: tasks with their assignee resolved from `people`. People get the neutral tint; a
+ * task with an agent shows the agent's Bot Avatar instead.
+ */
 export function cardsFor(tasks: WorkBoardTask[], people: WorkBoardPerson[]): TaskBoardCard[] {
   const byId = new Map(people.map((person) => [person.id, person]));
   return tasks.map((task) => {
     const person = task.assigneeId ? byId.get(task.assigneeId) : undefined;
+    const assignee: TaskBoardCard["assignee"] = task.agent
+      ? { name: task.agent.name, kind: "agent" }
+      : person
+        ? { name: person.name, initials: person.initials, avatarSrc: person.avatarSrc, tone: "neutral" }
+        : undefined;
     return {
       id: task.id,
       title: task.title,
       tags: task.tags,
       dueOn: task.dueOn,
-      assignee: person ? { name: person.name, initials: person.initials, avatarSrc: person.avatarSrc } : undefined,
+      assignee,
+      tone: task.agent?.status === "failed" ? "danger" : undefined,
     };
   });
+}
+
+/** Head counts for a board with agents: waiting on a person, failed, and tasks an agent works. */
+export function agentCounts(tasks: WorkBoardTask[]): { waiting: number; failed: number; agents: number } {
+  let waiting = 0;
+  let failed = 0;
+  let agents = 0;
+  for (const task of tasks) {
+    if (!task.agent) continue;
+    agents += 1;
+    if (task.agent.status === "waiting") waiting += 1;
+    if (task.agent.status === "failed") failed += 1;
+  }
+  return { waiting, failed, agents };
 }
 
 /** The column a task sits in (its status). */

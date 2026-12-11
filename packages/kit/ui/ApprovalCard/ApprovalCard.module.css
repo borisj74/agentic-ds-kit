@@ -264,7 +264,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .card.exiting {
+  .card.exiting,
+  .callout.exiting {
     animation: none;
   }
 }
@@ -337,4 +338,59 @@
   /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
   padding-block: 0 var(--card-spacing);
   border-top: 0;
+}
+
+/* Callout: the caution box inside a WorkBoard waiting card. caution-subtle ground, caution-line
+   edge, the command on the surface in mono with no prompt, small buttons at the end. */
+.callout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  background-color: var(--caution-subtle);
+  border: var(--border-width-thin) solid var(--caution-line);
+  border-radius: var(--radius-surface-sm);
+  font-family: var(--font-sans);
+}
+
+.callout.exiting {
+  pointer-events: none;
+  animation: approval-out var(--motion-exit-duration) var(--motion-exit-easing) both;
+}
+
+.calloutTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+.calloutDescription {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.calloutCode {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+.callout .preview {
+  background-color: var(--bg-surface);
 }
