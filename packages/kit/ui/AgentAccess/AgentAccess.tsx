@@ -504,7 +504,7 @@ interface RuleProps {
   onFieldChange?: (fieldId: string, value: AgentAccessFieldValue) => void;
 }
 
-/** One rule sentence: words as text, fields as sm kit controls with a changed dot beside them. */
+/** One rule sentence: words as text, fields as sm kit controls with a changed dot inside them. */
 function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
   return (
     <div className={styles.rule}>
@@ -525,7 +525,14 @@ function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
         ) : null;
         if (part.kind === "currency") {
           return (
-            <span key={part.id} className={cx(styles.field, styles.amount)}>
+            <span
+              key={part.id}
+              className={cx(
+                styles.field,
+                styles.amount,
+                part.changed && styles.fieldChanged,
+              )}
+            >
               <CurrencyInput
                 id={part.id}
                 size="sm"
@@ -542,7 +549,14 @@ function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
           );
         }
         return (
-          <span key={part.id} className={styles.field}>
+          <span
+            key={part.id}
+            className={cx(
+              styles.field,
+              styles.choice,
+              part.changed && styles.fieldChanged,
+            )}
+          >
             <Select
               id={part.id}
               size="sm"
