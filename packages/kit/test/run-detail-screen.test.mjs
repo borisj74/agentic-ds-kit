@@ -145,18 +145,26 @@ describe("RunDetail calls=\"all\"", () => {
   });
 
   test("trace renders TraceWaterfall compact in place of the step strip", () => {
-    const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps, trace }));
+    const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps, trace, calls: "selected" }));
     assert.match(html, /class="_compact_/);
     assert.match(html, /aria-label="Run trace: /);
     assert.doesNotMatch(html, /Step 1: stripe\.charges\.list/, "no strip tiles");
-    const withStrip = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps }));
+    const withStrip = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps, calls: "selected" }));
     assert.match(withStrip, /Step 1: stripe\.charges\.list/);
   });
 
-  test("calls=\"selected\" stays the default and agents stay optional there too", () => {
-    const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps }));
+  test("calls=\"selected\" keeps its Tool call panel and agents stay optional there too", () => {
+    const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps, calls: "selected" }));
     assert.match(html, /No step selected/);
     assert.doesNotMatch(html, />Agents</);
+  });
+
+  test("calls=\"inline\" is the default: the failed step opens in place, no strip, no Agents without agents", () => {
+    const html = renderToStaticMarkup(h(RunDetail, { run: failedRun, steps }));
+    assert.doesNotMatch(html, /No step selected/);
+    assert.doesNotMatch(html, /Step 1: stripe\.charges\.list/);
+    assert.doesNotMatch(html, />Agents</);
+    assert.match(html, /Short by \$72\.00/);
   });
 });
 

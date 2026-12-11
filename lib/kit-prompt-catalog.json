@@ -10027,8 +10027,8 @@
         "Do not paraphrase the action: show the exact command or diff",
         "Approve is the view's one solid primary; Deny stays outline neutral",
         "Do not use raw hex; risk colors come from status tokens",
-        "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" inside AgentMonitor leaves it to screen readers",
-        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state",
+        "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
+        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"",
         "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
       ],
       "props": {
@@ -10084,7 +10084,7 @@
             "compact"
           ],
           "default": "default",
-          "note": "compact is for AgentMonitor's waiting state only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title."
+          "note": "compact is for AgentMonitor's waiting state and RunDetail calls=\"inline\" (standalone over the run) only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title."
         },
         "waitingSec": {
           "type": "number",
@@ -10229,7 +10229,7 @@
         "steps": {
           "type": "array",
           "required": true,
-          "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono."
+          "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel?, statusLabel?, detail? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono. Rail only: statusLabel replaces the visible status word (e.g. \"Passed on retry · failed once\"; screen readers still hear the word), detail (ReactNode) opens in place under the step, outside its button (RunDetail calls=\"inline\" puts the ToolCallCard there). Both default to none."
         },
         "icon": {
           "type": "KitIcon",
@@ -11538,6 +11538,11 @@
           "type": "boolean",
           "default": false,
           "note": "The one-row bar: agent mark, name over a mono \"02:14 · $0.42\" line (other statuses lead with the word, e.g. \"done · 4:02 · $0.18\"), one tile per tool the run used, then the chevron. Done, failed, waiting and paused add a status icon; done drops the tools. Picking a tool opens the card on its first step. Running shows Pause and Stop run, paused shows Cancel run and Resume, on a row below."
+        },
+        "headerOnly": {
+          "type": "boolean",
+          "default": false,
+          "note": "The header row alone: agent mark, name over meta, mono clock and \"$0.38 so far\", the status dot and word; Pause and Stop run (running) or Cancel run and Resume (paused) on a row below. No headline, strip, detail panel or pendingAction. Below 40rem of card width the clock and status drop under the name. Wins over collapsed. RunDetail calls=\"inline\" uses it."
         },
         "onCollapsedChange": {
           "type": "function",
@@ -15192,7 +15197,7 @@
     {
       "id": "rundetail",
       "group": "component",
-      "intent": "Block: one agent run in detail. AgentMonitor as the header (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom), AgentTrail (the step log on the shared rail, status icon plus word) and an Ask panel (kit Chat) to ask or steer the agent. One selected step drives the monitor, tree, trail and tool call. With calls=\"all\" the monitor is the one-row AgentMonitor bar (collapsed) and every started step's ToolCallCard stacks beside the trail, the failed one open. trace renders TraceWaterfall compact in place of the step strip.",
+      "intent": "Block: one agent run in detail. By default (calls=\"inline\") the run reads as a log: a standalone compact ApprovalCard on top while the run waits, the AgentMonitor header row (clock, cost so far, status), then AgentTrail \"Steps\" where the selected step opens its ToolCallCard in place and a failed step whose retry passed folds into one recovered row; AgentTree (who started whom) and an Ask panel (kit Chat) sit beside it. One selected step drives the tree and trail. calls=\"selected\" keeps the full AgentMonitor (step strip, pending approval) over the selected step's ToolCallCard; calls=\"all\" is the one-row bar with every started step's ToolCallCard. trace renders TraceWaterfall compact.",
       "useWhen": [
         "open one run from a list or an overview",
         "see why a step failed and retry it",
@@ -15210,7 +15215,7 @@
         "Do not keep a second selection in one of the parts; the block's one selected step drives them all",
         "Do not add a separate chat panel beside RunDetail; pass messages and onSend",
         "Do not use raw hex",
-        "a waiting run or Ask needs calls=\"selected\"",
+        "a waiting run or Ask needs calls=\"inline\" or \"selected\"",
         "Only one solid primary in the view: the ApprovalCard's approve while waiting, else Resume while paused, else the Ask send; a failed or running calls=\"all\" run has none"
       ],
       "props": {
@@ -15222,7 +15227,7 @@
         "steps": {
           "type": "array",
           "required": true,
-          "note": "AgentMonitor steps plus { agentId, label?, timer?, args?, result?, resultMeta?, error?, attempt? }; status adds \"pending\" (planned: in the trail, not in the strip). attempt { n, max } shows \"Attempt 1 of 3\" beside Retry on a failed step's ToolCallCard."
+          "note": "AgentMonitor steps plus { agentId, label?, timer?, args?, result?, resultMeta?, error?, attempt?, retryOf? }; status adds \"pending\" (planned: in the trail, not in the strip). attempt { n, max } shows \"Attempt 1 of 3\" beside Retry on a failed step's ToolCallCard. retryOf (a failed step's id) marks a retry: with calls=\"inline\", once the retry is done the two fold into one row (\"Passed on retry · failed once\", durations \"8.4s + 7.9s\"), which opens to the failed call and an \"Attempt 2 passed\" line."
         },
         "agents": {
           "type": "object",
@@ -15232,11 +15237,12 @@
         "calls": {
           "type": "enum",
           "values": [
+            "inline",
             "selected",
             "all"
           ],
-          "default": "selected",
-          "note": "selected: the selected step's ToolCallCard (Empty when none). all: every started step's ToolCallCard in step order, the failed one open (all fold when the run is done); the monitor is the one-row bar, the trail and trace sit on the left, and Retry shows only on the ToolCallCard. Picking a trail step scrolls to its call. The trail uses AgentTrail variant=\"list\" and the calls ToolCallCard variant=\"panel\". calls=\"all\" doesn't render pendingAction, approve/deny (onApprove, onDeny) or the Ask panel (messages, onSend)."
+          "default": "inline",
+          "note": "inline: the ApprovalCard (variant=\"compact\", standalone) on top while pendingAction is set, staying while steps open; AgentMonitor headerOnly; AgentTrail \"Steps\" whose selected row opens its ToolCallCard in place (Retry on a failed one); uncontrolled with no starting step, the last failed step's call is open on first render without being selected. The tree shows no inline Approve and no note on waiting agents; Ask fills the side column. selected: the selected step's ToolCallCard (Empty when none) under the full AgentMonitor. all: every started step's ToolCallCard in step order, the failed one open (all fold when the run is done); the monitor is the one-row bar, the trail and trace sit on the left, and Retry shows only on the ToolCallCard. Picking a trail step scrolls to its call. The trail uses AgentTrail variant=\"list\" and the calls ToolCallCard variant=\"panel\". calls=\"all\" doesn't render pendingAction, approve/deny (onApprove, onDeny) or the Ask panel (messages, onSend)."
         },
         "trace": {
           "type": "array",
@@ -15251,7 +15257,7 @@
         "defaultSelectedStepId": {
           "type": "string",
           "required": false,
-          "note": "Uncontrolled starting step. Default none."
+          "note": "Uncontrolled starting step. Default none; with calls=\"inline\" and none given, the last failed step's call opens without being selected (pass null to open nothing)."
         },
         "onSelectStep": {
           "type": "function",
@@ -15261,7 +15267,7 @@
         "onApprove": {
           "type": "function",
           "required": false,
-          "note": "() => void. The pending action: ApprovalCard or the waiting agent in the tree."
+          "note": "() => void. The pending action: the ApprovalCard (inline and selected) or the waiting agent in the tree (selected only)."
         },
         "onDeny": {
           "type": "function",

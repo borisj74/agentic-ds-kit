@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { RunDetail, type AgentTreeNode, type ChatMessage, type RunDetailRun, type RunDetailStep } from "agentic-ds-kit";
 import styles from "./BlockDemo.module.css";
+import { DemoActions } from "../../components/DemoActions";
 import { RUN_DETAIL_AGENTS, RUN_DETAIL_MESSAGES, RUN_DETAIL_RUN, RUN_DETAIL_STEPS } from "@/lib/blocks/run-detail.sample";
 
 const START_SECONDS = 4 * 60 + 12;
@@ -17,13 +18,24 @@ function setNode(node: AgentTreeNode, id: string, change: Partial<AgentTreeNode>
   return node.children ? { ...node, children: node.children.map((child) => setNode(child, id, change)) } : node;
 }
 
+/** The demo with Replay: starting over remounts the block, so it opens as on first load (still). */
+export function RunDetailDemo() {
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <RunDetailPlay key={round} />
+      <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: () => setRound((value) => value + 1) }]} />
+    </>
+  );
+}
+
 /**
- * RunDetail with the sample run. Approve runs the migration and starts the next step, Deny
+ * RunDetail (calls="inline", the default) with the sample run. Approve runs the migration and starts the next step, Deny
  * fails it, Pause / Resume stop and start the clock, Retry reruns a failed step and Cancel
  * ends a paused run, and Ask takes a message and answers it, so every part of the block moves as
  * you use it.
  */
-export function RunDetailDemo() {
+function RunDetailPlay() {
   const [run, setRun] = useState<RunDetailRun>(RUN_DETAIL_RUN);
   const [steps, setSteps] = useState<RunDetailStep[]>(RUN_DETAIL_STEPS);
   const [agents, setAgents] = useState<AgentTreeNode>(RUN_DETAIL_AGENTS);

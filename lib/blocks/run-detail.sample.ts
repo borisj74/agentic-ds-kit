@@ -38,7 +38,7 @@ export const RUN_DETAIL_AGENTS: AgentTreeNode = {
       elapsed: "2m 30s",
       children: [
         { id: "tests", name: "test-runner", status: "done", elapsed: "52s", cost: 0.06 },
-        { id: "migrator", name: "migrator", status: "waiting", elapsed: "18s", cost: 0.02, note: "Needs your OK · staging migration" },
+        { id: "migrator", name: "migrator", status: "waiting", elapsed: "18s", cost: 0.02 },
       ],
       cost: 0.21,
     },
@@ -110,6 +110,7 @@ export const RUN_DETAIL_STEPS: RunDetailStep[] = [
     tool: "run_tests",
     label: "Run invoice tests again",
     status: "done",
+    retryOf: "s4",
     target: "invoice.test.ts · 24 passed",
     duration: "7.9s",
     tokens: "1.7k",
