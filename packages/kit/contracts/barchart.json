@@ -80,6 +80,11 @@
       "type": "slot",
       "required": false,
       "note": "Kit Buttons in the chart header, before the Table toggle, like an icon-only Ask. ghost sm reads quietest. Setting it draws the frame even with no title."
+    },
+    "referenceLine": {
+      "type": "object",
+      "required": false,
+      "note": "Opt-in, off by default: { value, label, overTone? }, the same shape as LineChart's. A dashed line across the plot at value (text.muted); the value axis widens to include it. label is read in the names of bars past the line, like \"(over Pace)\", not drawn. overTone \"warning\" (single series): bars over the line take fill.warning and the rest border.strong, so days past a pace stand out; a datum's own color still wins. Say what the line means in description."
     }
   },
   "passthrough": {
@@ -99,7 +104,9 @@
     "chart.3",
     "chart.4",
     "chart.5",
-    "chart.6"
+    "chart.6",
+    "fill.warning",
+    "border.strong"
   ],
   "a11y": {
     "element": "figure",
@@ -112,7 +119,8 @@
       "Table view keeps values readable",
       "Repeated category labels each keep their own bar and table row",
       "Too many categories for the width: the plot scrolls sideways in a focusable, named region with the value axis pinned",
-      "animate is decorative only: no motion under prefers-reduced-motion, and hover, focus, legend and table work during the entrance"
+      "animate is decorative only: no motion under prefers-reduced-motion, and hover, focus, legend and table work during the entrance",
+      "referenceLine is drawn aria-hidden: description says what it is, and each bar past it names it, like \"(over Pace)\"; the warning fill is never the only sign"
     ]
   },
   "doNot": [
@@ -121,7 +129,8 @@
     "Do not draw bars and a line on one chart from two charts — use ComboChart",
     "Do not plot two numeric measures per item (x against y) — use ScatterChart",
     "Do not use raw hex",
-    "Do not wrap a chart in a Card only to get a header button — pass actions"
+    "Do not wrap a chart in a Card only to get a header button — pass actions",
+    "Do not draw a pace or budget line over bars by hand — pass referenceLine"
   ],
   "snippet": "<BarChart title=\"Revenue by region\" data={[{ label: 'North', value: 2610 }]} />"
 }
