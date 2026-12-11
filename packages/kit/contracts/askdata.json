@@ -1,0 +1,164 @@
+{
+  "id": "askdata",
+  "kind": "block",
+  "category": "Analytics",
+  "summary": "Ask a question about business data and get one checked answer: the figure, the reasons, and how it was worked out.",
+  "status": "stable",
+  "level": "block",
+  "intent": "Block: one question about business data, answered in a Chat thread. The user's question, the collapsed steps row, a lead sentence, and an answer Card inside the assistant message (Chat card part): eyebrow, title and time; the figure with its note; a BarList of the reasons with a check row that they add up to the total; How this was worked out (a sentence with inline code, the filters as Tags and the query in a CodeSnippet with Copy); the source; and Ask a follow-up with up to two footer actions, one of them the view's solid primary. Chat Send is soft. Below 30rem of card width the footer stacks full width.",
+  "useWhen": [
+    "a person asks an agent a question about billing, revenue or usage data and needs the answer with its working",
+    "show one figure, what it splits into, and the query and filters behind it, so the answer can be checked",
+    "let the answer be saved or shared and asked about again from the same thread"
+  ],
+  "doNotUseWhen": [
+    "a general assistant panel with short replies — Chat",
+    "a dashboard of several KPIs — KpiBoard",
+    "an answer drawn from documents with citations — CitedAnswer",
+    "one flagged metric anomaly with a likely cause — AnomalyDetail"
+  ],
+  "contains": [
+    "barlist",
+    "button",
+    "card",
+    "chat",
+    "codesnippet",
+    "tag"
+  ],
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "note": "Chat title, e.g. \"Ask billing data\". Names the section."
+    },
+    "status": {
+      "type": "string",
+      "required": false,
+      "note": "Chat header status, e.g. \"Reads Stripe and QuickBooks\"."
+    },
+    "history": {
+      "type": "array",
+      "required": false,
+      "note": "Earlier ChatMessage[] in the thread, before the question."
+    },
+    "question": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "content": "string",
+        "timestamp": "string?"
+      },
+      "note": "What the user asked, shown as the user message."
+    },
+    "steps": {
+      "type": "array",
+      "required": false,
+      "note": "ChatStep[] behind the answer, collapsed by Chat into one \"4 steps · 3.2s\" row that opens the list."
+    },
+    "lead": {
+      "type": "string",
+      "required": true,
+      "note": "The answer's lead sentence, above the Card, e.g. \"Here is November by reason. Billing errors lead.\""
+    },
+    "answer": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "eyebrow": "string?",
+        "title": "string",
+        "meta": "string?",
+        "figure": "string",
+        "figureNote": "string?",
+        "rows": "{ label: string, value: number, meta?: string }[]",
+        "rowsLabel": "string?",
+        "valueFormatter": "(value: number) => string?",
+        "total": "{ label: string, value: number, mismatchLabel?: string }?",
+        "method": "{ heading: string, text?: string, filtersLabel?: string, filters?: string[], query?: { code: string, title?: string, language?: string } }?",
+        "source": "string?",
+        "actions": "CardAction[]?",
+        "askLabel": "string?",
+        "onAsk": "function?"
+      },
+      "note": "The answer Card (kit Card, headingLevel 3, stackFooter on). eyebrow, title and meta go to the Card header; figure and figureNote lead the body. rows are a kit BarList (meta is each row's muted second line; valueFormatter formats rows and total). total adds a check row under a divider: a check icon and label when the rows add up to value, a warning icon and mismatchLabel when they do not. method adds How this was worked out under a divider: text with `backticks` as inline code, filters as kit Tags sm after filtersLabel, query as a kit CodeSnippet (wrap, Copy). source is the Card source. actions are Card footer actions (max 2, iconStart opt-in) after Ask (askLabel with onAsk)."
+    },
+    "context": {
+      "type": "object",
+      "required": false,
+      "note": "Chat context: a Tag above the composer, e.g. { label: \"Credit notes · November 2026\", onRemove }."
+    },
+    "placeholder": {
+      "type": "string",
+      "required": false,
+      "note": "Chat placeholder, e.g. \"Ask a follow-up about credit notes\"."
+    },
+    "onSend": {
+      "type": "function",
+      "required": false,
+      "note": "(text: string) => void. Chat's Send; it is a soft Button here so the answer's primary stays the one primary."
+    },
+    "menuItems": {
+      "type": "array",
+      "required": false,
+      "note": "Chat header menu items."
+    },
+    "isThinking": {
+      "type": "boolean",
+      "default": false,
+      "note": "Chat isThinking, while a follow-up runs."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "layout": [
+    "Chat with the question and one assistant message; the answer Card is the message's card part at its full width",
+    "in the Card body: figure row (wraps), BarList with the check row, then How this was worked out (filters wrap, the query wraps)",
+    "the Card footer is Ask on the left and the actions on the right; below 30rem of card width it stacks full width: primary, the other action, Ask",
+    "Chat props that pass through: status, menuItems, menuLabel, onClose, closeLabel, context, placeholder, onSend, value, defaultValue, onValueChange, isThinking, onStop and radius"
+  ],
+  "tokens": [
+    "text.fg",
+    "text.fgMuted",
+    "icon.success",
+    "icon.warning",
+    "border.divider",
+    "border.faint",
+    "type.size.metric",
+    "type.weight.metric",
+    "type.size.bodySm",
+    "type.size.label",
+    "type.size.caption",
+    "type.size.code",
+    "type.weight.heading",
+    "type.weight.label",
+    "type.weight.strong",
+    "font.mono",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "the section is Chat's, named by title; place it inside the page's <main>",
+      "the answer Card is an article with an h3 title; the method heading is an h4",
+      "the BarList is named by rowsLabel or the card title",
+      "the check row says in words whether the rows add up; the icon is decorative",
+      "the filters are a list named by filtersLabel; the query is a CodeSnippet named by its title",
+      "Save to board (or the one solid primary in actions) is the only solid primary in the view; Send is soft",
+      "no motion of its own; Chat's live motion only, none on first load or under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not rebuild AskData from a local Chat, answer card, bar list and code block; import the block",
+    "Do not put a second solid primary in answer.actions; Send is already soft",
+    "Do not leave out total when the figure is a sum of the rows; the check is how the answer can be trusted",
+    "Do not put the query in method.text; pass method.query so it gets Copy",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AskData title=\"Ask billing data\" status=\"Reads Stripe and QuickBooks\" question={{ content: \"How much did we credit back in November, and why?\", timestamp: \"09:14\" }} steps={steps} lead=\"Here is November by reason.\" answer={answer} context={{ label: \"Credit notes · November 2026\", onRemove }} placeholder=\"Ask a follow-up about credit notes\" onSend={send} />"
+}
