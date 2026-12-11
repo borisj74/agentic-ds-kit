@@ -106,3 +106,20 @@ describe("ChangeSummary row delta", () => {
     assert.match(html, /MRR up \+10\.9%, good\. \$372\.1k to \$412\.6k\. Upgrades from Growth to Scale\./);
   });
 });
+
+describe("ChangeSummary layout=strip", () => {
+  test("figures with no on-screen sentiment words; spoken line keeps them", () => {
+    const html = render({ layout: "strip", title: "What the plan changes", period: "Expected after the run", onViewAll() {} });
+    assert.match(html, /<section[^>]*aria-labelledby="([^"]+)"[^>]*>.*<h3 id="\1"[^>]*>What the plan changes<\/h3>/s);
+    assert.ok(html.includes("Expected after the run"));
+    assert.ok(!html.includes("· good"));
+    assert.ok(!html.includes("· bad"));
+    assert.ok(html.includes("MRR up +10.9%, good."));
+    assert.equal((html.match(/<li/g) ?? []).length, items.length);
+    assert.ok(!html.includes("View full report"));
+  });
+
+  test("the default list keeps its sentiment words", () => {
+    assert.ok(render({}).includes("· good"));
+  });
+});
