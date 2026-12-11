@@ -79,7 +79,8 @@
   padding: var(--space-3);
   background: none;
   border: 0;
-  border-radius: var(--radius-control-md);
+  /* Square: the hover fill and focus ring run the full width, flush to the dividers above and below. */
+  border-radius: 0;
   font: inherit;
   text-align: start;
   color: var(--text-fg);
