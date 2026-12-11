@@ -1266,6 +1266,17 @@
     "summary": "The agent home: what needs you, what failed and its next step, and what happened since you last looked."
   },
   {
+    "id": "agentsetup",
+    "kind": "block",
+    "intent": "Block: set up one new agent and turn it on only after a dry run. What it does as one sentence with sm kit fields (Select, TimePicker, TagInput, CurrencyInput, NumberInput), the limits as a second sentence, a closed More settings Collapsible with a mono summary and a flush AutonomyDial; what it would have done last month (Tabs by kind, a Select below 40rem), grouped by day, a row opening in place to the email it would send; and a SetupGuide whose Turn on agent is the one solid primary.",
+    "group": "component",
+    "path": "contracts/agentsetup.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "Set up a new agent in plain words and see what it would have done last month before you turn it on."
+  },
+  {
     "id": "logostrip",
     "kind": "block",
     "intent": "Block: a social proof wall. A short heading over rows of customer logos that loop sideways on their own, neighbouring rows in opposite directions, fading out at both edges. Each logo is named for screen readers. Hover and keyboard focus hold the motion; under reduced motion the rows stand still and wrap.",

@@ -191,4 +191,11 @@ describe("Collapsible", () => {
     assert.equal(button.getAttribute("aria-expanded"), "true");
     assert.equal(container.querySelector('[role="region"]').hasAttribute("inert"), false);
   });
+  test("meta sits at the end of the row and describes the button; no meta adds nothing", () => {
+    const plain = renderToStaticMarkup(h(Collapsible, { trigger: "More settings" }, "x"));
+    assert.doesNotMatch(plain, /aria-describedby/);
+    const html = renderToStaticMarkup(h(Collapsible, { trigger: "More settings", meta: "quiet 18:00-08:00" }, "x"));
+    const metaId = html.match(/<span id="([^"]+)"[^>]*aria-hidden="true">quiet 18:00-08:00<\/span>/)[1];
+    assert.match(html, new RegExp(`<button[^>]*aria-describedby="${metaId}"`));
+  });
 });

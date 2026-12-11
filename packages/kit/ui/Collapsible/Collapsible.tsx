@@ -14,6 +14,7 @@ export type { CollapsibleProps } from "./Collapsible.types";
 export function Collapsible({
   trigger,
   children,
+  meta,
   defaultOpen = false,
   open: openProp,
   onOpenChange,
@@ -27,6 +28,7 @@ export function Collapsible({
   const uid = useId();
   const buttonId = `${uid}-trigger`;
   const panelId = `${uid}-panel`;
+  const metaId = `${uid}-meta`;
 
   function setOpen(next: boolean) {
     if (!isControlled) setUncontrolledOpen(next);
@@ -41,6 +43,7 @@ export function Collapsible({
         className={styles.header}
         aria-expanded={open}
         aria-controls={panelId}
+        aria-describedby={meta ? metaId : undefined}
         onClick={() => setOpen(!open)}
       >
         <ChevronRight
@@ -50,6 +53,11 @@ export function Collapsible({
           aria-hidden
         />
         <span className={styles.title}>{trigger}</span>
+        {meta ? (
+          <span id={metaId} className={styles.meta} aria-hidden="true">
+            {meta}
+          </span>
+        ) : null}
       </button>
       <div
         id={panelId}

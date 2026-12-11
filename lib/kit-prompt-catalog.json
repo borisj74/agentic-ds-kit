@@ -3253,6 +3253,11 @@
           "required": true,
           "note": "Revealed body. Compose kit pieces, never a local cousin"
         },
+        "meta": {
+          "type": "node",
+          "required": false,
+          "note": "One-line summary at the end of the header row (mono, muted, cut with an ellipsis), such as the values the panel hides. It describes the toggle (aria-describedby); it is not part of its name."
+        },
         "defaultOpen": {
           "type": "boolean",
           "default": false
@@ -13415,6 +13420,16 @@
           "type": "string",
           "default": "Go to dashboard"
         },
+        "keepListOnComplete": {
+          "type": "boolean",
+          "default": false,
+          "note": "Keep the task list (every row Done or Skipped) once setup is complete, instead of the \"You're all set\" panel. onComplete then sits under the list as a full-width md primary."
+        },
+        "completeNote": {
+          "type": "string",
+          "required": false,
+          "note": "One muted line under the complete action, e.g. \"You can pause it any time from Agents.\" Only with keepListOnComplete."
+        },
         "onDismiss": {
           "type": "function",
           "required": false
@@ -15015,6 +15030,170 @@
         "title": {
           "type": "string",
           "default": "Agents"
+        }
+      }
+    },
+    {
+      "id": "agentsetup",
+      "group": "component",
+      "intent": "Block: set up one new agent and turn it on only after a dry run. What it does as one sentence with sm kit fields (Select, TimePicker, TagInput, CurrencyInput, NumberInput), the limits as a second sentence, a closed More settings Collapsible with a mono summary and a flush AutonomyDial; what it would have done last month (Tabs by kind, a Select below 40rem), grouped by day, a row opening in place to the email it would send; and a SetupGuide whose Turn on agent is the one solid primary.",
+      "useWhen": [
+        "set up a new billing or ops agent from a template and check it on real past records before it goes live",
+        "say what an agent does as one editable sentence instead of a long form",
+        "show every action a dry run would have taken, what it would have asked you and what it skipped"
+      ],
+      "doNotUseWhen": [
+        "a brief for a one-off task — TaskBrief",
+        "approve a plan right before it runs — PlanReview",
+        "a workspace onboarding checklist with no agent — SetupGuide",
+        "a run that already happened — RunDetail"
+      ],
+      "doNot": [
+        "Do not rebuild AgentSetup from local cards and inputs; import the block",
+        "Only one solid primary: Turn on agent. Run again, Edit wording and Show more are ghost",
+        "Do not put steppers on the sentence's CurrencyInput or NumberInput",
+        "Do not open a ledger row in a Drawer; it opens in place",
+        "Do not colour a filter count; the number says it",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "note": "Agent name, the block's h2, e.g. \"Dunning agent\"."
+        },
+        "badge": {
+          "type": "string",
+          "required": false,
+          "note": "Neutral Badge after the title, e.g. \"Draft\"."
+        },
+        "description": {
+          "type": "string",
+          "required": false
+        },
+        "sentenceTitle": {
+          "type": "string",
+          "default": "What it does, in your words"
+        },
+        "sentenceHint": {
+          "type": "string",
+          "default": "Change any field and the dry run runs again",
+          "note": "The sentence card's description."
+        },
+        "sentence": {
+          "type": "array",
+          "required": true,
+          "note": "(string | field)[]. A string is words; a field is { kind: 'select', id, ariaLabel, value, options } | { kind: 'time', id, ariaLabel, value, zone? } | { kind: 'tags', id, ariaLabel, value: string[] } | { kind: 'currency', id, ariaLabel, value, currency?, min?, max? } | { kind: 'number', id, ariaLabel, value, min?, max? }. Fields render sm; CurrencyInput and NumberInput with steppers={false}. Select options may carry a dot or an avatar. zone is muted text after the TimePicker."
+        },
+        "limits": {
+          "type": "array",
+          "required": false,
+          "note": "Second sentence, same parts as sentence, e.g. spend per run and emails a day."
+        },
+        "onFieldChange": {
+          "type": "function",
+          "required": false,
+          "note": "(id, value) => void. value is string (select, time), string[] (tags) or number | null (currency, number)."
+        },
+        "moreSettings": {
+          "type": "slot",
+          "required": false,
+          "note": "Body of the closed More settings Collapsible. Compose kit Field pieces."
+        },
+        "moreSettingsSummary": {
+          "type": "string",
+          "required": false,
+          "note": "Collapsible meta: a mono one-line summary of the hidden values."
+        },
+        "autonomy": {
+          "type": "string",
+          "required": false,
+          "note": "Controlled AutonomyDial stop id."
+        },
+        "defaultAutonomy": {
+          "type": "string",
+          "default": "risk"
+        },
+        "onAutonomyChange": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void"
+        },
+        "autonomyOptions": {
+          "type": "array",
+          "required": false,
+          "note": "AutonomyDial stops; default AUTONOMY_STOPS. Pass descriptions in this agent's words."
+        },
+        "dryRun": {
+          "type": "object",
+          "required": false,
+          "note": "{ period, counts: { all, send, ask, pause, skip }, actions: { id, kind: 'send'|'ask'|'pause'|'skip', day, summary, party?, detail?, reference?, amount?, preview?: { to, from?, subject, body: string | string[], note? } }[], checks: { id, label, passed, detail? }[] }. Rows group under day in the order given; the first row with a preview starts open. counts can be larger than actions: the rest is Show N more. A failed check shows a warning Alert above the ledger. Without dryRun the card is an Empty with Run dry run."
+        },
+        "dryRunTitle": {
+          "type": "string",
+          "default": "If it had run last month"
+        },
+        "dryRunning": {
+          "type": "boolean",
+          "default": false,
+          "note": "The dry-run card is aria-busy and Run again reads Running…."
+        },
+        "dryRunError": {
+          "type": "string",
+          "required": false,
+          "note": "LoadError with Retry (onRunDryRun) in the dry-run card."
+        },
+        "onRunDryRun": {
+          "type": "function",
+          "required": false,
+          "note": "Run again (ghost header action), Retry, and Run dry run (outline) when there is none."
+        },
+        "onShowMore": {
+          "type": "function",
+          "required": false,
+          "note": "(filter) => void. Show N more (ghost) under the ledger for the open filter."
+        },
+        "onEditWording": {
+          "type": "function",
+          "required": false,
+          "note": "(actionId) => void. Edit wording (ghost sm) under an open email."
+        },
+        "setupTitle": {
+          "type": "string",
+          "default": "Before it goes live"
+        },
+        "setupDescription": {
+          "type": "string",
+          "required": false
+        },
+        "tasks": {
+          "type": "array",
+          "required": true,
+          "note": "SetupGuide tasks. Done tasks stay listed (keepListOnComplete)."
+        },
+        "onTaskAction": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. SetupGuide's current task action."
+        },
+        "onTurnOn": {
+          "type": "function",
+          "required": false,
+          "note": "Turn on agent: SetupGuide's onComplete, a full-width md primary once every task is done or skipped. The view's one solid primary."
+        },
+        "turnOnLabel": {
+          "type": "string",
+          "default": "Turn on agent"
+        },
+        "turnOnNote": {
+          "type": "string",
+          "required": false,
+          "note": "SetupGuide completeNote under Turn on agent."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "note": "Skeletons in both cards and SetupGuide; aria-busy."
         }
       }
     },

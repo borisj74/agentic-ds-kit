@@ -65,6 +65,16 @@
       "type": "string",
       "default": "Go to dashboard"
     },
+    "keepListOnComplete": {
+      "type": "boolean",
+      "default": false,
+      "note": "Keep the task list (every row Done or Skipped) once setup is complete, instead of the \"You're all set\" panel. onComplete then sits under the list as a full-width md primary."
+    },
+    "completeNote": {
+      "type": "string",
+      "required": false,
+      "note": "One muted line under the complete action, e.g. \"You can pause it any time from Agents.\" Only with keepListOnComplete."
+    },
     "onDismiss": {
       "type": "function",
       "required": false
