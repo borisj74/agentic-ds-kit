@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TrendingUp } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -78,6 +78,40 @@ export function ChangeSummary({
           <ul className={styles.stripList} aria-labelledby={titleId}>
             {items.map((item) => (
               <StripItem key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  }
+
+  if (layout === "compact") {
+    return (
+      <section {...rest} {...nisthaAttr("changesummary", rest)} ref={ref} className={cx(styles.card, styles.compact, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
+        <header className={styles.header}>
+          <TrendingUp size={16} strokeWidth={ICON_STROKE} className={styles.compactIcon} aria-hidden="true" />
+          <h3 id={titleId} className={styles.title}>
+            {title}
+          </h3>
+          {showPeriod ? <span className={styles.period}>{period}</span> : null}
+        </header>
+        {loading ? (
+          <div className={styles.compactList}>
+            {[0, 1, 2, 3].map((cell) => (
+              <div key={cell} className={styles.compactItem}>
+                <Skeleton width="60%" size="sm" />
+                <Skeleton width="45%" size="sm" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={onRetry} size="sm" />
+        ) : !hasItems ? (
+          <p className={styles.stripEmpty}>{summary ?? emptyDescription}</p>
+        ) : (
+          <ul className={styles.compactList} aria-labelledby={titleId}>
+            {items.map((item) => (
+              <CompactItem key={item.id} item={item} />
             ))}
           </ul>
         )}
@@ -186,6 +220,30 @@ function StripItem({ item }: { item: ChangeItem }) {
           {item.after}
         </span>
         <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+      </span>
+    </li>
+  );
+}
+
+/**
+ * layout="compact": one metric as a figure in the framed card. The after value leads; the Delta, then
+ * "· worse" when the move is bad, then where it came from. The spoken line carries every word.
+ */
+function CompactItem({ item }: { item: ChangeItem }) {
+  const sentiment = item.sentiment ?? "neutral";
+  return (
+    <li className={styles.compactItem}>
+      <span className={styles.srOnly}>{spokenLine(item)}</span>
+      <span className={styles.stripLabel} aria-hidden="true">
+        {item.label}
+      </span>
+      <span className={styles.compactValues} aria-hidden="true">
+        <span className={styles.compactFigure}>{item.after}</span>
+        <span className={styles.compactChange}>
+          <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+          {sentiment === "bad" ? <span className={styles.compactWorse}>· worse</span> : null}
+        </span>
+        <span className={styles.compactFrom}>from {item.before}</span>
       </span>
     </li>
   );

@@ -53,7 +53,12 @@ export interface ChangeSummaryProps extends Omit<ComponentPropsWithoutRef<"secti
    * under 40rem of its width), each its label, before → after and the Delta. No sentiment words on screen;
    * the Delta's tone still follows sentiment and the spoken line keeps the word. groupBy and the footer
    * actions apply to the list only.
+   *
+   * "compact" (opt-in): the framed card with a TrendingUp icon, the title and period in its head, then the
+   * metrics as figures side by side with a rule between them (2 by 2 under 40rem of its width): the label,
+   * the after value large, the Delta (plus "· worse" when the move is bad) and "from {before}". groupBy,
+   * the summary sentence and the footer actions apply to the list only.
    */
-  layout?: "list" | "strip";
+  layout?: "list" | "strip" | "compact";
   ref?: Ref<HTMLElement>;
 }

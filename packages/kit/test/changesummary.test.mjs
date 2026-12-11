@@ -123,3 +123,23 @@ describe("ChangeSummary layout=strip", () => {
     assert.ok(render({}).includes("· good"));
   });
 });
+
+describe('ChangeSummary layout="compact"', () => {
+  test("framed figures: after value, Delta, · worse only when bad, from {before}; spoken line keeps the words", () => {
+    const html = render({ layout: "compact", title: "What this change does", period: "main → agent/rate-limit", summary: "Ignored here", onViewAll() {}, groupBy: "sentiment" });
+    assert.match(html, /<section[^>]*aria-labelledby="([^"]+)"[^>]*>.*<h3 id="\1"[^>]*>What this change does<\/h3>/s);
+    assert.ok(html.includes("main → agent/rate-limit"));
+    assert.equal((html.match(/<li/g) ?? []).length, items.length);
+    assert.equal((html.match(/· worse/g) ?? []).length, 1);
+    assert.ok(html.includes("from $372.1k"));
+    assert.ok(html.includes("MRR up +10.9%, good."));
+    assert.ok(!html.includes("Ignored here"));
+    assert.ok(!html.includes("View full report"));
+    assert.ok(!html.includes("<h4"));
+  });
+
+  test("loading is aria-busy; no items shows the empty line", () => {
+    assert.match(render({ layout: "compact", loading: true }), /aria-busy="true"/);
+    assert.match(render({ layout: "compact", items: [] }), /Changes show after two full periods of data\./);
+  });
+});

@@ -87,10 +87,11 @@
       "type": "enum",
       "values": [
         "list",
-        "strip"
+        "strip",
+        "compact"
       ],
       "default": "list",
-      "note": "Opt-in strip: no frame, for a band inside another card (AgentPlan band). The title and period lead, then the metrics side by side as figures (two per row under 40rem of its width): label, before → after, Delta. No sentiment words on screen (the Delta tone follows sentiment; the spoken line keeps the word). groupBy, summary sentence and footer actions apply to the list."
+      "note": "Opt-in strip: no frame, for a band inside another card (AgentPlan band). The title and period lead, then the metrics side by side as figures (two per row under 40rem of its width): label, before → after, Delta. No sentiment words on screen (the Delta tone follows sentiment; the spoken line keeps the word). groupBy, summary sentence and footer actions apply to the list. Opt-in compact: the framed card for a block's top (ChangeReview). TrendingUp icon, title and period in the head, then the metrics side by side with a rule between them (2 by 2 under 40rem of its width): label, the after value large in mono, the Delta with \"· worse\" when the move is bad, and \"from {before}\". groupBy, summary sentence and footer actions apply to the list."
     }
   },
   "passthrough": {
@@ -123,7 +124,8 @@
       "each group is an h4 (Better, Worse, Steady) with its count; its list is aria-labelledby that heading",
       "the word good, bad or neutral is visible next to the values, not colour alone",
       "aria-busy while loading; the error is role=alert",
-      "layout=\"strip\": a section labelled by its h3, the metrics a list; each figure has one spoken line with direction and sentiment words, the visual parts aria-hidden"
+      "layout=\"strip\": a section labelled by its h3, the metrics a list; each figure has one spoken line with direction and sentiment words, the visual parts aria-hidden",
+      "layout=\"compact\": a section labelled by its h3, the metrics a list; each figure has one spoken line with direction and sentiment words, the visual parts aria-hidden; \"· worse\" spells out a bad move on screen"
     ]
   },
   "doNot": [
