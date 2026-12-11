@@ -30,6 +30,12 @@ export interface ModelPickerProps extends Omit<ComponentPropsWithoutRef<"div">, 
   label?: string;
   hideLabel?: boolean;
   size?: "sm" | "md";
+  /**
+   * Trigger look. "outline" (default) is the bordered field with the name, cost and
+   * tagline. "ghost" is a borderless kit Button (ghost, neutral) with the model name and a ChevronDown,
+   * for a toolbar inside a host surface such as ChatComposer.
+   */
+  appearance?: "outline" | "ghost";
   loading?: boolean;
   /** Load error; the last choice stays selected. */
   error?: string;

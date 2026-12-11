@@ -64,6 +64,7 @@ export function ModelPicker({
   label = "Model",
   hideLabel = false,
   size = "md",
+  appearance = "outline",
   loading = false,
   error,
   onRetry,
@@ -76,12 +77,15 @@ export function ModelPicker({
   const noteId = useId();
   const current = models.find((model) => model.id === value);
   const empty = !loading && models.length === 0;
+  const ghost = appearance === "ghost";
   const trigger = loading
     ? "Loading models…"
     : empty
       ? "No model"
       : current
-        ? [current.name, costWord(current.costTier), current.tagline].filter(Boolean).join(" · ")
+        ? ghost
+          ? current.name
+          : [current.name, costWord(current.costTier), current.tagline].filter(Boolean).join(" · ")
         : "Choose a model";
 
   return (
@@ -92,10 +96,19 @@ export function ModelPicker({
       <DropdownMenu
         id={id}
         className={styles.menu}
-        triggerStyle="field"
+        triggerStyle={ghost ? "button" : "field"}
+        appearance={ghost ? "ghost" : undefined}
+        mode={ghost ? "neutral" : undefined}
         size={size}
         trigger={trigger}
-        iconStart={loading ? <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" /> : <Cpu size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />}
+        iconStart={
+          loading ? (
+            <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />
+          ) : ghost ? undefined : (
+            <Cpu size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          )
+        }
+        iconEnd={ghost ? "ChevronDown" : undefined}
         disabled={loading || empty}
         describedBy={error || empty ? noteId : undefined}
         groups={groupsOf(models, value)}
