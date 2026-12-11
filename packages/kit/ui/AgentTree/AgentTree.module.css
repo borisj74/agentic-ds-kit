@@ -430,6 +430,45 @@
   }
 }
 
+/* Phone width (Paper UZV-0): no time lane, and rows without fold controls drop the empty chevron
+   slot, so names, status and cost all fit. A viewport query, so a narrow desktop side column keeps
+   its time lane (Paper S27-0). 40rem is --grid-breakpoint-sm; media queries cannot read var(). */
+@media (max-width: 40rem) {
+  .row,
+  .columns,
+  .group,
+  .skeletonRow {
+    --tree-indent: var(--space-4);
+    --tree-gap: var(--space-1);
+  }
+
+  .columns {
+    grid-template-columns: var(--tree-status) var(--tree-cost);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--tree-status) var(--tree-cost);
+  }
+
+  .timeHead,
+  .time {
+    display: none;
+  }
+
+  .main {
+    gap: var(--space-2);
+  }
+
+  .toggleSlot:empty {
+    display: none;
+  }
+
+  /* The anchor measures the icon box: with the slot gone, the icon starts the row. */
+  .anchor:has(+ .toggleSlot:empty) {
+    inset-inline-start: 0;
+  }
+}
+
 @keyframes tree-spin {
   to {
     transform: rotate(360deg);

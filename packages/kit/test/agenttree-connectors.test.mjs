@@ -262,10 +262,18 @@ describe("AgentTree connectors render", () => {
     assert.match(css, /\.row\.selected::after \{\s*border-style: solid;/);
   });
 
+  test("CSS: phone width (--grid-breakpoint-sm) drops the time lane and empty chevron slots", () => {
+    const css = readFileSync(new URL("../ui/AgentTree/AgentTree.module.css", import.meta.url), "utf8");
+    const narrow = css.slice(css.indexOf("/* Phone width (Paper UZV-0)"));
+    assert.match(narrow, /\.row \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--tree-status\) var\(--tree-cost\);/);
+    assert.match(narrow, /\.timeHead,\s*\.time \{\s*display: none;/);
+    assert.match(narrow, /\.toggleSlot:empty \{\s*display: none;/);
+  });
+
   test("rails drop from the parent's icon when there is no chevron, and branches run to the child's icon", () => {
     const source = readFileSync(new URL("../ui/AgentTree/AgentTree.tsx", import.meta.url), "utf8");
     assert.match(source, /isRoot \|\| !hasChevron\(ownToggle\) \? centreX\(own\) : centreX\(ownToggle\)/);
-    assert.match(source, /> 0 && hasChevron\(toggle\)/);
+    assert.match(source, /> 0 && chevron !== null/);
   });
 });
 

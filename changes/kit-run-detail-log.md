@@ -13,3 +13,4 @@
 ### Fixed
 
 - `AgentTree` connectors: without fold controls, each rail now drops from under the parent's status icon (not an empty chevron slot) and each branch runs to just before the child's icon. Selected and waiting outlines paint above the connector lines.
+- `AgentTree` at phone width (`--grid-breakpoint-sm`, 640px and below): the time column is hidden and rows without fold controls drop the empty chevron slot, so agent names, status and cost fit without truncation.

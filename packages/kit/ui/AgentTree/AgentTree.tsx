@@ -134,15 +134,17 @@ function measureLinks(body: HTMLElement, root: AgentTreeNode, folded: Set<string
       const toggle = find("data-tree-toggle", child.id);
       const anchorAt = anchor && offsetIn(anchor, body);
       const toggleAt = toggle && offsetIn(toggle, body);
-      if (!anchorAt || !toggleAt) continue;
-      const branch = (child.children?.length ?? 0) > 0 && hasChevron(toggle);
+      // The chevron slot is only measured when it holds a chevron (it is hidden on narrow trees without one).
+      const chevron = hasChevron(toggle) ? toggleAt : null;
+      if (!anchorAt || (hasChevron(toggle) && !chevron)) continue;
+      const branch = (child.children?.length ?? 0) > 0 && chevron !== null;
       const link: TreeLink = {
         id: child.id,
         x,
         top,
         from: above ? above.y - turnOf(above, radius) : top,
         y: anchorAt[1],
-        end: branch ? toggleAt[0] + gap : anchorAt[0] - gap / 2,
+        end: branch && chevron ? chevron[0] + gap : anchorAt[0] - gap / 2,
         icon: anchorAt[0] + anchor.offsetWidth / 2,
       };
       links.set(child.id, link);
@@ -571,7 +573,7 @@ export function AgentTree({
         ) : root ? (
           <span className={styles.columns} aria-hidden="true">
             <span>status</span>
-            <span className={styles.end}>time</span>
+            <span className={cx(styles.end, styles.timeHead)}>time</span>
             <span className={styles.end}>cost</span>
           </span>
         ) : null}
