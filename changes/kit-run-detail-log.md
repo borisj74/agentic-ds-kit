@@ -9,3 +9,7 @@
 
 - `RunDetail` now defaults to `calls="inline"`. Pass `calls="selected"` to keep the previous layout; `calls="all"` is unchanged.
 - `ApprovalCard` `variant="compact"` is now also allowed standalone in `RunDetail` `calls="inline"`.
+
+### Fixed
+
+- `AgentTree` connectors: without fold controls, each rail now drops from under the parent's status icon (not an empty chevron slot) and each branch runs to just before the child's icon. Selected and waiting outlines paint above the connector lines.
