@@ -1898,7 +1898,8 @@
         "Do not keep the comparison series on by default when it is only context — put a Compare Button in actions",
         "Do not round line ends; the kit draws square ends and joins",
         "Do not draw a band, pin or end chip with extra series, overlays or absolutely placed text — use xBand, annotations and endTag",
-        "Do not pass a gap as 0 to stop a line — use missing gap"
+        "Do not pass a gap as 0 to stop a line — use missing gap",
+        "Do not shade weekends or fill a gain with extra series or overlays — use xBands and fillBetween"
       ],
       "props": {
         "data": {
@@ -1943,15 +1944,35 @@
           "required": false,
           "note": "A shaded stretch of label indexes (from to to, inclusive) behind the lines, like the days past a budget. label sits at its top left and joins the table caption and the names of the points inside it. tone danger tints the band and its label and colours the axis label at from; default neutral (bg.tray)."
         },
+        "xBands": {
+          "type": "array",
+          "required": false,
+          "note": "More shaded stretches drawn with xBand, like each weekend on a day axis. Same shape and reading as xBand: each label joins the table caption and the names of its points."
+        },
+        "fillBetween": {
+          "type": "object",
+          "required": false,
+          "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower."
+        },
         "annotations": {
           "type": "array",
           "required": false,
           "note": "Pins on single points, like spikes: a ring on the point, a thin stem and a chip with label and value (value in the tone colour). They sit on the first solid series unless series names one; chips stack up so neighbours never overlap. Decorative (aria-hidden); each pin's text joins its point's accessible name. Not with stack."
         },
+        "annotationLayout": {
+          "type": "\"pins\" | \"auto\"",
+          "default": "pins",
+          "note": "auto: below 40rem of chart width (--grid-breakpoint-sm) the pins keep their rings and list under the plot as date · label · value, in axis order, instead of stems and chips."
+        },
         "title": {
           "type": "string",
           "required": false,
           "note": "Chart heading. A title, legend, actions or the Table toggle draw the chart's own frame; directly in a Card body the frame is dropped and the Card is the frame."
+        },
+        "finding": {
+          "type": "ReactNode",
+          "required": false,
+          "note": "The chart's point in one line, set large between title and description, like \"Up $5.3k on the prior 30 days\"; a node can tint part of it with a kit text colour. The figure is described by finding then description. With it the legend sits beside the Table toggle, and on its own row below 40rem of chart width (--grid-breakpoint-sm)."
         },
         "description": {
           "type": "string",
@@ -3650,7 +3671,7 @@
         "columns": {
           "type": "array",
           "required": true,
-          "note": "type number right-aligns cell and header. sortable adds HeaderCell sort (asc, desc, then off). Local state only. sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware): use it for currency strings and formatted dates; without it, sort is unchanged. sortValue is a function, so build the columns in a client component (\"use client\"), not a Server Component. Keep the raw value on the row under a key that is not a column (rows render only column keys). width / minWidth are CSS lengths on th and td. Text columns without either keep the default minimum (layout.metricsMin). width alone drops that minimum: the column takes the width but never gets narrower than its content (header label + sort icon, or the widest cell). minWidth replaces the minimum explicitly. wrap lets that column's cells and header label wrap (the sort icon stays with the last word) and makes the table fit its container; it still scrolls when the columns cannot fit. To fit a narrow container, give the short columns (ids, dates, badges) a width and set wrap on a text column; minWidth is not needed."
+          "note": "type number right-aligns cell and header. sortable adds HeaderCell sort (asc, desc, then off). Local state only. sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware): use it for currency strings and formatted dates; without it, sort is unchanged. sortValue is a function, so build the columns in a client component (\"use client\"), not a Server Component. Keep the raw value on the row under a key that is not a column (rows render only column keys). width / minWidth are CSS lengths on th and td. Text columns without either keep the default minimum (layout.metricsMin). width alone drops that minimum: the column takes the width but never gets narrower than its content (header label + sort icon, or the widest cell). minWidth replaces the minimum explicitly. wrap lets that column's cells and header label wrap (the sort icon stays with the last word) and makes the table fit its container; it still scrolls when the columns cannot fit. To fit a narrow container, give the short columns (ids, dates, badges) a width and set wrap on a text column; minWidth is not needed. hideBelow \"sm\" hides that column's header and cells below 30rem of the table's own width (half of --grid-breakpoint-md, less a gutter), so a narrow table keeps its name column and the one figure that matters; the column stays in the data and in a wide layout."
         },
         "rows": {
           "type": "array",
@@ -4260,13 +4281,14 @@
             "avatarGroup",
             "select",
             "progress",
+            "change",
             "rating",
             "actions",
             "actionIcons",
             "actionMenu"
           ],
           "default": "text",
-          "note": "trendPositive and trendNegative render a kit Delta (direction up or down, value from label or value, default success or danger tone); put the sign in the value, e.g. +$600 or −$90. With text false they show the arrow only and the cell aria-label says Up or Down and the value."
+          "note": "trendPositive and trendNegative render a kit Delta (direction up or down, value from label or value, default success or danger tone); put the sign in the value, e.g. +$600 or −$90. With text false they show the arrow only and the cell aria-label says Up or Down and the value. change shows the signed label (e.g. +$1,501 or −$247) in success or danger text, then a short kit Progress bar (brand up, danger down) sized by value, the signed share −100 to 100 of the column's largest change; it is read as \"Up $1,501\" or \"Down $247\" and the sign and bar are aria-hidden. It stacks text over bar below 30rem of DataTable width."
         },
         "size": {
           "type": "enum",
@@ -4291,6 +4313,11 @@
           "type": "string",
           "required": false,
           "note": "Text shown when text is true. For type=text this is the content."
+        },
+        "meta": {
+          "type": "string",
+          "required": false,
+          "note": "type text only: a second, muted line under the label, like \"Enterprise · +18%\". Other types ignore it."
         },
         "name": {
           "type": "string",
@@ -4350,7 +4377,7 @@
         "value": {
           "type": "string | number",
           "required": false,
-          "note": "Trend number, progress 0-100, rating 0-5, or select value."
+          "note": "Trend number, progress 0-100, change share −100 to 100 (sign gives Up or Down), rating 0-5, or select value."
         },
         "checked": {
           "type": "boolean",
@@ -16055,7 +16082,7 @@
     {
       "id": "kpiboard",
       "group": "component",
-      "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI, a DataTable of the top rows behind it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
+      "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI (led by its finding, against a dashed prior period, when given), a DataTable of the top rows behind it with an optional breakdown BarList beside it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
       "useWhen": [
         "the first row of an analytics or reporting dashboard",
         "compare a few KPIs and drill into one without leaving the page",
@@ -16080,7 +16107,7 @@
         "metrics": {
           "type": "array",
           "required": true,
-          "note": "3–6 of { id, label, goodWhen?, values: Record<range, { value, delta?, trend?, deltaTone?, hint? }>, columns: DataTableColumn[], rowsTitle?, rankBy? }. Values are pre-formatted strings; a range with no entry shows a dash. goodWhen (up for MRR, down for overdue or churn) makes the delta read Better or Worse. hint is the muted text after the delta, e.g. \"vs Oct\"; default \"last <range label>\"."
+          "note": "3–6 of { id, label, goodWhen?, values: Record<range, { value, delta?, trend?, deltaTone?, hint? }>, columns: DataTableColumn[], rowsTitle?, rowsSubtitle?, rankBy?, icon?, sparklineVariant?, sparklineTone?, chart?, breakdown? }. Values are pre-formatted strings; a range with no entry shows a dash. goodWhen (up for MRR, down for overdue or churn) makes the delta read Better or Worse; pass deltaTone success for a green Better. hint is the muted text after the delta, e.g. \"vs prior 30 days\"; default \"last <range label>\". icon is a Lucide name on a tinted tile. sparklineVariant (plain or area) draws the metric's series for the range on its card, smooth with a dot on the latest point; sparklineTone chart (default) or trend. chart[range] is { finding?, why?, prior?: number[], annotations?, xBands? }: finding (a string or a node) heads the chart and why sits under it; prior, one value per label, draws a dashed \"Prior <range>\" line under \"This period\" with the gain filled as \"Gain on prior\" and an end tag on the latest point; annotations pin the points that moved it (a list under the chart when narrow); xBands shade stretches such as weekends. rowsSubtitle is the line under the table heading. breakdown[range] is { title, description?, data: BarListDatum[], valueFormatter?, goodWhen? }, a BarList card (scale total) beside the table; without it the table takes the full width."
         },
         "series": {
           "type": "object",
