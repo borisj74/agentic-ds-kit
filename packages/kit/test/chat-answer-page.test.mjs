@@ -134,8 +134,8 @@ describe("Chat answer page styles", () => {
     assert.match(tsx, /height=\{128\}/);
   });
 
-  test("answer text steps down below the lg drawer width, and part motion is off under reduced motion", () => {
-    assert.match(css, /@container chat \(width < 36rem\)/);
+  test("answer text steps down in a narrow panel, and part motion is off under reduced motion", () => {
+    assert.match(css, /@container chat \(width < 30rem\)/);
     assert.match(css, /prefers-reduced-motion: reduce\)\s*\{\s*\.message\[data-arrived\],\s*\.message\[data-arrived\] \.part/);
   });
 });

@@ -152,8 +152,10 @@
   line-height: var(--type-line-body);
 }
 
-/* 36rem is the --layout-drawer-lg value: @container can't read a custom property. */
-@container chat (width < 36rem) {
+/* @container can't read a custom property. 30rem sits between the md drawer (--layout-drawer-md,
+   24rem) and the lg drawer (--layout-drawer-lg, 36rem): an lg panel's content box is 36rem less
+   its borders, so the cut can't be 36rem itself. */
+@container chat (width < 30rem) {
   .bodyAssistant > .copy {
     font-size: var(--type-size-body-sm);
   }
