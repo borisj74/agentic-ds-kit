@@ -17,11 +17,12 @@ import {
 } from "../shared/chartMath";
 import { measureLabel } from "../shared/measureLabel";
 import { linearPath, reversedCurveCommands, smoothPath } from "../shared/curve";
-import { formatPercent, formatSigned, lastFiniteIndex, sharePercent, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
+import { crossingsAbove, finiteRuns, formatPercent, formatSigned, lastFiniteIndex, pinLevels, sharePercent, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
 import { useChartSize } from "../shared/useChartSize";
-import type { LineChartChangeStrip, LineChartProps, LineChartReference, LineChartSeries } from "./LineChart.types";
+import type { LineChartChangeStrip, LineChartMarkTone, LineChartProps, LineChartReference, LineChartSeries, LineChartXBand } from "./LineChart.types";
 import styles from "./LineChart.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { cx } from "../shared/cx";
 
 export type {
   LineChartProps,
@@ -32,6 +33,10 @@ export type {
   LineChartReference,
   LineChartReferenceHighlight,
   LineChartChangeStrip,
+  LineChartMissing,
+  LineChartMarkTone,
+  LineChartXBand,
+  LineChartAnnotation,
 } from "./LineChart.types";
 
 /** Space between the plot and the change strip, and the strip's own height. */
@@ -41,6 +46,12 @@ const STRIP_HEIGHT = 48;
 const STRIP_BAR_MAX = 12;
 /** Strip axis labels sit this far inside its top and bottom, clear of the plot's floor label. */
 const STRIP_LABEL_INSET = 4;
+/** Pin stems: the shortest stem, the rise per stacked level, and the chip height they clear. */
+const PIN_STEM = 40;
+const PIN_LEVEL = 30;
+const PIN_GAP = 8;
+/** Chip padding and border around its text, for placing pins before they render. */
+const PIN_CHROME = 18;
 
 
 /** True when a value is past the reference line on the highlighted side. */
@@ -49,12 +60,22 @@ export function pastReference(value: number | undefined, reference: LineChartRef
   return reference.highlight === "above" ? value > reference.value : value < reference.value;
 }
 
+/** The band's label indexes, in order and inside the axis. */
+function bandRange(band: LineChartXBand, count: number): { from: number; to: number } {
+  const clamp = (value: number) => Math.min(Math.max(Math.round(value), 0), count - 1);
+  const a = clamp(band.from);
+  const b = clamp(band.to);
+  return { from: Math.min(a, b), to: Math.max(a, b) };
+}
+
 const isDashed = (entry: ChartSeries) => Boolean((entry as LineChartSeries).dashed);
 
 type Point = { x: number; y: number };
 
 type LineGeom = ChartSeries & {
   dashed: boolean;
+  /** False where a value is missing and missing="gap": no dot or hover point there. */
+  present: boolean[];
   seriesIndex: number;
   points: Point[];
   linePath: string;
@@ -105,6 +126,8 @@ const EMPTY_LAYOUT = {
   plotBottom: 0,
   referenceY: null as number | null,
   strip: null as StripGeom | null,
+  xScale: ((value: number) => value) as (value: number) => number,
+  yScale: ((value: number) => value) as (value: number) => number,
 };
 
 function ChartTable({
@@ -113,20 +136,27 @@ function ChartTable({
   totals,
   reference,
   strip,
+  gap = false,
+  band,
 }: {
   labels: string[];
   series: ChartSeries[];
   totals?: number[];
   reference?: LineChartReference;
   strip?: LineChartChangeStrip;
+  /** missing="gap": a missing value reads as a dash, not 0. */
+  gap?: boolean;
+  band?: { from: number; to: number; label?: string };
 }) {
   const formatStrip = strip?.format ?? formatSigned;
   return (
     <div className={frameStyles.tableScroll}>
       <table className={frameStyles.table}>
-        {reference ? (
+        {reference || band?.label ? (
           <caption className={styles.tableCaption}>
-            {reference.label}: {formatValue(reference.value)}
+            {reference ? `${reference.label}: ${formatValue(reference.value)}` : null}
+            {reference && band?.label ? ". " : null}
+            {band?.label ? `${band.label}: ${labels[band.from]} to ${labels[band.to]}` : null}
           </caption>
         ) : null}
         <thead>
@@ -146,7 +176,7 @@ function ChartTable({
             <tr key={index}>
               <th scope="row">{label}</th>
               {series.map((entry, seriesIndex) => (
-                <td key={seriesIndex}>{formatValue(entry.data[index] ?? 0)}</td>
+                <td key={seriesIndex}>{gap && !Number.isFinite(entry.data[index]) ? "—" : formatValue(entry.data[index] ?? 0)}</td>
               ))}
               {totals ? <td>{formatValue(totals[index] ?? 0)}</td> : null}
               {strip ? (
@@ -254,6 +284,9 @@ export function LineChart({
   error,
   onRetry,
   tooltipNote,
+  missing = "zero",
+  xBand,
+  annotations,
   className,
   ref: rootRef,
   ...rest
@@ -282,6 +315,7 @@ export function LineChart({
   // The strip and the latest-value dot take the first solid series' colour.
   const accentColor = series.find((entry) => !isDashed(entry))?.color ?? series[0]?.color ?? "var(--chart-1)";
   const svgHeight = strip ? height + STRIP_GAP + STRIP_HEIGHT : height;
+  const gapMissing = missing === "gap" && !isStacked;
   const showLegend = series.filter((entry) => entry.label.trim().length > 0).length >= 2 || Boolean(strip);
 
   const layout = useMemo(() => {
@@ -318,19 +352,25 @@ export function LineChart({
             ? `L ${last?.x ?? plotRight} ${yScale(0)} L ${below[0]?.x ?? plotLeft} ${yScale(0)}`
             : `L ${last?.x ?? plotRight} ${last?.y ?? plotBottom} ${reversedCurveCommands(below, curve === "linear" ? "linear" : "smooth")}`;
           const entry = series[layer.seriesIndex];
-          return { ...entry, dashed: false, seriesIndex: layer.seriesIndex, points, linePath, areaPath: `${linePath} ${back} Z` };
+          return { ...entry, dashed: false, present: points.map(() => true), seriesIndex: layer.seriesIndex, points, linePath, areaPath: `${linePath} ${back} Z` };
         })
       : series.map((entry, seriesIndex) => {
           const points = labels.map((_, index) => ({
             x: xScale(index),
             y: yScale(entry.data[index] ?? 0),
           }));
-          const linePath = draw(points);
+          // missing="gap": each run of real values is its own line (and area), so a series can stop or start mid-range.
+          const runs = finiteRuns(entry.data, labels.length, gapMissing);
+          const present = labels.map((_, index) => !gapMissing || Number.isFinite(entry.data[index]));
+          const runPaths = runs.map((run) => draw(run.map((index) => points[index])));
+          const linePath = runPaths.join(" ");
           const dashed = isDashed(entry);
           const areaPath = isArea && !dashed
-            ? `${linePath} L ${points[points.length - 1]?.x ?? plotRight} ${plotBottom} L ${points[0]?.x ?? plotLeft} ${plotBottom} Z`
+            ? runs
+                .map((run, r) => `${runPaths[r]} L ${points[run[run.length - 1]].x} ${plotBottom} L ${points[run[0]].x} ${plotBottom} Z`)
+                .join(" ")
             : "";
-          return { ...entry, dashed, seriesIndex, points, linePath, areaPath };
+          return { ...entry, dashed, present, seriesIndex, points, linePath, areaPath };
         });
 
     // Change strip: its own symmetric scale around zero, between the plot and the axis labels.
@@ -388,8 +428,8 @@ export function LineChart({
 
     const referenceY = refValue === null ? null : yScale(refValue);
 
-    return { stacked, lines, ticks: tickMarks, categoryLabels, samples, plotLeft, plotRight, plotTop, plotBottom, referenceY, strip: stripGeom };
-  }, [curve, formatLabel, formatStrip, height, includeZero, isArea, isEmpty, isPercent, isStacked, labels, referenceLine, series, strip, tickInterval, width]);
+    return { stacked, lines, ticks: tickMarks, categoryLabels, samples, plotLeft, plotRight, plotTop, plotBottom, referenceY, strip: stripGeom, xScale, yScale };
+  }, [curve, formatLabel, formatStrip, gapMissing, height, includeZero, isArea, isEmpty, isPercent, isStacked, labels, referenceLine, series, strip, tickInterval, width]);
 
   // The plot's interactive height: down to the strip's floor when there is one.
   const hitBottom = layout.strip ? layout.strip.bottom : layout.plotBottom;
@@ -410,6 +450,53 @@ export function LineChart({
               .filter(({ index }) => pastReference(line.data[index], referenceLine)),
       )
     : [];
+
+  // x band: a shaded stretch of label indexes behind the lines.
+  const band = xBand && labels.length && width > 0 && !isEmpty ? bandRange(xBand, labels.length) : null;
+  const bandTone: LineChartMarkTone = xBand?.tone ?? "neutral";
+
+  // Past the reference: lines turn danger above it, with a ring where each one crosses.
+  const overOn = referenceLine?.overTone === "danger" && !isStacked && layout.referenceY !== null;
+  const crossRings = overOn && referenceLine
+    ? layout.lines.flatMap((line) =>
+        crossingsAbove(line.data, referenceLine.value).map((at) => ({ seriesIndex: line.seriesIndex, x: layout.xScale(at), y: layout.referenceY ?? 0 })),
+      )
+    : [];
+
+  // Pins: a ring on the point, a stem, and a chip stacked clear of its neighbours.
+  const firstSolid = Math.max(0, layout.lines.findIndex((line) => !line.dashed));
+  const pinBase = !isStacked && width > 0 && annotations?.length
+    ? annotations.flatMap((pin) => {
+        const line = layout.lines[pin.series ?? firstSolid];
+        const value = line?.data[pin.index];
+        const point = line?.points[pin.index];
+        if (!line || !point || value === undefined || !Number.isFinite(value)) return [];
+        const text = pin.value ? `${pin.label} ${pin.value}` : pin.label;
+        const chipWidth = (measureLabel(text) ?? text.length * 7) + PIN_CHROME;
+        return [{ pin, point, chipWidth, seriesIndex: line.seriesIndex }];
+      })
+    : [];
+  const levels = pinLevels(pinBase.map(({ point, chipWidth }) => ({ x: point.x, width: chipWidth })), PIN_GAP);
+  const pins = pinBase.map((entry, i) => {
+    const chipBottom = entry.point.y - PIN_STEM - levels[i] * PIN_LEVEL;
+    const left = Math.min(Math.max(entry.point.x - entry.chipWidth / 2, layout.plotLeft), Math.max(layout.plotRight - entry.chipWidth, layout.plotLeft));
+    return { ...entry, chipBottom, left, tone: entry.pin.tone ?? "neutral" };
+  });
+
+  // End tags: a dot and a chip on the last real value of each series that asks for one.
+  const endTags = isStacked
+    ? []
+    : layout.lines.flatMap((line) => {
+        const tag = (line as LineGeom & LineChartSeries).endTag;
+        if (!tag) return [];
+        const index = lastFiniteIndex(line.data);
+        const point = line.points[index];
+        if (index < 0 || !point) return [];
+        const value = line.data[index];
+        const over = overOn && referenceLine ? value > referenceLine.value : false;
+        const text = typeof tag === "string" ? tag : `${labels[index]} · ${formatValue(value)}`;
+        return [{ seriesIndex: line.seriesIndex, point, text, dashed: line.dashed, over, color: line.color, nearEnd: point.x > width * 0.7 }];
+      });
 
   const visibleLines = highlighted !== null
     ? layout.lines.filter((line) => line.seriesIndex === highlighted)
@@ -453,7 +540,14 @@ export function LineChart({
           ? ` (${referenceLine?.highlight} ${referenceLine?.label})`
           : "";
       const stripPart = strip ? `, ${strip.label} ${Number.isFinite(strip.data[index]) ? formatStrip(strip.data[index]) : "no value"}` : "";
-      return `${label}: ${series.map((entry) => `${entry.label} ${formatValue(entry.data[index] ?? 0)}${past(entry)}`).join(", ")}${stripPart}`;
+      const valueText = (entry: ChartSeries) =>
+        gapMissing && !Number.isFinite(entry.data[index]) ? "no value" : formatValue(entry.data[index] ?? 0);
+      const pinPart = pins
+        .filter(({ pin }) => pin.index === index)
+        .map(({ pin }) => `, ${pin.value ? `${pin.label} ${pin.value}` : pin.label}`)
+        .join("");
+      const bandPart = band && xBand?.label && index >= band.from && index <= band.to ? ` (${xBand.label})` : "";
+      return `${label}${bandPart}: ${series.map((entry) => `${entry.label} ${valueText(entry)}${past(entry)}`).join(", ")}${stripPart}${pinPart}`;
     }
     const total = stackTotals?.[index] ?? 0;
     const parts = [...series.keys()].reverse().map((seriesIndex) => {
@@ -480,7 +574,7 @@ export function LineChart({
         />
       ) : undefined}
       table={showTable ? (
-        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} />
+        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} gap={gapMissing} band={band && xBand?.label ? { from: band.from, to: band.to, label: xBand.label } : undefined} />
       ) : undefined}
       isEmpty={isEmpty}
       emptyLabel={emptyLabel}
@@ -510,6 +604,16 @@ export function LineChart({
                   height={height * 3}
                 />
               </clipPath>
+              {overOn ? (
+                <>
+                  <clipPath id={`${plotClipId}-below`} clipPathUnits="userSpaceOnUse">
+                    <rect x={0} y={layout.referenceY ?? 0} width={width} height={svgHeight} />
+                  </clipPath>
+                  <clipPath id={`${plotClipId}-above`} clipPathUnits="userSpaceOnUse">
+                    <rect x={0} y={-height} width={width} height={height + (layout.referenceY ?? 0)} />
+                  </clipPath>
+                </>
+              ) : null}
             </defs>
           ) : null}
           {isArea && width > 0 ? (
@@ -588,6 +692,21 @@ export function LineChart({
               />
             </>
           ) : null}
+          {band ? (
+            <g className={cx(styles.xBand, bandTone === "danger" && styles.xBandDanger)} aria-hidden>
+              <rect
+                x={layout.xScale(band.from)}
+                y={layout.plotTop}
+                width={Math.max(layout.xScale(band.to) - layout.xScale(band.from), 1)}
+                height={Math.max(layout.plotBottom - layout.plotTop, 1)}
+              />
+              {xBand?.label ? (
+                <text className={styles.xBandLabel} x={layout.xScale(band.from) + 8} y={layout.plotTop + 8} dominantBaseline="hanging">
+                  {xBand.label}
+                </text>
+              ) : null}
+            </g>
+          ) : null}
           {isStacked ? (
             <g clipPath={width > 0 ? `url(#${plotClipId})` : undefined}>
               {/* Bands bottom to top, then every top edge, so no fill covers the line of the band below.
@@ -630,13 +749,25 @@ export function LineChart({
                     fill={`url(#${areaFillId(line.seriesIndex)})`}
                   />
                 ) : null}
-                <path
-                  className={`${styles.line}${line.dashed ? ` ${styles.lineDashed}` : ""}${animate && !line.dashed ? ` ${motionStyles.draw}` : ""}`}
-                  style={seriesMotion(line.seriesIndex)}
-                  d={line.linePath}
-                  stroke={line.color}
-                  pathLength={animate && !line.dashed ? 1 : undefined}
-                />
+                <g clipPath={overOn ? `url(#${plotClipId}-below)` : undefined}>
+                  <path
+                    className={`${styles.line}${line.dashed ? ` ${styles.lineDashed}` : ""}${animate && !line.dashed ? ` ${motionStyles.draw}` : ""}`}
+                    style={seriesMotion(line.seriesIndex)}
+                    d={line.linePath}
+                    stroke={line.color}
+                    pathLength={animate && !line.dashed ? 1 : undefined}
+                  />
+                </g>
+                {overOn ? (
+                  <g clipPath={`url(#${plotClipId}-above)`}>
+                    <path
+                      className={`${styles.line} ${styles.lineOver}${line.dashed ? ` ${styles.lineDashed}` : ""}${animate && !line.dashed ? ` ${motionStyles.draw}` : ""}`}
+                      style={seriesMotion(line.seriesIndex)}
+                      d={line.linePath}
+                      pathLength={animate && !line.dashed ? 1 : undefined}
+                    />
+                  </g>
+                ) : null}
               </g>
             );
           })}
@@ -667,6 +798,26 @@ export function LineChart({
               cx={point.x}
               cy={point.y}
               r={4.5}
+            />
+          ))}
+          {crossRings.map((ring) => (
+            <circle key={`cross-${ring.seriesIndex}-${ring.x}`} className={`${styles.ring} ${styles.ringDanger}`} cx={ring.x} cy={ring.y} r={4} aria-hidden />
+          ))}
+          {pins.map(({ pin, point, chipBottom, tone }) => (
+            <g key={`pin-${pin.index}-${pin.label}`} className={cx(styles.pin, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)} aria-hidden>
+              <line className={styles.pinStem} x1={point.x} x2={point.x} y1={chipBottom} y2={point.y - 4} />
+              <circle className={styles.ring} cx={point.x} cy={point.y} r={4} />
+            </g>
+          ))}
+          {endTags.map((tag) => (
+            <circle
+              key={`end-${tag.seriesIndex}`}
+              className={cx(styles.dot, tag.over && styles.dotOver, animate && motionStyles.fadeAfter)}
+              cx={tag.point.x}
+              cy={tag.point.y}
+              r={4.5}
+              fill={tag.over ? undefined : tag.color}
+              aria-hidden
             />
           ))}
           {layout.strip ? (
@@ -713,7 +864,7 @@ export function LineChart({
           {activeSample
             ? visibleLines.map((line) => {
                 const point = line.points[activeSample.index];
-                if (!point) return null;
+                if (!point || !line.present[activeSample.index]) return null;
                 return (
                   <circle
                     key={`dot-${line.seriesIndex}`}
@@ -731,7 +882,7 @@ export function LineChart({
               key={entry.index}
               x={entry.x}
               y={entry.y}
-              className={styles.categoryLabel}
+              className={cx(styles.categoryLabel, band && bandTone === "danger" && entry.index === band.from && styles.categoryLabelDanger)}
               textAnchor="middle"
               dominantBaseline="hanging"
             >
@@ -782,6 +933,33 @@ export function LineChart({
             {formatValue(lastLine.data[lastIndex])}
           </span>
         ) : null}
+        {pins.map(({ pin, chipBottom, left, tone }) => (
+          <span
+            key={`pin-chip-${pin.index}-${pin.label}`}
+            className={cx(styles.pinChip, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)}
+            style={{ left, top: chipBottom }}
+            aria-hidden
+          >
+            {pin.label}
+            {pin.value ? <span className={styles.pinValue}> {pin.value}</span> : null}
+          </span>
+        ))}
+        {endTags.map((tag) => (
+          <span
+            key={`end-chip-${tag.seriesIndex}`}
+            className={cx(
+              styles.endTag,
+              tag.dashed ? styles.endTagOutline : styles.endTagStrong,
+              tag.over && styles.endTagOver,
+              tag.nearEnd && styles.endTagLeft,
+              animate && motionStyles.fadeAfter,
+            )}
+            style={{ left: tag.point.x, top: tag.point.y }}
+            aria-hidden
+          >
+            {tag.text}
+          </span>
+        ))}
         {activeSample ? (
           <div
             className={`${frameStyles.tooltip}${flipTooltip ? ` ${frameStyles.tooltipFlip}` : ""}`}
@@ -798,7 +976,9 @@ export function LineChart({
                   <span className={frameStyles.tooltipKey} style={{ background: line.color }} aria-hidden />
                   <span className={frameStyles.tooltipShare}>{line.label}</span>
                   <span className={frameStyles.tooltipValue}>
-                    {isPercent ? `${sharePercent(raw, total)}% · ${formatValue(raw)}` : formatValue(raw)}
+                    {isPercent
+                      ? `${sharePercent(raw, total)}% · ${formatValue(raw)}`
+                      : gapMissing && !Number.isFinite(line.data[activeSample.index]) ? "—" : formatValue(raw)}
                   </span>
                 </div>
               );

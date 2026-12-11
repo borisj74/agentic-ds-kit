@@ -11,7 +11,9 @@
     "This period against the last — a second series with dashed true",
     "Showing a target or average — referenceLine, with highlight to mark points past it",
     "A headline value with how it moved each day — highlightLast with a changeStrip",
-    "This period against the last on demand — a Compare Button in actions that adds a dashed series"
+    "This period against the last on demand — a Compare Button in actions that adds a dashed series",
+    "A running total against a budget — a solid series that stops at today (missing gap), a dashed forecast from today, referenceLine overTone danger, an xBand for the days past it and endTag chips",
+    "Calling out a few points, like spikes — annotations"
   ],
   "doNotUseWhen": [
     "Comparing unrelated magnitudes at one moment — use BarChart",
@@ -29,7 +31,7 @@
     "series": {
       "type": "array",
       "required": false,
-      "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis."
+      "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name."
     },
     "referenceLine": {
       "type": "object",
@@ -37,9 +39,10 @@
       "itemShape": {
         "value": "number",
         "label": "string",
-        "highlight": "\"above\" | \"below\"?"
+        "highlight": "\"above\" | \"below\"?",
+        "overTone": "\"danger\"?"
       },
-      "note": "One dashed horizontal guide (text.muted) at value, with its label at the line's right end. The value axis widens to include it. highlight marks points of solid series above (or below) it with an accent dot (fill.brand); not with stack (the edges are running totals). The table gets a caption with the label and value, and each point's name says when it is past the line. Ignored with stack percent."
+      "note": "One dashed horizontal guide (text.muted) at value, with its label at the line's right end. The value axis widens to include it. highlight marks points of solid series above (or below) it with an accent dot (fill.brand); not with stack (the edges are running totals). The table gets a caption with the label and value, and each point's name says when it is past the line. Ignored with stack percent. overTone danger draws every line in danger where it runs above the value, with a ring where it crosses, like a forecast past a budget; not with stack."
     },
     "highlightLast": {
       "type": "boolean",
@@ -55,6 +58,38 @@
         "format": "(value: number) => string?"
       },
       "note": "A short bar strip under the plot on the same labels, like net change per day. Bars go up from zero for gains and down for losses, square, in the first solid series' colour, on their own scale with two axis labels. It shares the crosshair and tooltip, adds a legend item and a table column, and joins each point's accessible name. format defaults to a signed compact number with a real minus sign (+1,200, −1,600)."
+    },
+    "missing": {
+      "type": "enum",
+      "values": [
+        "zero",
+        "gap"
+      ],
+      "default": "zero",
+      "note": "What a missing (non-finite) value in a series does. zero plots it as 0. gap breaks the line and its area there, so a series can stop at today (spent so far) or start there (a forecast); no dot or hover point at a gap, and the table and point names say no value. Ignored with stack."
+    },
+    "xBand": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "from": "number",
+        "to": "number",
+        "label": "string?",
+        "tone": "\"neutral\" | \"danger\"?"
+      },
+      "note": "A shaded stretch of label indexes (from to to, inclusive) behind the lines, like the days past a budget. label sits at its top left and joins the table caption and the names of the points inside it. tone danger tints the band and its label and colours the axis label at from; default neutral (bg.tray)."
+    },
+    "annotations": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "index": "number",
+        "label": "string",
+        "value": "string?",
+        "tone": "\"neutral\" | \"danger\"?",
+        "series": "number?"
+      },
+      "note": "Pins on single points, like spikes: a ring on the point, a thin stem and a chip with label and value (value in the tone colour). They sit on the first solid series unless series names one; chips stack up so neighbours never overlap. Decorative (aria-hidden); each pin's text joins its point's accessible name. Not with stack."
     },
     "title": {
       "type": "string",
@@ -179,7 +214,16 @@
     "space.2",
     "radius.controlSm",
     "type.size.caption",
-    "type.weight.caption"
+    "type.weight.caption",
+    "status.danger",
+    "status.dangerSubtle",
+    "status.dangerText",
+    "status.dangerBorder",
+    "bg.tray",
+    "surface.inverse",
+    "text.inverse",
+    "font.mono",
+    "space.3"
   ],
   "a11y": {
     "element": "figure",
@@ -213,7 +257,9 @@
     "Do not draw a change strip as a second chart under the first — use changeStrip so labels, crosshair and tooltip stay shared",
     "Do not colour strip bars green and red; a loss is a negative bar and its sign says so",
     "Do not keep the comparison series on by default when it is only context — put a Compare Button in actions",
-    "Do not round line ends; the kit draws square ends and joins"
+    "Do not round line ends; the kit draws square ends and joins",
+    "Do not draw a band, pin or end chip with extra series, overlays or absolutely placed text — use xBand, annotations and endTag",
+    "Do not pass a gap as 0 to stop a line — use missing gap"
   ],
-  "snippet": "<LineChart title=\"Weekly active users\" variant=\"area\" data={[{ label: 'Mon', value: 1240 }]} />\n\n<LineChart\n  title=\"Usage by plan\"\n  variant=\"area\"\n  stack=\"stacked\"\n  labels={['Jan', 'Feb', 'Mar']}\n  series={[\n    { label: 'Free', data: [1200, 1350, 1410] },\n    { label: 'Pro', data: [640, 720, 810] },\n  ]}\n/>\n\n<LineChart\n  title=\"Signups\"\n  variant=\"line\"\n  labels={[\"W1\", \"W2\", \"W3\", \"W4\"]}\n  series={[\n    { label: \"This period\", data: [310, 352, 298, 401] },\n    { label: \"Previous period\", data: [280, 300, 315, 330], dashed: true },\n  ]}\n  referenceLine={{ value: 350, label: \"Goal\", highlight: \"above\" }}\n/>\n\n<LineChart\n  title=\"MRR\"\n  labels={days}\n  series={[{ label: \"MRR\", data: mrr }]}\n  referenceLine={{ value: 405000, label: \"Target\" }}\n  highlightLast\n  changeStrip={{ label: \"Net change per day\", data: netChange }}\n  tooltipNote={(index) => (index === worstDay ? \"The largest drop in 30 days.\" : undefined)}\n/>"
+  "snippet": "<LineChart title=\"Weekly active users\" variant=\"area\" data={[{ label: 'Mon', value: 1240 }]} />\n\n<LineChart\n  title=\"Usage by plan\"\n  variant=\"area\"\n  stack=\"stacked\"\n  labels={['Jan', 'Feb', 'Mar']}\n  series={[\n    { label: 'Free', data: [1200, 1350, 1410] },\n    { label: 'Pro', data: [640, 720, 810] },\n  ]}\n/>\n\n<LineChart\n  title=\"Signups\"\n  variant=\"line\"\n  labels={[\"W1\", \"W2\", \"W3\", \"W4\"]}\n  series={[\n    { label: \"This period\", data: [310, 352, 298, 401] },\n    { label: \"Previous period\", data: [280, 300, 315, 330], dashed: true },\n  ]}\n  referenceLine={{ value: 350, label: \"Goal\", highlight: \"above\" }}\n/>\n\n<LineChart\n  title=\"MRR\"\n  labels={days}\n  series={[{ label: \"MRR\", data: mrr }]}\n  referenceLine={{ value: 405000, label: \"Target\" }}\n  highlightLast\n  changeStrip={{ label: \"Net change per day\", data: netChange }}\n  tooltipNote={(index) => (index === worstDay ? \"The largest drop in 30 days.\" : undefined)}\n/>\n\n<LineChart\n  title=\"Spend so far\"\n  variant=\"area\"\n  missing=\"gap\"\n  labels={days}\n  series={[\n    { label: \"Spent\", data: spent, endTag: \"9 Dec · $1,620\" },\n    { label: \"Forecast\", data: forecast, dashed: true, endTag: \"31 Dec · $5,180\" },\n  ]}\n  referenceLine={{ value: 4000, label: \"Budget $4,000\", overTone: \"danger\" }}\n  xBand={{ from: 23, to: 30, label: \"Over budget · 8 days\", tone: \"danger\" }}\n  annotations={[{ index: 3, label: \"Collections agent\", value: \"+$203\", tone: \"danger\" }]}\n/>"
 }

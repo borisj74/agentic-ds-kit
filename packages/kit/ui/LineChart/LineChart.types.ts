@@ -9,6 +9,44 @@ export type LineChartStack = "none" | "stacked" | "percent";
 /** A series; `dashed` draws it as a dashed line with no area fill, for a comparison such as the previous period. */
 export interface LineChartSeries extends ChartSeries {
   dashed?: boolean;
+  /**
+   * A chip at the series' last value, with a dot on the point. `true` writes "<label> · <value>";
+   * a string is the chip text, like "31 Dec · $5,180". A solid series gets a strong chip (where things
+   * stand now), a dashed one an outlined chip. Decorative (aria-hidden): the value stays in the table
+   * and the point's name.
+   */
+  endTag?: boolean | string;
+}
+
+/** What a missing (non-finite) value in a series does: plot as 0 (default) or break the line there. */
+export type LineChartMissing = "zero" | "gap";
+
+/** Tone of an x band or a pin: neutral, or danger for something gone wrong (over budget, a spike). */
+export type LineChartMarkTone = "neutral" | "danger";
+
+/** A shaded stretch of the x axis, like the days past a budget. */
+export interface LineChartXBand {
+  /** First and last label index the band covers (inclusive). */
+  from: number;
+  to: number;
+  /** Short text at the band's top left, like "Over budget · 8 days". Read in the names of the points inside it. */
+  label?: string;
+  /** danger tints the band and its label, and colours the axis label at `from`. Default neutral. */
+  tone?: LineChartMarkTone;
+}
+
+/** A pin on one point: a ring on the point, a thin stem, and a chip with a label and value. */
+export interface LineChartAnnotation {
+  /** Label index of the point. */
+  index: number;
+  /** Chip text, like "Collections agent". */
+  label: string;
+  /** Chip value after the label, like "+$203", in the tone colour. */
+  value?: string;
+  /** Default neutral. */
+  tone?: LineChartMarkTone;
+  /** Series the pin sits on, by position in `series`. Default: the first solid series. */
+  series?: number;
 }
 
 /** Which points past the reference line get the accent dot. */
@@ -21,6 +59,8 @@ export interface LineChartReference {
   label: string;
   /** Mark points of solid series above (or below) the line with an accent dot. Not with stack. */
   highlight?: LineChartReferenceHighlight;
+  /** danger draws every line in danger where it runs past (above) the reference value, with a ring where it crosses. Not with stack. */
+  overTone?: "danger";
 }
 
 /** A bar strip under the plot on the same labels, like net change per day. Bars go above and below zero. */
@@ -73,6 +113,12 @@ export interface LineChartProps extends Omit<ComponentPropsWithoutRef<"figure">,
   onRetry?: () => void;
   /** One sentence under the tooltip rows for a sample, like "The largest drop in 30 days". Return undefined for none. */
   tooltipNote?: (index: number) => string | undefined;
+  /** Missing values: "zero" (default) plots them as 0; "gap" breaks the line, so a series can stop at today or start there. Not with stack. */
+  missing?: LineChartMissing;
+  /** A shaded stretch of the x axis behind the lines, like the days past a budget. */
+  xBand?: LineChartXBand;
+  /** Pins on single points, like spikes, each with a stem and a chip. Read in that point's name. */
+  annotations?: LineChartAnnotation[];
   /** Lines draw in and area fills fade in after when the chart first appears. Off under reduced motion. Default false. */
   animate?: boolean;
   className?: string;

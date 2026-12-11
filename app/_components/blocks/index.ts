@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { AgentAccessDemo } from "./AgentAccessDemo";
 import { AgentOverviewDemo } from "./AgentOverviewDemo";
+import { AgentSpendDemo } from "./AgentSpendDemo";
 import { AgentSetupDemo } from "./AgentSetupDemo";
 import { LogoStripDemo } from "./LogoStripDemo";
 import { PlansDemo } from "./PlansDemo";
@@ -19,6 +20,7 @@ import { AnomalyDetailDemo } from "./AnomalyDetailDemo";
 export const BLOCK_DEMOS: Record<string, ComponentType<{ example?: string }>> = {
   "agent-access": AgentAccessDemo,
   "agent-overview": AgentOverviewDemo,
+  "agent-spend": AgentSpendDemo,
   "agent-setup": AgentSetupDemo,
   "logo-strip": LogoStripDemo,
   plans: PlansDemo,

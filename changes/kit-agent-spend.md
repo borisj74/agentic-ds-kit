@@ -1,0 +1,5 @@
+### Added
+
+- **AgentSpend block.** What running agents cost this period against the budget: a range control, a warning Alert with Adjust budget while the forecast passes the budget, four Scorecards (Spent so far, Forecast, Left to spend, Daily average), the running total as a LineChart with the forecast past the budget in danger, the over-budget days shaded and spikes pinned, then Where it went (BarList by agent, project or model) beside Spikes worth a look (ListView with Mark expected on open spikes). Compact below 40rem of block width.
+- **LineChart gaps, x band, pins and end tags (opt-in).** `missing: "gap"` lets a series stop or start mid-range, `xBand` shades a stretch of the x axis, `annotations` pin single points with a stem and chip, `series[].endTag` tags a series' last value, and `referenceLine.overTone: "danger"` draws lines in danger above the reference. Defaults are unchanged.
+- **BarList `goodWhen` (opt-in).** `goodWhen="lower"` makes a rise read danger and a drop success in the change Badge, for costs. Default `"higher"` is unchanged.

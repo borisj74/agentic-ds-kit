@@ -65,6 +65,14 @@ describe("BarList logic", () => {
     assert.equal(logic.shareText(5, 0), "0.0% of total");
   });
 
+  test("change tone: higher by default (up is success); goodWhen lower flips it for costs; flat stays neutral", () => {
+    assert.equal(logic.changeTone("up"), "success");
+    assert.equal(logic.changeTone("down"), "danger");
+    assert.equal(logic.changeTone("up", "lower"), "danger");
+    assert.equal(logic.changeTone("down", "lower"), "success");
+    assert.equal(logic.changeTone("flat", "lower"), "neutral");
+  });
+
   test("change from previous is worded; no usable previous means no badge", () => {
     assert.deepEqual(logic.changeFrom(136240, 121420), { direction: "up", text: "Up 12.2%" });
     assert.deepEqual(logic.changeFrom(53570, 55690), { direction: "down", text: "Down 3.8%" });

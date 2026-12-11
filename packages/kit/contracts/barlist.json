@@ -77,6 +77,15 @@
       "required": false,
       "note": "Rows shown before Show all. Without it every row shows. Show all appears only when data has more rows than maxRows, and it turns into Show fewer once open."
     },
+    "goodWhen": {
+      "type": "enum",
+      "values": [
+        "higher",
+        "lower"
+      ],
+      "default": "higher",
+      "note": "Which way is good for the change Badge. higher: Up is success, Down is danger. lower, for costs and latency: Up is danger, Down is success. The words Up and Down stay the same; the bars keep one colour."
+    },
     "valueFormatter": {
       "type": "function",
       "required": false,
@@ -142,5 +151,5 @@
     "Do not put it in a Card and a Section at once, or draw a box around it yourself. The title comes from a parent Section or Card",
     "Do not use raw hex or primitive --color-* ramps"
   ],
-  "snippet": "<Section title=\"Top plans\">\n  <BarList\n    label=\"Top plans by MRR\"\n    scale=\"total\"\n    maxRows={3}\n    valueFormatter={usd}\n    data={[\n      { label: \"Growth\", value: 136240, previous: 121420, meta: \"1,012 accounts\", media: <TrendingUp /> },\n      { label: \"Scale\", value: 127480, previous: 109800, meta: \"412 accounts\", media: <Layers /> },\n      { label: \"Enterprise\", value: 95310, previous: 85170, meta: \"38 accounts\", media: <Building2 /> },\n    ]}\n  />\n</Section>"
+  "snippet": "<Section title=\"Top plans\">\n  <BarList\n    label=\"Top plans by MRR\"\n    scale=\"total\"\n    maxRows={3}\n    valueFormatter={usd}\n    data={[\n      { label: \"Growth\", value: 136240, previous: 121420, meta: \"1,012 accounts\", media: <TrendingUp /> },\n      { label: \"Scale\", value: 127480, previous: 109800, meta: \"412 accounts\", media: <Layers /> },\n      { label: \"Enterprise\", value: 95310, previous: 85170, meta: \"38 accounts\", media: <Building2 /> },\n    ]}\n  />\n</Section>\n\n<Section title=\"Where it went\">\n  <BarList label=\"Spend by agent\" scale=\"total\" goodWhen=\"lower\" valueFormatter={usd}\n    data={[{ label: \"Collections agent\", value: 612, previous: 434 }]} />\n</Section>"
 }
