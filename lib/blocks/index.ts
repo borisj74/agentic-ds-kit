@@ -1,4 +1,5 @@
 import contracts from "agentic-ds-kit/contracts/index.json";
+import { agentAccessDoc } from "./agent-access";
 import { agentOverviewDoc } from "./agent-overview";
 import { agentSetupDoc } from "./agent-setup";
 import { logoStripDoc } from "./logo-strip";
@@ -22,7 +23,7 @@ export type { BlockContract, BlockDoc } from "./types";
  * (contract, lead, usage), a demo in app/_components/blocks/, and one line in each list.
  * /blocks/<slug> pages and blockDoc() read this list, so deprecated block pages stay reachable.
  */
-export const ALL_BLOCK_DOCS: BlockDoc[] = [agentOverviewDoc, agentSetupDoc, logoStripDoc, plansDoc, runDetailDoc, workBoardDoc, kpiBoardDoc, usageBillingDoc, activityFeedDoc, planReviewDoc, changeReviewDoc, evalSuiteDoc, failureClustersDoc, anomalyDetailDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
+export const ALL_BLOCK_DOCS: BlockDoc[] = [agentAccessDoc, agentOverviewDoc, agentSetupDoc, logoStripDoc, plansDoc, runDetailDoc, workBoardDoc, kpiBoardDoc, usageBillingDoc, activityFeedDoc, planReviewDoc, changeReviewDoc, evalSuiteDoc, failureClustersDoc, anomalyDetailDoc].sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 /** Blocks whose contract is deprecated (status in contracts/index.json). */
 const DEPRECATED_BLOCK_IDS = new Set(
@@ -41,7 +42,7 @@ export const BLOCK_GROUPS: { label: string; slugs: string[] }[] = [
   { label: "Watch", slugs: ["agent-overview", "activity-feed", "kpi-board"] },
   { label: "Decide", slugs: ["plan-review", "change-review"] },
   { label: "Debug", slugs: ["run-detail", "failure-clusters", "anomaly-detail"] },
-  { label: "Ship", slugs: ["agent-setup", "eval-suite"] },
+  { label: "Ship", slugs: ["agent-setup", "agent-access", "eval-suite"] },
   { label: "Business", slugs: ["usage-billing", "plans"] },
   { label: "Productivity", slugs: ["work-board"] },
   { label: "Marketing", slugs: ["logo-strip"] },

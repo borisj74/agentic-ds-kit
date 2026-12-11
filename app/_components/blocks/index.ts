@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { AgentAccessDemo } from "./AgentAccessDemo";
 import { AgentOverviewDemo } from "./AgentOverviewDemo";
 import { AgentSetupDemo } from "./AgentSetupDemo";
 import { LogoStripDemo } from "./LogoStripDemo";
@@ -16,6 +17,7 @@ import { AnomalyDetailDemo } from "./AnomalyDetailDemo";
 
 /** The live demo each block's preview frame renders, by docs slug. `example` picks a variant example. */
 export const BLOCK_DEMOS: Record<string, ComponentType<{ example?: string }>> = {
+  "agent-access": AgentAccessDemo,
   "agent-overview": AgentOverviewDemo,
   "agent-setup": AgentSetupDemo,
   "logo-strip": LogoStripDemo,
