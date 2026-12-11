@@ -131,7 +131,12 @@ export function AgentAccess(props: AgentAccessProps) {
               </Button>
             ) : null}
             {onAddConnection ? (
-              <Button appearance="outline" mode="neutral" iconStart="Plus" onClick={onAddConnection}>
+              <Button
+                appearance="outline"
+                mode="neutral"
+                iconStart="Plus"
+                onClick={onAddConnection}
+              >
                 {addConnectionLabel}
               </Button>
             ) : null}
@@ -152,7 +157,14 @@ export function AgentAccess(props: AgentAccessProps) {
         />
 
         <div className={styles.rail}>
-          {activity ? <ActivityCard title={activityTitle} meta={activityMeta} activity={activity} loading={loading} /> : null}
+          {activity ? (
+            <ActivityCard
+              title={activityTitle}
+              meta={activityMeta}
+              activity={activity}
+              loading={loading}
+            />
+          ) : null}
           {history ? (
             <Card headingLevel={3} size="sm" title={historyTitle}>
               {loading ? (
@@ -166,7 +178,9 @@ export function AgentAccess(props: AgentAccessProps) {
                   items={history.map((item) => ({
                     id: item.id,
                     primary: item.text,
-                    secondary: item.detail ? `${item.who} · ${item.detail}` : item.who,
+                    secondary: item.detail
+                      ? `${item.who} · ${item.detail}`
+                      : item.who,
                     name: item.who,
                     avatarTone: "neutral" as const,
                     value: item.date,
@@ -219,58 +233,95 @@ interface SystemsCardProps {
   defaultOpenId?: string;
   loading: boolean;
   onScopeChange?: (systemId: string, scope: AgentAccessScope) => void;
-  onFieldChange?: (systemId: string, fieldId: string, value: AgentAccessFieldValue) => void;
+  onFieldChange?: (
+    systemId: string,
+    fieldId: string,
+    value: AgentAccessFieldValue,
+  ) => void;
   onRevoke?: (systemId: string) => void;
 }
 
-function SystemsCard({ title, systems, searchLabel, defaultOpenId, loading, onScopeChange, onFieldChange, onRevoke }: SystemsCardProps) {
+function SystemsCard({
+  title,
+  systems,
+  searchLabel,
+  defaultOpenId,
+  loading,
+  onScopeChange,
+  onFieldChange,
+  onRevoke,
+}: SystemsCardProps) {
   const uid = useId();
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(() => defaultOpenId ?? systems.find((system) => system.rules?.length)?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(
+    () =>
+      defaultOpenId ??
+      systems.find((system) => system.rules?.length)?.id ??
+      null,
+  );
   const shown = filterSystems(systems, query);
-  const connected = systems.filter((system) => system.status !== "error").length;
+  const connected = systems.filter(
+    (system) => system.status !== "error",
+  ).length;
 
   return (
     <Card flush className={styles.systems} aria-labelledby={`${uid}-title`}>
-      <div className={styles.systemsHead}>
-        <h3 id={`${uid}-title`} className={styles.systemsTitle}>
-          {title}
-        </h3>
-        <span className={styles.connected}>{`${connected} connected`}</span>
-        <div className={styles.search}>
-          <Input id={`${uid}-search`} type="search" size="sm" iconStart="Search" placeholder={searchLabel} ariaLabel={searchLabel} value={query} onChange={setQuery} />
-        </div>
-      </div>
-      <div className={styles.columnsHead} aria-hidden="true">
-        <span>System</span>
-        <span>Scope</span>
-        <span>In plain words</span>
-        <span />
-      </div>
-      {loading ? (
-        <div className={styles.loading}>
-          <Skeleton width="100%" />
-          <Skeleton width="100%" />
-          <Skeleton width="80%" />
-        </div>
-      ) : shown.length ? (
-        <ul className={styles.ledger}>
-          {shown.map((system) => (
-            <SystemRow
-              key={system.id}
-              uid={uid}
-              system={system}
-              open={openId === system.id}
-              onToggle={() => setOpenId((current) => (current === system.id ? null : system.id))}
-              onScopeChange={onScopeChange}
-              onFieldChange={onFieldChange}
-              onRevoke={onRevoke}
+      <div className={styles.table}>
+        <div className={styles.systemsHead}>
+          <h3 id={`${uid}-title`} className={styles.systemsTitle}>
+            {title}
+          </h3>
+          <span className={styles.connected}>{`${connected} connected`}</span>
+          <div className={styles.search}>
+            <Input
+              id={`${uid}-search`}
+              type="search"
+              size="sm"
+              iconStart="Search"
+              placeholder={searchLabel}
+              ariaLabel={searchLabel}
+              value={query}
+              onChange={setQuery}
             />
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.none}>{`No system matches “${query.trim()}”.`}</p>
-      )}
+          </div>
+        </div>
+        <div className={styles.columnsHead} aria-hidden="true">
+          <span>System</span>
+          <span>Scope</span>
+          <span>In plain words</span>
+          <span />
+        </div>
+        {loading ? (
+          <div className={styles.loading}>
+            <Skeleton width="100%" />
+            <Skeleton width="100%" />
+            <Skeleton width="80%" />
+          </div>
+        ) : shown.length ? (
+          <ul className={styles.ledger}>
+            {shown.map((system) => (
+              <SystemRow
+                key={system.id}
+                uid={uid}
+                system={system}
+                open={openId === system.id}
+                onToggle={() =>
+                  setOpenId((current) =>
+                    current === system.id ? null : system.id,
+                  )
+                }
+                onScopeChange={onScopeChange}
+                onFieldChange={onFieldChange}
+                onRevoke={onRevoke}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p
+            className={styles.none}
+          >{`No system matches “${query.trim()}”.`}</p>
+        )}
+      </div>
     </Card>
   );
 }
@@ -281,18 +332,34 @@ interface SystemRowProps {
   open: boolean;
   onToggle: () => void;
   onScopeChange?: (systemId: string, scope: AgentAccessScope) => void;
-  onFieldChange?: (systemId: string, fieldId: string, value: AgentAccessFieldValue) => void;
+  onFieldChange?: (
+    systemId: string,
+    fieldId: string,
+    value: AgentAccessFieldValue,
+  ) => void;
   onRevoke?: (systemId: string) => void;
 }
 
-function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, onRevoke }: SystemRowProps) {
+function SystemRow({
+  uid,
+  system,
+  open,
+  onToggle,
+  onScopeChange,
+  onFieldChange,
+  onRevoke,
+}: SystemRowProps) {
   const labels = useKitLabels();
   const panelId = `${uid}-${system.id}`;
   const opens = Boolean(system.rules?.length || system.usage || onRevoke);
   const changed = changedCount(system);
   const error = system.status === "error";
   // A field that becomes changed after the first render fades its dot in; the first load stays still.
-  const dotsArrived = useStatusChanges(fieldsOf(system).map((field) => [field.id, field.changed ? "changed" : "saved"] as const));
+  const dotsArrived = useStatusChanges(
+    fieldsOf(system).map(
+      (field) => [field.id, field.changed ? "changed" : "saved"] as const,
+    ),
+  );
 
   return (
     <li className={cx(styles.system, open && styles.open)}>
@@ -304,10 +371,17 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
           <div className={styles.whoText}>
             <span className={styles.nameLine}>
               <span className={styles.name}>{system.name}</span>
-              <span className={cx(styles.dot, error && styles.dotError)} aria-hidden="true" />
-              <span className={styles.srOnly}>{error ? ", not connected" : ", connected"}</span>
+              <span
+                className={cx(styles.dot, error && styles.dotError)}
+                aria-hidden="true"
+              />
+              <span className={styles.srOnly}>
+                {error ? ", not connected" : ", connected"}
+              </span>
             </span>
-            {system.account ? <span className={styles.account}>{system.account}</span> : null}
+            {system.account ? (
+              <span className={styles.account}>{system.account}</span>
+            ) : null}
           </div>
         </div>
         <div className={styles.scope}>
@@ -317,7 +391,9 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
               ariaLabel={`${system.name} scope`}
               items={SCOPES}
               value={system.scope}
-              onChange={(value) => onScopeChange(system.id, value as AgentAccessScope)}
+              onChange={(value) =>
+                onScopeChange(system.id, value as AgentAccessScope)
+              }
             />
           ) : (
             <span className={styles.scopeWord}>
@@ -327,7 +403,15 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
           )}
         </div>
         <p className={cx(styles.summary, open && styles.summaryOpen)}>
-          {open ? (changed ? `Open below · ${unsavedLine(changed)}` : "Open below") : <Text text={system.summary} />}
+          {open ? (
+            changed ? (
+              `Open below · ${unsavedLine(changed)}`
+            ) : (
+              "Open below"
+            )
+          ) : (
+            <Text text={system.summary} />
+          )}
         </p>
         <div className={styles.toggle}>
           {opens ? (
@@ -346,7 +430,13 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
         </div>
       </div>
       {opens ? (
-        <div id={panelId} role="region" aria-label={`${system.name} rules`} className={cx(motion.glide, open && motion.glideOpen)} inert={!open}>
+        <div
+          id={panelId}
+          role="region"
+          aria-label={`${system.name} rules`}
+          className={cx(motion.glide, open && motion.glideOpen)}
+          inert={!open}
+        >
           <div className={motion.glideInner}>
             <div className={cx(styles.panel, motion.glideFade)}>
               <p className={styles.srOnly}>
@@ -358,7 +448,12 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
                   parts={parts}
                   editedLabel={labels.edited}
                   arrived={dotsArrived}
-                  onFieldChange={onFieldChange ? (fieldId, value) => onFieldChange(system.id, fieldId, value) : undefined}
+                  onFieldChange={
+                    onFieldChange
+                      ? (fieldId, value) =>
+                          onFieldChange(system.id, fieldId, value)
+                      : undefined
+                  }
                 />
               ))}
               {system.usage || onRevoke ? (
@@ -366,7 +461,14 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
                   {system.usage ? (
                     <>
                       <span className={styles.meter}>
-                        <Meter value={system.usage.value} size="sm" label={system.usage.meterLabel ?? `${system.name} limit used today`} />
+                        <Meter
+                          value={system.usage.value}
+                          size="sm"
+                          label={
+                            system.usage.meterLabel ??
+                            `${system.name} limit used today`
+                          }
+                        />
                       </span>
                       <p className={styles.usageText}>
                         <Text text={system.usage.label} />
@@ -376,7 +478,12 @@ function SystemRow({ uid, system, open, onToggle, onScopeChange, onFieldChange, 
                     <span className={styles.usageText} />
                   )}
                   {onRevoke ? (
-                    <Button size="sm" appearance="ghost" mode="danger" onClick={() => onRevoke(system.id)}>
+                    <Button
+                      size="sm"
+                      appearance="ghost"
+                      mode="danger"
+                      onClick={() => onRevoke(system.id)}
+                    >
                       Revoke
                     </Button>
                   ) : null}
@@ -402,10 +509,17 @@ function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
   return (
     <div className={styles.rule}>
       {parts.map((part, index) => {
-        if (typeof part === "string") return <Fragment key={index}>{` ${part} `}</Fragment>;
+        if (typeof part === "string")
+          return <Fragment key={index}>{` ${part} `}</Fragment>;
         const dot = part.changed ? (
           <>
-            <span className={cx(styles.changed, arrived.has(part.id) && motion.fadeIn)} aria-hidden="true" />
+            <span
+              className={cx(
+                styles.changed,
+                arrived.has(part.id) && motion.fadeIn,
+              )}
+              aria-hidden="true"
+            />
             <span className={styles.srOnly}>{editedLabel}</span>
           </>
         ) : null;
@@ -429,7 +543,19 @@ function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
         }
         return (
           <span key={part.id} className={styles.field}>
-            <Select id={part.id} size="sm" ariaLabel={part.ariaLabel} options={part.options} value={part.value} onChange={(value) => onFieldChange?.(part.id, Array.isArray(value) ? (value[0] ?? null) : value)} />
+            <Select
+              id={part.id}
+              size="sm"
+              ariaLabel={part.ariaLabel}
+              options={part.options}
+              value={part.value}
+              onChange={(value) =>
+                onFieldChange?.(
+                  part.id,
+                  Array.isArray(value) ? (value[0] ?? null) : value,
+                )
+              }
+            />
             {dot}
           </span>
         );
@@ -438,7 +564,17 @@ function Rule({ parts, editedLabel, arrived, onFieldChange }: RuleProps) {
   );
 }
 
-function ActivityCard({ title, meta, activity, loading }: { title: string; meta?: string; activity: AgentAccessActivity[]; loading: boolean }) {
+function ActivityCard({
+  title,
+  meta,
+  activity,
+  loading,
+}: {
+  title: string;
+  meta?: string;
+  activity: AgentAccessActivity[];
+  loading: boolean;
+}) {
   // Rows that arrive after the first render rise in; a first load stays still.
   const arrived = useArrivals(activity.map((item) => item.id));
   return (
@@ -448,10 +584,20 @@ function ActivityCard({ title, meta, activity, loading }: { title: string; meta?
       ) : (
         <ul className={styles.activity}>
           {activity.map((item) => (
-            <li key={item.id} className={cx(styles.event, item.state && styles.eventFlagged, arrived.has(item.id) && motion.riseIn)}>
+            <li
+              key={item.id}
+              className={cx(
+                styles.event,
+                item.state && styles.eventFlagged,
+                arrived.has(item.id) && motion.riseIn,
+              )}
+            >
               {item.state ? (
                 <div className={styles.eventTop}>
-                  <Badge tone={item.state === "blocked" ? "danger" : "warning"} size="sm">
+                  <Badge
+                    tone={item.state === "blocked" ? "danger" : "warning"}
+                    size="sm"
+                  >
                     {item.state === "blocked" ? "Blocked" : "Waiting"}
                   </Badge>
                   <span className={styles.time}>{item.time}</span>
@@ -461,9 +607,13 @@ function ActivityCard({ title, meta, activity, loading }: { title: string; meta?
                 <p className={styles.eventText}>
                   <Text text={item.text} />
                 </p>
-                {item.state ? null : <span className={styles.time}>{item.time}</span>}
+                {item.state ? null : (
+                  <span className={styles.time}>{item.time}</span>
+                )}
               </div>
-              {item.detail ? <p className={styles.eventDetail}>{item.detail}</p> : null}
+              {item.detail ? (
+                <p className={styles.eventDetail}>{item.detail}</p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -484,14 +634,30 @@ interface SaveCardProps {
 }
 
 /** The foot save card: what is unsaved in words, then Discard and Save changes (Save over Discard when narrow). */
-function SaveCard({ count, detail, savedAt, onSave, onDiscard, saving, saveLabel, discardLabel }: SaveCardProps) {
-  const line = [detail, savedAt ? `last saved ${savedAt}` : undefined].filter(Boolean).join(" · ");
+function SaveCard({
+  count,
+  detail,
+  savedAt,
+  onSave,
+  onDiscard,
+  saving,
+  saveLabel,
+  discardLabel,
+}: SaveCardProps) {
+  const line = [detail, savedAt ? `last saved ${savedAt}` : undefined]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <div role="region" aria-label={saveLabel} className={styles.saveRegion}>
       <Card size="sm" className={styles.saveCard}>
         <div className={styles.save}>
           <div className={styles.saveStatus}>
-            <CircleAlert size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.saveIcon} />
+            <CircleAlert
+              size={16}
+              strokeWidth={ICON_STROKE}
+              aria-hidden="true"
+              className={styles.saveIcon}
+            />
             <div className={styles.saveText}>
               <p className={styles.saveTitle} role="status" aria-live="polite">
                 {unsavedLine(count)}
@@ -501,11 +667,23 @@ function SaveCard({ count, detail, savedAt, onSave, onDiscard, saving, saveLabel
           </div>
           <div className={styles.saveActions}>
             {onDiscard ? (
-              <Button className={styles.discard} appearance="outline" mode="neutral" disabled={saving} onClick={onDiscard}>
+              <Button
+                className={styles.discard}
+                appearance="outline"
+                mode="neutral"
+                disabled={saving}
+                onClick={onDiscard}
+              >
                 {discardLabel}
               </Button>
             ) : null}
-            <Button className={styles.saveButton} appearance="solid" mode="primary" loading={saving} onClick={onSave}>
+            <Button
+              className={styles.saveButton}
+              appearance="solid"
+              mode="primary"
+              loading={saving}
+              onClick={onSave}
+            >
               {saveLabel}
             </Button>
           </div>
@@ -514,4 +692,3 @@ function SaveCard({ count, detail, savedAt, onSave, onDiscard, saving, saveLabel
     </div>
   );
 }
-

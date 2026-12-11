@@ -102,6 +102,13 @@
 
 /* Systems and data ---------------------------------------------------------------------------- */
 
+/* One child in the flush Card body, so the body's gap never opens white bands between the
+   header row, the column head and the rows. */
+.table {
+  display: grid;
+  min-width: 0;
+}
+
 /* Card header row: title and count on the left, a compact search on the right. */
 .systemsHead {
   display: flex;
@@ -149,7 +156,7 @@
 
 .columnsHead {
   min-height: var(--space-10);
-  border-block: var(--border-width-thin) solid var(--border-divider);
+  border-block: var(--border-divider) solid var(--border-faint);
   background: var(--bg-subtle);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
@@ -164,7 +171,7 @@
 }
 
 .system + .system {
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-divider) solid var(--border-faint);
 }
 
 .open {
@@ -193,7 +200,7 @@
   width: calc(var(--space-6) + var(--space-1));
   height: calc(var(--space-6) + var(--space-1));
   box-sizing: border-box;
-  border: var(--border-width-thin) solid var(--border-divider);
+  border: var(--border-divider) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   background: var(--bg-surface);
   font-size: var(--type-size-caption);
@@ -391,7 +398,7 @@
 }
 
 .event + .event {
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-divider) solid var(--border-faint);
 }
 
 .eventTop,
@@ -513,7 +520,7 @@
   }
 
   .systemsHead {
-    border-bottom: var(--border-width-thin) solid var(--border-divider);
+    border-bottom: var(--border-divider) solid var(--border-faint);
   }
 
   .search {
