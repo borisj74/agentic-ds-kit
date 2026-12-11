@@ -104,6 +104,11 @@
     "resolvedAt": {
       "type": "string",
       "required": false
+    },
+    "wrapLines": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in: below 40rem of the card's own width, long lines wrap under their own text (number and +/− keep their columns) instead of scrolling sideways. The card becomes an inline-size container, so it needs a width from its parent (a grid or block column). Default false: lines scroll."
     }
   },
   "passthrough": {
