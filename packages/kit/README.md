@@ -34,7 +34,7 @@ Importing from the package loads semantic tokens. If your own CSS uses those var
 import "agentic-ds-kit/tokens.css";
 ```
 
-The package exports <!-- catalog:counts -->153 components and 12 **blocks**<!-- /catalog:counts -->: larger compositions for a whole area of a screen (<!-- catalog:blocks -->AgentOverview, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail, WorkBoard, ActivityFeed, KpiBoard, UsageBilling, LogoStrip<!-- /catalog:blocks -->). Import a block like any component and put it inside your page's `<main>`. Browse them on the docs site at `/blocks`.
+The package exports <!-- catalog:counts -->154 components and 12 **blocks**<!-- /catalog:counts -->: larger compositions for a whole area of a screen (<!-- catalog:blocks -->AgentOverview, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail, WorkBoard, ActivityFeed, KpiBoard, UsageBilling, LogoStrip<!-- /catalog:blocks -->). Import a block like any component and put it inside your page's `<main>`. Browse them on the docs site at `/blocks`.
 
 It also exports <!-- catalog:screens -->13 **screens**: SettingsPreferencesScreen, WorkflowBuilderScreen, AgentsListScreen, AgentChatWorkspaceScreen, BillingOpsCommandCenterScreen, IncidentTimelineScreen, EvalCompareScreen, AuditLogScreen, CustomerDetailScreen, NotificationsInboxScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen<!-- /catalog:screens -->: whole pages with their own nav, `<main>`, and built-in loading and empty states. Import one, pass your data and callbacks, and don't wrap it in another `<main>`. Browse them on the docs site at `/screens`.
 

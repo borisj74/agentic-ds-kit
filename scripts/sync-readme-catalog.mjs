@@ -50,7 +50,7 @@ export const CATEGORIES = {
   ],
   Structure: [
     "Card", "Divider", "Accordion", "Collapsible", "Resizable", "Carousel", "Conveyor", "Avatar", "AvatarGroup",
-    "Chat", "Timeline", "CodeSnippet",
+    "Chat", "ChatComposer", "Timeline", "CodeSnippet",
   ],
   Agent: [
     "ApprovalCard", "AssumptionLog", "AgentTrail", "AgentCheckpoints", "AgentPlan", "ToolCallCard", "PermissionRequest",

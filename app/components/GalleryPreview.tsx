@@ -31,6 +31,7 @@ import { ContextWindow } from "agentic-ds-kit";
 import { RunCost } from "agentic-ds-kit";
 import { ParallelAttempts } from "agentic-ds-kit";
 import { ModelPicker } from "agentic-ds-kit";
+import { ChatComposer } from "agentic-ds-kit";
 import { AgentSteering } from "agentic-ds-kit";
 import { AutonomyDial } from "agentic-ds-kit";
 import { DecisionCard } from "agentic-ds-kit";
@@ -888,6 +889,12 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="panel">
           <Chat title="Assistant" status="Ready" messages={[{ role: "assistant", content: "How can I help?" }]} />
+        </Stage>
+      );
+    case "chatcomposer":
+      return (
+        <Stage variant="panel">
+          <ChatComposer defaultMode="plan" models={[{ id: "sonnet", name: "Sonnet 5.5" }]} model="sonnet" onAttach={() => {}} />
         </Stage>
       );
     case "checkbox":

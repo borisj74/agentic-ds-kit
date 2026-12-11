@@ -19,5 +19,10 @@ export interface TextareaProps extends Omit<ComponentPropsWithoutRef<"textarea">
   name?: string;
   demo?: "hover" | "focus";
   describedBy?: string;
+  /**
+   * No border, fill, padding, radius or resize handle: for a textarea that sits inside a host surface
+   * that draws the edge and the focus ring (like ChatComposer's sheet). Default false.
+   */
+  bare?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
 }

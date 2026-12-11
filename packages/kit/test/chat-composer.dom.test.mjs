@@ -151,12 +151,14 @@ describe("Chat composer on the server", () => {
     assert.doesNotMatch(html, /Attach files|role="radiogroup"|role="status"/);
   });
 
-  test("the upgraded composer: one-line Textarea, named attach, Mode radiogroup, model chip, no mic on the server", () => {
+  test("the upgraded composer: one-line Textarea, named attach, Mode menu, model chip, no mic on the server", () => {
     const html = render({ onAttach: () => {}, defaultMode: "ask", models: [{ id: "a", name: "Atlas 4" }], model: "a", dictation: true });
     assert.match(html, /<textarea[^>]*rows="1"/);
     assert.match(html, /aria-label="Attach files"/);
-    assert.match(html, /role="radiogroup" aria-label="Mode"/);
-    assert.match(html, />Ask<[\s\S]*>Edit<[\s\S]*>Plan</);
+    const modeLabel = /<span id="([^"]+)" hidden="">Mode<\/span>/.exec(html);
+    assert.ok(modeLabel, "a hidden Mode label names the menu trigger");
+    assert.match(html, new RegExp(`<button aria-labelledby="${modeLabel[1]} ([^"]+)" id="\\1"`), "named Mode plus the current mode");
+    assert.match(html, />Ask</, "the trigger shows the current mode");
     assert.match(html, /Atlas 4/);
     assert.doesNotMatch(html, /Dictate/, "the mic waits for the client's speech check");
     assert.match(html, /<input[^>]*type="file"[^>]*hidden/);
@@ -260,7 +262,12 @@ describe("Chat composer keys and live changes", { skip }, () => {
     assert.equal(region(container), "", "progress is silent");
     await rerender(view([{ id: "a", name: "q3.csv", size: 1, status: "error" }]));
     assert.equal(region(container), "q3.csv failed to upload");
-    const plan = [...container.querySelectorAll('[role="radio"]')].find((radio) => radio.textContent.trim() === "Plan");
+    const trigger = [...container.querySelectorAll('button[aria-haspopup="menu"]')].find((button) =>
+      button.getAttribute("aria-labelledby")?.includes(" "),
+    );
+    await act(async () => trigger.click());
+    const plan = [...document.querySelectorAll('[role="menuitemradio"]')].find((item) => item.textContent.trim() === "Plan");
+    assert.equal(plan.getAttribute("aria-checked"), "false");
     await act(async () => plan.click());
     assert.equal(region(container), "Plan mode");
   });

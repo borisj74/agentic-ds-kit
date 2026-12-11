@@ -46,6 +46,15 @@
       ],
       "default": "md"
     },
+    "appearance": {
+      "type": "enum",
+      "values": [
+        "outline",
+        "ghost"
+      ],
+      "default": "outline",
+      "note": "outline is the bordered field (name · cost · tagline). ghost is a borderless kit Button (ghost, neutral) with the model name and a ChevronDown, for a toolbar inside a host surface like ChatComposer."
+    },
     "loading": {
       "type": "boolean",
       "default": false
@@ -104,7 +113,8 @@
   "doNot": [
     "Do not invent a local ModelSelect or ModelMenu",
     "Do not hide unavailable models; disable them with a reason",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not use ghost in a form beside other fields — keep outline so it reads as a field"
   ],
   "snippet": "<ModelPicker models={models} value={modelId} onValueChange={setModelId} />"
 }

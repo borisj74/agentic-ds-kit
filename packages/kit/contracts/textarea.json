@@ -20,6 +20,7 @@
     "placeholder": { "type": "string", "required": false },
     "disabled": { "type": "boolean", "default": false },
     "error": { "type": "boolean", "default": false },
+    "bare": { "type": "boolean", "default": false, "note": "No border, fill, padding, radius or resize handle. Only inside a host surface that draws the edge and the focus ring (ChatComposer's sheet)." },
     "defaultValue": { "type": "string", "required": false },
     "value": {
       "type": "string",
@@ -66,7 +67,8 @@
     "Do not invent local Textarea",
     "Do not bake Field label or hint into Textarea — wrap with Field",
     "Do not add start/icon slots — those are Input",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not use bare alone on a page — the host surface must draw the edge and the focus ring"
   ],
   "snippet": "<Field label=\"Notes\" htmlFor=\"notes\"><Textarea id=\"notes\" size=\"md\" placeholder=\"Add a note...\" /></Field>"
 }

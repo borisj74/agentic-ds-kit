@@ -1,0 +1,151 @@
+{
+  "id": "chatcomposer",
+  "status": "stable",
+  "level": "organism",
+  "intent": "The prompt box on one sheet: tray chips for context, files and / @ tokens, a bare Textarea, and an sm toolbar inside (Attach, Mode menu, model, mic, Send). While working, Send becomes Stop and the sheet keeps its shape.",
+  "useWhen": [
+    "A prompt box for an agent outside Chat: a steer box, a page's Ask field, a task brief",
+    "Files, a mode, a model, dictation or / @ tokens next to the prompt",
+    "A composer that stays in view while the agent works, with Stop in Send's place"
+  ],
+  "doNotUseWhen": [
+    "A whole assistant panel with a thread — use Chat (it renders ChatComposer)",
+    "Comments on a document — use CommentThread",
+    "A plain multi-line field in a form — use Field with Textarea"
+  ],
+  "contains": [
+    "textarea",
+    "tag",
+    "iconbutton",
+    "button",
+    "dropdownmenu",
+    "modelpicker",
+    "tooltip",
+    "meter"
+  ],
+  "props": {
+    "attachments": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "name": "string",
+        "size": "number",
+        "progress": "number?",
+        "status": "\"uploading\" | \"done\" | \"error\"",
+        "error": "string?"
+      },
+      "note": "Kit FileUpload items as tray chips (kit Tag sm, tray fill, no edge) at the top of the sheet: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+    },
+    "onAttach": {
+      "type": "function",
+      "required": false,
+      "note": "(files: File[]) => void. Turns on the Attach IconButton (sm ghost, picker), paste into the field and a quiet dashed drop zone over the sheet. The app uploads and passes attachments back."
+    },
+    "onAttachmentRemove": { "type": "function", "required": false, "note": "(id) => void. Makes chips removable; runs after the chip's exit." },
+    "onAttachmentRetry": { "type": "function", "required": false, "note": "(id) => void. The Retry beside an error chip." },
+    "accept": { "type": "string", "required": false, "note": "Passed to the file picker." },
+    "mode": {
+      "type": "enum",
+      "values": ["ask", "edit", "plan"],
+      "required": false,
+      "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows the Mode menu: kit DropdownMenu with a ghost sm Button trigger (the mode and a ChevronDown) and radio items. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+    },
+    "defaultMode": { "type": "enum", "values": ["ask", "edit", "plan"], "required": false },
+    "onModeChange": { "type": "function", "required": false, "note": "(mode) => void" },
+    "modes": { "type": "array", "required": false, "note": "Which of ask, edit, plan to offer, in order. Default all three." },
+    "models": { "type": "array", "required": false, "note": "kit ModelPicker models. Shows ModelPicker sm ghost, label hidden, at the toolbar's end: the model name and a ChevronDown." },
+    "model": { "type": "string", "required": false },
+    "onModelChange": { "type": "function", "required": false, "note": "(id) => void" },
+    "dictation": {
+      "type": "boolean",
+      "default": false,
+      "note": "A mic IconButton (sm ghost) that dictates into the field through the browser's own speech recognition. Hidden where the browser has none (and on the server) and while working. While recording: a kit Meter sm with the live level (not under reduced motion) and an outline Stop."
+    },
+    "commands": {
+      "type": "array",
+      "required": false,
+      "itemShape": { "id": "string", "label": "string", "hint": "string?" },
+      "note": "\"/\" opens a listbox of these (label without the slash)."
+    },
+    "mentions": {
+      "type": "array",
+      "required": false,
+      "itemShape": { "id": "string", "label": "string", "kind": "\"file\" | \"person\" | \"tool\"" },
+      "note": "\"@\" opens a listbox of these. A pick from either list becomes a tray chip token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
+    },
+    "context": {
+      "type": "object",
+      "required": false,
+      "itemShape": { "label": "string", "onRemove": "function?" },
+      "note": "What the next message is about: a tray chip in the sheet, removable when onRemove is set. The field is described by it (\"Asking about <label>\")."
+    },
+    "composerLabel": { "type": "string", "required": false, "note": "Visible label above the sheet (kit Field label look, 8 apart); it names the field instead of the placeholder." },
+    "placeholder": { "type": "string", "default": "How can we help you?", "note": "The Ask placeholder. Edit and Plan use their own (\"Describe the change\", \"What should the plan cover?\"). \"Working…\" while working." },
+    "sendAppearance": {
+      "type": "enum",
+      "values": ["solid", "soft"],
+      "default": "solid",
+      "note": "Send is an sm primary IconButton, disabled while empty. soft when another solid primary shares the view."
+    },
+    "isThinking": { "type": "boolean", "default": false, "note": "With onStop: working. The edge goes faint, the field reads \"Working…\", Attach, Mode and model rest (disabled), the mic hides and Send becomes Stop." },
+    "onStop": { "type": "function", "required": false, "note": "While working: an sm outline neutral Button with the Square icon, in Send's place." },
+    "disabled": { "type": "boolean", "default": false },
+    "value": { "type": "string", "required": false },
+    "defaultValue": { "type": "string", "required": false },
+    "onValueChange": { "type": "function", "required": false },
+    "onSend": {
+      "type": "function",
+      "required": false,
+      "note": "(message: string, details: { attachments, tokens, mode?, model? }) => void. Enter sends, Shift+Enter adds a line."
+    },
+    "className": { "type": "string", "required": false }
+  },
+  "passthrough": {
+    "root": "form",
+    "ref": "form",
+    "className": "root",
+    "rest": "form"
+  },
+  "tokens": [
+    "bg.surface",
+    "bg.tray",
+    "border.strong",
+    "border.faint",
+    "radius.lg",
+    "radius.sm",
+    "space.3",
+    "space.1",
+    "focus.ring",
+    "type.size.bodySm",
+    "type.size.label",
+    "type.weight.label",
+    "motion.fast"
+  ],
+  "a11y": {
+    "element": "form",
+    "requirements": [
+      "the field has an accessible name: composerLabel when set, otherwise the placeholder",
+      "with context, the field is described by \"Asking about <label>\"",
+      "with commands or mentions the field is a combobox (aria-autocomplete list) pointing at a listbox with aria-activedescendant; arrows move, Enter or Tab picks, Escape closes",
+      "chips are kit Tags named by their text with a named remove button; Retry is named \"Retry <file>\"",
+      "Attach, mic, Stop dictation and Send are named IconButtons; Send's name follows the mode",
+      "the Mode menu trigger is named \"Mode\" plus the current mode; its items are menuitemradio with aria-checked",
+      "while working the resting controls are natively disabled and Stop is a named Button",
+      "a polite live region announces only an attachment that failed, recording started or stopped, and a mode change",
+      "the sheet draws the field's focus ring",
+      "built-in labels (composerAttach, composerDrop, composerAttachFailed, composerMode, composerModeChanged, modeAsk, modePlan, edit, composerEditPlaceholder, composerPlanPlaceholder, send, sendEdit, sendPlan, dictate, dictationStop, dictationStarted, dictationStopped, composerCommands, composerMentions, chatStop, chatWorking, chatContext, retryFile, files) come from KitLabelsProvider",
+      "Motion is live only: a chip that arrives rises in, a removed file chip exits, Send and Stop crossfade, the mic level moves only while recording. Nothing moves on first load or under prefers-reduced-motion"
+    ]
+  },
+  "doNot": [
+    "Do not invent a local PromptBox, ChatInput or composer cousin",
+    "Do not wrap ChatComposer in another bordered card — it is the sheet",
+    "Do not put tokens inside the text with contenteditable — tokens sit at the start of the field",
+    "Do not build an attachment row, mode switch, model chip or mic beside ChatComposer — pass the props",
+    "Do not upload inside ChatComposer — onAttach hands files to the app, which passes attachments back",
+    "Do not use it inside Chat — Chat renders it from its own props",
+    "Do not use raw hex"
+  ],
+  "snippet": "<ChatComposer\n  attachments={files}\n  onAttach={upload}\n  onAttachmentRemove={remove}\n  defaultMode=\"plan\"\n  models={models}\n  model={model}\n  onModelChange={setModel}\n  dictation\n  mentions={[{ id: \"q3\", label: \"Q3 forecast.xlsx\", kind: \"file\" }]}\n  isThinking={busy}\n  onStop={stop}\n  onSend={(text, { attachments, tokens, mode, model }) => send(text, { attachments, tokens, mode, model })}\n/>"
+}

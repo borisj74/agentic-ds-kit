@@ -54,6 +54,8 @@ export * from "../ui/CurrencyInput";
 export * from "../ui/CustomerDetailScreen";
 export * from "../ui/Cell";
 export * from "../ui/Chat";
+export { ChatComposer } from "../ui/ChatComposer";
+export type { ChatComposerProps } from "../ui/ChatComposer";
 export * from "../ui/Checkbox";
 export * from "../ui/CodeSnippet";
 export * from "../ui/Collapsible";

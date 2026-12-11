@@ -77,3 +77,23 @@
 .textarea[readonly]:not(:disabled) {
   background-color: var(--bg-tray);
 }
+
+/* Bare: the host surface draws the edge, fill and focus ring; the textarea keeps only its text. */
+.bare.bare {
+  min-height: 0;
+  padding: 0;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.bare.bare:focus-visible,
+.bare.bare[data-demo="focus"] {
+  outline: none;
+}
+
+.bare.bare:disabled,
+.bare.bare[readonly]:not(:disabled) {
+  background-color: transparent;
+}

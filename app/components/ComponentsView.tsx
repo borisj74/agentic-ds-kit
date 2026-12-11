@@ -25,6 +25,7 @@ import { CardDoc } from "./CardDoc";
 import { CarouselDoc } from "./CarouselDoc";
 import { CellDoc } from "./CellDoc";
 import { ChatDoc } from "./ChatDoc";
+import { ChatComposerDoc } from "./ChatComposerDoc";
 import { CheckboxDoc } from "./CheckboxDoc";
 import { CodeSnippetDoc } from "./CodeSnippetDoc";
 import { CollapsibleDoc } from "./CollapsibleDoc";
@@ -170,6 +171,7 @@ const TITLES: Record<string, string> = {
   carousel: "Carousel",
   cell: "Cell",
   chat: "Chat",
+  chatcomposer: "ChatComposer",
   scorecard: "Scorecard",
   scoreboard: "Scoreboard",
   input: "Input",
@@ -466,6 +468,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "carousel") return <CarouselDoc />;
   if (resolved === "cell") return <CellDoc />;
   if (resolved === "chat") return <ChatDoc />;
+  if (resolved === "chatcomposer") return <ChatComposerDoc />;
   if (resolved === "checkbox") return <CheckboxDoc />;
   if (resolved === "codesnippet") return <CodeSnippetDoc />;
   if (resolved === "collapsible") return <CollapsibleDoc />;

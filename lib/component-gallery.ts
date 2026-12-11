@@ -46,6 +46,7 @@ const AGENT_IDS = new Set([
   "assumptionlog",
   "autonomydial",
   "chat",
+  "chatcomposer",
   "citedanswer",
   "contextwindow",
   "runcost",
