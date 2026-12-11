@@ -115,7 +115,8 @@ function AnswerCard({ answer }: { answer: AskDataAnswer }) {
  * collapsed steps, the lead sentence, and an answer Card inside the assistant message (Chat's card
  * part): the figure, a BarList of the reasons with a check that they add up to the total, how it was
  * worked out (a sentence, filter Tags and the query in a CodeSnippet with Copy), the source, and
- * Ask / one or two footer actions. Send stays soft so the answer keeps the view's one primary.
+ * Ask / one or two footer actions. Send stays soft so the answer keeps the view's one primary. Chat runs
+ * with readingColumn, headerTone brand and assistantMark.
  */
 export function AskData({
   title,
@@ -148,6 +149,9 @@ export function AskData({
       title={title}
       messages={messages}
       sendAppearance="soft"
+      readingColumn
+      headerTone="brand"
+      assistantMark
     />
   );
 }

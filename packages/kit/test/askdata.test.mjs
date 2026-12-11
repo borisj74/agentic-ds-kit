@@ -144,3 +144,13 @@ describe("AskData", () => {
     assert.match(out, /aria-expanded="false"/);
   });
 });
+
+describe("AskData Chat look", () => {
+  test("runs Chat with the reading column, brand header and agent mark", () => {
+    const out = h(base());
+    assert.match(out, /_readingColumn_/);
+    assert.match(out, /_headerBrand_/);
+    assert.match(out, /_assistantMark_/);
+    assert.doesNotMatch(out, /_statusDot_/);
+  });
+});

@@ -1411,7 +1411,7 @@
   {
     "id": "askdata",
     "kind": "block",
-    "intent": "Block: one question about business data, answered in a Chat thread. The user's question, the collapsed steps row, a lead sentence, and an answer Card inside the assistant message (Chat card part): eyebrow, title and time; the figure with its note; a BarList of the reasons with a check row that they add up to the total; How this was worked out (a sentence with inline code, the filters as Tags and the query in a CodeSnippet with Copy); the source; and Ask a follow-up with up to two footer actions, one of them the view's solid primary. Chat Send is soft. Below 30rem of card width the footer stacks full width.",
+    "intent": "Block: one question about business data, answered in a Chat thread. The user's question, the collapsed steps row, a lead sentence, and an answer Card inside the assistant message (Chat card part): eyebrow, title and time; the figure with its note; a BarList of the reasons with a check row that they add up to the total; How this was worked out (a sentence with inline code, the filters as Tags and the query in a CodeSnippet with Copy); the source; and Ask a follow-up with up to two footer actions, one of them the view's solid primary. Chat Send is soft, and Chat runs with a brand header strip, the agent mark beside the answer and a centered 47.5rem reading column. Below 30rem of card width the footer stacks full width.",
     "group": "component",
     "path": "contracts/askdata.json",
     "status": "stable",
