@@ -47,23 +47,24 @@
   color: var(--text-fg-muted);
 }
 
-/* No frame of its own inside the card: rows are split by hairlines. */
+/* No frame of its own inside the card: items are split by hairlines. */
 .list {
-  /* Columns line up across rows (subgrid): verdict, rule and attempt, agent, time. */
+  /* Columns line up across items (subgrid): the verdict lane, the text, time, chevron. */
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  column-gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.list > li {
+.item {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
 }
 
-.list > li + li {
+.item + .item {
   border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
@@ -72,28 +73,19 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  align-items: center;
-  column-gap: var(--space-3);
+  align-items: start;
   width: 100%;
   margin: 0;
   padding: var(--space-3);
   background: none;
   border: 0;
+  /* Square: the hover fill and focus ring run the full width, flush to the dividers above and below. */
+  border-radius: 0;
   font: inherit;
   text-align: start;
   color: var(--text-fg);
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-ease-out);
-}
-
-.list > li:first-child .row {
-  border-start-start-radius: var(--radius-surface-md);
-  border-start-end-radius: var(--radius-surface-md);
-}
-
-.list > li:last-child .row {
-  border-end-start-radius: var(--radius-surface-md);
-  border-end-end-radius: var(--radius-surface-md);
 }
 
 .row:hover {
@@ -105,89 +97,166 @@
   outline-offset: calc(var(--border-focus-width) * -1);
 }
 
-.selected {
-  background-color: var(--bg-subtle);
-}
-
-.verdict {
-  justify-self: start;
+/* The stamp lane: every verdict starts on the same line, beside the lead. */
+.lane {
+  display: flex;
+  align-items: center;
+  min-height: var(--type-line-ui-sm);
 }
 
 .rowMain {
   display: flex;
   flex-direction: column;
+  gap: var(--space-px);
   min-width: 0;
 }
 
-/* With a summary, the title and caption take the agent and time columns too. */
-.rowWide {
-  grid-column: 2 / -1;
+.lead {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
 }
 
 .caption {
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
-}
-
-.rule {
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-}
-
-.attempt {
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.who {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
 }
 
-.agent,
-.at {
+.captionText {
+  min-width: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg-muted);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .at {
   font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+  white-space: nowrap;
   justify-self: end;
 }
 
-/* Drawer content */
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-width: 0;
+/* The chevron turns with the panel, on the enter / exit timing. */
+.chevron {
+  margin-block-start: var(--space-px);
+  color: var(--icon-muted);
+  transition: transform var(--motion-exit-duration) var(--motion-exit-easing);
 }
 
-.detailSection {
+.row:hover .chevron,
+.row[aria-expanded="true"] .chevron {
+  color: var(--icon-default);
+}
+
+.row[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+/*
+ * The open item grows where it sits: the panel's row goes from 0fr to 1fr on the enter timing and folds
+ * back on exit. A closed panel stays visibility: hidden, out of the accessibility tree and the tab order.
+ * Nothing moves on first load: a transition only runs when an item opens or closes.
+ */
+.panel {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-exit-duration) var(--motion-exit-easing),
+    visibility 0s linear var(--motion-exit-duration);
+}
+
+.panelOpen {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--motion-enter-duration) var(--motion-enter-easing),
+    visibility 0s;
+}
+
+/* overflow: hidden runs the fold, so the inner box reaches out by a focus ring (width plus offset) on
+   both sides and pads back in: rings on the Textarea, Buttons and Link draw whole, and nothing moves. */
+.panelInner {
+  --guardrail-ring-reach: calc(var(--border-focus-width) + var(--space-inset-2xs));
+  min-height: 0;
+  overflow: hidden;
+  margin-inline: calc(var(--guardrail-ring-reach) * -1);
+  padding-inline: var(--guardrail-ring-reach);
+}
+
+/* Lines up with the lead, past the stamp lane. It fades, it doesn't slide. */
+.body {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-1) var(--space-3) var(--space-4) 0;
+  opacity: 0;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.panelOpen .body {
+  opacity: 1;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+/* Rewritten: what the agent tried against what ran, one − line and one + line. */
+.diff {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-code);
+  line-height: var(--type-line-body);
+}
+
+.diffLine {
+  display: flex;
   gap: var(--space-2);
-  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
+.removed {
+  background-color: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.added {
+  background-color: var(--status-success-subtle);
+  color: var(--status-success-text);
+}
+
+.added + .removed,
+.removed + .added {
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.mark {
+  flex-shrink: 0;
+}
+
+.diffText {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ruleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .ruleText {
@@ -204,13 +273,43 @@
   color: var(--text-fg-muted);
 }
 
-.override {
+/* sm actions at the end of the item; Request override (or Submit request) last. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Open the run stays a link, in the text colour: Submit request is the only blue in the view. */
+.actions .runLink,
+.actions .runLink:hover,
+.actions .runLink:active {
+  padding-inline: var(--space-2);
+  color: var(--text-fg);
+}
+
+/* Request override swaps the actions for the reason, in the same item. */
+.form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.swap {
+  animation: guardrail-swap var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sending svg {
@@ -265,30 +364,51 @@
   white-space: nowrap;
 }
 
-/* Narrow: verdict, rule, agent and time stack. Container queries cannot read var(). */
-@container guardraillog (max-width: 36rem) {
-  .list,
-  .list > li,
-  .row {
-    grid-template-columns: minmax(0, 1fr);
+/* Narrow (a phone): the stamp lane doesn't fit, so the Badge and time share the top line, the text takes
+   the full width under them and the open item drops its indent. Container queries cannot read var(). */
+@container guardraillog (max-width: 30rem) {
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item {
+    display: block;
   }
 
   .row {
-    align-items: start;
+    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+    grid-template-areas:
+      "lane . at chevron"
+      "main main main main";
+    column-gap: var(--space-3);
     row-gap: var(--space-2);
   }
 
+  .lane {
+    grid-area: lane;
+  }
+
+  .rowMain {
+    grid-area: main;
+  }
+
   .at {
-    justify-self: start;
+    grid-area: at;
   }
 
-  .rowWide {
-    grid-column: auto;
+  .chevron {
+    grid-area: chevron;
   }
 
-  .agent {
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .body {
+    padding-inline-start: var(--space-3);
+  }
+}
+
+@keyframes guardrail-swap {
+  from {
+    opacity: 0;
   }
 }
 
@@ -299,10 +419,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row {
+  .row,
+  .chevron,
+  .row[aria-expanded="true"] .chevron,
+  .panel,
+  .panelOpen,
+  .body,
+  .panelOpen .body {
     transition: none;
   }
 
+  .swap,
   .sending svg {
     animation: none;
   }

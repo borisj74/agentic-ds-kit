@@ -23,7 +23,7 @@ export interface GuardrailEvent {
   verdict: GuardrailVerdict;
   rule: GuardrailRule;
   agent: GuardrailAgent;
-  /** What happened and why in one line, e.g. "Blocked a $5,000 refund on INV-1842, over the $500 cap". The row title; rule, agent and time drop to the caption. */
+  /** What happened and why in one line, e.g. "$5,000 refund on INV-1842, over the $500 cap", without the verdict word the Badge already says. The row lead; rule and agent drop to the caption, time sits on the right. */
   summary?: string;
   /** What the agent tried, exactly (a command, call or message). */
   attempted: string;
@@ -58,7 +58,7 @@ export interface GuardrailLogProps extends Omit<ComponentPropsWithoutRef<"sectio
   onFiltersChange?: (filters: GuardrailFilters) => void;
   /** Time windows offered in the Time filter. Default ["Today", "This week", "This month"]. */
   timeOptions?: string[];
-  /** The event open in the Drawer. Uncontrolled when omitted. */
+  /** The event open in place; null closes it. One is open at a time. Uncontrolled when omitted. */
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
   /** Request override, after the AlertDialog confirms. */
