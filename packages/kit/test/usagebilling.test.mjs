@@ -231,6 +231,12 @@ describe("UsageBilling rendered", () => {
     assert.deepEqual(table.props.columns.filter((c) => c.compact).map((c) => c.key), ["date", "status"]);
   });
 
+  test("the Estimate and allowance badges sit on their card's title line", () => {
+    const cards = findAll(tree({ upcoming }), Card).filter((card) => card.props.badge);
+    assert.deepEqual(cards.map((card) => card.props.title), ["Next invoice", "AI credits"]);
+    assert.ok(cards.every((card) => card.props.badgeInline === true));
+  });
+
   test("plan.fit is a line with words", () => {
     assert.ok(render({ plan: { ...plan, fit: "Team covers this month" } }).includes("Team covers this month"));
   });

@@ -78,6 +78,7 @@ export function UsageBilling(props: UsageBillingProps) {
   const nextInvoiceCard = upcoming ? (
     <Card
       title="Next invoice"
+      badgeInline
       badge={
         <Badge tone="neutral" size="sm">
           Estimate
@@ -129,6 +130,7 @@ export function UsageBilling(props: UsageBillingProps) {
   const allowanceCard = (
     <Card
       title={allowanceTitle}
+      badgeInline
       badge={
         <Badge tone={badge.tone} size="sm">
           {badge.label}

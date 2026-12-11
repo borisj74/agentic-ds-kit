@@ -4846,6 +4846,11 @@
           "required": false,
           "note": "One kit Badge right under the title, 4 below it, such as a connection status (a word plus an icon). Not for actions or long text."
         },
+        "badgeInline": {
+          "type": "boolean",
+          "default": false,
+          "note": "Opt-in: the badge sits on the title's line, right after it (space.2 apart), instead of under it, and wraps under the title when the line is too narrow. Off, the badge stays under the title (no change for existing cards)."
+        },
         "eyebrow": {
           "type": "string",
           "required": false,
