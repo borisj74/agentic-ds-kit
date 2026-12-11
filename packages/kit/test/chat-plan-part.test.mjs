@@ -122,3 +122,31 @@ describe("Chat plan part", () => {
     assert.ok(!out.includes("Plan waiting for approval"));
   });
 });
+
+describe("Chat card part", () => {
+  test("renders caller content inside the assistant message, after the text", async () => {
+    const React = await import("react");
+    const { Card } = await import("../dist/ui/Card/Card.js");
+    const card = React.createElement(Card, { eyebrow: "Answer", title: "Credits by reason" }, "Body");
+    const out = h(Chat, {
+      title: "Ask",
+      messages: [
+        { role: "user", content: "How much did we credit?" },
+        { role: "assistant", content: "Here is November.", parts: [{ type: "card", card }] },
+      ],
+    });
+    const answer = out.indexOf("Here is November.");
+    assert.ok(answer > out.indexOf("How much did we credit?"));
+    assert.ok(out.indexOf("Credits by reason") > answer, "the card follows the answer text");
+    assert.ok(out.includes(">Answer<"));
+  });
+
+  test("other parts are unchanged when no card part is passed", () => {
+    const out = h(Chat, {
+      title: "Ask",
+      messages: [{ role: "assistant", content: "Done.", parts: [{ type: "sources", label: "Stripe" }] }],
+    });
+    assert.ok(out.includes("Stripe"));
+    assert.equal(out.split("<article").length - 1, 1, "only the message article, no card");
+  });
+});

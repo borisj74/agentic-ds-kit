@@ -28,7 +28,8 @@ export interface ChatMetric {
 /**
  * Typed parts of an assistant answer, drawn in order under the text:
  * `metrics` (Scorecard sm), `table` (Table sm), `chart` (LineChart area), `sources` (footer line),
- * `followups` (pill Buttons that send their text), `plan` (a kit AgentPlan at the message's full width).
+ * `followups` (pill Buttons that send their text), `plan` (a kit AgentPlan at the message's full width),
+ * `card` (a kit Card the caller builds, at the message's full width).
  */
 export type ChatPart =
   | { type: "metrics"; items: ChatMetric[] }
@@ -42,7 +43,8 @@ export type ChatPart =
   | { type: "chart"; label: string; range?: string; data: ChartDatum[] }
   | { type: "sources"; label: string }
   | { type: "followups"; items: string[] }
-  | { type: "plan"; plan: ChatPlan };
+  | { type: "plan"; plan: ChatPlan }
+  | { type: "card"; card: ReactNode };
 
 /**
  * A plan in an answer: kit AgentPlan props. In the thread it defaults to maxVisibleSteps 3,

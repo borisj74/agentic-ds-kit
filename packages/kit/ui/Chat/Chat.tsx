@@ -243,6 +243,9 @@ function Part({
     case "plan":
       // In the thread a plan folds after 3 steps, keeps its footer in reach and links its approvals.
       return <AgentPlan maxVisibleSteps={3} stickyFooter approvalLinks {...part.plan} ref={planRef} className={styles.plan} />;
+    case "card":
+      // Caller content: a kit Card the app composed (e.g. an answer with a BarList and its query).
+      return <>{part.card}</>;
     case "metrics":
       return (
         <div className={styles.metrics}>
