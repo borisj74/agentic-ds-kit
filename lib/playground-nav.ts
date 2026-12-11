@@ -54,6 +54,7 @@ export const COMPONENT_ITEMS = [
   "cell",
   "changesummary",
   "chat",
+  "chatcomposer",
   "checkbox",
   "citedanswer",
   "codesnippet",
@@ -204,6 +205,7 @@ export function componentLabel(id: string): string {
   if (id === "autonomydial") return "AutonomyDial";
   if (id === "agentsteering") return "AgentSteering";
   if (id === "modelpicker") return "ModelPicker";
+  if (id === "chatcomposer") return "ChatComposer";
   if (id === "contextwindow") return "ContextWindow";
   if (id === "runcost") return "RunCost";
   if (id === "parallelattempts") return "ParallelAttempts";
@@ -301,7 +303,7 @@ export function componentLabel(id: string): string {
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "fileexplorer", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
+    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "chatcomposer", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "fileexplorer", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",

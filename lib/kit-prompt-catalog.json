@@ -2436,7 +2436,8 @@
         "Do not invent local Textarea",
         "Do not bake Field label or hint into Textarea — wrap with Field",
         "Do not add start/icon slots — those are Input",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "Do not use bare alone on a page — the host surface must draw the edge and the focus ring"
       ],
       "props": {
         "describedBy": {
@@ -2473,6 +2474,11 @@
         "error": {
           "type": "boolean",
           "default": false
+        },
+        "bare": {
+          "type": "boolean",
+          "default": false,
+          "note": "No border, fill, padding, radius or resize handle. Only inside a host surface that draws the edge and the focus ring (ChatComposer's sheet)."
         },
         "defaultValue": {
           "type": "string",
@@ -5196,7 +5202,7 @@
         "context": {
           "type": "object",
           "required": false,
-          "note": "What the next message is about, like the card and period a user asked from. A kit Tag sm above the composer; removable when onRemove is set. The composer input is described by it (\"Asking about <label>\")."
+          "note": "What the next message is about, like the card and period a user asked from. A kit Tag sm above the composer; removable when onRemove is set. The composer input is described by it (\"Asking about <label>\"). With the upgraded composer it is a tray chip inside ChatComposer's sheet instead."
         },
         "placeholder": {
           "type": "string",
@@ -5322,7 +5328,7 @@
         "attachments": {
           "type": "array",
           "required": false,
-          "note": "Kit FileUpload items. Each is a kit Tag sm above the field: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+          "note": "Kit FileUpload items. Each is a tray chip (kit Tag sm) at the top of ChatComposer's sheet: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
         },
         "onAttach": {
           "type": "function",
@@ -5352,7 +5358,7 @@
             "plan"
           ],
           "required": false,
-          "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows a kit SegmentedControl sm in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+          "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows ChatComposer's Mode menu (kit DropdownMenu, ghost sm Button trigger with a ChevronDown, radio items) in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
         },
         "defaultMode": {
           "type": "enum",
@@ -5376,7 +5382,7 @@
         "models": {
           "type": "array",
           "required": false,
-          "note": "kit ModelPicker models. Shows the picker sm, label hidden, in the toolbar: the current model name only."
+          "note": "kit ModelPicker models. Shows the picker sm ghost, label hidden, at the toolbar's end: the current model name only."
         },
         "model": {
           "type": "string",
@@ -5401,6 +5407,174 @@
           "type": "array",
           "required": false,
           "note": "\"@\" opens a listbox of these. A pick from either list becomes a kit Tag token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
+        },
+        "className": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "chatcomposer",
+      "group": "component",
+      "intent": "The prompt box on one sheet: tray chips for context, files and / @ tokens, a bare Textarea, and an sm toolbar inside (Attach, Mode menu, model, mic, Send). While working, Send becomes Stop and the sheet keeps its shape.",
+      "useWhen": [
+        "A prompt box for an agent outside Chat: a steer box, a page's Ask field, a task brief",
+        "Files, a mode, a model, dictation or / @ tokens next to the prompt",
+        "A composer that stays in view while the agent works, with Stop in Send's place"
+      ],
+      "doNotUseWhen": [
+        "A whole assistant panel with a thread — use Chat (it renders ChatComposer)",
+        "Comments on a document — use CommentThread",
+        "A plain multi-line field in a form — use Field with Textarea"
+      ],
+      "doNot": [
+        "Do not invent a local PromptBox, ChatInput or composer cousin",
+        "Do not wrap ChatComposer in another bordered card — it is the sheet",
+        "Do not put tokens inside the text with contenteditable — tokens sit at the start of the field",
+        "Do not build an attachment row, mode switch, model chip or mic beside ChatComposer — pass the props",
+        "Do not upload inside ChatComposer — onAttach hands files to the app, which passes attachments back",
+        "Do not use it inside Chat — Chat renders it from its own props",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "attachments": {
+          "type": "array",
+          "required": false,
+          "note": "Kit FileUpload items as tray chips (kit Tag sm, tray fill, no edge) at the top of the sheet: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+        },
+        "onAttach": {
+          "type": "function",
+          "required": false,
+          "note": "(files: File[]) => void. Turns on the Attach IconButton (sm ghost, picker), paste into the field and a quiet dashed drop zone over the sheet. The app uploads and passes attachments back."
+        },
+        "onAttachmentRemove": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Makes chips removable; runs after the chip's exit."
+        },
+        "onAttachmentRetry": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. The Retry beside an error chip."
+        },
+        "accept": {
+          "type": "string",
+          "required": false,
+          "note": "Passed to the file picker."
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "ask",
+            "edit",
+            "plan"
+          ],
+          "required": false,
+          "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows the Mode menu: kit DropdownMenu with a ghost sm Button trigger (the mode and a ChevronDown) and radio items. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+        },
+        "defaultMode": {
+          "type": "enum",
+          "values": [
+            "ask",
+            "edit",
+            "plan"
+          ],
+          "required": false
+        },
+        "onModeChange": {
+          "type": "function",
+          "required": false,
+          "note": "(mode) => void"
+        },
+        "modes": {
+          "type": "array",
+          "required": false,
+          "note": "Which of ask, edit, plan to offer, in order. Default all three."
+        },
+        "models": {
+          "type": "array",
+          "required": false,
+          "note": "kit ModelPicker models. Shows ModelPicker sm ghost, label hidden, at the toolbar's end: the model name and a ChevronDown."
+        },
+        "model": {
+          "type": "string",
+          "required": false
+        },
+        "onModelChange": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void"
+        },
+        "dictation": {
+          "type": "boolean",
+          "default": false,
+          "note": "A mic IconButton (sm ghost) that dictates into the field through the browser's own speech recognition. Hidden where the browser has none (and on the server) and while working. While recording: a kit Meter sm with the live level (not under reduced motion) and an outline Stop."
+        },
+        "commands": {
+          "type": "array",
+          "required": false,
+          "note": "\"/\" opens a listbox of these (label without the slash)."
+        },
+        "mentions": {
+          "type": "array",
+          "required": false,
+          "note": "\"@\" opens a listbox of these. A pick from either list becomes a tray chip token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
+        },
+        "context": {
+          "type": "object",
+          "required": false,
+          "note": "What the next message is about: a tray chip in the sheet, removable when onRemove is set. The field is described by it (\"Asking about <label>\")."
+        },
+        "composerLabel": {
+          "type": "string",
+          "required": false,
+          "note": "Visible label above the sheet (kit Field label look, 8 apart); it names the field instead of the placeholder."
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "How can we help you?",
+          "note": "The Ask placeholder. Edit and Plan use their own (\"Describe the change\", \"What should the plan cover?\"). \"Working…\" while working."
+        },
+        "sendAppearance": {
+          "type": "enum",
+          "values": [
+            "solid",
+            "soft"
+          ],
+          "default": "solid",
+          "note": "Send is an sm primary IconButton, disabled while empty. soft when another solid primary shares the view."
+        },
+        "isThinking": {
+          "type": "boolean",
+          "default": false,
+          "note": "With onStop: working. The edge goes faint, the field reads \"Working…\", Attach, Mode and model rest (disabled), the mic hides and Send becomes Stop."
+        },
+        "onStop": {
+          "type": "function",
+          "required": false,
+          "note": "While working: an sm outline neutral Button with the Square icon, in Send's place."
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "value": {
+          "type": "string",
+          "required": false
+        },
+        "defaultValue": {
+          "type": "string",
+          "required": false
+        },
+        "onValueChange": {
+          "type": "function",
+          "required": false
+        },
+        "onSend": {
+          "type": "function",
+          "required": false,
+          "note": "(message: string, details: { attachments, tokens, mode?, model? }) => void. Enter sends, Shift+Enter adds a line."
         },
         "className": {
           "type": "string",
@@ -12144,7 +12318,8 @@
       "doNot": [
         "Do not invent a local ModelSelect or ModelMenu",
         "Do not hide unavailable models; disable them with a reason",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "Do not use ghost in a form beside other fields — keep outline so it reads as a field"
       ],
       "props": {
         "models": {
@@ -12176,6 +12351,15 @@
             "md"
           ],
           "default": "md"
+        },
+        "appearance": {
+          "type": "enum",
+          "values": [
+            "outline",
+            "ghost"
+          ],
+          "default": "outline",
+          "note": "outline is the bordered field (name · cost · tagline). ghost is a borderless kit Button (ghost, neutral) with the model name and a ChevronDown, for a toolbar inside a host surface like ChatComposer."
         },
         "loading": {
           "type": "boolean",

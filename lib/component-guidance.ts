@@ -36,6 +36,7 @@ import contract_card from "../packages/kit/contracts/card.json";
 import contract_carousel from "../packages/kit/contracts/carousel.json";
 import contract_cell from "../packages/kit/contracts/cell.json";
 import contract_chat from "../packages/kit/contracts/chat.json";
+import contract_chatcomposer from "../packages/kit/contracts/chatcomposer.json";
 import contract_checkbox from "../packages/kit/contracts/checkbox.json";
 import contract_citedanswer from "../packages/kit/contracts/citedanswer.json";
 import contract_codesnippet from "../packages/kit/contracts/codesnippet.json";
@@ -199,6 +200,7 @@ const contracts: Record<string, ContractNotes> = {
   "carousel": contract_carousel,
   "cell": contract_cell,
   "chat": contract_chat,
+  "chatcomposer": contract_chatcomposer,
   "checkbox": contract_checkbox,
   "citedanswer": contract_citedanswer,
   "codesnippet": contract_codesnippet,
