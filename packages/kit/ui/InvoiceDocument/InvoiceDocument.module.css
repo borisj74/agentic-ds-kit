@@ -203,6 +203,63 @@
   justify-content: space-between;
 }
 
+/* Redline: a removed line is struck through on a danger-subtle row, an added line sits on a success-subtle row.
+   The row tint wins over the Table's hover tint so the markup stays put under the pointer. */
+.card .table tr:has(.lineRemoved) > td,
+.card .table tr:has(.lineRemoved):hover > td {
+  color: var(--status-danger-text);
+  background-color: var(--status-danger-subtle);
+  text-decoration: line-through;
+}
+
+.card .table tr:has(.lineAdded) > td,
+.card .table tr:has(.lineAdded):hover > td {
+  color: var(--status-success-text);
+  background-color: var(--status-success-subtle);
+}
+
+.card .table tr:has(:is(.lineRemoved, .lineAdded)) .muted {
+  color: inherit;
+}
+
+.lineLabel {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sign {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.before {
+  margin-inline-end: var(--space-3);
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-subtle);
+}
+
+/* The total row with an earlier value: the struck value sits by the label, the new total stays large on the end. */
+.grandChange {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.grandChange .before {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .lineText {
   display: flex;
   flex-direction: column;

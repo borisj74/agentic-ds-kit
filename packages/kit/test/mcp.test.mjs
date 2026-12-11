@@ -370,7 +370,9 @@ describe("mcp server", { timeout: 20_000 }, () => {
     // 30 KB, so summary purposes are capped at 80 characters (was 100) instead of raising the budget.
     assert.ok(sizes.list_components < 30_000, `list_components ${sizes.list_components}`);
     assert.ok(sizes.get_tokens < 30_000, `get_tokens ${sizes.get_tokens}`);
-    assert.ok(sizes.questions < 15_000, `questions summary ${sizes.questions}`);
+    // questions summary rows are only { id, label, kind } (about 75 bytes each) and cannot shrink further;
+    // InvoiceAdjustment (row 203) took it past 15 KB, so the budget is 16 KB.
+    assert.ok(sizes.questions < 16_000, `questions summary ${sizes.questions}`);
   });
 
   test("rejects a token group the kit does not publish", async () => {

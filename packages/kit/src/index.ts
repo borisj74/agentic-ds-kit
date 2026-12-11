@@ -162,6 +162,7 @@ export * from "../ui/Tooltip";
 export * from "../ui/TraceWaterfall";
 export * from "../ui/TreeView";
 export * from "../ui/UsageBilling";
+export * from "../ui/InvoiceAdjustment";
 export * from "../ui/UsageList";
 export * from "../ui/UsageMeter";
 export * from "../ui/WorkBoard";

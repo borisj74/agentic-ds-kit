@@ -14478,7 +14478,7 @@
         "lines": {
           "type": "array",
           "required": true,
-          "note": "{ id, description, quantity, unitPrice, amount }[]; money pre-formatted."
+          "note": "{ id, description, quantity, unitPrice, amount, change? }[]; money pre-formatted. change \"removed\" strikes the line through on a danger-subtle row, \"added\" puts it on a success-subtle row; omit for a plain line."
         },
         "subtotal": {
           "type": "string",
@@ -14495,6 +14495,21 @@
         "total": {
           "type": "string",
           "required": true
+        },
+        "subtotalBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the subtotal before a proposed change, struck through before subtotal."
+        },
+        "taxBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the tax before a proposed change, struck through before tax."
+        },
+        "totalBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the total before a proposed change, struck through beside the Total label; total stays the large figure."
         },
         "footnote": {
           "type": "string",
@@ -16293,6 +16308,103 @@
           "type": "string",
           "required": false,
           "note": "Line under the heading."
+        }
+      }
+    },
+    {
+      "id": "invoiceadjustment",
+      "group": "component",
+      "intent": "Block: one issued invoice marked up in place with the agent's proposed credit note. A header asks the decision as a question with a warning Needs you Badge and says who marked up which invoice, how many lines changed and when. The invoice (InvoiceDocument) shows removed lines struck through on a danger-subtle row, added lines on a success-subtle row and the totals before → after. Beside it, why the agent proposes it (a Card with the reason and numbered evidence in a flush ListView, an open icon per row) and what issuing it changes (a Card with a description list, before → value where it moves, a note on how long it can be voided) with Reject, Edit and Issue credit note, the one solid primary.",
+      "useWhen": [
+        "an agent proposes a credit note or correction on an invoice that is already issued or paid",
+        "a person must see the exact lines that change, why, and the effect on balance and tax before approving"
+      ],
+      "doNotUseWhen": [
+        "one invoice or credit note with no proposed change: InvoiceDocument",
+        "a generic agent action to approve with no document: ApprovalCard",
+        "an agent's multi-step plan: PlanReview",
+        "a change set of files: ChangeReview"
+      ],
+      "doNot": [
+        "Do not rebuild the marked-up invoice from a local table; pass change and the *Before fields to InvoiceDocument",
+        "Do not add a second solid primary; Issue credit note is the one",
+        "Do not show the proposal without its reason and its effect on balance and tax",
+        "Do not use raw hex",
+        "InvoiceAdjustment has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
+      ],
+      "props": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "note": "The decision as a question, e.g. \"Credit $57.60 on Acme's November invoice?\". The block's h2."
+        },
+        "badge": {
+          "type": "string",
+          "default": "Needs you",
+          "note": "Warning Badge beside the title; \"\" for none. Below 30rem of width it sits above the title."
+        },
+        "agent": {
+          "type": "string",
+          "required": true,
+          "note": "Who drafted it. The line under the title reads \"{agent} marked up {invoice.number} · {n} line(s) changed · {time}\"; a removed line and the added line that replaces it count as one change."
+        },
+        "time": {
+          "type": "string",
+          "required": false
+        },
+        "invoice": {
+          "type": "object",
+          "required": true,
+          "note": "InvoiceDocument fields { number, status?, from?, to, issuedOn, dueOn?, period?, lines, subtotal, subtotalBefore?, taxLabel?, tax?, taxBefore?, total, totalBefore?, footnote? }. Mark the lines with change \"removed\" / \"added\" and pass the earlier totals in the *Before fields. Say in footnote what the difference becomes, e.g. \"Paid 03 Nov · the $57.60 difference becomes CN-2026-0042\"."
+        },
+        "onDownload": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Download on the invoice."
+        },
+        "reason": {
+          "type": "string",
+          "required": true,
+          "note": "Why the agent proposes it, in one or two sentences."
+        },
+        "evidence": {
+          "type": "array",
+          "required": false,
+          "note": "{ id, title, detail? }[] in a flush ListView, each row's text numbered (\"1. Seat log · 2 seats removed\")."
+        },
+        "onOpenEvidence": {
+          "type": "function",
+          "required": false,
+          "note": "(evidenceId) => void. Each evidence row's open icon button, named \"Open {title}\". Without it the rows have no button."
+        },
+        "effects": {
+          "type": "array",
+          "required": true,
+          "note": "{ id, label, value, before? }[]: the credit note, the balance, any refund, the tax return. With before the value reads \"before → value\"."
+        },
+        "effectsNote": {
+          "type": "string",
+          "required": false,
+          "note": "One line under the effects, e.g. how long the credit note can be voided."
+        },
+        "onReject": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Outline neutral in the decision row."
+        },
+        "onEdit": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Outline neutral in the decision row."
+        },
+        "onIssue": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. The one solid primary, with a check icon, last in the decision row (first below 30rem)."
+        },
+        "issueLabel": {
+          "type": "string",
+          "default": "Issue credit note"
         }
       }
     },

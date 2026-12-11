@@ -98,6 +98,30 @@ describe("InvoiceDocument", () => {
   test("lines keep Qty × Unit as a hidden second line for the narrow layout", () => {
     assert.ok(h(InvoiceDocument, { ...BASE, status: "issued" }).includes("18 × $39.00"));
   });
+
+  test("redline: changed lines say Removed / Added in words, earlier totals read was … now", () => {
+    const html = h(InvoiceDocument, {
+      ...BASE,
+      status: "paid",
+      lines: [
+        { id: "a", description: "Extra seats", quantity: 3, unitPrice: "$24.00", amount: "$72.00", change: "removed" },
+        { id: "b", description: "Extra seats · from 31 Oct", quantity: 1, unitPrice: "$24.00", amount: "$24.00", change: "added" },
+      ],
+      subtotal: "$604.00",
+      subtotalBefore: "$652.00",
+      tax: "$120.80",
+      taxBefore: "$130.40",
+      total: "$724.80",
+      totalBefore: "$782.40",
+    });
+    for (const text of ["Removed: ", "Added: ", "<s class", "$652.00", "$130.40", "$782.40", "was ", ", now "]) assert.ok(html.includes(text), text);
+    assert.ok(html.indexOf("$782.40") < html.indexOf("$724.80"), "earlier total reads first");
+  });
+
+  test("without change or *Before props nothing new renders", () => {
+    const html = h(InvoiceDocument, { ...BASE, status: "issued" });
+    for (const text of ["Removed", "Added", "<s class", "was "]) assert.ok(!html.includes(text), text);
+  });
 });
 
 describe("PricingPlans", () => {

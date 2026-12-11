@@ -1365,6 +1365,17 @@
     "summary": "The main allowance, other limits, recent invoices and the plan with Upgrade."
   },
   {
+    "id": "invoiceadjustment",
+    "kind": "block",
+    "intent": "Block: one issued invoice marked up in place with the agent's proposed credit note. A header asks the decision as a question with a warning Needs you Badge and says who marked up which invoice, how many lines changed and when. The invoice (InvoiceDocument) shows removed lines struck through on a danger-subtle row, added lines on a success-subtle row and the totals before → after. Beside it, why the agent proposes it (a Card with the reason and numbered evidence in a flush ListView, an open icon per row) and what issuing it changes (a Card with a description list, before → value where it moves, a note on how long it can be voided) with Reject, Edit and Issue credit note, the one solid primary.",
+    "group": "component",
+    "path": "contracts/invoiceadjustment.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Billing",
+    "summary": "Approve an agent's credit note: the invoice marked up in place, why, and what issuing it changes."
+  },
+  {
     "id": "activityfeed",
     "kind": "block",
     "intent": "Block: what happened across a workspace. Events from people and agents, newest first and grouped by day (Today, Yesterday, then dates), each with an Avatar, a verb line, its object, a time and Badges; Type and Person filters; Open and Reply on each event; Load more at the end. A history variant shows one record's events (an invoice, say) on the shared rail with a time column and a status word. An agent variant shows an agent's steps on the same rail with Avatar markers: a sentence, a meta line and a reason per step, Undo with its deadline, Undone and Final steps, and no built-in filters (the page puts a FilterBar above it).",
