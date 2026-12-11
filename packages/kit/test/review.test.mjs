@@ -127,8 +127,10 @@ describe("review rules", () => {
   test("pattern-fits: best pattern only, with the add command; small patterns need every part", () => {
     assert.deepEqual(review("pattern-fits/good.tsx").findings, []);
     const bad = review("pattern-fits/bad.tsx");
-    assert.deepEqual(rules(bad), ["pattern-fits"]);
+    // This dashboard also uses five of AgentSpend's seven parts, so rebuild names that block too.
+    assert.deepEqual(rules(bad), ["pattern-fits", "rebuild"]);
     assert.equal(bad.findings[0].contractId, "dashboard");
+    assert.equal(bad.findings.find((f) => f.rule === "rebuild").contractId, "agentspend");
     assert.equal(bad.findings[0].fix, "npx agentic-ds-kit add dashboard");
     const signIn = review("pattern-fits/sign-in-bad.tsx");
     assert.deepEqual(rules(signIn), ["pattern-fits"]);

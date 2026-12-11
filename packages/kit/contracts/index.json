@@ -1277,6 +1277,17 @@
     "summary": "What one agent can reach and do in each system, in plain words, with its limits editable in place."
   },
   {
+    "id": "agentspend",
+    "kind": "block",
+    "intent": "Block: what running agents cost this period against its budget. A header with the range SegmentedControl; a page warning Alert while the forecast passes the budget, with Adjust budget (the view's one solid primary) and Open <day> spike; a Scoreboard of Spent so far (meter), Forecast (Over budget Badge, Worse delta), Left to spend and Daily average (sparkline); a Card with the running total as a LineChart: Spent stops at today, a dashed Forecast runs on from it and turns danger past the budget referenceLine, the over-budget days shaded with xBand, spikes pinned with annotations and both ends tagged; then Where it went (BarList with scale total and goodWhen lower, Agent / Project / Model SegmentedControl) beside Spikes worth a look (flush ListView with a status Badge, amount and usual, Mark expected on open rows, and a footer line).",
+    "group": "component",
+    "path": "contracts/agentspend.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "What running agents cost this period against the budget: forecast, where it went and the spikes worth a look."
+  },
+  {
     "id": "agentsetup",
     "kind": "block",
     "intent": "Block: set up one new agent and turn it on only after a dry run. What it does as one sentence with sm kit fields (Select, TimePicker, TagInput, CurrencyInput, NumberInput), the limits as a second sentence, a closed More settings Collapsible with a mono summary and a flush AutonomyDial; what it would have done last month (Tabs by kind, a Select below 40rem), grouped by day, a row opening in place to the email it would send; and a SetupGuide whose Turn on agent is the one solid primary.",

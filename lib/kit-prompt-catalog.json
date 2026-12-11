@@ -1873,7 +1873,9 @@
         "This period against the last — a second series with dashed true",
         "Showing a target or average — referenceLine, with highlight to mark points past it",
         "A headline value with how it moved each day — highlightLast with a changeStrip",
-        "This period against the last on demand — a Compare Button in actions that adds a dashed series"
+        "This period against the last on demand — a Compare Button in actions that adds a dashed series",
+        "A running total against a budget — a solid series that stops at today (missing gap), a dashed forecast from today, referenceLine overTone danger, an xBand for the days past it and endTag chips",
+        "Calling out a few points, like spikes — annotations"
       ],
       "doNotUseWhen": [
         "Comparing unrelated magnitudes at one moment — use BarChart",
@@ -1894,7 +1896,9 @@
         "Do not draw a change strip as a second chart under the first — use changeStrip so labels, crosshair and tooltip stay shared",
         "Do not colour strip bars green and red; a loss is a negative bar and its sign says so",
         "Do not keep the comparison series on by default when it is only context — put a Compare Button in actions",
-        "Do not round line ends; the kit draws square ends and joins"
+        "Do not round line ends; the kit draws square ends and joins",
+        "Do not draw a band, pin or end chip with extra series, overlays or absolutely placed text — use xBand, annotations and endTag",
+        "Do not pass a gap as 0 to stop a line — use missing gap"
       ],
       "props": {
         "data": {
@@ -1908,12 +1912,12 @@
         "series": {
           "type": "array",
           "required": false,
-          "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis."
+          "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name."
         },
         "referenceLine": {
           "type": "object",
           "required": false,
-          "note": "One dashed horizontal guide (text.muted) at value, with its label at the line's right end. The value axis widens to include it. highlight marks points of solid series above (or below) it with an accent dot (fill.brand); not with stack (the edges are running totals). The table gets a caption with the label and value, and each point's name says when it is past the line. Ignored with stack percent."
+          "note": "One dashed horizontal guide (text.muted) at value, with its label at the line's right end. The value axis widens to include it. highlight marks points of solid series above (or below) it with an accent dot (fill.brand); not with stack (the edges are running totals). The table gets a caption with the label and value, and each point's name says when it is past the line. Ignored with stack percent. overTone danger draws every line in danger where it runs above the value, with a ring where it crosses, like a forecast past a budget; not with stack."
         },
         "highlightLast": {
           "type": "boolean",
@@ -1924,6 +1928,25 @@
           "type": "object",
           "required": false,
           "note": "A short bar strip under the plot on the same labels, like net change per day. Bars go up from zero for gains and down for losses, square, in the first solid series' colour, on their own scale with two axis labels. It shares the crosshair and tooltip, adds a legend item and a table column, and joins each point's accessible name. format defaults to a signed compact number with a real minus sign (+1,200, −1,600)."
+        },
+        "missing": {
+          "type": "enum",
+          "values": [
+            "zero",
+            "gap"
+          ],
+          "default": "zero",
+          "note": "What a missing (non-finite) value in a series does. zero plots it as 0. gap breaks the line and its area there, so a series can stop at today (spent so far) or start there (a forecast); no dot or hover point at a gap, and the table and point names say no value. Ignored with stack."
+        },
+        "xBand": {
+          "type": "object",
+          "required": false,
+          "note": "A shaded stretch of label indexes (from to to, inclusive) behind the lines, like the days past a budget. label sits at its top left and joins the table caption and the names of the points inside it. tone danger tints the band and its label and colours the axis label at from; default neutral (bg.tray)."
+        },
+        "annotations": {
+          "type": "array",
+          "required": false,
+          "note": "Pins on single points, like spikes: a ring on the point, a thin stem and a chip with label and value (value in the tone colour). They sit on the first solid series unless series names one; chips stack up so neighbours never overlap. Decorative (aria-hidden); each pin's text joins its point's accessible name. Not with stack."
         },
         "title": {
           "type": "string",
@@ -6666,6 +6689,15 @@
           "type": "number",
           "required": false,
           "note": "Rows shown before Show all. Without it every row shows. Show all appears only when data has more rows than maxRows, and it turns into Show fewer once open."
+        },
+        "goodWhen": {
+          "type": "enum",
+          "values": [
+            "higher",
+            "lower"
+          ],
+          "default": "higher",
+          "note": "Which way is good for the change Badge. higher: Up is success, Down is danger. lower, for costs and latency: Up is danger, Down is success. The words Up and Down stay the same; the bars keep one colour."
         },
         "valueFormatter": {
           "type": "function",
@@ -15198,6 +15230,151 @@
         "loading": {
           "type": "boolean",
           "default": false
+        }
+      }
+    },
+    {
+      "id": "agentspend",
+      "group": "component",
+      "intent": "Block: what running agents cost this period against its budget. A header with the range SegmentedControl; a page warning Alert while the forecast passes the budget, with Adjust budget (the view's one solid primary) and Open <day> spike; a Scoreboard of Spent so far (meter), Forecast (Over budget Badge, Worse delta), Left to spend and Daily average (sparkline); a Card with the running total as a LineChart: Spent stops at today, a dashed Forecast runs on from it and turns danger past the budget referenceLine, the over-budget days shaded with xBand, spikes pinned with annotations and both ends tagged; then Where it went (BarList with scale total and goodWhen lower, Agent / Project / Model SegmentedControl) beside Spikes worth a look (flush ListView with a status Badge, amount and usual, Mark expected on open rows, and a footer line).",
+      "useWhen": [
+        "A workspace or team page that answers what agents cost this month and whether it fits the budget",
+        "Spend against a budget with a forecast, where it went and the unusual days to check",
+        "An overview an operator opens before raising a budget or chasing a spike"
+      ],
+      "doNotUseWhen": [
+        "One run's cost against its cap — use RunCost",
+        "Plan usage, limits and invoices — use UsageBilling",
+        "A KPI picker over one chart — use KpiBoard",
+        "One flagged anomaly read before acting — use AnomalyDetail"
+      ],
+      "doNot": [
+        "Do not rebuild AgentSpend from a local chart, cards and lists; import the block",
+        "One solid primary: Adjust budget in the Alert. Do not add another solid primary on the page around it",
+        "Do not colour spend rises green; BarList uses goodWhen lower and the Scorecards goodWhen down",
+        "Do not draw the over-budget stretch, pins or end chips by hand; the chart takes them through LineChart xBand, annotations and endTag",
+        "Do not put KitLabels keys or new copy keys in it; copy comes from props or the defaults",
+        "Do not use raw hex"
+      ],
+      "props": {
+        "title": {
+          "type": "string",
+          "default": "Agent spend",
+          "note": "Block heading (h2)."
+        },
+        "subtitle": {
+          "type": "string",
+          "required": false,
+          "note": "One line under the heading, like Northwind Billing · December so far, day 9 of 31."
+        },
+        "period": {
+          "type": "object",
+          "required": true,
+          "note": "name is used in the copy (December). labels has one axis label per day; today is its index (Spent stops there, Forecast starts there). ranges draws the header SegmentedControl (sm); range is the checked value, default the first."
+        },
+        "currency": {
+          "type": "string",
+          "default": "USD",
+          "note": "ISO 4217 code for every amount, shown in whole units ($4,000)."
+        },
+        "budget": {
+          "type": "object",
+          "required": true,
+          "note": "The period's budget: the chart's referenceLine and the meter's max."
+        },
+        "spent": {
+          "type": "object",
+          "required": true,
+          "note": "Spent so far. previousAverage (the same days last period) gives Daily average its change, read with compareLabel, like vs same days in Nov; a rise reads Worse."
+        },
+        "forecast": {
+          "type": "object",
+          "required": true,
+          "note": "Where the period ends at this pace. data is the running total per label from today on (undefined before today); overOn is the label index where it passes the budget. Over budget shows the Alert, the Over budget Badge, the danger forecast and the shaded days."
+        },
+        "daily": {
+          "type": "array",
+          "required": true,
+          "note": "number[]: the running total spent per label from the first day to today. The chart's Spent line; Daily average's sparkline is its per-day change."
+        },
+        "split": {
+          "type": "object",
+          "required": false,
+          "note": "Where it went, one ranking per view. Only views with rows are offered; with two or more the card header gets an Agent / Project / Model SegmentedControl (sm). Rows render as BarList scale total with goodWhen lower, so a rise reads danger."
+        },
+        "splitBy": {
+          "type": "enum",
+          "values": [
+            "agent",
+            "project",
+            "model"
+          ],
+          "required": false,
+          "note": "Checked split view. Default: the first view with rows."
+        },
+        "spikes": {
+          "type": "array",
+          "required": false,
+          "note": "Days an agent spent far more than usual. One ListView row each: day and agent, a status Badge in words (Not explained danger, Expected neutral, Checked success), the cause, the amount and usual. open and expected spikes whose day is in period.labels are pinned on the chart with what they cost over usual; open pins are danger."
+        },
+        "alertTitle": {
+          "type": "string",
+          "required": false,
+          "note": "Default: <period> passes its <budget> budget on <day> at this pace."
+        },
+        "alertBody": {
+          "type": "string",
+          "required": false,
+          "note": "The Alert's body line: what happens and what to do."
+        },
+        "chartHeadline": {
+          "type": "string",
+          "required": false,
+          "note": "Default: On pace for <forecast>, <over> over the budget, the overage in danger text (or under the budget)."
+        },
+        "chartSubtitle": {
+          "type": "string",
+          "required": false,
+          "note": "Default sums the pinned spikes: Two spikes, 4 Dec and 7 Dec, cost $317 more than those agents' usual days."
+        },
+        "splitSubtitle": {
+          "type": "string",
+          "required": false,
+          "note": "Default names the top row: Collections agent is 38% of December, up 41%."
+        },
+        "spikesSubtitle": {
+          "type": "string",
+          "default": "Days an agent spent more than twice its usual day"
+        },
+        "spikesFooter": {
+          "type": "string",
+          "required": false,
+          "note": "A quiet line at the foot of the spikes card, like what the month looks like without the spike."
+        },
+        "onAdjustBudget": {
+          "type": "function",
+          "required": false,
+          "note": "() => void. Adjust budget in the Alert: solid primary, the view's one primary. Leave the page's other actions secondary."
+        },
+        "onReviewSpike": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Spike rows drill (trailing chevron) and the Alert's Open <day> spike opens the first open spike."
+        },
+        "onMarkExpected": {
+          "type": "function",
+          "required": false,
+          "note": "(id) => void. Adds Mark expected, a row action, on open spikes only. Compact blocks (below 40rem) leave the button out; the row's drill opens the spike."
+        },
+        "onSplitChange": {
+          "type": "function",
+          "required": false,
+          "note": "(by: 'agent' | 'project' | 'model') => void"
+        },
+        "onRangeChange": {
+          "type": "function",
+          "required": false,
+          "note": "(value: string) => void, from the header range control."
         }
       }
     },

@@ -1,0 +1,135 @@
+/* AgentSpend block: kit components on kit layout tokens. The block is its own container, so it
+   stacks wherever it is placed, not only at a viewport width. */
+.root {
+  container: agentspend / inline-size;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.root > * {
+  min-width: 0;
+}
+
+/* Header: title and subtitle, the range control on the right (it wraps under on narrow blocks). */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  min-width: 0;
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Block title: 18, like the other blocks. */
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-lg);
+  letter-spacing: var(--type-tracking-heading-5);
+  color: var(--text-fg);
+}
+
+.subtitle,
+.cardSubtitle {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+/* Chart card: eyebrow, a large headline with the overage in danger, then the chart. */
+.chartCard {
+  min-width: 0;
+}
+
+.cardHead {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--type-size-ui-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-secondary);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-heading-5);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-5);
+  letter-spacing: var(--type-tracking-heading-5);
+  color: var(--text-fg);
+  text-wrap: balance;
+}
+
+.over {
+  color: var(--status-danger-text);
+}
+
+/* Where it went and Spikes worth a look: side by side, stacked on narrow blocks. */
+.bottom {
+  min-width: 0;
+}
+
+.bottom > * {
+  min-width: 0;
+}
+
+.cardHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.cardHeadText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Card title size (14/20 at heading weight), as Card's own title. */
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+/* Quiet foot line under the spike rows. */
+.footer {
+  margin: 0;
+  padding: var(--space-4) var(--card-spacing);
+  border-block-start: var(--border-divider) solid var(--border-faint);
+  background: var(--bg-subtle);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+/* 40rem is --grid-breakpoint-sm (container queries cannot read var()). */
+@container agentspend (max-width: 40rem) {
+  .root .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
