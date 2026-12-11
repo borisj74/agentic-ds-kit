@@ -262,3 +262,20 @@ describe("CommentsPanel follow-up", () => {
     assert.deepEqual(panelPlacement({ inline: false, open: true, wide: true, ready: false }), { docked: false, drawer: true });
   });
 });
+
+describe("CommentThread beforeComposer", () => {
+  const comments = [{ id: "c1", author: PRIYA, createdAt: "Nov 20, 09:12", body: "Looks good." }];
+  const base = { comments, value: "", onValueChange: noop, onSubmit: noop };
+
+  test("renders between the thread and the composer", () => {
+    const html = render(h(CommentThread, { ...base, title: "Comments", beforeComposer: h("p", { id: "slot" }, "Comment on") }));
+    const list = html.indexOf("Looks good.");
+    const slot = html.indexOf('id="slot"');
+    const composer = html.indexOf("<textarea");
+    assert.ok(list > -1 && slot > list && composer > slot);
+  });
+
+  test("left out, nothing extra renders", () => {
+    assert.ok(!render(h(CommentThread, base)).includes('id="slot"'));
+  });
+});
