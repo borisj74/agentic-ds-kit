@@ -77,16 +77,25 @@
 
 /*
  * LineChart reveal: a clip rect grows from the plot's left edge, so every line (dashed ones too),
- * area and fillBetween band appears left to right together.
+ * area and fillBetween band sweeps in left to right together. The sweep is the slowest motion step
+ * plus one (680ms) on the in-out ease, so the start at the far left reads, not only the tail.
  */
 .reveal {
+  --chart-reveal: calc(var(--motion-duration-600) + var(--motion-duration-200));
   transform-box: fill-box;
   transform-origin: left center;
-  animation: chart-grow-x var(--motion-duration-600) var(--motion-ease-standard) both;
+  animation: chart-grow-x var(--chart-reveal) var(--motion-ease-in-out) both;
+}
+
+/* Pins, callouts, the end dot and end tag fade in as the sweep reaches its last fifth. */
+.revealAfter {
+  animation: chart-fade var(--motion-duration-300) var(--motion-ease-out) both;
+  animation-delay: calc((var(--motion-duration-600) + var(--motion-duration-200)) * 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .revealAfter {
     animation: none;
   }
 }

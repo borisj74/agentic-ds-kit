@@ -713,7 +713,7 @@ export function LineChart({
                   line.areaPath ? (
                     <path
                       key={`grid-mask-${line.seriesIndex}`}
-                      className={animate ? motionStyles.fadeAfter : undefined}
+                      className={animate && !revealOn ? motionStyles.fadeAfter : undefined}
                       style={seriesMotion(line.seriesIndex)}
                       d={line.areaPath}
                       fill="black"
@@ -836,7 +836,7 @@ export function LineChart({
               >
                 {isArea && line.areaPath ? (
                   <path
-                    className={`${styles.area}${animate ? ` ${motionStyles.fadeAfter}` : ""}`}
+                    className={`${styles.area}${animate && !revealOn ? ` ${motionStyles.fadeAfter}` : ""}`}
                     style={seriesMotion(line.seriesIndex)}
                     d={line.areaPath}
                     fill={`url(#${areaFillId(line.seriesIndex)})`}
@@ -895,7 +895,7 @@ export function LineChart({
             <circle key={`cross-${ring.seriesIndex}-${ring.x}`} className={`${styles.ring} ${styles.ringDanger}`} cx={ring.x} cy={ring.y} r={4} aria-hidden />
           ))}
           {pins.map(({ pin, point, chipBottom, tone }) => (
-            <g key={`pin-${pin.index}-${pin.label}`} className={cx(styles.pin, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)} aria-hidden>
+            <g key={`pin-${pin.index}-${pin.label}`} className={cx(styles.pin, tone === "danger" && styles.pinDanger, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))} aria-hidden>
               {listPins ? null : <line className={styles.pinStem} x1={point.x} x2={point.x} y1={chipBottom} y2={point.y - 4} />}
               <circle className={styles.ring} cx={point.x} cy={point.y} r={4} />
             </g>
@@ -903,7 +903,7 @@ export function LineChart({
           {endTags.map((tag) => (
             <circle
               key={`end-${tag.seriesIndex}`}
-              className={cx(styles.dot, tag.over && styles.dotOver, animate && motionStyles.fadeAfter)}
+              className={cx(styles.dot, tag.over && styles.dotOver, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))}
               cx={tag.point.x}
               cy={tag.point.y}
               r={4.5}
@@ -1027,7 +1027,7 @@ export function LineChart({
         {(listPins ? [] : pins).map(({ pin, chipBottom, left, tone }) => (
           <span
             key={`pin-chip-${pin.index}-${pin.label}`}
-            className={cx(styles.pinChip, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)}
+            className={cx(styles.pinChip, tone === "danger" && styles.pinDanger, animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter))}
             style={{ left, top: chipBottom }}
             aria-hidden
           >
@@ -1043,7 +1043,7 @@ export function LineChart({
               tag.dashed ? styles.endTagOutline : styles.endTagStrong,
               tag.over && styles.endTagOver,
               tag.nearEnd && styles.endTagLeft,
-              animate && motionStyles.fadeAfter,
+              animate && (revealOn ? motionStyles.revealAfter : motionStyles.fadeAfter),
             )}
             style={{ left: tag.point.x, top: tag.point.y }}
             aria-hidden
