@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { Files } from "lucide-react";
 import { Button } from "../Button";
+import { Card } from "../Card";
 import { CardFooter } from "../Card/CardFooter";
 import { ChangeSummary } from "../ChangeSummary";
 import { Checkbox } from "../Checkbox";
@@ -9,19 +11,23 @@ import { CommentThread } from "../CommentThread";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
 import { InlineDiff } from "../InlineDiff";
+import { Kbd } from "../Kbd";
 import { ListView } from "../ListView";
+import { Progress } from "../Progress";
 import { Select } from "../Select";
 import { cx } from "../shared/cx";
 import {
   diffStatus,
+  fileGroups,
   fileItems,
   fileName,
   lineCounts,
   lineTargets,
   neighbour,
   reviewKey,
+  reviewOrder,
+  reviewProgress,
   reviewSummary,
-  stateWord,
   threadFor,
   undecided,
 } from "./changeReview.logic";
@@ -44,10 +50,11 @@ function inTextField(target: EventTarget) {
 }
 
 /**
- * Block: review what an agent changed. ChangeSummary on top; the changed files (ListView, with
- * +/− counts and a reviewed state) beside the selected file's InlineDiff, its Reviewed checkbox,
- * Accept / Reject, and its comments (CommentThread, file or line). Accept all is the one solid
- * primary. J / K move between files and R marks the file reviewed while focus is in the block.
+ * Block: review what an agent changed. The title with a Progress of files done, then ChangeSummary
+ * (compact); the changed files (a flush ListView in a Card, grouped To review and Done) beside the
+ * selected file's InlineDiff, then its decision row (Reviewed, Reject / Accept file) and its comments
+ * (CommentThread, file or line). Accept all is the one solid primary. J / K walk the list's order and
+ * R marks the file reviewed while focus is in the block.
  */
 export function ChangeReview(props: ChangeReviewProps) {
   const {
@@ -79,18 +86,21 @@ export function ChangeReview(props: ChangeReviewProps) {
   const keysId = useId();
   const targetId = useId();
   const reviewedId = useId();
-  const [innerSelected, setInnerSelected] = useState(defaultSelectedFileId ?? files[0]?.id);
+  // Uncontrolled: the first file the list shows, the top of To review.
+  const [innerSelected, setInnerSelected] = useState(defaultSelectedFileId ?? reviewOrder(files)[0]?.id);
   const selectedId = selectedProp ?? innerSelected;
-  const file = files.find((item) => item.id === selectedId) ?? files[0];
+  const file = files.find((item) => item.id === selectedId) ?? reviewOrder(files)[0];
   const [draft, setDraft] = useState("");
   const [lineTarget, setLineTarget] = useState("file");
   const [replyTo, setReplyTo] = useState<string | null>(null);
 
   const items = useMemo(() => fileItems(files), [files]);
+  const groups = useMemo(() => fileGroups(files), [files]);
+  const order = useMemo(() => reviewOrder(files), [files]);
+  const progress = reviewProgress(files);
   const thread = useMemo(() => (file ? threadFor(comments, file.id) : []), [comments, file]);
   const targets = useMemo(() => (file ? lineTargets(file) : []), [file]);
   const open = undecided(files).length;
-  const reviewed = files.filter((item) => item.reviewed).length;
 
   function select(id: string | null) {
     if (!id || id === file?.id) return;
@@ -144,7 +154,7 @@ export function ChangeReview(props: ChangeReviewProps) {
   const counts = file ? lineCounts(file) : { additions: 0, deletions: 0 };
   const previous = neighbour(files, file?.id, -1);
   const next = neighbour(files, file?.id, 1);
-  const position = file ? files.indexOf(file) + 1 : 0;
+  const position = file ? order.indexOf(file) + 1 : 0;
   const replyName = replyTo ? comments.find((comment) => comment.id === replyTo)?.author.name : undefined;
 
   return (
@@ -163,22 +173,44 @@ export function ChangeReview(props: ChangeReviewProps) {
           </h2>
           <p className={styles.lead}>{reviewSummary(files, agent)}</p>
         </div>
+        {files.length ? (
+          <div className={styles.progress}>
+            <Progress
+              className={styles.progressBar}
+              size="md"
+              value={progress.percent}
+              ariaLabel={`${progress.done} of ${files.length} files reviewed`}
+            />
+            <p className={styles.progressText}>
+              <span className={styles.progressValue}>
+                {progress.done} of {files.length} reviewed
+              </span>
+              <span className={styles.progressMeta}>
+                {progress.accepted} accepted · {progress.left} to go
+              </span>
+            </p>
+          </div>
+        ) : null}
       </header>
 
-      {summary ? <ChangeSummary title={summaryTitle} period={summaryPeriod} items={summary} /> : null}
+      {summary ? <ChangeSummary layout="compact" title={summaryTitle} period={summaryPeriod} items={summary} /> : null}
 
       <div className={cx("layout-split--secondary", styles.columns)}>
         <div className={styles.files}>
-          <ListView
-            label={`Changed files, ${files.length} · ${reviewed} reviewed`}
-            size="sm"
-            selection="single"
-            selected={file ? [file.id] : []}
-            onSelectedChange={(ids) => select(ids[0] ?? null)}
-            truncate="both"
-            items={items}
-            empty={{ title: "No changed files", description: "Files the agent changes show here.", icon: "FileDiff", outlined: true }}
-          />
+          <Card size="sm" flush headingLevel={3} icon={Files} title="Changed files" meta={String(files.length)}>
+            <ListView
+              label={`Changed files, ${files.length} · ${progress.done} reviewed`}
+              size="sm"
+              flush
+              selection="single"
+              selected={file ? [file.id] : []}
+              onSelectedChange={(ids) => select(ids[0] ?? null)}
+              truncate="both"
+              items={items}
+              groups={groups}
+              empty={{ title: "No changed files", description: "Files the agent changes show here.", icon: "FileDiff" }}
+            />
+          </Card>
         </div>
 
         {file ? (
@@ -189,8 +221,8 @@ export function ChangeReview(props: ChangeReviewProps) {
                   {fileName(file.path)}
                 </h3>
                 <p className={styles.meta}>
-                  {/* The +/− counts sit in the diff header and the file row, so this line keeps position and state. */}
-                  File {position} of {files.length} · {stateWord(file)}
+                  {/* The state is the row's group and Badge and the Reviewed box under the diff, so this line keeps the position. */}
+                  File {position} of {files.length}
                 </p>
               </div>
               <div className={styles.nav}>
@@ -217,16 +249,32 @@ export function ChangeReview(props: ChangeReviewProps) {
               </div>
             </div>
 
+            <InlineDiff
+              title={file.kind === "added" ? "New file" : file.kind === "deleted" ? "Deleted file" : "Changes"}
+              file={file.path}
+              hunkHeader={file.hunkHeader}
+              lines={file.lines}
+              status={diffStatus(file)}
+              resolvedSummary={`${file.path} · +${counts.additions} −${counts.deletions}`}
+              wrapLines
+            />
+
             <div className={styles.decide}>
               {onReviewedChange ? (
-                <Checkbox
-                  id={reviewedId}
-                  size="sm"
-                  label="Reviewed"
-                  checked={Boolean(file.reviewed)}
-                  onChange={(checked) => onReviewedChange(file.id, checked)}
-                  aria-keyshortcuts="R"
-                />
+                <span className={styles.reviewed}>
+                  <Checkbox
+                    id={reviewedId}
+                    size="sm"
+                    label="Reviewed"
+                    checked={Boolean(file.reviewed)}
+                    onChange={(checked) => onReviewedChange(file.id, checked)}
+                    aria-keyshortcuts="R"
+                  />
+                  {/* The key is in the checkbox's aria-keyshortcuts; the chip is for the eye. */}
+                  <Kbd aria-hidden="true">
+                    R
+                  </Kbd>
+                </span>
               ) : null}
               <span className={styles.spacer} />
               {onReject ? (
@@ -254,28 +302,8 @@ export function ChangeReview(props: ChangeReviewProps) {
               ) : null}
             </div>
 
-            <InlineDiff
-              title={file.kind === "added" ? "New file" : file.kind === "deleted" ? "Deleted file" : "Changes"}
-              file={file.path}
-              hunkHeader={file.hunkHeader}
-              lines={file.lines}
-              status={diffStatus(file)}
-              resolvedSummary={`${file.path} · +${counts.additions} −${counts.deletions}`}
-            />
-
             {onComment ? (
               <div className={styles.comments}>
-                <Field label="Comment on" htmlFor={targetId}>
-                  <Select id={targetId} size="sm" options={targets} value={lineTarget} onChange={(value) => setLineTarget(String(value))} />
-                </Field>
-                {replyName ? (
-                  <p className={styles.replying}>
-                    Replying to {replyName}
-                    <Button size="sm" appearance="ghost" mode="neutral" onClick={() => setReplyTo(null)}>
-                      Cancel reply
-                    </Button>
-                  </p>
-                ) : null}
                 <CommentThread
                   title={`Comments on ${fileName(file.path)}`}
                   comments={thread}
@@ -290,6 +318,21 @@ export function ChangeReview(props: ChangeReviewProps) {
                   placeholder={lineTarget === "file" ? `Comment on ${fileName(file.path)}…` : `Comment on line ${lineTarget}…`}
                   emptyTitle="No comments on this file"
                   emptyDescription="Leave a note on the file or on one changed line."
+                  beforeComposer={
+                    <div className={styles.target}>
+                      <Field label="Comment on" htmlFor={targetId}>
+                        <Select id={targetId} size="sm" options={targets} value={lineTarget} onChange={(value) => setLineTarget(String(value))} />
+                      </Field>
+                      {replyName ? (
+                        <p className={styles.replying}>
+                          Replying to {replyName}
+                          <Button size="sm" appearance="ghost" mode="neutral" onClick={() => setReplyTo(null)}>
+                            Cancel reply
+                          </Button>
+                        </p>
+                      ) : null}
+                    </div>
+                  }
                 />
               </div>
             ) : null}

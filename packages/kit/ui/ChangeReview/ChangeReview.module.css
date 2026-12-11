@@ -9,12 +9,54 @@
   font-family: var(--font-sans);
 }
 
+/* One bar: the title and lead on the left, the review Progress on the right. It wraps under the title
+   when the block is narrow. */
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--layout-gutter-sm);
+  gap: var(--space-3) var(--space-6);
+}
+
+.heading {
+  flex: 1 1 0;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* 160: a short track that reads as a checklist, not a page load. */
+.progressBar {
+  flex: 0 0 calc(var(--space-10) * 4);
+}
+
+.progressText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0;
+}
+
+.progressValue {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg);
+}
+
+.progressMeta {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-muted);
 }
 
 .heading,
@@ -43,9 +85,7 @@
   color: var(--text-fg-muted);
 }
 
-.meta {
-  padding-block-start: var(--layout-gutter-sm);
-}
+
 
 /* Keys line and Accept all under everything, as in the review cards: kit CardFooter without its divider. */
 .root > .footer {
@@ -97,7 +137,8 @@
 }
 
 .toolbar,
-.decide {
+.decide,
+.reviewed {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -106,7 +147,20 @@
 }
 
 .toolbar {
+  align-items: flex-start;
   justify-content: space-between;
+}
+
+/* The call comes after the reading: Reviewed and Reject / Accept file sit under the diff on a rule. */
+.decide {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.target {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .nav {
@@ -130,6 +184,15 @@
 @container changereview (max-width: 64rem) {
   .root .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heading {
+    flex: none;
   }
 
   .files {
