@@ -118,6 +118,15 @@ describe("Avatar", () => {
     assert.match(tint({ tone: "accent" }), /_tintHighlight_/);
   });
 
+  test("kind agent draws a Bot icon in the neutral circle and keeps the name", () => {
+    const html = render(h(kit.Avatar, { name: "Tax checker", kind: "agent", size: "sm" }));
+    assert.match(html, /_tintNeutral_/);
+    assert.match(html, /aria-label="Tax checker"/);
+    assert.match(html, /lucide-bot/);
+    assert.ok(!/>TC</.test(html), "no initials for an agent");
+    assert.match(render(h(kit.Avatar, { name: "Tax checker" })), />TC</, "default kind stays person");
+  });
+
   test("tone does not touch a photo", () => {
     const html = render(h(kit.Avatar, { name: "Dana Whit", src: "/dana.jpg", tone: "info" }));
     assert.ok(!/_tint/.test(html));

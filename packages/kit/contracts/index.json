@@ -792,7 +792,7 @@
   },
   {
     "id": "avatar",
-    "intent": "Face or initials for a person (circle) or an organisation (square). Not a status chip and not a button.",
+    "intent": "Face or initials for a person (circle) or an organisation (square), or a Bot icon for an AI agent (kind=\"agent\"). Not a status chip and not a button.",
     "group": "component",
     "path": "contracts/avatar.json",
     "status": "stable",
