@@ -71,11 +71,15 @@ function finding(range: Range, label: string) {
   );
 }
 
+/** The latest point's chip, in dollars: "12 Nov · $1,970". */
+const latest = (range: Range) => `${POINTS[range][POINTS[range].length - 1]} · ${money(REVENUE[range].now[REVENUE[range].now.length - 1])}`;
+
 const REVENUE_CHART: Record<Range, KpiBoardChart> = {
   "7d": {
     finding: finding("7d", "7 days"),
     why: "Umbrella Health's renewal on 6 Nov is most of it.",
     prior: REVENUE["7d"].prior,
+    endTag: latest("7d"),
     xBands: weekends("7d"),
     annotations: [{ index: 0, label: "Umbrella Health renewed", value: "+$1.3k" }],
   },
@@ -83,6 +87,7 @@ const REVENUE_CHART: Record<Range, KpiBoardChart> = {
     finding: finding("30d", "30 days"),
     why: "Northwind Traders and Umbrella Health brought half of it.",
     prior: REVENUE["30d"].prior,
+    endTag: latest("30d"),
     xBands: weekends("30d"),
     annotations: [
       { index: 15, label: "Northwind added seats", value: "+$1.5k" },
@@ -93,6 +98,7 @@ const REVENUE_CHART: Record<Range, KpiBoardChart> = {
     finding: finding("90d", "90 days"),
     why: "Enterprise seats grew every month; Starter stayed flat.",
     prior: REVENUE["90d"].prior,
+    endTag: latest("90d"),
   },
 };
 

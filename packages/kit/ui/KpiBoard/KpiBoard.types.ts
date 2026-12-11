@@ -39,6 +39,8 @@ export interface KpiBoardChart {
   annotations?: LineChartAnnotation[];
   /** Shaded stretches, like weekends on a day axis. */
   xBands?: LineChartXBand[];
+  /** With prior: the chip on the latest point, formatted by the caller, like "12 Nov · $1,970". Default "<label> · <value>". */
+  endTag?: string;
 }
 
 /** A breakdown card beside the table for one range, drawn as a kit BarList (scale total). */

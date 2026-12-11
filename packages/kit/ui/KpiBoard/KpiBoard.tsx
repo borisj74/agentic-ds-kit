@@ -10,7 +10,7 @@ import { LineChart } from "../LineChart";
 import { Scoreboard } from "../Scoreboard";
 import { SegmentedControl } from "../SegmentedControl";
 import { cx } from "../shared/cx";
-import { breakdownFor, cardsFor, chartFor, resolveMetric, resolveRange, seriesFor, threeLabels, topRows } from "./kpiBoard.logic";
+import { breakdownFor, cardsFor, chartFor, resolveMetric, resolveRange, seriesFor, spacedLabels, threeLabels, topRows } from "./kpiBoard.logic";
 import type { KpiBoardProps } from "./KpiBoard.types";
 import styles from "./KpiBoard.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -84,14 +84,18 @@ export function KpiBoard(props: KpiBoardProps) {
     () =>
       prior
         ? [
-            { label: "This period", data: data.map((datum) => datum.value), endTag: true },
+            { label: "This period", data: data.map((datum) => datum.value), endTag: chart?.endTag ?? true },
             { label: range ? `Prior ${range.label}` : "Prior period", data: prior, dashed: true },
           ]
         : undefined,
-    [data, prior, range],
+    [data, prior, range, chart?.endTag],
   );
   const chartLabels = useMemo(() => data.map((datum) => datum.label), [data]);
-  const narrowAxis = useMemo(() => (narrow && data.length > 3 ? threeLabels(data.length) : undefined), [narrow, data.length]);
+  // Phone: first, middle and last. Wider: about five evenly spaced labels plus the ends.
+  const axisLabels = useMemo(
+    () => (narrow ? (data.length > 3 ? threeLabels(data.length) : undefined) : spacedLabels(data.length)),
+    [narrow, data.length],
+  );
 
   return (
     <section {...rest} {...nisthaAttr("kpiboard", rest)} ref={rootRef} className={cx(styles.root, className)} aria-labelledby={titleId}>
@@ -128,6 +132,9 @@ export function KpiBoard(props: KpiBoardProps) {
       {metric ? (
         <>
           <LineChart
+            // A new metric or range is a new chart: the key replays the reveal (off under reduced motion).
+            key={`${metric.id}:${range?.value ?? ""}`}
+            animate
             title={`${metric.label}${rangeText}`}
             finding={chart?.finding}
             description={chart?.why}
@@ -137,7 +144,7 @@ export function KpiBoard(props: KpiBoardProps) {
             xBands={chart?.xBands}
             annotations={chart?.annotations}
             annotationLayout="auto"
-            formatLabel={narrowAxis}
+            formatLabel={axisLabels}
             emptyLabel="No data for this range"
           />
           <div className={cx(breakdown && "layout-split", styles.below)}>

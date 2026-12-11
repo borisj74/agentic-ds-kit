@@ -131,6 +131,18 @@ export function breakdownFor(metric: KpiBoardMetric | undefined, range: string |
   return breakdown && breakdown.data.length ? breakdown : undefined;
 }
 
+/**
+ * Wide axis: about five labels, evenly spaced (every 6 days on 30 days, every 3 weeks on 13), plus
+ * the first and the last; a spaced label too close to the last one is dropped. Short axes keep all.
+ */
+export function spacedLabels(count: number): ((label: string, index: number) => string) | undefined {
+  if (count <= 8) return undefined;
+  const step = Math.max(1, Math.round(count / 5));
+  const last = count - 1;
+  return (label, index) =>
+    index === 0 || index === last || (index % step === 0 && last - index >= step / 2) ? label : "";
+}
+
 /** Narrow axis: three labels, first, middle and last. */
 export function threeLabels(count: number): (label: string, index: number) => string {
   const middle = Math.round((count - 1) / 2);

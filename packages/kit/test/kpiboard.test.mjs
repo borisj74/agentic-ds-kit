@@ -70,6 +70,7 @@ let renderToStaticMarkup;
 let KpiBoard;
 let Scoreboard;
 let SegmentedControl;
+let LineChart;
 
 before(async () => {
   logic = await import("../dist/ui/KpiBoard/kpiBoard.logic.js");
@@ -78,6 +79,7 @@ before(async () => {
   ({ KpiBoard } = await import("../dist/ui/KpiBoard/KpiBoard.js"));
   ({ Scoreboard } = await import("../dist/ui/Scoreboard/Scoreboard.js"));
   ({ SegmentedControl } = await import("../dist/ui/SegmentedControl/SegmentedControl.js"));
+  ({ LineChart } = await import("../dist/ui/LineChart/LineChart.js"));
 });
 
 const base = { metrics, series, rows, ranges };
@@ -251,6 +253,29 @@ describe("KpiBoard lead and drivers (opt-in)", () => {
     assert.ok(html.includes("Change in revenue per customer"));
     assert.ok(html.includes("Revenue by plan") && html.includes("Enterprise brings 44% of revenue"));
     assert.ok(html.includes("layout-split"));
+  });
+
+  test("spacedLabels: about five labels plus the ends on a wide axis; short axes keep all", () => {
+    const shown = (count) => {
+      const format = logic.spacedLabels(count);
+      return Array.from({ length: count }, (_, i) => (format ? format(String(i), i) : String(i))).filter(Boolean).map(Number);
+    };
+    assert.deepEqual(shown(30), [0, 6, 12, 18, 24, 29]);
+    assert.deepEqual(shown(13), [0, 3, 6, 9, 12]);
+    assert.deepEqual(shown(7), [0, 1, 2, 3, 4, 5, 6]);
+    // A spaced label right before the last one is dropped.
+    assert.deepEqual(shown(21), [0, 4, 8, 12, 16, 20]);
+    assert.deepEqual(shown(22), [0, 4, 8, 12, 16, 21]);
+  });
+
+  test("the chart animates, is keyed by metric and range (so switching replays it) and takes the caller's end tag", () => {
+    const withTag = lead.map((m) => (m.id === "revenue" ? { ...m, chart: { "30d": { ...m.chart["30d"], endTag: "W2 · $12" } } } : m));
+    const chart = find(tree({ metrics: withTag, range: "30d" }), LineChart);
+    assert.equal(chart.props.animate, true);
+    assert.equal(chart.key, "revenue:30d");
+    assert.equal(chart.props.series[0].endTag, "W2 · $12");
+    const other = find(tree({ metrics: withTag, range: "7d", selectedMetric: "signups" }), LineChart);
+    assert.equal(other.key, "signups:7d");
   });
 
   test("without a breakdown the table takes the full width; without a prior the chart stays an area", () => {

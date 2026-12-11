@@ -7,4 +7,7 @@
 
 ### Changed
 
+- **LineChart `animate` now reveals the chart left to right with a growing clip.** Lines (dashed ones included), area fills and the `fillBetween` band appear together instead of solid lines drawing along their length while fills fade. Stacked charts keep the draw. Still off by default and under prefers-reduced-motion.
+- **KpiBoard chart animates.** It reveals on mount and again when the metric or range changes. A wide axis shows about five evenly spaced labels plus the first and last, and `chart[range].endTag` lets the latest point's chip carry a formatted value, like "12 Nov · $1,970".
+
 - **KpiBoard layout.** The chart now runs the full width of the block, and the table of top rows sits in a Card below it (beside the breakdown card when there is one). Card deltas use the badge look. Existing data renders without changes.
