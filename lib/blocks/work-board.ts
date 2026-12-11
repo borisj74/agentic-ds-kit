@@ -7,7 +7,7 @@ export const workBoardDoc: BlockDoc = {
   name: "WorkBoard",
   contract,
   lead:
-    "A team's work by status, with agents on the board. Live cards say what each agent is doing, ask for your OK in place and show what failed or was handed over. Move cards by drag or keyboard, then open one to set its status and assignee and talk it through.",
+    "A team's work by status, with agents on the board: live cards show each agent's step, failure, handoff or the OK it waits for. Move cards by drag or keyboard, then open one to set its status and assignee and talk it through.",
   usage: `import { WorkBoard, moveWorkBoardTask } from "agentic-ds-kit";
 
 export function Sprint({ columns, setColumns, tasks, people, me }) {
