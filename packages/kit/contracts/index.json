@@ -1266,6 +1266,17 @@
     "summary": "The agent home: what needs you, what failed and its next step, and what happened since you last looked."
   },
   {
+    "id": "agentaccess",
+    "kind": "block",
+    "intent": "Block: what one agent may reach and do, as a plain ledger. A head with the agent (Avatar, name, success Badge), one plain sentence as the h2, a meta line, a ghost danger Revoke all access and an outline Add connection; a Systems and data Card with a search Input and one row per system (initials tile, name with a status dot, mono account, scope, plain words) that opens in place to a Read / Draft / Act SegmentedControl, its rules as a sentence of sm CurrencyInput and Select fields with a primary changed dot, a sm Meter and a ghost danger Revoke; a This week Card and an Access history ListView on the right; and a bordered save Card at the foot while there are unsaved changes, with Save changes as the one solid primary.",
+    "group": "component",
+    "path": "contracts/agentaccess.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "What one agent can reach and do in each system, in plain words, with its limits editable in place."
+  },
+  {
     "id": "agentsetup",
     "kind": "block",
     "intent": "Block: set up one new agent and turn it on only after a dry run. What it does as one sentence with sm kit fields (Select, TimePicker, TagInput, CurrencyInput, NumberInput), the limits as a second sentence, a closed More settings Collapsible with a mono summary and a flush AutonomyDial; what it would have done last month (Tabs by kind, a Select below 40rem), grouped by day, a row opening in place to the email it would send; and a SetupGuide whose Turn on agent is the one solid primary.",
