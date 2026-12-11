@@ -181,9 +181,14 @@
     visibility 0s;
 }
 
+/* overflow: hidden runs the fold, so the inner box reaches out by a focus ring (width plus offset) on
+   both sides and pads back in: rings on the Textarea, Buttons and Link draw whole, and nothing moves. */
 .panelInner {
+  --guardrail-ring-reach: calc(var(--border-focus-width) + var(--space-inset-2xs));
   min-height: 0;
   overflow: hidden;
+  margin-inline: calc(var(--guardrail-ring-reach) * -1);
+  padding-inline: var(--guardrail-ring-reach);
 }
 
 /* Lines up with the lead, past the stamp lane. It fades, it doesn't slide. */
