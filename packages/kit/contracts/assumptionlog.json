@@ -19,7 +19,6 @@
     "segmentedcontrol",
     "meter",
     "tag",
-    "popover",
     "input",
     "button",
     "empty"
@@ -28,7 +27,7 @@
     "items": {
       "type": "array",
       "required": true,
-      "note": "{ id, text, confidence: 0–1, source?, steps?: string[], status: \"open\" | \"confirmed\" | \"corrected\", correction? }[]. Confidence below 0.5 is Low, below 0.8 Medium, else High. Open rows sort weakest first. Confidence shows the word and the percent (\"Low 46%\")."
+      "note": "{ id, text, confidence: 0–1, source?, steps?: (string | { label, done? })[], status: \"open\" | \"confirmed\" | \"corrected\", correction? }[]. Confidence below 0.5 is Low, below 0.8 Medium, else High. Open rows sort weakest first: the weakest is in focus with its steps listed in place (a check for done steps, a number for the rest) and the others queue under \"Then check\"; a queue row opens into the focus. Confidence shows the word and the percent (\"Low 46%\"). Correcting redoes the done steps, or every step when none carries done."
     },
     "title": {
       "type": "string",
@@ -43,7 +42,7 @@
         "all"
       ],
       "required": false,
-      "note": "SegmentedControl value. Uncontrolled (starts on open) when omitted."
+      "note": "SegmentedControl value, beside the title (under it on a narrow card); the Open segment carries the open count. Uncontrolled (starts on open) when omitted. Confirmed and corrected rows are quiet; all shows the open focus and queue, then them."
     },
     "onFilterChange": {
       "type": "function",
@@ -52,12 +51,12 @@
     "onConfirm": {
       "type": "function",
       "required": false,
-      "note": "(id) => void. Confirm, outline, on open rows."
+      "note": "(id) => void. Confirm, outline, on the guess in focus; the next weakest open guess moves into focus."
     },
     "onCorrect": {
       "type": "function",
       "required": false,
-      "note": "(id, correction) => void. Correct turns the row into a focused Input; Enter or Save sends, Escape or Cancel goes back. Corrected rows show the old text struck through, the new text and \"agent will redo n steps\"."
+      "note": "(id, correction) => void. Correct, ghost, turns the guess in focus into a focused Input; Enter or Save sends, Escape or Cancel goes back. Corrected rows show the old text struck through, the new text and \"agent will redo n steps\"."
     },
     "compact": {
       "type": "boolean",
@@ -67,7 +66,7 @@
     "limit": {
       "type": "number",
       "default": 5,
-      "note": "Rows shown before a \"Show n more\" ghost Button; 0 shows every row."
+      "note": "Queue rows (and confirmed or corrected rows) shown before a \"Show n more\" ghost Button; 0 shows every row."
     }
   },
   "passthrough": {
@@ -78,14 +77,20 @@
   },
   "tokens": [
     "bg.surface",
+    "bg.controlHover",
     "line.default",
+    "border.faint",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
+    "icon.success",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
+    "type.size.uiLg",
     "type.weight.label",
+    "font.mono",
     "motion.fast",
     "motion.normal",
     "status.successText",
@@ -94,14 +99,15 @@
   "a11y": {
     "element": "article",
     "requirements": [
-      "the Card is aria-labelledby its title; compact is a section named by the title",
+      "the Card is named by its title (aria-label plus the visible h2); compact is a section named by the title",
       "confidence is a Meter with an accessible name plus the word Low, Medium or High, never colour alone",
       "the filter is a kit SegmentedControl named \"Show assumptions\"",
-      "\"n steps\" is a Button that opens a kit Popover named \"Steps that use this assumption\"",
+      "the steps of the guess in focus are an ordered list named by its \"If this is wrong, the agent redoes n steps\" line, with hidden \"Done\" / \"To run\" words",
+      "each \"Then check\" row is a button; it opens the guess into focus and moves keyboard focus to it",
       "\"Show n more\" moves focus to the first new row",
-      "Correct focuses a labelled Input; Enter saves, Escape cancels, and focus returns to the row",
+      "Correct focuses a labelled Input; Enter saves, Escape cancels, and focus returns to Correct (after a save, to the guess now in focus)",
       "corrected text uses del and ins with hidden \"Was\" / \"Now\" words",
-      "motion is opacity and transform only, off under prefers-reduced-motion"
+      "motion is opacity and transform only, only when the focus changes after the person acts (never on first render), off under prefers-reduced-motion"
     ]
   },
   "doNot": [
@@ -111,5 +117,5 @@
     "Do not use raw hex",
     "AssumptionLog has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
-  "snippet": "<AssumptionLog items={[{ id: \"cur\", text: \"Prices are in EUR\", confidence: 0.42, source: \"default\", steps: [\"Read supplier sheet\", \"Convert prices\", \"Write EU list\"], status: \"open\" }]} onConfirm={confirm} onCorrect={correct} />"
+  "snippet": "<AssumptionLog items={[{ id: \"cur\", text: \"Prices are in EUR\", confidence: 0.42, source: \"default\", steps: [{ label: \"Read supplier sheet\", done: true }, \"Write EU list\"], status: \"open\" }]} onConfirm={confirm} onCorrect={correct} />"
 }
