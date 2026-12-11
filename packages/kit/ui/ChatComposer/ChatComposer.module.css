@@ -1,0 +1,190 @@
+/* The label (when set) over one sheet, 8 apart, as kit Field draws a label over its control. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+/* One sheet: tray chips and the bare field on top, the toolbar inside. It keeps its shape in every
+   state; working only quiets the edge. The field's focus ring is drawn on the sheet. */
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.sheet:has(textarea:focus-visible) {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.sheet.working {
+  border-color: var(--border-faint);
+}
+
+/* Context and files: one row of quiet tray chips at the top of the sheet. */
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Progress digits are tabular, so an uploading chip keeps its width. */
+.attachment {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The quiet tray look on kit Tag: tray fill and no visible edge. Tag keeps its size and text. */
+.chip.chip {
+  background-color: var(--bg-tray);
+  border-color: transparent;
+}
+
+/* The "/" and "@" list opens above the field; tokens lead the field. */
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* 48 to start; grows with the text up to two 64 steps, then scrolls. */
+.input.input {
+  min-height: var(--space-12);
+  max-height: calc(var(--space-16) * 2);
+  field-sizing: content;
+  overflow-y: auto;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+}
+
+.optionIcon {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+/* One toolbar row: Attach and Mode at the start, then model, mic and Send at the end. Below the
+   room for Attach, Mode and a 64px model name, mic and Send wrap to a second row at the end. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: min-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tools > * {
+  flex-shrink: 0;
+}
+
+/* The model takes the free space and sits at its end. Inline-size containment keeps a long name from
+   widening the toolbar: the name truncates down to 64px before the row wraps. */
+.tools > .model {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  min-width: var(--space-16);
+  contain: inline-size;
+}
+
+.modelPicker {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* The name stays on one line and ends in an ellipsis; the Tooltip then shows it whole. */
+.modelPicker button {
+  max-width: 100%;
+}
+
+.modelPicker button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.end {
+  display: flex;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.level {
+  display: inline-flex;
+  width: var(--space-16);
+}
+
+.sendSlot {
+  display: inline-flex;
+}
+
+/* Dropping files: a quiet dashed zone over the sheet. */
+.dropZone {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) dashed var(--border-strong);
+  border-radius: var(--radius-surface-sm);
+  pointer-events: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,8 +1,16 @@
+import type {
+  ChatAttachment,
+  ChatCommand,
+  ChatComposerMode,
+  ChatContext,
+  ChatMention,
+  ChatSendDetails,
+} from "../ChatComposer/ChatComposer.types";
+
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { AgentPlanProps } from "../AgentPlan/AgentPlan.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ChartDatum } from "../shared/chartMath";
-import type { FileUploadItem } from "../FileUpload/FileUpload.types";
 import type { PickerModel } from "../ModelPicker/ModelPicker.types";
 import type { ScorecardTrend } from "../Scorecard/Scorecard.types";
 import type { TableColumn, TableFooter } from "../Table/Table.types";
@@ -105,58 +113,16 @@ export type ChatRadius = "lg" | "none";
 
 export type ChatSuggestionLayout = "list" | "grid";
 
-/** What the next message is about, shown as a kit Tag above the composer. */
-export interface ChatContext {
-  /** Short text, like "MRR movements · Last 3 months". */
-  label: string;
-  /** When set, the Tag is removable and this runs when its X is pressed. */
-  onRemove?: () => void;
-}
-
-/** Ask / Edit / Plan in the composer toolbar. The placeholder and Send's name follow it. */
-export type ChatComposerMode = "ask" | "edit" | "plan";
-
-/**
- * A file in the composer: kit FileUpload's item (status uploading | done | error). Shown as a kit
- * Tag with the name and progress as text; an error chip has a Retry beside it.
- */
-export type ChatAttachment = FileUploadItem;
-
-/** A "/" command. Picking one puts a token at the start of the field. */
-export interface ChatCommand {
-  id: string;
-  /** Command text without the slash, like "summarize". */
-  label: string;
-  /** What it does, at the row's end. */
-  hint?: string;
-}
-
-/** What an "@" mention points at. */
-export type ChatMentionKind = "file" | "person" | "tool";
-
-/** An "@" mention. Picking one puts a token at the start of the field. */
-export interface ChatMention {
-  id: string;
-  label: string;
-  kind: ChatMentionKind;
-}
-
-/** A picked "/" command or "@" mention, sent with the message. */
-export interface ChatToken {
-  id: string;
-  label: string;
-  trigger: "/" | "@";
-  kind?: ChatMentionKind;
-}
-
-/** Everything the upgraded composer sends beside the text. */
-export interface ChatSendDetails {
-  attachments: ChatAttachment[];
-  tokens: ChatToken[];
-  mode?: ChatComposerMode;
-  model?: string;
-}
-
+export type {
+  ChatAttachment,
+  ChatCommand,
+  ChatComposerMode,
+  ChatContext,
+  ChatMention,
+  ChatMentionKind,
+  ChatSendDetails,
+  ChatToken,
+} from "../ChatComposer/ChatComposer.types";
 /** Root attributes the kit sets itself or replaces with its own prop (`title` is the header text). */
 type ChatOwnedKeys = "children" | "title" | "defaultValue" | "aria-label";
 

@@ -42,12 +42,7 @@
     "skeleton",
     "spinner",
     "agentplan",
-    "textarea",
-    "iconbutton",
-    "tooltip",
-    "segmentedcontrol",
-    "modelpicker",
-    "meter"
+    "chatcomposer"
   ],
   "props": {
     "title": {
@@ -94,7 +89,7 @@
         "label": "string",
         "onRemove": "function?"
       },
-      "note": "What the next message is about, like the card and period a user asked from. A kit Tag sm above the composer; removable when onRemove is set. The composer input is described by it (\"Asking about <label>\")."
+      "note": "What the next message is about, like the card and period a user asked from. A kit Tag sm above the composer; removable when onRemove is set. The composer input is described by it (\"Asking about <label>\"). With the upgraded composer it is a tray chip inside ChatComposer's sheet instead."
     },
     "placeholder": {
       "type": "string",
@@ -239,7 +234,7 @@
         "status": "\"uploading\" | \"done\" | \"error\"",
         "error": "string?"
       },
-      "note": "Kit FileUpload items. Each is a kit Tag sm above the field: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+      "note": "Kit FileUpload items. Each is a tray chip (kit Tag sm) at the top of ChatComposer's sheet: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
     },
     "onAttach": {
       "type": "function",
@@ -269,7 +264,7 @@
         "plan"
       ],
       "required": false,
-      "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows a kit SegmentedControl sm in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+      "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows ChatComposer's Mode menu (kit DropdownMenu, ghost sm Button trigger with a ChevronDown, radio items) in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
     },
     "defaultMode": {
       "type": "enum",
@@ -293,7 +288,7 @@
     "models": {
       "type": "array",
       "required": false,
-      "note": "kit ModelPicker models. Shows the picker sm, label hidden, in the toolbar: the current model name only."
+      "note": "kit ModelPicker models. Shows the picker sm ghost, label hidden, at the toolbar's end: the current model name only."
     },
     "model": {
       "type": "string",
@@ -372,10 +367,10 @@
       "with composerLabel, the composer input is named by its visible label",
       "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary",
       "Streaming follows the real stream: words that arrive fade in out of a light blur on the enter timing (40ms apart within one chunk, capped); text already shown stays plain, and the spans fold back into plain text when streaming ends. The caret breathes instead of blinking. The active thinking step label shimmers through kit ShimmerText. None of it moves under prefers-reduced-motion",
-      "the upgraded composer (any of attachments, onAttach, mode, defaultMode, modes, onModeChange, models, dictation, commands, mentions) uses a kit Textarea that starts at one line and grows to a max height; Enter sends, Shift+Enter adds a line. Without those props the composer is unchanged",
+      "the upgraded composer (any of attachments, onAttach, mode, defaultMode, modes, onModeChange, models, dictation, commands, mentions) is kit ChatComposer: one sheet with a bare Textarea that starts at 48 and grows to a max height, and the toolbar inside; Enter sends, Shift+Enter adds a line. While working (isThinking with onStop) the sheet keeps its shape, Attach, Mode and model rest, the mic hides and Send becomes Stop. Without those props the composer is unchanged",
       "with commands or mentions the field is a combobox (aria-autocomplete list) pointing at a listbox with aria-activedescendant; arrows move, Enter or Tab picks, Escape closes",
       "tokens and attachment chips are kit Tags named by their text with a named remove button; Retry is named \"Retry <file>\"",
-      "attach, mic and Stop dictation are named IconButtons; the mode control is a radiogroup named Mode",
+      "attach, mic, Stop dictation and Send are named IconButtons; the Mode menu trigger is named Mode plus the current mode and its items are menuitemradio",
       "a polite live region announces only an attachment that failed, recording started or stopped, and a mode change",
       "built-in composer labels (composerAttach, composerDrop, composerAttachFailed, modeAsk, modePlan, composerMode, composerModeChanged, composerEditPlaceholder, composerPlanPlaceholder, sendEdit, sendPlan, dictate, dictationStop, dictationStarted, dictationStopped, composerCommands, composerMentions; reused: send, chatStop, retry, retryFile, edit, files) come from KitLabelsProvider",
       "Composer motion is live only: a chip that arrives rises in, a removed chip exits, Send and Stop crossfade, the mic level moves only while recording. Nothing moves on first load or under prefers-reduced-motion"

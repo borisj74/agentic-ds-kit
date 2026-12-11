@@ -407,6 +407,14 @@
     "level": "organism"
   },
   {
+    "id": "chatcomposer",
+    "intent": "The prompt box on one sheet: tray chips for context, files and / @ tokens, a bare Textarea, and an sm toolbar inside (Attach, Mode menu, model, mic, Send). While working, Send becomes Stop and the sheet keeps its shape.",
+    "group": "component",
+    "path": "contracts/chatcomposer.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "radiogroup",
     "intent": "Choose exactly one option from a small visible set. Custom circle, not a native radio. One piece.",
     "group": "component",
