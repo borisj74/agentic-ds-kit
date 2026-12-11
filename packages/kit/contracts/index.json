@@ -1334,7 +1334,7 @@
   {
     "id": "workboard",
     "kind": "block",
-    "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread.",
+    "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread. Tasks an agent works are live cards: a status line, its step with a Progress bar, a failure with Retry, an ApprovalCard callout while it waits on you, a handoff, or its result.",
     "group": "component",
     "path": "contracts/workboard.json",
     "status": "stable",

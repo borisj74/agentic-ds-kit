@@ -2,14 +2,15 @@
   "id": "workboard",
   "kind": "block",
   "category": "Productivity",
-  "summary": "Move tasks across a board, then open one to set its status, assignee and talk it through.",
+  "summary": "Move tasks across a board with agents on it, then open one to set its status, assignee and talk it through.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread.",
+  "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread. Tasks an agent works are live cards: a status line, its step with a Progress bar, a failure with Retry, an ApprovalCard callout while it waits on you, a handoff, or its result.",
   "useWhen": [
     "a team's tasks by status, with the detail one click away",
     "change a task's status or assignee without leaving the board",
-    "discuss a task in place with replies"
+    "discuss a task in place with replies",
+    "agents and people share the work, and a person's OK or a retry should be one click away on the card"
   ],
   "doNotUseWhen": [
     "only the board — TaskBoard",
@@ -17,13 +18,16 @@
     "an agent's plan — AgentPlan"
   ],
   "contains": [
+    "approvalcard",
     "avatar",
     "badge",
     "button",
     "commentthread",
     "drawer",
     "field",
+    "progress",
     "select",
+    "spinner",
     "taskboard"
   ],
   "props": {
@@ -35,7 +39,7 @@
     "tasks": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, description?, tags?, assigneeId?, dueOn?, comments?: CommentThread comments }[]"
+      "note": "{ id, title, description?, tags?, assigneeId?, dueOn?, comments?: CommentThread comments, agent?, approval?, handoff? }[]. agent { name, status: running | waiting | failed | done, activity?, step?, of?, elapsed?, result? }: running shows activity and \"step of of\" in mono with a 4px Progress; failed shows activity as the reason and a danger border; done shows result in mono; the card's Avatar is the agent's Bot. approval { title, command, risk? } with agent.status waiting: an ApprovalCard callout in the card. handoff { from, to, note? }: a box with from → to and the note."
     },
     "people": {
       "type": "array",
@@ -49,16 +53,18 @@
     },
     "title": {
       "type": "string",
-      "default": "Work board"
+      "default": "Work board",
+      "note": "The h2, e.g. \"Billing Q4\". With agents on the board the lead under it reads \"8 tasks · 1 needs you · 1 failed · 4 agents on the board\" (zero counts left out); without, \"N tasks · X in Done\"."
     },
     "boardTitle": {
       "type": "string",
       "required": false,
-      "note": "TaskBoard's name, e.g. \"Billing Q4\". Default: title."
+      "note": "TaskBoard's name, e.g. \"This week\". Default: title."
     },
     "note": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "Muted note after the board name. Leave it out on a real board."
     },
     "openTaskId": {
       "type": "string",
@@ -118,7 +124,23 @@
     },
     "onRetry": {
       "type": "function",
-      "required": false
+      "required": false,
+      "note": "() => void. Board-level: reload after error. Not a card's Retry (onRetryTask)."
+    },
+    "onApproveTask": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId) => void. A waiting card's Approve, or ⌘/Ctrl+Enter in its box."
+    },
+    "onDenyTask": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId) => void. A waiting card's Deny, or Escape in its box."
+    },
+    "onRetryTask": {
+      "type": "function",
+      "required": false,
+      "note": "(taskId) => void. A failed card's Retry (\"Retry from {step}\" when agent.step is set). Left out, no Retry shows."
     }
   },
   "passthrough": {
@@ -128,8 +150,9 @@
     "rest": "section"
   },
   "layout": [
-    "head: h2 title and the task count",
-    "body: TaskBoard; its columns are at least 14rem and scroll sideways inside the board when the block is narrow",
+    "head: h2 title and a lead: the task count, then what needs a person (caution word, danger word) and how many agents are on the board",
+    "body: TaskBoard (narrow=\"stack\"): four columns side by side; below 40rem of board width they stack full width with no sideways scroll",
+    "live card: title, the status line (icon, word, · agent, clock in mono), then the step and Progress, the reason and Retry, the ApprovalCard callout, the handoff box or the result; tags, due date and the Avatar (Bot for an agent, neutral initials for a person) at the foot",
     "detail: a right Drawer (lg): description, tags, Status and Assignee Fields stacked (the portaled Drawer is outside layout-content, so a split would not stack at 390), then the CommentThread"
   ],
   "tokens": [
@@ -141,17 +164,30 @@
     "type.weight.heading",
     "type.tracking.heading5",
     "type.family.heading",
-    "layout.gutter.md"
+    "layout.gutter.md",
+    "caution.fg",
+    "danger.fg",
+    "success.fg",
+    "text.fgSubtle",
+    "bg.subtle",
+    "border.faint",
+    "radius.surfaceSm",
+    "type.size.caption",
+    "type.family.mono",
+    "icon.size.xs",
+    "space.1",
+    "space.2"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
-      "the board is TaskBoard's: columns are sections with counts, cards are buttons, Space / arrows / Space moves by keyboard with announcements",
+      "the board is TaskBoard's: columns are sections with counts, cards are buttons (a live card is an article whose title is the button), Space / arrows / Space moves by keyboard with announcements",
+      "a live card says its status in words (Running, Waiting on you, Failed, Done) beside a decorative icon; the lead's tones repeat words; Approve, Deny and Retry are buttons beside the title button, never inside it",
       "a card opens a kit Drawer (dialog, focus trap, Escape, focus returns to the card)",
       "Status and Assignee are kit Selects in labelled Fields; the assignee's Avatar is beside its name",
       "the CommentThread is named after the task; Reply shows who you reply to with a Cancel reply button",
-      "no motion of its own; the parts' motion is transform and opacity and off under prefers-reduced-motion"
+      "no motion of its own; the parts' motion (Spinner, card moves, the callout's exit) is transform and opacity and off under prefers-reduced-motion; first load is still"
     ]
   },
   "doNot": [
@@ -159,7 +195,8 @@
     "Do not make moves drag-only; TaskBoard's keyboard path stays",
     "Do not encode status by colour alone",
     "Do not use raw hex",
-    "Only one solid primary in the view: Comment in the open drawer"
+    "Solid primary: Approve in a waiting card's callout on the board, and Comment in the open drawer (a modal, its own view). Typically one card waits at a time; do not add other solid primaries",
+    "Do not hand-build agent status lines or approval boxes on cards; pass agent, approval and handoff"
   ],
-  "snippet": "<WorkBoard boardTitle=\"Billing Q4\" columns={columns} tasks={tasks} people={people} currentUserId={me.id} onMove={move} onUpdate={update} onComment={comment} />"
+  "snippet": "<WorkBoard title=\"Billing Q4\" boardTitle=\"This week\" columns={columns} tasks={tasks} people={people} currentUserId={me.id} onMove={move} onUpdate={update} onComment={comment} onApproveTask={approve} onDenyTask={deny} onRetryTask={retry} />"
 }

@@ -10,7 +10,8 @@ import { Field } from "../Field";
 import { Select } from "../Select";
 import { TaskBoard } from "../TaskBoard";
 import { cx } from "../shared/cx";
-import { UNASSIGNED, cardsFor, columnOf, taskMeta, workBoardHandlers } from "./workBoard.logic";
+import { UNASSIGNED, agentCounts, cardsFor, columnOf, taskMeta, workBoardHandlers } from "./workBoard.logic";
+import { cardBody, cardMeta } from "./WorkBoardCard";
 import type { WorkBoardProps } from "./WorkBoard.types";
 import styles from "./WorkBoard.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -21,11 +22,17 @@ export type {
   WorkBoardTask,
   WorkBoardPerson,
   WorkBoardTaskPatch,
+  WorkBoardAgent,
+  WorkBoardAgentStatus,
+  WorkBoardApproval,
+  WorkBoardHandoff,
 } from "./WorkBoard.types";
 
 /**
  * Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a
- * Drawer with the task, Status and Assignee Fields, and its CommentThread.
+ * Drawer with the task, Status and Assignee Fields, and its CommentThread. Tasks an agent works
+ * show a live card: its status line, step and Progress, a failure with Retry, an ApprovalCard
+ * callout while it waits on you, or a handoff.
  */
 export function WorkBoard(props: WorkBoardProps) {
   const {
@@ -49,6 +56,9 @@ export function WorkBoard(props: WorkBoardProps) {
     loading,
     error,
     onRetry,
+    onApproveTask,
+    onDenyTask,
+    onRetryTask,
     className,
     ref,
     ...rest
@@ -61,7 +71,16 @@ export function WorkBoard(props: WorkBoardProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [replyTo, setReplyTo] = useState<string | null>(null);
 
-  const cards = useMemo(() => cardsFor(tasks, people), [tasks, people]);
+  const cards = useMemo(
+    () =>
+      cardsFor(tasks, people).map((card, index) => ({
+        ...card,
+        meta: cardMeta(tasks[index]),
+        body: cardBody(tasks[index], { onApproveTask, onDenyTask, onRetryTask }),
+      })),
+    [tasks, people, onApproveTask, onDenyTask, onRetryTask],
+  );
+  const counts = agentCounts(tasks);
   const handlers = workBoardHandlers(columns, { onMove, onUpdate, onComment });
   const task = openId ? tasks.find((item) => item.id === openId) : undefined;
   const column = task ? columnOf(columns, task.id) : undefined;
@@ -85,7 +104,28 @@ export function WorkBoard(props: WorkBoardProps) {
         </h2>
         <p className={styles.lead}>
           {total === 1 ? "1 task" : `${total} tasks`}
-          {columns.length ? ` · ${done} in ${columns[columns.length - 1].label}` : ""}
+          {counts.agents ? (
+            // With agents on the board the lead says what needs a person; the tones repeat the words.
+            <>
+              {counts.waiting ? (
+                <>
+                  {" · "}
+                  <span className={styles.leadWaiting}>{counts.waiting === 1 ? "1 needs you" : `${counts.waiting} need you`}</span>
+                </>
+              ) : null}
+              {counts.failed ? (
+                <>
+                  {" · "}
+                  <span className={styles.leadFailed}>{`${counts.failed} failed`}</span>
+                </>
+              ) : null}
+              {` · ${counts.agents === 1 ? "1 agent" : `${counts.agents} agents`} on the board`}
+            </>
+          ) : columns.length ? (
+            ` · ${done} in ${columns[columns.length - 1].label}`
+          ) : (
+            ""
+          )}
         </p>
       </header>
 
@@ -101,6 +141,7 @@ export function WorkBoard(props: WorkBoardProps) {
         loading={loading}
         error={error}
         onRetry={onRetry}
+        narrow="stack"
       />
 
       <Drawer
