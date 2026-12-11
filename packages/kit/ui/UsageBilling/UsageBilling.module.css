@@ -25,7 +25,7 @@
   color: var(--text-fg);
 }
 
-.lead {
+.description {
   margin: 0;
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
@@ -33,27 +33,43 @@
 }
 
 .split {
+  display: grid;
+  gap: var(--layout-gutter-md);
   min-width: 0;
-  align-items: start;
+  align-items: stretch;
 }
 
 .split > * {
   min-width: 0;
 }
 
-.plan {
+.body {
   display: grid;
-  gap: var(--space-stack-md);
-  margin: 0;
+  gap: var(--space-stack-lg);
+  min-width: 0;
 }
 
-.plan dd {
-  margin: 0;
-}
-
-.price {
+.figureBlock,
+.meterBlock {
   display: grid;
   gap: var(--space-stack-xs);
+  min-width: 0;
+}
+
+.meterBlock {
+  gap: var(--space-stack-sm);
+}
+
+.figureBlock p,
+.meterBlock p {
+  margin: 0;
+}
+
+.figureRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
 }
 
 .figure {
@@ -64,26 +80,162 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fact {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-inline-xs) var(--space-inline-sm);
-  padding-block-start: var(--space-stack-sm);
-  border-block-start: var(--border-highlight) solid var(--border-faint);
+.lead {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
 }
 
 .caption {
+  margin: 0;
   color: var(--text-fg-muted);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-body-xs);
 }
 
 .value {
+  margin: 0;
   color: var(--text-fg);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
   font-variant-numeric: tabular-nums;
+}
+
+/* Next invoice breakdown: label, bar, amount in three lanes that line up across rows. */
+.breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: var(--space-stack-sm) var(--space-inline-md);
+  align-items: center;
+  margin: 0;
+}
+
+.breakdownRow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.breakdownRow dd {
+  margin: 0;
+}
+
+.breakdownLabel {
+  min-width: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.breakdownBar {
+  min-width: 0;
+}
+
+.amount {
+  color: var(--text-fg);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.amountDanger {
+  color: var(--status-danger-text);
+}
+
+/* The forecast: a quiet mono line under a divider. */
+.forecast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block-start: var(--space-stack-md);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+  color: var(--text-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.forecastIcon {
+  flex: none;
+  color: var(--icon-muted);
+}
+
+/* Plan strip: name and price, payment method, fit line, then the buttons at the end. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-stack-md) var(--space-inline-lg);
+}
+
+.planFacts {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-stack-sm) var(--space-inline-lg);
+  min-width: 0;
+  margin: 0;
+}
+
+.planFacts dd {
+  margin: 0;
+}
+
+.planName,
+.planFact {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.planFact {
+  padding-inline-start: var(--space-inline-lg);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.planTitle {
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body-sm);
+}
+
+.price {
+  color: var(--text-fg);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.planActions {
+  display: flex;
+  flex: none;
+  gap: var(--space-inline-sm);
+}
+
+.fit {
+  flex: 1 1 auto;
+}
+
+.fitText {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.fitIcon {
+  flex: none;
+  margin-top: var(--space-px);
+  color: var(--icon-success);
 }
 
 .srOnly {
@@ -95,31 +247,54 @@
   white-space: nowrap;
 }
 
-/* The plan card stacks under the meter, and invoices under limits, below 64rem of block width
-   (--grid-breakpoint-md; container queries cannot read var()), as in AgentOverview. */
+/* Rows stack below 64rem of block width (--grid-breakpoint-md; container queries cannot read
+   var()), as in AgentOverview. The order stays: next invoice, credits, limits, invoices, plan. */
 @container usagebilling (max-width: 64rem) {
   .root .split {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .planFacts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .planFact {
+    padding-inline-start: 0;
+    padding-block-start: var(--space-stack-sm);
+    border-inline-start: 0;
+    border-block-start: var(--border-width-thin) solid var(--border-faint);
+  }
 }
 
-/* Whether the upgrade plan covers this period: a check icon and the words, never colour alone. */
-.fit {
-  padding-top: var(--space-stack-md);
-  border-top: var(--border-width-thin) solid var(--border-faint);
-}
+/* Narrow (below 30rem, as Card stackFooter): the buttons go full width, Upgrade on top. */
+@container usagebilling (max-width: 30rem) {
+  .planActions {
+    flex: 1 1 100%;
+    flex-direction: column;
+  }
 
-.fitText {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
-  color: var(--status-success-text);
-}
+  .planActions > * {
+    width: 100%;
+  }
 
-.fitIcon {
-  flex: none;
-  margin-top: var(--space-px);
-  color: var(--icon-success);
+  .upgrade {
+    order: -1;
+  }
+
+  .breakdown {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .breakdownLabel {
+    grid-area: 1 / 1;
+  }
+
+  .amount {
+    grid-area: 1 / 2;
+  }
+
+  .breakdownBar {
+    grid-area: 2 / 1 / 3 / -1;
+  }
 }
