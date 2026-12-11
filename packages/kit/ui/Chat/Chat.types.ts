@@ -216,6 +216,20 @@ export interface ChatProps extends Omit<ComponentPropsWithoutRef<"section">, Cha
    * solid primary shares the view, e.g. an ApprovalCard waiting beside the chat.
    */
   sendAppearance?: "solid" | "soft";
+  /**
+   * Opt-in: the thread's messages and the context and composer rows sit in one centered reading
+   * column (47.5rem) inside the full-width panel; the footer divider still runs edge to edge.
+   * Off by default.
+   */
+  readingColumn?: boolean;
+  /**
+   * Header look. `default` (the card surface, status on its own line with a dot). `brand`: a
+   * brand-subtle strip with the title and status on one row, no status dot, and the menu button on
+   * the card surface.
+   */
+  headerTone?: "default" | "brand";
+  /** Opt-in: a small brand-fill circle beside each assistant message, standing for the agent. Decorative. Off by default. */
+  assistantMark?: boolean;
   onClose?: () => void;
   closeLabel?: string;
   menuItems?: ChatMenuItem[];

@@ -355,6 +355,9 @@ export function Chat({
   onValueChange,
   onSend,
   sendAppearance = "solid",
+  readingColumn = false,
+  headerTone = "default",
+  assistantMark = false,
   onClose,
   closeLabel = "Close",
   menuItems = [],
@@ -684,17 +687,23 @@ export function Chat({
     <section
       {...rest} {...nisthaAttr("chat", rest)}
       ref={ref}
-      className={cx(styles.panel, radius === "none" && styles.radiusNone, embedded && styles.embedded, className)}
+      className={cx(
+        styles.panel,
+        radius === "none" && styles.radiusNone,
+        embedded && styles.embedded,
+        readingColumn && styles.readingColumn,
+        className,
+      )}
       aria-label={title}
       aria-busy={loading || undefined}
     >
       {embedded ? null : (
-        <header className={styles.header}>
+        <header className={cx(styles.header, headerTone === "brand" && styles.headerBrand)}>
           <span className={styles.identity}>
             <span className={styles.title}>{title}</span>
             {status ? (
               <span className={styles.status}>
-                <span className={styles.statusDot} aria-hidden="true" />
+                {headerTone === "brand" ? null : <span className={styles.statusDot} aria-hidden="true" />}
                 {status}
               </span>
             ) : null}
@@ -796,6 +805,7 @@ export function Chat({
               {...arrivalProps(arrived, String(message.id ?? index))}
               aria-busy={streaming || undefined}
             >
+              {!isUser && assistantMark ? <span className={styles.assistantMark} aria-hidden="true" /> : null}
               <div className={cx(styles.body, !isUser && styles.bodyAssistant)}>
                 {!isUser && message.steps && message.steps.length > 0 ? <StepSummary steps={message.steps} /> : null}
                 {message.content ? (
@@ -829,6 +839,7 @@ export function Chat({
         })}
         {isThinking && !streamingLast ? (
           <div className={`${styles.message} ${styles.messageAssistant}`}>
+            {assistantMark ? <span className={styles.assistantMark} aria-hidden="true" /> : null}
             {thinkingSteps && thinkingSteps.length > 0 ? (
               <div className={cx(styles.body, styles.bodyAssistant)}>
                 <div className={styles.stepCard}>

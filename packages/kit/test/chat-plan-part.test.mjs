@@ -150,3 +150,27 @@ describe("Chat card part", () => {
     assert.equal(out.split("<article").length - 1, 1, "only the message article, no card");
   });
 });
+
+describe("Chat reading column, brand header and assistant mark (opt-in)", () => {
+  const messages = [
+    { role: "user", content: "How much?" },
+    { role: "assistant", content: "This much." },
+  ];
+
+  test("defaults unchanged: no column, default header with the status dot, no mark", () => {
+    const out = h(Chat, { title: "Ask", status: "Reads Stripe", messages });
+    assert.doesNotMatch(out, /_readingColumn_/);
+    assert.doesNotMatch(out, /_headerBrand_/);
+    assert.match(out, /_statusDot_/);
+    assert.doesNotMatch(out, /_assistantMark_/);
+  });
+
+  test("readingColumn, headerTone brand and assistantMark", () => {
+    const out = h(Chat, { title: "Ask", status: "Reads Stripe", messages, readingColumn: true, headerTone: "brand", assistantMark: true });
+    assert.match(out, /_readingColumn_/);
+    assert.match(out, /_headerBrand_/);
+    assert.doesNotMatch(out, /_statusDot_/);
+    assert.ok(out.includes("Reads Stripe"));
+    assert.equal((out.match(/_assistantMark_[^"]*" aria-hidden="true"/g) ?? []).length, 1, "one mark, on the assistant message only");
+  });
+});
