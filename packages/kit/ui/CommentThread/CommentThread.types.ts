@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 
 export interface CommentAuthor {
   id: string;
@@ -51,6 +51,8 @@ export interface CommentThreadProps extends Omit<ComponentPropsWithoutRef<"secti
   onEdit?: (id: string, body: string) => void;
   /** Delete one of your comments. Confirms with a kit AlertDialog first. */
   onDelete?: (id: string) => void;
+  /** Opt-in: content between the thread and the composer, e.g. ChangeReview's "Comment on" Select. Default none. */
+  beforeComposer?: ReactNode;
   /** Composer placeholder. Default "Reply or @mention…". */
   placeholder?: string;
   /** Composer and thread names for assistive tech. Default "Comments". */

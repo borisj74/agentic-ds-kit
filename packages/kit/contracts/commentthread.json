@@ -87,6 +87,11 @@
       "required": false,
       "note": "(id) => void, after a danger AlertDialog."
     },
+    "beforeComposer": {
+      "type": "node",
+      "required": false,
+      "note": "Opt-in: content between the thread and the composer, e.g. ChangeReview's labelled \"Comment on\" Select. Default none; nothing changes without it."
+    },
     "placeholder": {
       "type": "string",
       "default": "Reply or @mention…"

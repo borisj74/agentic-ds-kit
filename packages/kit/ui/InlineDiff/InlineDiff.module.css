@@ -242,3 +242,23 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* wrapLines (opt-in): the card is its own container, so lines wrap by its width, not the viewport's.
+   Under 40rem (--grid-breakpoint-sm; container queries cannot read var()) a long line wraps under its own
+   text; the number and the +/− mark keep their columns, so the wrap hangs. */
+.wrapLines {
+  container: inlinediff / inline-size;
+}
+
+@container inlinediff (width < 40rem) {
+  .wrapLines .pre {
+    overflow-x: visible;
+  }
+
+  .wrapLines .code {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

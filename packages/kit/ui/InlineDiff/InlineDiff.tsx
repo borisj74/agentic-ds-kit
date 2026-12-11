@@ -70,6 +70,7 @@ export function InlineDiff({
   onAcceptAll,
   resolvedSummary,
   resolvedAt,
+  wrapLines = false,
   className,
   ref,
   ...rest
@@ -210,7 +211,7 @@ export function InlineDiff({
       {...rest} {...nisthaAttr("inlinediff", rest)}
       ref={ref}
       tabIndex={-1}
-      className={cx(styles.card, reviewStyles.focusRing, className)}
+      className={cx(styles.card, reviewStyles.focusRing, wrapLines && styles.wrapLines, className)}
       aria-labelledby={titleId}
       aria-busy={status === "loading" || undefined}
       onKeyDown={handleKeyDown}

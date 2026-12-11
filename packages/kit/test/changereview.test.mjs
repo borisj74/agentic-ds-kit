@@ -55,6 +55,7 @@ let ListView;
 let CommentThread;
 let Checkbox;
 let InlineDiff;
+let Card;
 
 before(async () => {
   logic = await import("../dist/ui/ChangeReview/changeReview.logic.js");
@@ -66,6 +67,7 @@ before(async () => {
   ({ CommentThread } = await import("../dist/ui/CommentThread/CommentThread.js"));
   ({ Checkbox } = await import("../dist/ui/Checkbox/Checkbox.js"));
   ({ InlineDiff } = await import("../dist/ui/InlineDiff/InlineDiff.js"));
+  ({ Card } = await import("../dist/ui/Card/Card.js"));
 });
 
 const handlers = { onAccept() {}, onReject() {}, onAcceptAll() {}, onComment() {}, onReviewedChange() {} };
@@ -114,18 +116,33 @@ describe("ChangeReview logic", () => {
     assert.equal(rows[1].secondary, "src · +1 −1");
     assert.equal(rows[1].badge, "Accepted");
     assert.equal(rows[1].badgeTone, "success");
-    assert.equal(rows[2].secondary, "root · +4 −0 · Not reviewed");
+    assert.equal(rows[2].secondary, "root · +4 −0");
     assert.equal(rows[2].badge, undefined);
+    assert.deepEqual(rows.map((r) => r.group), ["done", "done", "to-review"]);
     const pending = logic.fileItems([{ ...files[2], verdict: "pending" }]);
-    assert.equal(pending[0].secondary, "root · +4 −0 · Not reviewed");
+    assert.equal(pending[0].secondary, "root · +4 −0");
+    assert.ok(!rows.some((r) => r.secondary.includes("Not reviewed")));
   });
 
   test("summary, undecided files and neighbours", () => {
-    assert.equal(logic.reviewSummary(files, "Backend agent"), "Backend agent changed 3 files · +7 −1 · 1 of 3 reviewed");
+    assert.equal(logic.reviewSummary(files, "Backend agent"), "Backend agent changed 3 files · +7 −1");
     assert.deepEqual(logic.undecided(files).map((f) => f.id), ["f1", "f3"]);
+    assert.deepEqual(logic.reviewProgress(files), { done: 2, accepted: 1, left: 1, percent: (2 / 3) * 100 });
+  });
+
+  test("groups and J / K follow the list's order: To review, then Done", () => {
+    assert.deepEqual(logic.reviewOrder(files).map((f) => f.id), ["f3", "f1", "f2"]);
+    assert.deepEqual(logic.fileGroups(files), [
+      { id: "to-review", label: "To review", total: "1" },
+      { id: "done", label: "Done", total: "2" },
+    ]);
+    assert.equal(logic.neighbour(files, "f3", -1), null);
+    assert.equal(logic.neighbour(files, "f3", 1), "f1");
     assert.equal(logic.neighbour(files, "f1", 1), "f2");
-    assert.equal(logic.neighbour(files, "f1", -1), null);
-    assert.equal(logic.neighbour(files, "f3", 1), null);
+    assert.equal(logic.neighbour(files, "f1", -1), "f3");
+    assert.equal(logic.neighbour(files, "f2", 1), null);
+    // A rejected file is done too.
+    assert.equal(logic.isDone({ ...files[2], verdict: "rejected" }), true);
   });
 
   test("diff status, thread and line targets", () => {
@@ -149,13 +166,43 @@ describe("ChangeReview logic", () => {
 
 describe("ChangeReview render", () => {
   test("a labelled section with the list, the selected file and its comments", () => {
-    const html = render(handlers);
+    const html = render({ ...handlers, defaultSelectedFileId: "f1" });
     assert.match(html, /<section[^>]*aria-labelledby="[^"]+"[^>]*aria-describedby="[^"]+"/);
     assert.match(html, /<h2[^>]*>Change review<\/h2>/);
-    for (const text of ["Changed files, 3 · 1 reviewed", "rateLimit.ts", "File 1 of 3", "Comments on rateLimit.ts", "Line 1 · Make this configurable.", "Accept all 2 files", "Reject file", "Accept file"]) {
+    for (const text of ["Changed files, 3 · 2 reviewed", "rateLimit.ts", "File 2 of 3", "To review", "Done", "2 of 3 reviewed", "1 accepted · 1 to go", "Comments on rateLimit.ts", "Line 1 · Make this configurable.", "Accept all 2 files", "Reject file", "Accept file"]) {
       assert.ok(html.includes(text), text);
     }
     assert.ok(!html.includes("Looks right."), "only the selected file's comments");
+    assert.ok(!html.includes("Not reviewed"), "the state is the group and Badge, never repeated");
+  });
+
+  test("starts on the top of To review; Progress is named; the summary is compact", () => {
+    const html = render({ ...handlers, summary: [{ id: "t", label: "Tests", before: "1", after: "2", delta: "+1", direction: "up", sentiment: "good" }] });
+    assert.ok(html.includes("File 1 of 3"));
+    assert.ok(html.includes("Comments on README.md"));
+    assert.match(html, /role="progressbar"[^>]*aria-label="2 of 3 files reviewed"|aria-label="2 of 3 files reviewed"[^>]*role="progressbar"/);
+    // The Changed files head is one row inside the Card: icon, h3 and count; Card gets no icon, title or meta.
+    assert.match(html, /<header[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><h3[^>]*>Changed files<\/h3><span[^>]*>3<\/span><\/header>/s);
+    const node = tree({ ...handlers, summary: [] });
+    const card = findAll(node, Card)[0];
+    assert.equal(card.props.icon, undefined);
+    assert.equal(card.props.meta, undefined);
+    assert.equal(card.props.title, undefined);
+    assert.equal(findAll(node, ListView)[0].props.flush, true);
+    assert.equal(findAll(node, InlineDiff)[0].props.wrapLines, true);
+  });
+
+  test("the decision row comes after the diff; Comment on sits inside the comments card", () => {
+    const html = render({ ...handlers, defaultSelectedFileId: "f1" });
+    const diff = html.indexOf("export function rateLimit");
+    assert.ok(diff > -1 && html.indexOf("Reject file") > diff && html.indexOf("Accept file") > diff);
+    assert.match(html, /<kbd[^>]*aria-hidden="true"[^>]*>R<\/kbd>/);
+    const thread = html.indexOf("Comments on rateLimit.ts");
+    const target = html.indexOf(">Comment on<");
+    const composer = html.indexOf("<textarea");
+    assert.ok(thread > -1 && target > thread && composer > target);
+    const node = tree({ ...handlers, defaultSelectedFileId: "f1" });
+    assert.ok(findAll(node, CommentThread)[0].props.beforeComposer);
   });
 
   test("Accept all is the one solid primary; the thread's Comment goes soft", () => {
@@ -167,7 +214,7 @@ describe("ChangeReview render", () => {
 
   test("an accepted file shows InlineDiff's resolved row and a pressed Accept", () => {
     const html = render({ ...handlers, defaultSelectedFileId: "f2" });
-    assert.ok(html.includes("File 2 of 3"));
+    assert.ok(html.includes("File 3 of 3"));
     const node = tree({ ...handlers, defaultSelectedFileId: "f2" });
     const accept = findAll(node, Button).find((b) => b.props.children === "Accept file");
     assert.equal(accept.props["aria-pressed"], true);
@@ -206,13 +253,14 @@ describe("ChangeReview callbacks", () => {
 
   test("J / K / R on the block move and mark the file", () => {
     const calls = [];
-    const node = tree({ selectedFileId: "f2", onSelectFile: (id) => calls.push(["select", id]), onReviewedChange: (id, v) => calls.push(["reviewed", id, v]) });
+    const node = tree({ selectedFileId: "f1", onSelectFile: (id) => calls.push(["select", id]), onReviewedChange: (id, v) => calls.push(["reviewed", id, v]) });
     const press = (key) => node.props.onKeyDown({ key, target: { tagName: "DIV" }, preventDefault() {}, defaultPrevented: false });
     press("j");
     press("k");
     press("r");
     node.props.onKeyDown({ key: "j", target: { tagName: "TEXTAREA" }, preventDefault() {}, defaultPrevented: false });
-    assert.deepEqual(calls, [["select", "f3"], ["select", "f1"], ["reviewed", "f2", true]]);
+    // f1 sits between f3 (To review) and f2 (Done) in the list.
+    assert.deepEqual(calls, [["select", "f2"], ["select", "f3"], ["reviewed", "f1", false]]);
   });
 });
 

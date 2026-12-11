@@ -295,3 +295,100 @@
     flex: 0 0 calc((100% - var(--space-4)) / 2);
   }
 }
+
+/* layout="compact" (opt-in): the framed card, its metrics as equal figures with a rule between them.
+   Its own container, so the figures go 2 by 2 by its width, not the viewport's. */
+.compact {
+  container: changesummary-compact / inline-size;
+}
+
+.compactIcon {
+  flex-shrink: 0;
+  color: var(--text-fg-muted);
+}
+
+.compactList {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-3) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compactItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-4);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.compactItem:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.compactItem:last-child {
+  padding-inline-end: 0;
+}
+
+.compactValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.compactFigure {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg);
+  white-space: nowrap;
+}
+
+.compactChange {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.compactWorse {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--status-danger-text);
+}
+
+.compactFrom {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  white-space: nowrap;
+}
+
+/* Under 40rem of its width (--grid-breakpoint-sm; container queries cannot read var()): 2 by 2, the
+   rule only between the two columns. */
+@container changesummary-compact (width < 40rem) {
+  .compactList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .compactItem:nth-child(odd) {
+    padding-inline: 0 var(--space-4);
+    border-inline-start: 0;
+  }
+
+  .compactItem:nth-child(even) {
+    padding-inline: var(--space-4) 0;
+    border-inline-start: var(--border-width-thin) solid var(--border-faint);
+  }
+}

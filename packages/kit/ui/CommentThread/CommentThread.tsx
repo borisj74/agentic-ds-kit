@@ -74,6 +74,7 @@ export function CommentThread({
   onSubmit,
   submitting = false,
   submitAppearance = "solid",
+  beforeComposer,
   onReply,
   onEdit,
   onDelete,
@@ -354,6 +355,8 @@ export function CommentThread({
               {roots.map((comment) => renderComment(comment, false))}
             </ul>
           )}
+
+          {beforeComposer}
 
           <div className={styles.composer}>
             {listOpen ? (
