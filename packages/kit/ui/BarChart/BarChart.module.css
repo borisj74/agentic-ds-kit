@@ -32,6 +32,16 @@
   pointer-events: none;
 }
 
+/* Opt-in reference line (a pace or budget): dashed, over the bars, never a hit target. text.muted
+   like LineChart's guide, so it stays visible on dark cards. */
+.reference {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: var(--space-1) var(--space-1);
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
 .bar {
   cursor: pointer;
   outline: none;

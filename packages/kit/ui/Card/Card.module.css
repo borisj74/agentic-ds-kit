@@ -68,6 +68,15 @@
   display: flex;
 }
 
+/* badgeInline (opt-in): the title and its Badge share one line, wrapping when narrow. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
 /* Card is the smallest of three title sizes: page 24, section 18, card 14 at weight 550, the same as the agent cards. */
 .title {
   margin: 0;

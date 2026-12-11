@@ -4846,6 +4846,11 @@
           "required": false,
           "note": "One kit Badge right under the title, 4 below it, such as a connection status (a word plus an icon). Not for actions or long text."
         },
+        "badgeInline": {
+          "type": "boolean",
+          "default": false,
+          "note": "Opt-in: the badge sits on the title's line, right after it (space.2 apart), instead of under it, and wraps under the title when the line is too narrow. Off, the badge stays under the title (no change for existing cards)."
+        },
         "eyebrow": {
           "type": "string",
           "required": false,
@@ -6612,7 +6617,8 @@
         "Do not draw bars and a line on one chart from two charts — use ComboChart",
         "Do not plot two numeric measures per item (x against y) — use ScatterChart",
         "Do not use raw hex",
-        "Do not wrap a chart in a Card only to get a header button — pass actions"
+        "Do not wrap a chart in a Card only to get a header button — pass actions",
+        "Do not draw a pace or budget line over bars by hand — pass referenceLine"
       ],
       "props": {
         "data": {
@@ -6683,6 +6689,11 @@
           "type": "slot",
           "required": false,
           "note": "Kit Buttons in the chart header, before the Table toggle, like an icon-only Ask. ghost sm reads quietest. Setting it draws the frame even with no title."
+        },
+        "referenceLine": {
+          "type": "object",
+          "required": false,
+          "note": "Opt-in, off by default: { value, label, overTone? }, the same shape as LineChart's. A dashed line across the plot at value (text.muted); the value axis widens to include it. label is read in the names of bars past the line, like \"(over Pace)\", not drawn. overTone \"warning\" (single series): bars over the line take fill.warning and the rest border.strong, so days past a pace stand out; a datum's own color still wins. Say what the line means in description."
         }
       }
     },
@@ -9118,13 +9129,14 @@
         "Do not restyle rows with className or tr overrides for emphasis — use rowTone",
         "Do not drop dividers on dense or wide tables where the eye must follow a row across many columns — keep the default",
         "Do not remove row lines with className or tr overrides — use rowDividers",
-        "Do not use headerDivider to hide row dividers — use rowDividers for that"
+        "Do not use headerDivider to hide row dividers — use rowDividers for that",
+        "Do not mark every column compact to squeeze a wide table into a small space — compact is for short values; long text keeps its minimum and the wrapper scrolls"
       ],
       "props": {
         "columns": {
           "type": "array",
           "required": true,
-          "note": "numeric or align end right-aligns the column and its header (a sortable number header keeps its icon on the right). emphasis or the first column is medium + text-primary. sortable makes the header a button: ascending, descending, then off (local state only). sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware); without it, a numeric column sorts by the digits in its text and others by text. sortValue is a function, so build the columns in a client component."
+          "note": "numeric or align end right-aligns the column and its header (a sortable number header keeps its icon on the right). emphasis or the first column is medium + text-primary. sortable makes the header a button: ascending, descending, then off (local state only). sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware); without it, a numeric column sorts by the digits in its text and others by text. sortValue is a function, so build the columns in a client component. compact (opt-in, default false) drops the 12rem minimum (layout.metricsMin) text columns keep, so a short column (a date, a status Badge) fits its content in a narrow card; the other columns keep it."
         },
         "rows": {
           "type": "array",
@@ -16198,7 +16210,7 @@
     {
       "id": "usagebilling",
       "group": "component",
-      "intent": "Block: plan usage and what it costs. The main allowance (UsageMeter) beside the plan card with Upgrade and Manage payment, then the next invoice as an estimate (InvoiceDocument) beside the other limits (UsageList), then recent invoices (ListView, a Download action per row). Upgrade is the solid primary only once the allowance reaches its warnAt.",
+      "intent": "Block: what the account will pay and why, bill first. The next invoice as an estimate (total, a breakdown with a kit Progress bar per line, the forecast) beside the main allowance (a Card with a kit Meter, the categories in one line and daily bars in a kit BarChart with the pace as a dashed reference line), then the other limits (UsageList) beside the invoices (kit Table with a status Badge and a Download icon per row), then the plan as a slim strip with Manage payment and Upgrade. Upgrade is the solid primary only once the allowance reaches its warnAt.",
       "useWhen": [
         "the billing or usage area of a SaaS settings page",
         "show how close an account is to its limits next to the plan that sets them",
@@ -16213,7 +16225,7 @@
       "doNot": [
         "Do not rebuild UsageBilling from local cards; import the block",
         "Do not add a second solid primary; Upgrade on the plan card is the one",
-        "Do not pass onUpgrade to the UsageMeter inside it",
+        "Do not add a second Upgrade or a View usage footer to the AI credits card; Upgrade is on the plan strip",
         "Do not use raw hex",
         "UsageBilling has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
       ],
@@ -16221,17 +16233,17 @@
         "plan": {
           "type": "object",
           "required": true,
-          "note": "{ name, price, priceNote?, nextCharge?, paymentMethod?, upgradeTo?, fit? }. Pre-formatted strings; Upgrade reads \"Upgrade to {upgradeTo}\". fit is one line on whether the upgrade plan covers this period, with a check icon."
+          "note": "{ name, price, priceNote?, nextCharge?, paymentMethod?, upgradeTo?, fit? }. Pre-formatted strings, shown as a slim strip: name and price, payment method, the fit line with a check icon. nextCharge shows only without upcoming (the next invoice says it). Upgrade reads \"Upgrade to {upgradeTo}\"."
         },
         "allowance": {
           "type": "object",
           "required": true,
-          "note": "UsageMeter props without its actions: { title, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? }."
+          "note": "{ title?, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? } (the UsageMeter fields; title defaults to \"AI credits\"). Drawn in the block: a Badge (\"1,240 over\", Near limit or % used), the used figure, a Meter, categories in one line, and daily bars with dailyCap as the dashed pace line: days over it take the warning fill and the note counts them."
         },
         "upcoming": {
           "type": "object",
           "required": false,
-          "note": "The next invoice: InvoiceDocument props { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? }, drawn with status \"estimate\" beside the other limits."
+          "note": "The next invoice: InvoiceDocument fields { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? } plus taxValue? (number: the tax row draws its neutral bar; without it, no tax bar) and forecast?. Each line may add value? (number, sizes its bar against the largest line; no value, no bar) and tone? (\"brand\" | \"danger\" | \"neutral\", default neutral). Shown first with an Estimate badge: the total, \"On {issuedOn} · {number} · {footnote}\", the breakdown, then \"At this pace, about: {forecast}\"."
         },
         "limits": {
           "type": "array",
@@ -16241,7 +16253,7 @@
         "invoices": {
           "type": "array",
           "required": false,
-          "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
+          "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first, as a kit Table (Invoice, Date, Amount, Status; Date and Status are compact columns so the table fits a half-width card) that stacks below 480px. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
         },
         "invoiceLimit": {
           "type": "number",
@@ -16251,27 +16263,27 @@
         "onUpgrade": {
           "type": "function",
           "required": false,
-          "note": "() => void. On the plan card: the solid primary once the allowance is at or past its warnAt, outline below it. Without it there is no Upgrade."
+          "note": "() => void. On the plan strip: the solid primary once the allowance is at or past its warnAt, outline below it. Without it there is no Upgrade. On a narrow strip the buttons stack full width with Upgrade on top."
         },
         "onManagePayment": {
           "type": "function",
           "required": false,
-          "note": "() => void. Outline button on the plan card."
+          "note": "() => void. Outline button on the plan strip."
         },
         "onDownloadInvoice": {
           "type": "function",
           "required": false,
-          "note": "(invoiceId) => void. Each invoice row's Download action."
+          "note": "(invoiceId) => void. Each invoice row's Download icon button."
         },
         "onViewInvoices": {
           "type": "function",
           "required": false,
-          "note": "() => void. View all link on the invoices card."
+          "note": "() => void. \"All {n} invoices\" ghost button in the invoices card header."
         },
         "onViewUsage": {
           "type": "function",
           "required": false,
-          "note": "() => void. The UsageMeter's View usage."
+          "note": "() => void. View usage ghost button in the AI credits card header; without it there is none."
         },
         "title": {
           "type": "string",

@@ -2,10 +2,10 @@
   "id": "usagebilling",
   "kind": "block",
   "category": "Billing",
-  "summary": "The main allowance, other limits, recent invoices and the plan with Upgrade.",
+  "summary": "The next invoice estimate, the main allowance, other limits, invoices and the plan with Upgrade.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: plan usage and what it costs. The main allowance (UsageMeter) beside the plan card with Upgrade and Manage payment, then the next invoice as an estimate (InvoiceDocument) beside the other limits (UsageList), then recent invoices (ListView, a Download action per row). Upgrade is the solid primary only once the allowance reaches its warnAt.",
+  "intent": "Block: what the account will pay and why, bill first. The next invoice as an estimate (total, a breakdown with a kit Progress bar per line, the forecast) beside the main allowance (a Card with a kit Meter, the categories in one line and daily bars in a kit BarChart with the pace as a dashed reference line), then the other limits (UsageList) beside the invoices (kit Table with a status Badge and a Download icon per row), then the plan as a slim strip with Manage payment and Upgrade. Upgrade is the solid primary only once the allowance reaches its warnAt.",
   "useWhen": [
     "the billing or usage area of a SaaS settings page",
     "show how close an account is to its limits next to the plan that sets them",
@@ -20,27 +20,28 @@
   "contains": [
     "card",
     "button",
-    "listview",
     "badge",
-    "usagelist",
-    "usagemeter",
-    "invoicedocument"
+    "table",
+    "progress",
+    "meter",
+    "barchart",
+    "usagelist"
   ],
   "props": {
     "plan": {
       "type": "object",
       "required": true,
-      "note": "{ name, price, priceNote?, nextCharge?, paymentMethod?, upgradeTo?, fit? }. Pre-formatted strings; Upgrade reads \"Upgrade to {upgradeTo}\". fit is one line on whether the upgrade plan covers this period, with a check icon."
+      "note": "{ name, price, priceNote?, nextCharge?, paymentMethod?, upgradeTo?, fit? }. Pre-formatted strings, shown as a slim strip: name and price, payment method, the fit line with a check icon. nextCharge shows only without upcoming (the next invoice says it). Upgrade reads \"Upgrade to {upgradeTo}\"."
     },
     "allowance": {
       "type": "object",
       "required": true,
-      "note": "UsageMeter props without its actions: { title, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? }."
+      "note": "{ title?, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? } (the UsageMeter fields; title defaults to \"AI credits\"). Drawn in the block: a Badge (\"1,240 over\", Near limit or % used), the used figure, a Meter, categories in one line, and daily bars with dailyCap as the dashed pace line: days over it take the warning fill and the note counts them."
     },
     "upcoming": {
       "type": "object",
       "required": false,
-      "note": "The next invoice: InvoiceDocument props { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? }, drawn with status \"estimate\" beside the other limits."
+      "note": "The next invoice: InvoiceDocument fields { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? } plus taxValue? (number: the tax row draws its neutral bar; without it, no tax bar) and forecast?. Each line may add value? (number, sizes its bar against the largest line; no value, no bar) and tone? (\"brand\" | \"danger\" | \"neutral\", default neutral). Shown first with an Estimate badge: the total, \"On {issuedOn} · {number} · {footnote}\", the breakdown, then \"At this pace, about: {forecast}\"."
     },
     "limits": {
       "type": "array",
@@ -50,7 +51,7 @@
     "invoices": {
       "type": "array",
       "required": false,
-      "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
+      "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first, as a kit Table (Invoice, Date, Amount, Status; Date and Status are compact columns so the table fits a half-width card) that stacks below 480px. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
     },
     "invoiceLimit": {
       "type": "number",
@@ -60,27 +61,27 @@
     "onUpgrade": {
       "type": "function",
       "required": false,
-      "note": "() => void. On the plan card: the solid primary once the allowance is at or past its warnAt, outline below it. Without it there is no Upgrade."
+      "note": "() => void. On the plan strip: the solid primary once the allowance is at or past its warnAt, outline below it. Without it there is no Upgrade. On a narrow strip the buttons stack full width with Upgrade on top."
     },
     "onManagePayment": {
       "type": "function",
       "required": false,
-      "note": "() => void. Outline button on the plan card."
+      "note": "() => void. Outline button on the plan strip."
     },
     "onDownloadInvoice": {
       "type": "function",
       "required": false,
-      "note": "(invoiceId) => void. Each invoice row's Download action."
+      "note": "(invoiceId) => void. Each invoice row's Download icon button."
     },
     "onViewInvoices": {
       "type": "function",
       "required": false,
-      "note": "() => void. View all link on the invoices card."
+      "note": "() => void. \"All {n} invoices\" ghost button in the invoices card header."
     },
     "onViewUsage": {
       "type": "function",
       "required": false,
-      "note": "() => void. The UsageMeter's View usage."
+      "note": "() => void. View usage ghost button in the AI credits card header; without it there is none."
     },
     "title": {
       "type": "string",
@@ -99,10 +100,10 @@
     "rest": "section"
   },
   "layout": [
-    "top: the UsageMeter beside the plan Card, in layout-split--primary",
-    "with upcoming: the estimate InvoiceDocument beside the other limits Card, in layout-split, then recent invoices full width",
-    "without upcoming: the other limits Card beside the recent invoices Card, in layout-split",
-    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width each row stacks"
+    "with upcoming: the Next invoice Card beside the AI credits Card, in layout-split; then the other limits Card beside the Invoices Card, in layout-split",
+    "without upcoming: the AI credits Card beside the other limits Card, in layout-split; then the Invoices Card full width",
+    "last: the plan as a slim Card strip, buttons at the end",
+    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width each row stacks in the same order; below 30rem the plan buttons stack full width with Upgrade first"
   ],
   "tokens": [
     "text.fg",
@@ -119,16 +120,23 @@
     "grid.breakpoint.md",
     "status.successText",
     "icon.success",
-    "line.default"
+    "line.default",
+    "status.dangerText",
+    "icon.muted",
+    "font.mono",
+    "border.faint",
+    "fill.warning",
+    "border.strong"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
-      "the plan facts are a description list (price, next charge, payment method)",
-      "Upgrade and Manage payment are kit Buttons; Upgrade is the only solid primary, and only at or past warnAt (the UsageMeter's own Upgrade is off)",
-      "the invoices list is named with its count (Recent invoices, 4 of 12); each Download action is named with the invoice number",
-      "the next invoice is an InvoiceDocument whose Estimate badge says it can still change",
+      "the next invoice says it is an estimate (Badge Estimate, and the total is read as Estimated total); the breakdown is a description list, each bar named with its line and amount",
+      "the plan facts are a description list (plan and price, payment method, fit)",
+      "Upgrade and Manage payment are kit Buttons; Upgrade is the only solid primary, and only at or past warnAt",
+      "the invoices Table is named with its count (Recent invoices, 4 of 5); each Download icon button is named with the invoice number",
+      "the allowance Meter is named with used of limit and how far over; days over the pace say so in their bar names, not by colour alone",
       "the plan fit line has a check icon and words, not colour alone",
       "invoice status is a kit Badge with text, not colour alone",
       "no motion of its own"
@@ -137,7 +145,7 @@
   "doNot": [
     "Do not rebuild UsageBilling from local cards; import the block",
     "Do not add a second solid primary; Upgrade on the plan card is the one",
-    "Do not pass onUpgrade to the UsageMeter inside it",
+    "Do not add a second Upgrade or a View usage footer to the AI credits card; Upgrade is on the plan strip",
     "Do not use raw hex",
     "UsageBilling has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],

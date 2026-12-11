@@ -55,6 +55,11 @@ export interface CardProps extends Omit<ComponentPropsWithoutRef<"article">, Car
   icon?: KitIcon;
   /** A kit Badge right under the title, 4 below it, such as a connection status. */
   badge?: ReactNode;
+  /**
+   * Opt-in: the badge sits on the title's line, right after it, instead of under it. It wraps under
+   * the title when the line is too narrow. Default false: the badge stays under the title.
+   */
+  badgeInline?: boolean;
   /** Header row: short grey label, e.g. "Analytics". Your copy, not a heading. */
   eyebrow?: string;
   /** Header row: timestamp on the right, e.g. "12:04". Tabular numbers. */

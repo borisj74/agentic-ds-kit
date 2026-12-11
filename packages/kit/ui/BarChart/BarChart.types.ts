@@ -4,6 +4,18 @@ import type { AxisLabelFormatter, ChartDatum, ChartSeries } from "../shared/char
 
 export type BarChartOrientation = "vertical" | "horizontal";
 
+/** Opt-in dashed line across the plot at one value, like a daily pace or a budget. Same shape as LineChart's. */
+export interface BarChartReference {
+  value: number;
+  /** Read in the names of bars past the line, e.g. "Pace"; not drawn on the plot. Say what it means in `description`. */
+  label: string;
+  /**
+   * warning: bars over the line take the warning fill and the rest a neutral grey, so the days past
+   * a pace stand out. A datum's own `color` still wins. Single series only.
+   */
+  overTone?: "warning";
+}
+
 /** `ref`, `className` and other attributes land on the root `<figure>` (not the SVG). `title` is the chart heading. */
 export interface BarChartProps extends Omit<ComponentPropsWithoutRef<"figure">, ChartFrameOwnedKeys> {
   /** Kit Buttons in the chart header, before the Table toggle, like an icon-only Ask. */
@@ -25,6 +37,8 @@ export interface BarChartProps extends Omit<ComponentPropsWithoutRef<"figure">, 
   formatLabel?: AxisLabelFormatter;
   /** Bars grow from the zero line with a short stagger when they first appear. Off under reduced motion. Default false. */
   animate?: boolean;
+  /** Opt-in dashed line at `value`; the value axis widens to include it. Off by default. */
+  referenceLine?: BarChartReference;
   className?: string;
   ref?: Ref<HTMLElement>;
 }

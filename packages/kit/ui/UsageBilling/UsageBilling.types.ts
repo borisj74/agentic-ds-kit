@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import type { UsageListItem } from "../UsageList/UsageList.types";
 import type { UsageMeterProps } from "../UsageMeter/UsageMeter.types";
-import type { InvoiceDocumentProps } from "../InvoiceDocument/InvoiceDocument.types";
+import type { InvoiceDocumentProps, InvoiceLine } from "../InvoiceDocument/InvoiceDocument.types";
 
 /** The plan the account is on. Prices are pre-formatted: currency stays with the caller. */
 export interface UsageBillingPlan {
@@ -21,22 +21,48 @@ export interface UsageBillingPlan {
   fit?: string;
 }
 
-/** The main allowance, drawn by a kit UsageMeter (its own Upgrade stays off: the plan card has it). */
+/**
+ * The main allowance: a Card with the used figure, a kit Meter, the categories in one line and the
+ * daily bars (kit BarChart, dailyCap as a dashed pace line). Upgrade lives on the plan strip.
+ */
 export type UsageBillingAllowance = Pick<
   UsageMeterProps,
-  "title" | "used" | "limit" | "unit" | "categories" | "periodStart" | "resetLabel" | "daily" | "dailyLabels" | "dailyCap" | "warnAt" | "paceNote" | "overage"
->;
+  "used" | "limit" | "unit" | "categories" | "periodStart" | "resetLabel" | "daily" | "dailyLabels" | "dailyCap" | "warnAt" | "paceNote" | "overage"
+> & {
+  /** Card title. Default "AI credits". */
+  title?: string;
+};
 
-/** The next invoice, drawn by a kit InvoiceDocument with status "estimate" (no actions: it cannot be paid yet). */
+/** Breakdown bar tone: the plan in brand, overage in danger, anything else neutral. */
+export type UsageBillingLineTone = "brand" | "danger" | "neutral";
+
+/** An InvoiceDocument line, plus what its breakdown bar needs. */
+export interface UsageBillingUpcomingLine extends InvoiceLine {
+  /** The amount as a number, sizing the line's bar against the largest one. Without it the row has no bar. */
+  value?: number;
+  /** Bar tone. Default neutral. */
+  tone?: UsageBillingLineTone;
+}
+
+/**
+ * The next invoice as an estimate: the total, a breakdown with a bar per line and the forecast.
+ * The fields are InvoiceDocument's, so the same data opens the full invoice.
+ */
 export type UsageBillingUpcoming = Pick<
   InvoiceDocumentProps,
-  "number" | "to" | "from" | "issuedOn" | "period" | "lines" | "subtotal" | "taxLabel" | "tax" | "total" | "footnote"
->;
+  "number" | "to" | "from" | "issuedOn" | "period" | "subtotal" | "taxLabel" | "tax" | "total" | "footnote"
+> & {
+  lines: UsageBillingUpcomingLine[];
+  /** The tax as a number, so the tax row draws its neutral bar against the largest line. Without it, no tax bar. */
+  taxValue?: number;
+  /** Where the total is heading, e.g. "16,000 by 30 Nov · $240 overage · $1,130 total". Reads "At this pace, about: …". */
+  forecast?: string;
+};
 
 /** The same words as InvoiceDocument. `open` is kept as an alias of `issued` and also reads Issued. */
 export type UsageBillingInvoiceStatus = "paid" | "issued" | "open" | "overdue" | "void";
 
-/** A recent invoice: one ListView row with a Download action. */
+/** A recent invoice: one kit Table row with a Download action. */
 export interface UsageBillingInvoice {
   id: string;
   /** e.g. "INV-2026-0117". */
@@ -55,7 +81,7 @@ type UsageBillingOwnedKeys = "children" | "title";
 export interface UsageBillingProps extends Omit<ComponentPropsWithoutRef<"section">, UsageBillingOwnedKeys> {
   plan: UsageBillingPlan;
   allowance: UsageBillingAllowance;
-  /** The next invoice as an estimate, beside the other limits. */
+  /** The next invoice as an estimate, first, beside the main allowance. */
   upcoming?: UsageBillingUpcoming;
   /** The plan's other limits (seats, projects, storage …), as kit UsageList rows. */
   limits?: UsageListItem[];
@@ -63,13 +89,13 @@ export interface UsageBillingProps extends Omit<ComponentPropsWithoutRef<"sectio
   invoices?: UsageBillingInvoice[];
   /** How many invoices to list. Default 4. */
   invoiceLimit?: number;
-  /** The one solid primary: Upgrade on the plan card. Without it the button is not shown. */
+  /** The one solid primary: Upgrade on the plan strip. Without it the button is not shown. */
   onUpgrade?: () => void;
   onManagePayment?: () => void;
   onDownloadInvoice?: (invoiceId: string) => void;
-  /** All invoices (a header link on the invoices card). */
+  /** All invoices: "All {n} invoices" in the invoices card header. */
   onViewInvoices?: () => void;
-  /** The UsageMeter's View usage. */
+  /** View usage, a ghost button in the AI credits card header. */
   onViewUsage?: () => void;
   /** Block heading. Default "Usage & billing". */
   title?: string;

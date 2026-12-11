@@ -162,9 +162,16 @@
   white-space: nowrap;
 }
 
-.th:not(.numeric):not(.actions),
-.td:not(.numeric):not(.state):not(.actions) {
+/* compact joins the last :not() list so the selector keeps its old specificity and the stack
+   reset still wins below 480px. */
+.th:not(.numeric):not(.actions, .compact),
+.td:not(.numeric):not(.state):not(.actions, .compact) {
   min-width: var(--layout-metrics-min);
+}
+
+/* compact column (opt-in): fits its content, for a date or a status Badge in a narrow card. */
+.compact {
+  width: 1%;
 }
 
 .th {

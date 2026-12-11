@@ -36,6 +36,11 @@ function isNumeric(column: TableColumn): boolean {
   return column.numeric === true || column.align === "end";
 }
 
+/** compact (opt-in): the column drops the text-column minimum width and fits its content. */
+function isCompact(column: TableColumn): boolean {
+  return column.compact === true;
+}
+
 function isEmphasis(column: TableColumn, index: number): boolean {
   return column.emphasis === true || index === 0;
 }
@@ -171,7 +176,7 @@ export function Table({
           {columns.map((column, columnIndex) => (
             <td
               key={column.key}
-              className={classNames(styles.td, isNumeric(column) && styles.numeric)}
+              className={classNames(styles.td, isNumeric(column) && styles.numeric, isCompact(column) && styles.compact)}
             >
               <Skeleton
                 className={styles.bone}
@@ -215,6 +220,7 @@ export function Table({
                 className={classNames(
                   styles.td,
                   isNumeric(column) && styles.numeric,
+                  isCompact(column) && styles.compact,
                   isEmphasis(column, columnIndex) && styles.emphasis,
                   stack && columnIndex === 0 && styles.stackTitle,
                   stack && column.key === valueKey && styles.stackValue,
@@ -282,7 +288,7 @@ export function Table({
               <th
                 key={column.key}
                 scope="col"
-                className={classNames(styles.th, isNumeric(column) && styles.numeric)}
+                className={classNames(styles.th, isNumeric(column) && styles.numeric, isCompact(column) && styles.compact)}
                 aria-sort={
                   column.sortable
                     ? sort.key === column.key

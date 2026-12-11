@@ -1356,7 +1356,7 @@
   {
     "id": "usagebilling",
     "kind": "block",
-    "intent": "Block: plan usage and what it costs. The main allowance (UsageMeter) beside the plan card with Upgrade and Manage payment, then the next invoice as an estimate (InvoiceDocument) beside the other limits (UsageList), then recent invoices (ListView, a Download action per row). Upgrade is the solid primary only once the allowance reaches its warnAt.",
+    "intent": "Block: what the account will pay and why, bill first. The next invoice as an estimate (total, a breakdown with a kit Progress bar per line, the forecast) beside the main allowance (a Card with a kit Meter, the categories in one line and daily bars in a kit BarChart with the pace as a dashed reference line), then the other limits (UsageList) beside the invoices (kit Table with a status Badge and a Download icon per row), then the plan as a slim strip with Manage payment and Upgrade. Upgrade is the solid primary only once the allowance reaches its warnAt.",
     "group": "component",
     "path": "contracts/usagebilling.json",
     "status": "stable",
