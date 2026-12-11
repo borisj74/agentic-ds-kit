@@ -14478,7 +14478,7 @@
         "lines": {
           "type": "array",
           "required": true,
-          "note": "{ id, description, quantity, unitPrice, amount }[]; money pre-formatted."
+          "note": "{ id, description, quantity, unitPrice, amount, change? }[]; money pre-formatted. change \"removed\" strikes the line through on a danger-subtle row, \"added\" puts it on a success-subtle row; omit for a plain line."
         },
         "subtotal": {
           "type": "string",
@@ -14495,6 +14495,21 @@
         "total": {
           "type": "string",
           "required": true
+        },
+        "subtotalBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the subtotal before a proposed change, struck through before subtotal."
+        },
+        "taxBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the tax before a proposed change, struck through before tax."
+        },
+        "totalBefore": {
+          "type": "string",
+          "required": false,
+          "note": "Opt-in: the total before a proposed change, struck through beside the Total label; total stays the large figure."
         },
         "footnote": {
           "type": "string",

@@ -4,6 +4,9 @@ export type InvoiceKind = "invoice" | "creditNote";
 /** `estimate`: the next invoice before the period closes; it can still change and cannot be paid. */
 export type InvoiceStatus = "estimate" | "draft" | "issued" | "paid" | "overdue" | "void";
 
+/** A line marked up in a proposed adjustment: removed (struck through) or added. */
+export type InvoiceLineChange = "removed" | "added";
+
 export interface InvoiceLine {
   id: string;
   description: string;
@@ -12,6 +15,8 @@ export interface InvoiceLine {
   unitPrice: string;
   /** Pre-formatted line total, e.g. "$72.00". */
   amount: string;
+  /** Opt-in redline: removed lines are struck through on a danger-subtle row, added lines sit on a success-subtle row. Omit for a plain line. */
+  change?: InvoiceLineChange;
 }
 
 /** Native article attributes the kit sets itself (or replaces with its own prop). */
@@ -41,6 +46,12 @@ export interface InvoiceDocumentProps extends Omit<ComponentPropsWithoutRef<"art
   taxLabel?: string;
   tax?: string;
   total: string;
+  /** Opt-in: the subtotal before a proposed change, shown struck through before `subtotal`. */
+  subtotalBefore?: string;
+  /** Opt-in: the tax before a proposed change, shown struck through before `tax`. */
+  taxBefore?: string;
+  /** Opt-in: the total before a proposed change, shown struck through beside the Total label; `total` stays the large figure. */
+  totalBefore?: string;
   /** One line under the totals: paid on, overdue reminder, voided, what the credit note reduces. Its icon and colour follow the status. */
   footnote?: string;
   onDownload?: () => void;

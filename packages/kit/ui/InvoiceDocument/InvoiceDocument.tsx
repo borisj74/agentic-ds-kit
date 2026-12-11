@@ -15,7 +15,7 @@ import type { InvoiceDocumentProps, InvoiceStatus } from "./InvoiceDocument.type
 import styles from "./InvoiceDocument.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { InvoiceDocumentProps, InvoiceLine, InvoiceKind, InvoiceStatus } from "./InvoiceDocument.types";
+export type { InvoiceDocumentProps, InvoiceLine, InvoiceLineChange, InvoiceKind, InvoiceStatus } from "./InvoiceDocument.types";
 
 const STATUS: Record<InvoiceStatus, { tone: BadgeTone; label: string }> = {
   estimate: { tone: "neutral", label: "Estimate" },
@@ -53,6 +53,9 @@ export function InvoiceDocument({
   taxLabel = "Tax",
   tax,
   total,
+  subtotalBefore,
+  taxBefore,
+  totalBefore,
   footnote,
   onDownload,
   onSend,
@@ -196,8 +199,24 @@ export function InvoiceDocument({
               // Below 30rem the Qty and Unit cells leave the visual grid (they stay in the table for screen
               // readers) and this second line shows them under the description instead.
               description: (
-                <span className={styles.lineText}>
-                  {line.description}
+                <span
+                  className={cx(
+                    styles.lineText,
+                    line.change === "removed" && styles.lineRemoved,
+                    line.change === "added" && styles.lineAdded,
+                  )}
+                >
+                  {line.change ? (
+                    <span className={styles.lineLabel}>
+                      <span className={styles.sign} aria-hidden="true">
+                        {line.change === "removed" ? "−" : "+"}
+                      </span>
+                      <span className={styles.srOnly}>{line.change === "removed" ? "Removed: " : "Added: "}</span>
+                      {line.description}
+                    </span>
+                  ) : (
+                    line.description
+                  )}
                   <span className={cx(styles.mono, styles.muted, styles.lineQty)} aria-hidden="true">
                     {line.quantity} × {line.unitPrice}
                   </span>
@@ -211,17 +230,26 @@ export function InvoiceDocument({
           <dl className={styles.totals}>
             <div className={styles.totalRow}>
               <dt>Subtotal</dt>
-              <dd>{subtotal}</dd>
+              <dd>
+                <Change before={subtotalBefore} />
+                {subtotal}
+              </dd>
             </div>
             {tax ? (
               <div className={styles.totalRow}>
                 <dt>{taxLabel}</dt>
-                <dd>{tax}</dd>
+                <dd>
+                  <Change before={taxBefore} />
+                  {tax}
+                </dd>
               </div>
             ) : null}
             <div className={cx(styles.totalRow, styles.grand)}>
               <dt>{estimate ? "Estimated total" : "Total"}</dt>
-              <dd>{total}</dd>
+              <dd className={totalBefore ? styles.grandChange : undefined}>
+                <Change before={totalBefore} />
+                {total}
+              </dd>
             </div>
           </dl>
         </>
@@ -239,5 +267,17 @@ export function InvoiceDocument({
         </p>
       ) : null}
     </article>
+  );
+}
+
+/** A struck-through earlier value, read as "was …, now" so the order is clear without the strike. */
+function Change({ before }: { before?: string }) {
+  if (!before) return null;
+  return (
+    <>
+      <span className={styles.srOnly}>was </span>
+      <s className={styles.before}>{before}</s>
+      <span className={styles.srOnly}>, now </span>
+    </>
   );
 }
