@@ -9742,7 +9742,7 @@
     {
       "id": "avatar",
       "group": "component",
-      "intent": "Face or initials for a person (circle) or an organisation (square). Not a status chip and not a button.",
+      "intent": "Face or initials for a person (circle) or an organisation (square), or a Bot icon for an AI agent (kind=\"agent\"). Not a status chip and not a button.",
       "useWhen": [
         "Which mark: Avatar is a person or an organisation. Circle for people, square for organisations.",
         "user menus",
@@ -9822,6 +9822,15 @@
           ],
           "required": false,
           "note": "Fallback tint for initials; no effect while a photo shows. Left out, the tint is picked from the name (today's look). neutral bg-tray, info info-line, success success-line, warning caution-line, accent highlight-line, each with its matching -fg text. Use it to tell people apart in a list; it is not a status, so keep any status in words."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "person",
+            "agent"
+          ],
+          "default": "person",
+          "note": "agent: a Bot icon in the neutral (bg-tray) circle for an AI agent, e.g. on a WorkBoard card; no initials or photo, name stays the accessible name. person is today's look."
         }
       }
     },
@@ -10051,7 +10060,8 @@
         "human-in-the-loop gates in a chat, trail, or inbox",
         "a resolved decision should stay in the log as one line",
         "inside AgentMonitor, as variant=\"compact\" for the run's waiting state",
-        "compact inside AgentMonitor, with waitingSec, to say how long the agent has waited for the OK"
+        "compact inside AgentMonitor, with waitingSec, to say how long the agent has waited for the OK",
+        "inside a WorkBoard waiting card, as variant=\"callout\" (WorkBoard renders it from task.approval)"
       ],
       "doNotUseWhen": [
         "a generic yes/no that interrupts the page — AlertDialog",
@@ -10065,7 +10075,7 @@
         "Approve is the view's one solid primary; Deny stays outline neutral",
         "Do not use raw hex; risk colors come from status tokens",
         "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
-        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"",
+        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
         "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
       ],
       "props": {
@@ -10118,10 +10128,11 @@
           "type": "enum",
           "values": [
             "default",
-            "compact"
+            "compact",
+            "callout"
           ],
           "default": "default",
-          "note": "compact is for AgentMonitor's waiting state and RunDetail calls=\"inline\" (standalone over the run) only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title."
+          "note": "compact is for AgentMonitor's waiting state and RunDetail calls=\"inline\" (standalone over the run) only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title. callout is for WorkBoard waiting cards only: a caution box (caution-subtle ground, caution-line border) with the title, the command in mono without a \"$\" prompt, and small Deny (Esc) and solid Approve (Check icon, ⌘⏎). No risk Badge, facts or countdown (countdownSec is ignored); the risk is read to screen readers with the title. Keys work while focus is inside the box."
         },
         "waitingSec": {
           "type": "number",
@@ -14599,7 +14610,8 @@
         "Do not invent a local Kanban or BoardColumn",
         "Do not make moves drag-only; keep the keyboard path",
         "Do not encode status by colour alone",
-        "Do not use raw hex"
+        "Do not use raw hex",
+        "Do not put interactive content in meta; use body, which sits above the card's click area"
       ],
       "props": {
         "columns": {
@@ -14610,7 +14622,7 @@
         "cards": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, tags?, assignee?: { name, initials?, avatarSrc? }, dueOn? }[]"
+          "note": "{ id, title, tags?, assignee?: { name, initials?, avatarSrc?, tone?, kind? }, dueOn?, meta?, body?, tone? }[]. assignee tone and kind go to the Avatar (tone \"neutral\" for people, kind \"agent\" for an AI agent). meta is a line under the title (e.g. an agent status); body is an interactive slot (buttons, an ApprovalCard callout). A card with meta or body renders as an article whose title is the button that opens, drags and keyboard-moves it; a cover keeps the whole card clickable and the slot sits above it, so its buttons never nest in a button. Cards without them stay one button. tone \"danger\" draws a danger-line border; say the status in words in meta too."
         },
         "title": {
           "type": "string",
@@ -14645,6 +14657,15 @@
         "maxCardsPerColumn": {
           "type": "number",
           "required": false
+        },
+        "narrow": {
+          "type": "enum",
+          "values": [
+            "scroll",
+            "stack"
+          ],
+          "default": "scroll",
+          "note": "scroll: columns keep at least 14rem and scroll sideways inside the board. stack: the board is its own container and below 40rem (--grid-breakpoint-sm) the columns stack full width with no sideways scroll."
         },
         "emptyTitle": {
           "type": "string",
@@ -15897,11 +15918,12 @@
     {
       "id": "workboard",
       "group": "component",
-      "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread.",
+      "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread. Tasks an agent works are live cards: a status line, its step with a Progress bar, a failure with Retry, an ApprovalCard callout while it waits on you, a handoff, or its result.",
       "useWhen": [
         "a team's tasks by status, with the detail one click away",
         "change a task's status or assignee without leaving the board",
-        "discuss a task in place with replies"
+        "discuss a task in place with replies",
+        "agents and people share the work, and a person's OK or a retry should be one click away on the card"
       ],
       "doNotUseWhen": [
         "only the board — TaskBoard",
@@ -15913,7 +15935,8 @@
         "Do not make moves drag-only; TaskBoard's keyboard path stays",
         "Do not encode status by colour alone",
         "Do not use raw hex",
-        "Only one solid primary in the view: Comment in the open drawer"
+        "Solid primary: Approve in a waiting card's callout on the board, and Comment in the open drawer (a modal, its own view). Typically one card waits at a time; do not add other solid primaries",
+        "Do not hand-build agent status lines or approval boxes on cards; pass agent, approval and handoff"
       ],
       "props": {
         "columns": {
@@ -15924,7 +15947,7 @@
         "tasks": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, description?, tags?, assigneeId?, dueOn?, comments?: CommentThread comments }[]"
+          "note": "{ id, title, description?, tags?, assigneeId?, dueOn?, comments?: CommentThread comments, agent?, approval?, handoff? }[]. agent { name, status: running | waiting | failed | done, activity?, step?, of?, elapsed?, result? }: running shows activity and \"step of of\" in mono with a 4px Progress; failed shows activity as the reason and a danger border; done shows result in mono; the card's Avatar is the agent's Bot. approval { title, command, risk? } with agent.status waiting: an ApprovalCard callout in the card. handoff { from, to, note? }: a box with from → to and the note."
         },
         "people": {
           "type": "array",
@@ -15938,16 +15961,18 @@
         },
         "title": {
           "type": "string",
-          "default": "Work board"
+          "default": "Work board",
+          "note": "The h2, e.g. \"Billing Q4\". With agents on the board the lead under it reads \"8 tasks · 1 needs you · 1 failed · 4 agents on the board\" (zero counts left out); without, \"N tasks · X in Done\"."
         },
         "boardTitle": {
           "type": "string",
           "required": false,
-          "note": "TaskBoard's name, e.g. \"Billing Q4\". Default: title."
+          "note": "TaskBoard's name, e.g. \"This week\". Default: title."
         },
         "note": {
           "type": "string",
-          "required": false
+          "required": false,
+          "note": "Muted note after the board name. Leave it out on a real board."
         },
         "openTaskId": {
           "type": "string",
@@ -16007,7 +16032,23 @@
         },
         "onRetry": {
           "type": "function",
-          "required": false
+          "required": false,
+          "note": "() => void. Board-level: reload after error. Not a card's Retry (onRetryTask)."
+        },
+        "onApproveTask": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId) => void. A waiting card's Approve, or ⌘/Ctrl+Enter in its box."
+        },
+        "onDenyTask": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId) => void. A waiting card's Deny, or Escape in its box."
+        },
+        "onRetryTask": {
+          "type": "function",
+          "required": false,
+          "note": "(taskId) => void. A failed card's Retry (\"Retry from {step}\" when agent.step is set). Left out, no Retry shows."
         }
       }
     },
