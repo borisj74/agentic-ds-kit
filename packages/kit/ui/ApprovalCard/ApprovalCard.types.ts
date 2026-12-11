@@ -2,8 +2,11 @@ import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 
 export type ApprovalCardRisk = "low" | "medium" | "high";
 export type ApprovalCardStatus = "pending" | "approved" | "denied" | "expired";
-/** default: the standalone card. compact: the waiting row inside AgentMonitor only. */
-export type ApprovalCardVariant = "default" | "compact";
+/**
+ * default: the standalone card. compact: the waiting row inside AgentMonitor only. callout: the
+ * caution box inside a WorkBoard waiting card only.
+ */
+export type ApprovalCardVariant = "default" | "compact" | "callout";
 
 /** One line of a diff preview. */
 export interface ApprovalCardDiffLine {
@@ -61,6 +64,8 @@ export interface ApprovalCardProps extends Omit<ComponentPropsWithoutRef<"articl
    * default: risk Badge, heading, facts, preview and full-size buttons.
    * compact: inside AgentMonitor only — one "waiting" row with the title, one line of copy, the
    * preview and small right-aligned Deny and Approve; the risk is read to screen readers, not shown.
+   * callout: inside a WorkBoard waiting card only — a caution box with the title, the command in
+   * mono without a prompt, and small Deny (Esc) and Approve (Check, ⌘⏎). No countdown or facts.
    */
   variant?: ApprovalCardVariant;
   /**

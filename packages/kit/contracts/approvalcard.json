@@ -8,7 +8,8 @@
     "human-in-the-loop gates in a chat, trail, or inbox",
     "a resolved decision should stay in the log as one line",
     "inside AgentMonitor, as variant=\"compact\" for the run's waiting state",
-    "compact inside AgentMonitor, with waitingSec, to say how long the agent has waited for the OK"
+    "compact inside AgentMonitor, with waitingSec, to say how long the agent has waited for the OK",
+    "inside a WorkBoard waiting card, as variant=\"callout\" (WorkBoard renders it from task.approval)"
   ],
   "doNotUseWhen": [
     "a generic yes/no that interrupts the page — AlertDialog",
@@ -71,10 +72,11 @@
       "type": "enum",
       "values": [
         "default",
-        "compact"
+        "compact",
+        "callout"
       ],
       "default": "default",
-      "note": "compact is for AgentMonitor's waiting state and RunDetail calls=\"inline\" (standalone over the run) only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title."
+      "note": "compact is for AgentMonitor's waiting state and RunDetail calls=\"inline\" (standalone over the run) only: one row with the title (and the countdown when countdownSec is set), one line of description, the exact preview and small right-aligned Deny and Approve with their key chips (Esc, ⌘⏎). No risk Badge, heading or facts; the risk is read to screen readers with the title. callout is for WorkBoard waiting cards only: a caution box (caution-subtle ground, caution-line border) with the title, the command in mono without a \"$\" prompt, and small Deny (Esc) and solid Approve (Check icon, ⌘⏎). No risk Badge, facts or countdown (countdownSec is ignored); the risk is read to screen readers with the title. Keys work while focus is inside the box."
     },
     "waitingSec": {
       "type": "number",
@@ -153,7 +155,10 @@
     "motion.fast",
     "surface.card",
     "border.faint",
-    "shadow.xs"
+    "shadow.xs",
+    "caution.subtle",
+    "caution.line",
+    "radius.controlSm"
   ],
   "a11y": {
     "element": "article",
@@ -178,7 +183,7 @@
     "Approve is the view's one solid primary; Deny stays outline neutral",
     "Do not use raw hex; risk colors come from status tokens",
     "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
-    "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"",
+    "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
     "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
   ],
   "snippet": "<ApprovalCard title=\"Send a second reminder for INV-1842?\" description=\"Northwind owes $2,400.00, 18 days late.\" risk=\"medium\" facts={[{ label: \"Will do\", value: \"Email ap@northwind.com\" }, { label: \"Why medium\", value: \"Goes to the customer. Can't unsend.\" }]} action={{ kind: \"command\", command: \"dunning send --invoice INV-1842 --template overdue-2\", target: \"northwind / billing\" }} countdownSec={60} onApprove={approve} onDeny={deny} />"
