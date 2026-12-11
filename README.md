@@ -52,7 +52,7 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 
 <!-- catalog:counts -->
 - 154 components
-- 15 blocks
+- 16 blocks
 - 13 screens
 - 12 patterns
 
@@ -87,7 +87,7 @@ Blocks are larger kit components for a whole area of a screen (`"kind": "block"`
 <!-- catalog:blocks -->
 - **Agents** — AgentOverview, AgentSetup, AgentAccess, AgentSpend, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail
 - **Productivity** — WorkBoard, ActivityFeed
-- **Analytics** — KpiBoard
+- **Analytics** — KpiBoard, AskData
 - **Billing** — UsageBilling
 - **Social proof** — LogoStrip
 <!-- /catalog:blocks -->

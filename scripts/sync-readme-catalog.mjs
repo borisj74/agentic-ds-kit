@@ -71,7 +71,7 @@ export const CATEGORIES = {
 export const BLOCK_CATEGORIES = {
   Agents: ["AgentOverview", "AgentSetup", "AgentAccess", "AgentSpend", "RunDetail", "PlanReview", "ChangeReview", "EvalSuite", "FailureClusters", "AnomalyDetail"],
   Productivity: ["WorkBoard", "ActivityFeed"],
-  Analytics: ["KpiBoard"],
+  Analytics: ["KpiBoard", "AskData"],
   Billing: ["UsageBilling"],
   "Social proof": ["LogoStrip"],
 };
