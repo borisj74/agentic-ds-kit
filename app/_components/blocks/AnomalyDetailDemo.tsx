@@ -7,13 +7,16 @@ import {
   ANOMALY_ALTERNATIVES,
   ANOMALY_CAUSE,
   ANOMALY_CHART,
+  ANOMALY_DEADLINE,
   ANOMALY_EVIDENCE,
   ANOMALY_IMPACT,
+  ANOMALY_LEAD,
 } from "@/lib/blocks/anomaly-detail.sample";
 
 /**
  * AnomalyDetail with EU-West usage that stopped reaching billing. Review fix moves the anomaly to
  * Fixing and Not the cause dismisses it, so the actions go away as they would after a decision.
+ * Check now announces the check it would start.
  */
 export function AnomalyDetailDemo() {
   const [status, setStatus] = useState<AnomalyStatus>("open");
@@ -23,7 +26,8 @@ export function AnomalyDetailDemo() {
     <>
       <AnomalyDetail
         title="EU-West usage stopped reaching billing"
-        lead="Flagged by Usage watcher at 06:40 · 38 accounts · invoice run Thu 4 Dec"
+        lead={ANOMALY_LEAD}
+        deadline={ANOMALY_DEADLINE}
         agent="Usage watcher"
         status={status}
         severity="high"
@@ -39,6 +43,10 @@ export function AnomalyDetailDemo() {
         onRejectCause={() => {
           setStatus("dismissed");
           setNote("Cause rejected");
+        }}
+        onCheckAlternative={(id) => {
+          const row = ANOMALY_ALTERNATIVES.find((item) => item.id === id);
+          setNote(`Checking ${row ? row.label : id}`);
         }}
       />
       <p role="status" className={styles.srOnly}>

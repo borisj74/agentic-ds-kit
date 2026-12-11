@@ -16,6 +16,12 @@ export interface LineChartSeries extends ChartSeries {
    * and the point's name.
    */
   endTag?: boolean | string;
+  /**
+   * Plain text at the line's right end, outside the plot: the series label (in the series colour)
+   * over its last value. The plot narrows to make room; neighbouring labels move apart so they
+   * never overlap. Decorative (aria-hidden): the value stays in the table and the point's name.
+   */
+  endLabel?: boolean;
 }
 
 /** What a missing (non-finite) value in a series does: plot as 0 (default) or break the line there. */
@@ -60,7 +66,50 @@ export interface LineChartFillBetween {
   lower: number;
   /** Legend and table text, e.g. "Gain on prior". */
   label: string;
+  /** series (default) tints the band in the upper series' colour; caution tints it in the warning tone, for a gap that needs attention. */
+  tone?: "series" | "caution";
+  /** Text inside the band, centred on the stretch where it shows. Decorative: the label and gap stay in the table and point names. */
+  callout?: LineChartFillCallout;
 }
+
+/** Tone of one numbered step on a marker: brand for where things stand now, like the flag. */
+export type LineChartStepTone = "neutral" | "danger" | "brand";
+
+/** One numbered step on a marker, like 3 in danger for the moment errors start. */
+export interface LineChartMarkerStep {
+  /** The step number, matching a numbered list elsewhere on the page. */
+  n: number | string;
+  /** Default neutral. */
+  tone?: LineChartStepTone;
+}
+
+/**
+ * A key moment: a dotted vertical guide at one label index, with its numbered steps and a short
+ * label in a band above the plot, like "1 2 3 · Key rotated 22:54".
+ */
+export interface LineChartMarker {
+  /** Label index the guide stands on. */
+  index: number;
+  /** One or more step numbers, in order. */
+  steps: LineChartMarkerStep[];
+  /** Short text beside the numbers. Hidden below 40rem of chart width; the numbers stay. */
+  label?: string;
+}
+
+/** Text inside the fillBetween band, like the size of a gap. */
+export interface LineChartFillCallout {
+  /** Set large first, like "9,412". */
+  value?: string;
+  /** After the value, like "events held, not billed". */
+  text: string;
+  /** A second, quieter line, like "Since 23:00 · billing rejects the old key". Hidden when narrow. */
+  detail?: string;
+  /** Replaces text below 40rem of chart width, like "held, not billed". */
+  narrowText?: string;
+}
+
+/** Whether the legend shows: auto (with two or more series), none, or narrow (only when the chart is narrow, under the plot). */
+export type LineChartLegend = "auto" | "none" | "narrow";
 
 /** Where annotations go: `pins` (default) always draws stems and chips; `auto` lists them under the chart when it is narrow. */
 export type LineChartAnnotationLayout = "pins" | "auto";
@@ -147,6 +196,15 @@ export interface LineChartProps extends Omit<ComponentPropsWithoutRef<"figure">,
   annotations?: LineChartAnnotation[];
   /** `auto` lists the annotations under the plot (date, label, value) below 40rem of chart width and keeps only their rings. Default `pins`. */
   annotationLayout?: LineChartAnnotationLayout;
+  /**
+   * Numbered key moments: a dotted guide at each index and its step numbers and label in a band
+   * above the plot (the plot gives up that band's height). Read in that point's name. Not with stack.
+   */
+  markers?: LineChartMarker[];
+  /** auto (default): the legend shows with two or more series. none: no legend. narrow: only below 40rem of chart width, under the plot. */
+  legend?: LineChartLegend;
+  /** Draw gridlines and value labels only at these values, like [1000, 2000]; the value axis range is unchanged and the plot floor keeps its rule. */
+  gridValues?: number[];
   /** Lines draw in and area fills fade in after when the chart first appears. Off under reduced motion. Default false. */
   animate?: boolean;
   className?: string;

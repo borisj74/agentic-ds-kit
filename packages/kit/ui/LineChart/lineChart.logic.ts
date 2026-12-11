@@ -174,3 +174,42 @@ export function betweenPaths(
     clip: `${draw(lower)} L ${lowerLast.x} ${top} L ${lowerFirst.x} ${top} Z`,
   };
 }
+
+/**
+ * Spread label centres (px, top to bottom) so neighbours sit at least `gap` apart, keeping them
+ * inside `top`..`bottom` where they fit. Returns the new centres in the input order.
+ */
+export function spreadLabels(centres: number[], gap: number, top: number, bottom: number): number[] {
+  const order = centres.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < order.length; i += 1) {
+    order[i].y = Math.max(order[i].y, order[i - 1].y + gap);
+  }
+  // Pushed past the floor: shift the run back up, but never above the top.
+  const overflow = order.length ? order[order.length - 1].y - bottom : 0;
+  if (overflow > 0) {
+    for (let i = order.length - 1; i >= 0; i -= 1) {
+      const limit = i === order.length - 1 ? bottom : order[i + 1].y - gap;
+      order[i].y = Math.max(Math.min(order[i].y, limit), top);
+    }
+  }
+  const out = new Array<number>(centres.length);
+  order.forEach(({ y, index }) => {
+    out[index] = y;
+  });
+  return out;
+}
+
+/** First and last label index where `upper` runs above `lower`, or null when it never does. */
+export function gapRange(upper: (number | undefined)[], lower: (number | undefined)[], count: number): { from: number; to: number } | null {
+  let from = -1;
+  let to = -1;
+  for (let index = 0; index < count; index += 1) {
+    const a = upper[index];
+    const b = lower[index];
+    if (typeof a === "number" && typeof b === "number" && Number.isFinite(a) && Number.isFinite(b) && a > b) {
+      if (from < 0) from = index;
+      to = index;
+    }
+  }
+  return from < 0 ? null : { from, to };
+}

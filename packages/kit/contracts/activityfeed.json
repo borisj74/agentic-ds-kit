@@ -113,6 +113,20 @@
       "default": "feed",
       "note": "feed: Avatars tinted by kind (agent info, person neutral; the Agent Badge stays), Type and Person filters, Open and Reply, the status Badge with a tone icon (CircleCheck success, CircleX danger, Clock warning) at the end of the verb line and a mono time column at the row end. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left. digest: a handover with the feed's head and filters. Events with needsYou lead in a Needs you card, oldest first so the longest wait is read first (Avatar md, the sentence with its status Badge, the reason, one sm outline action that calls onOpen); the rest fold by actor in an Everything else card, one line each (Avatar sm, name · count · what they touched, a one-event fold's Badge, the latest mono time, an sm ghost chevron IconButton). The chevron opens the actor's full rows with a mono time margin, Reply and Open. Folds start closed. No day groups; times from an earlier day carry the weekday."
     },
+    "order": {
+      "type": "enum",
+      "values": [
+        "newest",
+        "oldest"
+      ],
+      "default": "newest",
+      "note": "variant=\"history\" only. oldest lists days and events oldest first, so one record reads as a story from its start. Same-time events keep their given order. Ignored by the other variants."
+    },
+    "numbered": {
+      "type": "boolean",
+      "default": false,
+      "note": "variant=\"history\" only. A step number in a 20px ring on the rail in place of the dot, 1 for the oldest shown event whatever the order, so the rows can match numbers elsewhere on the page (like LineChart markers). A danger or warning event's ring takes its tone; the latest event's ring is filled brand (action.primary), where things stand now. The screen-reader sentence starts \"Step 1.\". Ignored by the other variants."
+    },
     "statusChips": {
       "type": "array",
       "required": false,
@@ -194,7 +208,15 @@
     "fill.warning",
     "fill.success",
     "fill.info",
-    "radius.pill"
+    "radius.pill",
+    "action.primary",
+    "action.onPrimary",
+    "status.warningSubtle",
+    "status.warningBorder",
+    "status.warningText",
+    "status.dangerSubtle",
+    "status.dangerBorder",
+    "status.dangerText"
   ],
   "a11y": {
     "element": "section",

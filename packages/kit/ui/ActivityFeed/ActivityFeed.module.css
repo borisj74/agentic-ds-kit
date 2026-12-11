@@ -523,6 +523,50 @@
   background: var(--fill-warning);
 }
 
+/* numbered: a step number in a ring in place of the dot; the rail widens to hold it. */
+.rail:has(> .step) {
+  width: var(--space-5);
+}
+
+.step {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  /* Centred on the sentence's first line. */
+  margin-block-start: calc((var(--type-line-body-sm) - var(--space-5)) / 2);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-fg);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+  /* The ring is the line box, so the digit centres in it. */
+  line-height: 1;
+}
+
+.stepDanger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.stepWarning {
+  border-color: var(--status-warning-border);
+  background: var(--status-warning-subtle);
+  color: var(--status-warning-text);
+}
+
+/* The latest event: where things stand now, filled brand. */
+.stepLatest {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
 .railLine {
   flex: 1;
   width: var(--border-width-thin);

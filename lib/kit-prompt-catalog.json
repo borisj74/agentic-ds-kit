@@ -1913,7 +1913,7 @@
         "series": {
           "type": "array",
           "required": false,
-          "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name."
+          "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name. endLabel (true) writes plain text at the line's right end, outside the plot: the series label in the series colour over its last value; the plot narrows to make room and neighbouring labels move apart. Decorative (aria-hidden). Off by default."
         },
         "referenceLine": {
           "type": "object",
@@ -1952,7 +1952,7 @@
         "fillBetween": {
           "type": "object",
           "required": false,
-          "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower."
+          "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower. tone caution tints the band in the warning tone (status.warningSubtle) for a gap that needs attention; default series. callout sets text inside the band, centred on the stretch where it shows: value large, then text, then a quieter detail line; below 40rem of chart width narrowText replaces text and detail hides. Decorative (aria-hidden); the label and gap stay in the table and point names."
         },
         "annotations": {
           "type": "array",
@@ -1963,6 +1963,26 @@
           "type": "\"pins\" | \"auto\"",
           "default": "pins",
           "note": "auto: below 40rem of chart width (--grid-breakpoint-sm) the pins keep their rings and list under the plot as date · label · value, in axis order, instead of stems and chips."
+        },
+        "markers": {
+          "type": "array",
+          "required": false,
+          "note": "Numbered key moments, like \"1 2 3 · Key rotated 22:54\": a dotted vertical guide at each label index and, in a band above the plot (the plot gives up that band's height), its step numbers as small rings (danger tinted, brand filled for where things stand now) and the label. Near the plot's end the label goes before the numbers. Below 40rem of chart width the labels hide and the numbers stay. Decorative (aria-hidden); each marker's numbers and label join its point's accessible name and the table caption. Not with stack. Off by default."
+        },
+        "legend": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "none",
+            "narrow"
+          ],
+          "default": "auto",
+          "note": "auto: the legend shows with two or more series (or a strip or fillBetween), as before. none: no legend, for charts whose lines carry endLabel. narrow: the legend shows only below 40rem of chart width, under the plot."
+        },
+        "gridValues": {
+          "type": "number[]",
+          "required": false,
+          "note": "Draw gridlines and value labels only at these values, like [1000, 2000], for a quieter plot. The value axis range is unchanged; values outside it are skipped and the plot floor keeps a rule. Off by default (every nice tick)."
         },
         "title": {
           "type": "string",
@@ -16517,6 +16537,20 @@
           "default": "feed",
           "note": "feed: Avatars tinted by kind (agent info, person neutral; the Agent Badge stays), Type and Person filters, Open and Reply, the status Badge with a tone icon (CircleCheck success, CircleX danger, Clock warning) at the end of the verb line and a mono time column at the row end. history: one record's events on the rail Timeline and AgentTrail share (16px rail, 12px dot, 1px line), a time column when wide and the status word at the row end; no Avatars, filters or actions. agent: an agent's steps on that rail with an Avatar sm marker in place of the dot, a time column (space-10, mono) when wide, the sentence (struck when undone), a meta line and a reason; at the row end an sm outline Undo (Undo2) with a mono deadline (\"14:22 · 8 min left\", only until undo.until), or a soft Badge Undone (Undo2) or Final (Lock). No frame, no visible heading and no built-in filters: put it in a Card under the page's PageHeader and FilterBar. Marker rows show the time, a 12px dot in the marker's tone on the rail, a soft Badge with a Flag icon and the label, and a border-strong rule to the row end. onOpen adds an sm ghost Open to each step. filters, defaultFilters, onFiltersChange, onReply and the status chip props don't apply. With no now prop it re-renders once a minute (or at the nearest deadline) while an Undo shows, so the deadline counts down and Undo goes at until; the timer stops when no Undo is left. digest: a handover with the feed's head and filters. Events with needsYou lead in a Needs you card, oldest first so the longest wait is read first (Avatar md, the sentence with its status Badge, the reason, one sm outline action that calls onOpen); the rest fold by actor in an Everything else card, one line each (Avatar sm, name · count · what they touched, a one-event fold's Badge, the latest mono time, an sm ghost chevron IconButton). The chevron opens the actor's full rows with a mono time margin, Reply and Open. Folds start closed. No day groups; times from an earlier day carry the weekday."
         },
+        "order": {
+          "type": "enum",
+          "values": [
+            "newest",
+            "oldest"
+          ],
+          "default": "newest",
+          "note": "variant=\"history\" only. oldest lists days and events oldest first, so one record reads as a story from its start. Same-time events keep their given order. Ignored by the other variants."
+        },
+        "numbered": {
+          "type": "boolean",
+          "default": false,
+          "note": "variant=\"history\" only. A step number in a 20px ring on the rail in place of the dot, 1 for the oldest shown event whatever the order, so the rows can match numbers elsewhere on the page (like LineChart markers). A danger or warning event's ring takes its tone; the latest event's ring is filled brand (action.primary), where things stand now. The screen-reader sentence starts \"Step 1.\". Ignored by the other variants."
+        },
         "statusChips": {
           "type": "array",
           "required": false,
@@ -16802,7 +16836,7 @@
     {
       "id": "anomalydetail",
       "group": "component",
-      "intent": "Block: one flagged metric anomaly, read before acting. A header with the anomaly in words and its status (and severity) Badges; then a Card \"What happened\" with a LineChart and up to four plain impact Scorecards, the likely cause as a large warning InsightCard with its confidence in words and Review fix / Not the cause, and beside them the evidence (ActivityFeed history) and the causes checked and ruled out (ListView with a verdict Badge). Review fix (outline neutral) and Not the cause (ghost neutral) are md Buttons in the cause card footer; the page keeps its own one primary. Review fix hands off to PlanReview or ApprovalCard.",
+      "intent": "Block: one flagged metric anomaly, read as a case file before acting. A header with the anomaly in words, its status (and severity) Badges, the lead and one plain caution deadline; then a Card \"What happened\" with a LineChart (numbered key moments, the gap shaded) and up to four plain impact Scorecards; under it a Card \"What <agent> considered\" holding the likely cause as a warning InsightCard (confidence in words, the evidence it rests on by number, Review fix / Not the cause) above the causes ruled out or not checked yet (ListView with a verdict Badge and Check now); beside them the evidence, oldest first and numbered (ActivityFeed history). Review fix (outline neutral) and Not the cause (ghost neutral) are md Buttons in the cause footer; the page keeps its own one primary. Review fix hands off to PlanReview or ApprovalCard.",
       "useWhen": [
         "a watcher agent flags a business metric (payments, usage, refunds, tax) and a person reviews it before a fix runs",
         "show what happened, how much it matters and why the agent thinks it happened, on one record page",
@@ -16830,7 +16864,12 @@
         "lead": {
           "type": "string",
           "required": false,
-          "note": "Line under the title, e.g. \"Flagged by Usage watcher at 06:40 · 38 accounts\"."
+          "note": "Line under the title, e.g. \"Flagged by Usage watcher at 06:40 on Mon 1 Dec\"."
+        },
+        "deadline": {
+          "type": "object",
+          "required": false,
+          "note": "One caution line under the lead with a Clock icon: label set strong, then \" · \" and note, e.g. { label: \"The first queued events expire Sun 7 Dec at 22:54\", note: \"6 days left, nothing lost yet\" }. The one date that sets the pace; screen readers hear it after KitLabels anomalyDeadline. Left out, no line."
         },
         "status": {
           "type": "enum",
@@ -16856,7 +16895,7 @@
         "chart": {
           "type": "object",
           "required": true,
-          "note": "{ labels: string[], series: LineChartSeries[], description?, tooltipNote?, referenceLine? }, passed to a LineChart (variant line) in the What happened Card. Use a dashed series for what was expected or last period."
+          "note": "{ labels: string[], series: LineChartSeries[], description?, tooltipNote?, referenceLine?, markers?, fillBetween?, xBand?, annotations?, gridValues?, legend? }, passed to a LineChart (variant line) in the What happened Card. markers number the key moments to match the evidence (1 for the oldest); fillBetween with tone caution and a callout shades the gap, like events held, not billed; series endLabel with legend narrow labels the lines at their end instead of a legend on wide charts."
         },
         "impact": {
           "type": "array",
@@ -16866,22 +16905,22 @@
         "cause": {
           "type": "object",
           "required": false,
-          "note": "{ title, description?, confidence: \"low\" | \"medium\" | \"high\", confidenceNote?, source? }. A large warning InsightCard; confidence reads \"High confidence · 91%\" with confidenceNote. Left out, the block says the agent has no likely cause yet."
+          "note": "{ title, description?, confidence: \"low\" | \"medium\" | \"high\", confidenceNote?, source?, evidenceIds?: string[] }. A warning InsightCard at the top of the considered Card, tinted warning; confidence reads \"High confidence · 91%\" with confidenceNote. evidenceIds cite evidence events by their step number under the description (\"Backed by evidence 1 2 3\"), in the rail's tones; unknown ids are skipped. Left out, the block says the agent has no likely cause yet."
         },
         "evidence": {
           "type": "array",
           "required": false,
-          "note": "ActivityFeed events ({ id, type, actor, verb, object, at, detail?, status? }[]), shown as ActivityFeed variant history titled Evidence."
+          "note": "ActivityFeed events ({ id, type, actor, verb, object, at, detail?, status? }[]), shown as ActivityFeed variant history titled Evidence, oldest first and numbered (1 for the oldest; a danger event's number in danger, the latest filled brand), with the span from first to last event as its description."
         },
         "alternatives": {
           "type": "array",
           "required": false,
-          "note": "{ id, label, detail?, verdict: \"ruled-out\" | \"unverified\" }[]. A ListView titled Checked and ruled out, each row with its verdict as a Badge in words."
+          "note": "{ id, label, detail?, verdict: \"ruled-out\" | \"unverified\" }[]. Rows under the likely cause in the considered Card (a kit ListView named Checked and ruled out), each with its verdict as a Badge in words; ruled-out rows are muted. The Card's description counts them: \"1 likely · 3 ruled out · 1 not checked\"."
         },
         "agent": {
           "type": "string",
           "required": false,
-          "note": "Which agent flagged it, e.g. \"Usage watcher\". Joins the cause eyebrow: \"Likely cause · Usage watcher\"."
+          "note": "Which agent flagged it, e.g. \"Usage watcher\". Names the considered Card: \"What Usage watcher considered\"."
         },
         "onReviewFix": {
           "type": "function",
@@ -16891,7 +16930,12 @@
         "onRejectCause": {
           "type": "function",
           "required": false,
-          "note": "() => void. Not the cause on the cause card (outline). Open status with a cause only."
+          "note": "() => void. Not the cause on the cause card (ghost neutral md, before Review fix). Open status with a cause only."
+        },
+        "onCheckAlternative": {
+          "type": "function",
+          "required": false,
+          "note": "(id: string) => void. Check now: the ListView row action (outline sm) on each unverified alternative, named Check now + the cause. Open status only. Starts the check; the app updates the verdict."
         }
       }
     },
