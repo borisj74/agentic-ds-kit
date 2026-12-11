@@ -27,8 +27,11 @@ export interface UsageBillingPlan {
  */
 export type UsageBillingAllowance = Pick<
   UsageMeterProps,
-  "title" | "used" | "limit" | "unit" | "categories" | "periodStart" | "resetLabel" | "daily" | "dailyLabels" | "dailyCap" | "warnAt" | "paceNote" | "overage"
->;
+  "used" | "limit" | "unit" | "categories" | "periodStart" | "resetLabel" | "daily" | "dailyLabels" | "dailyCap" | "warnAt" | "paceNote" | "overage"
+> & {
+  /** Card title. Default "AI credits". */
+  title?: string;
+};
 
 /** Breakdown bar tone: the plan in brand, overage in danger, anything else neutral. */
 export type UsageBillingLineTone = "brand" | "danger" | "neutral";
@@ -50,6 +53,8 @@ export type UsageBillingUpcoming = Pick<
   "number" | "to" | "from" | "issuedOn" | "period" | "subtotal" | "taxLabel" | "tax" | "total" | "footnote"
 > & {
   lines: UsageBillingUpcomingLine[];
+  /** The tax as a number, so the tax row draws its neutral bar against the largest line. Without it, no tax bar. */
+  taxValue?: number;
   /** Where the total is heading, e.g. "16,000 by 30 Nov · $240 overage · $1,130 total". Reads "At this pace, about: …". */
   forecast?: string;
 };

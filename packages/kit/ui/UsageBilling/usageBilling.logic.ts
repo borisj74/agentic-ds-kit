@@ -71,26 +71,32 @@ export interface BreakdownRow {
   tone: UsageBillingLineTone;
 }
 
-/** The next invoice breakdown: each line with a bar sized against the largest `value`, then tax (no bar). */
-export function breakdownRows(upcoming: Pick<UsageBillingUpcoming, "lines" | "taxLabel" | "tax">): BreakdownRow[] {
-  const values = upcoming.lines.map((line) => line.value).filter((value): value is number => Number.isFinite(value) && (value as number) > 0);
+/** The next invoice breakdown: each line, then tax, with a bar sized against the largest `value` (or `taxValue`). */
+export function breakdownRows(upcoming: Pick<UsageBillingUpcoming, "lines" | "taxLabel" | "tax" | "taxValue">): BreakdownRow[] {
+  const isAmount = (value: number | undefined): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
+  const values = [...upcoming.lines.map((line) => line.value), upcoming.tax ? upcoming.taxValue : undefined].filter(isAmount);
   const max = values.length ? Math.max(...values) : 0;
+  const share = (value: number | undefined) =>
+    max > 0 && typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(100, (value / max) * 100)) : undefined;
   const rows: BreakdownRow[] = upcoming.lines.map((line) => ({
     id: line.id,
     label: line.description,
     amount: line.amount,
-    percent: max > 0 && Number.isFinite(line.value) ? Math.max(0, Math.min(100, ((line.value as number) / max) * 100)) : undefined,
+    percent: share(line.value),
     tone: line.tone ?? "neutral",
   }));
-  if (upcoming.tax) rows.push({ id: "tax", label: upcoming.taxLabel ?? "Tax", amount: upcoming.tax, tone: "neutral" });
+  if (upcoming.tax) rows.push({ id: "tax", label: upcoming.taxLabel ?? "Tax", amount: upcoming.tax, percent: share(upcoming.taxValue), tone: "neutral" });
   return rows;
 }
 
+/** The allowance card title when the caller gives none. */
+export const ALLOWANCE_TITLE = "AI credits";
+
 export const INVOICE_COLUMNS: TableColumn[] = [
   { key: "number", header: "Invoice", emphasis: true },
-  { key: "date", header: "Date" },
+  { key: "date", header: "Date", compact: true },
   { key: "amount", header: "Amount", numeric: true },
-  { key: "status", header: "Status" },
+  { key: "status", header: "Status", compact: true },
 ];
 
 /** The invoices shown: newest first, up to `limit`. */

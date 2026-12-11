@@ -36,12 +36,12 @@
     "allowance": {
       "type": "object",
       "required": true,
-      "note": "{ title, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? } (the UsageMeter fields). Drawn in the block: a Badge (\"1,240 over\", Near limit or % used), the used figure, a Meter, categories in one line, and daily bars with dailyCap as the dashed pace line: days over it take the warning fill and the note counts them."
+      "note": "{ title?, used, limit, unit?, categories?, periodStart?, resetLabel?, daily?, dailyLabels?, dailyCap?, warnAt?, paceNote?, overage? } (the UsageMeter fields; title defaults to \"AI credits\"). Drawn in the block: a Badge (\"1,240 over\", Near limit or % used), the used figure, a Meter, categories in one line, and daily bars with dailyCap as the dashed pace line: days over it take the warning fill and the note counts them."
     },
     "upcoming": {
       "type": "object",
       "required": false,
-      "note": "The next invoice: InvoiceDocument fields { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? } plus forecast?. Each line may add value? (number, sizes its bar against the largest line; no value, no bar) and tone? (\"brand\" | \"danger\" | \"neutral\", default neutral). Shown first with an Estimate badge: the total, \"On {issuedOn} · {number} · {footnote}\", the breakdown, then \"At this pace, about: {forecast}\"."
+      "note": "The next invoice: InvoiceDocument fields { number, to, from?, issuedOn, period?, lines, subtotal, taxLabel?, tax?, total, footnote? } plus taxValue? (number: the tax row draws its neutral bar; without it, no tax bar) and forecast?. Each line may add value? (number, sizes its bar against the largest line; no value, no bar) and tone? (\"brand\" | \"danger\" | \"neutral\", default neutral). Shown first with an Estimate badge: the total, \"On {issuedOn} · {number} · {footnote}\", the breakdown, then \"At this pace, about: {forecast}\"."
     },
     "limits": {
       "type": "array",
@@ -51,7 +51,7 @@
     "invoices": {
       "type": "array",
       "required": false,
-      "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first, as a kit Table (Invoice, Date, Amount, Status) that stacks below 480px. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
+      "note": "{ id, number, date, amount, status: \"paid\" | \"issued\" | \"overdue\" | \"void\" }[], newest first, as a kit Table (Invoice, Date, Amount, Status; Date and Status are compact columns so the table fits a half-width card) that stacks below 480px. Status words match InvoiceDocument; \"open\" is kept as an alias of \"issued\"."
     },
     "invoiceLimit": {
       "type": "number",

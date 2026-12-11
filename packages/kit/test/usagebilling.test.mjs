@@ -95,6 +95,7 @@ const upcoming = {
   subtotal: "$751.60",
   taxLabel: "VAT 20%",
   tax: "$150.32",
+  taxValue: 150.32,
   total: "$901.92",
   footnote: "changes with usage until 30 Nov",
   forecast: "16,000 by 30 Nov · $240 overage · $1,130 total",
@@ -123,7 +124,7 @@ describe("UsageBilling logic", () => {
     assert.equal(logic.dailyNote([], 333), undefined);
   });
 
-  test("the next invoice line and breakdown: bars sized by value, tone kept, tax last with no bar", () => {
+  test("the next invoice line and breakdown: bars sized by value, tone kept, tax last with its own bar", () => {
     assert.equal(logic.nextInvoiceLine(upcoming), "On 1 Dec · INV-1886 · changes with usage until 30 Nov");
     const rows = logic.breakdownRows(upcoming);
     assert.deepEqual(rows.map((r) => r.id), ["plan", "overage", "note", "tax"]);
@@ -132,7 +133,11 @@ describe("UsageBilling logic", () => {
     assert.deepEqual(rows.map((r) => r.tone), ["brand", "danger", "neutral", "neutral"]);
     assert.equal(rows[2].percent, undefined, "no value, no bar");
     assert.equal(rows[3].label, "VAT 20%");
-    assert.equal(rows[3].percent, undefined);
+    assert.ok(Math.abs(rows[3].percent - (150.32 / 702) * 100) < 1e-9, "taxValue draws the tax bar");
+    assert.deepEqual(logic.breakdownRows({ ...upcoming, taxValue: undefined }).map((r) => r.percent).slice(3), [undefined], "no taxValue, no tax bar");
+    const taxLargest = logic.breakdownRows({ ...upcoming, taxValue: 1404 });
+    assert.equal(taxLargest[3].percent, 100);
+    assert.equal(taxLargest[0].percent, 50, "bars scale against the largest of lines and tax");
   });
 
   test("upgrade label names the next plan", () => {
@@ -211,6 +216,19 @@ describe("UsageBilling rendered", () => {
     assert.deepEqual(table.props.columns.map((c) => c.header), ["Invoice", "Date", "Amount", "Status"]);
     const html = render({ invoices: [{ ...invoices[0], status: "issued" }, invoices[0]] });
     assert.equal(html.match(/>Issued</g)?.length, 2);
+  });
+
+  test("allowance.title is used when given and defaults to AI credits", () => {
+    assert.ok(render({ allowance: { ...allowance, title: "Agent minutes" } }).includes("Agent minutes"));
+    const untitled = { ...allowance };
+    delete untitled.title;
+    const html = render({ allowance: untitled });
+    assert.match(html, />AI credits</);
+  });
+
+  test("invoice Date and Status are compact columns so the table fits a half-width card", () => {
+    const table = findAll(tree({}), Table)[0];
+    assert.deepEqual(table.props.columns.filter((c) => c.compact).map((c) => c.key), ["date", "status"]);
   });
 
   test("plan.fit is a line with words", () => {

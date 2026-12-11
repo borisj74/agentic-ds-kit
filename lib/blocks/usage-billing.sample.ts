@@ -50,6 +50,7 @@ export const USAGE_UPCOMING: UsageBillingUpcoming = {
   subtotal: "$751.60",
   taxLabel: "VAT 20%",
   tax: "$150.32",
+  taxValue: 150.32,
   total: "$901.92",
   footnote: "changes with usage until 30 Nov",
   forecast: "16,000 by 30 Nov · $240 overage · $1,130 total",

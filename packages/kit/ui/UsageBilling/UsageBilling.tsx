@@ -16,6 +16,7 @@ import { UsageList } from "../UsageList";
 import { USAGE_WARN_AT } from "../UsageMeter/UsageMeter";
 import { cx } from "../shared/cx";
 import {
+  ALLOWANCE_TITLE,
   INVOICE_COLUMNS,
   INVOICE_STATUS,
   allowanceBadge,
@@ -118,15 +119,16 @@ export function UsageBilling(props: UsageBillingProps) {
   const over = Math.max(0, allowance.used - allowance.limit);
   const badge = allowanceBadge(allowance.used, allowance.limit, warnAt);
   const unit = allowance.unit ?? "";
+  const allowanceTitle = allowance.title || ALLOWANCE_TITLE;
   const meterLabel = over
-    ? `${allowance.title}: ${num(allowance.used)} of ${num(allowance.limit)} ${unit}, ${num(over)} over the limit${allowance.overage ? `, ${allowance.overage.amount} overage so far` : ""}`
-    : `${allowance.title}: ${num(allowance.used)} of ${num(allowance.limit)} ${unit}`;
+    ? `${allowanceTitle}: ${num(allowance.used)} of ${num(allowance.limit)} ${unit}, ${num(over)} over the limit${allowance.overage ? `, ${allowance.overage.amount} overage so far` : ""}`
+    : `${allowanceTitle}: ${num(allowance.used)} of ${num(allowance.limit)} ${unit}`;
   const daily = allowance.daily ?? [];
   const dailyLabels = allowance.dailyLabels ?? daily.map((_, index) => String(index + 1));
   const categories = allowance.categories ?? [];
   const allowanceCard = (
     <Card
-      title={allowance.title}
+      title={allowanceTitle}
       badge={
         <Badge tone={badge.tone} size="sm">
           {badge.label}
