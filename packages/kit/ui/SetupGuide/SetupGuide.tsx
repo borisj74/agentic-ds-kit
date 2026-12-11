@@ -38,6 +38,8 @@ export function SetupGuide({
   onUndoSkip,
   onComplete,
   completeLabel = "Go to dashboard",
+  keepListOnComplete = false,
+  completeNote,
   onDismiss,
   skippedNote = "Skipped tasks don’t count toward progress; undo any time.",
   emptyTitle = "Nothing to set up",
@@ -154,7 +156,7 @@ export function SetupGuide({
                 ) : undefined
               }
             />
-          ) : complete ? (
+          ) : complete && !keepListOnComplete ? (
             <div className={styles.complete} role="status">
               <CircleCheck size={20} strokeWidth={ICON_STROKE} aria-hidden="true" className={styles.completeIcon} />
               <p className={styles.completeTitle}>You’re all set</p>
@@ -182,6 +184,16 @@ export function SetupGuide({
                 ))}
               </ol>
               {skipped && skippedNote ? <p className={styles.note}>{skippedNote}</p> : null}
+              {complete && (onComplete || completeNote) ? (
+                <div className={styles.completeFooter}>
+                  {onComplete ? (
+                    <Button size="md" block iconStart="ArrowRight" onClick={onComplete}>
+                      {completeLabel}
+                    </Button>
+                  ) : null}
+                  {completeNote ? <p className={styles.completeNote}>{completeNote}</p> : null}
+                </div>
+              ) : null}
             </>
           )}
         </>

@@ -118,6 +118,32 @@ describe("SetupGuide render", () => {
   });
 });
 
+describe("SetupGuide keepListOnComplete", () => {
+  const allDone = tasks.map((task) => ({ ...task, status: "done", integrations: undefined }));
+
+  test("default: a complete guide swaps the list for the all-set panel", () => {
+    const text = html("SetupGuide", { title: "Set up billing", tasks: allDone, onComplete() {}, completeNote: "Ignored" });
+    assert.ok(text.includes("You’re all set"));
+    assert.ok(!text.includes("<ol"));
+    assert.ok(!text.includes("Ignored"));
+  });
+
+  test("keepListOnComplete keeps every done row, then the complete action and its note", () => {
+    const text = html("SetupGuide", {
+      title: "Before it goes live",
+      tasks: allDone,
+      keepListOnComplete: true,
+      completeLabel: "Turn on agent",
+      completeNote: "You can pause it any time from Agents.",
+      onComplete() {},
+    });
+    assert.ok(!text.includes("You’re all set"));
+    assert.equal(count(text, />Done</g), allDone.length);
+    assert.ok(text.indexOf("</ol>") < text.indexOf("Turn on agent"));
+    assert.ok(text.indexOf("Turn on agent") < text.indexOf("You can pause it any time from Agents."));
+  });
+});
+
 describe("IntegrationPicker", () => {
   test("logic: filter by Connected, status words, drawer state", () => {
     assert.deepEqual(pickerLogic.filterItems(apps, pickerLogic.CONNECTED_CATEGORY, "").map((a) => a.id), ["ledger"]);

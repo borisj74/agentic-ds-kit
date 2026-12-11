@@ -39,6 +39,10 @@ export interface SetupGuideProps extends Omit<ComponentPropsWithoutRef<"section"
   /** Go to dashboard, the one solid primary once every task is done or skipped. */
   onComplete?: () => void;
   completeLabel?: string;
+  /** Keep the task list visible once every task is done or skipped; onComplete then sits under it as a full-width primary. Default false. */
+  keepListOnComplete?: boolean;
+  /** One line under the complete action, e.g. "You can pause it any time from Agents." Shown only with keepListOnComplete. */
+  completeNote?: string;
   /** Dismiss the guide (ghost Button in the header). */
   onDismiss?: () => void;
   /** Note under the list, e.g. "Skipped tasks don't count toward progress; undo any time." Shown when a task is skipped. */
