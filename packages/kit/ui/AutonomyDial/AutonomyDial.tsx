@@ -37,6 +37,7 @@ export function AutonomyDial({
   savedAt,
   size = "md",
   surface = "card",
+  layout = "default",
   className,
   ref,
   ...rest
@@ -65,6 +66,32 @@ export function AutonomyDial({
   ) : null;
   // A lock reason stands alone on the meta line; Default joins Saved or Saving.
   const showDefault = isDefault && !(disabled && disabledReason && !saving);
+  const compact = layout === "compact";
+
+  if (compact) {
+    return (
+      <section {...rest} {...nisthaAttr("autonomydial", rest)} ref={ref} className={cx(styles.dial, styles[size], styles.flush, styles.compact, className)} aria-labelledby={labelId}>
+        <h3 id={labelId} className={styles.srOnly}>
+          {label}
+        </h3>
+        <SegmentedControl
+          className={styles.control}
+          size={size}
+          ariaLabel={label}
+          value={current?.id}
+          disabled={disabled}
+          describedBy={descriptionId}
+          onChange={(next) => onValueChange?.(next)}
+          items={options.map((option) => ({ value: option.id, label: option.label, icon: option.id === current?.id ? "Check" : undefined }))}
+        />
+        {current ? (
+          <p id={descriptionId} key={current.id} className={cx(styles.promise, styles.compactDescription)} aria-live="polite">
+            {current.description}
+          </p>
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <section {...rest} {...nisthaAttr("autonomydial", rest)} ref={ref} className={cx(styles.dial, styles[size], surface === "flush" && styles.flush, className)} aria-labelledby={labelId}>

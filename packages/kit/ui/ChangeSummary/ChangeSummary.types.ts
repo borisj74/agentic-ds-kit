@@ -47,5 +47,13 @@ export interface ChangeSummaryProps extends Omit<ComponentPropsWithoutRef<"secti
   loading?: boolean;
   error?: string;
   onRetry?: () => void;
+  /**
+   * "list" (default): the card with one row per metric. "strip" (opt-in): no frame, for a band inside
+   * another card (AgentPlan band): the title and period lead, then the metrics side by side (2 per row
+   * under 40rem of its width), each its label, before → after and the Delta. No sentiment words on screen;
+   * the Delta's tone still follows sentiment and the spoken line keeps the word. groupBy and the footer
+   * actions apply to the list only.
+   */
+  layout?: "list" | "strip";
   ref?: Ref<HTMLElement>;
 }

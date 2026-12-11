@@ -194,3 +194,104 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* layout="strip" (opt-in): no frame, for a band inside another card. The title and period lead, then
+   the metrics share the row as equal figures. Its own container, so it wraps by its width. */
+.strip {
+  container: changesummary / inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.stripLead {
+  display: flex;
+  flex: 0 0 calc(var(--space-16) * 3 + var(--space-4));
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.stripTitle {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.stripList {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripItem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.stripLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.stripValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.stripFigure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  white-space: nowrap;
+}
+
+.stripArrow {
+  flex-shrink: 0;
+  color: var(--text-fg-subtle);
+}
+
+.stripEmpty {
+  flex: 1 1 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+/* Under 40rem of its width (--grid-breakpoint-sm; container queries cannot read var()): the lead takes
+   its own row on top, then two figures per row. A container query styles only what is inside the strip,
+   so the strip wraps its children rather than changing its own direction. */
+@container changesummary (width < 40rem) {
+  .stripLead,
+  .stripList {
+    flex-basis: 100%;
+  }
+
+  .stripItem {
+    flex: 0 0 calc((100% - var(--space-4)) / 2);
+  }
+}

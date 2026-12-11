@@ -40,6 +40,7 @@ export function ChangeSummary({
   loading = false,
   error,
   onRetry,
+  layout = "list",
   className,
   ref,
   ...rest
@@ -50,6 +51,40 @@ export function ChangeSummary({
   const ready = !loading && !error;
   const showPeriod = Boolean(period) && ready && (hasItems || Boolean(summary));
   const showActions = ready && (hasItems || Boolean(summary)) && (onViewAll || onAsk);
+
+  if (layout === "strip") {
+    return (
+      <section {...rest} {...nisthaAttr("changesummary", rest)} ref={ref} className={cx(styles.strip, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
+        <header className={styles.stripLead}>
+          <h3 id={titleId} className={styles.stripTitle}>
+            {title}
+          </h3>
+          {showPeriod ? <span className={styles.period}>{period}</span> : null}
+        </header>
+        {loading ? (
+          <div className={styles.stripList}>
+            {[0, 1, 2, 3].map((cell) => (
+              <div key={cell} className={styles.stripItem}>
+                <Skeleton width="60%" size="sm" />
+                <Skeleton width="45%" size="sm" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={onRetry} size="sm" />
+        ) : !hasItems ? (
+          <p className={styles.stripEmpty}>{summary ?? emptyDescription}</p>
+        ) : (
+          <ul className={styles.stripList} aria-labelledby={titleId}>
+            {items.map((item) => (
+              <StripItem key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  }
+
   return (
     <section {...rest} {...nisthaAttr("changesummary", rest)} ref={ref} className={cx(styles.card, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
       <header className={styles.header}>
@@ -129,10 +164,36 @@ export function ChangeSummary({
   );
 }
 
-function Row({ item }: { item: ChangeItem }) {
+function spokenLine(item: ChangeItem) {
   const sentiment = item.sentiment ?? "neutral";
   const why = item.why ? ` ${item.why}.` : "";
-  const spoken = `${item.label} ${DIRECTION_WORD[item.direction]} ${item.delta}, ${sentiment}. ${item.before} to ${item.after}.${why}`;
+  return `${item.label} ${DIRECTION_WORD[item.direction]} ${item.delta}, ${sentiment}. ${item.before} to ${item.after}.${why}`;
+}
+
+/** layout="strip": one metric as a figure. The words stay in the spoken line; on screen the Delta's tone carries sentiment. */
+function StripItem({ item }: { item: ChangeItem }) {
+  const sentiment = item.sentiment ?? "neutral";
+  return (
+    <li className={styles.stripItem}>
+      <span className={styles.srOnly}>{spokenLine(item)}</span>
+      <span className={styles.stripLabel} aria-hidden="true">
+        {item.label}
+      </span>
+      <span className={styles.stripValues} aria-hidden="true">
+        <span className={styles.stripFigure}>
+          {item.before}
+          <ArrowRight size={14} strokeWidth={ICON_STROKE} className={styles.stripArrow} />
+          {item.after}
+        </span>
+        <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+      </span>
+    </li>
+  );
+}
+
+function Row({ item }: { item: ChangeItem }) {
+  const sentiment = item.sentiment ?? "neutral";
+  const spoken = spokenLine(item);
   return (
     <li className={styles.row}>
       <span className={styles.srOnly}>{spoken}</span>

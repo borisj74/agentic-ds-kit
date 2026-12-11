@@ -81,6 +81,15 @@
       ],
       "default": "card",
       "note": "card has its own frame. flush drops the border, background and padding, for use inside another framed container (Collapsible, Card)."
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "default",
+        "compact"
+      ],
+      "default": "default",
+      "note": "Opt-in compact for a card header (AgentPlan headerEnd): no visible label (it stays the accessible name), applies-to, end labels or meta line; the stops in one row with a Check icon on the active stop and the description as one caption line under them. It has no container of its own and stacks one stop per row when the nearest container is under 40rem. Saving, savedAt and disabledReason show only in the default layout."
     }
   },
   "passthrough": {
@@ -113,7 +122,8 @@
       "the promise is aria-live polite",
       "end labels are aria-hidden",
       "no primary Button; the control saves on change",
-      "motion is opacity and transform, off under prefers-reduced-motion"
+      "motion is opacity and transform, off under prefers-reduced-motion",
+      "layout=\"compact\": the section stays labelled by a visually hidden h3 with the label; the active stop's Check icon is aria-hidden, the radio's checked state carries it"
     ]
   },
   "doNot": [

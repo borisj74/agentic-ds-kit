@@ -52,7 +52,7 @@
     "agent": {
       "type": "string",
       "required": false,
-      "note": "Who proposed it, e.g. \"Backend agent\". Lead line and AutonomyDial appliesTo."
+      "note": "Who proposed it, e.g. \"Backend agent\". Lead line."
     },
     "target": {
       "type": "string",
@@ -62,7 +62,7 @@
     "changes": {
       "type": "array",
       "required": false,
-      "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]."
+      "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]. Shown as a strip of figures in the plan card; up to four read best."
     },
     "changesTitle": {
       "type": "string",
@@ -95,7 +95,7 @@
     "stickyDecision": {
       "type": "boolean",
       "default": false,
-      "note": "Pins the decision row (\"Your decision\", the hint and the buttons) to the bottom of the scroll area on the card surface (the kit canvas background), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
+      "note": "Pins the plan card's footer (the hint and the buttons) to the bottom of the scroll area on the card surface (AgentPlan stickyFooter), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
     },
     "decision": {
       "type": "enum",
@@ -141,38 +141,34 @@
     "rest": "section"
   },
   "layout": [
-    "the plan beside a stack of ChangeSummary over AutonomyDial in layout-split--primary; the decision row under both",
-    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width it is one column, and below 40rem the decision buttons take the full row"
+    "one AgentPlan card under the block's h2 and lead: the compact AutonomyDial in the card header beside the title (AgentPlan headerEnd), What the plan changes as a ChangeSummary strip under the header (AgentPlan band), each step with a lane (Runs alone or Waits for you at the chosen stop), and the decision in the card footer after Add step (AgentPlan footer): the hint and key hint, then Reject, Request changes and Approve plan",
+    "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the stops stack under the title, the figures go two per row, each lane drops under its why line, Add step sits under the steps, and the decision buttons take the full width with Approve plan first"
   ],
   "tokens": [
     "text.fg",
     "text.fgMuted",
-    "border.divider",
     "type.size.uiLg",
     "type.size.bodySm",
-    "type.weight.label",
     "type.weight.heading",
     "type.tracking.heading",
     "type.family.heading",
-    "layout.gutter.md",
     "space.1",
-    "space.2",
     "space.3",
-    "grid.breakpoint.md",
     "grid.breakpoint.sm",
-    "surface.card",
-    "space.4"
+    "space.4",
+    "space.px"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
-      "the decision is a section labelled by its h3 \"Your decision\"; Approve plan is described by the line that says how many stops wait for your OK at the chosen autonomy",
+      "the decision is a section labelled by a visually hidden h3 \"Your decision\" in the plan card footer; Approve plan is described by the line that names the steps that wait for your OK at the chosen autonomy (e.g. \"Runs 6 steps, stops once for your OK at step 2\")",
       "⌘/Ctrl+Enter approves and Escape rejects while focus is in the block; text fields keep both keys; Approve plan and Reject carry aria-keyshortcuts; the key hint line is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "the note is a kit Field + Textarea labelled \"What should change?\"; it takes focus when opened, Escape cancels and returns focus to Request changes, ⌘/Ctrl+Enter sends",
       "the outcome is a kit Alert (status, or alert when rejected)",
       "with stickyDecision the decision row stays in reading order at the end of the block; only its position is pinned",
-      "the steps, their Edit / Remove buttons and the autonomy radio group are AgentPlan's and AutonomyDial's own controls",
+      "the steps, their lanes, Edit / Remove buttons and the autonomy radio group are AgentPlan's and AutonomyDial's own controls; each lane is a word, and the dial keeps \"Autonomy\" as its accessible name",
+      "below 40rem the buttons show Approve plan first by layout only; their reading and focus order stays Reject, Request changes, Approve plan",
       "no motion of its own"
     ]
   },
@@ -184,7 +180,9 @@
     "Do not reorder steps with drag only; pass reorderable",
     "Do not pin the decision row with your own CSS on the block's parts; pass stickyDecision",
     "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
-    "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
+    "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place",
+    "Do not place the plan, the changes and the dial as separate cards; PlanReview is one plan card",
+    "Do not add an Approval badge or a second waits marker on steps; the lane names them"
   ],
   "snippet": "<PlanReview planTitle=\"Add rate limiting to the public API\" agent=\"Backend agent\" target=\"acme/api\" steps={steps} onStepsChange={setSteps} changes={changes} onApprove={({ autonomy, steps }) => run(autonomy, steps)} onRequestChanges={sendBack} onReject={reject} />"
 }

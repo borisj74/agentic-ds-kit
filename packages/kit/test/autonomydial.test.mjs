@@ -111,3 +111,23 @@ describe("AutonomyDial", () => {
     assert.ok(flush.includes(">Check-in level<"));
   });
 });
+
+describe("AutonomyDial layout=compact", () => {
+  test("drops the visible label, ends and meta; keeps the name and the description", () => {
+    const html = render({ layout: "compact", appliesTo: "Backend agent · acme/api", savedAt: "14:01" });
+    assert.ok(!html.includes("More oversight"));
+    assert.ok(!html.includes("More autonomy"));
+    assert.ok(!html.includes("Backend agent · acme/api"));
+    assert.ok(!html.includes("Saved 14:01"));
+    assert.ok(!html.includes(">Default<"));
+    assert.match(html, /<section[^>]*aria-labelledby="([^"]+)"[^>]*><h3 id="\1"[^>]*>Autonomy<\/h3>/);
+    assert.ok(html.includes(AUTONOMY_STOPS[1].description));
+  });
+
+  test("only the active stop carries an icon", () => {
+    const html = render({ layout: "compact", value: "tell" });
+    assert.equal((html.match(/<svg/g) ?? []).length, 1);
+    const def = render({ value: "tell" });
+    assert.ok(def.includes("More oversight"));
+  });
+});

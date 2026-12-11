@@ -208,3 +208,51 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* layout="compact" (opt-in): the stops and one caption line, for a card header. No container of its own,
+   so it sizes to its content in a flex row; it stacks by the nearest container's width instead. */
+.compact {
+  container-type: normal;
+  gap: var(--space-1);
+  align-items: flex-end;
+}
+
+.compactDescription {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  text-align: end;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Under 40rem of the nearest container (--grid-breakpoint-sm; container queries cannot read var()):
+   one stop per row, full width, the Check icon marking the active stop. */
+@container (width < 40rem) {
+  .compact {
+    align-items: stretch;
+  }
+
+  .compact .control {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .compact .control > * {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .compactDescription {
+    text-align: start;
+  }
+}

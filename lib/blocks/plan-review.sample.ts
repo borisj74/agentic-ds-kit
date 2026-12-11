@@ -10,6 +10,7 @@ export const PLAN_REVIEW_STEPS: AgentPlanStep[] = [
     tool: "read_file",
     target: "src/app.ts, src/routes/*.ts",
     note: "List every route under /v1 and which ones take an API key.",
+    why: "List every route under /v1 and which ones take an API key.",
   },
   {
     id: "store",
@@ -17,6 +18,7 @@ export const PLAN_REVIEW_STEPS: AgentPlanStep[] = [
     tool: "bash",
     target: "npm i rate-limit-redis@4",
     note: "Use the existing REDIS_URL; no new service.",
+    why: "Uses the existing REDIS_URL; no new service.",
     needsApproval: true,
   },
   {
@@ -25,6 +27,7 @@ export const PLAN_REVIEW_STEPS: AgentPlanStep[] = [
     tool: "edit_file",
     target: "src/middleware/rateLimit.ts",
     note: "100 requests a minute per API key, 20 per IP without a key. Answer 429 with Retry-After.",
+    why: "100 requests a minute per API key, 20 per IP without a key. Answers 429 with Retry-After.",
   },
   {
     id: "wire",
@@ -32,25 +35,27 @@ export const PLAN_REVIEW_STEPS: AgentPlanStep[] = [
     tool: "edit_file",
     target: "src/app.ts",
     note: "Skip /v1/health so uptime checks never hit the limit.",
+    why: "Skips /v1/health so uptime checks never hit the limit.",
   },
   {
     id: "tests",
     label: "Add tests and run the suite",
     tool: "run_tests",
     target: "test/rateLimit.test.ts",
+    why: "Under, at and over each limit; the run stops if any test fails.",
   },
   {
     id: "docs",
     label: "Document the limits",
     tool: "edit_file",
     target: "docs/api/rate-limits.md",
+    why: "The limits, the 429 body and the Retry-After header, on one page.",
   },
 ];
 
 export const PLAN_REVIEW_CHANGES: ChangeItem[] = [
   { id: "routes", label: "Rate-limited routes", before: "0", after: "12", delta: "+12", direction: "up", sentiment: "good" },
-  { id: "files", label: "Files touched", before: "0", after: "5", delta: "+5", direction: "up", sentiment: "neutral" },
-  { id: "deps", label: "Dependencies", before: "38", after: "39", delta: "+1", direction: "up", sentiment: "neutral" },
   { id: "tests", label: "Tests", before: "214", after: "223", delta: "+9", direction: "up", sentiment: "good" },
-  { id: "p95", label: "Added p95 latency", before: "0 ms", after: "~2 ms", delta: "+2 ms", direction: "up", sentiment: "bad" },
+  { id: "deps", label: "Dependencies", before: "38", after: "39", delta: "+1", direction: "up", sentiment: "neutral" },
+  { id: "p95", label: "p95 latency", before: "41", after: "~43 ms", delta: "+2 ms", direction: "up", sentiment: "bad" },
 ];

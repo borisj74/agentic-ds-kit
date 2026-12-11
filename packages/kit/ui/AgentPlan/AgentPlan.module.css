@@ -574,3 +574,171 @@
   outline: var(--border-focus-width) solid var(--border-focus);
   outline-offset: calc(var(--space-px) * -1);
 }
+
+/* ---- Opt-in slots: headerEnd, band, lanes, footer. Only with one of those props set, so every other
+   plan renders as before. The card is its own container so the slots stack by card width. */
+.slotted {
+  container: agentplan / inline-size;
+}
+
+/* headerEnd: title block on the left, the slot at the end, top-aligned. */
+.headerSplit {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* The status Badge stays beside the title, not pushed to the slot. */
+.headerSplit .title {
+  flex: 0 1 auto;
+}
+
+.headerMain {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.headerEnd {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* band: edge to edge between the header and the steps, on the subtle surface between two rules.
+   16 above it (the card gap plus 4) and 16 to the first step's text (the gap minus 4 plus the row's 8). */
+.band {
+  margin-block: var(--space-1) calc(var(--space-1) * -1);
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding: var(--space-3) var(--card-spacing);
+  border-block: var(--border-divider) solid var(--border-faint);
+  background-color: var(--bg-subtle);
+  min-width: 0;
+}
+
+/* lanes: number, step text, a fixed lane, then the actions, so lanes and actions line up across rows. */
+.laned .step {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(0, 1fr) calc(var(--space-16) * 2 + var(--space-8)) auto;
+  grid-template-areas: "marker body lane actions";
+  column-gap: var(--space-1);
+  align-items: start;
+}
+
+.laned .marker {
+  grid-area: marker;
+}
+
+.laned .stepBody {
+  grid-area: body;
+}
+
+.lane {
+  grid-area: lane;
+  display: flex;
+  padding-inline-start: var(--space-3);
+  align-items: center;
+  min-height: var(--type-line-ui-sm);
+  min-width: 0;
+}
+
+.laneActions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  min-height: var(--type-line-ui-sm);
+}
+
+.laneAlone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.laneAlone > svg {
+  flex-shrink: 0;
+}
+
+/* footer: a rule above, edge to edge; Add step, a short divider, then the host's content. 16 from the
+   last step's text to the rule (the row's 8 plus the card gap minus 4). */
+.slotFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block: calc(var(--space-1) * -1) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding: var(--card-spacing);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.slotAdd {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.slotDivider {
+  flex-shrink: 0;
+  align-self: center;
+  width: var(--border-divider);
+  height: var(--space-5);
+  background-color: var(--border-faint);
+}
+
+.slotContent {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Narrow card: the header slot moves under the title, the lane under the why line, and Add step under
+   the steps with the rule between it and the footer content. 40rem is --grid-breakpoint-sm (container
+   queries cannot read var()). */
+@container agentplan (max-width: 40rem) {
+  .headerSplit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .headerEnd {
+    flex: 0 0 auto;
+  }
+
+  .laned .step {
+    grid-template-columns: var(--space-5) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "marker body actions"
+      ". lane .";
+    row-gap: var(--space-1);
+  }
+
+  .lane {
+    padding-inline-start: 0;
+  }
+
+  .slotFooter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .slotAdd {
+    padding-inline: var(--space-2);
+    padding-block-end: var(--space-3);
+  }
+
+  .slotDivider {
+    display: none;
+  }
+
+  .slotContent {
+    padding: var(--card-spacing);
+    border-top: var(--border-divider) solid var(--border-faint);
+  }
+}
