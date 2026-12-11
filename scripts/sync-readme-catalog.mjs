@@ -69,7 +69,7 @@ export const CATEGORIES = {
 
 /** README groups for blocks (`"kind": "block"`), in README order. */
 export const BLOCK_CATEGORIES = {
-  Agents: ["AgentOverview", "AgentSetup", "RunDetail", "PlanReview", "ChangeReview", "EvalSuite", "FailureClusters", "AnomalyDetail"],
+  Agents: ["AgentOverview", "AgentSetup", "AgentAccess", "RunDetail", "PlanReview", "ChangeReview", "EvalSuite", "FailureClusters", "AnomalyDetail"],
   Productivity: ["WorkBoard", "ActivityFeed"],
   Analytics: ["KpiBoard"],
   Billing: ["UsageBilling"],
