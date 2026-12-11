@@ -1,10 +1,10 @@
-/* PlanReview block: kit components on kit layout classes. The block is its own container so
-   it stacks wherever it is placed, not only at a viewport width. */
+/* PlanReview block: one AgentPlan card under the block's heading. The block is its own container so
+   the decision stacks wherever it is placed, not only at a viewport width. */
 .root {
   container: planreview / inline-size;
   box-sizing: border-box;
   display: grid;
-  gap: var(--layout-gutter-md);
+  gap: var(--space-4);
   min-width: 0;
   font-family: var(--font-sans);
 }
@@ -33,44 +33,11 @@
   color: var(--text-fg-muted);
 }
 
-.columns {
-  min-width: 0;
-}
-
-.side {
-  display: grid;
-  align-content: start;
-  gap: var(--layout-gutter-md);
-  min-width: 0;
-}
-
-.side > * {
-  min-width: 0;
-}
-
+/* The decision fills the AgentPlan footer slot after Add step. */
 .decision {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
-  padding-block-start: var(--layout-gutter-md);
-}
-
-/* stickyDecision: the decision row stays at the bottom of the scroll area while the plan
-   scrolls under it. It sits on the card surface the kit canvas uses, so steps don't show through. */
-.sticky {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  padding-block-end: var(--space-4);
-  background: var(--surface-card);
-}
-
-.subtitle {
-  margin: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
 }
 
 .note {
@@ -79,34 +46,51 @@
   min-width: 0;
 }
 
-
 .hints {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-px);
   min-width: 0;
 }
 
-/* The decision row and the note's actions are kit CardFooters without the divider: hints on the left,
-   actions on the right, inside the section's own gap. */
+/* What Approve will do: the footer's main line. */
+.hintLine {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+/* The decision row and the note's actions are kit CardFooters without the divider or inset: the plan
+   card's footer already draws both. */
 .decision .row,
 .note > .actions {
   padding: 0;
   border-top: 0;
 }
 
-/* Below the stack point the plan and the side column are one column. 64rem is
-   --grid-breakpoint-md (container queries cannot read var()), as in AgentOverview. */
-@container planreview (max-width: 64rem) {
-  .root .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* At phone widths the buttons take the full row, Approve last (nearest the thumb). */
+/* Under 40rem of block width (--grid-breakpoint-sm; container queries cannot read var()) the hint sits
+   above full-width buttons, Approve plan first, then Request changes and Reject. */
 @container planreview (max-width: 40rem) {
   .row,
   .actions {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .row > :last-child,
+  .actions > :last-child {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    margin-inline-start: 0;
   }
 }

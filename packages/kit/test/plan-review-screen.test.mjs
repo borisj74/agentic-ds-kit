@@ -87,9 +87,10 @@ describe("PlanReview: reorderable and stickyDecision", () => {
   test("stickyDecision is opt-in and pins with a surface behind it", () => {
     const source = readFileSync(new URL("../ui/PlanReview/PlanReview.tsx", import.meta.url), "utf8");
     assert.match(source, /stickyDecision = false/);
-    assert.match(source, /stickyDecision && styles\.sticky/);
-    const css = readFileSync(new URL("../ui/PlanReview/PlanReview.module.css", import.meta.url), "utf8");
-    assert.match(css, /\.sticky \{[^}]*position: sticky;[^}]*inset-block-end: 0;[^}]*background: var\(--surface-card\);/s);
+    // The decision is the plan card's footer, so AgentPlan's stickyFooter pins it.
+    assert.match(source, /stickyFooter=\{stickyDecision\}/);
+    const css = readFileSync(new URL("../ui/AgentPlan/AgentPlan.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.footerSticky \{[^}]*position: sticky;[^}]*inset-block-end: [^;]+;[^}]*background-color: var\(--surface-card\);/s);
   });
 });
 
