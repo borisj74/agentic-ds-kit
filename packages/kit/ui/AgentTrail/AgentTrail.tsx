@@ -23,12 +23,17 @@ const MARK_STATUS: Record<AgentTrailStepStatus, AgentStatus> = {
   failed: "failed",
 };
 
-/** The status word; while the step runs it shimmers (kit ShimmerText) and crossfades to plain text when it stops. */
-function statusWord(status: AgentTrailStepStatus, flipClass: string, liveClass: string) {
+/**
+ * The status word; while the step runs it shimmers (kit ShimmerText) and crossfades to plain text
+ * when it stops. A statusLabel replaces the word on screen; screen readers still hear the word first.
+ */
+function statusWord(status: AgentTrailStepStatus, flipClass: string, liveClass: string, srClass: string, label?: string) {
   const word = AGENT_STATUS_WORD[MARK_STATUS[status]];
+  const shown = label ?? word;
   return (
-    <BlurCrossfade className={flipClass} contentKey={`${status}|${word}`}>
-      {status === "running" ? <ShimmerText className={liveClass}>{word}</ShimmerText> : word}
+    <BlurCrossfade className={flipClass} contentKey={`${status}|${shown}`}>
+      {label ? <span className={srClass}>{word}: </span> : null}
+      {status === "running" ? <ShimmerText className={liveClass}>{shown}</ShimmerText> : shown}
     </BlurCrossfade>
   );
 }
@@ -191,10 +196,11 @@ export function AgentTrail({
                     </span>
                     <span className={cx(styles.status, styles.statusBlock)}>
                       <span className={styles.srOnly}>, </span>
-                      {statusWord(step.status, styles.flip, styles.liveWord)}
+                      {statusWord(step.status, styles.flip, styles.liveWord, styles.srOnly, step.statusLabel)}
                     </span>
                     {step.sublabel ? <span className={cx(styles.sublabel, styles.sublabelBlock)}>{step.sublabel}</span> : null}
                   </button>
+                  {step.detail ? <div className={styles.detail}>{step.detail}</div> : null}
                 </div>
               ) : (
                 <div className={cx(styles.body, last && styles.bodyLast)}>
@@ -203,9 +209,10 @@ export function AgentTrail({
                     {value ? <span className={styles.meta}>{value}</span> : null}
                   </div>
                   <p className={styles.status}>
-                    {statusWord(step.status, styles.flip, styles.liveWord)}
+                    {statusWord(step.status, styles.flip, styles.liveWord, styles.srOnly, step.statusLabel)}
                   </p>
                   {step.sublabel ? <p className={styles.sublabel}>{step.sublabel}</p> : null}
+                  {step.detail ? <div className={styles.detail}>{step.detail}</div> : null}
                 </div>
               )}
             </li>

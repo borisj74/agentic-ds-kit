@@ -423,3 +423,10 @@
   font-size: inherit;
   line-height: inherit;
 }
+
+/* Rail: a step's detail (e.g. its ToolCallCard) opens in place under the sublabel, outside the select button. */
+.detail {
+  display: grid;
+  min-width: 0;
+  padding-block-start: var(--space-1);
+}

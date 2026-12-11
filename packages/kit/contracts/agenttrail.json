@@ -22,7 +22,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono."
+      "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel?, statusLabel?, detail? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono. Rail only: statusLabel replaces the visible status word (e.g. \"Passed on retry · failed once\"; screen readers still hear the word), detail (ReactNode) opens in place under the step, outside its button (RunDetail calls=\"inline\" puts the ToolCallCard there). Both default to none."
     },
     "icon": {
       "type": "KitIcon",
