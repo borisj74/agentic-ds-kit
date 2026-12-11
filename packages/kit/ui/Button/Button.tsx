@@ -18,6 +18,10 @@ const ICON_SIZE = { sm: 14, md: 16, lg: 18 } as const;
 /** Leading icon a labelled solid, outline or soft danger Button gets when `iconStart` is empty, so danger is never colour alone. */
 const DANGER_ICON = "TriangleAlert";
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/buttons/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset declaration stay consistent.
+ */
 export function Button({
   children,
   size = "md",

@@ -48,3 +48,6 @@ next-env.d.ts
 
 # generated at build time (scripts/build-llms-txt.mjs)
 /public/llms.txt
+tempo/.tempo/
+tempo/node_modules/
+tempo/dist/

@@ -15,6 +15,11 @@ export type { FieldProps, FieldLabelPosition } from "./Field.types";
 
 type FieldChildFlags = { fieldLabelledBy?: boolean; fieldRequired?: boolean };
 
+/**
+ * The canvas for this component is at tempo/designs/design-system/text-inputs/index.canvas.tsx.
+ * If you adjust this component in any way, ensure the canvas and its asset
+ * declaration stay consistent.
+ */
 export function Field({
   label,
   htmlFor,
