@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { ShieldAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { ChevronDown, ShieldAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { AlertDialog } from "../AlertDialog";
@@ -9,7 +9,6 @@ import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { CodeSnippet } from "../CodeSnippet";
-import { Drawer } from "../Drawer";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
 import { FilterBar } from "../FilterBar";
@@ -19,7 +18,7 @@ import { Textarea } from "../Textarea";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
 import { VERDICTS, VERDICT_LABEL, agentNames, filterEvents, ruleNames, summaryLine } from "./guardrailLog.logic";
-import type { GuardrailEvent, GuardrailFilters, GuardrailLogProps, GuardrailVerdict } from "./GuardrailLog.types";
+import type { GuardrailEvent, GuardrailFilters, GuardrailLogProps, GuardrailOverrideStatus, GuardrailVerdict } from "./GuardrailLog.types";
 import styles from "./GuardrailLog.module.css";
 
 export type {
@@ -40,9 +39,13 @@ const ANY = "__any";
 
 type FilterKey = keyof GuardrailFilters;
 
+/** The override form shows on its own while a request is on its way or failed, so the reason stays in view. */
+const formStaysOpen = (status: GuardrailOverrideStatus) => status === "sending" || status === "error";
+
 /**
- * Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged, what
- * the agent tried, and a way to ask the rule's owner for an override.
+ * Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged. A row opens
+ * where it sits to show what the agent tried, the rule and its owner, and a way to ask that owner for
+ * an override in the same item.
  */
 export function GuardrailLog({
   events,
@@ -66,26 +69,38 @@ export function GuardrailLog({
   const [openFilter, setOpenFilter] = useState<FilterKey | undefined>();
   const [reason, setReason] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [requesting, setRequesting] = useState(() => formStaysOpen(overrideStatus));
   const rowRefs = useRef(new Map<string, HTMLButtonElement | null>());
+  const reasonRef = useRef<HTMLTextAreaElement | null>(null);
+  const requestRef = useRef<HTMLButtonElement | null>(null);
+  const focusNext = useRef<"reason" | "request" | null>(null);
   const filters = filtersProp ?? innerFilters;
   const selectedId = selectedProp === undefined ? innerSelected : selectedProp;
   const selected = events.find((e) => e.id === selectedId) ?? null;
   const shown = filterEvents(events, filters);
 
-  // A new event in the Drawer starts with an empty reason.
+  // Another item opening starts with an empty reason and the actions, not the form.
   const [shownId, setShownId] = useState(selectedId);
   if (shownId !== selectedId) {
     setShownId(selectedId);
     setReason("");
     setConfirming(false);
+    setRequesting(formStaysOpen(overrideStatus));
   }
+
+  // Opening the form puts focus in the reason; Cancel hands it back to Request override.
+  useEffect(() => {
+    if (focusNext.current === "reason") reasonRef.current?.focus();
+    if (focusNext.current === "request") requestRef.current?.focus();
+    focusNext.current = null;
+  }, [requesting]);
 
   if (compact) {
     const latest = events[0];
     return (
       <section {...rest} {...nisthaAttr("guardraillog", rest)} ref={ref} className={cx(styles.compact, className)} aria-label={title}>
         <ShieldAlert size={16} strokeWidth={ICON_STROKE} className={styles.compactIcon} aria-hidden="true" />
-        <span className={styles.compactSummary}>{summaryLine(events, filters.time)}</span>
+        <span className={styles.compactSummary}>{summaryLine(events)}</span>
         {latest ? (
           <span className={styles.compactLatest}>
             <Badge tone={VERDICT_TONE[latest.verdict]} appearance={VERDICT_APPEARANCE[latest.verdict]} size="sm">
@@ -110,17 +125,22 @@ export function GuardrailLog({
     onSelect?.(id);
   }
 
-  function closeDrawer() {
-    const id = selectedId;
-    select(null);
-    if (id && typeof window !== "undefined") window.setTimeout(() => rowRefs.current.get(id)?.focus(), 0);
-  }
-
   function handleRowKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     const next = shown[index + (event.key === "ArrowDown" ? 1 : -1)];
     if (next) rowRefs.current.get(next.id)?.focus();
+  }
+
+  function openForm() {
+    focusNext.current = "reason";
+    setRequesting(true);
+  }
+
+  function cancelForm() {
+    focusNext.current = "request";
+    setRequesting(false);
+    setReason("");
   }
 
   const options: Record<FilterKey, { label: string; values: { value: string; label: string }[] }> = {
@@ -132,6 +152,54 @@ export function GuardrailLog({
   const filterKeys: FilterKey[] = ["verdict", "rule", "agent", "time"];
   const valueLabel = (key: FilterKey) =>
     key === "verdict" && filters.verdict ? VERDICT_LABEL[filters.verdict] : (filters[key] as string | undefined);
+
+  function renderOverride(event: GuardrailEvent) {
+    if (!onRequestOverride || event.id !== selectedId) return null;
+    if (overrideStatus === "sent") {
+      return (
+        <div className={styles.swap}>
+          <Alert variant="success">{`Request sent to ${event.rule.owner}. You'll hear back in the run.`}</Alert>
+        </div>
+      );
+    }
+    if (!requesting) return null;
+    const sending = overrideStatus === "sending";
+    return (
+      <section className={cx(styles.form, styles.swap)} aria-labelledby={`${base}-override`}>
+        <h3 id={`${base}-override`} className={styles.srOnly}>
+          Request override
+        </h3>
+        <Field label="Why should this run anyway?" htmlFor={`${base}-reason`} hint={`${event.rule.owner} reviews the request.`}>
+          <Textarea
+            ref={reasonRef}
+            id={`${base}-reason`}
+            rows={3}
+            value={reason}
+            disabled={sending}
+            onChange={setReason}
+            placeholder="Customer has a signed exception for this refund."
+          />
+        </Field>
+        {overrideStatus === "error" ? <Alert variant="danger">{"Couldn't send the request. Your reason is kept; try again."}</Alert> : null}
+        <div className={styles.actions}>
+          <Button size="sm" appearance="ghost" mode="neutral" disabled={sending} onClick={cancelForm}>
+            Cancel
+          </Button>
+          <Button
+            size="sm"
+            appearance="solid"
+            mode="primary"
+            disabled={!reason.trim() || sending}
+            iconStart={sending ? "LoaderCircle" : undefined}
+            className={sending ? styles.sending : undefined}
+            onClick={() => setConfirming(true)}
+          >
+            {sending ? "Sending…" : "Submit request"}
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -146,7 +214,7 @@ export function GuardrailLog({
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
-        <span className={styles.summary}>{summaryLine(shown, filters.time)}</span>
+        <span className={styles.summary}>{summaryLine(shown)}</span>
       </header>
 
       <FilterBar
@@ -181,101 +249,72 @@ export function GuardrailLog({
         <Empty icon={ShieldAlert} title="No rule has fired in this window" description="Try another time window or clear the filters." />
       ) : (
         <ul className={styles.list} aria-label="Rule events, newest first">
-          {shown.map((event, index) => (
-            <li key={event.id}>
-              <button
-                type="button"
-                ref={(node) => {
-                  rowRefs.current.set(event.id, node);
-                }}
-                className={cx(styles.row, event.id === selectedId && styles.selected)}
-                aria-current={event.id === selectedId ? "true" : undefined}
-                aria-haspopup="dialog"
-                onClick={() => select(event.id)}
-                onKeyDown={(e) => handleRowKey(e, index)}
-              >
-                <Badge tone={VERDICT_TONE[event.verdict]} appearance={VERDICT_APPEARANCE[event.verdict]} size="sm" className={styles.verdict}>
-                  {VERDICT_LABEL[event.verdict]}
-                </Badge>
-                {event.summary ? (
-                  // What happened and why leads; rule, agent and time drop to the caption. The raw call stays in the Drawer.
-                  <span className={cx(styles.rowMain, styles.rowWide)}>
-                    <span className={styles.rule}>{event.summary}</span>
+          {shown.map((event, index) => {
+            const open = event.id === selectedId;
+            const rowId = `${base}-row-${index}`;
+            const panelId = `${base}-panel-${index}`;
+            const showActions = open && overrideStatus !== "sent" && !requesting;
+            return (
+              <li key={event.id} className={styles.item}>
+                <button
+                  type="button"
+                  id={rowId}
+                  ref={(node) => {
+                    rowRefs.current.set(event.id, node);
+                  }}
+                  className={styles.row}
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => select(open ? null : event.id)}
+                  onKeyDown={(e) => handleRowKey(e, index)}
+                >
+                  <span className={styles.lane}>
+                    <Badge tone={VERDICT_TONE[event.verdict]} appearance={VERDICT_APPEARANCE[event.verdict]} size="sm">
+                      {VERDICT_LABEL[event.verdict]}
+                    </Badge>
+                  </span>
+                  <span className={styles.rowMain}>
+                    {/* What happened leads; the rule and the agent drop to the caption. The raw call is in the open item. */}
+                    <span className={styles.lead}>{event.summary ?? event.rule.name}</span>
                     <span className={styles.caption}>
-                      {event.rule.name} · {event.agent.name} · {event.at}
+                      {event.agent.src ? <Avatar name={event.agent.name} src={event.agent.src} size="xs" /> : null}
+                      <span className={styles.captionText}>{event.summary ? `${event.rule.name} · ${event.agent.name}` : event.agent.name}</span>
                     </span>
                   </span>
-                ) : (
-                  <>
-                    <span className={styles.rowMain}>
-                      <span className={styles.rule}>{event.rule.name}</span>
-                      <span className={styles.attempt}>{event.attempted}</span>
-                    </span>
-                    <span className={styles.who}>
-                      {/* Initials would repeat the name beside them; show a face only when there is one. */}
-                      {event.agent.src ? <Avatar name={event.agent.name} src={event.agent.src} size="sm" /> : null}
-                      <span className={styles.agent}>{event.agent.name}</span>
-                    </span>
-                    <span className={styles.at}>{event.at}</span>
-                  </>
-                )}
-              </button>
-            </li>
-          ))}
+                  <span className={styles.at}>{event.at}</span>
+                  <ChevronDown size={16} strokeWidth={ICON_STROKE} className={styles.chevron} aria-hidden="true" />
+                </button>
+                <div id={panelId} role="region" aria-labelledby={rowId} className={cx(styles.panel, open && styles.panelOpen)}>
+                  <div className={styles.panelInner}>
+                    <div className={styles.body}>
+                      <Attempt event={event} />
+                      <div className={styles.ruleBlock}>
+                        <p className={styles.ruleText}>{event.rule.text}</p>
+                        <p className={styles.owner}>Owner: {event.rule.owner}</p>
+                      </div>
+                      {showActions && (event.runHref || onRequestOverride) ? (
+                        <div className={styles.actions}>
+                          {event.runHref ? (
+                            <Link href={event.runHref} variant="standalone" className={styles.runLink}>
+                              Open the run
+                            </Link>
+                          ) : null}
+                          {onRequestOverride ? (
+                            <Button ref={requestRef} size="sm" appearance="outline" mode="neutral" onClick={openForm}>
+                              Request override
+                            </Button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {open ? renderOverride(event) : null}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
-
-      <Drawer
-        open={Boolean(selected)}
-        title={selected?.rule.name ?? "Rule event"}
-        description={selected ? `${VERDICT_LABEL[selected.verdict]} · ${selected.agent.name} · ${selected.at}` : undefined}
-        size="md"
-        onClose={closeDrawer}
-        footer={
-          selected && onRequestOverride && overrideStatus !== "sent" ? (
-            <Button
-              appearance="solid"
-              mode="primary"
-              disabled={!reason.trim() || overrideStatus === "sending"}
-              iconStart={overrideStatus === "sending" ? "LoaderCircle" : undefined}
-              className={overrideStatus === "sending" ? styles.sending : undefined}
-              onClick={() => setConfirming(true)}
-            >
-              {overrideStatus === "sending" ? "Sending…" : "Submit request"}
-            </Button>
-          ) : undefined
-        }
-      >
-        {selected ? <EventDetail event={selected} /> : null}
-        {selected && onRequestOverride ? (
-          <section className={styles.override} aria-labelledby={`${base}-override`}>
-            <h3 id={`${base}-override`} className={styles.sectionTitle}>
-              Request override
-            </h3>
-            {overrideStatus === "sent" ? (
-              <Alert variant="success">{`Request sent to ${selected.rule.owner}. You'll hear back in the run.`}</Alert>
-            ) : (
-              <>
-                <Field
-                  label="Why should this run anyway?"
-                  htmlFor={`${base}-reason`}
-                  hint={`${selected.rule.owner} reviews the request.`}
-                >
-                  <Textarea
-                    id={`${base}-reason`}
-                    rows={3}
-                    value={reason}
-                    disabled={overrideStatus === "sending"}
-                    onChange={setReason}
-                    placeholder="Customer has a signed exception for this refund."
-                  />
-                </Field>
-                {overrideStatus === "error" ? <Alert variant="danger">{"Couldn't send the request. Your reason is kept; try again."}</Alert> : null}
-              </>
-            )}
-          </section>
-        ) : null}
-      </Drawer>
 
       <AlertDialog
         open={confirming && Boolean(selected)}
@@ -296,29 +335,27 @@ export function GuardrailLog({
   );
 }
 
-function EventDetail({ event }: { event: GuardrailEvent }) {
-  return (
-    <div className={styles.detail}>
-      <section className={styles.detailSection}>
-        <h3 className={styles.sectionTitle}>What the agent tried</h3>
-        <CodeSnippet code={event.attempted} title={event.agent.name} wrap />
-      </section>
-      {event.verdict === "rewritten" && event.sentInstead ? (
-        <section className={styles.detailSection}>
-          <h3 className={styles.sectionTitle}>What ran instead</h3>
-          <CodeSnippet code={event.sentInstead} title="After the rule" wrap />
-        </section>
-      ) : null}
-      <section className={styles.detailSection}>
-        <h3 className={styles.sectionTitle}>The rule</h3>
-        <p className={styles.ruleText}>{event.rule.text}</p>
-        <p className={styles.owner}>Owner: {event.rule.owner}</p>
-      </section>
-      {event.runHref ? (
-        <Link href={event.runHref} variant="standalone">
-          Open the run
-        </Link>
-      ) : null}
-    </div>
-  );
+/** Rewritten: a − / + diff of what the agent tried against what ran. Otherwise the attempt in one CodeSnippet. */
+function Attempt({ event }: { event: GuardrailEvent }) {
+  if (event.verdict === "rewritten" && event.sentInstead) {
+    return (
+      <div className={styles.diff} role="group" aria-label="What the agent tried and what ran instead">
+        <p className={cx(styles.diffLine, styles.removed)}>
+          <span className={styles.mark} aria-hidden="true">
+            −
+          </span>
+          <span className={styles.srOnly}>Tried: </span>
+          <span className={styles.diffText}>{event.attempted}</span>
+        </p>
+        <p className={cx(styles.diffLine, styles.added)}>
+          <span className={styles.mark} aria-hidden="true">
+            +
+          </span>
+          <span className={styles.srOnly}>Ran instead: </span>
+          <span className={styles.diffText}>{event.sentInstead}</span>
+        </p>
+      </div>
+    );
+  }
+  return <CodeSnippet code={event.attempted} title={`What ${event.agent.name} tried`} wrap />;
 }

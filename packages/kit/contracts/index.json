@@ -976,7 +976,7 @@
   },
   {
     "id": "guardraillog",
-    "intent": "Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged, what the agent tried, newest first. A row opens a Drawer with the exact attempt, the rule and its owner, and a confirmed override request.",
+    "intent": "Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged, what the agent tried, newest first. A row opens in place with what the agent tried (a − / + diff for rewritten hits), the rule and its owner, and an override request in the same item, confirmed first.",
     "group": "component",
     "path": "contracts/guardraillog.json",
     "status": "stable",
