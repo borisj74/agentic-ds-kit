@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 
 export type ApprovalCardRisk = "low" | "medium" | "high";
 export type ApprovalCardStatus = "pending" | "approved" | "denied" | "expired";
@@ -43,6 +43,11 @@ type ApprovalCardOwnedKeys = "children" | "title" | "aria-labelledby" | "aria-de
 
 /** `ref`, `className` and other native attributes land on the root `<article>`. */
 export interface ApprovalCardProps extends Omit<ComponentPropsWithoutRef<"article">, ApprovalCardOwnedKeys> {
+  /**
+   * Default variant only: one short line above the title naming who asks and when, e.g. a status
+   * mark and "Invoice reconciler · 10:41". Leave it out and the card starts at the title.
+   */
+  eyebrow?: ReactNode;
   /** The question, e.g. "Run database migration?". */
   title: string;
   description?: string;

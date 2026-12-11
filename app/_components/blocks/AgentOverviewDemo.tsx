@@ -10,20 +10,21 @@ import { useDemoPlay } from "../../components/useDemoPlay";
 const EVENTS = agentOverviewEvents(SAMPLE_NOW);
 const SINCE = sampleSince(SAMPLE_NOW);
 
-// The demo first plays a few live changes: Credit note drafter starts a new task that fails (its
-// cross draws in) and the dunning reminder finishes (its check draws in). Using the block (Approve,
-// Deny) ends the play; Replay plays it again.
-const CN2: AgentOverviewEvent = { id: "cn-2", agentId: "credits", title: "Draft 3 more credit notes", status: "running", start: SAMPLE_NOW - 2 * 60_000 };
+// The sample ends where the docs open: Dunning agent done, Credit note drafter failed. The demo
+// first plays the way there: both start running, the reminder finishes (its check draws in), then
+// the credit notes fail (the row rises into Triage). Using the block ends the play; Replay plays it again.
 const withEvent = (id: string, change: Partial<AgentOverviewEvent>) => (list: AgentOverviewEvent[]) =>
   list.map((event) => (event.id === id ? { ...event, ...change } : event));
-const DUN_DONE = withEvent("dun-2", { status: "done", end: SAMPLE_NOW, summary: ["14 reminders sent"] });
-const CN_FAILED = withEvent("cn-2", { status: "failed", end: SAMPLE_NOW, summary: ["Ledger API timed out"] });
-const PLAY_FRAMES: AgentOverviewEvent[][] = [EVENTS, [...EVENTS, CN2], DUN_DONE([...EVENTS, CN2]), CN_FAILED(DUN_DONE([...EVENTS, CN2]))];
+const RUNNING = withEvent("cn-2", { status: "running", end: undefined, summary: undefined })(
+  withEvent("dun-2", { status: "running", end: undefined, summary: ["step 3 of 5"] })(EVENTS),
+);
+const DUN_DONE = withEvent("cn-2", { status: "running", end: undefined, summary: undefined })(EVENTS);
+const PLAY_FRAMES: AgentOverviewEvent[][] = [RUNNING, DUN_DONE, EVENTS];
 
 /**
  * AgentOverview with Northwind's billing agents. Approve applies the payment and Deny closes the
- * request, so Needs you, the rows and the Since rail move as you use it. Review, Ask and New task
- * are announced in the status line (the docs have no run page or task brief to open).
+ * request, and Retry starts a failed agent again, so Needs you, Triage and the Since rail move as
+ * you use it. Review, Ask and New task are announced in the status line (the docs have no run page or task brief to open).
  *
  * The sample sits on a fixed clock (SAMPLE_NOW) and the block gets it as `now`, so the server
  * and the first client render match and the frame's HTML already holds the block. It used to
@@ -75,6 +76,11 @@ export function AgentOverviewDemo() {
         onReject={(id) => {
           update(id, (event) => ({ ...event, status: "done", end: now, ask: undefined, action: undefined, summary: ["Denied by you"] }), "Denied");
           settle(id, "done", "Left INV-1842 open");
+        }}
+        onRetry={(id) => {
+          const agentId = events.find((event) => event.id === id)?.agentId;
+          update(id, (event) => ({ ...event, status: "running", start: now, end: undefined, summary: undefined }), "Retrying");
+          setAgents((list) => list.map((agent) => (agent.id === agentId ? { ...agent, now: "retrying" } : agent)));
         }}
         onReview={(agentId) => setStatus(`Review: ${nameOf(agentId)}`)}
         onAsk={(agentId) => setStatus(`Ask: ${nameOf(agentId)}`)}

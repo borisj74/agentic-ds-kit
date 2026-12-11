@@ -1257,13 +1257,13 @@
   {
     "id": "agentoverview",
     "kind": "block",
-    "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard, the rest counted), All agents (an icon-and-word status, one fact, cost and one action per row, under one filter) and a Since rail of what happened after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
+    "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard with a caution edge and the Needs you mark inside, the rest counted), a Triage card (failed agents first, each with its reason, Review and an optional labelled Retry, then one quiet line for the rest and every agent one click away under one filter) and a Since rail of the latest events after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
     "group": "component",
     "path": "contracts/agentoverview.json",
     "status": "stable",
     "level": "block",
     "category": "Agents",
-    "summary": "The agent home: what needs you, every agent's status and one action, and what happened since you last looked."
+    "summary": "The agent home: what needs you, what failed and its next step, and what happened since you last looked."
   },
   {
     "id": "logostrip",

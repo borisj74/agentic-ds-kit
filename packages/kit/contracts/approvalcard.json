@@ -22,6 +22,11 @@
     "progress"
   ],
   "props": {
+    "eyebrow": {
+      "type": "slot",
+      "required": false,
+      "note": "Default variant only: one short line above the title naming who asks and when, e.g. a status mark and \"Invoice reconciler · 10:41\". Left out, the card starts at the title."
+    },
     "title": {
       "type": "string",
       "required": true,

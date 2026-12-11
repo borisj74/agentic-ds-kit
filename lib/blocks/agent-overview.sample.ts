@@ -4,17 +4,25 @@ const MINUTE = 60_000;
 
 /** Sample agents for the AgentOverview docs: Northwind's billing agents during November close. */
 export const AGENT_OVERVIEW_AGENTS: AgentOverviewAgent[] = [
-  { id: "reconciler", name: "Invoice reconciler", model: "Sonnet 5.5", icon: "CreditCard", now: "Waiting on you · request above", cost: "$0.18" },
-  { id: "tax", name: "Tax checker", model: "Haiku 5.5", icon: "ClipboardList", now: "Rate lookup timed out · 3 of 44 invoices", cost: "$0.31" },
+  { id: "reconciler", name: "Invoice reconciler", model: "Sonnet 5.5", icon: "CreditCard", cost: "$0.18" },
+  {
+    id: "tax",
+    name: "Tax checker",
+    model: "Haiku 5.5",
+    icon: "ClipboardList",
+    now: "stopped at 3 of 44 invoices",
+    cost: "$0.31",
+    retryLabel: "Retry from 4",
+  },
   {
     id: "dunning",
     name: "Dunning agent",
     model: "Sonnet 5.5",
     icon: "Mail",
-    now: "Step 3 of 5 · reminder 2 to 14 accounts",
+    now: "step 3 of 5, reminder 2 to 14 accounts",
     cost: "$0.42",
   },
-  { id: "credits", name: "Credit note drafter", model: "Haiku 5.5", icon: "FileText", now: "6 credit notes drafted · $1,140.00", cost: "$0.09" },
+  { id: "credits", name: "Credit note drafter", model: "Haiku 5.5", icon: "FileText", now: "missed 3 notes", cost: "$0.09", retryLabel: "Retry 3 notes" },
 ];
 
 /**
@@ -45,11 +53,11 @@ export function agentOverviewEvents(now: number): AgentOverviewEvent[] {
     {
       id: "tax-1",
       agentId: "tax",
-      title: "Tax rate lookup timed out",
+      title: "Check sales tax on 44 invoices",
       status: "failed",
       start: at(10),
       end: at(4),
-      summary: ["3 WA invoices", "INV-1851, INV-1853, INV-1858"],
+      summary: ["Rate lookup timed out", "INV-1851, INV-1853, INV-1858"],
     },
     {
       id: "rec-1",
@@ -75,6 +83,7 @@ export function agentOverviewEvents(now: number): AgentOverviewEvent[] {
         target: "Northwind",
       },
     },
-    { id: "dun-2", agentId: "dunning", title: "Reminder 2 to 14 accounts", status: "running", start: at(20), summary: ["step 3 of 5"] },
+    { id: "dun-2", agentId: "dunning", title: "Reminder 2 to 14 accounts", status: "done", start: at(20), end: at(0), summary: ["14 reminders sent"] },
+    { id: "cn-2", agentId: "credits", title: "Draft 3 more credit notes", status: "failed", start: at(2), end: at(0), summary: ["Ledger API timed out"] },
   ];
 }

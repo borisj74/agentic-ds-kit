@@ -31,6 +31,11 @@ export interface AgentOverviewAgent extends AgentLanesAgent {
   cost?: string;
   /** Sub-agents it started; counted on its row. */
   subAgents?: AgentOverviewSubAgent[];
+  /**
+   * The labelled Retry on its failed row in Triage, e.g. "Retry from 4". It calls onRetry with the
+   * agent's latest failed event. Left out (or no onRetry), the row offers Review only.
+   */
+  retryLabel?: string;
 }
 
 /**
@@ -70,7 +75,7 @@ export interface AgentOverviewProps extends Omit<ComponentPropsWithoutRef<"secti
   onApprove?: (eventId: string) => void;
   /** A waiting event was denied. */
   onReject?: (eventId: string) => void;
-  /** A failed event's retry. Kept for older apps; the row action for failed agents is Review. */
+  /** Retry on a failed agent's Triage row (shown when the agent has retryLabel), with its latest failed event. */
   onRetry?: (eventId: string) => void;
   /** Review on a failed agent's row. */
   onReview?: (agentId: string) => void;
@@ -78,6 +83,8 @@ export interface AgentOverviewProps extends Omit<ComponentPropsWithoutRef<"secti
   onAsk?: (agentId: string) => void;
   /** New task in the header: open TaskBrief. */
   onNewTask?: () => void;
+  /** How many of the latest events the Since rail lists; the rest are counted. 0 lists all. Default 3. */
+  railLimit?: number;
   /** Block heading. Default "Agents". */
   title?: string;
   ref?: Ref<HTMLElement>;

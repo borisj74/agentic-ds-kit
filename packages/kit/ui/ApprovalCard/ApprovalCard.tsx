@@ -100,6 +100,7 @@ function Preview({ action }: { action: ApprovalCardAction }) {
  * diff, and Approve (⌘/Ctrl+Enter) / Deny (Escape). Resolved cards collapse to one line.
  */
 export function ApprovalCard({
+  eyebrow,
   title,
   description,
   risk = "medium",
@@ -294,6 +295,7 @@ export function ApprovalCard({
       onKeyDown={handleKeyDown}
     >
       <header className={styles.heading}>
+        {eyebrow ? <div className={styles.eyebrow}>{eyebrow}</div> : null}
         <div className={styles.titleRow}>
           <ShieldCheck size={16} strokeWidth={ICON_STROKE} className={styles.titleIcon} aria-hidden="true" />
           <h3 id={titleId} className={styles.title}>

@@ -47,13 +47,6 @@
   gap: var(--space-3);
 }
 
-/* The Needs you line and the two columns: the line stays close to the request card below it. */
-.body {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
 .columns {
   min-width: 0;
   align-items: start;
@@ -62,7 +55,7 @@
 .column {
   display: grid;
   align-content: start;
-  gap: var(--layout-gutter-sm);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -70,11 +63,16 @@
   min-width: 0;
 }
 
-/* Needs you: the open request, its agent and time, and how many more wait. */
+/* Needs you: the open request (its mark in the card's eyebrow) and how many more wait. */
 .needs {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* The request leads: a caution edge in light, dark and narrow alike. */
+.needs .needsCard {
+  border-color: var(--caution-line);
 }
 
 .needsMeta {
@@ -95,32 +93,155 @@
   color: var(--text-fg-muted);
 }
 
-/* All agents: a surface with its own heading and the filter. */
-.agents {
-  display: grid;
-  gap: var(--space-3);
+/* Triage: failures first, a divider, then one quiet line for the rest. */
+.triage {
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
-  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
-.agentsHead {
+.triageBody {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.failed {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-fg);
+}
+
+.groupCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--danger-fg);
+}
+
+.failedList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A failed agent: icon, what stopped and why, then Review and Retry at the end (under it when narrow). */
+.failedRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon text actions";
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--danger-subtle);
+  border: var(--border-width-thin) solid var(--danger-line);
+  border-radius: var(--radius-surface-sm);
+}
+
+.failedIcon {
+  grid-area: icon;
+  align-self: start;
+  /* Centred on the title's first line. */
+  margin-block-start: calc((var(--type-line-ui-sm) - var(--space-4)) / 2);
+}
+
+.failedText {
+  grid-area: text;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.failedTitle {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.failedDetail {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.failedActions {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: var(--border-width-thin) solid var(--line-default);
+}
+
+/* The quiet line: the latest settled agent, how many run, and every agent one click away. */
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.quietText {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+.quietName {
+  font-weight: var(--type-weight-heading);
+  color: var(--text-fg);
+}
+
+.quietEnd {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.agentsTitle {
-  margin: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
+.quietCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.all {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Since rail: a finished event's dot reads as done (success), not as an action (brand). */
+.since [data-tone="success"] {
+  background: var(--fill-success);
 }
 
 .list,
@@ -151,6 +272,23 @@
 
 /* Timeline is desktop only: below 40rem (--grid-breakpoint-sm) the List view is the only one. */
 @container agentoverview (max-width: 40rem) {
+  /* The quiet line: icon and text on one row, the count and All agents under the text. */
+  .quiet {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .quietEnd {
+    grid-column: 2;
+  }
+
+  .failedRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon text"
+      ". actions";
+  }
+
   .viewToggle,
   .lanes {
     display: none;

@@ -247,7 +247,11 @@ function EventFeed(props: ActivityFeedEventProps) {
             {clock}
           </time>
           <span className={styles.rail}>
-            <span className={cx(styles.dot, tone === "danger" && styles.dotDanger, tone === "warning" && styles.dotWarning)} />
+            {/* data-tone is a hook for blocks that restyle the dot; it changes nothing here. */}
+            <span
+              className={cx(styles.dot, tone === "danger" && styles.dotDanger, tone === "warning" && styles.dotWarning)}
+              data-tone={tone}
+            />
             {last ? null : <span className={styles.railLine} />}
           </span>
           <div className={cx(styles.historyBody, last && styles.historyBodyLast)}>
