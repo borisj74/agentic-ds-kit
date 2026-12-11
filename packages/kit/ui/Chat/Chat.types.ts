@@ -28,7 +28,8 @@ export interface ChatMetric {
 /**
  * Typed parts of an assistant answer, drawn in order under the text:
  * `metrics` (Scorecard sm), `table` (Table sm), `chart` (LineChart area), `sources` (footer line),
- * `followups` (pill Buttons that send their text), `plan` (a kit AgentPlan at the message's full width).
+ * `followups` (pill Buttons that send their text), `plan` (a kit AgentPlan at the message's full width),
+ * `card` (a kit Card the caller builds, at the message's full width).
  */
 export type ChatPart =
   | { type: "metrics"; items: ChatMetric[] }
@@ -42,7 +43,8 @@ export type ChatPart =
   | { type: "chart"; label: string; range?: string; data: ChartDatum[] }
   | { type: "sources"; label: string }
   | { type: "followups"; items: string[] }
-  | { type: "plan"; plan: ChatPlan };
+  | { type: "plan"; plan: ChatPlan }
+  | { type: "card"; card: ReactNode };
 
 /**
  * A plan in an answer: kit AgentPlan props. In the thread it defaults to maxVisibleSteps 3,
@@ -214,6 +216,20 @@ export interface ChatProps extends Omit<ComponentPropsWithoutRef<"section">, Cha
    * solid primary shares the view, e.g. an ApprovalCard waiting beside the chat.
    */
   sendAppearance?: "solid" | "soft";
+  /**
+   * Opt-in: the thread's messages and the context and composer rows sit in one centered reading
+   * column (47.5rem) inside the full-width panel; the footer divider still runs edge to edge.
+   * Off by default.
+   */
+  readingColumn?: boolean;
+  /**
+   * Header look. `default` (the card surface, status on its own line with a dot). `brand`: a
+   * brand-subtle strip with the title and status on one row, no status dot, and the menu button on
+   * the card surface.
+   */
+  headerTone?: "default" | "brand";
+  /** Opt-in: a small brand-fill circle beside each assistant message, standing for the agent. Decorative. Off by default. */
+  assistantMark?: boolean;
   onClose?: () => void;
   closeLabel?: string;
   menuItems?: ChatMenuItem[];

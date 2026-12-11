@@ -1409,6 +1409,17 @@
     "summary": "A flagged metric anomaly: what happened, likely cause and evidence."
   },
   {
+    "id": "askdata",
+    "kind": "block",
+    "intent": "Block: one question about business data, answered in a Chat thread. The user's question, the collapsed steps row, a lead sentence, and an answer Card inside the assistant message (Chat card part): eyebrow, title and time; the figure with its note; a BarList of the reasons with a check row that they add up to the total; How this was worked out (a sentence with inline code, the filters as Tags and the query in a CodeSnippet with Copy); the source; and Ask a follow-up with up to two footer actions, one of them the view's solid primary. Chat Send is soft, and Chat runs with a brand header strip, the agent mark beside the answer and a centered 47.5rem reading column. Below 30rem of card width the footer stacks full width.",
+    "group": "component",
+    "path": "contracts/askdata.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Analytics",
+    "summary": "Ask a question about business data and get one checked answer: the figure, the reasons, and how it was worked out."
+  },
+  {
     "id": "evalsuite",
     "kind": "block",
     "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset) over a DataTable of cases (Case, baseline, candidate, Score change, Cost change, Review); a case opens a Drawer with the input, both outputs as a split InlineDiff and the grader's note. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the reason in the footer bar beside it.",

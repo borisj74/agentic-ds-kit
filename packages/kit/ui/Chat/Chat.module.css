@@ -681,3 +681,61 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* readingColumn (opt-in): the panel stays full width, but the thread, suggestions, context and
+   composer rows centre their content in one 47.5rem reading column. Padding does the centring, so
+   the footer divider still runs edge to edge. 47.5rem is the reading column of a full-width ask
+   panel; there is no grid width this narrow. */
+.readingColumn {
+  --chat-column-inline: max(var(--space-6), calc((100% - 47.5rem) / 2));
+}
+
+.readingColumn .thread {
+  padding-block: var(--space-8);
+  padding-inline: var(--chat-column-inline);
+}
+
+.readingColumn .suggestions,
+.readingColumn .context,
+.readingColumn .composer {
+  padding-inline: var(--chat-column-inline);
+}
+
+/* The answer's lead sentence uses the column's full width. */
+.readingColumn .bodyAssistant > .copy {
+  max-width: none;
+}
+
+@container chat (width < 30rem) {
+  .readingColumn .thread {
+    padding-block: var(--space-6);
+  }
+}
+
+/* headerTone="brand": a brand-subtle strip, title and status on one row, no status dot, and the
+   menu button on the card surface. Same 56 height as the default header. */
+.headerBrand {
+  border-bottom: 0;
+  background: var(--surface-brand-subtle);
+}
+
+.headerBrand .identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: 0;
+}
+
+.headerBrand .headerActions button:not(:hover, [aria-expanded="true"]) {
+  background: var(--surface-card);
+}
+
+/* assistantMark (opt-in): a brand-fill circle beside each assistant message for the agent. */
+.assistantMark {
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--surface-brand);
+}

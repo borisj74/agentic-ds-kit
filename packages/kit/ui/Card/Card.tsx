@@ -60,6 +60,7 @@ export function Card({
   children,
   size = "md",
   actions,
+  stackFooter = false,
   headerAction,
   flush = false,
   icon,
@@ -116,7 +117,7 @@ export function Card({
     <article
       {...rest} {...nisthaAttr("card", rest)}
       ref={ref}
-      className={cx(styles.card, styles[size], flush && styles.flush, className)}
+      className={cx(styles.card, styles[size], flush && styles.flush, stackFooter && styles.stackFooter, className)}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={source ? sourceId : undefined}
     >
@@ -162,6 +163,7 @@ export function Card({
       </div>
       {footerActions.length > 0 || askText ? (
         <CardFooter
+          className={stackFooter ? styles.footerStack : undefined}
           start={
             askText ? (
               <Button appearance="ghost" mode="neutral" size="sm" iconStart="MessageCircle" onClick={onAsk}>
@@ -177,6 +179,7 @@ export function Card({
                     appearance={action.appearance ?? "outline"}
                     mode={action.mode ?? "neutral"}
                     size="md"
+                    iconStart={action.iconStart}
                     onClick={action.onClick}
                   >
                     {action.label}

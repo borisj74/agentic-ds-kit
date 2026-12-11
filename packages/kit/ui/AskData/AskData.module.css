@@ -1,0 +1,137 @@
+/* AskData: Chat with one answer Card in the assistant message. The Card stacks its own footer
+   below 30rem (stackFooter); everything else here wraps, so no breakpoints of its own. */
+.root {
+  min-width: 0;
+}
+
+.answer {
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The answer in one figure, with its note beside it (under it when there is no room). */
+.figureRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  margin: 0;
+}
+
+.figure {
+  color: var(--text-fg);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-metric);
+  font-weight: var(--type-weight-metric);
+  line-height: var(--type-line-ui-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureNote {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The check: the rows add up to the total. Icon and words carry it, not colour alone. */
+.check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block-start: var(--space-3);
+  padding-inline: var(--space-3) 0;
+  border-top: var(--border-divider) solid var(--border-faint);
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+}
+
+.checkIcon {
+  color: var(--icon-success);
+}
+
+.checkWarning .checkIcon {
+  color: var(--icon-warning);
+}
+
+.checkLabel {
+  min-width: 0;
+}
+
+.checkValue {
+  font-weight: var(--type-weight-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* How this was worked out: the sentence, the filters and the query, under a divider. */
+.method {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-block-start: var(--space-4);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.methodHeading {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-sm);
+}
+
+.methodText {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  overflow-wrap: anywhere;
+}
+
+.inlineCode {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-code);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.filtersLabel {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.filterList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

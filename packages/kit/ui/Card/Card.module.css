@@ -238,3 +238,27 @@
 .flush .body > [data-kit-frame="chart"] {
   padding: var(--card-spacing);
 }
+
+/* stackFooter (opt-in): the card measures itself, and below 30rem the footer stacks full width,
+   primary first, then the other action, then Ask. Actions are right-aligned in the DOM with the
+   primary last, so the stack reverses them. Off by default. */
+.stackFooter {
+  container: card-footer / inline-size;
+}
+
+@container card-footer (max-width: 30rem) {
+  .footerStack {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .footerStack > div {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    margin-inline-start: 0;
+  }
+
+  .footerStack button {
+    width: 100%;
+  }
+}

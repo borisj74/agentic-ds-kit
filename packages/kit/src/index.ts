@@ -167,6 +167,7 @@ export * from "../ui/UsageMeter";
 export * from "../ui/WorkBoard";
 export * from "../ui/ChangeReview";
 export * from "../ui/AnomalyDetail";
+export * from "../ui/AskData";
 export * from "../ui/EvalSuite";
 export * from "../ui/FailureClusters";
 export * from "../ui/ChangeSummary";

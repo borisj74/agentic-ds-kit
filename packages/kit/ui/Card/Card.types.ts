@@ -11,7 +11,7 @@ export type CardHeadingLevel = 1 | 2 | 3 | 4;
 export interface CardAction {
   /** Button text, or the accessible name when `iconOnly` is set. */
   label: string;
-  /** headerAction only: leading icon. */
+  /** Leading icon. In the footer it is opt-in: footer actions without it keep their text-only look. */
   iconStart?: KitIcon;
   /** headerAction only, with iconStart: icon-only Button named by `label` (shown in a tooltip by the browser title). */
   iconOnly?: boolean;
@@ -42,6 +42,11 @@ export interface CardProps extends Omit<ComponentPropsWithoutRef<"article">, Car
   children: ReactNode;
   size?: CardSize;
   actions?: CardAction[];
+  /**
+   * Opt-in: when the card is narrower than 30rem, the footer stacks full width with the primary
+   * first, then the other action, then Ask. Off by default; the footer row is unchanged.
+   */
+  stackFooter?: boolean;
   /** Header kit Button or link, or up to two (e.g. an icon-only Ask and a View all link). */
   headerAction?: CardAction | CardAction[];
   /** Body runs edge to edge with no padding, for a DataTable (which drops its own frame) or a list. */

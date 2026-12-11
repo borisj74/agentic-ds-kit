@@ -141,8 +141,18 @@
         "onClick": {
           "type": "function",
           "required": false
+        },
+        "iconStart": {
+          "type": "KitIcon",
+          "required": false,
+          "note": "Opt-in leading icon on a footer Button, like Link for Share link. Without it the footer Buttons stay text only."
         }
       }
+    },
+    "stackFooter": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in. When the card is narrower than 30rem the footer stacks full width: the primary first, then the other action, then Ask. Off, the footer stays one row at every width."
     },
     "icon": {
       "type": "KitIcon",
