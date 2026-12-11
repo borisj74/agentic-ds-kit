@@ -12966,6 +12966,11 @@
         "resolvedAt": {
           "type": "string",
           "required": false
+        },
+        "wrapLines": {
+          "type": "boolean",
+          "default": false,
+          "note": "Opt-in: below 40rem of the card's own width, long lines wrap under their own text (number and +/− keep their columns) instead of scrolling sideways. The card becomes an inline-size container, so it needs a width from its parent (a grid or block column). Default false: lines scroll."
         }
       }
     },
@@ -13705,10 +13710,11 @@
           "type": "enum",
           "values": [
             "list",
-            "strip"
+            "strip",
+            "compact"
           ],
           "default": "list",
-          "note": "Opt-in strip: no frame, for a band inside another card (AgentPlan band). The title and period lead, then the metrics side by side as figures (two per row under 40rem of its width): label, before → after, Delta. No sentiment words on screen (the Delta tone follows sentiment; the spoken line keeps the word). groupBy, summary sentence and footer actions apply to the list."
+          "note": "Opt-in strip: no frame, for a band inside another card (AgentPlan band). The title and period lead, then the metrics side by side as figures (two per row under 40rem of its width): label, before → after, Delta. No sentiment words on screen (the Delta tone follows sentiment; the spoken line keeps the word). groupBy, summary sentence and footer actions apply to the list. Opt-in compact: the framed card for a block's top (ChangeReview). TrendingUp icon, title and period in the head, then the metrics side by side with a rule between them (2 by 2 under 40rem of its width): label, the after value large in mono, the Delta with \"· worse\" when the move is bad, and \"from {before}\". groupBy, summary sentence and footer actions apply to the list."
         }
       }
     },
@@ -13900,6 +13906,11 @@
           "type": "function",
           "required": false,
           "note": "(id) => void, after a danger AlertDialog."
+        },
+        "beforeComposer": {
+          "type": "node",
+          "required": false,
+          "note": "Opt-in: content between the thread and the composer, e.g. ChangeReview's labelled \"Comment on\" Select. Default none; nothing changes without it."
         },
         "placeholder": {
           "type": "string",
@@ -16460,7 +16471,7 @@
     {
       "id": "changereview",
       "group": "component",
-      "intent": "Block: review an agent's change set. ChangeSummary on top; the changed files (ListView with +/− counts and a reviewed state) beside the selected file's InlineDiff, a Reviewed checkbox, Accept / Reject file and the file's comments (CommentThread, on the file or one changed line). Accept all, under everything beside the keys line, is the one solid primary.",
+      "intent": "Block: review an agent's change set. The title with a Progress of files done (\"2 of 5 reviewed\", \"1 accepted · 3 to go\"), then ChangeSummary (compact); the changed files (a flush ListView in a Card, grouped To review and Done, with +/− counts) beside the selected file's InlineDiff, then its decision row (Reviewed checkbox with its R key, Reject / Accept file) and the file's comments (CommentThread, on the file or one changed line, with the Comment on Select inside it). Accept all, under everything beside the keys line, is the one solid primary.",
       "useWhen": [
         "an agent finished a change and a person reviews it before it lands",
         "accept some files and reject others",
@@ -16488,7 +16499,7 @@
         "summary": {
           "type": "array",
           "required": false,
-          "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]."
+          "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]. Shown as ChangeSummary layout=\"compact\"."
         },
         "summaryTitle": {
           "type": "string",
@@ -16517,12 +16528,12 @@
         "defaultSelectedFileId": {
           "type": "string",
           "required": false,
-          "note": "Uncontrolled starting file; default the first."
+          "note": "Uncontrolled starting file; default the first file the list shows (the top of To review)."
         },
         "onSelectFile": {
           "type": "function",
           "required": false,
-          "note": "(fileId) => void. From the list, the previous / next buttons or J / K."
+          "note": "(fileId) => void. From the list, the previous / next buttons or J / K, which walk the list's order (To review, then Done)."
         },
         "onReviewedChange": {
           "type": "function",
