@@ -40,18 +40,22 @@
   color: var(--text-fg-muted);
 }
 
-.split {
+/* Below the chart: the table card, and the breakdown card beside it when there is one. Both
+   cards take the row's height. */
+.below {
+  display: grid;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.below > * {
   min-width: 0;
 }
 
-.split > * {
-  min-width: 0;
-}
-
-/* The table stacks under the chart below 64rem of block width (--grid-breakpoint-md; container
-   queries cannot read var()), as in AgentOverview. */
+/* The breakdown card stacks under the table below 64rem of block width (--grid-breakpoint-md;
+   container queries cannot read var()), as in AgentOverview. */
 @container kpiboard (max-width: 64rem) {
-  .root .split {
+  .root .below {
     grid-template-columns: minmax(0, 1fr);
   }
 }

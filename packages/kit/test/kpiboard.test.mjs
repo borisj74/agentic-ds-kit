@@ -189,6 +189,77 @@ describe("KpiBoard rendered", () => {
   });
 });
 
+describe("KpiBoard lead and drivers (opt-in)", () => {
+  const lead = metrics.map((m) =>
+    m.id === "revenue"
+      ? {
+          ...m,
+          icon: "CreditCard",
+          sparklineVariant: "area",
+          sparklineTone: "trend",
+          rowsSubtitle: "Change in revenue per customer",
+          chart: {
+            "30d": {
+              finding: "Up $5.3k on the prior 30 days",
+              why: "Two customers brought half of it.",
+              prior: [9, 11],
+              annotations: [{ index: 1, label: "Northwind added seats", value: "+$1.5k" }],
+              xBands: [{ from: 0, to: 0 }],
+            },
+          },
+          breakdown: {
+            "30d": { title: "Revenue by plan", description: "Enterprise brings 44% of revenue", data: [{ label: "Enterprise", value: 21400 }, { label: "Pro", value: 9100 }] },
+          },
+        }
+      : m,
+  );
+
+  test("cards: an icon on a tinted tile and, with sparklineVariant, the metric's own series, smooth with an end dot", () => {
+    const [revenue, signups] = logic.cardsFor(lead, ranges[1], "revenue", series);
+    assert.equal(revenue.icon, "CreditCard");
+    assert.equal(revenue.iconAppearance, "tinted");
+    assert.deepEqual(revenue.sparkline, [10, 12]);
+    assert.equal(revenue.sparklineVariant, "area");
+    assert.equal(revenue.sparklineTone, "trend");
+    assert.equal(revenue.sparklineCurve, "smooth");
+    assert.equal(revenue.sparklineMarker, true);
+    assert.equal(revenue.deltaAppearance, "badge");
+    // Without the opt-in a card keeps today's look.
+    assert.equal(signups.icon, undefined);
+    assert.equal(signups.sparkline, undefined);
+  });
+
+  test("chartFor, breakdownFor and threeLabels", () => {
+    assert.equal(logic.chartFor(lead[0], "30d").why, "Two customers brought half of it.");
+    assert.equal(logic.chartFor(lead[0], "7d"), undefined);
+    assert.equal(logic.breakdownFor(lead[0], "30d").title, "Revenue by plan");
+    assert.equal(logic.breakdownFor({ ...lead[0], breakdown: { "30d": { title: "Empty", data: [] } } }, "30d"), undefined);
+    const format = logic.threeLabels(30);
+    const shown = Array.from({ length: 30 }, (_, i) => format(`d${i}`, i)).filter(Boolean);
+    assert.deepEqual(shown, ["d0", "d15", "d29"]);
+  });
+
+  test("the chart leads with the finding and why, against a dashed prior with the gain filled", () => {
+    const html = render({ metrics: lead, range: "30d" });
+    assert.ok(html.includes("Up $5.3k on the prior 30 days"));
+    assert.ok(html.includes("Two customers brought half of it."));
+    assert.ok(html.includes("This period") && html.includes("Prior 30 days") && html.includes("Gain on prior"));
+  });
+
+  test("the table sits in a Card with its subtitle; the breakdown card sits beside it", () => {
+    const html = render({ metrics: lead, range: "30d" });
+    assert.ok(html.includes("Change in revenue per customer"));
+    assert.ok(html.includes("Revenue by plan") && html.includes("Enterprise brings 44% of revenue"));
+    assert.ok(html.includes("layout-split"));
+  });
+
+  test("without a breakdown the table takes the full width; without a prior the chart stays an area", () => {
+    const html = render({ range: "30d" });
+    assert.ok(!html.includes("layout-split"));
+    assert.ok(!html.includes("Gain on prior"));
+  });
+});
+
 describe("KpiBoard callbacks", () => {
   test("picking a card and a range reach the props", () => {
     const calls = [];

@@ -1345,7 +1345,7 @@
   {
     "id": "kpiboard",
     "kind": "block",
-    "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI, a DataTable of the top rows behind it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
+    "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI (led by its finding, against a dashed prior period, when given), a DataTable of the top rows behind it with an optional breakdown BarList beside it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
     "group": "component",
     "path": "contracts/kpiboard.json",
     "status": "stable",

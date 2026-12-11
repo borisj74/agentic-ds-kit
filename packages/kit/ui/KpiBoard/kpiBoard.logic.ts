@@ -1,6 +1,6 @@
 import type { ChartDatum } from "../shared/chartMath";
 import type { DataTableRow } from "../DataTable/DataTable.types";
-import type { KpiBoardMetric, KpiBoardRange, KpiBoardValue } from "./KpiBoard.types";
+import type { KpiBoardBreakdown, KpiBoardChart, KpiBoardMetric, KpiBoardRange, KpiBoardValue } from "./KpiBoard.types";
 
 /** Shown on the selected card; the card's accessible name reads it too. */
 export const SELECTED_BADGE = "Charted";
@@ -32,14 +32,46 @@ export interface KpiBoardCard {
   hint?: string;
   selected: boolean;
   badge?: string;
+  icon?: KpiBoardMetric["icon"];
+  iconAppearance?: "tinted";
+  sparkline?: number[];
+  sparklineVariant?: KpiBoardMetric["sparklineVariant"];
+  sparklineTone?: KpiBoardMetric["sparklineTone"];
+  sparklineCurve?: "smooth";
+  sparklineMarker?: boolean;
+  deltaAppearance: "badge";
 }
 
-/** Scorecard props per metric for one range: the selected one carries the badge. */
-export function cardsFor(metrics: KpiBoardMetric[], range: KpiBoardRange | undefined, selectedId: string | undefined): KpiBoardCard[] {
+/**
+ * Scorecard props per metric for one range: the selected one carries the badge. An icon sits on a
+ * tinted tile; with sparklineVariant the card draws the metric's own series for the range, smooth,
+ * with a dot on the latest point.
+ */
+export function cardsFor(
+  metrics: KpiBoardMetric[],
+  range: KpiBoardRange | undefined,
+  selectedId: string | undefined,
+  series: Record<string, Record<string, ChartDatum[]>> = {},
+): KpiBoardCard[] {
   return metrics.map((metric) => {
     const figures = valueFor(metric, range?.value);
     const selected = metric.id === selectedId;
+    const points = metric.sparklineVariant ? seriesFor(series, metric.id, range?.value).map((datum) => datum.value) : [];
+    const look = {
+      deltaAppearance: "badge" as const,
+      ...(metric.icon ? { icon: metric.icon, iconAppearance: "tinted" as const } : {}),
+      ...(points.length > 1
+        ? {
+            sparkline: points,
+            sparklineVariant: metric.sparklineVariant,
+            sparklineTone: metric.sparklineTone,
+            sparklineCurve: "smooth" as const,
+            sparklineMarker: true,
+          }
+        : {}),
+    };
     return {
+      ...look,
       id: metric.id,
       label: metric.label,
       value: figures.value,
@@ -84,4 +116,23 @@ export function topRows(
   const key = metric.rankBy;
   const ranked = key ? [...list].sort((a, b) => rankValue(b[key]) - rankValue(a[key])) : list;
   return ranked.slice(0, Math.max(0, limit));
+}
+
+/** The chart extras of a metric for one range, or none. */
+export function chartFor(metric: KpiBoardMetric | undefined, range: string | undefined): KpiBoardChart | undefined {
+  if (!metric || range === undefined) return undefined;
+  return metric.chart?.[range];
+}
+
+/** The breakdown card of a metric for one range, or none. */
+export function breakdownFor(metric: KpiBoardMetric | undefined, range: string | undefined): KpiBoardBreakdown | undefined {
+  if (!metric || range === undefined) return undefined;
+  const breakdown = metric.breakdown?.[range];
+  return breakdown && breakdown.data.length ? breakdown : undefined;
+}
+
+/** Narrow axis: three labels, first, middle and last. */
+export function threeLabels(count: number): (label: string, index: number) => string {
+  const middle = Math.round((count - 1) / 2);
+  return (label, index) => (index === 0 || index === middle || index === count - 1 ? label : "");
 }
