@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Lightbulb, ListTree } from "lucide-react";
+import { ChevronRight, CircleCheck, Lightbulb, ListTree } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -9,7 +9,6 @@ import { Card } from "../Card";
 import { Empty } from "../Empty";
 import { Input } from "../Input";
 import { Meter } from "../Meter";
-import { Popover } from "../Popover";
 import { SegmentedControl } from "../SegmentedControl";
 import { Tag } from "../Tag";
 import { cx } from "../shared/cx";
@@ -19,8 +18,11 @@ import {
   confidenceLevel,
   emptyTitle,
   filterAssumptions,
+  focusAssumption,
+  normalizeSteps,
   openCount,
   plural,
+  redoCount,
   sortAssumptions,
   weakestOpen,
 } from "./assumptionLog.logic";
@@ -32,47 +34,33 @@ export type {
   Assumption,
   AssumptionStatus,
   AssumptionFilter,
+  AssumptionStep,
   ConfidenceLevel,
 } from "./AssumptionLog.types";
 
 // Colour only at the ends: amber says check this, green says likely fine; medium stays neutral.
 const LEVEL_INTENT: Record<ConfidenceLevel, "warning" | "neutral" | "success"> = { low: "warning", medium: "neutral", high: "success" };
 
-const FILTERS: { value: AssumptionFilter; label: string }[] = [
-  { value: "open", label: "Open" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "corrected", label: "Corrected" },
-  { value: "all", label: "All" },
-];
-
-function Confidence({ value }: { value: number }) {
+function Confidence({ value, quiet = false }: { value: number; quiet?: boolean }) {
   const level = confidenceLevel(value);
   const percent = Math.round(value * 100);
   return (
     <span className={cx(styles.confidence, styles[level])}>
-      <Meter className={styles.meter} size="sm" value={percent} intent={LEVEL_INTENT[level]} label={`Confidence ${percent}%, ${LEVEL_LABEL[level]}`} />
+      {quiet ? (
+        // Inside a queue row Button the visible word names the confidence; the bar is decoration there.
+        <span className={styles.meterSlot} aria-hidden="true">
+          <Meter className={styles.meter} size="sm" value={percent} intent={LEVEL_INTENT[level]} label={`Confidence ${percent}%`} />
+        </span>
+      ) : (
+        <Meter className={styles.meter} size="sm" value={percent} intent={LEVEL_INTENT[level]} label={`Confidence ${percent}%, ${LEVEL_LABEL[level]}`} />
+      )}
       <span className={styles.level}>{`${LEVEL_LABEL[level]} ${percent}%`}</span>
     </span>
   );
 }
 
-function StepsPopover({ steps }: { steps: string[] }) {
-  return (
-    <Popover
-      label="Steps that use this assumption"
-      trigger={
-        <Button size="sm" appearance="ghost" mode="neutral" iconStart={ListTree}>
-          {plural(steps.length, "step")}
-        </Button>
-      }
-    >
-      <ol className={styles.steps}>
-        {steps.map((step, i) => (
-          <li key={`${i}-${step}`}>{step}</li>
-        ))}
-      </ol>
-    </Popover>
-  );
+function stepsLead(count: number) {
+  return count > 0 ? `If this is wrong, the agent redoes ${plural(count, "step")}` : "Steps that use this guess";
 }
 
 /**
@@ -96,42 +84,39 @@ export function AssumptionLog({
   const [innerFilter, setInnerFilter] = useState<AssumptionFilter>("open");
   const filter = filterProp ?? innerFilter;
   const [editing, setEditing] = useState<{ id: string; draft: string } | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const correctRefs = useRef(new Map<string, HTMLButtonElement | null>());
-  const rowRefs = useRef(new Map<string, HTMLLIElement | null>());
-  const returnFocus = useRef<string | null>(null);
-  const returnIndex = useRef(0);
-  const listRef = useRef<HTMLUListElement | null>(null);
-  const bodyRef = useRef<HTMLDivElement | null>(null);
-  const open = openCount(items);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const focusFrom = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const guessRef = useRef<HTMLParagraphElement | null>(null);
+  const correctRef = useRef<HTMLButtonElement | null>(null);
+  const queueRef = useRef<HTMLUListElement | null>(null);
+  const quietRef = useRef<HTMLUListElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  // Where keyboard focus goes after the next render: the Input, the guess in focus, its Correct button,
+  // or the first new row after "Show n more".
+  const pendingFocus = useRef<"input" | "guess" | "correct" | { list: "queue" | "quiet"; index: number } | null>(null);
+  // The focus block swaps with motion only after the person acts; the first render stays still.
+  const [live, setLive] = useState(false);
+  const open = openCount(items);
 
   useEffect(() => {
-    if (focusFrom.current === null) return;
-    const row = listRef.current?.children[focusFrom.current] as HTMLElement | undefined;
-    row?.focus();
-    focusFrom.current = null;
-  }, [expanded]);
-
-  useEffect(() => {
-    if (editing) {
+    const target = pendingFocus.current;
+    if (target === null) return;
+    pendingFocus.current = null;
+    if (target === "input") {
       inputRef.current?.focus();
       inputRef.current?.select();
-    } else if (returnFocus.current) {
-      const id = returnFocus.current;
-      const button = correctRefs.current.get(id);
-      const row = rowRefs.current.get(id);
-      const rowsNow = listRef.current ? Array.from(listRef.current.children) : [];
-      // The row may have left the filter (a corrected row under Open): take the row now in its place.
-      const fallback = (rowsNow[returnIndex.current] ?? rowsNow[rowsNow.length - 1]) as HTMLElement | undefined;
-      if (button?.isConnected) button.focus();
-      else if (row?.isConnected) row.focus();
-      else if (fallback) fallback.focus();
-      else bodyRef.current?.focus();
-      returnFocus.current = null;
+      return;
     }
-  }, [editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (typeof target === "object") {
+      const row = (target.list === "queue" ? queueRef : quietRef).current?.children[target.index] as HTMLElement | undefined;
+      ((row?.querySelector("button") as HTMLElement | null) ?? row)?.focus();
+      return;
+    }
+    const node = target === "correct" ? correctRef.current ?? guessRef.current : guessRef.current;
+    if (node?.isConnected) node.focus();
+    else bodyRef.current?.focus();
+  });
 
   if (compact) {
     const weakest = weakestOpen(items);
@@ -156,16 +141,31 @@ export function AssumptionLog({
   function setFilter(next: AssumptionFilter) {
     if (filterProp === undefined) setInnerFilter(next);
     setExpanded(false);
+    setEditing(null);
     onFilterChange?.(next);
   }
 
-  function startEdit(item: Assumption, index: number) {
-    returnIndex.current = index;
+  function bringIntoFocus(id: string) {
+    setLive(true);
+    pendingFocus.current = "guess";
+    setEditing(null);
+    setFocusId(id);
+  }
+
+  function confirm(id: string) {
+    setLive(true);
+    pendingFocus.current = "guess";
+    setFocusId(null);
+    onConfirm?.(id);
+  }
+
+  function startEdit(item: Assumption) {
+    pendingFocus.current = "input";
     setEditing({ id: item.id, draft: item.correction ?? item.text });
   }
 
   function cancel() {
-    returnFocus.current = editing?.id ?? null;
+    pendingFocus.current = "correct";
     setEditing(null);
   }
 
@@ -173,8 +173,10 @@ export function AssumptionLog({
     if (!editing) return;
     const draft = editing.draft.trim();
     if (!draft) return;
+    setLive(true);
+    pendingFocus.current = "guess";
     onCorrect?.(editing.id, draft);
-    returnFocus.current = editing.id;
+    setFocusId(null);
     setEditing(null);
   }
 
@@ -189,138 +191,212 @@ export function AssumptionLog({
     }
   }
 
-  const rows = filterAssumptions(sortAssumptions(items), filter);
-  const capped = !expanded && limit > 0 && rows.length > limit;
-  const visibleRows = capped ? rows.slice(0, limit) : rows;
-  const hidden = rows.length - visibleRows.length;
+  function cap<T>(rows: T[]) {
+    const capped = !expanded && limit > 0 && rows.length > limit;
+    const visible = capped ? rows.slice(0, limit) : rows;
+    return { visible, hidden: rows.length - visible.length };
+  }
 
-  function showMore() {
-    focusFrom.current = visibleRows.length;
+  function showMore(list: "queue" | "quiet", index: number) {
+    pendingFocus.current = { list, index };
     setExpanded(true);
   }
 
+  const sorted = sortAssumptions(items);
+  const showsOpen = filter === "open" || filter === "all";
+  const focus = showsOpen ? focusAssumption(items, focusId) : undefined;
+  const queueRows = showsOpen ? sorted.filter((item) => item.status === "open" && item.id !== focus?.id) : [];
+  const quietRows = filter === "open" ? [] : filterAssumptions(sorted, filter).filter((item) => item.status !== "open");
+  const isEmpty = !focus && queueRows.length === 0 && quietRows.length === 0;
+  const queue = cap(queueRows);
+  const quiet = cap(quietRows);
+  const filters: { value: AssumptionFilter; label: string }[] = [
+    { value: "open", label: `Open ${open}` },
+    { value: "confirmed", label: "Confirmed" },
+    { value: "corrected", label: "Corrected" },
+    { value: "all", label: "All" },
+  ];
+
+  function renderFocus(item: Assumption) {
+    const steps = normalizeSteps(item.steps);
+    const redo = redoCount(item.steps);
+    const isEditing = editing?.id === item.id;
+    const inputId = `${base}-edit`;
+    const stepsId = `${base}-steps`;
+    return (
+      <div key={item.id} className={cx(styles.focus, live && styles.swap)}>
+        <div className={styles.focusMeta}>
+          <Confidence value={item.confidence} />
+          {item.source ? <Tag size="sm">{item.source}</Tag> : null}
+        </div>
+        {isEditing ? (
+          <div className={styles.edit}>
+            <label htmlFor={inputId} className={styles.editLabel}>
+              Correct: {item.text}
+            </label>
+            <Input
+              ref={inputRef}
+              id={inputId}
+              size="sm"
+              value={editing.draft}
+              onChange={(draft) => setEditing({ id: item.id, draft })}
+              onKeyDown={handleKeyDown}
+            />
+          </div>
+        ) : (
+          <p ref={guessRef} tabIndex={-1} className={styles.guess}>
+            {item.text}
+          </p>
+        )}
+        {steps.length > 0 ? (
+          <div className={styles.stepsBlock}>
+            <p id={stepsId} className={styles.stepsLead}>
+              <span className={styles.leadIcon} aria-hidden="true">
+                <ListTree size={14} strokeWidth={ICON_STROKE} />
+              </span>
+              {stepsLead(redo)}
+            </p>
+            <ol className={styles.steps} aria-labelledby={stepsId}>
+              {steps.map((step, index) => (
+                <li key={`${index}-${step.label}`} className={styles.step}>
+                  {step.done ? (
+                    <span className={styles.marker}>
+                      <CircleCheck size={16} strokeWidth={ICON_STROKE} className={styles.markDone} aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span className={styles.number} aria-hidden="true">
+                      {index + 1}
+                    </span>
+                  )}
+                  <span className={styles.srOnly}>{step.done ? "Done: " : "To run: "}</span>
+                  {step.label}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+        {isEditing ? (
+          <span className={styles.actions}>
+            <Button size="sm" appearance="ghost" mode="neutral" shortcut="Esc" onClick={cancel}>
+              Cancel
+            </Button>
+            <Button size="sm" appearance="outline" mode="neutral" disabled={!editing.draft.trim()} onClick={save}>
+              Save
+            </Button>
+          </span>
+        ) : onConfirm || onCorrect ? (
+          <span className={styles.actions}>
+            {onCorrect ? (
+              <Button ref={correctRef} size="sm" appearance="ghost" mode="neutral" iconStart="Pencil" onClick={() => startEdit(item)}>
+                Correct
+              </Button>
+            ) : null}
+            {onConfirm ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Check" onClick={() => confirm(item.id)}>
+                Confirm
+              </Button>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
+  function renderQuiet(item: Assumption) {
+    const redo = redoCount(item.steps);
+    return (
+      <li key={item.id} tabIndex={-1} className={cx(styles.row, styles[item.status])}>
+        {item.status === "corrected" && item.correction ? (
+          <p className={styles.text}>
+            <del className={styles.old}>
+              <span className={styles.srOnly}>Was: </span>
+              {item.text}
+            </del>{" "}
+            <ins className={styles.new}>
+              <span className={styles.srOnly}>Now: </span>
+              {item.correction}
+            </ins>
+          </p>
+        ) : (
+          <p className={styles.text}>{item.text}</p>
+        )}
+        <div className={styles.meta}>
+          <Confidence value={item.confidence} />
+          {item.source ? <Tag size="sm">{item.source}</Tag> : null}
+          {item.status === "confirmed" ? <span className={styles.statusWord}>Confirmed</span> : null}
+          {item.status === "corrected" ? (
+            <span className={styles.statusWord}>Corrected{redo > 0 ? ` · agent will redo ${plural(redo, "step")}` : ""}</span>
+          ) : null}
+        </div>
+      </li>
+    );
+  }
+
+  const queueTitleId = `${base}-queue`;
+
   return (
-    <Card {...rest} {...nisthaAttr("assumptionlog", rest)} ref={ref} title={title} className={cx(styles.root, className)}>
+    <Card {...rest} {...nisthaAttr("assumptionlog", rest)} ref={ref} aria-label={title} className={cx(styles.root, className)}>
       <div ref={bodyRef} tabIndex={-1} className={styles.body}>
-        <div className={styles.toolbar}>
-          <Badge tone={open > 0 ? "warning" : "neutral"} appearance="soft" size="md">
-            {`${open} open`}
-          </Badge>
-          <SegmentedControl
-            size="sm"
-            ariaLabel="Show assumptions"
-            items={FILTERS}
-            value={filter}
-            onChange={(value) => setFilter(value as AssumptionFilter)}
-          />
+        {/* Card's header slot takes Buttons only, so the title and the filter share a row here. */}
+        <div className={styles.header}>
+          <h2 className={styles.title}>{title}</h2>
+          <div className={styles.filterSlot}>
+            <SegmentedControl
+              size="sm"
+              fullWidth
+              ariaLabel="Show assumptions"
+              items={filters}
+              value={filter}
+              onChange={(value) => setFilter(value as AssumptionFilter)}
+            />
+          </div>
         </div>
 
-        {rows.length === 0 ? (
+        {isEmpty ? (
           <Empty icon={Lightbulb} title={emptyTitle(filter)} description={filter === "open" ? "Every guess is confirmed or corrected." : undefined} />
-        ) : (
-          <ul ref={listRef} className={styles.list}>
-            {visibleRows.map((item, index) => {
-              const isEditing = editing?.id === item.id;
-              const steps = item.steps ?? [];
-              const inputId = `${base}-${item.id}`;
-              return (
-                <li
-                  key={item.id}
-                  ref={(node) => {
-                    rowRefs.current.set(item.id, node);
-                  }}
-                  tabIndex={-1}
-                  className={cx(styles.row, styles[item.status])}
-                >
-                  {isEditing ? (
-                    <div className={styles.edit}>
-                      <label htmlFor={inputId} className={styles.editLabel}>
-                        Correct: {item.text}
-                      </label>
-                      <Input
-                        ref={inputRef}
-                        id={inputId}
-                        size="sm"
-                        value={editing.draft}
-                        onChange={(draft) => setEditing({ id: item.id, draft })}
-                        onKeyDown={handleKeyDown}
-                      />
-                      <span className={styles.editActions}>
-                        <Button size="sm" appearance="ghost" mode="neutral" shortcut="Esc" onClick={cancel}>
-                          Cancel
-                        </Button>
-                        <Button size="sm" appearance="outline" mode="neutral" disabled={!editing.draft.trim()} onClick={save}>
-                          Save
-                        </Button>
-                        {steps.length > 0 ? <span className={styles.redoHint}>{`Agent will redo ${plural(steps.length, "step")}`}</span> : null}
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className={styles.main}>
-                        {item.status === "corrected" && item.correction ? (
-                          <p className={styles.text}>
-                            <del className={styles.old}>
-                              <span className={styles.srOnly}>Was: </span>
-                              {item.text}
-                            </del>{" "}
-                            <ins className={styles.new}>
-                              <span className={styles.srOnly}>Now: </span>
-                              {item.correction}
-                            </ins>
-                          </p>
-                        ) : (
-                          <p className={styles.text}>{item.text}</p>
-                        )}
-                        <div className={styles.meta}>
-                          <Confidence value={item.confidence} />
-                          {item.source ? <Tag size="sm">{item.source}</Tag> : null}
-                          {steps.length > 0 ? <StepsPopover steps={steps} /> : null}
-                          {item.status === "confirmed" ? <span className={styles.statusWord}>Confirmed</span> : null}
-                          {item.status === "corrected" ? (
-                            <span className={styles.statusWord}>
-                              Corrected{steps.length > 0 ? ` · agent will redo ${plural(steps.length, "step")}` : ""}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                      {item.status === "open" && (onConfirm || onCorrect) ? (
-                        <span className={styles.actions}>
-                          {onConfirm ? (
-                            <Button size="sm" appearance="outline" mode="neutral" iconStart="Check" onClick={() => onConfirm(item.id)}>
-                              Confirm
-                            </Button>
-                          ) : null}
-                          {onCorrect ? (
-                            <Button
-                              ref={(node) => {
-                                correctRefs.current.set(item.id, node);
-                              }}
-                              size="sm"
-                              appearance="ghost"
-                              mode="neutral"
-                              iconStart="Pencil"
-                              onClick={() => startEdit(item, index)}
-                            >
-                              Correct
-                            </Button>
-                          ) : null}
-                        </span>
-                      ) : null}
-                    </>
-                  )}
+        ) : null}
+
+        {focus ? renderFocus(focus) : null}
+
+        {queueRows.length > 0 ? (
+          <div className={styles.queue}>
+            <p id={queueTitleId} className={styles.queueTitle}>{`Then check · ${queueRows.length}`}</p>
+            <ul ref={queueRef} className={styles.queueList} aria-labelledby={queueTitleId}>
+              {queue.visible.map((item) => (
+                <li key={item.id} className={styles.queueItem}>
+                  <button type="button" className={styles.queueRow} onClick={() => bringIntoFocus(item.id)}>
+                    <span className={styles.queueText}>{item.text}</span>
+                    <Confidence value={item.confidence} quiet />
+                    <ChevronRight size={16} strokeWidth={ICON_STROKE} className={styles.chevron} aria-hidden="true" />
+                  </button>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-        {hidden > 0 ? (
-          <div className={styles.more}>
-            <span className={styles.moreText}>{`Showing ${visibleRows.length} of ${rows.length}${filter === "open" ? ", weakest first" : ""}`}</span>
-            <Button size="sm" appearance="ghost" mode="neutral" onClick={showMore}>
-              {`Show ${hidden} more`}
-            </Button>
+              ))}
+            </ul>
+            {queue.hidden > 0 ? (
+              <div className={styles.more}>
+                <span className={styles.moreText}>{`Showing ${queue.visible.length} of ${queueRows.length}, weakest first`}</span>
+                <Button size="sm" appearance="ghost" mode="neutral" onClick={() => showMore("queue", queue.visible.length)}>
+                  {`Show ${queue.hidden} more`}
+                </Button>
+              </div>
+            ) : null}
           </div>
+        ) : null}
+
+        {quietRows.length > 0 ? (
+          <>
+            <ul ref={quietRef} className={cx(styles.list, showsOpen && styles.listAfter)}>
+              {quiet.visible.map(renderQuiet)}
+            </ul>
+            {quiet.hidden > 0 ? (
+              <div className={styles.more}>
+                <span className={styles.moreText}>{`Showing ${quiet.visible.length} of ${quietRows.length}`}</span>
+                <Button size="sm" appearance="ghost" mode="neutral" onClick={() => showMore("quiet", quiet.visible.length)}>
+                  {`Show ${quiet.hidden} more`}
+                </Button>
+              </div>
+            ) : null}
+          </>
         ) : null}
       </div>
     </Card>

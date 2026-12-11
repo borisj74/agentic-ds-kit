@@ -4,6 +4,9 @@ export type AssumptionStatus = "open" | "confirmed" | "corrected";
 export type AssumptionFilter = "open" | "confirmed" | "corrected" | "all";
 export type ConfidenceLevel = "low" | "medium" | "high";
 
+/** A step that uses the guess: a plain label, or a label with done: true once the agent has run it. */
+export type AssumptionStep = string | { label: string; done?: boolean };
+
 export interface Assumption {
   id: string;
   /** The guess in one sentence, e.g. "Prices are in EUR". */
@@ -12,8 +15,11 @@ export interface Assumption {
   confidence: number;
   /** Where the guess came from, e.g. "file", "earlier chat", "default". A kit Tag. */
   source?: string;
-  /** Steps that depend on it. "n steps" opens them in a Popover. */
-  steps?: string[];
+  /**
+   * Steps that depend on it, listed in place under the focused guess. Done steps show a check, the rest a
+   * number. Correcting redoes the done steps, or every step when none is marked.
+   */
+  steps?: AssumptionStep[];
   status: AssumptionStatus;
   /** The person's fix when status is "corrected". */
   correction?: string;

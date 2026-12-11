@@ -1,0 +1,3 @@
+### Changed
+
+- **AssumptionLog puts the weakest guess first.** The weakest open assumption sits in focus with its confidence, source, Correct and Confirm, and the steps that use it listed in place: a check for done steps, a number for the rest. The Popover is gone. The other open guesses queue quietly under "Then check", and a row there opens into the focus. The title and filter share one row, and the Open segment carries the count instead of a separate Badge. Steps can now be `{ label, done }` as well as strings; correcting redoes the done steps, or every step when none is marked. The first render no longer animates.
