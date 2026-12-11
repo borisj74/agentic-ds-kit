@@ -10401,7 +10401,8 @@
         "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
         "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
         "Do not put the why into note; note is the instruction the agent follows and shows only in the step form",
-        "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter"
+        "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter",
+        "Do not show the Approval badge beside a lane; lanes already say which steps wait"
       ],
       "props": {
         "title": {
@@ -10445,6 +10446,26 @@
           "type": "ReactNode",
           "required": false,
           "note": "Header slot under the summary for a compact TraceWaterfall: time and cost so far."
+        },
+        "headerEnd": {
+          "type": "ReactNode",
+          "required": false,
+          "note": "Opt-in slot at the header's end, beside the title and summary, e.g. a compact AutonomyDial. Below 40rem of card width it moves under the title."
+        },
+        "band": {
+          "type": "ReactNode",
+          "required": false,
+          "note": "Opt-in full-width band between the header and the steps, on bg.subtle between two rules, e.g. a ChangeSummary strip."
+        },
+        "lanes": {
+          "type": "Record<string, \"alone\" | \"waits\">",
+          "required": false,
+          "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides."
+        },
+        "footer": {
+          "type": "ReactNode",
+          "required": false,
+          "note": "Opt-in footer content after Add step and a divider, under a rule, e.g. a decision with its buttons. Replaces onAccept / onDeny's buttons; shown in every status but drafting. Below 40rem Add step sits under the steps and the content takes the full width."
         },
         "waitingLabel": {
           "type": "string",
@@ -12219,6 +12240,15 @@
           ],
           "default": "card",
           "note": "card has its own frame. flush drops the border, background and padding, for use inside another framed container (Collapsible, Card)."
+        },
+        "layout": {
+          "type": "enum",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "default": "default",
+          "note": "Opt-in compact for a card header (AgentPlan headerEnd): no visible label (it stays the accessible name), applies-to, end labels or meta line; the stops in one row with a Check icon on the active stop and the description as one caption line under them. It has no container of its own and stacks one stop per row when the nearest container is under 40rem. Saving, savedAt and disabledReason show only in the default layout."
         }
       }
     },
@@ -13670,6 +13700,15 @@
         "onRetry": {
           "type": "function",
           "required": false
+        },
+        "layout": {
+          "type": "enum",
+          "values": [
+            "list",
+            "strip"
+          ],
+          "default": "list",
+          "note": "Opt-in strip: no frame, for a band inside another card (AgentPlan band). The title and period lead, then the metrics side by side as figures (two per row under 40rem of its width): label, before → after, Delta. No sentiment words on screen (the Delta tone follows sentiment; the spoken line keeps the word). groupBy, summary sentence and footer actions apply to the list."
         }
       }
     },
@@ -16307,7 +16346,9 @@
         "Do not reorder steps with drag only; pass reorderable",
         "Do not pin the decision row with your own CSS on the block's parts; pass stickyDecision",
         "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
-        "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
+        "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place",
+        "Do not place the plan, the changes and the dial as separate cards; PlanReview is one plan card",
+        "Do not add an Approval badge or a second waits marker on steps; the lane names them"
       ],
       "props": {
         "planTitle": {
@@ -16333,7 +16374,7 @@
         "agent": {
           "type": "string",
           "required": false,
-          "note": "Who proposed it, e.g. \"Backend agent\". Lead line and AutonomyDial appliesTo."
+          "note": "Who proposed it, e.g. \"Backend agent\". Lead line."
         },
         "target": {
           "type": "string",
@@ -16343,7 +16384,7 @@
         "changes": {
           "type": "array",
           "required": false,
-          "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]."
+          "note": "ChangeSummary items: { id, label, before, after, delta, direction, sentiment? }[]. Shown as a strip of figures in the plan card; up to four read best."
         },
         "changesTitle": {
           "type": "string",
@@ -16376,7 +16417,7 @@
         "stickyDecision": {
           "type": "boolean",
           "default": false,
-          "note": "Pins the decision row (\"Your decision\", the hint and the buttons) to the bottom of the scroll area on the card surface (the kit canvas background), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
+          "note": "Pins the plan card's footer (the hint and the buttons) to the bottom of the scroll area on the card surface (AgentPlan stickyFooter), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
         },
         "decision": {
           "type": "enum",
