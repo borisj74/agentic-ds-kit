@@ -21,6 +21,11 @@ export interface TableColumn {
   align?: TableAlign;
   numeric?: boolean;
   emphasis?: boolean;
+  /**
+   * Opt-in: the column fits its content instead of keeping the 12rem minimum (--layout-metrics-min)
+   * text columns get, for short values like a date or a status Badge in a narrow card. Default false.
+   */
+  compact?: boolean;
   /** The header becomes a sort button: ascending, descending, then off. Local state only. */
   sortable?: boolean;
   /** Value to sort this column by, e.g. the number behind "$1,200.00" or the Date behind "Nov 12". */

@@ -26,11 +26,12 @@
         "align": "start | end?",
         "numeric": "boolean?",
         "emphasis": "boolean?",
+        "compact": "boolean?",
         "sortable": "boolean?",
         "sortValue": "(row) => string | number | Date?"
       },
       "required": true,
-      "note": "numeric or align end right-aligns the column and its header (a sortable number header keeps its icon on the right). emphasis or the first column is medium + text-primary. sortable makes the header a button: ascending, descending, then off (local state only). sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware); without it, a numeric column sorts by the digits in its text and others by text. sortValue is a function, so build the columns in a client component."
+      "note": "numeric or align end right-aligns the column and its header (a sortable number header keeps its icon on the right). emphasis or the first column is medium + text-primary. sortable makes the header a button: ascending, descending, then off (local state only). sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware); without it, a numeric column sorts by the digits in its text and others by text. sortValue is a function, so build the columns in a client component. compact (opt-in, default false) drops the 12rem minimum (layout.metricsMin) text columns keep, so a short column (a date, a status Badge) fits its content in a narrow card; the other columns keep it."
     },
     "rows": {
       "type": "array",
@@ -202,7 +203,8 @@
     "Do not restyle rows with className or tr overrides for emphasis — use rowTone",
     "Do not drop dividers on dense or wide tables where the eye must follow a row across many columns — keep the default",
     "Do not remove row lines with className or tr overrides — use rowDividers",
-    "Do not use headerDivider to hide row dividers — use rowDividers for that"
+    "Do not use headerDivider to hide row dividers — use rowDividers for that",
+    "Do not mark every column compact to squeeze a wide table into a small space — compact is for short values; long text keeps its minimum and the wrapper scrolls"
   ],
   "snippet": "<Table caption=\"A list of your recent invoices.\" columns={[{ key: 'invoice', header: 'Invoice', emphasis: true, sortable: true }, { key: 'status', header: 'Status' }, { key: 'method', header: 'Method' }, { key: 'amount', header: 'Amount', numeric: true, align: 'end', sortable: true }]} rows={[{ invoice: 'INV001', status: 'Paid', method: 'Credit Card', amount: '$250.00' }]} footer={{ label: 'Total', value: '$2,500.00' }} emptyLabel=\"No results.\" />",
   "contains": [

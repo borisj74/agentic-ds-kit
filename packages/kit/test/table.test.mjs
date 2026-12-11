@@ -57,6 +57,20 @@ before(async () => {
 });
 
 describe("Table markup", () => {
+  test("compact is opt-in: only columns that ask for it get the class", () => {
+    const html = render(
+      h(kit.Table, {
+        columns: [{ key: "customer", header: "Customer" }, { key: "status", header: "Status", compact: true }],
+        rows: ROWS,
+      }),
+    );
+    const heads = [...html.matchAll(/<th\s[^>]*class="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(!/_compact_/.test(heads[0]), "default column unchanged");
+    assert.match(heads[1], /_compact_/);
+    const cells = [...html.matchAll(/<td\s[^>]*class="([^"]*)"/g)].map((m) => m[1]);
+    assert.equal(cells.filter((c) => /_compact_/.test(c)).length, ROWS.length);
+  });
+
   test("unchanged API: no sort buttons, no actions column, no busy flag", () => {
     const html = render(h(kit.Table, { columns: [{ key: "a", header: "A" }], rows: [{ a: "x" }] }));
     assert.doesNotMatch(html, /<button/);
@@ -296,7 +310,16 @@ describe("Table CSS: frozen first column and header min-width", () => {
 
   test("the actions header keeps its 56px column instead of the text-column min-width", () => {
     const hit = rules.find((r) => /--layout-metrics-min/.test(r.body));
-    assert.match(hit.selector, /\._th_\w+:not\(\._numeric_\w+\):not\(\._actions_\w+\)/);
+    assert.match(hit.selector, /\._th_\w+:not\(\._numeric_\w+\):not\(\._actions_\w+/);
+  });
+  test("compact (opt-in) columns skip the text-column min-width and fit their content", () => {
+    const hit = rules.find((r) => /--layout-metrics-min/.test(r.body));
+    // compact sits in the last :not() list, so specificity is unchanged and the stack reset still wins.
+    assert.match(hit.selector, /\._th_\w+:not\(\._numeric_\w+\):not\(\._actions_\w+,\s*\._compact_\w+\)/);
+    assert.match(hit.selector, /\._td_\w+:not\(\._numeric_\w+\):not\(\._state_\w+\):not\(\._actions_\w+,\s*\._compact_\w+\)/);
+    const compact = rules.find((r) => /(^|\*\/)\s*\._compact_\w+$/.test(r.selector));
+    assert.ok(compact, "a compact rule");
+    assert.match(compact.body, /width:\s*1%/);
   });
 });
 
