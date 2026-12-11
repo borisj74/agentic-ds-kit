@@ -17,8 +17,10 @@ import {
 } from "../shared/chartMath";
 import { measureLabel } from "../shared/measureLabel";
 import { linearPath, reversedCurveCommands, smoothPath } from "../shared/curve";
-import { crossingsAbove, finiteRuns, formatPercent, formatSigned, lastFiniteIndex, pinLevels, sharePercent, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
+import { betweenPaths, crossingsAbove, finiteRuns, formatPercent, formatSigned, lastFiniteIndex, pinLevels, sharePercent, stackLayers, warnStackMisuse, type StackResult } from "./lineChart.logic";
 import { useChartSize } from "../shared/useChartSize";
+import { useNarrow } from "../shared/useNarrow";
+import { mergeRefs } from "../shared/mergeRefs";
 import type { LineChartChangeStrip, LineChartMarkTone, LineChartProps, LineChartReference, LineChartSeries, LineChartXBand } from "./LineChart.types";
 import styles from "./LineChart.module.css";
 import { nisthaAttr } from "../shared/inspect";
@@ -37,6 +39,8 @@ export type {
   LineChartMarkTone,
   LineChartXBand,
   LineChartAnnotation,
+  LineChartAnnotationLayout,
+  LineChartFillBetween,
 } from "./LineChart.types";
 
 /** Space between the plot and the change strip, and the strip's own height. */
@@ -52,6 +56,8 @@ const PIN_LEVEL = 30;
 const PIN_GAP = 8;
 /** Chip padding and border around its text, for placing pins before they render. */
 const PIN_CHROME = 18;
+/** Chart width (rem) below which annotationLayout "auto" lists the pins under the plot: --grid-breakpoint-sm. */
+const PIN_LIST_REM = 40;
 
 
 /** True when a value is past the reference line on the highlighted side. */
@@ -137,7 +143,8 @@ function ChartTable({
   reference,
   strip,
   gap = false,
-  band,
+  bands = [],
+  fill,
 }: {
   labels: string[];
   series: ChartSeries[];
@@ -146,19 +153,21 @@ function ChartTable({
   strip?: LineChartChangeStrip;
   /** missing="gap": a missing value reads as a dash, not 0. */
   gap?: boolean;
-  band?: { from: number; to: number; label?: string };
+  /** Labelled x bands, read in the caption. */
+  bands?: { from: number; to: number; label: string }[];
+  /** fillBetween, read in the caption. */
+  fill?: { label: string; upper: string; lower: string };
 }) {
   const formatStrip = strip?.format ?? formatSigned;
+  const notes = [
+    reference ? `${reference.label}: ${formatValue(reference.value)}` : null,
+    ...bands.map((band) => `${band.label}: ${labels[band.from]} to ${labels[band.to]}`),
+    fill ? `${fill.label}: where ${fill.upper} is above ${fill.lower}` : null,
+  ].filter(Boolean);
   return (
     <div className={frameStyles.tableScroll}>
       <table className={frameStyles.table}>
-        {reference || band?.label ? (
-          <caption className={styles.tableCaption}>
-            {reference ? `${reference.label}: ${formatValue(reference.value)}` : null}
-            {reference && band?.label ? ". " : null}
-            {band?.label ? `${band.label}: ${labels[band.from]} to ${labels[band.to]}` : null}
-          </caption>
-        ) : null}
+        {notes.length ? <caption className={styles.tableCaption}>{notes.join(". ")}</caption> : null}
         <thead>
           <tr>
             <th scope="col">Label</th>
@@ -197,8 +206,11 @@ function Legend({
   onClear,
   topFirst = false,
   strip,
+  fill,
 }: {
   strip?: { label: string; color: string };
+  /** fillBetween: a static area swatch after the series. */
+  fill?: { label: string; color: string };
   series: ChartSeries[];
   active: number | null;
   onActivate: (seriesIndex: number) => void;
@@ -242,6 +254,14 @@ function Legend({
           </span>
         </li>
       ) : null}
+      {fill ? (
+        <li>
+          <span className={`${frameStyles.legendItem} ${frameStyles.legendButton} ${styles.legendStatic}`}>
+            <span className={`${frameStyles.legendSwatch} ${styles.swatchFill}`} style={{ color: fill.color }} aria-hidden />
+            <span>{fill.label}</span>
+          </span>
+        </li>
+      ) : null}
     </ul>
   );
 }
@@ -265,6 +285,7 @@ export function LineChart({
   labels: labelsProp,
   series: seriesProp,
   title,
+  finding,
   description,
   variant = "area",
   stack = "none",
@@ -286,14 +307,19 @@ export function LineChart({
   tooltipNote,
   missing = "zero",
   xBand,
+  xBands,
+  fillBetween,
   annotations,
+  annotationLayout = "pins",
   className,
   ref: rootRef,
   ...rest
 }: LineChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<number | null>(null);
-  const { ref, width } = useChartSize(height);
+  const { ref: sizeRef, width } = useChartSize(height);
+  const { ref: narrowRef, narrow } = useNarrow<HTMLDivElement>(PIN_LIST_REM);
+  const ref = useMemo(() => mergeRefs<HTMLDivElement>(sizeRef, narrowRef), [sizeRef, narrowRef]);
   const chartId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const gridMaskId = `linechart-grid-${chartId}`;
   const plotClipId = `linechart-clip-${chartId}`;
@@ -451,9 +477,30 @@ export function LineChart({
       )
     : [];
 
-  // x band: a shaded stretch of label indexes behind the lines.
-  const band = xBand && labels.length && width > 0 && !isEmpty ? bandRange(xBand, labels.length) : null;
-  const bandTone: LineChartMarkTone = xBand?.tone ?? "neutral";
+  // x bands: shaded stretches of label indexes behind the lines (xBand first, then xBands).
+  const bandList = [xBand, ...(xBands ?? [])].filter((entry): entry is LineChartXBand => Boolean(entry));
+  const bands = labels.length && width > 0 && !isEmpty
+    ? bandList.map((entry) => ({ ...bandRange(entry, labels.length), label: entry.label, tone: (entry.tone ?? "neutral") as LineChartMarkTone }))
+    : [];
+  const dangerStarts = new Set(bands.filter((entry) => entry.tone === "danger").map((entry) => entry.from));
+
+  // fillBetween: the stretch where `upper` is above `lower`, clipped to the region above `lower`.
+  const fillOn = Boolean(
+    fillBetween && !isStacked && fillBetween.upper !== fillBetween.lower && series[fillBetween.upper] && series[fillBetween.lower],
+  );
+  const fillUpper = fillOn && fillBetween ? series[fillBetween.upper] : undefined;
+  const fillLower = fillOn && fillBetween ? series[fillBetween.lower] : undefined;
+  const fillUpperLine = fillOn && fillBetween ? layout.lines[fillBetween.upper] : undefined;
+  const fillLowerLine = fillOn && fillBetween ? layout.lines[fillBetween.lower] : undefined;
+  const fillPaths = fillUpperLine && fillLowerLine
+    ? betweenPaths(fillUpperLine.points, fillLowerLine.points, layout.plotTop, layout.plotBottom, curve)
+    : null;
+  const fillValueAt = (index: number) => {
+    if (!fillUpper || !fillLower) return null;
+    const diff = (fillUpper.data[index] ?? NaN) - (fillLower.data[index] ?? NaN);
+    return Number.isFinite(diff) && diff > 0 ? diff : null;
+  };
+  const listPins = annotationLayout === "auto" && narrow;
 
   // Past the reference: lines turn danger above it, with a ring where each one crosses.
   const overOn = referenceLine?.overTone === "danger" && !isStacked && layout.referenceY !== null;
@@ -546,8 +593,13 @@ export function LineChart({
         .filter(({ pin }) => pin.index === index)
         .map(({ pin }) => `, ${pin.value ? `${pin.label} ${pin.value}` : pin.label}`)
         .join("");
-      const bandPart = band && xBand?.label && index >= band.from && index <= band.to ? ` (${xBand.label})` : "";
-      return `${label}${bandPart}: ${series.map((entry) => `${entry.label} ${valueText(entry)}${past(entry)}`).join(", ")}${stripPart}${pinPart}`;
+      const bandPart = bands
+        .filter((entry) => entry.label && index >= entry.from && index <= entry.to)
+        .map((entry) => ` (${entry.label})`)
+        .join("");
+      const gain = fillOn && fillBetween ? fillValueAt(index) : null;
+      const fillPart = gain !== null && fillBetween ? `, ${fillBetween.label} ${formatValue(gain)}` : "";
+      return `${label}${bandPart}: ${series.map((entry) => `${entry.label} ${valueText(entry)}${past(entry)}`).join(", ")}${fillPart}${stripPart}${pinPart}`;
     }
     const total = stackTotals?.[index] ?? 0;
     const parts = [...series.keys()].reverse().map((seriesIndex) => {
@@ -562,8 +614,9 @@ export function LineChart({
       {...rest} {...nisthaAttr("linechart", rest)}
       ref={rootRef}
       title={title}
+      finding={finding}
       description={description}
-      legend={showLegend ? (
+      legend={showLegend || fillOn ? (
         <Legend
           series={series}
           active={highlighted}
@@ -571,10 +624,11 @@ export function LineChart({
           onClear={() => setHighlighted(null)}
           topFirst={isStacked}
           strip={strip ? { label: strip.label, color: accentColor } : undefined}
+          fill={fillOn && fillBetween && fillUpper ? { label: fillBetween.label, color: fillUpper.color ?? accentColor } : undefined}
         />
       ) : undefined}
       table={showTable ? (
-        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} gap={gapMissing} band={band && xBand?.label ? { from: band.from, to: band.to, label: xBand.label } : undefined} />
+        <ChartTable labels={labels} series={series} totals={stackTotals} reference={referenceLine && Number.isFinite(referenceLine.value) && !isPercent ? referenceLine : undefined} strip={strip} gap={gapMissing} bands={bands.flatMap((entry) => (entry.label ? [{ from: entry.from, to: entry.to, label: entry.label }] : []))} fill={fillOn && fillBetween && fillUpper && fillLower ? { label: fillBetween.label, upper: fillUpper.label, lower: fillLower.label } : undefined} />
       ) : undefined}
       isEmpty={isEmpty}
       emptyLabel={emptyLabel}
@@ -692,20 +746,37 @@ export function LineChart({
               />
             </>
           ) : null}
-          {band ? (
-            <g className={cx(styles.xBand, bandTone === "danger" && styles.xBandDanger)} aria-hidden>
+          {bands.map((entry, bandIndex) => (
+            <g key={`band-${bandIndex}`} className={cx(styles.xBand, entry.tone === "danger" && styles.xBandDanger)} aria-hidden>
               <rect
-                x={layout.xScale(band.from)}
+                x={layout.xScale(entry.from)}
                 y={layout.plotTop}
-                width={Math.max(layout.xScale(band.to) - layout.xScale(band.from), 1)}
+                width={Math.max(layout.xScale(entry.to) - layout.xScale(entry.from), 1)}
                 height={Math.max(layout.plotBottom - layout.plotTop, 1)}
               />
-              {xBand?.label ? (
-                <text className={styles.xBandLabel} x={layout.xScale(band.from) + 8} y={layout.plotTop + 8} dominantBaseline="hanging">
-                  {xBand.label}
+              {entry.label ? (
+                <text className={styles.xBandLabel} x={layout.xScale(entry.from) + 8} y={layout.plotTop + 8} dominantBaseline="hanging">
+                  {entry.label}
                 </text>
               ) : null}
             </g>
+          ))}
+          {fillPaths && fillUpper ? (
+            <>
+              <defs>
+                <clipPath id={`${plotClipId}-between`} clipPathUnits="userSpaceOnUse">
+                  <path d={fillPaths.clip} />
+                </clipPath>
+              </defs>
+              <g clipPath={`url(#${plotClipId})`} aria-hidden>
+                <path
+                  className={cx(styles.fillBetween, animate && motionStyles.fadeAfter)}
+                  d={fillPaths.area}
+                  clipPath={`url(#${plotClipId}-between)`}
+                  style={{ color: fillUpper.color ?? accentColor }}
+                />
+              </g>
+            </>
           ) : null}
           {isStacked ? (
             <g clipPath={width > 0 ? `url(#${plotClipId})` : undefined}>
@@ -805,7 +876,7 @@ export function LineChart({
           ))}
           {pins.map(({ pin, point, chipBottom, tone }) => (
             <g key={`pin-${pin.index}-${pin.label}`} className={cx(styles.pin, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)} aria-hidden>
-              <line className={styles.pinStem} x1={point.x} x2={point.x} y1={chipBottom} y2={point.y - 4} />
+              {listPins ? null : <line className={styles.pinStem} x1={point.x} x2={point.x} y1={chipBottom} y2={point.y - 4} />}
               <circle className={styles.ring} cx={point.x} cy={point.y} r={4} />
             </g>
           ))}
@@ -882,7 +953,7 @@ export function LineChart({
               key={entry.index}
               x={entry.x}
               y={entry.y}
-              className={cx(styles.categoryLabel, band && bandTone === "danger" && entry.index === band.from && styles.categoryLabelDanger)}
+              className={cx(styles.categoryLabel, dangerStarts.has(entry.index) && styles.categoryLabelDanger)}
               textAnchor="middle"
               dominantBaseline="hanging"
             >
@@ -933,7 +1004,7 @@ export function LineChart({
             {formatValue(lastLine.data[lastIndex])}
           </span>
         ) : null}
-        {pins.map(({ pin, chipBottom, left, tone }) => (
+        {(listPins ? [] : pins).map(({ pin, chipBottom, left, tone }) => (
           <span
             key={`pin-chip-${pin.index}-${pin.label}`}
             className={cx(styles.pinChip, tone === "danger" && styles.pinDanger, animate && motionStyles.fadeAfter)}
@@ -1006,6 +1077,20 @@ export function LineChart({
           </div>
         ) : null}
       </div>
+      {listPins && pins.length ? (
+        // Narrow: the pins as a short list under the plot, in axis order. The rings stay on the points.
+        <ol className={styles.pinList} aria-label={`${title ? `${title}: ` : ""}marked points`}>
+          {[...pins].sort((a, b) => a.pin.index - b.pin.index).map(({ pin, seriesIndex, tone }) => (
+            <li key={`pin-item-${pin.index}-${pin.label}`} className={cx(styles.pinItem, tone === "danger" && styles.pinDanger)}>
+              <span className={styles.pinKey} style={{ background: series[seriesIndex]?.color }} aria-hidden />
+              <span className={styles.pinText}>
+                {labels[pin.index]} · {pin.label}
+              </span>
+              {pin.value ? <span className={styles.pinValue}>{pin.value}</span> : null}
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </ChartFrame>
   );
 }

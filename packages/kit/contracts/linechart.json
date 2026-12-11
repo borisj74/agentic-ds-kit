@@ -79,6 +79,27 @@
       },
       "note": "A shaded stretch of label indexes (from to to, inclusive) behind the lines, like the days past a budget. label sits at its top left and joins the table caption and the names of the points inside it. tone danger tints the band and its label and colours the axis label at from; default neutral (bg.tray)."
     },
+    "xBands": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "from": "number",
+        "to": "number",
+        "label": "string?",
+        "tone": "\"neutral\" | \"danger\"?"
+      },
+      "note": "More shaded stretches drawn with xBand, like each weekend on a day axis. Same shape and reading as xBand: each label joins the table caption and the names of its points."
+    },
+    "fillBetween": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "upper": "number",
+        "lower": "number",
+        "label": "string"
+      },
+      "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower."
+    },
     "annotations": {
       "type": "array",
       "required": false,
@@ -91,10 +112,20 @@
       },
       "note": "Pins on single points, like spikes: a ring on the point, a thin stem and a chip with label and value (value in the tone colour). They sit on the first solid series unless series names one; chips stack up so neighbours never overlap. Decorative (aria-hidden); each pin's text joins its point's accessible name. Not with stack."
     },
+    "annotationLayout": {
+      "type": "\"pins\" | \"auto\"",
+      "default": "pins",
+      "note": "auto: below 40rem of chart width (--grid-breakpoint-sm) the pins keep their rings and list under the plot as date · label · value, in axis order, instead of stems and chips."
+    },
     "title": {
       "type": "string",
       "required": false,
       "note": "Chart heading. A title, legend, actions or the Table toggle draw the chart's own frame; directly in a Card body the frame is dropped and the Card is the frame."
+    },
+    "finding": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "The chart's point in one line, set large between title and description, like \"Up $5.3k on the prior 30 days\"; a node can tint part of it with a kit text colour. The figure is described by finding then description. With it the legend sits beside the Table toggle, and on its own row below 40rem of chart width (--grid-breakpoint-sm)."
     },
     "description": {
       "type": "string",
@@ -239,7 +270,10 @@
       "changeStrip values are in the tooltip, the table and each point's accessible name; up and down are told by the sign, not by colour",
       "The highlightLast chip is decorative (aria-hidden); the value stays in the table and the point's name",
       "error replaces the plot with a role=alert row; Retry is a real Button",
-      "tooltipNote is read with the tooltip (role=status)"
+      "tooltipNote is read with the tooltip (role=status)",
+      "finding is a <p> in the figcaption and joins aria-describedby before description",
+      "fillBetween is decorative; its label is in the legend, the table caption and the gain in each point's name",
+      "annotationLayout auto lists the pins as an <ol> named \"<title>: marked points\""
     ]
   },
   "doNot": [
@@ -259,7 +293,8 @@
     "Do not keep the comparison series on by default when it is only context — put a Compare Button in actions",
     "Do not round line ends; the kit draws square ends and joins",
     "Do not draw a band, pin or end chip with extra series, overlays or absolutely placed text — use xBand, annotations and endTag",
-    "Do not pass a gap as 0 to stop a line — use missing gap"
+    "Do not pass a gap as 0 to stop a line — use missing gap",
+    "Do not shade weekends or fill a gain with extra series or overlays — use xBands and fillBetween"
   ],
   "snippet": "<LineChart title=\"Weekly active users\" variant=\"area\" data={[{ label: 'Mon', value: 1240 }]} />\n\n<LineChart\n  title=\"Usage by plan\"\n  variant=\"area\"\n  stack=\"stacked\"\n  labels={['Jan', 'Feb', 'Mar']}\n  series={[\n    { label: 'Free', data: [1200, 1350, 1410] },\n    { label: 'Pro', data: [640, 720, 810] },\n  ]}\n/>\n\n<LineChart\n  title=\"Signups\"\n  variant=\"line\"\n  labels={[\"W1\", \"W2\", \"W3\", \"W4\"]}\n  series={[\n    { label: \"This period\", data: [310, 352, 298, 401] },\n    { label: \"Previous period\", data: [280, 300, 315, 330], dashed: true },\n  ]}\n  referenceLine={{ value: 350, label: \"Goal\", highlight: \"above\" }}\n/>\n\n<LineChart\n  title=\"MRR\"\n  labels={days}\n  series={[{ label: \"MRR\", data: mrr }]}\n  referenceLine={{ value: 405000, label: \"Target\" }}\n  highlightLast\n  changeStrip={{ label: \"Net change per day\", data: netChange }}\n  tooltipNote={(index) => (index === worstDay ? \"The largest drop in 30 days.\" : undefined)}\n/>\n\n<LineChart\n  title=\"Spend so far\"\n  variant=\"area\"\n  missing=\"gap\"\n  labels={days}\n  series={[\n    { label: \"Spent\", data: spent, endTag: \"9 Dec · $1,620\" },\n    { label: \"Forecast\", data: forecast, dashed: true, endTag: \"31 Dec · $5,180\" },\n  ]}\n  referenceLine={{ value: 4000, label: \"Budget $4,000\", overTone: \"danger\" }}\n  xBand={{ from: 23, to: 30, label: \"Over budget · 8 days\", tone: \"danger\" }}\n  annotations={[{ index: 3, label: \"Collections agent\", value: \"+$203\", tone: \"danger\" }]}\n/>"
 }

@@ -13,6 +13,8 @@ export type ChartFrameOwnedKeys = "children" | "title" | "aria-labelledby" | "ar
 /** `ref`, `className` and other attributes land on the root `<figure>`. */
 export interface ChartFrameProps extends Omit<ComponentPropsWithoutRef<"figure">, ChartFrameOwnedKeys> {
   title?: string;
+  /** A large line between title and description. With it the legend joins the header (its own row when narrow). */
+  finding?: ReactNode;
   description?: string;
   legend?: ReactNode;
   /** Kit Buttons in the header, before the Table toggle (e.g. an icon-only Ask). */
@@ -33,6 +35,7 @@ export interface ChartFrameProps extends Omit<ComponentPropsWithoutRef<"figure">
 
 export function ChartFrame({
   title,
+  finding,
   description,
   legend,
   actions,
@@ -51,20 +54,64 @@ export function ChartFrame({
   const [view, setView] = useState<"chart" | "table">("chart");
   const titleId = useId();
   const descriptionId = useId();
+  const findingId = useId();
   const panelId = useId();
   const showTable = view === "table" && Boolean(table);
-  const hasChrome = Boolean(title || description || table || footnote || legend || actions);
+  const hasChrome = Boolean(title || finding || description || table || footnote || legend || actions);
+  const lead = Boolean(finding);
+  const describedBy = [finding ? findingId : null, description ? descriptionId : null].filter(Boolean).join(" ");
+  const toggle = table ? (
+    <button
+      type="button"
+      className={styles.toggle}
+      onClick={() => setView(showTable ? "chart" : "table")}
+      aria-expanded={showTable}
+      aria-controls={panelId}
+    >
+      {showTable ? (
+        <BarChart3 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
+      ) : (
+        <Table2 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
+      )}
+      <span>{showTable ? "Chart" : "Table"}</span>
+    </button>
+  ) : null;
 
   return (
     <figure
       {...rest}
       ref={ref}
-      className={cx(hasChrome ? styles.frame : styles.flush, className)}
+      className={cx(hasChrome ? styles.frame : styles.flush, lead && styles.lead, className)}
       data-kit-frame={hasChrome ? "chart" : undefined}
       aria-labelledby={title ? titleId : undefined}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={describedBy || undefined}
     >
-      {title || table || actions ? (
+      {lead ? (
+        // Finding layout: title and toggle on the first row, the legend beside them when wide and on
+        // its own row under the description when narrow (a container query on the figure).
+        <figcaption className={styles.leadHeader}>
+          {title ? (
+            <h3 id={titleId} className={cx(styles.title, styles.leadTitle)}>
+              {title}
+            </h3>
+          ) : null}
+          {table || actions ? (
+            <div className={cx(styles.actions, styles.leadActions)}>
+              {actions}
+              {toggle}
+            </div>
+          ) : null}
+          <p id={findingId} className={styles.finding}>
+            {finding}
+          </p>
+          {description ? (
+            <p id={descriptionId} className={cx(styles.description, styles.leadDescription)}>
+              {description}
+            </p>
+          ) : null}
+          {legend ? <div className={styles.leadLegend}>{legend}</div> : null}
+        </figcaption>
+      ) : title || table || actions ? (
         <figcaption className={styles.header}>
           <div className={styles.heading}>
             {title ? (
@@ -81,28 +128,13 @@ export function ChartFrame({
           {table || actions ? (
             <div className={styles.actions}>
               {actions}
-              {table ? (
-              <button
-                type="button"
-                className={styles.toggle}
-                onClick={() => setView(showTable ? "chart" : "table")}
-                aria-expanded={showTable}
-                aria-controls={panelId}
-              >
-                {showTable ? (
-                  <BarChart3 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
-                ) : (
-                  <Table2 aria-hidden="true" size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
-                )}
-                <span>{showTable ? "Chart" : "Table"}</span>
-              </button>
-              ) : null}
+              {toggle}
             </div>
           ) : null}
         </figcaption>
       ) : null}
 
-      {legend}
+      {lead ? null : legend}
 
       <div
         id={panelId}

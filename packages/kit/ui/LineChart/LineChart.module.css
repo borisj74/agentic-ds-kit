@@ -349,3 +349,55 @@
   border-color: var(--status-danger-border);
   color: var(--status-danger-text);
 }
+
+/* fillBetween: the gain over the lower series, a flat tint of the upper series' colour. */
+.fillBetween {
+  fill: currentColor;
+  fill-opacity: 0.12;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Legend swatch for fillBetween: the same tint as the band. */
+.swatchFill {
+  background: currentColor;
+  opacity: 0.24;
+}
+
+/* annotationLayout "auto", narrow: the pins as a list under the plot. */
+.pinList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.pinItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pinKey {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.pinText {
+  min-width: 0;
+}
+
+.pinItem .pinValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.pinItem.pinDanger .pinValue {
+  color: var(--status-danger-text);
+}
