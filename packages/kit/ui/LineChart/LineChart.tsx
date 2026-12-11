@@ -58,6 +58,8 @@ const PIN_GAP = 8;
 const PIN_CHROME = 18;
 /** Chart width (rem) below which annotationLayout "auto" lists the pins under the plot: --grid-breakpoint-sm. */
 const PIN_LIST_REM = 40;
+/** animate: the reveal clip reaches past the plot by a dot's radius, so end dots are not cut. */
+const REVEAL_PAD = 8;
 
 
 /** True when a value is past the reference line on the highlighted side. */
@@ -323,6 +325,7 @@ export function LineChart({
   const chartId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const gridMaskId = `linechart-grid-${chartId}`;
   const plotClipId = `linechart-clip-${chartId}`;
+  const revealClipId = `linechart-reveal-${chartId}`;
   const areaFillId = (seriesIndex: number) => `linechart-area-${chartId}-${seriesIndex}`;
 
   const { labels, series } = useMemo(
@@ -501,6 +504,8 @@ export function LineChart({
     return Number.isFinite(diff) && diff > 0 ? diff : null;
   };
   const listPins = annotationLayout === "auto" && narrow;
+  // Stacked bands keep their own draw; every other line reveals under one clip.
+  const revealOn = animate && !isStacked && width > 0;
 
   // Past the reference: lines turn danger above it, with a ring where each one crosses.
   const overOn = referenceLine?.overTone === "danger" && !isStacked && layout.referenceY !== null;
@@ -658,6 +663,19 @@ export function LineChart({
                   height={height * 3}
                 />
               </clipPath>
+              {revealOn ? (
+                // animate: lines, fills and the fillBetween band are revealed left to right by a
+                // growing clip (dashed lines included, which a stroke draw cannot do).
+                <clipPath id={revealClipId} clipPathUnits="userSpaceOnUse">
+                  <rect
+                    className={motionStyles.reveal}
+                    x={layout.plotLeft - REVEAL_PAD}
+                    y={-svgHeight}
+                    width={Math.max(layout.plotRight - layout.plotLeft, 1) + REVEAL_PAD * 2}
+                    height={svgHeight * 3}
+                  />
+                </clipPath>
+              ) : null}
               {overOn ? (
                 <>
                   <clipPath id={`${plotClipId}-below`} clipPathUnits="userSpaceOnUse">
@@ -769,12 +787,14 @@ export function LineChart({
                 </clipPath>
               </defs>
               <g clipPath={`url(#${plotClipId})`} aria-hidden>
+                <g clipPath={revealOn ? `url(#${revealClipId})` : undefined}>
                 <path
-                  className={cx(styles.fillBetween, animate && motionStyles.fadeAfter)}
+                  className={styles.fillBetween}
                   d={fillPaths.area}
                   clipPath={`url(#${plotClipId}-between)`}
                   style={{ color: fillUpper.color ?? accentColor }}
                 />
+                </g>
               </g>
             </>
           ) : null}
@@ -804,7 +824,9 @@ export function LineChart({
               ))}
             </g>
           ) : null}
-          {isStacked ? null : layout.lines.map((line) => {
+          {isStacked ? null : (
+          <g clipPath={revealOn ? `url(#${revealClipId})` : undefined}>
+          {layout.lines.map((line) => {
             const dimmed = highlighted !== null && highlighted !== line.seriesIndex;
             return (
               <g
@@ -822,26 +844,24 @@ export function LineChart({
                 ) : null}
                 <g clipPath={overOn ? `url(#${plotClipId}-below)` : undefined}>
                   <path
-                    className={`${styles.line}${line.dashed ? ` ${styles.lineDashed}` : ""}${animate && !line.dashed ? ` ${motionStyles.draw}` : ""}`}
-                    style={seriesMotion(line.seriesIndex)}
+                    className={`${styles.line}${line.dashed ? ` ${styles.lineDashed}` : ""}`}
                     d={line.linePath}
                     stroke={line.color}
-                    pathLength={animate && !line.dashed ? 1 : undefined}
                   />
                 </g>
                 {overOn ? (
                   <g clipPath={`url(#${plotClipId}-above)`}>
                     <path
-                      className={`${styles.line} ${styles.lineOver}${line.dashed ? ` ${styles.lineDashed}` : ""}${animate && !line.dashed ? ` ${motionStyles.draw}` : ""}`}
-                      style={seriesMotion(line.seriesIndex)}
+                      className={`${styles.line} ${styles.lineOver}${line.dashed ? ` ${styles.lineDashed}` : ""}`}
                       d={line.linePath}
-                      pathLength={animate && !line.dashed ? 1 : undefined}
                     />
                   </g>
                 ) : null}
               </g>
             );
           })}
+          </g>
+          )}
           {layout.referenceY !== null && referenceLine ? (
             <g className={styles.reference}>
               <line

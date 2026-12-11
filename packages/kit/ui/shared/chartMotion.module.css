@@ -74,3 +74,19 @@
     animation: none;
   }
 }
+
+/*
+ * LineChart reveal: a clip rect grows from the plot's left edge, so every line (dashed ones too),
+ * area and fillBetween band appears left to right together.
+ */
+.reveal {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: chart-grow-x var(--motion-duration-600) var(--motion-ease-standard) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

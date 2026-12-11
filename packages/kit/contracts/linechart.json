@@ -210,7 +210,7 @@
     "animate": {
       "type": "boolean",
       "default": false,
-      "note": "Lines draw in left to right and area fills fade in after when the chart first appears. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
+      "note": "Lines, dashed ones included, areas and the fillBetween band are revealed left to right by a growing clip when the chart first appears (stacked bands still draw in); chips and pins fade in after. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
     },
     "actions": {
       "type": "slot",
