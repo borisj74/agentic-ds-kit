@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { Check, CircleDashed, Database, FileText, Mic, Paperclip, RotateCw, Square, TriangleAlert, User, Wrench } from "lucide-react";
+import { Check, CircleDashed, FileText, Mic, Paperclip, RotateCw, Square, TriangleAlert, User, Wrench } from "lucide-react";
 import { AgentPlan } from "../AgentPlan";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
@@ -282,22 +282,29 @@ function Part({
         />
       );
     case "chart":
+      // Chat draws the title and range row, so the chart has no card of its own and the plot shares
+      // the text edge. The figure is named by the same words.
       return (
-        <LineChart
-          className={styles.chart}
-          variant="area"
-          title={part.label}
-          description={part.range}
-          data={part.data}
-          height={112}
-          showGrid={false}
-          showTable={false}
-        />
+        <div className={styles.chartPart}>
+          <p className={styles.chartHead} aria-hidden="true">
+            <span className={styles.chartTitle}>{part.label}</span>
+            {part.range ? <span className={styles.chartRange}>{part.range}</span> : null}
+          </p>
+          <LineChart
+            className={styles.chart}
+            variant="area"
+            aria-label={part.range ? `${part.label}, ${part.range}` : part.label}
+            data={part.data}
+            height={128}
+            highlightLast
+            showTable={false}
+          />
+        </div>
       );
     case "sources":
       return (
         <p className={styles.sources}>
-          <Database size={12} strokeWidth={ICON_STROKE} className={cx(styles.sourcesIcon, styles.metaIcon)} aria-hidden="true" />
+          <FileText size={12} strokeWidth={ICON_STROKE} className={cx(styles.sourcesIcon, styles.metaIcon)} aria-hidden="true" />
           {part.label}
         </p>
       );
@@ -312,7 +319,6 @@ function Part({
               mode="neutral"
               size="sm"
               shape="pill"
-              iconStart="Sparkles"
               disabled={disabled}
               onClick={() => onFollowup(item)}
             >
@@ -455,7 +461,9 @@ export function Chat({
   const showStop = isThinking && Boolean(onStop);
   // While data loads the composer is off; nothing can be asked yet.
   const locked = disabled || loading;
-  const composerPlaceholder = placeholder ?? (loading ? LOADING_PLACEHOLDER : DEFAULT_PLACEHOLDER);
+  // The placeholder prop wins; otherwise a thread with messages asks for a follow-up.
+  const composerPlaceholder =
+    placeholder ?? (loading ? LOADING_PLACEHOLDER : messages.length > 0 ? labels.chatFollowupPlaceholder : DEFAULT_PLACEHOLDER);
   // The upgraded composer (toolbar, chips, tokens, a growing Textarea) turns on with any of its
   // props. Without them the composer is the one-line Input it always was.
   const showModes = Boolean(mode || defaultMode || modes || onModeChange);
@@ -1197,7 +1205,6 @@ export function Chat({
               {...arrivalProps(arrived, String(message.id ?? index))}
               aria-busy={streaming || undefined}
             >
-              {isUser ? null : <span className={styles.mark} aria-hidden="true" />}
               <div className={cx(styles.body, !isUser && styles.bodyAssistant)}>
                 {!isUser && message.steps && message.steps.length > 0 ? <StepSummary steps={message.steps} /> : null}
                 {message.content ? (
@@ -1208,13 +1215,18 @@ export function Chat({
                 ) : null}
                 {!isUser && message.parts
                   ? message.parts.map((part, partIndex) => (
-                      <Part
+                      <div
                         key={`${part.type}-${partIndex}`}
-                        part={part}
-                        disabled={disabled || isThinking}
-                        onFollowup={sendMessage}
-                        planRef={waitingPlanKey === `${message.id ?? index}-${partIndex}` ? setWaitingPlan : undefined}
-                      />
+                        className={styles.part}
+                        style={{ "--part-index": partIndex } as CSSProperties}
+                      >
+                        <Part
+                          part={part}
+                          disabled={disabled || isThinking}
+                          onFollowup={sendMessage}
+                          planRef={waitingPlanKey === `${message.id ?? index}-${partIndex}` ? setWaitingPlan : undefined}
+                        />
+                      </div>
                     ))
                   : null}
                 {streaming ? <Skeleton shape="rect" height={80} label="" /> : null}
@@ -1226,7 +1238,6 @@ export function Chat({
         })}
         {isThinking && !streamingLast ? (
           <div className={`${styles.message} ${styles.messageAssistant}`}>
-            <span className={styles.mark} aria-hidden="true" />
             {thinkingSteps && thinkingSteps.length > 0 ? (
               <div className={cx(styles.body, styles.bodyAssistant)}>
                 <div className={styles.stepCard}>

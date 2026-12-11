@@ -4,7 +4,7 @@
   gap: var(--space-1);
   box-sizing: border-box;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-control-sm);
+  border-radius: var(--radius-sm);
   background-color: var(--surface-muted);
   color: var(--text-secondary);
   font-family: var(--font-sans);

@@ -61,7 +61,7 @@
     "messages": {
       "type": "array",
       "required": false,
-      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area as a sparkline (no Table toggle), sources → footer line, followups → kit Button sm outline pill that sends its text, plan → kit AgentPlan at the message's full width with maxVisibleSteps 3, stickyFooter and approvalLinks unless the plan says otherwise), steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details. While the newest draft plan with onAccept has its footer out of the thread's view, a kit Button sm soft primary pill above the composer (KitLabels chatPlanWaiting, \"Plan waiting for approval\", with an arrow toward the plan) scrolls the thread to the footer and focuses Accept.",
+      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area, flush at 128 with the latest point marked (highlightLast) under Chat's own title and range row, the figure named by both (no Table toggle), sources → footer line, followups → kit Button sm outline neutral pill with no icon that sends its text, plan → kit AgentPlan at the message's full width with maxVisibleSteps 3, stickyFooter and approvalLinks unless the plan says otherwise). An answer reads like a short report: pass parts as metrics, chart, table, sources, followups. No mark beside answers; the lead text is 16/24, 14 in a panel narrower than 30rem (between the md and lg drawer widths). Parts of an answer that arrives live follow its text in order; nothing moves on first load or under reduced motion, steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details. While the newest draft plan with onAccept has its footer out of the thread's view, a kit Button sm soft primary pill above the composer (KitLabels chatPlanWaiting, \"Plan waiting for approval\", with an arrow toward the plan) scrolls the thread to the footer and focuses Accept.",
       "itemShape": {
         "id": "string?",
         "role": "\"user\" | \"assistant\"",
@@ -99,7 +99,7 @@
     "placeholder": {
       "type": "string",
       "default": "How can we help you?",
-      "note": "Default \"How can we help you?\", or \"Available when your data loads\" while loading."
+      "note": "Default \"How can we help you?\", \"Available when your data loads\" while loading, and KitLabels chatFollowupPlaceholder (\"Ask a follow-up\") once the thread has messages. A set placeholder wins in every state."
     },
     "emptyState": {
       "type": "string",
@@ -342,8 +342,7 @@
   },
   "tokens": [
     "surface.card",
-    "fill.brandSubtle",
-    "fill.brand",
+    "border.faint",
     "text.primary",
     "text.secondary",
     "text.muted",
@@ -367,7 +366,7 @@
       "step lists are ordered lists; the active step has aria-current=step and each step's status is also in words",
       "an error part is role=alert and names the problem with an icon and a title, not colour alone",
       "the collapsed step row is a Button with aria-expanded that controls the step list",
-      "built-in labels (conversation, suggestedPrompts, send, chatContext, chatSuggested, chatRecent, chatStop, chatWorking, chatSteps, chatCopyDetails, retry) come from KitLabelsProvider; English by default",
+      "built-in labels (conversation, suggestedPrompts, send, chatContext, chatSuggested, chatRecent, chatStop, chatWorking, chatFollowupPlaceholder, chatSteps, chatCopyDetails, retry) come from KitLabelsProvider; English by default",
       "embedded keeps the section named by title (aria-label) though the header is hidden",
       "loading sets aria-busy=\"true\" on the section and disables the composer",
       "with composerLabel, the composer input is named by its visible label",

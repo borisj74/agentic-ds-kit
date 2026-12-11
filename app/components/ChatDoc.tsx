@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Chat } from "agentic-ds-kit";
+import { Button, Chat } from "agentic-ds-kit";
 import type { ChatMessage, ChatRecent, ChatStep, ChatSuggestion } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
@@ -21,7 +21,7 @@ const MRR_WEEKS = [
 const MRR_ANSWER: ChatMessage = {
   id: "mrr-answer",
   role: "assistant",
-  content: "MRR grew to $412.6k (+10.9%). Growth beat churn by $40.7k.",
+  content: "Growth came from new business. New and expansion added $106.2k, while churn and contraction took $65.5k.",
   steps: [
     { label: "Reading MRR movements", status: "done", durationMs: 800 },
     { label: "Comparing to previous period", status: "done", durationMs: 1200 },
@@ -34,6 +34,15 @@ const MRR_ANSWER: ChatMessage = {
         { label: "MRR", value: "$412.6k", delta: "+10.9%", trend: "up" },
         { label: "Net new MRR", value: "$40.7k", delta: "+20.8%", trend: "up" },
       ],
+    },
+    {
+      type: "chart",
+      label: "MRR · weekly",
+      range: "Aug 28 – Nov 20",
+      data: [372, 375, 378, 384, 388, 389, 395, 398, 401, 405, 408, 410, 412.6].map((value, index) => ({
+        label: MRR_WEEKS[index],
+        value,
+      })),
     },
     {
       type: "table",
@@ -49,17 +58,8 @@ const MRR_ANSWER: ChatMessage = {
       ],
       footer: { label: "Net new MRR", value: "$40.7k" },
     },
-    {
-      type: "chart",
-      label: "MRR · weekly",
-      range: "Aug 28 – Nov 20",
-      data: [372, 375, 378, 384, 388, 389, 395, 398, 401, 405, 408, 410, 412.6].map((value, index) => ({
-        label: MRR_WEEKS[index],
-        value,
-      })),
-    },
     { type: "sources", label: "Sources: MRR movements · Last 3 months" },
-    { type: "followups", items: ["Churn by plan", "vs last quarter"] },
+    { type: "followups", items: ["How does churn split by plan?", "Which deals drove expansion?"] },
   ],
 };
 
@@ -76,6 +76,15 @@ const CHURN_ANSWER: ChatMessage = {
       ],
     },
     {
+      type: "chart",
+      label: "Churn rate · weekly",
+      range: "2.6% → 2.1%",
+      data: [2.6, 2.6, 2.6, 2.5, 2.4, 2.5, 2.4, 2.2, 2.3, 2.3, 2.2, 2.1, 2.1].map((value, index) => ({
+        label: MRR_WEEKS[index],
+        value,
+      })),
+    },
+    {
       type: "table",
       columns: [
         { key: "account", header: "Account" },
@@ -88,15 +97,6 @@ const CHURN_ANSWER: ChatMessage = {
         { account: "Initech", mrr: "$4.1k" },
       ],
       footer: { label: "Top 4 · 51%", value: "$26.7k" },
-    },
-    {
-      type: "chart",
-      label: "Churn rate · weekly",
-      range: "2.6% → 2.1%",
-      data: [2.6, 2.6, 2.6, 2.5, 2.4, 2.5, 2.4, 2.2, 2.3, 2.3, 2.2, 2.1, 2.1].map((value, index) => ({
-        label: MRR_WEEKS[index],
-        value,
-      })),
     },
     { type: "sources", label: "Sources: Churn by account · Last 3 months" },
     { type: "followups", items: ["Why Northwind left", "Win-back email"] },
@@ -210,11 +210,7 @@ const CONTEXT = { label: "Revenue overview · Last 3 months" };
 
 const MASTER_CODE = `<Chat
   title="Assistant"
-  greeting="Good morning, Ada"
-  intro="Ask about this dashboard. I answer from the data on screen."
   context={{ label: "Revenue overview · Last 3 months", onRemove: clearContext }}
-  suggestions={[{ label: "What drove MRR this period?", hint: "Looks at MRR movements · 3 months", icon: "TrendingUp" }]}
-  recent={recent}
   messages={messages}
   isThinking={busy}
   thinkingSteps={steps}
@@ -225,14 +221,14 @@ const MASTER_CODE = `<Chat
 
 const ANSWER_CODE = `const answer: ChatMessage = {
   role: "assistant",
-  content: "MRR grew to $412.6k (+10.9%). Growth beat churn by $40.7k.",
+  content: "Growth came from new business. New and expansion added $106.2k, while churn and contraction took $65.5k.",
   steps,
   parts: [
     { type: "metrics", items: [{ label: "MRR", value: "$412.6k", delta: "+10.9%", trend: "up" }] },
-    { type: "table", columns, rows, footer: { label: "Net new MRR", value: "$40.7k" } },
     { type: "chart", label: "MRR · weekly", range: "Aug 28 – Nov 20", data },
+    { type: "table", columns, rows, footer: { label: "Net new MRR", value: "$40.7k" } },
     { type: "sources", label: "Sources: MRR movements · Last 3 months" },
-    { type: "followups", items: ["Churn by plan", "vs last quarter"] },
+    { type: "followups", items: ["How does churn split by plan?", "Which deals drove expansion?"] },
   ],
 };`;
 
@@ -250,6 +246,22 @@ export function ChatDoc() {
   }
 
   useEffect(() => clearTimers, []);
+
+  // The preview plays once on open: the question goes out, the steps run, the answer arrives.
+  useEffect(() => {
+    const start = window.setTimeout(() => handleSend(MRR_QUESTION), 600);
+    return () => window.clearTimeout(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function replay() {
+    clearTimers();
+    setThinking(false);
+    setSteps([]);
+    setMessages([]);
+    setHasContext(true);
+    timersRef.current.push(window.setTimeout(() => handleSend(MRR_QUESTION), 300));
+  }
 
   function handleSend(message: string) {
     clearTimers();
@@ -297,8 +309,9 @@ export function ChatDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Live panel. Pick a suggestion: the steps run, then the answer lands with figures, a
-            table and a chart.
+            Live panel at the lg drawer width. The question goes out, the steps run, then the
+            answer lands like a short report: figures, the chart, the table, sources and
+            follow-ups.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -307,26 +320,22 @@ export function ChatDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={`${styles.canvas} ${doc.canvas}`}>
-                <div className={doc.frame}>
-                  <Chat
-                    title="Assistant"
-                    greeting="Good morning, Ada"
-                    intro="Ask about this dashboard. I answer from the data on screen."
-                    context={hasContext ? { ...CONTEXT, onRemove: () => setHasContext(false) } : undefined}
-                    suggestions={PAGE_SUGGESTIONS}
-                    recent={RECENT}
-                    placeholder="Ask about this dashboard"
-                    messages={messages}
-                    isThinking={thinking}
-                    thinkingSteps={steps}
-                    onStop={handleStop}
-                    onSend={handleSend}
-                    onClose={() => {
-                      handleStop();
-                      setMessages([]);
-                      setHasContext(true);
-                    }}
-                  />
+                <div className={doc.stack}>
+                  <div className={doc.frame}>
+                    <Chat
+                      title="Assistant"
+                      context={hasContext ? { ...CONTEXT, onRemove: () => setHasContext(false) } : undefined}
+                      messages={messages}
+                      isThinking={thinking}
+                      thinkingSteps={steps}
+                      onStop={handleStop}
+                      onSend={handleSend}
+                      onClose={replay}
+                    />
+                  </div>
+                  <Button type="button" appearance="outline" mode="neutral" size="sm" iconStart="RotateCcw" onClick={replay}>
+                    Replay
+                  </Button>
                 </div>
               </div>
             </div>
@@ -334,9 +343,10 @@ export function ChatDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Use Chat for an inline assistant panel. With no messages, greeting, intro,
-                  suggestion rows and recents fill the panel. While it works, thinkingSteps shows
-                  the steps and onStop turns Send into Stop. Close clears the demo.
+                  Use Chat for an inline assistant panel. While it works, thinkingSteps shows the
+                  steps and onStop turns Send into Stop. Pass parts as metrics, chart, table,
+                  sources and followups so the answer reads top to bottom. Once the thread has
+                  messages the composer asks for a follow-up. Replay or Close runs the demo again.
                 </p>
               </div>
               <CodeBlock code={MASTER_CODE} />
@@ -366,8 +376,9 @@ export function ChatDoc() {
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   An answer shows the figures it quotes. parts draw in order under the text:
-                  metrics as kit Scorecard sm, a table as kit Table sm, a chart as kit LineChart
-                  area, a sources line, then follow-up pills that send their text. steps collapse
+                  metrics as kit Scorecard sm, a chart as a flush kit LineChart area with the
+                  latest point marked, a table as kit Table sm, a sources line, then follow-up
+                  pills that send their text. steps collapse
                   into one row that opens the list.
                 </p>
               </div>

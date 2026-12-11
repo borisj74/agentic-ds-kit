@@ -12,6 +12,8 @@
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background: var(--surface-card);
   color: var(--text-primary);
+  /* Answer text steps down from 16 to 14 in a narrow panel (see the @container rule below). */
+  container: chat / inline-size;
 }
 
 .radiusNone {
@@ -46,12 +48,16 @@
   margin-inline-start: calc(var(--space-3) * -1);
 }
 
+/* Grey chrome: the card surface with a divider under it. 12 + the 32 icon buttons + 12 = 56 tall. */
 .header {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-block-size: calc(var(--space-12) + var(--space-2));
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4);
-  background: var(--fill-brand-subtle);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+  background: var(--surface-card);
 }
 
 .identity {
@@ -98,9 +104,9 @@
   --kit-frame-shadow: none;
   display: grid;
   align-content: start;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-block-size: 0;
-  padding: var(--space-4);
+  padding: var(--space-6);
   overflow-y: auto;
 }
 
@@ -125,14 +131,6 @@
   justify-content: flex-start;
 }
 
-.mark {
-  flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--fill-brand);
-}
-
 .body {
   display: grid;
   gap: var(--space-1);
@@ -140,11 +138,27 @@
   max-width: 85%;
 }
 
-/* Assistant answers take the full width so tables, figures and charts have room. */
+/* Assistant answers take the full width so tables, figures and charts have room. The answer reads
+   like a short report: lead sentence, figures, the chart, the table, sources and follow-ups. */
 .bodyAssistant {
   flex: 1;
-  gap: var(--space-3);
+  gap: var(--space-4);
   max-width: none;
+}
+
+/* The lead sentence at body size on a wide panel; 14 in a narrow one (below). */
+.bodyAssistant > .copy {
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+}
+
+/* @container can't read a custom property. 30rem sits between the md drawer (--layout-drawer-md,
+   24rem) and the lg drawer (--layout-drawer-lg, 36rem): an lg panel's content box is 36rem less
+   its borders, so the cut can't be 36rem itself. */
+@container chat (width < 30rem) {
+  .bodyAssistant > .copy {
+    font-size: var(--type-size-body-sm);
+  }
 }
 
 /* The answer's prose keeps a reading length; the parts under it use the full width. */
@@ -152,10 +166,12 @@
   max-width: var(--grid-width-sm);
 }
 
-/* The user's message sits in a soft bubble. */
+/* The user's message sits in a soft bubble, no wider than the md drawer. */
 .bubble {
+  max-width: var(--layout-drawer-md);
+  box-sizing: border-box;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   background: var(--surface-muted);
 }
 
@@ -232,15 +248,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-3);
+  padding: 0 var(--space-6) var(--space-3);
 }
 
+/* The context Tag opens the footer: the divider sits above it, so Tag and input read as one group. */
 .context {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-6) 0;
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.context + .composer {
+  padding-block-start: var(--space-2);
+  border-top: 0;
 }
 
 /* Read by screen readers only: the composer's context description and step status words. */
@@ -258,7 +281,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-4);
   border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
@@ -299,6 +322,7 @@
 
 .contextGuided {
   padding: 0;
+  border-top: 0;
 }
 
 .group {
@@ -328,9 +352,40 @@
   gap: var(--space-2);
 }
 
+.part,
 .table,
 .chart {
   min-width: 0;
+}
+
+/* The chart part: Chat's own title and range row over a flush plot that shares the text edge. */
+.chartPart {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.chartTitle {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-primary);
+}
+
+.chartRange {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 .sources {
@@ -338,8 +393,6 @@
   align-items: center;
   gap: var(--space-1);
   margin: 0;
-  padding-block-start: var(--space-2);
-  border-top: var(--border-width-thin) solid var(--border-faint);
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
   color: var(--text-muted);
@@ -567,7 +620,7 @@
 /* A plan part takes the message's full width, like the text and figures around it. */
 .plan {
   /* The footer sticks to the thread's edge, not inside its padding. */
-  --plan-sticky-offset: calc(var(--space-4) * -1);
+  --plan-sticky-offset: calc(var(--space-6) * -1);
 }
 
 /* The chip above the composer while a waiting plan's footer is out of view. */
@@ -592,8 +645,18 @@
   }
 }
 
+/* Live only: the parts of an answer that arrives follow its text in order, one short step apart, so the
+   answer builds like a page. First load and reduced motion: still. */
+.message[data-arrived] .part {
+  animation: chat-arrive var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(
+    var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100) * (var(--part-index, 0) + 2)
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .message[data-arrived] {
+  .message[data-arrived],
+  .message[data-arrived] .part {
     animation: none;
   }
 }
