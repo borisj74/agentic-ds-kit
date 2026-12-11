@@ -148,6 +148,17 @@ export interface ActivityFeedEventProps extends ActivityFeedBaseProps {
   variant?: "feed" | "history" | "digest";
   /** Loaded events, any order; the feed shows newest first, grouped by day. */
   events: ActivityEvent[];
+  /**
+   * history only: "oldest" lists days and events oldest first, so a record reads as a story from its
+   * start. Default "newest".
+   */
+  order?: "newest" | "oldest";
+  /**
+   * history only: a step number in a ring on the rail in place of the dot, 1 for the oldest event, so
+   * the rows can match numbers elsewhere on the page (a chart's markers). A danger or warning event's
+   * ring takes its tone; the latest event's ring is filled brand (where things stand now). Default false.
+   */
+  numbered?: boolean;
 }
 
 /** agent: an agent's steps. Filters, status chips and Reply don't apply; the page supplies a FilterBar. */

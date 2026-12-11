@@ -124,6 +124,8 @@ function EventFeed(props: ActivityFeedEventProps) {
     error,
     onRetry,
     since,
+    order = "newest",
+    numbered = false,
     className,
     ref,
     ...rest
@@ -148,7 +150,19 @@ function EventFeed(props: ActivityFeedEventProps) {
   const arrived = useLiveArrivals(events);
   useArrivalGlide(daysRef, arrived);
 
-  const shown = useMemo(() => visibleEvents(events, filters, chip), [events, filters, chip]);
+  const oldestFirst = history && order === "oldest";
+  const shown = useMemo(() => {
+    const list = visibleEvents(events, filters, chip);
+    // Oldest first: a stable sort keeps same-time events in their given order.
+    return oldestFirst ? [...list].sort((a, b) => timeOf(a) - timeOf(b)) : list;
+  }, [events, filters, chip, oldestFirst]);
+  // numbered (history): 1 for the oldest shown event, whatever the order.
+  const steps = useMemo(() => {
+    const map = new Map<string, number>();
+    if (!history || !numbered) return map;
+    [...shown].sort((a, b) => timeOf(a) - timeOf(b)).forEach((event, index) => map.set(event.id, index + 1));
+    return map;
+  }, [history, numbered, shown]);
   const days = useMemo(() => groupByDay(shown, now, locale, timeZone), [shown, now, locale, timeZone]);
   const actors = useMemo(() => actorsOf(events), [events]);
   const counts = useMemo(() => typeCounts(events), [events]);
@@ -229,6 +243,7 @@ function EventFeed(props: ActivityFeedEventProps) {
     const agent = event.actor.kind === "agent";
     const last = index === dayEvents.length - 1;
     const tone = event.status?.tone;
+    const step = steps.get(event.id);
     return (
       <li
         key={event.id}
@@ -240,18 +255,32 @@ function EventFeed(props: ActivityFeedEventProps) {
         tabIndex={-1}
       >
         <p id={`${id}-sentence`} className={styles.srOnly}>
-          {eventSentence(event, now, locale, timeZone)}
+          {`${step ? `Step ${step}. ` : ""}${eventSentence(event, now, locale, timeZone)}`}
         </p>
         <div className={styles.historyRow} aria-hidden="true">
           <time className={styles.historyTime} dateTime={new Date(time).toISOString()}>
             {clock}
           </time>
           <span className={styles.rail}>
-            {/* data-tone is a hook for blocks that restyle the dot; it changes nothing here. */}
-            <span
-              className={cx(styles.dot, tone === "danger" && styles.dotDanger, tone === "warning" && styles.dotWarning)}
-              data-tone={tone}
-            />
+            {step ? (
+              <span
+                className={cx(
+                  styles.step,
+                  tone === "danger" && styles.stepDanger,
+                  tone === "warning" && styles.stepWarning,
+                  tone !== "danger" && tone !== "warning" && step === steps.size && styles.stepLatest,
+                )}
+                data-tone={tone}
+              >
+                {step}
+              </span>
+            ) : (
+              // data-tone is a hook for blocks that restyle the dot; it changes nothing here.
+              <span
+                className={cx(styles.dot, tone === "danger" && styles.dotDanger, tone === "warning" && styles.dotWarning)}
+                data-tone={tone}
+              />
+            )}
             {last ? null : <span className={styles.railLine} />}
           </span>
           <div className={cx(styles.historyBody, last && styles.historyBodyLast)}>

@@ -287,6 +287,38 @@ describe("ActivityFeed history variant", () => {
   });
 });
 
+describe("ActivityFeed history order and numbered", () => {
+  const before = (html, a, b) => html.indexOf(a) >= 0 && html.indexOf(a) < html.indexOf(b);
+
+  test("default stays newest first with dots, no step numbers", () => {
+    const html = render({ variant: "history" });
+    assert.ok(before(html, "Pricing page copy", "invoice INV-1042"));
+    assert.ok(!html.includes("Step 1."));
+  });
+
+  test("order oldest lists days and events oldest first", () => {
+    const html = render({ variant: "history", order: "oldest" });
+    assert.ok(before(html, "invoice INV-1042", "Priya Nair"));
+    assert.ok(before(html, "Priya Nair", "PR #482"));
+    assert.ok(before(html, "Weekly churn report", "Pricing page copy"));
+  });
+
+  test("numbered: 1 for the oldest whatever the order, tone rings, Step in the sentence", () => {
+    const html = render({ variant: "history", order: "oldest", numbered: true });
+    assert.ok(html.includes("Step 1. Tomás Rivera paid invoice INV-1042"));
+    assert.ok(html.includes("Step 5. Maya Chen commented on Pricing page copy"));
+    assert.match(html, /class="[^"]*stepDanger[^"]*"[^>]*>4</);
+    assert.match(html, /class="[^"]*stepLatest[^"]*"[^>]*>5</);
+    const newest = render({ variant: "history", numbered: true });
+    assert.ok(newest.includes("Step 5. Maya Chen commented") && before(newest, "Step 5.", "Step 1."));
+  });
+
+  test("order and numbered do nothing outside history", () => {
+    const html = render({ order: "oldest", numbered: true });
+    assert.ok(!html.includes("Step 1.") && before(html, "Pricing page copy", "invoice INV-1042"));
+  });
+});
+
 describe("ActivityFeed in the catalog (MCP)", () => {
   test("list_components and get_component return it as a block", async () => {
     const { getComponent, listComponents } = await import("../bin/catalog.mjs");
