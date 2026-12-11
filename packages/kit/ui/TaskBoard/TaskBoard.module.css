@@ -50,6 +50,21 @@
   padding-block-end: var(--space-1);
 }
 
+/* narrow="stack": the board is its own container and, below 40rem (--grid-breakpoint-sm; container
+   conditions can't read custom properties), the columns stack full width with no sideways scroll. */
+.stack {
+  container: taskboard / inline-size;
+}
+
+@container taskboard (max-width: 40rem) {
+  .stack .columns {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+}
+
 .column {
   display: flex;
   flex-direction: column;
@@ -126,6 +141,65 @@
 .card:focus-visible {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* A failed card: the danger edge. The status is also said in words in the card's meta. */
+.cardDanger,
+.cardDanger:hover {
+  border-color: var(--danger-line);
+}
+
+/* A card with live content is an article; its title button stretches a cover over the whole card,
+   so a click anywhere opens it. The slot sits above the cover; its own buttons take their clicks. */
+.cardRich {
+  position: relative;
+}
+
+.cardOpen {
+  display: block;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: inherit;
+}
+
+.cardOpen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardOpen:focus-visible {
+  outline: none;
+}
+
+.cardOpen:focus-visible::after {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.cardBody {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  cursor: auto;
 }
 
 .cardLifted {
