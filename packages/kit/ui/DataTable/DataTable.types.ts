@@ -23,6 +23,11 @@ export interface DataTableColumn {
   minWidth?: string;
   /** Let cell text and the header label wrap so the table fits its container instead of scrolling. */
   wrap?: boolean;
+  /**
+   * Hide the column (header and cells) below 30rem of the table's own width (half of --grid-breakpoint-md, less a gutter),
+   * so a narrow table keeps only the columns that matter. Keep the row's name column visible.
+   */
+  hideBelow?: "sm";
 }
 
 export interface DataTableFilter {

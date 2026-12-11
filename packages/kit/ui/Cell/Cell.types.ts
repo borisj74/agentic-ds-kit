@@ -20,6 +20,7 @@ export type CellType =
   | "avatarGroup"
   | "select"
   | "progress"
+  | "change"
   | "rating"
   | "actions"
   | "actionIcons"
@@ -62,6 +63,8 @@ export interface CellProps extends Omit<ComponentPropsWithoutRef<"span">, CellOw
   text?: boolean;
   checkbox?: boolean;
   label?: string;
+  /** type text: a second, muted line under the label, like "Enterprise · +18%". */
+  meta?: string;
   name?: string;
   src?: string;
   initials?: string;
@@ -71,6 +74,11 @@ export interface CellProps extends Omit<ComponentPropsWithoutRef<"span">, CellOw
   icon?: KitIcon;
   tone?: BadgeTone;
   badges?: CellBadgeItem[];
+  /**
+   * type progress: percent 0–100. type change: the bar, a signed share −100 to 100 of the column's
+   * largest change; its sign picks Up (brand bar, success text) or Down (danger), and `label` is the
+   * signed text shown, like "+$1,501".
+   */
   value?: string | number;
   options?: CellOption[];
   actions?: CellAction[];
