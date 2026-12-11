@@ -56,6 +56,25 @@
   letter-spacing: var(--type-tracking-heading);
 }
 
+.title:has(+ .meta) {
+  flex-shrink: 0;
+}
+
+/* Mono one-line summary at the end of the row; cut with an ellipsis when it does not fit. */
+.meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-inline-start: var(--space-2);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
 .panel {
   min-width: 0;
   padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + var(--icon-size-sm) + var(--space-2));

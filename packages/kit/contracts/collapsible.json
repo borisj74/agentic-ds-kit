@@ -23,6 +23,11 @@
       "required": true,
       "note": "Revealed body. Compose kit pieces, never a local cousin"
     },
+    "meta": {
+      "type": "node",
+      "required": false,
+      "note": "One-line summary at the end of the header row (mono, muted, cut with an ellipsis), such as the values the panel hides. It describes the toggle (aria-describedby); it is not part of its name."
+    },
     "defaultOpen": {
       "type": "boolean",
       "default": false
@@ -53,12 +58,16 @@
     "border.focus",
     "radius.surface.md",
     "control.height.md",
-    "type.size.bodySm"
+    "type.size.bodySm",
+    "type.family.mono",
+    "type.size.caption",
+    "text.muted"
   ],
   "a11y": {
     "element": "div",
     "requirements": [
       "The header row is one button with aria-expanded; its accessible name is the title",
+      "meta is aria-hidden in the row and read as the button's description, so the name stays the title",
       "Button aria-controls the panel",
       "Panel is role=region, aria-labelledby the header button",
       "Closed panel is hidden from AT",

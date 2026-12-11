@@ -8,6 +8,8 @@ export interface CollapsibleProps extends Omit<ComponentPropsWithoutRef<"div">, 
   /** Title. The whole header row is the toggle button and this is its name. */
   trigger: string;
   children: ReactNode;
+  /** One-line summary at the end of the header row, such as the hidden values. Describes the toggle; not part of its name. */
+  meta?: ReactNode;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
