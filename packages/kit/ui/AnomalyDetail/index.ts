@@ -9,4 +9,5 @@ export type {
   AnomalyImpact,
   AnomalyCause,
   AnomalyAlternative,
+  AnomalyDeadline,
 } from "./AnomalyDetail.types";

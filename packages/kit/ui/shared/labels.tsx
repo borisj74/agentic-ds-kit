@@ -376,6 +376,18 @@ export interface KitLabels {
   anomalyConfidence: (confidence: "low" | "medium" | "high") => string;
   /** AnomalyDetail: a ruled-out row's verdict Badge word. */
   anomalyVerdict: (verdict: "ruled-out" | "unverified") => string;
+  /** AnomalyDetail: names the deadline line under the header for screen readers, before its text. */
+  anomalyDeadline: string;
+  /** AnomalyDetail: the considered Card title, e.g. "What Usage watcher considered". */
+  anomalyConsidered: (agent?: string) => string;
+  /** AnomalyDetail: the considered Card's count line, e.g. "1 likely · 3 ruled out · 1 not checked". */
+  anomalyConsideredCount: (likely: number, ruledOut: number, unverified: number) => string;
+  /** AnomalyDetail: the Evidence line, from the first event to the last, e.g. "7 h 46 min from first to last event, oldest first". */
+  anomalyEvidenceSpan: (minutes: number) => string;
+  /** AnomalyDetail: before the evidence numbers the likely cause cites, e.g. "Backed by evidence". */
+  anomalyBackedBy: string;
+  /** AnomalyDetail: the action on an unverified cause row. */
+  anomalyCheckNow: string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -606,6 +618,24 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   anomalySeverity: (severity) => `${severity.charAt(0).toUpperCase()}${severity.slice(1)} severity`,
   anomalyConfidence: (confidence) => `${confidence.charAt(0).toUpperCase()}${confidence.slice(1)} confidence`,
   anomalyVerdict: (verdict) => (verdict === "ruled-out" ? "Ruled out" : "Unverified"),
+  anomalyDeadline: "Deadline",
+  anomalyConsidered: (agent) => (agent ? `What ${agent} considered` : "What was considered"),
+  anomalyConsideredCount: (likely, ruledOut, unverified) =>
+    [
+      likely ? `${likely} likely` : null,
+      ruledOut ? `${ruledOut} ruled out` : null,
+      unverified ? `${unverified} not checked` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  anomalyEvidenceSpan: (minutes) => {
+    const hours = Math.floor(minutes / 60);
+    const rest = Math.round(minutes % 60);
+    const span = hours ? (rest ? `${hours} h ${rest} min` : `${hours} h`) : `${rest} min`;
+    return `${span} from first to last event, oldest first`;
+  },
+  anomalyBackedBy: "Backed by evidence",
+  anomalyCheckNow: "Check now",
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

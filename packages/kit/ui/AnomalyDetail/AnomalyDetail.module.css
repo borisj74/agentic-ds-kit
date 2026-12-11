@@ -47,6 +47,37 @@
   color: var(--text-fg-muted);
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Deadline: one caution line with a clock, the date strong, the time left after it. */
+.deadline {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block-start: var(--space-2);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--status-warning-text);
+}
+
+.deadlineIcon {
+  flex: none;
+  margin-block-start: calc((var(--type-line-body-sm) - var(--space-4)) / 2);
+  color: var(--icon-warning);
+}
+
+.deadlineLabel {
+  font-weight: var(--type-weight-strong);
+}
+
 .columns {
   min-width: 0;
 }
@@ -64,10 +95,79 @@
   min-width: 0;
 }
 
-/* InsightCard caps its own width (--insight-width); in the block it fills its column through
-   that documented knob. */
-.main .cause {
+/* The likely cause sits flush inside the considered Card: InsightCard fills the width through its
+   documented --insight-width knob and drops its own frame; with a likely cause the panel takes the
+   warning tint. */
+.considered .cause {
   --insight-width: 100%;
+  /* lg keeps the md footer Buttons; its title and padding step down so the block's h2 leads. */
+  --insight-padding: var(--space-6);
+  --insight-gap: var(--space-4);
+  --insight-title: var(--type-size-ui-lg);
+  --insight-title-line: var(--type-line-ui-lg);
+  --kit-frame-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.considered .causeLikely {
+  background-color: var(--status-warning-subtle);
+}
+
+.consideredBody {
+  display: grid;
+  min-width: 0;
+}
+
+/* The rows under the cause, split from it by a rule. */
+.considered .cause + * {
+  border-block-start: var(--border-divider) solid var(--border-faint);
+}
+
+/* "Backed by evidence 1 2 3": its own line under the description, the numbers as the rail draws them. */
+.backedBy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  color: var(--status-warning-text);
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-fg);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepDanger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.stepWarning {
+  border-color: var(--status-warning-border);
+  background: var(--status-warning-subtle);
+  color: var(--status-warning-text);
+}
+
+.stepLatest {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
 }
 
 /* Impact figures share one row under the chart, split by a rule. */

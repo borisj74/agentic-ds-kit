@@ -42,7 +42,12 @@ const cause = {
 };
 
 const agentActor = { id: "w", name: "Usage watcher", kind: "agent" };
-const evidence = [{ id: "e1", type: "run", actor: agentActor, verb: "flagged", object: "the drop", at: "2026-12-01T06:40:00Z" }];
+const person = { id: "d", name: "Dev Mehta" };
+const evidence = [
+  { id: "e4", type: "run", actor: agentActor, verb: "flagged", object: "the drop", at: "2025-12-01T06:40:00Z" },
+  { id: "e1", type: "change", actor: person, verb: "rotated", object: "the ingest API key", at: "2025-11-30T22:54:00Z" },
+  { id: "e3", type: "run", actor: agentActor, verb: "found errors on", object: "EU-West ingest", at: "2025-11-30T23:00:00Z", status: { label: "Failing", tone: "danger" } },
+];
 
 const alternatives = [
   { id: "x", label: "Customers used less", detail: "App counts are up", verdict: "ruled-out" },
@@ -84,7 +89,7 @@ describe("AnomalyDetail render", () => {
 
   test("the cause has confidence in words, Review fix outline neutral md, Not the cause ghost neutral md, no solid primary", () => {
     const html = render({ cause, agent: "Usage watcher" });
-    for (const text of ["Likely cause · Usage watcher", "The collector still signs with the old key", "High confidence · 91%", "5 sources", "Review fix", "Not the cause"]) {
+    for (const text of ["Likely cause", "What Usage watcher considered", "The collector still signs with the old key", "High confidence · 91%", "5 sources", "Review fix", "Not the cause"]) {
       assert.ok(html.includes(text), text);
     }
     assert.equal(solidPrimaries(html), 0);
@@ -110,12 +115,42 @@ describe("AnomalyDetail render", () => {
     assert.ok(!html.includes("Review fix"));
   });
 
-  test("evidence and ruled-out causes sit beside, verdicts in words", () => {
+  test("the considered Card holds the cause and the alternatives, counted, verdicts in words", () => {
     const html = render({ cause, evidence, alternatives });
-    for (const text of ["Evidence", "flagged", "Checked and ruled out", "Customers used less", "Ruled out", "Unverified"]) {
+    for (const text of ["What was considered", "1 likely · 1 ruled out · 1 not checked", "Checked and ruled out", "Customers used less", "Ruled out", "Unverified"]) {
       assert.ok(html.includes(text), text);
     }
     assert.match(html, /role="listbox"|role="list"/);
+    assert.ok(html.indexOf("The collector still signs") < html.indexOf("Customers used less"), "cause first");
+    assert.ok(html.indexOf("Customers used less") < html.indexOf(">Evidence<"), "evidence after the considered Card");
+  });
+
+  test("evidence reads oldest first, numbered, with its span", () => {
+    const html = render({ cause, evidence });
+    assert.ok(html.includes("Step 1. Dev Mehta rotated the ingest API key"));
+    assert.ok(html.includes("Step 3. Usage watcher, an agent, flagged the drop"));
+    assert.ok(html.indexOf("rotated the ingest API key") < html.indexOf("flagged the drop"));
+    assert.ok(html.includes("7 h 46 min from first to last event, oldest first"));
+  });
+
+  test("the cause cites its evidence by step number; unknown ids are skipped", () => {
+    const html = render({ cause: { ...cause, evidenceIds: ["e1", "e3", "nope"] }, evidence });
+    assert.match(html, /Backed by evidence <span[^>]*>1<\/span><span[^>]*stepDanger[^>]*>2<\/span><\/span>/);
+    assert.ok(!render({ cause, evidence }).includes("Backed by evidence"));
+  });
+
+  test("deadline: a caution line with the date strong and the time left", () => {
+    const html = render({ deadline: { label: "The first queued events expire Sun 7 Dec at 22:54", note: "6 days left, nothing lost yet" } });
+    assert.match(html, /Deadline: <\/span><strong[^>]*>The first queued events expire Sun 7 Dec at 22:54<\/strong> · 6 days left, nothing lost yet/);
+    assert.ok(!render().includes("Deadline"));
+  });
+
+  test("Check now on unverified rows only, open status only", () => {
+    const html = render({ alternatives, onCheckAlternative() {} });
+    assert.equal((html.match(/>Check now</g) ?? []).length, 1);
+    assert.ok(html.includes("Check now Clock skew"), "named Check now + the cause");
+    assert.ok(!render({ alternatives }).includes("Check now"));
+    assert.ok(!render({ alternatives, status: "fixing", onCheckAlternative() {} }).includes("Check now"));
   });
 
   test("labels come from KitLabelsProvider", () => {
