@@ -6068,7 +6068,7 @@
       "group": "component",
       "intent": "Label the user applies or manages: removable, selectable, with optional count, status dot, or avatar.",
       "useWhen": [
-        "Which mark: Tag is a label the user adds, picks or removes (hairline border with X or checkbox, 2px corner like Badge).",
+        "Which mark: Tag is a label the user adds, picks or removes (hairline border with X or checkbox, 4px corner, radius sm; Badge keeps 2px).",
         "Filter chips the user picks or clears",
         "Keywords, topics, or labels the user adds to a record",
         "Assigned people or teams shown as removable labels",
