@@ -452,7 +452,12 @@
   flex: 1;
 }
 
+/* A chosen value reads as a value; only the placeholder (triggerMuted, nothing chosen) is muted. */
 .fieldLabel {
+  color: var(--text-primary);
+}
+
+.fieldMuted .fieldLabel {
   color: var(--text-muted);
 }
 
