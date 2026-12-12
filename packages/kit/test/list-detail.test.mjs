@@ -168,6 +168,34 @@ describe("ListDetailPattern", { skip }, () => {
     await view.unmount();
   });
 
+  test("at 640 and up: one foot note, and Ask the same size as Download PDF", async () => {
+    const view = await render({ selectedId: "INV-1842" });
+    assert.doesNotMatch(view.container.textContent, /Overdue · oldest first/, "no top sort note");
+    assert.doesNotMatch(view.container.textContent, /Showing/);
+    const notes = [...view.container.querySelectorAll(".list-detail-pattern__note")];
+    assert.equal(notes.length, 1);
+    assert.equal(notes[0].textContent, "6 of 14 overdue · oldest first");
+    // Ask and Download PDF are both md outline neutral Buttons with a start icon, so one row has one height.
+    assert.equal(button("Ask").className, button("Download PDF").className, "Ask is the same size as Download PDF");
+    await view.unmount();
+  });
+
+  test("below 640: labelled New invoice, foot note, actions in the record header, Total due", async () => {
+    const view = await render({}, { phone: true });
+    assert.ok(button("New invoice"), "New invoice has a visible label");
+    assert.equal(view.container.querySelector('input[type="search"]').getAttribute("placeholder"), "Search invoices");
+    assert.match(view.container.textContent, /6 of 14 overdue · oldest first/);
+    await view.unmount();
+    const record = await render({}, { phone: true, hash: "#INV-1842" });
+    const head = record.container.querySelector("header.list-detail-pattern__head");
+    assert.ok(head.contains(button("Retry payment")), "Retry payment sits in the record header");
+    assert.ok(head.contains(button("Ask")), "Ask sits in the record header");
+    assert.ok(head.querySelector('button[aria-label="Download PDF"]'), "Download PDF is an IconButton in the header");
+    assert.match(record.container.textContent, /Total due\s*\$2,418\.00/);
+    assert.match(record.container.textContent, /Card on file/, "the phone amount strip keeps all four cells");
+    await record.unmount();
+  });
+
   test("nothing open: Empty says so with the overdue count, and its button opens the oldest overdue", async () => {
     const view = await render();
     assert.match(view.container.textContent, /No invoice open/);
@@ -193,13 +221,13 @@ describe("ListDetailPattern", { skip }, () => {
     await loaded.unmount();
   });
 
-  test("filter and search: counts in the segments and the Showing line match the rows", async () => {
+  test("filter and search: counts in the segments and the foot note match the rows", async () => {
     const view = await render();
     assert.equal(rows(view.container).length, 6);
-    assert.match(view.container.textContent, /Showing 6 of 14 overdue/);
+    assert.match(view.container.textContent, /6 of 14 overdue · oldest first/);
     await click(button("Paid 13"));
     assert.equal(rows(view.container).length, 2);
-    assert.match(view.container.textContent, /Showing 2 of 13 paid/);
+    assert.match(view.container.textContent, /2 of 13 paid(?! ·)/);
     await click(button("All 48"));
     const input = view.container.querySelector('input[type="search"]');
     await act(async () => {
@@ -208,7 +236,7 @@ describe("ListDetailPattern", { skip }, () => {
       input.dispatchEvent(new window.Event("input", { bubbles: true }));
     });
     assert.equal(rows(view.container).length, 3);
-    assert.match(view.container.textContent, /Showing 3 of 11/);
+    assert.match(view.container.textContent, /3 of 11(?! ·)/);
     await view.unmount();
   });
 

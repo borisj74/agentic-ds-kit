@@ -6,7 +6,7 @@ export interface InvoiceLine {
   item: string;
   qty: string;
   amount: string;
-  /** Shorter label for the phone, where there is no Qty column ("Scale plan, 24 seats"). */
+  /** Shorter label for the phone, where there is no Qty column ("Scale plan × 24 seats"). */
   short?: string;
 }
 
@@ -15,7 +15,7 @@ export interface InvoicePayment {
   /** One line that says what happened, in words. */
   text: string;
   at: string;
-  /** Phone copy: a few words and the day only ("Retry declined", "Nov 7"). */
+  /** Phone copy: a few words and the day only ("Visa 4242 declined", "Nov 4"). */
   short: string;
   day: string;
   icon: "CircleX" | "Mail" | "CircleCheck";
@@ -41,7 +41,7 @@ export interface ListDetailItem {
 
 function lines(seats: number, seatAmount: string, overage: string | null, tax: string): InvoiceLine[] {
   const rows: InvoiceLine[] = [
-    { item: "Scale plan, annual seat", qty: String(seats), amount: seatAmount, short: `Scale plan, ${seats} seats` },
+    { item: "Scale plan, annual seat", qty: String(seats), amount: seatAmount, short: `Scale plan × ${seats} seats` },
   ];
   if (overage) rows.push({ item: "API calls over 2M", qty: "370K", amount: overage });
   rows.push({ item: "Sales tax 8%", qty: "", amount: tax });
@@ -59,7 +59,7 @@ const declined = (id: string, card: string, at: string, retry: string): InvoiceP
     day: day(at),
     icon: "CircleX",
   },
-  { id: `${id}-retry`, text: "Automatic retry declined", short: "Retry declined", at: retry, day: day(retry), icon: "CircleX" },
+  { id: `${id}-retry`, text: "Automatic retry declined", short: "Automatic retry declined", at: retry, day: day(retry), icon: "CircleX" },
 ];
 
 /** Overdue invoices come first, oldest first; then open, then paid. */

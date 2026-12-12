@@ -38,7 +38,7 @@
     "Invoice rows and both record lists are flush ListViews (edge-to-edge rules; the selected row fills with a 2px brand edge), and the filter is a fullWidth SegmentedControl",
     "At 640 and up the list column carries the Invoices PageHeader and New invoice; the record pane has the id, a status Badge, the customer line, and Ask on the left with Download PDF and Retry payment (the one primary) on the right",
     "Record body: an amount strip, Line items (Table with a total) and Payment history (ListView, oldest first)",
-    "Below 640 rows show the invoice number only; the record keeps item and amount in Line items and lists the latest payment first. Actions sit in the body; there is no sticky bottom bar"
+    "Below 640 rows show the invoice number only; the record keeps item and amount in Line items and lists the latest payment first. Actions sit in the record header on one 40px row: Ask filling the space, Download PDF as an IconButton and Retry payment. The amount strip is two by two and Line items close with Total due; there is no sticky bottom bar"
   ],
   "snippet": "<ListDetailPattern />"
 }
