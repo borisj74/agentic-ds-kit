@@ -6,7 +6,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Each tab's column of cards. */
+/* Each tab's column of cards, in source order (the visual order at every width). */
 .dashboard-pattern__body {
   display: grid;
   gap: var(--space-gap-lg);
@@ -14,47 +14,42 @@
   min-width: 0;
 }
 
-/* Overview, narrow: one column in source order (Needs attention, KPIs, overdue invoices, chart). */
-.dashboard-pattern__home > * {
+/* The chart finding's figure, in the tone of the change: good news success, bad news danger. */
+.dashboard-pattern__good {
+  color: var(--text-success);
+}
+
+.dashboard-pattern__bad {
+  color: var(--text-danger);
+}
+
+/* Invoice numbers and amounts in mono, so the columns line up. */
+.dashboard-pattern__mono {
+  font-family: var(--font-mono);
+}
+
+/* Due: the date, then how late it is. The date slot keeps the badges in one lane. */
+.dashboard-pattern__due {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+}
+
+.dashboard-pattern__due-date {
+  min-inline-size: var(--space-12);
+}
+
+/* Narrow: New invoice and Export share a row under the cards, half each. */
+.dashboard-pattern__actions {
+  display: flex;
+  gap: var(--space-gap-md);
+  padding-block-start: var(--space-gap-lg);
+}
+
+.dashboard-pattern__actions > * {
+  flex: 1 1 0;
   min-width: 0;
-}
-
-/* Overview, wide: the grid places the rail beside the chart, under the KPIs, so the source order
-   (rail first) never has to change. */
-.dashboard-pattern__home--rail {
-  grid-template-columns: minmax(0, 1fr) var(--layout-rail);
-  grid-template-areas:
-    "kpis kpis"
-    "chart rail"
-    "table table";
-  align-items: start;
-}
-
-/* Overview, wide without the rail: the chart follows the KPIs, and the invoices close the page. */
-.dashboard-pattern__home--wide {
-  grid-template-areas:
-    "kpis"
-    "chart"
-    "table";
-}
-
-.dashboard-pattern__home--rail > .dashboard-pattern__area-rail {
-  grid-area: rail;
-}
-
-.dashboard-pattern__home--rail > .dashboard-pattern__area-kpis,
-.dashboard-pattern__home--wide > .dashboard-pattern__area-kpis {
-  grid-area: kpis;
-}
-
-.dashboard-pattern__home--rail > .dashboard-pattern__area-chart,
-.dashboard-pattern__home--wide > .dashboard-pattern__area-chart {
-  grid-area: chart;
-}
-
-.dashboard-pattern__home--rail > .dashboard-pattern__area-table,
-.dashboard-pattern__home--wide > .dashboard-pattern__area-table {
-  grid-area: table;
 }
 
 .dashboard-pattern__controls {

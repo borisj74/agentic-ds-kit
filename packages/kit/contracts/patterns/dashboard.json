@@ -47,7 +47,7 @@
     "metrics": {
       "type": "array",
       "required": false,
-      "note": "DashboardMetric[]: { id, label, value, delta, deltaTone, sparkline, series: { current, previous }, reference: { value, label, highlight }, format, question }. Default: the demo KPIs for period and granularity (MRR, Collected in November, Overdue · 14 invoices, Failed payments · 3). The tiles show label, value and delta (the arrow follows the delta's sign) with what it compares to; sparkline is not drawn here. The chart card's title is built from the last point and reference (e.g. MRR is $7.4k below the $420k target), so name the reference with one word first: Target, Goal or Limit. An empty array is the no-data state: every card shows kit Empty."
+      "note": "DashboardMetric[]: { id, label, value, delta, deltaTone, sparkline, series: { current, previous }, reference: { value, label, highlight }, format, question }. Default: the demo KPIs for period and granularity (MRR, Collected in November, Overdue · 14 invoices, Failed payments · 3). The tiles show an icon (demo ids), label, value and delta as a soft Better / Worse badge (the arrow follows the delta's sign, the judgement its tone) with what it compares to, and Charted on the picked tile; sparkline is not drawn here. The chart's finding is built from the change over the chart and the reference (e.g. Up $40.6k since August, $7.4k short of target), so name the reference with one word first: Target, Goal or Limit. An empty array is the no-data state: every card shows kit Empty."
     },
     "selectedMetric": {
       "type": "string",
@@ -79,7 +79,7 @@
     "rail": {
       "type": "boolean",
       "default": true,
-      "note": "Needs attention (failed payments, expiring cards) as a kit ListView in a Card. It leads the source order: the first card on a phone, and from the shell's --grid-breakpoint-md the grid places it beside the chart, under the KPIs, with the overdue invoices full width below. false: the chart runs full width."
+      "note": "Needs attention (failed payments, expiring cards) as a kit ListView in a Card, after the overdue invoices in the source. Wide, the two share a layout-split--primary row under the chart (invoices wider); on a phone it follows the invoices. false: the invoices run full width."
     },
     "loading": {
       "type": "boolean",
@@ -108,12 +108,12 @@
   ],
   "defaults": [
     "Shell: the app-shell example (DASHBOARD_DEMO_SHELL): layout inset, layout-shell--viewport, no top bar when wide; Northwind workspace switcher, Quick actions (⌘K), Notifications, Home / Customers / Billing (Invoices, Payments, Plans) / Reports and the account menu; the work panel titled Assistant with Tabs Ask (Chat embedded: no header of its own, fills the panel) and What changed, closed",
-    "Header: PageHeader Billing with the sync line as subtitle, Export (outline), New invoice (solid primary) and the panel toggle; Tabs Overview and Revenue",
-    "Overview source order: Needs attention, KPIs, overdue invoices, revenue chart. Wide, the grid shows KPIs on top, the chart with the rail (--layout-rail) beside it, then the invoices full width; narrow, one column in source order",
-    "KPIs: Scoreboard selectable with four framed Scorecards, each with a delta (arrow and colour) and what it compares to; size sm and no comparison line on a phone, where they go two by two",
-    "Revenue chart: a Card with the eyebrow Revenue · metric · granularity, the sync time, a title that states the finding, a LineChart area with the metric's reference line (280 tall wide, 120 narrow), the source line, Ask and Open revenue report (outline, opens the Revenue tab)",
-    "Needs attention: a flush Card titled with how many accounts need a person, ListView rows with an icon, the reason in words and the amount as the row value, grouped Failed payments and Cards expiring; on a phone the expiring cards fold into one row. Ask and Retry 3 payments (outline) in the footer",
-    "Overdue invoices: a flush Card titled with the count and total, a Table (stack) oldest first with Customer, Invoice, an Overdue Badge with its icon, Due with days late (sortable) and Amount, a row menu, the source line, Ask and View all (outline)",
+    "Header: PageHeader Billing with the sync line as subtitle, said once on the page (November 2026 · Stripe, synced 09:42), Export (outline), New invoice (solid primary) and the panel toggle; Tabs Overview and Revenue. On a phone the header keeps the title only and New invoice and Export share a row under the cards, half each",
+    "Overview source order, the visual order at every width: KPIs, revenue chart (full width), overdue invoices, Needs attention. Wide, the invoices and Needs attention share a layout-split--primary row (invoices wider); narrow, one column",
+    "KPIs: Scoreboard selectable with four framed Scorecards, each with an icon, a soft Better / Worse delta badge and what it compares to, and a Charted badge on the picked one (its brand edge from selected); on a phone size sm, two by two, short labels (MRR, Collected, Overdue · 14, Failed · 3), no comparison line and no Charted badge",
+    "Revenue chart: full width, a Card holding a LineChart area titled metric · granularity · period, its finding (Up $40.6k since August, $7.4k short of target, the change in the success or danger text colour) and what drove it and the pace to the reference; the metric's reference line, a pin on the price change and an end tag with the latest date and value (280 tall wide; 120 narrow, no pins or tag); the source line, Ask about <metric> (Ask on a phone) and Open revenue report (Revenue report on a phone; outline, opens the Revenue tab)",
+    "Needs attention: a Card titled with how many accounts need a person, ListView rows with an icon, the reason in words and the amount as the row value, grouped with count and total (Failed payments · 3 · $1,670, Cards expiring · 2 · $1,710) at every width. Ask and Retry 3 payments (outline) in the footer",
+    "Overdue invoices: a flush Card with the eyebrow Overdue invoices · oldest first, titled with the count and total, a Table (stack) oldest first with Customer, Invoice (mono), Due (sortable) with a days-late Badge (danger past 10 days, warning up to 10) and Amount (mono), a row menu, the source line (5 of 14 · Stripe), Ask and View all 14 invoices (outline)",
     "Cards use Card size md wide and sm narrow",
     "Revenue tab: the period DateRangePicker (sm, in a Field labelled Period at the start) with the presets Last 30 days, Last 3 months and Last 12 months, or a custom range of days; granularity SegmentedControl; Compare to previous period Switch; the InsightCard summary; MRR movements (ComboChart stacked, net line); Revenue by plan as a short percent stack (height 160); then a row of two in layout-split: Retention by signup month (Heatmap) and Top plans (BarList in a Card)"
   ],
@@ -133,11 +133,11 @@
   },
   "a11y": {
     "requirements": [
-      "Reading order matches the phone layout: header, Needs attention, KPIs, overdue invoices, chart. The rail is placed by grid when wide, not moved in the source",
+      "Reading order is the visual order at every width: header, KPIs, chart, overdue invoices, Needs attention (then New invoice and Export on a phone). Nothing is moved by CSS",
       "KPIs: Scoreboard selectable is a radiogroup named Metric shown in the chart; one tab stop, arrow keys move and pick, Home and End jump; the chart card's title follows the pick",
-      "The chart card's title states the finding, the reference line has a text label, and a visually hidden sentence reads the start, the end and the distance to the reference; the chart sits directly in the Card body, so it keeps its Table view without a second frame",
+      "The chart states its finding under its title, the reference line has a text label, and a visually hidden sentence reads the start, the end and the distance to the reference; the chart sits directly in the Card body, so it keeps its Table view without a second frame",
       "Ask is a labelled sm Button in each Overview card's footer (Card askLabel); the Revenue tab's charts keep an icon-only Ask named Ask about <card>. The Chat composer is described by the context chip (Asking about <card> · <period>)",
-      "Status reads in words: Needs attention rows say the reason, invoices carry an Overdue Badge and days late, deltas an arrow and what they compare to. Icons are aria-hidden; colour is never the only signal",
+      "Status reads in words: Needs attention rows say the reason, invoices carry days late in a Badge, deltas Better or Worse, an arrow and what they compare to. Icons are aria-hidden; colour is never the only signal",
       "The Compare Switch and the period DateRangePicker have visible names; disabled granularity options stay in the group"
     ]
   },
@@ -146,7 +146,7 @@
     "Do not colour chart series by status; losses in MRR movements are negative values, not red bars",
     "Do not put more than five tiles in the KPI strip",
     "Do not add a second solid primary Button; card actions are outline",
-    "Do not reorder the rail with CSS order or a second copy; it leads the source and the grid places it",
+    "Do not reorder cards with CSS order or a second copy; source order is the visual order",
     "Do not open a Modal for Ask; use the work panel (a right Drawer when narrow)"
   ],
   "snippet": "<DashboardPattern\n  shell={{ nav: { title: \"Northwind\", items } }}\n  defaultPeriod=\"3m\"\n  selectedMetric={metric}\n  onSelectedMetricChange={setMetric}\n  compare={compare}\n  onCompareChange={setCompare}\n/>\n\n<DashboardPattern metrics={[]} />\n\n<DashboardPattern panel={{ defaultOpen: true, defaultTab: \"ask\", defaultContext: \"MRR · Last 3 months\" }} />"

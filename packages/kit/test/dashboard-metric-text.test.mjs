@@ -1,5 +1,5 @@
 /**
- * DashboardPattern: the chart card's finding title and the KPI arrows on the demo data. The pattern
+ * DashboardPattern: the chart finding, the demo chart notes and the KPI tiles on the demo data. The pattern
  * is copy-in source (not in dist), so this transpiles the two plain TS files it needs into a temp folder.
  */
 import assert from "node:assert/strict";
@@ -34,22 +34,76 @@ after(() => rmSync(out, { recursive: true, force: true }));
 
 const byId = (period, granularity) => Object.fromEntries(data.metricsFor(period, granularity).map((m) => [m.id, m]));
 
-describe("DashboardPattern finding title", () => {
-  test("MRR, last 3 months: $7.4k below the $420k target, as on the board", () => {
-    assert.equal(text.findingFor(byId("3m", "weekly").mrr), "MRR is $7.4k below the $420k target");
+describe("DashboardPattern chart finding", () => {
+  test("MRR, last 3 months: up $40.6k since August, $7.4k short of target, as on the board", () => {
+    const labels = data.labelsFor("3m", "weekly");
+    assert.equal(text.sinceFor(labels[0]), "August");
+    assert.equal(text.findingFor(byId("3m", "weekly").mrr, "August"), "Up $40.6k since August, $7.4k short of target");
   });
 
-  test("names the reference by its first word, drops the tile count and agrees in number", () => {
+  test("names the reference by its first word and says which side of it the line is", () => {
     const m = byId("3m", "weekly");
-    assert.equal(text.findingFor(m.overdue), "Overdue is $8.9k above the $40k limit");
-    assert.equal(text.findingFor(m.failed), "Failed payments are $830 below the $2.5k limit");
-    assert.equal(text.findingFor(m.collected), "Collected in November is $13.6k below the $300k goal");
+    assert.equal(text.findingFor(m.overdue, "August"), "Up $12.7k since August, $8.9k over limit");
+    assert.equal(text.findingFor(m.failed, "August"), "Down $2.2k since August, $830 under limit");
+    assert.equal(text.findingFor(m.collected, "August"), "Up $44.6k since August, $13.6k short of goal");
   });
 
-  test("at the reference, and with no points", () => {
+  test("the figure is good news or bad news by the delta's tone", () => {
+    const m = byId("3m", "weekly");
+    assert.deepEqual(text.findingParts(m.mrr, "August"), { lead: "Up", figure: "$40.6k", rest: " since August, $7.4k short of target", good: true });
+    assert.equal(text.findingParts(m.overdue).good, false);
+    assert.equal(text.findingParts(m.failed).good, true);
+  });
+
+  test("flat, at the reference, without since, and with no points", () => {
     const mrr = byId("3m", "weekly").mrr;
-    assert.equal(text.findingFor({ ...mrr, series: { current: [420000], previous: [] } }), "MRR is at the $420k target");
+    assert.equal(text.findingFor({ ...mrr, series: { current: [420000, 420000], previous: [] } }), "Flat, at target");
+    assert.equal(text.findingFor({ ...mrr, series: { current: [410000, 420000], previous: [] } }), "Up $10k, at target");
     assert.equal(text.findingFor({ ...mrr, series: { current: [], previous: [] } }), "MRR");
+  });
+
+  test("sinceFor names a month label in full and passes other labels through", () => {
+    assert.equal(text.sinceFor("Dec"), "December");
+    assert.equal(text.sinceFor("Week 1"), "Week 1");
+  });
+});
+
+describe("DashboardPattern chart notes", () => {
+  test("MRR, 3 months weekly: the price change pin on Oct 16 and the pace to the target", () => {
+    const notes = data.chartNotesFor(byId("3m", "weekly").mrr, "3m", "weekly");
+    assert.deepEqual(notes.annotations, [{ index: 7, label: "Pro price change", value: "+$9.2k" }]);
+    assert.equal(notes.why, "The Pro price change on Oct 16 added $9.2k of it. At this pace MRR reaches $420k in the week of Dec 11.");
+    assert.equal(notes.whyShort, "The Pro price change on Oct 16 added $9.2k of it.");
+  });
+
+  test("no pin when Oct 16 is not on the axis, and no notes for other metrics", () => {
+    assert.deepEqual(data.chartNotesFor(byId("30d", "daily").mrr, "30d", "daily").annotations, []);
+    assert.equal(data.chartNotesFor(byId("3m", "weekly").overdue, "3m", "weekly"), undefined);
+  });
+
+  test("Needs attention groups carry their count and total", () => {
+    assert.deepEqual(
+      data.NEEDS_ATTENTION_GROUPS.map((group) => group.label),
+      ["Failed payments · 3 · $1,670", "Cards expiring · 2 · $1,710"],
+    );
+  });
+});
+
+describe("DashboardPattern KPI tiles", () => {
+  test("phone labels: the first word and the count", () => {
+    assert.deepEqual(
+      data.metricsFor("3m", "weekly").map((m) => text.compactLabel(m.label)),
+      ["MRR", "Collected", "Overdue · 14", "Failed · 3"],
+    );
+  });
+
+  test("goodWhen from the delta's tone: MRR and Collected up, Overdue and Failed payments down", () => {
+    const m = byId("3m", "weekly");
+    assert.equal(text.goodWhenFor(m.mrr), "up");
+    assert.equal(text.goodWhenFor(m.collected), "up");
+    assert.equal(text.goodWhenFor(m.overdue), "down");
+    assert.equal(text.goodWhenFor(m.failed), "down");
+    assert.equal(text.goodWhenFor({ ...m.mrr, deltaTone: "neutral" }), undefined);
   });
 });
 
