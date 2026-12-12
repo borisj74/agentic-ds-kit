@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, EvalSuite, type EvalCase, type EvalStatus } from "agentic-ds-kit";
+import { EvalSuite, type EvalCase, type EvalStatus } from "agentic-ds-kit";
 import styles from "./BlockDemo.module.css";
 import { EVAL_BASELINE, EVAL_CANDIDATE, EVAL_CASES } from "@/lib/blocks/eval-suite.sample";
 
 /**
  * EvalSuite with 40 cases from a support-reply agent, v12 against v13. Accept as new expected and
- * Flag case review regressions live; Re-run plays the running state; the buttons above show the
- * running and error states.
+ * Flag case review regressions live; Re-run plays the running state.
  */
 export function EvalSuiteDemo() {
   const [cases, setCases] = useState<EvalCase[]>(EVAL_CASES);
@@ -41,27 +40,6 @@ export function EvalSuiteDemo() {
 
   return (
     <>
-      <div className={styles.toolbar}>
-        <Button size="sm" appearance="outline" mode="neutral" onClick={rerun}>
-          Show running
-        </Button>
-        <Button size="sm" appearance="outline" mode="neutral" onClick={() => setStatus("error")}>
-          Show error
-        </Button>
-        <Button
-          size="sm"
-          appearance="ghost"
-          mode="neutral"
-          iconStart="RotateCcw"
-          onClick={() => {
-            setCases(EVAL_CASES);
-            setStatus("done");
-            setProgress(1);
-          }}
-        >
-          Reset
-        </Button>
-      </div>
       <EvalSuite
         title="Support reply agent: v13 vs v12"
         baseline={EVAL_BASELINE}
