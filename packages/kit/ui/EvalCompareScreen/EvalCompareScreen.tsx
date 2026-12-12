@@ -76,7 +76,7 @@ type Note = { key: number; title: string; description?: string; status: "success
  * nav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run, the dataset,
  * which version is live and how many cases disagree. Then the EvalSuite block: the comparison strip
  * (pass rate, cost per run, p50 latency, each Better or Worse against the baseline), Regressions /
- * Improvements / All with counts over the case table, and a case Drawer with both outputs side by side.
+ * Improvements / All with counts, regressions grouped by reason, and a case that opens in place with both replies.
  * Under it the decision: the kit ApprovalCard to promote the candidate, the
  * page's one solid primary, or a warning Alert while a regression waits for review. Renders its own
  * `<main>`; running, loading, empty and error are built in.

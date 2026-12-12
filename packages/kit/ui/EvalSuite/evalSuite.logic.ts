@@ -1,4 +1,3 @@
-import type { DiffLine } from "../InlineDiff/InlineDiff.types";
 import type { EvalCase, EvalResult, EvalView } from "./EvalSuite.types";
 
 /** Pure helpers behind EvalSuite. No React here. */
@@ -88,33 +87,78 @@ export function ms(value: number): string {
   return value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${Math.round(value)} ms`;
 }
 
-/** Line diff (LCS) from the baseline output to the candidate output, for InlineDiff. */
-export function lineDiff(before: string, after: string): DiffLine[] {
-  const a = before.split("\n");
-  const b = after.split("\n");
-  const n = a.length;
-  const m = b.length;
-  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const out: DiffLine[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < n && j < m) {
-    if (a[i] === b[j]) {
-      out.push({ type: "context", text: a[i], oldNo: i + 1, newNo: j + 1 });
-      i++;
-      j++;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      out.push({ type: "remove", text: a[i], oldNo: i + 1 });
-      i++;
-    } else {
-      out.push({ type: "add", text: b[j], newNo: j + 1 });
-      j++;
+export interface ReasonGroup {
+  /** Stable key: the reason label, or "" for regressions without a reason. */
+  key: string;
+  label: string;
+  summary?: string;
+  cases: EvalCase[];
+  /** Cases in the group not yet accepted or flagged. */
+  unreviewed: EvalCase[];
+}
+
+export const OTHER_REASON = "Other regressions";
+
+/**
+ * Regressions grouped by reason label, in the order each label first appears in `cases`. Regressions
+ * without a reason go in a last "Other regressions" group. The first summary seen wins for a label.
+ */
+export function groupByReason(cases: EvalCase[]): ReasonGroup[] {
+  const groups = new Map<string, ReasonGroup>();
+  for (const c of regressions(cases)) {
+    const key = c.reason?.label.trim() ?? "";
+    let group = groups.get(key);
+    if (!group) {
+      group = { key, label: key || OTHER_REASON, summary: c.reason?.summary, cases: [], unreviewed: [] };
+      groups.set(key, group);
     }
+    if (!group.summary && c.reason?.summary) group.summary = c.reason.summary;
+    group.cases.push(c);
+    if (!isReviewed(c)) group.unreviewed.push(c);
   }
-  while (i < n) out.push({ type: "remove", text: a[i], oldNo: ++i });
-  while (j < m) out.push({ type: "add", text: b[j], newNo: ++j });
-  return out;
+  const other = groups.get("");
+  groups.delete("");
+  return other ? [...groups.values(), other] : [...groups.values()];
+}
+
+/** Score change as "−0.62 of 1", or "No score" when either run has none. */
+export function scoreChange(c: EvalCase): string {
+  return c.candidate.score !== undefined && c.baseline.score !== undefined ? `${signed(c.candidate.score - c.baseline.score)} of 1` : "No score";
+}
+
+/** Cost change in currency, or "—" when either run has no cost. */
+export function costChange(c: EvalCase, currency = "USD"): string {
+  return c.candidate.cost !== undefined && c.baseline.cost !== undefined ? signedMoney(c.candidate.cost - c.baseline.cost, currency) : "—";
+}
+
+export type PhrasePart = { text: string; changed: boolean };
+
+/**
+ * Splits two replies into shared and changed parts (common start and end, by word), so the open case
+ * can emphasise the phrase that changed in each. Spaces and punctuation at the edges of the change
+ * stay plain, so the emphasis starts and ends on a word.
+ */
+export function changedPhrase(before: string, after: string): { before: PhrasePart[]; after: PhrasePart[] } {
+  const tokens = (text: string) => text.split(/(\s+|[.,;:!?])/).filter(Boolean);
+  const a = tokens(before);
+  const b = tokens(after);
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  const plain = (t: string) => /^(\s+|[.,;:!?])$/.test(t);
+  const parts = (words: string[]): PhrasePart[] => {
+    let from = start;
+    let to = words.length - end;
+    while (from < to && plain(words[from])) from++;
+    while (to > from && plain(words[to - 1])) to--;
+    return [
+      { text: words.slice(0, from).join(""), changed: false },
+      { text: words.slice(from, to).join(""), changed: true },
+      { text: words.slice(to).join(""), changed: false },
+    ].filter((p) => p.text.length > 0);
+  };
+  return { before: parts(a), after: parts(b) };
 }
 
 export function distinct(values: string[]): string[] {

@@ -80,34 +80,284 @@
   color: var(--text-fg-muted);
 }
 
-.drawerActions {
+/* Header progress: how many regressions have a review, over a short bar. */
+.reviewed {
+  display: grid;
+  gap: var(--space-2);
+  /* 200: five 40 steps, the bar's width in the design. */
+  inline-size: calc(var(--space-10) * 5);
+  justify-items: end;
+}
+
+.reviewedText {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewedCount {
+  color: var(--text-fg);
+  font-weight: var(--type-weight-label);
+}
+
+.reviewedBar {
+  inline-size: 100%;
+}
+
+/* Regressions by reason: one framed list, a divider between reasons. */
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-width-thin) solid var(--border-surface);
+  border-radius: var(--radius-surface-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.group + .group {
+  border-top: var(--border-width-thin) solid var(--border-divider);
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.groupText {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-fg);
+}
+
+.groupCount {
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-subtle);
+}
+
+.groupSummary {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.groupActions,
+.caseActions {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-inline-start: auto;
 }
 
-/* Drawer content */
+.cases {
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}
+
+/* Case row: fixed lanes so results, changes and review line up across every reason. */
+.row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) var(--space-10) var(--space-4) var(--space-16)
+    calc(var(--space-16) + var(--space-8)) calc(var(--space-16) + var(--space-4))
+    calc(var(--space-16) + var(--space-8)) var(--space-16);
+  grid-template-areas: "name base arrow cand score cost review toggle";
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  text-align: start;
+  color: var(--text-fg);
+  cursor: pointer;
+}
+
+.row:hover {
+  background-color: var(--bg-control-hover);
+}
+
+.row:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(var(--border-focus-width) * -1);
+}
+
+.row[aria-expanded="true"] {
+  background-color: var(--bg-subtle);
+}
+
+.name {
+  grid-area: name;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.base {
+  grid-area: base;
+  color: var(--text-fg-muted);
+}
+
+.arrow {
+  grid-area: arrow;
+  color: var(--icon-muted);
+}
+
+.cand {
+  grid-area: cand;
+  display: inline-flex;
+}
+
+/* Score and cost take their own lanes on wide rows; the wrapper drops out of the grid. */
+.change {
+  display: contents;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  grid-area: score;
+  text-align: end;
+}
+
+.cost {
+  grid-area: cost;
+  text-align: end;
+  color: var(--text-fg-muted);
+}
+
+.sep {
+  display: none;
+}
+
+.review {
+  grid-area: review;
+  display: inline-flex;
+}
+
+.toggle {
+  grid-area: toggle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  color: var(--text-fg-muted);
+}
+
+.row:hover .toggle,
+.row[aria-expanded="true"] .toggle {
+  color: var(--text-fg);
+}
+
+.chevron {
+  color: var(--icon-muted);
+  transition: transform var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.row[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
+}
+
+/* The open case grows where it sits (0fr to 1fr); a closed panel is hidden from the tree and tab order. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  background-color: var(--bg-subtle);
+  transition:
+    grid-template-rows var(--motion-exit-duration) var(--motion-exit-easing),
+    visibility 0s linear var(--motion-exit-duration);
+}
+
+.panelOpen {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--motion-enter-duration) var(--motion-enter-easing),
+    visibility 0s;
+}
+
+/* overflow: hidden runs the fold; the inner box reaches out by a focus ring so button rings draw whole. */
+.panelInner {
+  --evalsuite-ring-reach: calc(var(--border-focus-width) + var(--space-inset-2xs));
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: var(--evalsuite-ring-reach);
+}
+
+.panelInner > .detail {
+  padding: var(--space-1) var(--space-4) var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panelOpen,
+  .chevron,
+  .row[aria-expanded="true"] .chevron {
+    transition: none;
+  }
+}
+
+/* Open case under the table (Improvements and All). */
+.tableCase {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width-thin) solid var(--border-surface);
+  border-radius: var(--radius-surface-md);
+  background: var(--bg-subtle);
+}
+
+.tableCaseTitle {
+  margin: 0;
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-fg);
+}
+
+/* Open case content */
 .detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
 }
 
 .detailSection {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: var(--type-size-body-sm);
+  font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
 .note {
@@ -117,17 +367,153 @@
   color: var(--text-fg);
 }
 
-.badges {
+/* Both replies side by side: last version's and this one's. */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.reply {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--border-surface);
+  border-radius: var(--radius-surface-sm);
+  background: var(--bg-surface);
+}
+
+.replyHead {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.result_fail {
+  color: var(--text-danger);
+}
+
+.result_error {
+  color: var(--text-warning);
+}
+
+.replyText {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.changed {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.replyTextChanged .changed {
+  color: var(--text-danger);
+}
+
+.caseFoot {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.meta {
   margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Footer: the review count sits on the right, next to Re-run and Promote. */
+.blocker {
+  text-align: end;
+}
+
+/* Narrow block: progress under the title, group actions under the text, case rows in two lines,
+   replies stacked, footer text above the buttons. Container queries cannot read var(). */
+@container evalsuite (max-width: 40rem) {
+  .reviewed {
+    flex-basis: 100%;
+    inline-size: 100%;
+    justify-items: start;
+  }
+
+  .groupHead {
+    flex-direction: column;
+  }
+
+  .row {
+    grid-template-columns: max-content var(--space-4) max-content minmax(0, 1fr) max-content;
+    grid-template-areas:
+      "name name name name toggle"
+      "base arrow cand change review";
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+    padding-inline: var(--space-3);
+  }
+
+  .change {
+    display: block;
+    grid-area: change;
+    min-width: 0;
+    color: var(--text-fg-muted);
+  }
+
+  .score,
+  .cost {
+    white-space: nowrap;
+  }
+
+  .groupHead {
+    padding-inline: var(--space-3);
+  }
+
+  .panelInner > .detail {
+    padding-inline: var(--space-3);
+  }
+
+  .sep {
+    display: inline;
+  }
+
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caseFoot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* Narrow block: the Promote reason takes its own line above the buttons. Container queries cannot read var(). */
-@container evalsuite (max-width: 30rem) {
+@container evalsuite (max-width: 40rem) {
   .blocker {
     flex-basis: 100%;
+  }
+
+  .root > .footer {
+    justify-content: flex-end;
   }
 }
 

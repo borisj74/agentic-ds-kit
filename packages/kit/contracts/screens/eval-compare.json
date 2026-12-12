@@ -5,7 +5,7 @@
   "summary": "Decide whether a new agent version is better before it rolls out: both versions on the same cases, the difference at a glance, each case side by side, and Promote.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts over the case table (a pass, fail or error Badge for each version, score and cost change), a case Drawer with the input, both outputs as a split InlineDiff and the grader note (the expected answer and why it passed or failed), and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+  "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts, the regressions grouped by reason with one Flag / Accept decision per group (Improvements and All keep the case table), a case that opens in place under its row with the grader note and both replies side by side, the changed phrase emphasised, and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
   "import": "import { EvalCompareScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "a new prompt, model or tool version ran on the same fixed cases as the live one and a person decides whether to roll it out",
@@ -74,12 +74,12 @@
     "onAcceptExpected": {
       "type": "function",
       "required": false,
-      "note": "(caseId) => void. Accept as new expected in the case Drawer. The screen marks the case reviewed."
+      "note": "(caseId) => void. Accept as new expected in the open case, or once per unreviewed case from a reason group. The screen marks the case reviewed."
     },
     "onFlag": {
       "type": "function",
       "required": false,
-      "note": "(caseId) => void. Flag case in the case Drawer. The screen marks the case reviewed."
+      "note": "(caseId) => void. Flag case in the open case, or once per unreviewed case from a reason group. The screen marks the case reviewed."
     },
     "onPromote": {
       "type": "function",
@@ -160,7 +160,7 @@
     "layout": [
       "the block full width, the decision under it at most --grid-width-sm wide (the case table needs the width; it scrolls sideways in its frame when narrower)",
       "the nav in a left Drawer (below --grid-breakpoint-md)",
-      "the strip stacks and the case Drawer's outputs stack (below --grid-breakpoint-sm)"
+      "the strip stacks and the open case's replies stack (below --grid-breakpoint-sm)"
     ]
   },
   "a11y": {
@@ -179,7 +179,7 @@
   "responsive": [
     "Wide: SideNav on the canvas, the page on the inset panel; the EvalSuite block takes the full width and the decision follows it, at most --grid-width-sm wide",
     "Below --grid-breakpoint-md: the nav moves into a left kit Drawer behind a Menu IconButton",
-    "Below --grid-breakpoint-sm: the subtitle wraps, the strip stacks, the case table scrolls sideways in its frame and the case Drawer's outputs stack",
+    "Below --grid-breakpoint-sm: the subtitle wraps, the strip stacks, the case rows take two lines and the open case's replies stack",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [
