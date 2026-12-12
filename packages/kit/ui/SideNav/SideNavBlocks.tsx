@@ -19,7 +19,6 @@ import { createPortal } from "react-dom";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { Count } from "../Count";
 import { LucideByName, isKitIcon, type KitIcon } from "../Button/lucideName";
 import { Tooltip } from "../Tooltip";
 import { cx } from "../shared/cx";
@@ -450,6 +449,9 @@ export function SideNavFooter({ className, children, ref, ...rest }: SideNavFoot
 
 /* ---------- Item ---------- */
 
+/** Above this a row count reads 99+, as kit Count does. */
+const COUNT_MAX = 99;
+
 /** A badge that is a count: a number, or a string of digits. */
 function badgeCount(badge: ReactNode): number | null {
   if (typeof badge === "number" && Number.isFinite(badge)) return badge;
@@ -463,7 +465,6 @@ function ItemBody({
   badge,
   nested,
   expanded,
-  current,
   disabled,
 }: {
   label: string;
@@ -471,8 +472,6 @@ function ItemBody({
   badge?: ReactNode;
   nested: boolean;
   expanded?: boolean;
-  /** The row shows the page-active fill: its Count takes the brand tint. */
-  current?: boolean;
   disabled?: boolean;
 }) {
   const count = badgeCount(badge);
@@ -488,7 +487,7 @@ function ItemBody({
       {hasBadge || nested ? (
         <span className={styles.meta}>
           {count !== null ? (
-            <Count count={count} intent={current ? "info" : "neutral"} size="md" subtle disabled={disabled} />
+            <span className={styles.rowCount}>{count > COUNT_MAX ? `${COUNT_MAX}+` : count}</span>
           ) : typeof badge === "string" && hasBadge ? (
             <Badge size="sm" disabled={disabled}>
               {badge}
@@ -757,7 +756,6 @@ export function SideNavItemImpl({
       badge={badge}
       nested={nested}
       expanded={submenuOpen}
-      current={Boolean(active) && !nested}
       disabled={disabled}
     />
   );

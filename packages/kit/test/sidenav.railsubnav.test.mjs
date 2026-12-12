@@ -136,7 +136,7 @@ function rowNamed(container, name) {
 }
 
 describe("SideNav badges and account", { skip }, () => {
-  test("a text badge renders as a kit Badge; digits stay a Count", async () => {
+  test("a text badge renders as a kit Badge; digits stay a plain count", async () => {
     const container = await render(
       h(SideNav, {
         title: "Acme",
