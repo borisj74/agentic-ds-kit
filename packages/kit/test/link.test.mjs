@@ -127,8 +127,8 @@ describe("Link", () => {
     assert.match(css, /\.chip > :first-child:not\(\.message\) \{\s*border-radius: var\(--radius-pill\);/);
     assert.match(css, /\.chip:has\(> :first-child:not\(\.message\)\) \{\s*padding-inline-start: var\(--space-1\);/);
     assert.match(css, /\.chip \{[^}]*padding: var\(--space-1\) var\(--space-3\);/);
-    // Badge's own corner stays --radius-control-sm outside the chip.
-    assert.match(badgeCss, /\.badge \{[^}]*border-radius: var\(--radius-control-sm\);/);
+    // Badge's own corner stays --radius-sm (4px, as Tag and Kbd) outside the chip.
+    assert.match(badgeCss, /\.badge \{[^}]*border-radius: var\(--radius-sm\);/);
   });
 });
 
