@@ -87,7 +87,7 @@ describe("agentic-ds-kit init", () => {
     const page = readFileSync(join(dir, "app/page.tsx"), "utf8");
     assert.match(page, /<SettingsPattern \/>/);
     assert.doesNotMatch(page, /AppShellPattern/);
-    assert.ok(existsSync(join(dir, "components/patterns/integration-settings/integration-settings.contract.json")), "integration-settings is copied too");
+    assert.ok(!existsSync(join(dir, "components/patterns/integration-settings")), "settings stands alone: integration-settings is not copied");
   });
 
   test("accepts the same name forms as add", () => {

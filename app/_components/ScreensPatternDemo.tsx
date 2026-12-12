@@ -1,10 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ONBOARDING_SCREENS, SETTINGS_SCREENS } from "@/lib/pattern-screens";
 import { OnboardingPattern } from "../../packages/kit/patterns/OnboardingPattern";
 import { Button } from "agentic-ds-kit";
 import { SettingsPattern, type SettingsSection } from "../../packages/kit/patterns/SettingsPattern";
+import { PayPalLogo, SalesforceLogo, ShopifyLogo, SlackLogo, StripeLogo, TwilioLogo } from "../components/logos";
+
+/** Example marks for the Integrations rows: svgl logos saved in the docs app (the kit bundles none). */
+const INTEGRATION_LOGOS = {
+  stripe: <StripeLogo />,
+  slack: <SlackLogo />,
+  shopify: <ShopifyLogo />,
+  paypal: <PayPalLogo />,
+  salesforce: <SalesforceLogo />,
+  twilio: <TwilioLogo />,
+};
+
+/* Below --grid-breakpoint-md the settings pattern goes narrow; Ask grows to lg (40) with it. */
+function narrowQuery(): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--grid-breakpoint-md").trim();
+  return `(width < ${value || "64rem"})`;
+}
+
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(narrowQuery());
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 /**
  * The settings pattern as a full screen: it renders its own settings SideNav and inset panel when
@@ -14,6 +37,7 @@ import { SettingsPattern, type SettingsSection } from "../../packages/kit/patter
 export function SettingsScreen({ view }: { view?: string }) {
   const [screenId, setScreenId] = useState(SETTINGS_SCREENS.some((item) => item.id === view) ? view! : "general");
   const screen = SETTINGS_SCREENS.find((item) => item.id === screenId) ?? SETTINGS_SCREENS[0];
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery()).matches, () => false);
 
   function pickSection(section: SettingsSection | null) {
     setScreenId(section === null ? "index" : (SETTINGS_SCREENS.find((item) => item.section === section)?.id ?? "general"));
@@ -22,7 +46,7 @@ export function SettingsScreen({ view }: { view?: string }) {
   return (
     <SettingsPattern
       headerActions={
-        <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">
+        <Button appearance="outline" mode="neutral" size={narrow ? "lg" : "sm"} iconStart="MessageCircle">
           Ask
         </Button>
       }
@@ -34,6 +58,7 @@ export function SettingsScreen({ view }: { view?: string }) {
       inviteOpen={screen.invite ?? false}
       onInviteOpenChange={(open) => setScreenId(open ? "team-invite" : "team")}
       twoFactor={screen.twoFactor ?? true}
+      integrationLogos={INTEGRATION_LOGOS}
     />
   );
 }

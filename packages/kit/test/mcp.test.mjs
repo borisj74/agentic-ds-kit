@@ -251,9 +251,11 @@ describe("mcp server", { timeout: 20_000 }, () => {
     // The dashboard renders inside the app-shell example, so add copies both.
     assert.deepEqual(result.pattern.requires, ["app-shell"]);
 
-    // A pattern built on another lists it, so an agent knows add copies both.
+    // A pattern built on another lists it, so an agent knows add copies both; one that stands alone lists none.
+    const assistant = await call("get_pattern", { id: "assistant-start" });
+    assert.deepEqual(assistant.pattern.requires, ["app-shell"]);
     const settings = await call("get_pattern", { id: "settings" });
-    assert.deepEqual(settings.pattern.requires, ["integration-settings"]);
+    assert.deepEqual(settings.pattern.requires ?? [], []);
 
     // Deprecated patterns leave the list but stay reachable, with the replacement in doNot.
     assert.ok(deprecatedPatternIds.length > 0);

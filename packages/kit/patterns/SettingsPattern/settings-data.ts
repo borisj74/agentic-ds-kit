@@ -262,3 +262,61 @@ export const SESSIONS = [
 ];
 
 export const WORKSPACE_NAME = WORKSPACE.name;
+
+/** Integrations: which apps the logos map covers. Pass a mark per id through integrationLogos. */
+export type IntegrationId = "stripe" | "slack" | "shopify" | "paypal" | "salesforce" | "twilio";
+
+export interface ConnectedApp {
+  id: IntegrationId;
+  name: string;
+  /** What it does here, then the account it reaches. */
+  secondary: string;
+  /** The same, shorter, for the narrow row. */
+  short: string;
+  status: "connected" | "reconnect";
+  /** Last and next sync, short and in mono. Empty while it needs a reconnect. */
+  sync?: string;
+}
+
+export const CONNECTED_APPS: ConnectedApp[] = [
+  { id: "stripe", name: "Stripe", secondary: "Payments · Northwind Inc. · live mode · account ending 4F2K", short: "Payments · live mode · account ending 4F2K", status: "connected", sync: "synced 09:42 · next 09:57" },
+  { id: "slack", name: "Slack", secondary: "Alerts · #billing-ops · access ran out 2 Dec", short: "Alerts · #billing-ops · access ran out 2 Dec", status: "reconnect" },
+  { id: "shopify", name: "Shopify", secondary: "Store · orders become invoices · northwind-studio.myshopify.com", short: "Store · orders become invoices", status: "connected", sync: "synced 08:00 · hourly" },
+];
+
+export const CONNECTED_SUMMARY = "3 apps · 1 needs you";
+export const CONNECTED_NOTE = "Each app syncs on its own; changes apply from its next sync";
+
+/** Apps you can add: one Connect each. */
+export const AVAILABLE_APPS: { id: IntegrationId; name: string; secondary: string }[] = [
+  { id: "paypal", name: "PayPal", secondary: "Payments · checkout" },
+  { id: "salesforce", name: "Salesforce", secondary: "CRM · accounts and contracts" },
+  { id: "twilio", name: "Twilio", secondary: "SMS payment reminders" },
+];
+
+/** Stripe's sync settings, open in place under its row. SAVED is what the server has; the demo opens with one edit. */
+export const STRIPE_FACTS = [
+  { label: "Synced so far", value: "128 invoices, 41 payments", strong: true },
+  { label: "Access", value: "Read and write invoices · read payments and customers" },
+];
+
+export const STRIPE_SYNC_SAVED = { frequency: "15m", payout: "1010", markPaid: true, creditNotes: false };
+export const STRIPE_SYNC_DRAFT = { ...STRIPE_SYNC_SAVED, frequency: "1h" };
+
+export const STRIPE_SYNC_LABELS: Record<keyof typeof STRIPE_SYNC_SAVED, string> = {
+  frequency: "Sync frequency",
+  payout: "Payout account",
+  markPaid: "Mark invoices paid when Stripe records a payment",
+  creditNotes: "Create credit notes for Stripe refunds",
+};
+
+export const FREQUENCY_OPTIONS = [
+  { value: "15m", label: "Every 15 minutes" },
+  { value: "1h", label: "Every hour" },
+  { value: "1d", label: "Once a day" },
+];
+
+export const PAYOUT_OPTIONS = [
+  { value: "1010", label: "1010 · Stripe clearing" },
+  { value: "1000", label: "1000 · Operating account" },
+];

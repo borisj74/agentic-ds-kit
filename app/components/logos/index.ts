@@ -7,3 +7,6 @@ export { GoogleDriveLogo } from "./GoogleDriveLogo";
 export { StripeLogo } from "./StripeLogo";
 export { GmailLogo } from "./GmailLogo";
 export { SalesforceLogo } from "./SalesforceLogo";
+export { ShopifyLogo } from "./ShopifyLogo";
+export { PayPalLogo } from "./PayPalLogo";
+export { TwilioLogo } from "./TwilioLogo";

@@ -16,9 +16,9 @@ import {
   SideNavSection,
   SideNavSlot,
 } from "../../ui/SideNav";
-import { IntegrationSettingsPattern } from "../IntegrationSettingsPattern";
 import { BillingSettings, type BillingState } from "./BillingSettings";
 import { GeneralSettings } from "./GeneralSettings";
+import { IntegrationsSettings, type IntegrationLogos } from "./IntegrationsSettings";
 import { NotificationSettings } from "./NotificationSettings";
 import { ProfileSettings } from "./ProfileSettings";
 import { SecuritySettings } from "./SecuritySettings";
@@ -27,7 +27,7 @@ import { TeamSettings, type TeamState } from "./TeamSettings";
 import { PROFILE, SECTIONS, SETTINGS_GROUPS, WORKSPACE, type SettingsSection, type SettingsSectionMeta } from "./settings-data";
 import "./SettingsPattern.css";
 
-export type { BillingState, TeamState, SettingsSection };
+export type { BillingState, IntegrationLogos, TeamState, SettingsSection };
 
 export interface SettingsPatternProps {
   /**
@@ -50,9 +50,17 @@ export interface SettingsPatternProps {
   /** Invite Drawer open on the Team page (controlled). */
   inviteOpen?: boolean;
   onInviteOpenChange?: (open: boolean) => void;
+  /**
+   * Each app's own mark on the Integrations rows and Add an app tiles (stripe, slack, shopify, paypal,
+   * salesforce, twilio): an inline SVG or image. The kit bundles no brand logos; a missing one shows a Plug icon.
+   */
+  integrationLogos?: IntegrationLogos;
   /** Your two-factor authentication on Sign-in: on (default) or off with the policy notice. */
   twoFactor?: boolean;
-  /** Save on General, Profile, Notifications (the SaveBar, or ⌘/Ctrl+S) and Security (Save sign-in rules). */
+  /**
+   * Save on General, Profile, Notifications (the SaveBar, or ⌘/Ctrl+S), Security (Save sign-in rules) and
+   * Integrations (Save sync settings in Stripe's open row).
+   */
   onSave?: (section: SettingsSection) => void;
   onCancel?: (section: SettingsSection) => void;
   onRetryBilling?: () => void;
@@ -107,6 +115,7 @@ export function SettingsPattern({
   inviteOpen,
   onInviteOpenChange,
   twoFactor = true,
+  integrationLogos,
   onSave,
   onCancel,
   onRetryBilling,
@@ -211,11 +220,11 @@ export function SettingsPattern({
               ? [{ label: "Settings", onClick: () => go(null) }, { label: meta.label }]
               : undefined
           }
-          // Narrow keeps the section's own primary only; the page-level actions stay on the wide title row.
+          // Narrow keeps the section's own primary when it has one; otherwise the page-level actions (Ask) stay.
           actions={
-            sectionAction || (headerActions && !narrow) ? (
+            sectionAction || headerActions ? (
               <>
-                {narrow ? null : headerActions}
+                {narrow && sectionAction ? null : headerActions}
                 {sectionAction}
               </>
             ) : undefined
@@ -229,9 +238,12 @@ export function SettingsPattern({
       ) : current === "team" ? (
         <TeamSettings state={team} narrow={narrow} inviteOpen={invite} onInviteOpenChange={setInvite} />
       ) : current === "integrations" ? (
-        <div className="layout-content">
-          <IntegrationSettingsPattern />
-        </div>
+        <IntegrationsSettings
+          narrow={narrow}
+          logos={integrationLogos}
+          onSave={() => onSave?.("integrations")}
+          onCancel={() => onCancel?.("integrations")}
+        />
       ) : current === "security" ? (
         <SecuritySettings
           narrow={narrow}
