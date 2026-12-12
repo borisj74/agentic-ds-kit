@@ -63,6 +63,13 @@ describe("LogoStrip logic", () => {
     assert.equal(logic.rowDuration(2), 20);
   });
 
+  test("two rows of 12: an alternating list lands each half on its own row", () => {
+    const first = Array.from({ length: 12 }, (_, i) => `a${i}`);
+    const second = Array.from({ length: 12 }, (_, i) => `b${i}`);
+    const dealt = first.flatMap((name, i) => [name, second[i]]);
+    assert.deepEqual(logic.stripRows(dealt, 2), [first, second]);
+  });
+
   test("list label carries the count", () => {
     assert.equal(logic.listLabel("Customer logos", 8), "Customer logos, 8");
   });
@@ -93,6 +100,13 @@ describe("LogoStrip render", () => {
     assert.match(html, /<img[^>]*alt="Northpeak"/);
     assert.match(html, /role="img" aria-label="Fieldstone"/);
     assert.match(html, /<a[^>]*href="\/customers\/quarry"[^>]*>[\s\S]*?Quarry[\s\S]*?<\/a>/);
+  });
+
+  test("no description: the heading stands alone", () => {
+    const html = renderToStaticMarkup(React.createElement(LogoStrip, { logos: logosFor(), title: "Over 2,000 teams run their agents with us", rows: 2 }));
+    assert.match(html, />Over 2,000 teams run their agents with us<\/h2>/);
+    assert.doesNotMatch(html, /<p/);
+    assert.equal((html.match(/<ul/g) ?? []).length, 4);
   });
 
   test("custom title and label", () => {
