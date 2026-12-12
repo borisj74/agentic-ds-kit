@@ -142,35 +142,34 @@ function InvoiceBody({
     iconTone: payment.icon === "CircleX" ? "danger" : "neutral",
     meta: narrow ? payment.day : payment.at,
   }));
-  // On the phone line items are plain rows, item and amount, with no column header.
-  const lineItems: ListViewItem[] = invoice.lines.map((line) => ({
-    id: line.item,
-    primary: line.short ?? line.item,
-    value: line.amount,
-  }));
-  const summary = narrow
-    ? [
-        {
-          label: `Amount due · ${invoice.card}`,
-          value: invoice.amount,
-          lead: true,
-        },
-      ]
-    : [
-        {
-          label: invoice.status === "paid" ? "Amount paid" : "Amount due",
-          value: invoice.amount,
-          lead: true,
-        },
-        { label: "Issued", value: invoice.issued },
-        { label: "Card on file", value: invoice.card },
-        { label: "Contact", value: invoice.contact },
-      ];
+  const lineFooter = {
+    label: invoice.status === "paid" ? "Total paid" : "Total due",
+    value: invoice.total,
+  };
+  // On the phone line items are plain rows, item and amount with the shorter label, closed by the total.
+  const lineItems: ListViewItem[] = [
+    ...invoice.lines.map((line) => ({
+      id: line.item,
+      primary: line.short ?? line.item,
+      value: line.amount,
+    })),
+    { id: "total", primary: lineFooter.label, value: lineFooter.value },
+  ];
+  const summary = [
+    {
+      label: invoice.status === "paid" ? "Amount paid" : "Amount due",
+      value: invoice.amount,
+      lead: true,
+    },
+    { label: "Issued", value: invoice.issued },
+    { label: "Card on file", value: invoice.card },
+    { label: "Contact", value: invoice.contact },
+  ];
   return (
     <div className="list-detail-pattern__body">
       <Card size="sm" flush>
         <dl
-          className={`list-detail-pattern__summary${narrow ? " list-detail-pattern__summary--single" : ""}`}
+          className={`list-detail-pattern__summary${narrow ? " list-detail-pattern__summary--grid" : ""}`}
         >
           {summary.map((cell) => (
             <div key={cell.label} className="list-detail-pattern__summary-cell">
@@ -180,12 +179,7 @@ function InvoiceBody({
           ))}
         </dl>
       </Card>
-      <Card
-        title="Line items"
-        headingLevel={3}
-        size={narrow ? "sm" : "md"}
-        flush
-      >
+      <Card title="Line items" headingLevel={3} size="sm" flush>
         {narrow ? (
           <ListView
             label={`Line items on ${invoice.id}`}
@@ -194,25 +188,13 @@ function InvoiceBody({
             items={lineItems}
           />
         ) : (
-          <Table
-            columns={LINE_COLUMNS}
-            rows={lineRows}
-            footer={{
-              label: invoice.status === "paid" ? "Total paid" : "Total due",
-              value: invoice.total,
-            }}
-          />
+          <Table columns={LINE_COLUMNS} rows={lineRows} footer={lineFooter} />
         )}
       </Card>
-      <Card
-        title="Payment history"
-        headingLevel={3}
-        size={narrow ? "sm" : "md"}
-        flush
-      >
+      <Card title="Payment history" headingLevel={3} size="sm" flush>
         <ListView
           label={`Payment history for ${invoice.id}`}
-          size={narrow ? "xs" : "md"}
+          size={narrow ? "sm" : "md"}
           flush
           items={payments}
           empty={{ title: "No payment attempts yet." }}
@@ -314,29 +296,30 @@ export function ListDetailPattern({
     label: `${FILTER_LABEL[key]} ${counts[key]}`,
   }));
 
-  const newInvoice = narrow ? (
-    <IconButton
-      icon="Plus"
-      ariaLabel="New invoice"
-      size="lg"
+  // Labelled at every width: sm beside the list, md on the phone page header.
+  const newInvoice = (
+    <Button
+      size={narrow ? "md" : "sm"}
       appearance="outline"
       mode="neutral"
-    />
-  ) : (
-    <Button size="sm" appearance="outline" mode="neutral" iconStart="Plus">
+      iconStart="Plus"
+    >
       New invoice
     </Button>
   );
 
   const oldestOverdue = INVOICES.find((item) => item.status === "overdue");
 
-  // Ask sits on its own at the start; Download PDF and the one primary sit together at the end.
-  // Below 640 the row is lg (40): Ask, Download PDF as an IconButton, and Retry payment filling the rest.
+  // Ask sits on its own at the start; Download PDF and the one primary sit together at the end, all md.
+  // Below 640 the row is lg (40): Ask filling the rest, Download PDF as an IconButton, and Retry payment.
   const detailActions = (invoice: ListDetailItem) => (
     <div className="list-detail-pattern__actions">
-      <span className="list-detail-pattern__ask">
+      <span
+        className={`list-detail-pattern__ask${narrow ? " list-detail-pattern__grow" : ""}`}
+      >
         <Button
-          size={narrow ? "lg" : "sm"}
+          size={narrow ? "lg" : "md"}
+          block={narrow}
           appearance="outline"
           mode="neutral"
           iconStart="MessageCircle"
@@ -363,15 +346,9 @@ export function ListDetailPattern({
         </Button>
       )}
       {invoice.status === "overdue" ? (
-        <span className={narrow ? "list-detail-pattern__grow" : undefined}>
-          <Button
-            size={narrow ? "lg" : "md"}
-            iconStart="RefreshCw"
-            block={narrow}
-          >
-            Retry payment
-          </Button>
-        </span>
+        <Button size={narrow ? "lg" : "md"} iconStart="RefreshCw">
+          Retry payment
+        </Button>
       ) : null}
     </div>
   );
@@ -385,7 +362,7 @@ export function ListDetailPattern({
   // Below 640 with a record open: the record is the page, and the header's back step returns to the list.
   if (narrow && open) {
     return (
-      <div className="layout-canvas">
+      <div className="layout-canvas list-detail-pattern__record">
         <nav
           className="layout-header list-detail-pattern__topbar"
           aria-label="Back"
@@ -417,9 +394,11 @@ export function ListDetailPattern({
               <p className="list-detail-pattern__sub">
                 {open.customer} · {dueLine(open)}
               </p>
+              {detailActions(open)}
             </header>
-            <InvoiceBody invoice={open} narrow />
-            {detailActions(open)}
+            <div className="list-detail-pattern__page-body">
+              <InvoiceBody invoice={open} narrow />
+            </div>
           </section>
           {live}
         </div>
@@ -442,27 +421,22 @@ export function ListDetailPattern({
         <Input
           id={searchId}
           type="search"
-          size={narrow ? "lg" : "md"}
+          size="md"
           iconStart="Search"
-          placeholder="Search customer or invoice"
+          placeholder={narrow ? "Search invoices" : "Search customer or invoice"}
           ariaLabel="Search invoices"
           value={query}
           onChange={setQuery}
         />
         <SegmentedControl
           ariaLabel="Show invoices"
-          size={narrow ? "md" : "sm"}
+          size="sm"
           fullWidth
           items={filterItems}
           value={filter}
           onChange={(value) => setFilter(value as Filter)}
         />
       </div>
-      {filter === "overdue" && !narrow ? (
-        <p className="list-detail-pattern__note list-detail-pattern__chrome">
-          Overdue · oldest first
-        </p>
-      ) : null}
       <div
         className={`list-detail-pattern__rows${narrow ? " list-detail-pattern__rows--phone" : ""}`}
       >
@@ -483,12 +457,11 @@ export function ListDetailPattern({
           }}
         />
       </div>
-      <p
-        className="list-detail-pattern__note list-detail-pattern__chrome"
-        hidden={narrow}
-      >
-        Showing {shown.length} of {needle ? inFilter.length : counts[filter]}
+      {/* One note at the foot says the count and, on Overdue, the order: "6 of 14 overdue · oldest first". */}
+      <p className="list-detail-pattern__note list-detail-pattern__chrome">
+        {shown.length} of {needle ? inFilter.length : counts[filter]}
         {filter === "all" ? "" : ` ${FILTER_LABEL[filter].toLowerCase()}`}
+        {filter === "overdue" ? " · oldest first" : ""}
       </p>
     </div>
   );
@@ -500,13 +473,15 @@ export function ListDetailPattern({
       }
     >
       {narrow ? (
-        <div className="layout-header">
+        <div className="layout-header list-detail-pattern__phone">
           <PageHeader title="Invoices" actions={newInvoice} />
         </div>
       ) : null}
       <div
         className={
-          narrow ? "layout-content" : "layout-content list-detail-pattern__wide"
+          narrow
+            ? "layout-content list-detail-pattern__phone"
+            : "layout-content list-detail-pattern__wide"
         }
       >
         {narrow ? (

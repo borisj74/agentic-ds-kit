@@ -33,9 +33,14 @@
   border-block: var(--border-width-thin) solid var(--border-faint);
 }
 
+/* The phone list page uses the narrow page margin (16), so the four segments fit one row at 390. */
+.list-detail-pattern__phone {
+  padding-inline: var(--layout-margin-sm);
+}
+
 /* On the phone the rows and their rules run to the screen edges, past the page margin. */
 .list-detail-pattern__rows--phone {
-  margin-inline: calc(-1 * var(--layout-margin-md));
+  margin-inline: calc(-1 * var(--layout-margin-sm));
 }
 
 /* The list pane's chrome (PageHeader, search, segments, notes) is inset 24; the rows run to its edges. */
@@ -66,12 +71,12 @@
   margin-bottom: 0;
 }
 
-/* At 640 and up the open record (or Empty) is a pane beside the list, split from it by a faint rule. */
-/* The open record (or Empty) sits on the page surface so its white cards stand out, as on the board. */
+/* At 640 and up the open record (or Empty) is a pane beside the list, split from it by a faint rule.
+   It sits on the card surface, like the list: the record's Cards keep their own border. */
 .list-detail-pattern__pane {
   align-self: stretch;
   padding: var(--space-6);
-  background: var(--surface-page);
+  background: var(--surface-card);
   border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
@@ -161,9 +166,28 @@
   border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
-/* The phone shows one cell, amount due, inset 16 like the cards below it. */
-.list-detail-pattern__summary--single .list-detail-pattern__summary-cell {
-  padding-inline: var(--space-4);
+/* The phone shows the four cells two by two, inset 16 like the cards below them, split by faint rules. */
+.list-detail-pattern__summary--grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0;
+}
+
+.list-detail-pattern__summary--grid .list-detail-pattern__summary-cell {
+  align-content: start;
+  padding: var(--space-4);
+}
+
+.list-detail-pattern__summary--grid .list-detail-pattern__summary-cell + .list-detail-pattern__summary-cell {
+  border-inline-start: 0;
+}
+
+.list-detail-pattern__summary--grid .list-detail-pattern__summary-cell:nth-child(even) {
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.list-detail-pattern__summary--grid .list-detail-pattern__summary-cell:nth-child(n + 3) {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .list-detail-pattern__summary dt {
@@ -206,20 +230,33 @@
   border-block-end: var(--border-width-thin) solid var(--border-faint);
 }
 
-/* The record page uses the narrow page margin (16), so Ask, Download and Retry payment fit one row at 390. */
-.list-detail-pattern__page {
-  padding: var(--layout-margin-sm);
-  gap: var(--space-4);
+/* The record page: the header (id, customer line, actions) on the card surface with a rule under it,
+   then the body on the page surface. Both use the narrow page margin (16), so Ask, Download and
+   Retry payment fit one row at 390. */
+/* Four classes to beat a shell's narrow page inset: the header and body bring their own 16. */
+.layout-canvas.list-detail-pattern__record > .layout-content.list-detail-pattern__page {
+  padding: 0;
+  gap: 0;
+  align-content: stretch;
+}
+
+.list-detail-pattern__page > .list-detail-pattern__detail {
+  gap: 0;
+  grid-template-rows: auto 1fr;
 }
 
 .list-detail-pattern__head--page {
-  padding-block-end: 0;
-  border-block-end: 0;
+  padding: var(--layout-margin-sm);
+  background: var(--surface-card);
 }
 
-/* Retry payment fills what Ask and Download leave. */
+.list-detail-pattern__page-body {
+  padding: var(--layout-margin-sm);
+  background: var(--surface-page);
+}
+
+/* Ask fills what Download and Retry payment leave, never narrower than its label (the row wraps instead). */
 .list-detail-pattern__grow {
   display: flex;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
 }

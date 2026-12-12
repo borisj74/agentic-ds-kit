@@ -52,6 +52,15 @@
   cursor: not-allowed;
 }
 
+/* Placeholder on the contract's text.muted (as Combobox and Command), not the browser's grey. */
+.native::placeholder {
+  color: var(--text-muted);
+}
+
+.native:disabled::placeholder {
+  color: var(--text-disabled);
+}
+
 .slot {
   flex-shrink: 0;
   color: var(--text-muted);

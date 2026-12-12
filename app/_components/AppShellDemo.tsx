@@ -24,7 +24,7 @@ import type { CommandGroup, DropdownMenuGroup, NotificationItem, SideNavGroup, S
 import styles from "./AppShellDemo.module.css";
 import { AppShellPattern, useAppShell, type AppShellNavPlacement } from "../../packages/kit/patterns/AppShellPattern";
 
-const NAV_ITEMS: SideNavItemData[] = [
+export const NAV_ITEMS: SideNavItemData[] = [
   { id: "overview", label: "Overview", icon: "LayoutDashboard" },
   { id: "invoices", label: "Invoices", icon: "FileText" },
   { id: "customers", label: "Customers", icon: "Users" },
@@ -33,7 +33,7 @@ const NAV_ITEMS: SideNavItemData[] = [
   { id: "reports", label: "Reports", icon: "ChartLine" },
 ];
 
-const PROJECTS: SideNavItemData[] = [
+export const PROJECTS: SideNavItemData[] = [
   { id: "december-close", label: "December close", icon: "Folder" },
   { id: "retry-rules", label: "Retry rules", icon: "Folder" },
   { id: "tax-filing", label: "Tax filing", icon: "Folder" },
@@ -52,7 +52,7 @@ const PAGE_SUBTITLES: Record<string, string> = {
   "tax-filing": "Q4 filing due 31 January",
 };
 
-const ACCOUNT_MENU: DropdownMenuGroup[] = [
+export const ACCOUNT_MENU: DropdownMenuGroup[] = [
   {
     items: [
       { id: "settings", label: "Settings", icon: "Settings" },
@@ -107,17 +107,17 @@ const PANEL_TABS = [
   },
 ];
 
-const NOTIFICATIONS: NotificationItem[] = [
+export const NOTIFICATIONS: NotificationItem[] = [
   { id: "n1", title: "Dunning run finished: 38 reminders sent", body: "2 bounced", createdAt: "08:15", read: false, icon: "CircleCheck" },
   { id: "n2", title: "Card retries paused for Northwind Labs", body: "Retry limit reached", createdAt: "Yesterday", read: false, icon: "TriangleAlert" },
   { id: "n3", title: "Sam Ortiz joined Ledgerline", createdAt: "Mon", read: true, icon: "User" },
 ];
 
-const REQUESTS: NotificationItem[] = [
+export const REQUESTS: NotificationItem[] = [
   { id: "r1", title: "Sam asked you to approve a $1,240 credit note", createdAt: "09:40", read: false, icon: "MessageSquare" },
 ];
 
-const WORKSPACE_MENU: DropdownMenuGroup[] = [
+export const WORKSPACE_MENU: DropdownMenuGroup[] = [
   {
     heading: "Workspaces",
     items: [
@@ -130,7 +130,7 @@ const WORKSPACE_MENU: DropdownMenuGroup[] = [
 
 type ShellView = "inset" | "flat" | "collapsed" | "panel" | "drawer";
 
-const COMMANDS: CommandGroup[] = [
+export const COMMANDS: CommandGroup[] = [
   {
     heading: "Go to",
     items: [
