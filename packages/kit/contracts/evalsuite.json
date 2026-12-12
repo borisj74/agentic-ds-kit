@@ -5,7 +5,7 @@
   "summary": "Test a candidate agent version against the baseline on fixed cases before it ships: pass rate, cost and latency, regressions first.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset) over a DataTable of cases (Case, baseline, candidate, Score change, Cost change, Review); a case opens a Drawer with the input, both outputs as a split InlineDiff and the grader's note. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the reason in the footer bar beside it.",
+  "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
   "useWhen": [
     "a new prompt, model or tool change must not break cases that passed before",
     "a person decides whether to promote a candidate agent version",
@@ -23,9 +23,6 @@
     "radiogroup",
     "datatable",
     "badge",
-    "drawer",
-    "codesnippet",
-    "inlinediff",
     "progress",
     "alert",
     "button"
@@ -49,7 +46,7 @@
     "cases": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a Review column (To review / Accepted / Flagged) for regressions. Tags filter and show in the Drawer, not as a column."
+      "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
     },
     "view": {
       "type": "enum",
@@ -59,7 +56,7 @@
         "all"
       ],
       "required": false,
-      "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Rows sort regressions, errors, improvements, rest."
+      "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
     },
     "onViewChange": {
       "type": "function",
@@ -68,7 +65,7 @@
     "onPromote": {
       "type": "function",
       "required": false,
-      "note": "Promote <candidate>, the one solid primary; disabled while running, after an error or while regressions are unreviewed, with the reason as the footer text beside it (\"3 cases that passed in v2 don't pass in v3. Accept the new output or flag each one to promote.\")."
+      "note": "Promote <candidate>, the one solid primary; disabled while running, after an error or while regressions are unreviewed, with the reason as the footer text beside it (\"6 regressions left to review, in 3 reasons\")."
     },
     "onRerun": {
       "type": "function",
@@ -78,12 +75,12 @@
     "onAcceptExpected": {
       "type": "function",
       "required": false,
-      "note": "(id) => void from the case Drawer. Set accepted on the case."
+      "note": "(id) => void from the open case (Accept as new expected), and once per unreviewed case from a reason group's Accept n as expected. Set accepted on the case."
     },
     "onFlag": {
       "type": "function",
       "required": false,
-      "note": "(id) => void from the case Drawer. Set flagged on the case."
+      "note": "(id) => void from the open case (Flag case), and once per unreviewed case from a reason group's Flag n. Set flagged on the case."
     },
     "status": {
       "type": "enum",
@@ -116,8 +113,8 @@
     "rest": "section"
   },
   "layout": [
-    "header with the versions line, then the Scoreboard full width, the view and filters, the cases table and the Promote footer",
-    "the block is its own inline-size container and takes the full width; the DataTable scrolls sideways inside its frame on narrow screens"
+    "header with the versions line and, on the right, the reviewed Progress; then the Scoreboard full width, the view and filters, the reason groups (or the cases table) and the Promote footer",
+    "the block is its own inline-size container and takes the full width; below 40rem the Progress goes under the title, group actions under the group text, case rows take two lines, the two replies stack and the footer text sits above the buttons; the DataTable scrolls sideways inside its frame"
   ],
   "tokens": [
     "line.default",
@@ -138,12 +135,13 @@
     "element": "section",
     "requirements": [
       "section aria-labelledby the h2 title; place it inside the page's <main>",
-      "results, reviews and deltas are words (Pass / Fail / Error, To review / Accepted / Flagged, Better / Worse), never colour alone",
-      "each row has an Open button in a group named \"Details for <case>\", so rows are reached and opened from the keyboard",
-      "the case Drawer keeps focus and returns it to the Open button on close",
+      "results, reviews and deltas are words (Pass / Fail / Error, To review / Accepted / Flagged, Better / Worse), never colour alone; the changed phrase is strong type, not colour alone",
+      "each reason group is a section labelled by its h3; each case row is a button with aria-expanded and aria-controls, and the open case is a region labelled by its row; a closed case is hidden from the accessibility tree",
+      "in Improvements and All each row has an Open button in a group named \"Details for <case>\"; the opened case shows under the table as a section labelled by the case name",
+      "the reviewed Progress is named \"Regressions reviewed\" and its count is visible text",
       "Promote is disabled with its reason as text, linked with aria-describedby",
       "running sets aria-busy and announces progress in a status region",
-      "the diff is InlineDiff split (Added / Removed for screen readers); no motion of its own"
+      "the open case folds open on the motion tokens and does not move under prefers-reduced-motion"
     ]
   },
   "doNot": [
@@ -151,7 +149,8 @@
     "Do not let Promote run while regressions are unreviewed",
     "Promote is the one solid primary; Re-run is outline",
     "Do not use raw hex",
-    "Do not add a separate Regressions tile; the view tabs carry the counts"
+    "Do not add a separate Regressions tile; the view tabs carry the counts",
+    "Do not open a case in a Drawer; it opens in place under its row"
   ],
   "snippet": "<EvalSuite baseline={{ label: \"v12\", metrics: v12 }} candidate={{ label: \"v13\", metrics: v13 }} cases={cases} onPromote={promote} onRerun={rerun} onAcceptExpected={accept} onFlag={flag} />"
 }

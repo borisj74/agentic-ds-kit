@@ -30,6 +30,14 @@ export interface EvalCaseRun {
   cost?: number;
 }
 
+/** What the grader said, as a short label, for grouping regressions. */
+export interface EvalReason {
+  /** e.g. "Promises a date the support policy forbids". Cases with the same label form one group. */
+  label: string;
+  /** One line under the group label, e.g. what changed between the versions. */
+  summary?: string;
+}
+
 export interface EvalCase {
   id: string;
   name: string;
@@ -39,6 +47,8 @@ export interface EvalCase {
   baseline: EvalCaseRun;
   candidate: EvalCaseRun;
   graderNote?: string;
+  /** Groups the case in the Regressions view. Regressions without one go in a last "Other regressions" group. */
+  reason?: EvalReason;
   /** Set after Accept as new expected. Counts the regression as reviewed. */
   accepted?: boolean;
   /** Set after Flag case. Counts the regression as reviewed. */

@@ -3,6 +3,7 @@ export type {
   EvalSuiteProps,
   EvalCase,
   EvalCaseRun,
+  EvalReason,
   EvalMetrics,
   EvalVersion,
   EvalResult,

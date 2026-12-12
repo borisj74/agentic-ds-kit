@@ -103,7 +103,7 @@ describe("EvalCompareScreen", () => {
     assert.ok(out.includes("Review 1 regression before you promote"));
     assert.ok(text(out).includes("INV-1042 passed with A and fails with B"));
     assert.doesNotMatch(out, /Promote B to live\?/);
-    assert.match(out, /Cases, regressions first/);
+    assert.match(out, /Regressions by reason/);
   });
 
   test("running: progress, no decision, main busy", () => {

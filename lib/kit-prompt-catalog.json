@@ -17027,7 +17027,7 @@
     {
       "id": "evalsuite",
       "group": "component",
-      "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset) over a DataTable of cases (Case, baseline, candidate, Score change, Cost change, Review); a case opens a Drawer with the input, both outputs as a split InlineDiff and the grader's note. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the reason in the footer bar beside it.",
+      "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
       "useWhen": [
         "a new prompt, model or tool change must not break cases that passed before",
         "a person decides whether to promote a candidate agent version",
@@ -17043,7 +17043,8 @@
         "Do not let Promote run while regressions are unreviewed",
         "Promote is the one solid primary; Re-run is outline",
         "Do not use raw hex",
-        "Do not add a separate Regressions tile; the view tabs carry the counts"
+        "Do not add a separate Regressions tile; the view tabs carry the counts",
+        "Do not open a case in a Drawer; it opens in place under its row"
       ],
       "props": {
         "title": {
@@ -17064,7 +17065,7 @@
         "cases": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a Review column (To review / Accepted / Flagged) for regressions. Tags filter and show in the Drawer, not as a column."
+          "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
         },
         "view": {
           "type": "enum",
@@ -17074,7 +17075,7 @@
             "all"
           ],
           "required": false,
-          "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Rows sort regressions, errors, improvements, rest."
+          "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
         },
         "onViewChange": {
           "type": "function",
@@ -17083,7 +17084,7 @@
         "onPromote": {
           "type": "function",
           "required": false,
-          "note": "Promote <candidate>, the one solid primary; disabled while running, after an error or while regressions are unreviewed, with the reason as the footer text beside it (\"3 cases that passed in v2 don't pass in v3. Accept the new output or flag each one to promote.\")."
+          "note": "Promote <candidate>, the one solid primary; disabled while running, after an error or while regressions are unreviewed, with the reason as the footer text beside it (\"6 regressions left to review, in 3 reasons\")."
         },
         "onRerun": {
           "type": "function",
@@ -17093,12 +17094,12 @@
         "onAcceptExpected": {
           "type": "function",
           "required": false,
-          "note": "(id) => void from the case Drawer. Set accepted on the case."
+          "note": "(id) => void from the open case (Accept as new expected), and once per unreviewed case from a reason group's Accept n as expected. Set accepted on the case."
         },
         "onFlag": {
           "type": "function",
           "required": false,
-          "note": "(id) => void from the case Drawer. Set flagged on the case."
+          "note": "(id) => void from the open case (Flag case), and once per unreviewed case from a reason group's Flag n. Set flagged on the case."
         },
         "status": {
           "type": "enum",
@@ -18539,7 +18540,7 @@
     {
       "id": "eval-compare",
       "group": "screen",
-      "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts over the case table (a pass, fail or error Badge for each version, score and cost change), a case Drawer with the input, both outputs as a split InlineDiff and the grader note (the expected answer and why it passed or failed), and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+      "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts, the regressions grouped by reason with one Flag / Accept decision per group (Improvements and All keep the case table), a case that opens in place under its row with the grader note and both replies side by side, the changed phrase emphasised, and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
       "useWhen": [
         "a new prompt, model or tool version ran on the same fixed cases as the live one and a person decides whether to roll it out",
         "the decision needs the gain, the cost and the regression risk side by side, with every case one click away",
@@ -18594,12 +18595,12 @@
         "onAcceptExpected": {
           "type": "function",
           "required": false,
-          "note": "(caseId) => void. Accept as new expected in the case Drawer. The screen marks the case reviewed."
+          "note": "(caseId) => void. Accept as new expected in the open case, or once per unreviewed case from a reason group. The screen marks the case reviewed."
         },
         "onFlag": {
           "type": "function",
           "required": false,
-          "note": "(caseId) => void. Flag case in the case Drawer. The screen marks the case reviewed."
+          "note": "(caseId) => void. Flag case in the open case, or once per unreviewed case from a reason group. The screen marks the case reviewed."
         },
         "onPromote": {
           "type": "function",
