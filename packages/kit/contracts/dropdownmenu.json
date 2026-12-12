@@ -271,7 +271,9 @@
     "border.disabled",
     "surface.disabled",
     "text.disabled",
-    "radius.pill"
+    "radius.pill",
+    "surface.muted",
+    "radius.sm"
   ],
   "a11y": {
     "element": "div",

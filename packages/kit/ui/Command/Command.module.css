@@ -230,13 +230,6 @@
   padding-block-end: var(--space-3);
 }
 
-/* Keycaps in the menu (footer, Esc hint, item shortcuts) take Tag's neutral fill and radius.
-   Scoped to Command, so the shared shortcut chips elsewhere (DropdownMenu) keep theirs. */
-.root kbd {
-  background-color: var(--surface-muted);
-  border-radius: var(--radius-sm);
-}
-
 .footerKey {
   display: inline-flex;
   align-items: center;
