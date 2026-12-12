@@ -157,10 +157,15 @@
 
 /* Keyboard focus stays in the input (aria-activedescendant): the search row shows the focus
    state, and the active row is marked by the tray fill alone, like DropdownMenu's highlighted item.
-   On the Modal card (--bg-floating) tray matches the card in dark, so use the floating tray there. */
+   In a Modal (the Search menu) rows round to radius-md (the gliding highlight reads the row's radius)
+   and the active row takes Tag's neutral fill, surface-muted. */
+:global([aria-modal="true"]) .item {
+  border-radius: var(--radius-md);
+}
+
 :global([aria-modal="true"]) .item:hover:not([aria-disabled="true"]),
 :global([aria-modal="true"]) .itemHighlighted {
-  background-color: var(--bg-tray-floating);
+  background-color: var(--surface-muted);
 }
 
 /* With the gliding highlight live (shared/glide), one layer paints the row fill and glides between
@@ -174,7 +179,7 @@
 }
 
 :global([aria-modal="true"]) .glide {
-  background-color: var(--bg-tray-floating);
+  background-color: var(--surface-muted);
 }
 
 .itemDisabled {
@@ -215,6 +220,21 @@
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-muted);
+}
+
+/* In a Modal the key footer is the last thing in the card: the card's empty footer row and its gap go
+   and the bottom padding drops to space-3, so the bar sits 12px above the edge instead of a card inset
+   plus a gap below it. Doubled attribute: beats ModalCard's own rows and padding. */
+:global([aria-modal="true"][aria-modal="true"]):has(> [data-part="body"]:last-child .footer) {
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-block-end: var(--space-3);
+}
+
+/* Keycaps in the menu (footer, Esc hint, item shortcuts) take Tag's neutral fill and radius.
+   Scoped to Command, so the shared shortcut chips elsewhere (DropdownMenu) keep theirs. */
+.root kbd {
+  background-color: var(--surface-muted);
+  border-radius: var(--radius-sm);
 }
 
 .footerKey {

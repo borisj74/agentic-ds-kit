@@ -72,7 +72,6 @@
   "tokens": [
     "surface.card",
     "bg.tray",
-    "bg.trayFloating",
     "border.faint",
     "border.focus",
     "border.strong",
@@ -96,7 +95,11 @@
     "type.size.caption",
     "type.weight.label",
     "type.line.uiXs",
-    "type.weight.body"
+    "type.weight.body",
+    "surface.muted",
+    "radius.md",
+    "radius.sm",
+    "space.3"
   ],
   "a11y": {
     "element": "div",
