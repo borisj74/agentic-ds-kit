@@ -77,6 +77,7 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
   ],
   "sign-in": [
     { id: "sign-in", label: "Sign in" },
+    { id: "remembered", label: "Remembered" },
     { id: "error", label: "Error" },
     { id: "code", label: "Code" },
     { id: "sign-up", label: "Sign up" },
@@ -157,7 +158,7 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   "settings-form": "Company billing details in grouped fields, with a sticky save bar.",
   "list-detail": "A list of invoices beside the one you opened.",
   "empty-first-run": "A new billing workspace with no invoices: one Create invoice, opt-in sample data and a one-line setup status.",
-  "sign-in": "Centered sign-in card: SSO, email and password, then a one-time code step.",
+  "sign-in": "Centered sign-in card: continue as the remembered account, provider logos, email and password, then a one-time code step.",
   "app-shell": "Side nav with a workspace switcher, quick actions and a Notifications panel around the page, inset or flat, with a narrow drawer.",
   layouts: "Top bar and side nav, composed from kit components.",
   "billing-schedule": "Deprecated: use the BillingSchedule component, which will replace this pattern in the next minor release. Next charge, a failed-payment notice, and every charge with its status.",

@@ -4,17 +4,33 @@ import { useState } from "react";
 import {
   SignInPattern,
   type SignInError,
+  type SignInLastAccount,
   type SignInMode,
+  type SignInProvider,
   type SignInStep,
 } from "../../packages/kit/patterns/SignInPattern";
+import { AgentixLogo, AppleLogo, GitHubLogo, GoogleLogo } from "../components/logos";
 import styles from "../playground.module.css";
 
-const PROVIDERS = [{ id: "sso", label: "Continue with company SSO", icon: "Lock" }];
+const PROVIDERS: SignInProvider[] = [
+  { id: "google", label: "Continue with Google", logo: <GoogleLogo /> },
+  { id: "apple", label: "Continue with Apple", logo: <AppleLogo /> },
+  { id: "github", label: "Continue with GitHub", logo: <GitHubLogo /> },
+];
+
+const MILA: SignInLastAccount = {
+  name: "Mila Novak",
+  email: "mila@northwind.dev",
+  provider: "Google",
+  initials: "MN",
+};
 
 const WRONG_PASSWORD: SignInError = {
-  title: "Email or password is wrong",
-  detail: "4 tries left before a 15-minute lock. Reset your password if you're unsure.",
+  title: "Email and password don't match.",
+  detail: "4 tries left before a 15-minute lock.",
 };
+
+const AWAY = "Your agents kept working while you were away";
 
 const EXPIRED_CODE: SignInError = {
   title: "That code expired.",
@@ -22,15 +38,17 @@ const EXPIRED_CODE: SignInError = {
 };
 
 /**
- * The sign-in pattern as a full screen: no AppHeader, no SideNav. `view` is sign-in, sign-up,
- * error (wrong password) or code (step 2). Demo only: no network. A password of "wrong" shows
- * the wrong-password Alert; any other moves to the code step, where 000000 shows the expired-code error.
+ * The sign-in pattern as a full screen in a <main>: no AppHeader, no SideNav. `view` is sign-in,
+ * remembered (this device knows Mila), error (wrong password), code (step 2) or sign-up. Demo only:
+ * no network. A password of "wrong" shows the wrong-password error on the Password field; any other
+ * moves to the code step, where 000000 shows the expired-code error.
  */
 export function SignInScreen({ view }: { view?: string }) {
   const [mode, setMode] = useState<SignInMode>(view === "sign-up" ? "sign-up" : "sign-in");
   const [step, setStep] = useState<SignInStep>(view === "code" ? "code" : "credentials");
   const [error, setError] = useState<SignInError | undefined>(view === "error" ? WRONG_PASSWORD : undefined);
   const [loading, setLoading] = useState(false);
+  const lastAccount = view === "remembered" || view === "code" ? MILA : undefined;
 
   function later(done: () => void) {
     setError(undefined);
@@ -42,11 +60,14 @@ export function SignInScreen({ view }: { view?: string }) {
   }
 
   return (
-    <div className={styles.screenPage}>
+    <main className={styles.screenPage}>
       <SignInPattern
         mode={mode}
         step={step}
-        productName="Northwind Billing"
+        productName="Agentix"
+        logo={<AgentixLogo />}
+        description={view === "error" ? AWAY : undefined}
+        lastAccount={lastAccount}
         providers={PROVIDERS}
         loading={loading}
         error={error}
@@ -70,6 +91,6 @@ export function SignInScreen({ view }: { view?: string }) {
         onForgotPassword={() => {}}
         onSwitchMode={view === "sign-up" ? setMode : undefined}
       />
-    </div>
+    </main>
   );
 }
