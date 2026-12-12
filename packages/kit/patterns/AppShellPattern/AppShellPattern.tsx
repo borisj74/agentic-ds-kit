@@ -555,7 +555,7 @@ function SearchSlot({ search }: { search: AppShellSearch }) {
         id={id}
         className="app-shell-pattern__search"
         type="search"
-        size="md"
+        size="sm"
         iconStart="Search"
         placeholder={label}
         ariaLabel={label}
@@ -577,7 +577,7 @@ function SearchSlot({ search }: { search: AppShellSearch }) {
           <Button
             appearance="ghost"
             mode="neutral"
-            size="md"
+            size="sm"
             iconStart="Search"
             ariaLabel={searchLabel}
             onClick={search.onSearch}
@@ -851,11 +851,6 @@ function ShellPropsNav({
           <NavHeaderToggle />
         </SideNavHeader>
       ) : null}
-      {inDrawer && workspace ? (
-        <SideNavSlot className="app-shell-pattern__search-slot">
-          <WorkspaceSwitcher workspace={workspace} />
-        </SideNavSlot>
-      ) : null}
       {search ? (
         <SideNavSlot keepOnRail className="app-shell-pattern__search-slot">
           <SearchSlot search={search} />
@@ -930,14 +925,14 @@ function headerStart(header: AppShellHeader, narrow: boolean, collapsed: boolean
   );
 }
 
-/** The default narrowHeader: AppHeader with the Menu Button, then the mark and title. No search. */
-function DefaultNarrowHeader({ title, mark, markIcon }: Pick<AppShellNav, "mark" | "markIcon"> & { title?: string }) {
+/** The default narrowHeader: AppHeader with the Menu Button, then the mark (or a bare logo) and title. No search. */
+function DefaultNarrowHeader({ title, mark, markIcon, logo }: Pick<AppShellNav, "mark" | "markIcon"> & { title?: string; logo?: ReactNode }) {
   const titleNode = title ? <AppHeader.Title>{title}</AppHeader.Title> : null;
   return (
-    <AppHeader.Root ariaLabel={title ?? "Application"} radius="none" data-search="false">
+    <AppHeader.Root ariaLabel={title ?? "Application"} radius="none" data-search="false" className="app-shell-pattern__narrow-header">
       <AppHeader.Brand logo={<AppShellMenuButton />}>
-        {mark || markIcon ? (
-          <AppHeader.Brand className="app-shell-pattern__inner-brand" mark={mark || undefined} markIcon={markIcon}>
+        {mark || markIcon || logo ? (
+          <AppHeader.Brand className="app-shell-pattern__inner-brand" mark={mark || undefined} markIcon={markIcon} logo={logo}>
             {titleNode}
           </AppHeader.Brand>
         ) : (
@@ -1063,13 +1058,20 @@ function AppShellPatternRoot({
     panelToggleRef.current?.querySelector("button")?.focus();
   }
 
-  // The shell's own mark wins; otherwise a props nav lends its mark to the narrow top bar.
-  const brand = mark || markIcon ? { mark, markIcon } : { mark: rawNavProps?.mark, markIcon: rawNavProps?.markIcon };
+  // The shell's own mark wins; then a workspace logo element, bare as in the wide switcher; otherwise a
+  // props nav lends its mark to the narrow top bar.
+  const workspaceLogo = navProps && workspace && isValidElement(workspace.mark) ? workspace.mark : undefined;
+  const brand =
+    mark || markIcon
+      ? { mark, markIcon }
+      : workspaceLogo
+        ? { logo: workspaceLogo }
+        : { mark: rawNavProps?.mark, markIcon: rawNavProps?.markIcon };
   const activeHeader: AppShellHeader | ReactNode =
     header != null
       ? header
       : narrow
-        ? (narrowHeader ?? <DefaultNarrowHeader title={navLabel ?? rawNavProps?.title} mark={brand.mark} markIcon={brand.markIcon} />)
+        ? (narrowHeader ?? <DefaultNarrowHeader title={navLabel ?? rawNavProps?.title} {...brand} />)
         : null;
   const hasHeader = activeHeader != null;
   const headerProps = isPropsObject<AppShellHeader>(activeHeader) ? activeHeader : null;
@@ -1214,6 +1216,9 @@ function AppShellPatternRoot({
                 title={navLabel ?? rawNavProps?.title ?? "Navigation"}
                 side="left"
                 size="sm"
+                flushBelow="md"
+                header={navProps && workspace ? <WorkspaceSwitcher workspace={workspace} /> : undefined}
+                className="app-shell-pattern__nav-drawer"
                 onClose={() => setMenuOpen(false)}
               >
                 <div className="app-shell-pattern__drawer-nav" onClick={closeOnPick}>

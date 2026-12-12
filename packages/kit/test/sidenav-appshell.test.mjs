@@ -377,9 +377,33 @@ describe("app-shell pattern source", () => {
     assert.doesNotMatch(source, /\(\$\{count\}\)/);
   });
 
-  test("quick actions use the Search icon at md", () => {
-    assert.match(source, /size="md"\s+iconStart="Search"/);
+  test("quick actions use the Search icon at sm, as tall as a nav row", () => {
+    assert.match(source, /type="search"\s+size="sm"\s+iconStart="Search"/);
     assert.doesNotMatch(source, /iconStart="Zap"/);
+  });
+
+  test("the nav Drawer is a flush edge sheet with the workspace switcher as its header", () => {
+    const drawer = source.slice(source.indexOf("<Drawer\n                open={menuOpen}"));
+    assert.match(drawer, /side="left"\s+size="sm"\s+flushBelow="md"/);
+    assert.match(drawer, /header=\{navProps && workspace \? <WorkspaceSwitcher workspace=\{workspace\} \/> : undefined\}/);
+    assert.doesNotMatch(source, /inDrawer && workspace \?/, "the switcher is not repeated inside the Drawer's nav");
+  });
+
+  test("the narrow top bar shows a workspace logo element bare, via the AppHeader logo slot", () => {
+    assert.match(source, /isValidElement\(workspace\.mark\) \? workspace\.mark : undefined/);
+    assert.match(source, /mark=\{mark \|\| undefined\} markIcon=\{markIcon\} logo=\{logo\}/);
+  });
+
+  test("inset: one radius family; the page card takes radius-surface-md, and narrow drops the frame", () => {
+    assert.match(css, /\.layout-shell--inset\.app-shell-pattern--inset > \.layout-app > :last-child \{\s+border-radius: var\(--radius-surface-md\);/);
+    const narrow = css.slice(css.indexOf("@media (width < 64rem) {"));
+    assert.match(narrow, /\.layout-shell--inset\.app-shell-pattern--inset \{\s+padding: 0;/);
+  });
+
+  test("the active row is the one accent: SideNav's active cssVars take the brand tokens", () => {
+    assert.match(css, /--sidenav-item-active-background: var\(--surface-brand-subtle\);/);
+    assert.match(css, /--sidenav-item-active-text: var\(--text-brand\);/);
+    assert.match(css, /--sidenav-item-active-icon: var\(--icon-brand\);/);
   });
   test("the account menu is one kit DropdownMenu: avatar trigger on the rail, account card when open", () => {
     assert.match(source, /triggerStyle=\{rail \? "avatar" : "account"\}/);

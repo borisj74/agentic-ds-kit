@@ -7452,7 +7452,7 @@
             "top"
           ],
           "default": "right",
-          "note": "Floating sheet with radius-surface-lg. Right/left inset from top, bottom, and the opening edge. Bottom is centered. Top insets from top, left, and right. Not a flush full-bleed bar. Below 480px (30rem) left and right open as the bottom sheet (full width inside the 16px inset, no handle, no swipe)."
+          "note": "Floating sheet with radius-surface-lg. Right/left inset from top, bottom, and the opening edge. Bottom is centered. Top insets from top, left, and right. Not a flush full-bleed bar (flushBelow opts into a flush edge sheet on narrow screens). Below 480px (30rem) left and right open as the bottom sheet (full width inside the 16px inset, no handle, no swipe)."
         },
         "size": {
           "type": "enum",
@@ -7472,6 +7472,20 @@
           ],
           "required": false,
           "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer fills the screen (no inset, radius or border) instead of becoming the bottom sheet. For a dense panel such as a mapping table. Default: off."
+        },
+        "flushBelow": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md"
+          ],
+          "required": false,
+          "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer sits flush against its edge at full height: its size width, no inset, radius-surface-md on the open side's corners only, a hairline on that side, and a tight body (space-2 padding, so a nav's rows sit near the edge), instead of becoming the bottom sheet. For a nav Drawer (app-shell uses sm size with md). fullScreenBelow wins when both apply. Default: off."
+        },
+        "header": {
+          "type": "slot",
+          "required": false,
+          "note": "Opt-in. A node shown in the header in place of the title, beside Close, e.g. a workspace switcher so a nav Drawer does not repeat the brand above it. title stays the dialog's accessible name as a visually hidden h2. The header is then one row as tall as AppHeader (56px) with a border-faint hairline under it; eyebrow and tone still show above. Default: none (the title shows)."
         },
         "showClose": {
           "type": "boolean",
@@ -8980,7 +8994,7 @@
         "items": {
           "type": "array",
           "required": false,
-          "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a kit Count (neutral subtle, brand subtle on the active row) and join the closed-rail tooltip; other text (e.g. \"Online\") renders as a kit Badge (soft, neutral, sm). icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
+          "note": "SideNavItemData[] (id, label, href, onClick, icon, active, disabled, badge, items). badge: digits (e.g. \"3\") render as a plain count (12px mono digits, end-aligned, secondary text; the active text colour on the active row; 99+ above 99) and join the closed-rail tooltip; other text (e.g. \"Online\") renders as a kit Badge (soft, neutral, sm). icon: a curated Lucide name (any other name needs import \"agentic-ds-kit/icons-on-demand\") or a Lucide component (client code only; from a Server Component use a name). Flat list when groups is omitted. Leaf onClick is in-app select; href is a link when onClick is omitted."
         },
         "footer": {
           "type": "slot",
@@ -17435,7 +17449,7 @@
         "narrowHeader": {
           "type": "object | slot",
           "required": false,
-          "note": "Header-less shells only (ignored when header is set): the top bar shown below the breakpoint, where the nav lives in the Drawer. AppHeader props (the shell injects the Menu Button in the logo slot, radius none) or a built header that places AppShellPattern.MenuButton. Default: AppHeader titled navLabel or nav.title with the Menu Button in the brand cell, then markIcon or mark beside the title (the shell's own mark / markIcon props, else a SideNav props nav's when it sets one), and no search, so the brand shows on narrow screens too. The nav's default letter mark is not repeated: set mark or markIcon to show it."
+          "note": "Header-less shells only (ignored when header is set): the top bar shown below the breakpoint, where the nav lives in the Drawer. AppHeader props (the shell injects the Menu Button in the logo slot, radius none) or a built header that places AppShellPattern.MenuButton. Default: AppHeader titled navLabel or nav.title with the Menu Button in the brand cell, then markIcon or mark beside the title (the shell's own mark / markIcon props; else, with a props nav, a workspace whose mark is an element shows that logo bare, with no brand tile, as in the wide switcher; else a SideNav props nav's mark when it sets one), and no search, so the brand shows on narrow screens too. The nav's default letter mark is not repeated: set mark or markIcon to show it."
         },
         "nav": {
           "type": "object | slot | function",
@@ -17454,7 +17468,7 @@
             "flat"
           ],
           "default": "inset",
-          "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
+          "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-md, the same 12px as the rail, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. Narrow, the inset frame drops away: the page runs edge to edge under the top bar, which keeps its surface and hairline. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
         },
         "collapsed": {
           "type": "boolean",
@@ -17489,12 +17503,12 @@
         "workspace": {
           "type": "object",
           "required": false,
-          "note": "Props nav only. The nav's top row, left: a ghost sm kit DropdownMenu trigger with the mark, the workspace name and ChevronsUpDown, opening menu (other workspaces, Create workspace). The collapse Toggle sits on the right. Replaces the brand (and subtitle) in that row; on the closed rail it fades and the Toggle reopens the rail. In the nav Drawer it sits at the top of the nav."
+          "note": "Props nav only. The nav's top row, left: a ghost sm kit DropdownMenu trigger with the mark, the workspace name and ChevronsUpDown, opening menu (other workspaces, Create workspace). The collapse Toggle sits on the right. Replaces the brand (and subtitle) in that row; on the closed rail it fades and the Toggle reopens the rail. In the nav Drawer it is the Drawer's header (Drawer header) beside Close, so the brand is not repeated above it; the Drawer title stays its accessible name."
         },
         "search": {
           "type": "object",
           "required": false,
-          "note": "Props nav only; same API in both layouts. A slot directly under the brand (or at the top of the nav when a top bar holds the brand): one row: a read-only kit Input type=search, size md (36px), with a Search icon, the Quick actions placeholder and a ⌘K hint, then, only when onSearch is set, an icon-only ghost md search Button (Tooltip searchLabel) that runs onSearch. Without onSearch the field alone opens the command menu, so there is no duplicate control. Clicking it, Enter, typing in it, or ⌘K / Ctrl+K anywhere opens the kit command menu: Command inside a Modal titled title (default Search), with focus in the command input. Picking a command closes the menu, then calls onSelect. On the collapsed rail the slot stays (SideNavSlot keepOnRail) as a SideNav.Item row (Search icon), so it gets the rail chip and the same kit Tooltip outside the rail edge as the nav rows. In the narrow Drawer the field opens the menu after closing the Drawer. With shortcut false there is no hint and no key listener."
+          "note": "Props nav only; same API in both layouts. A slot directly under the brand (or at the top of the nav when a top bar holds the brand): one row: a read-only kit Input type=search, size sm (32px, as tall as a nav row), with a Search icon, the Quick actions placeholder and a ⌘K hint, then, only when onSearch is set, an icon-only ghost sm search Button (Tooltip searchLabel) that runs onSearch. Without onSearch the field alone opens the command menu, so there is no duplicate control. Clicking it, Enter, typing in it, or ⌘K / Ctrl+K anywhere opens the kit command menu: Command inside a Modal titled title (default Search), with focus in the command input. Picking a command closes the menu, then calls onSelect. On the collapsed rail the slot stays (SideNavSlot keepOnRail) as a SideNav.Item row (Search icon), so it gets the rail chip and the same kit Tooltip outside the rail edge as the nav rows. In the narrow Drawer the field opens the menu after closing the Drawer. With shortcut false there is no hint and no key listener."
         },
         "notifications": {
           "type": "object",

@@ -1,10 +1,22 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app)
    turns modules into global CSS with no class map. The app-shell-pattern__ prefix keeps names unique. */
 
-/* Both layouts: a quieter brand, so the page title, not the product name, carries the weight. */
+/* Both layouts: a quieter brand, so the page title, not the product name, carries the weight. The
+   active row is the one accent: brand subtle fill, brand text and icon (SideNav's own cssVars). Drawers
+   are portaled, so the nav Drawer carries the same vars on its own class. */
 .app-shell-pattern--flat,
-.app-shell-pattern--inset {
+.app-shell-pattern--inset,
+.app-shell-pattern__nav-drawer {
   --appheader-title-size: var(--type-size-ui-lg);
+  --sidenav-item-active-background: var(--surface-brand-subtle);
+  --sidenav-item-active-text: var(--text-brand);
+  --sidenav-item-active-icon: var(--icon-brand);
+}
+
+/* Page title row: a little more room above the title than below it, so it reads as the page's top. */
+.app-shell-pattern--flat .layout-canvas > .layout-header,
+.app-shell-pattern--inset .layout-canvas > .layout-header {
+  padding-block-start: var(--space-5);
 }
 
 /* layout="flat": the nav sits on the surface with SideNav's own hairline edge (border-faint),
@@ -20,9 +32,46 @@
 
 /* layout="inset": layout-shell--inset (layout.css) puts the nav on the page background and
    the page in a raised card. The top bar joins the page background too, with no rule. */
-.app-shell-pattern--inset {
-  --appheader-background: transparent;
-  --appheader-border-color: transparent;
+/* Wide only (>= --grid-breakpoint-md; media queries cannot read var()). */
+@media (width >= 64rem) {
+  .app-shell-pattern--inset {
+    --appheader-background: transparent;
+    --appheader-border-color: transparent;
+  }
+}
+
+/* One radius family: the page card takes the nav panel's corners (radius-surface-md, 12px), not 16px. */
+.layout-shell--inset.app-shell-pattern--inset > .layout-app > :last-child {
+  border-radius: var(--radius-surface-md);
+}
+
+/* Narrow (below --grid-breakpoint-md; media queries cannot read var()): the nav is in the Drawer, so the
+   inset frame has nothing to sit beside. The page runs edge to edge under the top bar, which keeps its
+   own surface and hairline, and the page gutters drop to grid-margin-sm. */
+@media (width < 64rem) {
+  .layout-shell--inset.app-shell-pattern--inset {
+    padding: 0;
+  }
+
+  .layout-shell--inset.app-shell-pattern--inset > .layout-app {
+    gap: 0;
+  }
+
+  .layout-shell--inset.app-shell-pattern--inset > .layout-app > :last-child {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-shell-pattern--flat .layout-canvas > .layout-header,
+  .app-shell-pattern--inset .layout-canvas > .layout-header {
+    padding-inline: var(--grid-margin-sm);
+  }
+
+  .app-shell-pattern--flat .layout-canvas > .layout-content,
+  .app-shell-pattern--inset .layout-canvas > .layout-content {
+    padding-inline: var(--grid-margin-sm);
+  }
 }
 
 /* Holds SideNav in the layout-app first column; stretches it to full height. */

@@ -19,21 +19,38 @@ import {
   SideNavSlot,
   Timeline,
 } from "agentic-ds-kit";
+import { Bot } from "lucide-react";
 import type { CommandGroup, DropdownMenuGroup, NotificationItem, SideNavGroup, SideNavItemData } from "agentic-ds-kit";
+import styles from "./AppShellDemo.module.css";
 import { AppShellPattern, useAppShell, type AppShellNavPlacement } from "../../packages/kit/patterns/AppShellPattern";
 
 const NAV_ITEMS: SideNavItemData[] = [
-  { id: "tasks", label: "Tasks", icon: "Check", badge: "18" },
-  { id: "overview", label: "Overview", icon: "House" },
-  { id: "inbox", label: "Inbox", icon: "Mail", badge: "7" },
-  { id: "insights", label: "Insights", icon: "ChartLine" },
+  { id: "overview", label: "Overview", icon: "LayoutDashboard" },
+  { id: "invoices", label: "Invoices", icon: "FileText" },
+  { id: "customers", label: "Customers", icon: "Users" },
+  { id: "agents", label: "Agents", icon: Bot },
+  { id: "approvals", label: "Approvals", icon: "Inbox", badge: "4" },
+  { id: "reports", label: "Reports", icon: "ChartLine" },
 ];
 
 const PROJECTS: SideNavItemData[] = [
-  { id: "pricing", label: "Pricing study", icon: "Folder" },
-  { id: "triage", label: "Support triage", icon: "Folder" },
-  { id: "welcome", label: "Welcome emails", icon: "Folder" },
+  { id: "december-close", label: "December close", icon: "Folder" },
+  { id: "retry-rules", label: "Retry rules", icon: "Folder" },
+  { id: "tax-filing", label: "Tax filing", icon: "Folder" },
 ];
+
+/** One line under each page title: what the page is about right now. */
+const PAGE_SUBTITLES: Record<string, string> = {
+  overview: "December close · 9 days left",
+  invoices: "214 open · 12 overdue",
+  customers: "1,380 accounts · 6 at risk",
+  agents: "4 agents running · 1 paused",
+  approvals: "4 waiting on you",
+  reports: "Last refreshed 08:15",
+  "december-close": "9 days left · 31 of 40 tasks done",
+  "retry-rules": "3 rules · last change Tuesday",
+  "tax-filing": "Q4 filing due 31 January",
+};
 
 const ACCOUNT_MENU: DropdownMenuGroup[] = [
   {
@@ -67,7 +84,7 @@ const PANEL_TABS = [
         label="Details"
         size="sm"
         items={[
-          { id: "owner", primary: "Owner", secondary: "Rin Okafor" },
+          { id: "owner", primary: "Owner", secondary: "Priya Nair" },
           { id: "state", primary: "State", secondary: "In review", badge: "2 open", badgeTone: "info" },
           { id: "updated", primary: "Last change", secondary: "Today, 09:40" },
         ]}
@@ -81,9 +98,9 @@ const PANEL_TABS = [
       <Timeline
         label="Activity"
         items={[
-          { id: "a1", status: "now", title: "Draft summary posted", body: "Waiting on a second reviewer" },
-          { id: "a2", status: "next", title: "Rin asked for sources", body: "Two links added" },
-          { id: "a3", status: "later", title: "Project created" },
+          { id: "a1", status: "now", title: "Dunning run sent 38 reminders", body: "Waiting on 2 replies" },
+          { id: "a2", status: "next", title: "Priya approved the credit note", body: "Northwind Labs, $1,240" },
+          { id: "a3", status: "later", title: "December close opened" },
         ]}
       />
     ),
@@ -91,20 +108,20 @@ const PANEL_TABS = [
 ];
 
 const NOTIFICATIONS: NotificationItem[] = [
-  { id: "n1", title: "Support triage finished 42 tickets", body: "3 need a person", createdAt: "08:15", read: false, icon: "CircleCheck" },
-  { id: "n2", title: "Welcome emails paused", body: "Sending limit reached", createdAt: "Yesterday", read: false, icon: "TriangleAlert" },
-  { id: "n3", title: "New teammate joined Agentix", createdAt: "Mon", read: true, icon: "User" },
+  { id: "n1", title: "Dunning run finished: 38 reminders sent", body: "2 bounced", createdAt: "08:15", read: false, icon: "CircleCheck" },
+  { id: "n2", title: "Card retries paused for Northwind Labs", body: "Retry limit reached", createdAt: "Yesterday", read: false, icon: "TriangleAlert" },
+  { id: "n3", title: "Sam Ortiz joined Ledgerline", createdAt: "Mon", read: true, icon: "User" },
 ];
 
 const REQUESTS: NotificationItem[] = [
-  { id: "r1", title: "Rin asked you to review the pricing study", createdAt: "09:40", read: false, icon: "MessageSquare" },
+  { id: "r1", title: "Sam asked you to approve a $1,240 credit note", createdAt: "09:40", read: false, icon: "MessageSquare" },
 ];
 
 const WORKSPACE_MENU: DropdownMenuGroup[] = [
   {
     heading: "Workspaces",
     items: [
-      { id: "agentix", label: "Agentix", selected: true },
+      { id: "ledgerline", label: "Ledgerline", selected: true },
       { id: "northwind", label: "Northwind Labs" },
     ],
   },
@@ -124,19 +141,12 @@ const COMMANDS: CommandGroup[] = [
   {
     heading: "Actions",
     items: [
+      { id: "new-invoice", label: "New invoice", icon: "Plus" },
       { id: "new-project", label: "New project", icon: "Plus" },
       { id: "invite", label: "Invite a teammate", icon: "User" },
     ],
   },
 ];
-
-const VIEW_NOTES: Record<ShellView, string> = {
-  inset: "Inset: the nav shares the page background and the page sits in a raised card. Press ⌘K to search.",
-  flat: "Flat: the nav leads with the brand and search, and the page runs edge to edge. Press ⌘K to search.",
-  collapsed: "The rail shows icons only; hover or focus an icon, or the search button, for its name.",
-  panel: "A work panel with tabs on the right. Close it, or use the panel button beside the title.",
-  drawer: "Below 64rem the nav opens in a left Drawer from the Menu button.",
-};
 
 /**
  * Demo logo: a placeholder mark from PrebuiltUI's free logo set (prebuiltui.com/logos), drawn
@@ -172,6 +182,47 @@ function OpenDrawerOnNarrow() {
     if (narrow) openNav?.();
   }, [narrow]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
+}
+
+/**
+ * The page inside the shell: a PageHeader that names the page and holds its one primary Button
+ * (full width on narrow screens), then a bare Empty where the page's content goes.
+ */
+function DemoPage({ title, subtitle, icon, panel = false }: { title: string; subtitle?: string; icon?: SideNavItemData["icon"]; panel?: boolean }) {
+  const narrow = useAppShell()?.narrow ?? false;
+  const primary = (
+    <Button appearance="solid" mode="primary" size="md" iconStart="Plus" block={narrow}>
+      New invoice
+    </Button>
+  );
+  return (
+    <>
+      <div className="layout-header">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          actions={
+            narrow && !panel ? undefined : (
+              <>
+                {panel ? <AppShellPattern.PanelToggle ariaLabel="Context" /> : null}
+                {narrow ? null : primary}
+              </>
+            )
+          }
+        />
+        {/* Narrow: the title row wraps and the one primary Button takes its own full-width line. */}
+        {narrow ? primary : null}
+      </div>
+      <div className={`layout-content ${styles.body}`}>
+        <Empty
+          size="lg"
+          title="Your page goes here"
+          description="Swap this for your page. The shell keeps the nav; the page keeps its one primary action."
+          icon={icon}
+        />
+      </div>
+    </>
+  );
 }
 
 /**
@@ -211,31 +262,17 @@ function AppShellDefault({ view }: { view: ShellView }) {
         onItemClick: markRead,
         onSettings: () => setPage("overview"),
       }}
-      workspace={{ name: "Agentix", mark: <DemoLogo />, menu: WORKSPACE_MENU }}
-      nav={{ title: "Agentix", markIcon: <DemoLogo onBrand />, items: bind(NAV_ITEMS) }}
-      subtitle="Agent operations"
-      search={{ groups: COMMANDS, onSelect: (id) => setPage(id === "new-project" || id === "invite" ? page : id) }}
+      workspace={{ name: "Ledgerline", mark: <DemoLogo />, menu: WORKSPACE_MENU }}
+      nav={{ title: "Ledgerline", markIcon: <DemoLogo onBrand />, items: bind(NAV_ITEMS) }}
+      subtitle="Billing ops"
+      search={{ groups: COMMANDS, onSelect: (id) => setPage(id.startsWith("new-") || id === "invite" ? page : id) }}
       projects={{ items: bind(PROJECTS), onNew: () => setPage("overview") }}
-      account={{ name: "Rin Okafor", secondary: "Operations lead", initials: "RO", menu: ACCOUNT_MENU }}
+      account={{ name: "Priya Nair", secondary: "Finance lead", initials: "PN", menu: ACCOUNT_MENU }}
       workPanel={view === "panel" || view === "drawer" ? { title: "Context", tabs: PANEL_TABS, defaultOpen: view === "panel" } : undefined}
     >
       {view === "drawer" ? <OpenDrawerOnNarrow /> : null}
-      <main className="layout-canvas layout-canvas--sticky-header">
-        <div className="layout-header">
-          <PageHeader
-            title={current.label}
-            subtitle={VIEW_NOTES[view]}
-            actions={view === "panel" ? <AppShellPattern.PanelToggle ariaLabel="Context" /> : undefined}
-          />
-        </div>
-        <div className="layout-content">
-          <Empty
-            title={`${current.label} goes here`}
-            description="The shell owns the chrome. Pages render their own content and their one primary action."
-            icon={current.icon}
-            outlined
-          />
-        </div>
+      <main className="layout-canvas">
+        <DemoPage title={current.label} subtitle={PAGE_SUBTITLES[current.id]} icon={current.icon} panel={view === "panel"} />
       </main>
     </AppShellPattern>
   );
@@ -245,16 +282,16 @@ const CUSTOM_GROUPS: SideNavGroup[] = [
   {
     label: "Work",
     items: [
-      { id: "home", label: "Home", icon: "House" },
-      { id: "reviews", label: "Reviews", icon: "Check", badge: "3" },
-      { id: "runs", label: "Agent runs", icon: "Sparkles" },
+      { id: "overview", label: "Overview", icon: "LayoutDashboard" },
+      { id: "invoices", label: "Invoices", icon: "FileText", badge: "12" },
+      { id: "approvals", label: "Approvals", icon: "Inbox", badge: "4" },
     ],
   },
   {
     label: "Library",
     items: [
-      { id: "docs", label: "Docs", icon: "Folder" },
-      { id: "people", label: "People", icon: "User" },
+      { id: "customers", label: "Customers", icon: "Users" },
+      { id: "reports", label: "Reports", icon: "ChartLine" },
     ],
   },
 ];
@@ -262,8 +299,8 @@ const CUSTOM_GROUPS: SideNavGroup[] = [
 const CUSTOM_ITEMS = CUSTOM_GROUPS.flatMap((group) => group.items);
 
 const WORKSPACES = [
-  { value: "agentix", label: "Agentix" },
-  { value: "northwind", label: "Northwind" },
+  { value: "ledgerline", label: "Ledgerline" },
+  { value: "northwind", label: "Northwind Labs" },
 ];
 
 /**
@@ -275,9 +312,9 @@ function CustomNav({ page, onPick }: { page: string; onPick: (id: string) => voi
   const inDrawer = shell?.navPlacement === "drawer";
 
   return (
-    <SideNavRoot aria-label="Agentix" radius={inDrawer ? "md" : "none"} open>
+    <SideNavRoot aria-label="Ledgerline" radius={inDrawer ? "md" : "none"} open>
       <SideNavSlot>
-        <Select id={inDrawer ? "shell-ws-drawer" : "shell-ws"} size="sm" ariaLabel="Workspace" defaultValue="agentix" options={WORKSPACES} />
+        <Select id={inDrawer ? "shell-ws-drawer" : "shell-ws"} size="sm" ariaLabel="Workspace" defaultValue="ledgerline" options={WORKSPACES} />
       </SideNavSlot>
       <SideNavNav>
         {CUSTOM_GROUPS.map((group) => (
@@ -304,7 +341,7 @@ function CustomNav({ page, onPick }: { page: string; onPick: (id: string) => voi
  * and Avatar, and a grouped nav from the SideNav compose parts with a workspace Select.
  */
 function AppShellCustom() {
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState("overview");
   const [query, setQuery] = useState("");
   const current = CUSTOM_ITEMS.find((item) => item.id === page) ?? CUSTOM_ITEMS[0];
 
@@ -312,40 +349,30 @@ function AppShellCustom() {
     <>
       <AppShellPattern
         className="layout-shell--viewport"
-        navLabel="Agentix"
+        navLabel="Ledgerline"
         header={
-          <AppHeader.Root ariaLabel="Agentix">
+          <AppHeader.Root ariaLabel="Ledgerline">
             <AppHeader.Brand
               logo={
                 <AppShellPattern.MenuButton>
-                  <AppHeader.Mark>A</AppHeader.Mark>
+                  <AppHeader.Mark>L</AppHeader.Mark>
                 </AppShellPattern.MenuButton>
               }
             >
-              <AppHeader.Title>Agentix</AppHeader.Title>
+              <AppHeader.Title>Ledgerline</AppHeader.Title>
               <Badge tone="info" size="sm">Beta</Badge>
             </AppHeader.Brand>
-            <AppHeader.Search placeholder="Search runs" shortcut="⌘K" value={query} onSearch={setQuery} />
+            <AppHeader.Search placeholder="Search invoices" shortcut="⌘K" value={query} onSearch={setQuery} />
             <AppHeader.Actions>
               <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
-              <Avatar name="Maya Chen" size="sm" />
+              <Avatar name="Priya Nair" size="sm" />
             </AppHeader.Actions>
           </AppHeader.Root>
         }
         nav={<CustomNav page={page} onPick={setPage} />}
       >
-        <div className="layout-canvas layout-canvas--sticky-header">
-          <div className="layout-header">
-            <PageHeader title={current.label} subtitle="Header and nav built from compose parts; the shell still owns layout and the Drawer." />
-          </div>
-          <div className="layout-content">
-            <Empty
-              title={`${current.label} goes here`}
-              description="Below 64rem the Menu Button in the brand cell opens this nav in the left Drawer."
-              icon={current.icon}
-              outlined
-            />
-          </div>
+        <div className="layout-canvas">
+          <DemoPage title={current.label} subtitle={PAGE_SUBTITLES[current.id]} icon={current.icon} />
         </div>
       </AppShellPattern>
       </>
@@ -362,10 +389,10 @@ function BrandedNav({ placement, page, onPick }: { placement: AppShellNavPlaceme
   const showBrand = !inDrawer && !shell?.hasHeader;
 
   return (
-    <SideNavRoot aria-label="Agentix" radius={inDrawer ? "md" : "none"} open>
+    <SideNavRoot aria-label="Ledgerline" radius={inDrawer ? "md" : "none"} open>
       {showBrand ? (
         <SideNavHeader>
-          <SideNavBrand title="Agentix" markIcon="Sparkles" />
+          <SideNavBrand title="Ledgerline" markIcon={<DemoLogo onBrand />} />
         </SideNavHeader>
       ) : null}
       <SideNavNav>
@@ -393,29 +420,19 @@ function BrandedNav({ placement, page, onPick }: { placement: AppShellNavPlaceme
  * built nav, so `markIcon` on the shell gives the default narrow top bar its brand.
  */
 function AppShellBuiltNav() {
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState("overview");
   const current = CUSTOM_ITEMS.find((item) => item.id === page) ?? CUSTOM_ITEMS[0];
 
   return (
     <>
       <AppShellPattern
         className="layout-shell--viewport"
-        navLabel="Agentix"
-        markIcon="Sparkles"
+        navLabel="Ledgerline"
+        markIcon={<DemoLogo onBrand />}
         nav={(placement) => <BrandedNav placement={placement} page={page} onPick={setPage} />}
       >
-        <div className="layout-canvas layout-canvas--sticky-header">
-          <div className="layout-header">
-            <PageHeader title={current.label} subtitle="No header: the nav carries the brand when wide, markIcon brands the narrow top bar." />
-          </div>
-          <div className="layout-content">
-            <Empty
-              title={`${current.label} goes here`}
-              description="Below 64rem the default narrow top bar shows the Menu Button, the Sparkles mark, and Agentix."
-              icon={current.icon}
-              outlined
-            />
-          </div>
+        <div className="layout-canvas">
+          <DemoPage title={current.label} subtitle={PAGE_SUBTITLES[current.id]} icon={current.icon} />
         </div>
       </AppShellPattern>
       </>

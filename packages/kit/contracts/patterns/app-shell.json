@@ -46,7 +46,7 @@
     "narrowHeader": {
       "type": "object | slot",
       "required": false,
-      "note": "Header-less shells only (ignored when header is set): the top bar shown below the breakpoint, where the nav lives in the Drawer. AppHeader props (the shell injects the Menu Button in the logo slot, radius none) or a built header that places AppShellPattern.MenuButton. Default: AppHeader titled navLabel or nav.title with the Menu Button in the brand cell, then markIcon or mark beside the title (the shell's own mark / markIcon props, else a SideNav props nav's when it sets one), and no search, so the brand shows on narrow screens too. The nav's default letter mark is not repeated: set mark or markIcon to show it."
+      "note": "Header-less shells only (ignored when header is set): the top bar shown below the breakpoint, where the nav lives in the Drawer. AppHeader props (the shell injects the Menu Button in the logo slot, radius none) or a built header that places AppShellPattern.MenuButton. Default: AppHeader titled navLabel or nav.title with the Menu Button in the brand cell, then markIcon or mark beside the title (the shell's own mark / markIcon props; else, with a props nav, a workspace whose mark is an element shows that logo bare, with no brand tile, as in the wide switcher; else a SideNav props nav's mark when it sets one), and no search, so the brand shows on narrow screens too. The nav's default letter mark is not repeated: set mark or markIcon to show it."
     },
     "nav": {
       "type": "object | slot | function",
@@ -65,7 +65,7 @@
         "flat"
       ],
       "default": "inset",
-      "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-lg, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
+      "note": "inset (default): layout-shell--inset; the nav and top bar share the page background (bg-canvas) and the page column sits in a raised card (radius-surface-md, the same 12px as the rail, shadow-xs); the rail (SideNav radius md) and the card sit space-inset-md in from every edge and space-inset-md apart. Narrow, the inset frame drops away: the page runs edge to edge under the top bar, which keeps its surface and hairline. flat: the nav sits on the surface (--sidenav-background surface-card) with SideNav's hairline inline-end border (border-faint); the page column (layout-canvas / layout-workspace) runs edge to edge on surface-muted with no card. Flat reads best header-less: the nav leads with the brand, subtitle and search."
     },
     "collapsed": {
       "type": "boolean",
@@ -103,13 +103,13 @@
       "type": "object",
       "required": false,
       "shape": "{ name: string, mark?: KitIcon, menu: DropdownMenuGroup[], onSelect?: (id: string) => void }",
-      "note": "Props nav only. The nav's top row, left: a ghost sm kit DropdownMenu trigger with the mark, the workspace name and ChevronsUpDown, opening menu (other workspaces, Create workspace). The collapse Toggle sits on the right. Replaces the brand (and subtitle) in that row; on the closed rail it fades and the Toggle reopens the rail. In the nav Drawer it sits at the top of the nav."
+      "note": "Props nav only. The nav's top row, left: a ghost sm kit DropdownMenu trigger with the mark, the workspace name and ChevronsUpDown, opening menu (other workspaces, Create workspace). The collapse Toggle sits on the right. Replaces the brand (and subtitle) in that row; on the closed rail it fades and the Toggle reopens the rail. In the nav Drawer it is the Drawer's header (Drawer header) beside Close, so the brand is not repeated above it; the Drawer title stays its accessible name."
     },
     "search": {
       "type": "object",
       "required": false,
       "shape": "{ groups: CommandGroup[], onSelect?: (id: string) => void, placeholder?: string (default Quick actions), searchLabel?: string (default Search), onSearch?: () => void, commandPlaceholder?: string (default Search pages and actions), title?: string (default Search), shortcut?: boolean (default true) }",
-      "note": "Props nav only; same API in both layouts. A slot directly under the brand (or at the top of the nav when a top bar holds the brand): one row: a read-only kit Input type=search, size md (36px), with a Search icon, the Quick actions placeholder and a ⌘K hint, then, only when onSearch is set, an icon-only ghost md search Button (Tooltip searchLabel) that runs onSearch. Without onSearch the field alone opens the command menu, so there is no duplicate control. Clicking it, Enter, typing in it, or ⌘K / Ctrl+K anywhere opens the kit command menu: Command inside a Modal titled title (default Search), with focus in the command input. Picking a command closes the menu, then calls onSelect. On the collapsed rail the slot stays (SideNavSlot keepOnRail) as a SideNav.Item row (Search icon), so it gets the rail chip and the same kit Tooltip outside the rail edge as the nav rows. In the narrow Drawer the field opens the menu after closing the Drawer. With shortcut false there is no hint and no key listener."
+      "note": "Props nav only; same API in both layouts. A slot directly under the brand (or at the top of the nav when a top bar holds the brand): one row: a read-only kit Input type=search, size sm (32px, as tall as a nav row), with a Search icon, the Quick actions placeholder and a ⌘K hint, then, only when onSearch is set, an icon-only ghost sm search Button (Tooltip searchLabel) that runs onSearch. Without onSearch the field alone opens the command menu, so there is no duplicate control. Clicking it, Enter, typing in it, or ⌘K / Ctrl+K anywhere opens the kit command menu: Command inside a Modal titled title (default Search), with focus in the command input. Picking a command closes the menu, then calls onSelect. On the collapsed rail the slot stays (SideNavSlot keepOnRail) as a SideNav.Item row (Search icon), so it gets the rail chip and the same kit Tooltip outside the rail edge as the nav rows. In the narrow Drawer the field opens the menu after closing the Drawer. With shortcut false there is no hint and no key listener."
     },
     "notifications": {
       "type": "object",
@@ -174,7 +174,7 @@
       "No SideNav in the layout; content takes the full width",
       "With no header, narrowHeader (default a minimal AppHeader titled like the nav, with the shell's mark or markIcon, else a props nav's, when set) appears only here, to hold the Menu Button",
       "Menu Button (tertiary sm, lucide Menu, ariaLabel \"Open navigation\") sits in AppHeader's start column",
-      "Left Drawer size sm holds SideNav showHeader false, always expanded",
+      "Left Drawer size sm with flushBelow md (flush on the left edge at full height, 20rem wide, rounded on its right corners; never the bottom sheet) holds SideNav showHeader false, always expanded; with a workspace, the switcher is the Drawer header",
       "Picking a leaf, Escape, or a scrim click closes the Drawer; focus returns to the Menu Button",
       "AppHeader search stays an Input; below 38rem AppHeader already stacks it under the brand row",
       "Widening past the breakpoint closes the Drawer and brings SideNav back without a reload",
