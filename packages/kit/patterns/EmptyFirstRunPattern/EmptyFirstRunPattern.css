@@ -1,11 +1,12 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app)
    turns modules into global CSS with no class map. The empty-first-run-pattern__ prefix keeps names unique. */
 
-/* Empty sits in one Card at layout-container-sm, centred under the header, not a page-filling box. */
+/* Empty sits in one Card at layout-container-sm, centred under the header, not a page-filling box.
+   With layout-content's own margin above it, the card starts 40 below the header: anchored, not floating. */
 .empty-first-run-pattern__start {
   width: min(100%, var(--layout-container-sm));
   margin-inline: auto;
-  padding-block-start: var(--space-10);
+  padding-block-start: var(--space-4);
   container-type: inline-size;
 }
 
@@ -15,7 +16,7 @@
   align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-3);
-  padding-inline: var(--space-6) var(--space-4);
+  padding-inline: var(--space-6) var(--space-3);
 }
 
 .empty-first-run-pattern__setup-text {
@@ -37,17 +38,22 @@
   color: var(--text-secondary);
 }
 
-/* Inside the shell's narrow width the card sits close under the header. */
+/* Inside the shell's narrow width the card sits 16 under the header: the content's top margin
+   matches the shell's narrow side margin (grid-margin-sm), and the card adds none. */
+.empty-first-run-pattern--narrow > .layout-content {
+  padding-block-start: var(--grid-margin-sm);
+}
+
 .empty-first-run-pattern__start--narrow {
-  padding-block-start: var(--space-2);
+  padding-block-start: 0;
 }
 
 /* Narrow card: what's left drops under the count, still one setup line. */
 @container (max-width: 30rem) {
   .empty-first-run-pattern__setup {
-    gap: var(--space-2);
-    padding-block: var(--space-2);
-    padding-inline: var(--space-4) var(--space-2);
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-5) var(--space-2);
   }
 
   .empty-first-run-pattern__setup-count,
