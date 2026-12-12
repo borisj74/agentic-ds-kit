@@ -360,6 +360,7 @@ describe("Table CSS: footer under a highlighted last row", () => {
   });
 
   test("no dead rules on footer rows", () => {
-    assert.ok(!rules.some((r) => /\._tfoot_\w+ \._tr_\w+/.test(r.selector)));
+    // A stacked footer row is a flex row, so its rules are live; only table-row footers would be dead.
+    assert.ok(!rules.some((r) => /\._tfoot_\w+ \._tr_\w+/.test(r.selector) && !/\._stack_\w+/.test(r.selector)));
   });
 });
