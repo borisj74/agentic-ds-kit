@@ -215,6 +215,27 @@ describe("SettingsPattern", { skip }, () => {
     await view.unmount();
   });
 
+  test("children: your page in place of the section page, the nav marks section; narrow shows only your page", async () => {
+    narrow = false;
+    const page = h("main", { "aria-label": "Billing details" }, h("h1", null, "Billing details"));
+    let view = await render({ section: "billing", children: page });
+    const nav = view.container.querySelector('nav[aria-label="Settings"]');
+    assert.ok(nav, "the settings nav stays");
+    assert.equal(byText(nav, "button", "Billing").getAttribute("aria-current"), "page");
+    const mains = [...view.container.querySelectorAll("main")];
+    assert.equal(mains.length, 1, "only your main");
+    assert.equal(mains[0].getAttribute("aria-label"), "Billing details");
+    assert.ok(!view.container.textContent.includes("Payment method"), "the Billing section page is replaced");
+    await view.unmount();
+
+    narrow = true;
+    view = await render({ section: "billing", children: page });
+    assert.ok(!view.container.querySelector('nav[aria-label="Settings"]'), "no settings nav when narrow");
+    assert.equal(view.container.querySelector("main").getAttribute("aria-label"), "Billing details");
+    await view.unmount();
+    narrow = false;
+  });
+
   test("General has no Delete workspace", async () => {
     narrow = false;
     const view = await render();

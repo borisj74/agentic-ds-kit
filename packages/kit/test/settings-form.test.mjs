@@ -1,7 +1,8 @@
 /**
- * SettingsFormPattern: the SaveBar names the unsaved fields, Save with a bad VAT number shows a summary Alert
- * that takes focus and jumps to the field, a good Save stamps "Saved at", Discard asks first in an AlertDialog,
- * and leaving through the page header with changes asks first.
+ * SettingsFormPattern: legend-top groups with no Card, a live "On your next invoice" preview, the SaveBar names
+ * the unsaved fields, Save with a bad VAT number shows a summary Alert that takes focus and jumps to the field,
+ * a good Save stamps "Saved at", Discard asks first in an AlertDialog, and leaving through the page header with
+ * changes asks first (other header buttons, such as Ask, do not).
  * The pattern is copy-in source (not in dist): this transpiles it with TypeScript into a temp folder and points
  * its kit imports at the built kit (dist), so `npm test` builds first.
  */
@@ -52,7 +53,7 @@ function transpile(file, target) {
     .replace(/^import "\.\/[\w-]+\.css";$/m, "")
     .replace(/from "\.\.\/\.\.\/ui\/(\w+)"/g, (_, name) => `from "${new URL(`${name}/${name}.js`, kitUi).href}"`)
     .replace(/from "\.\/settings-form-data"/g, 'from "./settings-form-data.mjs"')
-    .replace(/from "(react(?:\/jsx-runtime)?)"/g, (_, name) => `from "${import.meta.resolve(name)}"`);
+    .replace(/from "(react(?:\/jsx-runtime)?|lucide-react)"/g, (_, name) => `from "${import.meta.resolve(name)}"`);
   writeFileSync(join(out, target), code);
 }
 
@@ -159,12 +160,15 @@ const status = (container) => container.querySelector('[role="region"] [role="st
 const vat = (container) => [...container.querySelectorAll("input")].find((el) => el.value.startsWith("GB"));
 
 describe("SettingsFormPattern", { skip }, () => {
-  test("groups are fieldsets with the side layout, and the description is linked", async () => {
+  test("groups are fieldsets with the legend on top, in no Card, and the description is linked", async () => {
     const view = await render({});
     const sets = [...view.container.querySelectorAll("fieldset")];
     assert.deepEqual(sets.map((el) => el.querySelector("legend").textContent), ["Company", "Billing address", "Currency and invoices"]);
+    const groups = view.container.querySelector(".settings-form-pattern__groups");
+    assert.ok(groups.parentElement.classList.contains("layout-split--primary"), "the groups sit in the split, not in a Card");
+    assert.ok(!view.container.querySelector("form article fieldset"), "no Card around the fieldsets");
     for (const set of sets) {
-      assert.ok(set.getAttribute("data-layout") === "side");
+      assert.ok(set.getAttribute("data-layout") !== "side");
       const described = document.getElementById(set.getAttribute("aria-describedby"));
       assert.ok(described && set.contains(described), "description is linked with aria-describedby");
     }
@@ -177,7 +181,7 @@ describe("SettingsFormPattern", { skip }, () => {
     assert.match(text, /Was “Northwind Traders Ltd”\./);
     assert.match(text, /Was USD\. Applies from INV-1843/);
     assert.match(status(view.container), /2 unsaved changes/);
-    assert.match(text, /Legal name, Invoice currency · last saved Nov 14 by Maya Chen/);
+    assert.match(text, /Legal name, Invoice currency · last saved 14 Nov by Maya Chen/);
     const solid = [...view.container.querySelectorAll("button")].filter((el) => el.textContent.trim() === "Save changes");
     assert.ok(solid.length === 1, "one Save");
     await view.unmount();
@@ -196,6 +200,7 @@ describe("SettingsFormPattern", { skip }, () => {
     assert.match(view.container.textContent, /Add one more digit\. UK VAT numbers have 9 after GB\./);
     assert.match(view.container.textContent, /GB and 9 digits\. We check it with HMRC when you save\./, "hint stays under the error");
     assert.match(status(view.container), /Not saved · 1 field to fix/);
+    assert.match(view.container.querySelector('[role="region"]').textContent, /VAT number/, "the bar names the field to fix");
     assert.ok(saved === 0);
     await click(button("Go to VAT number"));
     assert.ok(document.activeElement === vat(view.container), "focus moved to VAT number");
@@ -234,7 +239,7 @@ describe("SettingsFormPattern", { skip }, () => {
     await click(button("Discard changes"));
     await settle();
     assert.ok(cancelled === 1);
-    assert.match(status(view.container), /^Saved at Nov 14$/);
+    assert.match(status(view.container), /^Saved at 14 Nov$/);
     assert.ok([...view.container.querySelectorAll("input")].some((el) => el.value === "Northwind Traders Ltd"));
     await view.unmount();
   });
@@ -252,6 +257,51 @@ describe("SettingsFormPattern", { skip }, () => {
     await click(button("Discard and leave"));
     await settle();
     assert.ok(left === 1, "the held click goes through");
+    await view.unmount();
+  });
+
+  test("the preview reprints the issuer block, marks changes and names them", async () => {
+    const view = await render({});
+    const preview = view.container.querySelector('aside[aria-labelledby]');
+    assert.ok(preview, "preview is a labelled aside");
+    assert.match(preview.querySelector("h2").textContent, /On your next invoice/);
+    assert.match(preview.textContent, /INV-1843/);
+    assert.match(preview.textContent, /Next/);
+    const marks = [...preview.querySelectorAll("mark")].map((el) => el.textContent);
+    assert.deepEqual(marks, ["Northwind Traders Limited", "GBP £"]);
+    assert.match(preview.textContent, /Changed, not saved: Legal name, Invoice currency\. INV-1842 and earlier keep USD\./);
+    // Typing updates it.
+    const legal = [...view.container.querySelectorAll("input")].find((el) => el.value === "Northwind Traders Limited");
+    await type(legal, "Northwind Holdings Ltd");
+    assert.match(preview.textContent, /Northwind Holdings Ltd/);
+    await view.unmount();
+  });
+
+  test("after a failed Save the preview says what stops it printing", async () => {
+    const view = await render({});
+    const legal = [...view.container.querySelectorAll("input")].find((el) => el.value === "Northwind Traders Limited");
+    await type(legal, "");
+    await type(vat(view.container), "GB12345");
+    await click(button("Save changes"));
+    await settle();
+    const preview = view.container.querySelector('aside[aria-labelledby]');
+    assert.match(preview.textContent, /Not saved/);
+    assert.match(preview.querySelector(".settings-form-pattern__mark--missing").textContent, /Legal name goes here/);
+    assert.match(preview.querySelector(".settings-form-pattern__mark--invalid").textContent, /GB12345/);
+    assert.match(preview.textContent, /Can’t print yet: 2 fields to fix\. Nothing changes on INV-1843 until you save\./);
+    assert.match(status(view.container), /Not saved · 2 fields to fix/);
+    assert.match(view.container.querySelector('[role="region"]').textContent, /Legal name, VAT number/);
+    await view.unmount();
+  });
+
+  test("headerActions sit on the title row, and clicking one with changes does not ask to leave", async () => {
+    let asked = 0;
+    const view = await render({ headerActions: h("button", { type: "button", onClick: () => asked++ }, "Ask") });
+    await click(button("Ask"));
+    await settle();
+    assert.ok(asked === 1);
+    assert.ok(!document.querySelector('[role="alertdialog"]'));
+    assert.doesNotMatch(view.container.querySelector("header").textContent, /^Settings/, "no Settings eyebrow");
     await view.unmount();
   });
 

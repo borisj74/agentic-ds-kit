@@ -42,7 +42,13 @@ export const DRAFT: BillingDetails = {
 };
 
 /** When SAVED was last saved, pre-formatted. */
-export const LAST_SAVED = "Nov 14 by Maya Chen";
+export const LAST_SAVED = "14 Nov by Maya Chen";
+
+/** The invoice the preview reprints: the next one, which the changes apply from. */
+export const NEXT_INVOICE = { number: "INV-1843", previous: "INV-1842", issuedOn: "1 Dec 2026", to: "Acme Co" };
+
+/** "GBP £" on the preview's Amounts in row. */
+export const CURRENCY_SYMBOLS: Record<string, string> = { gbp: "£", usd: "$", eur: "€" };
 
 export const CURRENCY_OPTIONS = [
   { value: "gbp", label: "GBP · Pound sterling" },

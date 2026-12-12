@@ -11,6 +11,15 @@
   min-height: 0;
 }
 
+/* children: your page in place of the section page, one row that fills the panel or the screen. */
+.settings-pattern__slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
 /* The workspace in the settings nav's brand: its name, then the plan and seats. */
 .settings-pattern__brand {
   display: flex;
