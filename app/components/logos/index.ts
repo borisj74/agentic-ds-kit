@@ -10,3 +10,6 @@ export { SalesforceLogo } from "./SalesforceLogo";
 export { ShopifyLogo } from "./ShopifyLogo";
 export { PayPalLogo } from "./PayPalLogo";
 export { TwilioLogo } from "./TwilioLogo";
+export { GoogleLogo } from "./GoogleLogo";
+export { AppleLogo } from "./AppleLogo";
+export { AgentixLogo } from "./AgentixLogo";

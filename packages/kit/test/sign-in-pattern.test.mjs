@@ -1,6 +1,6 @@
 /**
- * SignInPattern: SSO above the form, Card h1, error as { title, detail } or a string, the code step
- * (step + onVerifyCode) and focus moves. The pattern is copy-in source (not in dist), so this
+ * SignInPattern: SSO above the form, Card h1, the remembered account, logo providers, the server
+ * error on the Password field, the code step (step + onVerifyCode) and focus moves. The pattern is copy-in source (not in dist), so this
  * transpiles it with TypeScript into a temp folder inside the kit, points its ../../ui imports at the
  * built kit (dist), and renders it with SSR and jsdom. `npm test` builds first.
  */
@@ -97,7 +97,13 @@ after(async () => {
 });
 
 const PROVIDERS = [{ id: "sso", label: "Continue with company SSO" }];
-const WRONG = { title: "Email or password is wrong", detail: "4 tries left before a 15-minute lock." };
+const logoProviders = () => ["Google", "Apple", "GitHub"].map((name) => ({
+  id: name.toLowerCase(),
+  label: `Continue with ${name}`,
+  logo: h("svg", { "data-logo": name, "aria-hidden": "true" }),
+}));
+const MILA = { name: "Mila Novak", email: "mila@northwind.dev", provider: "Google", initials: "MN" };
+const WRONG = { title: "Email and password don't match.", detail: "4 tries left before a 15-minute lock." };
 
 const ssr = (props) => render(h(SignInPattern, props));
 
@@ -131,7 +137,48 @@ describe("SignInPattern credentials step", () => {
     assert.ok(sso > 0 && sso < divider && divider < form, "SSO, then Divider, then the form");
     assert.match(html, /autoComplete="username"|autocomplete="username"/i);
     assert.match(html, /autocomplete="current-password"/i);
-    assert.match(html, />Stay signed in 30 days</);
+    assert.ok(!html.includes("Stay signed in"), "no stay-signed-in Checkbox");
+    assert.ok(!html.includes('type="checkbox"'));
+  });
+
+  test("productName names the h1: Sign in to {productName}", () => {
+    assert.match(ssr({ productName: "Agentix" }), /<h1[^>]*>Sign in to Agentix<\/h1>/);
+    assert.match(ssr({ mode: "sign-up", productName: "Agentix" }), /<h1[^>]*>Create an account<\/h1>/);
+  });
+
+  test("logo providers: icon-only outline Buttons in one row, label as aria-label", () => {
+    const html = ssr({ providers: logoProviders() });
+    assert.match(html, /class="sign-in-pattern__logos"/);
+    for (const name of ["Google", "Apple", "GitHub"]) {
+      assert.match(html, new RegExp(`aria-label="Continue with ${name}"`));
+      assert.match(html, new RegExp(`data-logo="${name}"`));
+    }
+    assert.ok(!html.includes(">Continue with Google<"), "no visible label on logo providers");
+    assert.ok(html.indexOf("Continue with GitHub") < html.indexOf("or use email"));
+  });
+
+  test("remembered: Continue as Mila first, Divider 'or use another account', providers, then the form with an outline Sign in", () => {
+    const html = ssr({ productName: "Agentix", lastAccount: MILA, providers: logoProviders(), onForgotPassword() {} });
+    const cont = html.indexOf(">Continue as Mila<");
+    const divider = html.indexOf("or use another account");
+    const google = html.indexOf('aria-label="Continue with Google"');
+    const form = html.indexOf("<form");
+    assert.ok(cont > 0 && cont < divider && divider < google && google < form, "Continue, Divider, providers, form");
+    assert.ok(!html.includes(">or use email<"));
+    assert.match(html, /mila@northwind\.dev · Google/, "email and provider in the card description");
+    assert.match(html, /aria-label="Mila Novak"[^>]*>MN</, "Avatar initials");
+    // Continue is the one solid primary (lg); Sign in drops to outline neutral.
+    const submit = html.match(/<button[^>]*type="submit"[^>]*>/)[0];
+    assert.match(submit, /_outline_/);
+    assert.match(submit, /_neutral_/);
+    assert.equal((html.match(/_solid_[^"]*_primary_/g) ?? []).length, 1, "one solid primary");
+    assert.match(html, /<button[^>]*_lg_[^>]*_solid_[^>]*>(?:(?!<\/button>).)*Continue as Mila/);
+  });
+
+  test("description prop replaces the default and stays with an error", () => {
+    const html = ssr({ description: "Your agents kept working while you were away", error: WRONG });
+    assert.match(html, />Your agents kept working while you were away</);
+    assert.ok(!html.includes("Use your work account."));
   });
 
   test("one solid primary; invite line instead of Sign up when onSwitchMode is left out", () => {
@@ -144,18 +191,34 @@ describe("SignInPattern credentials step", () => {
     assert.ok(!withSwitch.includes("Ask your admin"));
   });
 
-  test("error { title, detail }: Alert title plus detail, description hidden", () => {
+  test("error { title, detail }: the Password Field error, no Alert, description stays", () => {
     const html = ssr({ error: WRONG });
-    assert.match(html, /role="alert"/);
-    assert.match(html, />Email or password is wrong</);
-    assert.match(html, />4 tries left before a 15-minute lock\.</);
-    assert.ok(!html.includes("Use your work account."));
+    assert.ok(!html.includes('role="alert"'), "no Alert on the credentials step");
+    assert.match(html, /Email and password don(&#x27;|')t match\. 4 tries left before a 15-minute lock\./);
+    assert.match(html, /type="password"[^>]*aria-invalid="true"|aria-invalid="true"[^>]*type="password"/);
+    assert.match(html, />Use your work account\.</);
   });
 
-  test("error as a plain string still renders the Alert", () => {
+  test("error as a plain string lands on the Password field too", () => {
     const html = ssr({ error: "Something went wrong. Try again." });
-    assert.match(html, /role="alert"/);
-    assert.match(html, />Something went wrong\. Try again\.</);
+    assert.ok(!html.includes('role="alert"'));
+    assert.match(html, /Something went wrong\. Try again\./);
+  });
+
+  test("Forgot password sits after the Password input and before Sign in (tab order)", () => {
+    const html = ssr({ onForgotPassword() {} });
+    const password = html.indexOf('type="password"');
+    const forgot = html.indexOf("Forgot password?");
+    const submit = html.indexOf('type="submit"');
+    assert.ok(password > 0 && password < forgot && forgot < submit);
+    assert.match(html, /class="sign-in-pattern__forgot"/);
+  });
+
+  test("invite line sits inside the card", () => {
+    const html = ssr({});
+    const cardEnd = html.lastIndexOf("</div>");
+    assert.ok(html.indexOf("Ask your admin") < cardEnd);
+    assert.ok(html.indexOf("Ask your admin") > html.indexOf("</form>"));
   });
 
   test("errorText joins title and detail, and passes strings through", () => {
@@ -192,6 +255,7 @@ describe("SignInPattern code step", () => {
     const html = ssr({ step: "code", providers: PROVIDERS, onSwitchMode() {} });
     assert.match(html, /<h1[^>]*>Enter your code<\/h1>/);
     assert.match(html, />From your authenticator app\.</);
+    assert.match(html, /class="_root_[^"]*_lg_/, "InputOTP lg on wide screens");
     assert.match(html, />6-digit code</);
     assert.match(html, />The code changes every 30 seconds\.</);
     assert.match(html, /autocomplete="one-time-code"/i);
@@ -200,6 +264,11 @@ describe("SignInPattern code step", () => {
     assert.equal((html.match(/type="submit"/g) ?? []).length, 1);
     assert.ok(!html.includes("Continue with company SSO"), "no SSO on the code step");
     assert.ok(!html.includes(">Sign up<"), "no footer on the code step");
+  });
+
+  test("code step names the remembered email in the description", () => {
+    const html = ssr({ step: "code", lastAccount: MILA });
+    assert.match(html, />From your authenticator app, for mila@northwind\.dev\.</);
   });
 
   test("Back and Use a backup code show only with their callbacks, as ghost buttons under Verify", () => {

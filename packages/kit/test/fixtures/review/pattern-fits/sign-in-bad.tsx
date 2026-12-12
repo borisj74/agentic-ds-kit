@@ -1,18 +1,18 @@
-import { Alert, Button, Card, Checkbox, Divider, Field, Input, InputOTP } from "agentic-ds-kit";
+import { Avatar, Button, Card, Divider, Field, Input, InputOTP } from "agentic-ds-kit";
 
 export function SignIn() {
   return (
     <Card>
-      <Alert>Wrong password</Alert>
+      <Avatar name="Mila Novak" />
+      <Button>Continue as Mila</Button>
+      <Divider />
       <Field label="Email">
         <Input />
       </Field>
-      <Checkbox label="Remember me" />
-      <Divider />
       <Field label="Code">
         <InputOTP />
       </Field>
-      <Button type="submit">Sign in</Button>
+      <Button type="submit" appearance="outline" mode="neutral">Sign in</Button>
     </Card>
   );
 }

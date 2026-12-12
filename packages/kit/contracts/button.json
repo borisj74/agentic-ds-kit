@@ -151,7 +151,7 @@
     "Do not invent local Button appearances or modes outside the enums",
     "Do not use raw hex colors in styles",
     "Do not place more than one appearance=solid mode=primary Button in a single view",
-    "Do not pass custom SVG markup as icons — use a Lucide name or Lucide component on iconStart/iconEnd",
+    "Do not pass custom SVG markup as icons — use a Lucide name or Lucide component on iconStart/iconEnd. One exception: an app-supplied brand logo (decorative, aria-hidden) on an icon-only Button whose ariaLabel names the provider, as in Continue with Google",
     "Do not ship icon-only without ariaLabel",
     "Do not build a local Ask button or IconButton — Ask is a neutral sm Button with a MessageCircle icon, and IconButton is the kit export",
     "Do not swap the label for a spinner or disable the button while it works — set loading"

@@ -95,7 +95,7 @@
   "doNot": [
     "Do not build a local icon button — IconButton renders the kit Button, so it has no look of its own",
     "Do not ship without ariaLabel",
-    "Do not pass custom SVG markup — use a Lucide name or Lucide component",
+    "Do not pass custom SVG markup — use a Lucide name or Lucide component. One exception: an app-supplied brand logo (decorative, aria-hidden) whose ariaLabel names the provider, as in Continue with Google",
     "Do not use more than one appearance=solid mode=primary IconButton or Button in a view",
     "Do not use raw hex"
   ],
