@@ -10,8 +10,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { FileText } from "lucide-react";
 import { Alert } from "../../ui/Alert";
 import { AlertDialog } from "../../ui/AlertDialog";
+import { Badge } from "../../ui/Badge";
 import { Card } from "../../ui/Card";
 import { Divider } from "../../ui/Divider";
 import { Field } from "../../ui/Field";
@@ -26,10 +28,13 @@ import {
   CHECKED_FIELDS,
   COUNTRY_OPTIONS,
   CURRENCY_OPTIONS,
+  CURRENCY_SYMBOLS,
   DRAFT,
   LABELS,
   LAST_SAVED,
+  NEXT_INVOICE,
   SAVED,
+  displayValue,
   hintFor,
   validate,
   type BillingDetails,
@@ -44,6 +49,8 @@ export interface SettingsFormPatternProps {
    * own header, such as a settings section. Default true.
    */
   header?: boolean;
+  /** Page-level actions on the PageHeader title row, e.g. Ask (outline neutral, sm wide and lg narrow). */
+  headerActions?: ReactNode;
   /** Called after the user confirms Discard in the save bar's AlertDialog. The form is back to its saved values. */
   onCancel?: () => void;
   /** Called after a Save that passes the checks. */
@@ -53,7 +60,7 @@ export interface SettingsFormPatternProps {
 const FIELD_ORDER = Object.keys(LABELS) as BillingField[];
 
 /*
- * Narrow = below --grid-breakpoint-sm, read at runtime. The groups lose their Card and controls go to lg 40.
+ * Narrow = below --grid-breakpoint-sm, read at runtime. Controls go to lg 40 and paired fields stack.
  * (The FieldSet legend column stacks on its own, by the FieldSet's width.) 40rem is the fallback.
  */
 function narrowQuery(): string {
@@ -86,13 +93,14 @@ function timeNow(): string {
 }
 
 /**
- * Company billing details: three FieldSets (Company, Billing address, Currency and invoices) in one Card,
- * legend left when wide, then a sticky SaveBar. Changed fields say Edited with the old value in the hint.
- * Save with errors shows a danger Alert summary that takes focus, one Button per field. Discard and leaving
- * through the page's breadcrumb with changes ask first in an AlertDialog; closing the tab gets the browser's
- * own prompt. Copy it in and replace the fields, the checks and the save call.
+ * Company billing details: three FieldSets (Company, Billing address, Currency and invoices), legend on top,
+ * in one column split by Dividers, beside a sticky "On your next invoice" preview that reprints the issuer
+ * block as you type (under the form on a phone), then a sticky SaveBar. Changed fields say Edited with the
+ * old value in the hint. Save with errors shows a danger Alert summary that takes focus, one Button per
+ * field. Discard and leaving through the page's breadcrumb with changes ask first in an AlertDialog; closing
+ * the tab gets the browser's own prompt. Copy it in and replace the fields, the checks and the save call.
  */
-export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSave }: SettingsFormPatternProps) {
+export function SettingsFormPattern({ breadcrumbs, header = true, headerActions, onCancel, onSave }: SettingsFormPatternProps) {
   const uid = useId();
   const narrow = useNarrow();
   const size = narrow ? "lg" : "md";
@@ -170,11 +178,13 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
     document.getElementById(id(field))?.focus();
   }
 
-  // Leaving through a link or button in the page header (the breadcrumb, its narrow Back) with changes asks first.
+  // Leaving through a link in the page header, or the breadcrumb's narrow Back, with changes asks first.
+  // Other header buttons (Ask) stay on the page, so they pass.
   function guardLeave(event: MouseEvent<HTMLDivElement>) {
     if (!dirty || allowLeave.current) return;
     const target = (event.target as HTMLElement).closest<HTMLElement>("a[href], button");
     if (!target || !event.currentTarget.contains(target)) return;
+    if (target.tagName === "BUTTON" && !target.closest("nav")) return;
     event.preventDefault();
     event.stopPropagation();
     leaveTarget.current = target;
@@ -244,7 +254,7 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
 
   const groups = (
     <div className="settings-form-pattern__groups">
-      <FieldSet legend="Company" description="The legal entity your customers pay" layout="side">
+      <FieldSet legend="Company" description="The legal entity your customers pay">
         {field("legalName", control("legalName", "text", "organization"))}
         {narrow ? (
           // One column on a phone: VAT number moves up under Legal name, the fields most likely to need a fix.
@@ -264,7 +274,7 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
         )}
       </FieldSet>
       <Divider />
-      <FieldSet legend="Billing address" description="Shown under the company name on invoices and receipts" layout="side">
+      <FieldSet legend="Billing address" description="Shown under the company name on invoices and receipts">
         {field("street", control("street", "text", "address-line1"))}
         {field("line2", control("line2", "text", "address-line2"), { optional: true })}
         <div className="settings-form-pattern__pair settings-form-pattern__pair--wide-first">
@@ -274,11 +284,100 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
         <div className="settings-form-pattern__pair">{field("country", select("country", COUNTRY_OPTIONS))}</div>
       </FieldSet>
       <Divider />
-      <FieldSet legend="Currency and invoices" description="How new invoices are priced and where copies go" layout="side">
+      <FieldSet legend="Currency and invoices" description="How new invoices are priced and where copies go">
         <div className="settings-form-pattern__pair">{field("currency", select("currency", CURRENCY_OPTIONS))}</div>
         {field("billingEmail", control("billingEmail", "email", "email"))}
       </FieldSet>
     </div>
+  );
+
+  // The preview: what the issuer block of the next invoice would print. Changed values are marked (and
+  // listed in the note under it); after a failed Save, the fields to fix show what is wrong in their place.
+  function printed(name: BillingField, text: string, empty?: string): ReactNode {
+    if (errors[name]) {
+      return text.trim() === "" ? (
+        <mark className="settings-form-pattern__mark settings-form-pattern__mark--missing">{empty ?? LABELS[name]}</mark>
+      ) : (
+        <mark className="settings-form-pattern__mark settings-form-pattern__mark--invalid">{text}</mark>
+      );
+    }
+    // After a failed Save the preview shows only what stops it printing.
+    if (state !== "error" && values[name] !== saved[name]) return <mark className="settings-form-pattern__mark">{text}</mark>;
+    return text;
+  }
+
+  const currencyCode = displayValue("currency", values.currency);
+  const savedCurrency = displayValue("currency", saved.currency);
+  const addressLine = [values.street, values.line2].filter(Boolean);
+  const previewNote =
+    state === "error"
+      ? `Can’t print yet: ${plural(errorFields.length, "field", "fields")} to fix. Nothing changes on ${NEXT_INVOICE.number} until you save.`
+      : dirty
+        ? `Changed, not saved: ${changeNames.join(", ")}.${values.currency !== saved.currency ? ` ${NEXT_INVOICE.previous} and earlier keep ${savedCurrency}.` : ""}`
+        : `Saved. ${NEXT_INVOICE.number} prints these details.`;
+
+  const preview = (
+    <aside className="settings-form-pattern__preview" aria-labelledby={`${uid}-preview`}>
+      {narrow ? <Divider /> : null}
+      <div className="settings-form-pattern__preview-head">
+        <h2 className="settings-form-pattern__preview-title" id={`${uid}-preview`}>
+          On your next invoice
+        </h2>
+        <p className="settings-form-pattern__preview-sub">{state === "error" ? "Not saved" : "Edits show here as you type"}</p>
+      </div>
+      <Card size="md">
+        <div className="settings-form-pattern__invoice">
+          <div className="settings-form-pattern__invoice-head">
+            <div className="settings-form-pattern__invoice-title">
+              <p className="settings-form-pattern__invoice-name">
+                Invoice <span className="settings-form-pattern__invoice-number">{NEXT_INVOICE.number}</span>
+              </p>
+              <Badge size="sm">Next</Badge>
+            </div>
+            <p className="settings-form-pattern__caption">
+              Issues {NEXT_INVOICE.issuedOn} · to {NEXT_INVOICE.to}
+            </p>
+          </div>
+          <div className="settings-form-pattern__issuer">
+            <p className="settings-form-pattern__caption">From</p>
+            <p className="settings-form-pattern__issuer-name">{printed("legalName", values.legalName, "Legal name goes here")}</p>
+            {values.tradingName ? <p className="settings-form-pattern__issuer-trading">trading as {printed("tradingName", values.tradingName)}</p> : null}
+            <p className="settings-form-pattern__issuer-address">
+              {addressLine.length > 0 ? (
+                <>
+                  {printed("street", values.street)}
+                  {values.line2 ? <>, {printed("line2", values.line2)}</> : null}
+                  <br />
+                </>
+              ) : null}
+              {printed("city", values.city)} {printed("postcode", values.postcode)}, {printed("country", displayValue("country", values.country))}
+            </p>
+            <p className="settings-form-pattern__issuer-ids">
+              {values.vatNumber.trim() !== "" || errors.vatNumber ? <>VAT {printed("vatNumber", values.vatNumber)} · </> : null}
+              Co. {printed("companyNumber", values.companyNumber)}
+            </p>
+          </div>
+          <div className="settings-form-pattern__amounts">
+            <span>Amounts in</span>
+            <span className="settings-form-pattern__amounts-value">
+              {printed("currency", `${currencyCode} ${CURRENCY_SYMBOLS[values.currency] ?? ""}`.trim())}
+            </span>
+          </div>
+          <p className="settings-form-pattern__caption">
+            Copy sent to <span className="settings-form-pattern__mono">{printed("billingEmail", values.billingEmail)}</span>
+          </p>
+        </div>
+      </Card>
+      <p className="settings-form-pattern__preview-note">
+        {state !== "saved" ? (
+          <span
+            aria-hidden="true"
+            className={`settings-form-pattern__swatch${state === "error" ? " settings-form-pattern__swatch--error" : ""}`}
+          />
+        ) : null}
+        {previewNote}
+      </p>
+    </aside>
   );
 
   return (
@@ -289,10 +388,18 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
         <div className="layout-header" onClickCapture={guardLeave}>
           <PageHeader
             title="Billing details"
-            // A phone keeps the title only, so the form starts higher.
-            subtitle={narrow ? undefined : "Printed on every invoice Northwind sends. Changes apply from INV-1843, the next invoice."}
+            // The scope line: where the details print, from when, and who can edit. A phone keeps the title
+            // only, so the form starts higher.
+            subtitle={
+              narrow ? undefined : (
+                <>
+                  <FileText aria-hidden="true" />
+                  Printed on every invoice Northwind sends · changes apply from {NEXT_INVOICE.number} · owners and admins can edit
+                </>
+              )
+            }
             breadcrumbs={breadcrumbs}
-            eyebrow={breadcrumbs ? undefined : "Settings"}
+            actions={headerActions}
           />
         </div>
       ) : null}
@@ -311,13 +418,17 @@ export function SettingsFormPattern({ breadcrumbs, header = true, onCancel, onSa
             }
           />
         ) : null}
-        {narrow ? groups : <Card size="md">{groups}</Card>}
+        <div className="layout-split--primary settings-form-pattern__split">
+          {groups}
+          {preview}
+        </div>
       </form>
       <SaveBar
         state={state}
-        // In the error state the bar says only what to fix; the summary Alert above the form names the field.
-        changes={state === "error" ? [] : changeNames}
-        savedAt={state === "error" ? undefined : justSaved || !dirty ? savedAt.split(" by ")[0] : savedAt}
+        // In the error state the bar names the fields to fix; dirty, the fields that will be saved.
+        changes={state === "error" ? errorFields.map((name) => LABELS[name]) : changeNames}
+        // A phone drops "last saved …" so the bar stays short.
+        savedAt={state === "error" ? undefined : justSaved || !dirty ? savedAt.split(" by ")[0] : narrow ? undefined : savedAt}
         message={state === "error" ? `Not saved · ${plural(errorFields.length, "field", "fields")} to fix` : undefined}
         onDiscard={() => setConfirm("discard")}
         onSave={save}

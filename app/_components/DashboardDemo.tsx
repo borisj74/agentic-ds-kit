@@ -2,7 +2,8 @@
 
 // Content patterns are copy-in only (npx agentic-ds-kit add <id>), not package exports:
 // render them from their kit source.
-import type { SideNavItemData } from "agentic-ds-kit";
+import { useSyncExternalStore } from "react";
+import { Button, type SideNavItemData } from "agentic-ds-kit";
 import { AppShellPattern } from "../../packages/kit/patterns/AppShellPattern";
 import type { AppShellPatternProps } from "../../packages/kit/patterns/AppShellPattern";
 import { DashboardPattern } from "../../packages/kit/patterns/DashboardPattern";
@@ -11,6 +12,7 @@ import { sampleExchange } from "../../packages/kit/patterns/DashboardPattern/das
 import { EmptyFirstRunPattern } from "../../packages/kit/patterns/EmptyFirstRunPattern";
 import { ListDetailPattern } from "../../packages/kit/patterns/ListDetailPattern";
 import { SettingsFormPattern } from "../../packages/kit/patterns/SettingsFormPattern";
+import { SettingsPattern } from "../../packages/kit/patterns/SettingsPattern";
 import {
   ACCOUNT_MENU,
   COMMANDS,
@@ -98,13 +100,46 @@ export function ListDetailScreen({ view }: { view?: string }) {
   );
 }
 
-/** settings-form as a full screen in the Northwind shell, Settings current. */
+/* Below a --grid-breakpoint-* token, read at runtime (fallback in rem). */
+function widthQuery(token: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return `(width < ${value || fallback})`;
+}
+
+function useBelow(token: string, fallback: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(widthQuery(token, fallback));
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(widthQuery(token, fallback)).matches,
+    () => false,
+  );
+}
+
+/**
+ * settings-form as a full screen inside the settings pattern's shell (Billing current, Back to app on top).
+ * Below --grid-breakpoint-md the shell drops its nav, so the form gets a Back to Settings step; below
+ * --grid-breakpoint-sm the form goes narrow and Ask grows to lg (40).
+ */
 export function SettingsFormScreen() {
+  const shellNarrow = useBelow("--grid-breakpoint-md", "64rem");
+  const formNarrow = useBelow("--grid-breakpoint-sm", "40rem");
   return (
-    <AppShellPattern {...northwindShell("settings")}>
-      <main className={styles.landmark}>
-        <SettingsFormPattern />
+    <SettingsPattern section="billing" appHref="#" sectionHref={(id) => `/frame/patterns/settings?view=${id}`}>
+      <main className={styles.landmark} aria-label="Settings: Billing details">
+        <SettingsFormPattern
+          breadcrumbs={
+            shellNarrow ? [{ label: "Settings", href: "/frame/patterns/settings?view=index" }, { label: "Billing details" }] : undefined
+          }
+          headerActions={
+            <Button appearance="outline" mode="neutral" size={formNarrow ? "lg" : "sm"} iconStart="MessageCircle">
+              Ask
+            </Button>
+          }
+        />
       </main>
-    </AppShellPattern>
+    </SettingsPattern>
   );
 }

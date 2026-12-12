@@ -66,6 +66,12 @@ export interface SettingsPatternProps {
   onRetryBilling?: () => void;
   /** Delete workspace (Security's Danger zone), after the AlertDialog confirm. */
   onDeleteWorkspace?: () => void;
+  /**
+   * Opt-in: your own page in place of the section page, e.g. a form a section links to (Billing details
+   * under Billing). Bring your own `<main>`; the nav marks `section` as current and the index page below
+   * --grid-breakpoint-md is unchanged. Without it, the pattern renders its own section pages.
+   */
+  children?: ReactNode;
 }
 
 /* Narrow = below --grid-breakpoint-md, read at runtime (64rem fallback): the settings nav gives way to the index page. */
@@ -120,6 +126,7 @@ export function SettingsPattern({
   onCancel,
   onRetryBilling,
   onDeleteWorkspace,
+  children,
 }: SettingsPatternProps) {
   const narrow = useNarrow();
   const [ownSection, setOwnSection] = useState<SettingsSection | null | undefined>(undefined);
@@ -205,7 +212,10 @@ export function SettingsPattern({
       </Button>
     ) : null;
 
-  const page = (
+  const page = children ? (
+    // Your page fills the panel (wide) or the screen (narrow), one row that grows.
+    <div className={`settings-pattern__slot${narrow ? " layout-shell--viewport" : ""}`}>{children}</div>
+  ) : (
     <main
       className={`layout-canvas layout-canvas--sticky-header settings-pattern${narrow ? " layout-shell--viewport settings-pattern--narrow" : ""}`}
       aria-label={`Settings: ${meta.label}`}

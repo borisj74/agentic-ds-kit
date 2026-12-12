@@ -1464,7 +1464,7 @@
   },
   {
     "id": "settings-form",
-    "intent": "Settings form example: a PageHeader over grouped fields (FieldSets in one Card, legend left when wide), a sticky SaveBar that names unsaved changes, an error summary Alert, and an AlertDialog before changes are lost. The demo is company billing details. header={false} drops the PageHeader so the form can be the body of a page with its own header, such as a settings section.",
+    "intent": "Settings form example: a PageHeader with a scope line over grouped fields (legend-top FieldSets in one column split by Dividers, no Card) beside a sticky On your next invoice preview that reprints what the form changes, a sticky SaveBar that names unsaved changes, an error summary Alert, and an AlertDialog before changes are lost. The demo is company billing details. header={false} drops the PageHeader so the form can be the body of a page with its own header; headerActions puts page actions such as Ask on the title row.",
     "group": "pattern",
     "path": "contracts/patterns/settings-form.json",
     "status": "stable",

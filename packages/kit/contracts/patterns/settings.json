@@ -72,7 +72,8 @@
     "Team: a seats Card with a kit Meter (seats count pending invites) and Add seats, search and a role Select filter, and members in a kit Table (a ListView with a row menu below --grid-breakpoint-md)",
     "Billing loading shows Skeletons in the same Cards; a load error is an outlined kit Empty with Retry",
     "Security has one solid primary, Save sign-in rules; Sign-in has none: Update password and Set up are outline",
-    "No motion beyond kit overlays (Drawer, AlertDialog, DropdownMenu), which honour reduced motion"
+    "No motion beyond kit overlays (Drawer, AlertDialog, DropdownMenu), which honour reduced motion",
+    "children (opt-in) renders your own page in place of the section page with the nav still marking section, e.g. a Billing details form under Billing; bring your own <main>. The index page below --grid-breakpoint-md is unchanged"
   ],
   "states": {
     "page": [
