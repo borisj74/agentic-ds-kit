@@ -15,8 +15,8 @@ export function Customers() {
   return (
     <main className="layout-content">
       <LogoStrip
-        title="Trusted by teams at"
-        rows={3}                // dealt round-robin; rows alternate direction
+        title="Over 2,000 teams run their agents with us"
+        rows={2}                // dealt round-robin; rows alternate direction
         logos={[
           { name: "Northpeak", src: "/logos/northpeak.svg" },  // image: alt is the name
           { name: "Fieldstone", logo: <FieldstoneMark /> },    // node: named with role=img

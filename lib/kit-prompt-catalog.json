@@ -15729,7 +15729,7 @@
       "doNot": [
         "Do not build a local marquee or auto-scrolling logo row",
         "Do not ship a logo without a name, or with a name like logo-3",
-        "Do not use real brands in samples; use neutral placeholder marks",
+        "Do not use real brands in kit samples or snippets; only the playground demo may show real monochrome wordmarks (svgl) in currentColor",
         "Do not colour logos with raw hex; inline marks use currentColor"
       ],
       "props": {
