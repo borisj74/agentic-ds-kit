@@ -30,8 +30,8 @@ import {
   CHANGES,
   GRANULARITIES,
   MOVEMENT_KEYS,
+  METRIC_ICONS,
   NEEDS_ATTENTION,
-  NEEDS_ATTENTION_FOLDED,
   NEEDS_ATTENTION_GROUPS,
   OVERDUE,
   OVERDUE_INVOICES,
@@ -40,6 +40,7 @@ import {
   SUGGESTIONS,
   answerFor,
   cents,
+  chartNotesFor,
   granularitiesFor,
   hintFor,
   insightFor,
@@ -54,16 +55,27 @@ import {
   type DashboardMetric,
   type DashboardPeriod,
 } from "./dashboard-data";
-import { findingFor, shortName, trendFor } from "./metricText";
+import { compactLabel, findingParts, goodWhenFor, shortName, sinceFor, trendFor } from "./metricText";
 import "./DashboardPattern.css";
 
 export { findingFor, trendFor } from "./metricText";
+
+/** Axis labels to paint: about seven evenly spaced wide, first / middle / last narrow (formatLabel). */
+function axisLabels(count: number, narrow: boolean): (label: string, index: number) => string {
+  const lastIndex = count - 1;
+  if (narrow) {
+    const middle = Math.floor(lastIndex / 2);
+    return (label, index) => (index === 0 || index === middle || index === lastIndex ? label : "");
+  }
+  const step = Math.max(1, Math.ceil(lastIndex / 6));
+  return (label, index) => (index === lastIndex || (index % step === 0 && lastIndex - index >= step / 2) ? label : "");
+}
 
 /** The demo's last day (dashboard-data END) and the three periods as DateRangePicker presets. */
 const PERIOD_END = "2026-11-20";
 const PERIOD_DAYS: Record<DashboardPeriod, number> = { "30d": 30, "3m": 91, "12m": 364 };
 
-/** When the demo data last synced, for the subtitle, the card meta and the sources. */
+/** When the demo data last synced: said once, in the page subtitle. */
 const SYNCED_AT = "09:42";
 
 function daysBefore(iso: string, days: number): string {
@@ -219,7 +231,6 @@ export const DASHBOARD_DEMO_SHELL: Omit<AppShellPatternProps, "children"> = {
 const OVERDUE_COLUMNS: TableColumn[] = [
   { key: "customer", header: "Customer", emphasis: true },
   { key: "invoice", header: "Invoice" },
-  { key: "status", header: "Status" },
   { key: "due", header: "Due", sortable: true, sortValue: (row) => Number(row.dueDay) },
   { key: "amount", header: "Amount", numeric: true },
 ];
@@ -273,6 +284,48 @@ function StateCard({
 function PagePanelToggle() {
   const narrow = useAppShell()?.narrow ?? false;
   return narrow ? null : <AppShellPattern.PanelToggle ariaLabel="Assistant" />;
+}
+
+/** The view's one solid primary: in the header when wide, in the bottom row when narrow (never both). */
+function NewInvoiceButton({ block = false }: { block?: boolean }) {
+  return (
+    <Button appearance="solid" mode="primary" size="md" iconStart="Plus" block={block}>
+      New invoice
+    </Button>
+  );
+}
+
+/** Export and New invoice beside the panel toggle when wide; narrow, they move to the bottom row. */
+function HeaderActions() {
+  const narrow = useAppShell()?.narrow ?? false;
+  if (narrow) return null;
+  return (
+    <>
+      <Button appearance="outline" mode="neutral" size="md" iconStart="Download">
+        Export
+      </Button>
+      <NewInvoiceButton />
+      <PagePanelToggle />
+    </>
+  );
+}
+
+/** Narrow: New invoice and Export share a row under the cards, half each. Still the view's one solid primary. */
+function BottomActions() {
+  const narrow = useAppShell()?.narrow ?? false;
+  if (!narrow) return null;
+  return (
+    <div className="dashboard-pattern__actions">
+      <div>
+        <NewInvoiceButton block />
+      </div>
+      <div>
+        <Button appearance="outline" mode="neutral" size="md" iconStart="Download" block>
+          Export
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 /** Renders children with the shell's width: narrow below its --grid-breakpoint-md. */
@@ -427,12 +480,17 @@ export function DashboardPattern({
         onValueChange={setSelected}
         items={metrics.map((m) => ({
           id: m.id,
-          label: m.label,
+          // On a phone the tiles go two by two with short labels (Overdue · 14), no comparison and no Charted badge.
+          label: narrow ? compactLabel(m.label) : m.label,
           value: m.value,
           delta: m.delta,
           trend: trendFor(m),
           deltaTone: m.deltaTone === "success" || m.deltaTone === "warning" || m.deltaTone === "danger" ? m.deltaTone : "neutral",
-          // On a phone the tiles go two by two and drop what they compare to.
+          goodWhen: goodWhenFor(m),
+          deltaAppearance: "badge" as const,
+          icon: METRIC_ICONS[m.id],
+          badge: !narrow && m.id === metric?.id ? "Charted" : undefined,
+          badgeTone: "brand" as const,
           hint: narrow ? undefined : metricsProp ? `vs previous ${periodShort.replace(/^last /, "")}` : hintFor(m.id, period),
           size: narrow ? "sm" : "md",
         }))}
@@ -453,25 +511,49 @@ export function DashboardPattern({
       );
     }
     const name = shortName(metric.label);
+    const parts = findingParts(metric, labels.length ? sinceFor(labels[0]) : undefined);
+    const tint = parts?.good === true ? "dashboard-pattern__good" : parts?.good === false ? "dashboard-pattern__bad" : undefined;
+    const finding = parts ? (
+      <>
+        {parts.lead}
+        {parts.figure ? (
+          <>
+            {" "}
+            <span className={tint}>{parts.figure}</span>
+          </>
+        ) : null}
+        {parts.rest}
+      </>
+    ) : (
+      name
+    );
+    // The demo's notes (the price change pin, the pace to target) only go with the demo data.
+    const notes = metricsProp ? undefined : chartNotesFor(metric, period, granularity);
+    const why = (narrow ? notes?.whyShort : notes?.why) || undefined;
+    // Wide, the latest point carries its date and value; narrow, the plot has no overlays.
+    const series = mainSeries.map((entry, index) =>
+      index === 0 && !narrow ? { ...entry, endTag: `${labels[labels.length - 1]} · ${metric.format(latest)}` } : entry,
+    );
     return (
       <Card
         size={size}
-        icon="ChartLine"
-        eyebrow={`Revenue · ${name} · ${granularity}`}
-        meta={SYNCED_AT}
-        title={findingFor(metric)}
         source={`Stripe · ${periodShort}`}
-        askLabel="Ask"
+        // Narrow, the footer keeps one row: Ask beside Revenue report.
+        askLabel={narrow ? "Ask" : `Ask about ${name}`}
         onAsk={() => ask(name)}
-        actions={narrow ? undefined : [{ label: "Open revenue report", appearance: "outline", mode: "neutral", onClick: openRevenue }]}
+        actions={[{ label: narrow ? "Revenue report" : "Open revenue report", appearance: "outline", mode: "neutral", onClick: openRevenue }]}
       >
         <LineChart
           key={`${metric.id}-${period}-${granularity}`}
           variant="area"
+          title={`${name} · ${granularity} · ${periodShort}`}
+          finding={finding}
+          description={why}
           labels={labels}
-          series={mainSeries}
+          series={series}
           referenceLine={metric.reference}
-          highlightLast={!narrow}
+          annotations={narrow ? undefined : notes?.annotations}
+          formatLabel={axisLabels(labels.length, narrow)}
           showGrid={!narrow}
           height={narrow ? 120 : 280}
         />
@@ -497,8 +579,8 @@ export function DashboardPattern({
           label="Needs attention"
           size="sm"
           truncate="secondary"
-          groups={narrow ? undefined : NEEDS_ATTENTION_GROUPS}
-          items={empty ? [] : narrow ? NEEDS_ATTENTION_FOLDED : NEEDS_ATTENTION}
+          groups={NEEDS_ATTENTION_GROUPS}
+          items={empty ? [] : NEEDS_ATTENTION}
           empty={{ title: "Nothing needs you", description: "Failed payments and expiring cards show up here." }}
         />
       )}
@@ -507,15 +589,19 @@ export function DashboardPattern({
 
   const overdueRows = OVERDUE_INVOICES.map((row) => ({
     customer: row.customer,
-    invoice: row.invoice,
-    status: (
-      <Badge size="sm" tone="danger" icon="CircleX">
-        Overdue
-      </Badge>
+    invoiceId: row.invoice,
+    invoice: <span className="dashboard-pattern__mono">{row.invoice}</span>,
+    // Every row is overdue, so the Due cell carries the age: danger past 10 days, caution up to 10.
+    due: (
+      <span className="dashboard-pattern__due">
+        <span className="dashboard-pattern__due-date">{row.due}</span>
+        <Badge size="sm" tone={row.daysLate > 10 ? "danger" : "warning"} icon="CircleX">
+          {`${row.daysLate} days late`}
+        </Badge>
+      </span>
     ),
-    due: `${row.due} · ${row.daysLate} days late`,
     dueDay: row.dueDay,
-    amount: cents(row.amount),
+    amount: <span className="dashboard-pattern__mono">{cents(row.amount)}</span>,
   }));
 
   const overdueCard = (narrow: boolean) => (
@@ -523,13 +609,12 @@ export function DashboardPattern({
       size={narrow ? "sm" : "md"}
       flush
       icon="FileText"
-      eyebrow="Billing · Invoices"
-      meta={loading ? undefined : SYNCED_AT}
+      eyebrow="Overdue invoices · oldest first"
       title={empty || loading ? "Overdue invoices" : `${OVERDUE.count} invoices overdue, ${cents(OVERDUE.total)}`}
-      source={empty || loading ? undefined : `Oldest first · ${OVERDUE_INVOICES.length} of ${OVERDUE.count} · Stripe, synced ${SYNCED_AT}`}
+      source={empty || loading ? undefined : `${OVERDUE_INVOICES.length} of ${OVERDUE.count} · Stripe`}
       askLabel={loading ? undefined : "Ask"}
       onAsk={loading ? undefined : () => ask("Overdue invoices")}
-      actions={empty || loading ? undefined : [{ label: narrow ? `View all ${OVERDUE.count}` : `View all ${OVERDUE.count} invoices`, appearance: "outline", mode: "neutral" }]}
+      actions={empty || loading ? undefined : [{ label: `View all ${OVERDUE.count} invoices`, appearance: "outline", mode: "neutral" }]}
     >
       <Table
         aria-label="Overdue invoices, oldest first"
@@ -542,33 +627,30 @@ export function DashboardPattern({
         rowActions={(row) => [
           { label: "Send reminder", onClick: () => undefined },
           { label: "Open invoice", onClick: () => undefined },
-          { label: `Ask about ${String(row.invoice)}`, onClick: () => ask(String(row.invoice)) },
+          { label: `Ask about ${String(row.invoiceId)}`, onClick: () => ask(String(row.invoiceId)) },
         ]}
       />
     </Card>
   );
 
   /**
-   * Needs attention leads the source, so it is the first card on a phone. Wide (the shell's
-   * --grid-breakpoint-md and up), the grid places it beside the chart, under the KPIs, with the
-   * overdue invoices full width below.
+   * Source order is the visual order: KPIs, the chart full width, then the overdue invoices beside
+   * Needs attention (layout-split--primary, invoices wider). Narrow, one column in the same order.
    */
   const overview = (
     <AtWidth>
       {(narrow) => (
-        <div
-          className={[
-            "dashboard-pattern__body",
-            "dashboard-pattern__home",
-            narrow ? "" : rail ? "dashboard-pattern__home--rail" : "dashboard-pattern__home--wide",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {rail ? <div className="dashboard-pattern__area-rail">{needsAttention(narrow)}</div> : null}
-          <div className="dashboard-pattern__area-kpis">{kpis(narrow)}</div>
-          <div className="dashboard-pattern__area-table">{overdueCard(narrow)}</div>
-          <div className="dashboard-pattern__area-chart">{chartCard(narrow)}</div>
+        <div className="dashboard-pattern__body">
+          {kpis(narrow)}
+          {chartCard(narrow)}
+          {rail ? (
+            <div className="layout-split--primary">
+              {overdueCard(narrow)}
+              {needsAttention(narrow)}
+            </div>
+          ) : (
+            overdueCard(narrow)
+          )}
         </div>
       )}
     </AtWidth>
@@ -735,18 +817,8 @@ export function DashboardPattern({
         <div className="layout-header">
           <PageHeader
             title="Billing"
-            subtitle={`November 2026 · synced from Stripe at ${SYNCED_AT}`}
-            actions={
-              <>
-                <Button appearance="outline" mode="neutral" size="md" iconStart="Download">
-                  Export
-                </Button>
-                <Button appearance="solid" mode="primary" size="md" iconStart="Plus">
-                  New invoice
-                </Button>
-                <PagePanelToggle />
-              </>
-            }
+            subtitle={`November 2026 · Stripe, synced ${SYNCED_AT}`}
+            actions={<HeaderActions />}
           />
         </div>
         <div className="layout-content">
@@ -760,6 +832,7 @@ export function DashboardPattern({
               { id: "revenue", label: "Revenue", content: revenue },
             ]}
           />
+          <BottomActions />
         </div>
       </main>
     </AppShellPattern>

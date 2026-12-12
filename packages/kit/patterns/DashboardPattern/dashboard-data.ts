@@ -5,6 +5,7 @@
  */
 import type { ChatMessage } from "../../ui/Chat";
 import type { BadgeTone } from "../../ui/Badge";
+import type { LineChartAnnotation } from "../../ui/LineChart";
 import type { ListViewItem } from "../../ui/ListView";
 
 export type DashboardPeriod = "30d" | "3m" | "12m";
@@ -56,7 +57,7 @@ type Span = { prev: number; start: number; end: number };
 
 const SPANS: Record<DashboardPeriod, { mrr: Span; subscribers: Span; churn: Span }> = {
   "30d": { mrr: { prev: 384100, start: 398200, end: 412600 }, subscribers: { prev: 3371, start: 3412, end: 3486 }, churn: { prev: 2.6, start: 2.4, end: 2.1 } },
-  "3m": { mrr: { prev: 338200, start: 371900, end: 412600 }, subscribers: { prev: 3190, start: 3298, end: 3486 }, churn: { prev: 2.9, start: 2.6, end: 2.1 } },
+  "3m": { mrr: { prev: 338200, start: 372000, end: 412600 }, subscribers: { prev: 3190, start: 3298, end: 3486 }, churn: { prev: 2.9, start: 2.6, end: 2.1 } },
   "12m": { mrr: { prev: 214900, start: 286400, end: 412600 }, subscribers: { prev: 2410, start: 2905, end: 3486 }, churn: { prev: 3.4, start: 3.0, end: 2.1 } },
 };
 
@@ -231,6 +232,64 @@ export function metricsFor(period: DashboardPeriod, granularity: DashboardGranul
   ];
 }
 
+/** The icon on each demo KPI tile. Decorative: the label names the metric. */
+export const METRIC_ICONS: Record<DashboardMetricId, string> = {
+  mrr: "RefreshCw",
+  collected: "CircleCheck",
+  overdue: "Clock",
+  failed: "CreditCard",
+};
+
+/** A demo event pinned on the MRR chart: the Pro price change and what it added. */
+const PRICE_CHANGE = { label: "Oct 16", name: "Pro price change", added: 9200 };
+
+/** A label `steps` buckets after today, e.g. "Dec 11" three weeks on, or "December" a month on. */
+function labelAfter(steps: number, granularity: DashboardGranularity): string {
+  const d = new Date(END);
+  if (granularity === "monthly") {
+    d.setUTCMonth(d.getUTCMonth() + steps);
+    return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()];
+  }
+  d.setUTCDate(d.getUTCDate() + steps * (granularity === "weekly" ? 7 : 1));
+  return dayLabel(d);
+}
+
+export interface ChartNotes {
+  /** Pins on the chart (wide only). */
+  annotations: LineChartAnnotation[];
+  /** What drove the change and when the line reaches its reference, under the finding. */
+  why: string;
+  /** The first sentence of why, for a phone. */
+  whyShort: string;
+}
+
+/**
+ * The demo chart's notes for the picked metric: the price change pin when its week is on the axis,
+ * and the pace to the target from the last four buckets. MRR only; other metrics get none.
+ */
+export function chartNotesFor(metric: DashboardMetric, period: DashboardPeriod, granularity: DashboardGranularity): ChartNotes | undefined {
+  if (metric.id !== "mrr") return undefined;
+  const labels = labelsFor(period, granularity);
+  const values = metric.series.current;
+  const index = labels.indexOf(PRICE_CHANGE.label);
+  const annotations: LineChartAnnotation[] =
+    index > 0 ? [{ index, label: PRICE_CHANGE.name, value: signed(money(PRICE_CHANGE.added), PRICE_CHANGE.added) }] : [];
+  const sentences: string[] = [];
+  if (index > 0) sentences.push(`The ${PRICE_CHANGE.name} on ${PRICE_CHANGE.label} added ${money(PRICE_CHANGE.added)} of it.`);
+  const latest = last(values);
+  const back = Math.min(4, values.length - 1);
+  const slope = back > 0 ? (latest - values[values.length - 1 - back]) / back : 0;
+  const gap = metric.reference.value - latest;
+  const target = money(metric.reference.value);
+  if (gap <= 0) sentences.push(`MRR is past the ${target} target.`);
+  else if (slope > 0) {
+    const when = labelAfter(Math.ceil(gap / slope), granularity);
+    sentences.push(`At this pace MRR reaches ${target} ${granularity === "weekly" ? `in the week of ${when}` : granularity === "monthly" ? `in ${when}` : `by ${when}`}.`);
+  }
+  if (!sentences.length) return annotations.length ? { annotations, why: "", whyShort: "" } : undefined;
+  return { annotations, why: sentences.join(" "), whyShort: sentences[0] };
+}
+
 export const MOVEMENT_KEYS = [
   { key: "new", label: "New" },
   { key: "expansion", label: "Expansion" },
@@ -356,15 +415,14 @@ export const NEEDS_ATTENTION: ListViewItem[] = [
   { id: "e2", primary: "Quarry Coffee", secondary: "Expires Dec 4", icon: "Clock", value: cents(260), group: "expiring" },
 ];
 
-export const NEEDS_ATTENTION_GROUPS = [
-  { id: "failed", label: "Failed payments · 3" },
-  { id: "expiring", label: "Cards expiring · 2" },
-];
+const groupTotal = (group: string) =>
+  NEEDS_ATTENTION.filter((item) => item.group === group).reduce((total, item) => total + Number(String(item.value).replace(/[^\d.]/g, "")), 0);
+const groupCount = (group: string) => NEEDS_ATTENTION.filter((item) => item.group === group).length;
 
-/** On a phone the expiring cards fold into one row; failed payments stay as rows because each needs a decision. */
-export const NEEDS_ATTENTION_FOLDED: ListViewItem[] = [
-  ...NEEDS_ATTENTION.filter((item) => item.group === "failed").map((item) => ({ ...item, group: undefined })),
-  { id: "expiring", primary: "2 cards expiring", secondary: "Marlow Dental, Quarry Coffee", icon: "Clock", value: cents(1450 + 260) },
+/** Group headers with their count and total, e.g. "Failed payments · 3 · $1,670". */
+export const NEEDS_ATTENTION_GROUPS = [
+  { id: "failed", label: `Failed payments · ${groupCount("failed")} · ${moneyFull(groupTotal("failed"))}` },
+  { id: "expiring", label: `Cards expiring · ${groupCount("expiring")} · ${moneyFull(groupTotal("expiring"))}` },
 ];
 
 /** Work panel: what changed since Monday, newest first. */

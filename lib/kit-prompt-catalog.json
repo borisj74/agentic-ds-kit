@@ -17235,7 +17235,7 @@
         "Do not colour chart series by status; losses in MRR movements are negative values, not red bars",
         "Do not put more than five tiles in the KPI strip",
         "Do not add a second solid primary Button; card actions are outline",
-        "Do not reorder the rail with CSS order or a second copy; it leads the source and the grid places it",
+        "Do not reorder cards with CSS order or a second copy; source order is the visual order",
         "Do not open a Modal for Ask; use the work panel (a right Drawer when narrow)"
       ],
       "must": [
@@ -17251,7 +17251,7 @@
         "metrics": {
           "type": "array",
           "required": false,
-          "note": "DashboardMetric[]: { id, label, value, delta, deltaTone, sparkline, series: { current, previous }, reference: { value, label, highlight }, format, question }. Default: the demo KPIs for period and granularity (MRR, Collected in November, Overdue · 14 invoices, Failed payments · 3). The tiles show label, value and delta (the arrow follows the delta's sign) with what it compares to; sparkline is not drawn here. The chart card's title is built from the last point and reference (e.g. MRR is $7.4k below the $420k target), so name the reference with one word first: Target, Goal or Limit. An empty array is the no-data state: every card shows kit Empty."
+          "note": "DashboardMetric[]: { id, label, value, delta, deltaTone, sparkline, series: { current, previous }, reference: { value, label, highlight }, format, question }. Default: the demo KPIs for period and granularity (MRR, Collected in November, Overdue · 14 invoices, Failed payments · 3). The tiles show an icon (demo ids), label, value and delta as a soft Better / Worse badge (the arrow follows the delta's sign, the judgement its tone) with what it compares to, and Charted on the picked tile; sparkline is not drawn here. The chart's finding is built from the change over the chart and the reference (e.g. Up $40.6k since August, $7.4k short of target), so name the reference with one word first: Target, Goal or Limit. An empty array is the no-data state: every card shows kit Empty."
         },
         "selectedMetric": {
           "type": "string",
@@ -17291,7 +17291,7 @@
         "rail": {
           "type": "boolean",
           "default": true,
-          "note": "Needs attention (failed payments, expiring cards) as a kit ListView in a Card. It leads the source order: the first card on a phone, and from the shell's --grid-breakpoint-md the grid places it beside the chart, under the KPIs, with the overdue invoices full width below. false: the chart runs full width."
+          "note": "Needs attention (failed payments, expiring cards) as a kit ListView in a Card, after the overdue invoices in the source. Wide, the two share a layout-split--primary row under the chart (invoices wider); on a phone it follows the invoices. false: the invoices run full width."
         },
         "loading": {
           "type": "boolean",
