@@ -319,16 +319,19 @@
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: var(--sidenav-item-padding, var(--space-inset-sm));
+  /* 32px rows: the block padding gives back what the 20px label line adds over the 16px icon,
+     so a row is as tall as the closed-rail chip (padding x 2 + icon). */
+  padding-block: calc(var(--sidenav-item-padding, var(--space-inset-sm)) - (var(--type-line-ui-sm) - var(--space-inset-lg)) / 2);
+  padding-inline: var(--sidenav-item-padding, var(--space-inset-sm));
   appearance: none;
   border: 0;
   border-radius: var(--sidenav-item-radius, var(--radius-control-md));
   background: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--type-size-body);
+  font-size: var(--type-size-ui-sm);
   font-weight: var(--type-weight-body);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-sm);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -501,6 +504,27 @@
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-caption);
   line-height: 1;
+}
+
+/* A count is plain: 12px mono digits, end-aligned in a fixed slot so counts line up down the nav. */
+.rowCount {
+  min-width: var(--space-6);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-ui-xs);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.itemActive .rowCount {
+  color: var(--sidenav-item-active-text, var(--text-primary));
+}
+
+.itemDisabled .rowCount,
+.item:disabled .rowCount {
+  color: var(--text-disabled);
 }
 
 .itemActive .badge {

@@ -1,5 +1,5 @@
 /* Shared by DropdownMenu and Command: one chip per key, Geist Mono 12/16, 20px high.
-   Same flat look and corner as kit Kbd (thin border, --radius-sm); smaller and quieter so it fits a 20px menu row. */
+   Same chip as kit Kbd and Tag (faint border, --radius-sm, --surface-muted); 20px so it fits a menu row. */
 .keys {
   display: inline-flex;
   flex-shrink: 0;
@@ -22,8 +22,8 @@
   padding: 0 var(--space-1);
   margin: 0;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-control-sm);
-  background-color: var(--surface-card);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-body);

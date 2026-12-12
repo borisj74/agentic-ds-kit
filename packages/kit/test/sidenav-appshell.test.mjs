@@ -1,5 +1,5 @@
 /**
- * Sidebar and AppShell nav redesign: SideNav rows render digit badges as Count, parents take no
+ * Sidebar and AppShell nav redesign: SideNav rows (32px, 14px labels) render digit badges as a plain mono count, parents take no
  * page-active fill, controlled expanded, arrow keys through visible rows, the closed-rail flyout
  * (Escape, Left, outside press, pick), and the app-shell skip link, notifications Count and no dot.
  * Runs against the built kit (dist); `npm test` builds first.
@@ -144,22 +144,29 @@ const byText = (root, text) =>
   Array.from(root.querySelectorAll("a, button")).find((node) => node.textContent.includes(text));
 
 describe("SideNav rows", { skip }, () => {
-  test("digit badges render as a kit Count, words keep the pill", async () => {
+  test("digit badges render as a plain mono count, words keep the pill", async () => {
     const view = await render(
       h(Nav, {
         items: [notify(), h(kit.SideNavItem, { key: "beta", label: "Reports", href: "/r", badge: "Beta" })],
       }),
     );
-    const isCount = (node) => /_count_/.test(node.className);
+    const isKitCount = (node) => /_count_/.test(node.className);
+    const isRowCount = (node) => /_rowCount_/.test(node.className);
     const row = byText(view.container, "Notifications");
-    const count = Array.from(row.querySelectorAll("span")).find(isCount);
-    assert.ok(count, "Notifications row has a Count");
-    assert.match(count.className, /_neutral_/);
-    assert.match(count.className, /_subtle_/);
-    assert.match(count.textContent, /3/);
+    const count = Array.from(row.querySelectorAll("span")).find(isRowCount);
+    assert.ok(count, "Notifications row has a plain count");
+    assert.equal(count.textContent, "3");
+    assert.equal(Array.from(row.querySelectorAll("span")).some(isKitCount), false, "the count is not a kit Count pill");
     const reports = byText(view.container, "Reports");
-    assert.equal(Array.from(reports.querySelectorAll("span")).some(isCount), false, "words are not a Count");
+    assert.equal(Array.from(reports.querySelectorAll("span")).some(isRowCount), false, "words are not a count");
     assert.match(reports.textContent, /Beta/);
+    await view.unmount();
+  });
+
+  test("counts above 99 read 99+", async () => {
+    const view = await render(h(Nav, { items: [h(kit.SideNavItem, { key: "many", label: "Inbox", icon: "Mail", badge: "140", onClick() {} })] }));
+    const row = byText(view.container, "Inbox");
+    assert.equal(Array.from(row.querySelectorAll("span")).find((node) => /_rowCount_/.test(node.className))?.textContent, "99+");
     await view.unmount();
   });
 
@@ -319,6 +326,20 @@ describe("SideNav closed-rail flyout", { skip }, () => {
 describe("SideNav rail-subnav styles", () => {
   const css = readFile(new URL("../ui/SideNav/SideNav.module.css", import.meta.url), "utf8");
 
+  test("rows are 32px with 14px labels: block padding gives back the label line over the icon", () => {
+    const block = css.slice(css.indexOf(".item {"), css.indexOf("}", css.indexOf(".item {")));
+    assert.match(block, /font-size: var\(--type-size-ui-sm\)/);
+    assert.match(block, /line-height: var\(--type-line-ui-sm\)/);
+    assert.match(block, /padding-block: calc\(var\(--sidenav-item-padding, var\(--space-inset-sm\)\) - \(var\(--type-line-ui-sm\) - var\(--space-inset-lg\)\) \/ 2\)/);
+  });
+
+  test("the row count is 12px mono text, not a pill", () => {
+    const block = css.slice(css.indexOf(".rowCount {"), css.indexOf("}", css.indexOf(".rowCount {")));
+    assert.match(block, /font-family: var\(--font-mono\)/);
+    assert.match(block, /font-size: var\(--type-size-ui-xs\)/);
+    assert.doesNotMatch(block, /border-radius|background/);
+  });
+
   test("the sub-nav column's start hairline uses border-faint (border-subtle is the canvas colour)", () => {
     const block = css.slice(css.indexOf(".subnav {"), css.indexOf("}", css.indexOf(".subnav {")));
     assert.match(block, /border-inline-start: var\(--border-divider\) solid var\(--border-faint\)/);
@@ -356,9 +377,33 @@ describe("app-shell pattern source", () => {
     assert.doesNotMatch(source, /\(\$\{count\}\)/);
   });
 
-  test("quick actions use the Search icon at md", () => {
-    assert.match(source, /size="md"\s+iconStart="Search"/);
+  test("quick actions use the Search icon at sm, as tall as a nav row", () => {
+    assert.match(source, /type="search"\s+size="sm"\s+iconStart="Search"/);
     assert.doesNotMatch(source, /iconStart="Zap"/);
+  });
+
+  test("the nav Drawer is a flush edge sheet with the workspace switcher as its header", () => {
+    const drawer = source.slice(source.indexOf("<Drawer\n                open={menuOpen}"));
+    assert.match(drawer, /side="left"\s+size="sm"\s+flushBelow="md"/);
+    assert.match(drawer, /header=\{navProps && workspace \? <WorkspaceSwitcher workspace=\{workspace\} \/> : undefined\}/);
+    assert.doesNotMatch(source, /inDrawer && workspace \?/, "the switcher is not repeated inside the Drawer's nav");
+  });
+
+  test("the narrow top bar shows a workspace logo element bare, via the AppHeader logo slot", () => {
+    assert.match(source, /isValidElement\(workspace\.mark\) \? workspace\.mark : undefined/);
+    assert.match(source, /mark=\{mark \|\| undefined\} markIcon=\{markIcon\} logo=\{logo\}/);
+  });
+
+  test("inset: one radius family; the page card takes radius-surface-md, and narrow drops the frame", () => {
+    assert.match(css, /\.layout-shell--inset\.app-shell-pattern--inset > \.layout-app > :last-child \{\s+border-radius: var\(--radius-surface-md\);/);
+    const narrow = css.slice(css.indexOf("@media (width < 64rem) {"));
+    assert.match(narrow, /\.layout-shell--inset\.app-shell-pattern--inset \{\s+padding: 0;/);
+  });
+
+  test("the active row is the one accent: SideNav's active cssVars take the brand tokens", () => {
+    assert.match(css, /--sidenav-item-active-background: var\(--surface-brand-subtle\);/);
+    assert.match(css, /--sidenav-item-active-text: var\(--text-brand\);/);
+    assert.match(css, /--sidenav-item-active-icon: var\(--icon-brand\);/);
   });
   test("the account menu is one kit DropdownMenu: avatar trigger on the rail, account card when open", () => {
     assert.match(source, /triggerStyle=\{rail \? "avatar" : "account"\}/);

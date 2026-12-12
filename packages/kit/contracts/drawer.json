@@ -57,7 +57,7 @@
         "top"
       ],
       "default": "right",
-      "note": "Floating sheet with radius-surface-lg. Right/left inset from top, bottom, and the opening edge. Bottom is centered. Top insets from top, left, and right. Not a flush full-bleed bar. Below 480px (30rem) left and right open as the bottom sheet (full width inside the 16px inset, no handle, no swipe)."
+      "note": "Floating sheet with radius-surface-lg. Right/left inset from top, bottom, and the opening edge. Bottom is centered. Top insets from top, left, and right. Not a flush full-bleed bar (flushBelow opts into a flush edge sheet on narrow screens). Below 480px (30rem) left and right open as the bottom sheet (full width inside the 16px inset, no handle, no swipe)."
     },
     "size": {
       "type": "enum",
@@ -77,6 +77,20 @@
       ],
       "required": false,
       "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer fills the screen (no inset, radius or border) instead of becoming the bottom sheet. For a dense panel such as a mapping table. Default: off."
+    },
+    "flushBelow": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "required": false,
+      "note": "Opt-in. Below --grid-breakpoint-sm (40rem) or -md (64rem) a left or right Drawer sits flush against its edge at full height: its size width, no inset, radius-surface-md on the open side's corners only, a hairline on that side, and a tight body (space-2 padding, so a nav's rows sit near the edge), instead of becoming the bottom sheet. For a nav Drawer (app-shell uses sm size with md). fullScreenBelow wins when both apply. Default: off."
+    },
+    "header": {
+      "type": "slot",
+      "required": false,
+      "note": "Opt-in. A node shown in the header in place of the title, beside Close, e.g. a workspace switcher so a nav Drawer does not repeat the brand above it. title stays the dialog's accessible name as a visually hidden h2. The header is then one row as tall as AppHeader (56px) with a border-faint hairline under it; eyebrow and tone still show above. Default: none (the title shows)."
     },
     "showClose": {
       "type": "boolean",
@@ -128,7 +142,9 @@
     "type.size.uiLg",
     "type.tracking.heading",
     "text.secondary",
-    "icon.secondary"
+    "icon.secondary",
+    "radius.surfaceMd",
+    "border.widthThin"
   ],
   "a11y": {
     "element": "dialog",

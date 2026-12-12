@@ -38,6 +38,18 @@ export interface DrawerProps extends Omit<ComponentPropsWithoutRef<"div">, Drawe
    * instead of turning into the bottom sheet. For a dense panel such as a mapping table. Default: off.
    */
   fullScreenBelow?: DrawerFullScreenBelow;
+  /**
+   * Opt-in: below this grid breakpoint a left or right Drawer sits flush against its edge at full height
+   * (its size width, no inset, radius-surface-md on the open side's corners only, a hairline on that side, a space-2 body padding)
+   * instead of turning into the bottom sheet. For a nav Drawer. fullScreenBelow wins when both apply. Default: off.
+   */
+  flushBelow?: DrawerFullScreenBelow;
+  /**
+   * Opt-in: a node shown in the header in place of the title, beside Close (e.g. a workspace switcher, so a nav
+   * Drawer does not repeat the brand above it). title stays the dialog's accessible name (a visually hidden h2).
+   * The header is then one 56px row with a hairline under it; eyebrow and tone still show above it. Default: none.
+   */
+  header?: ReactNode;
   showClose?: boolean;
   onClose: () => void;
   children: ReactNode;

@@ -26,7 +26,7 @@
         "md"
       ],
       "default": "md",
-      "note": "md 24px (space-6), strong border, primary text: shortcuts beside actions. sm 20px (space-5), border-faint, radius-sm, muted text: inline hints in compact UI. Both mono 12px."
+      "note": "md 24px (space-6), primary text: shortcuts beside actions. sm 20px (space-5), secondary text: inline hints in compact UI. Both mono 12px, with Tag's chip: border-faint, radius-sm (4px), surface-muted fill."
     }
   },
   "passthrough": {
@@ -37,9 +37,9 @@
   },
   "tokens": [
     "surface.muted",
-    "border.strong",
+    "border.faint",
     "border.width.thin",
-    "radius.controlSm",
+    "radius.sm",
     "text.primary",
     "font.mono",
     "type.size.caption",
@@ -47,8 +47,6 @@
     "space.6",
     "space.inset.xs",
     "space.5",
-    "border.faint",
-    "radius.sm",
     "text.secondary"
   ],
   "a11y": {
