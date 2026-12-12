@@ -1,0 +1,8 @@
+/* Demo only: the block centred on the preview page, top to bottom. It fills the frame's height
+   inside the frame's var(--space-6) inset, and the heading and rows sit in the middle. */
+.centred {
+  box-sizing: border-box;
+  min-height: calc(100vh - 2 * var(--space-6));
+  min-height: calc(100dvh - 2 * var(--space-6));
+  align-content: center;
+}
