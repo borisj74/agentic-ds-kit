@@ -29,6 +29,8 @@ let React;
 let renderToStaticMarkup;
 let FailureClusters;
 let Button;
+let LineChart;
+let KitLabelsProvider;
 
 before(async () => {
   logic = await import("../dist/ui/FailureClusters/failureClusters.logic.js");
@@ -36,6 +38,8 @@ before(async () => {
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ FailureClusters } = await import("../dist/ui/FailureClusters/FailureClusters.js"));
   ({ Button } = await import("../dist/ui/Button/Button.js"));
+  ({ LineChart } = await import("../dist/ui/LineChart/LineChart.js"));
+  ({ KitLabelsProvider } = await import("../dist/ui/shared/labels.js"));
 });
 
 function render(props) {
@@ -72,10 +76,27 @@ const solidPrimaries = (html) => (html.match(/_solid_\w+ _primary_/g) ?? []).len
 const handlers = { onMarkKnown() {}, onMute() {}, onOpenIssue() {} };
 
 describe("FailureClusters logic", () => {
-  test("largest first; filters by status and agent", () => {
+  test("triage order; filters by status and agent", () => {
     assert.deepEqual(logic.sortClusters(clusters).map((c) => c.id), ["big", "back", "small"]);
+    assert.deepEqual(logic.filterClusters(clusters).map((c) => c.id), ["back", "big", "small"], "Regressed, then New, then Known");
     assert.deepEqual(logic.filterClusters(clusters, { status: "regressed" }).map((c) => c.id), ["back"]);
     assert.deepEqual(logic.filterClusters(clusters, { agent: "Support agent" }).map((c) => c.id), ["big"]);
+  });
+
+  test("groups: Needs a look, Known, Fixed, with run totals; empty groups left out", () => {
+    const more = [...clusters, { ...clusters[1], id: "big2", count: 50 }, { ...clusters[0], id: "done", status: "fixed", count: 3 }];
+    const groups = logic.groupClusters(more);
+    assert.deepEqual(groups.map((g) => g.group), ["attention", "known", "fixed"]);
+    assert.deepEqual(groups[0].clusters.map((c) => c.id), ["back", "big2", "big"], "Regressed first, then New largest first");
+    assert.deepEqual(groups.map((g) => g.total), [111, 6, 3]);
+    assert.deepEqual(logic.groupClusters(clusters).map((g) => g.group), ["attention", "known"]);
+  });
+
+  test("error first line and chart reading", () => {
+    assert.equal(logic.errorLine(["401 Unauthorized", "invalid_grant"]), "401 Unauthorized");
+    assert.equal(logic.errorLine("TimeoutError\nat fetch"), "TimeoutError");
+    assert.deepEqual(logic.chartRead([0, 0, 1, 2, 4, 6, 11, 18]), { last: 18, average: 5, ratio: 18 / 5.25 });
+    assert.deepEqual(logic.chartRead([]), { last: 0, average: 0, ratio: 0 });
   });
 
   test("trend in words", () => {
@@ -83,32 +104,69 @@ describe("FailureClusters logic", () => {
     assert.deepEqual(logic.trendWords([0, 9]), { direction: "new", text: "New this period" });
     assert.deepEqual(logic.trendWords([10, 6]), { direction: "down", text: "4 fewer than the previous period" });
     assert.deepEqual(logic.trendWords([10, 10]), { direction: "flat", text: "Same as the previous period" });
-    assert.equal(logic.listWords(["Billing agent", "Support agent", "Email agent"]), "Billing agent, Support agent and Email agent");
     assert.deepEqual(logic.trendWords([1, 0]), { direction: "down", text: "None this period" });
   });
 });
 
 describe("FailureClusters render", () => {
-  test("a labelled section with a listbox, largest first, statuses and trends in words", () => {
+  test("a labelled section with a grouped listbox in triage order, statuses and trends in words", () => {
     const html = render({ ...handlers, filters: { time: "Last 24 hours" } });
     assert.match(html, /<section[^>]*aria-labelledby="[^"]+"[^>]*>.*<h2[^>]*>Failures<\/h2>/s);
-    assert.ok(html.includes("67 failed runs in 3 causes · last 24 hours"));
+    assert.ok(html.includes("67 failed runs in 3 causes · 2 need a look · last 24 hours"));
     assert.match(html, /role="listbox"/);
+    assert.match(html, /role="group" aria-label="Needs a look, 61 failed runs"/);
+    assert.match(html, /role="group" aria-label="Known, 6 failed runs"/);
     assert.match(html, /role="option" aria-selected="true" tabindex="0"/);
-    for (const text of ["New", "Regressed", "Known", "12 more than the previous period", "New this period", "42 failed runs", "Filter failures"]) {
+    for (const text of ["New", "Regressed", "Known", "12 more than the previous period", "Back this period", "42 failed runs", "Filter failures", "429 Too Many Requests"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.ok(html.indexOf("Stripe 429 rate limit") < html.indexOf("SMTP 550"), "largest first");
+    const order = ["Sheets token expired", "Stripe 429 rate limit", "SMTP 550"].map((t) => html.indexOf(t));
+    assert.deepEqual([...order].sort((x, y) => x - y), order, "Regressed, then New, then Known");
   });
 
-  test("the selected cluster shows seen times, chart, sample call, runs and no solid primary", () => {
+  test("the selected cluster reads like a ticket: facts, sample call, chart, actions, then the runs Card", () => {
     const html = render(handlers);
-    for (const text of ["First seen 06:12", "Last seen 4 min ago", "Failures over time", "Sample failing call", "stripe.refunds.create", "429 Too Many Requests", "Recent runs", "run_1", "Open issue", "Mark known", "Mute 24h"]) {
+    for (const text of ["First seen", "06:12", "Last seen", "4 min ago", "Failed runs", "Agents", "Failures over time", "Sample failing call", "stripe.refunds.create", "Recent runs", "1 most recent failed run for Stripe 429 rate limit", "run_1", "Open issue", "Mark known", "Mute 24h"]) {
       assert.ok(html.includes(text), text);
     }
+    assert.match(html, /<dl[^>]*>.*<dt[^>]*>Failed runs<\/dt>/s, "facts are a dl");
     assert.equal(solidPrimaries(html), 0, "Open issue is outline neutral: the page keeps its own one primary");
-    assert.ok(html.includes("Billing agent and Support agent"), "agents are named as text");
-    assert.ok(html.indexOf("Recent runs") < html.indexOf("Open issue"), "actions follow the evidence");
+    assert.ok(html.includes("Billing agent, Support agent"), "agents are named as text");
+    assert.ok(html.indexOf("Sample failing call") < html.indexOf("Failures over time"), "the failing call comes before the chart");
+    assert.ok(html.indexOf("Failures over time") < html.indexOf("Open issue"), "actions follow the evidence");
+    const detailEnd = html.indexOf("</section>", html.indexOf("Open issue"));
+    assert.ok(detailEnd < html.indexOf("Recent runs"), "Recent runs sit outside the detail, under both columns");
+    assert.ok(!/<caption/.test(html), "no repeated caption under the runs table");
+  });
+
+  test("fixedAt, issue and previousTrend show when given", () => {
+    const withData = [
+      { ...clusters[2], fixedAt: "Thu" },
+      { ...clusters[0], issue: { key: "OPS-198", href: "#OPS-198" } },
+      { ...clusters[1], previousTrend: [3, 4, 5], trendLabels: ["15:00", "18:00", "21:00"] },
+    ];
+    const html = render({ clusters: withData, filters: { time: "Last 24 hours" } });
+    assert.ok(html.includes("Fixed Thu, back this period"));
+    assert.ok(html.includes("Same as the previous period · OPS-198"));
+    assert.ok(html.includes("Previous 24 hours"), "dashed comparison series is labelled from the time filter");
+    assert.ok(html.includes("18 since 21:00, over 2 times the average"));
+    const node = tree({ clusters: withData });
+    const chart = findAll(node, LineChart)[0];
+    assert.equal(chart.props.series[1].dashed, true);
+    assert.equal(chart.props.highlightLast, true);
+    assert.deepEqual(chart.props.referenceLine, { value: 9, label: "Average 9", highlight: "above" });
+  });
+
+  test("built-in words come from KitLabelsProvider", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        KitLabelsProvider,
+        { labels: { failureGroup: (g) => (g === "attention" ? "À regarder" : "Connu"), failureRecentRuns: "Exécutions récentes" } },
+        React.createElement(FailureClusters, { clusters }),
+      ),
+    );
+    assert.ok(html.includes("À regarder"));
+    assert.ok(html.includes("Exécutions récentes"));
   });
 
   test("filtered to nothing shows Empty", () => {

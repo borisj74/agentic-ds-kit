@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { BellOff, CircleDot, Minus, Sparkles, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { BellOff, CircleDot, History, Minus, Sparkles, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { Card } from "../Card";
 import { CardFooter } from "../Card/CardFooter";
 import { Empty } from "../Empty";
 import { FilterBar } from "../FilterBar";
@@ -16,7 +17,20 @@ import { Table } from "../Table";
 import { ToolCallCard } from "../ToolCallCard";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { STATUSES, STATUS_LABEL, agentNames, filterClusters, listWords, plural, trendWords, type TrendDirection } from "./failureClusters.logic";
+import { useKitLabels, type KitLabels } from "../shared/labels";
+import {
+  STATUSES,
+  STATUS_LABEL,
+  agentNames,
+  chartRead,
+  errorLine,
+  filterClusters,
+  groupClusters,
+  plural,
+  sortClusters,
+  trendWords,
+  type TrendDirection,
+} from "./failureClusters.logic";
 import type { FailureCluster, FailureClusterStatus, FailureClustersProps, FailureFilters } from "./FailureClusters.types";
 import styles from "./FailureClusters.module.css";
 
@@ -27,6 +41,7 @@ export type {
   FailureAgent,
   FailureRun,
   FailureSample,
+  FailureIssue,
   FailureFilters,
 } from "./FailureClusters.types";
 
@@ -43,8 +58,10 @@ const ANY = "__any";
 type FilterKey = keyof FailureFilters;
 
 /**
- * Block: failed runs across many agents, grouped by likely cause, so ops can fix causes rather
- * than single runs. The selected cluster shows its trend, a sample failing call and recent runs.
+ * Block: failed runs across many agents, grouped by likely cause and by what needs a person
+ * (Needs a look, Known, Fixed), so ops fixes causes rather than single runs. The opened cause reads
+ * like a ticket: its facts, the failing call, then the chart against the previous period. Recent
+ * runs for it sit in a Card under the list and the detail.
  */
 export function FailureClusters({
   clusters,
@@ -61,17 +78,20 @@ export function FailureClusters({
   ref,
   ...rest
 }: FailureClustersProps) {
+  const labels = useKitLabels();
   const base = useId();
   const titleId = `${base}-title`;
   const detailTitleId = `${base}-detail`;
   const [innerFilters, setInnerFilters] = useState<FailureFilters>({});
   const [innerSelected, setInnerSelected] = useState<string | null>(null);
   const [openFilter, setOpenFilter] = useState<FilterKey | undefined>();
-  const optionRefs = useRef(new Map<string, HTMLLIElement | null>());
+  const optionRefs = useRef(new Map<string, HTMLDivElement | null>());
   const filters = filtersProp ?? innerFilters;
   const shown = filterClusters(clusters, filters);
+  const groups = groupClusters(shown);
   const wanted = selectedProp === undefined ? innerSelected : selectedProp;
-  const selected = shown.find((c) => c.id === wanted) ?? shown[0] ?? null;
+  // Default selection stays the largest cause; the list itself is in triage order.
+  const selected = shown.find((c) => c.id === wanted) ?? sortClusters(shown)[0] ?? null;
 
   function setFilters(next: FailureFilters) {
     if (filtersProp === undefined) setInnerFilters(next);
@@ -84,7 +104,7 @@ export function FailureClusters({
     if (focus) optionRefs.current.get(id)?.focus();
   }
 
-  function handleListKey(event: KeyboardEvent<HTMLUListElement>) {
+  function handleListKey(event: KeyboardEvent<HTMLDivElement>) {
     if (!selected) return;
     const index = shown.findIndex((c) => c.id === selected.id);
     let next = -1;
@@ -105,6 +125,14 @@ export function FailureClusters({
   const filterKeys: FilterKey[] = ["time", "agent", "status"];
   const valueLabel = (key: FilterKey) => (key === "status" && filters.status ? STATUS_LABEL[filters.status] : (filters[key] as string | undefined));
   const total = shown.reduce((sum, c) => sum + c.count, 0);
+  const needLook = groups.find((g) => g.group === "attention")?.clusters.length ?? 0;
+  const lead = [
+    `${plural(total, "failed run")} in ${plural(shown.length, "cause")}`,
+    needLook > 0 ? labels.failureNeedLook(needLook) : null,
+    filters.time ? `${filters.time.charAt(0).toLowerCase()}${filters.time.slice(1)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <section {...rest} {...nisthaAttr("failureclusters", rest)} ref={ref} className={cx(styles.root, className)} aria-labelledby={titleId}>
@@ -112,11 +140,7 @@ export function FailureClusters({
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
-        <p className={styles.lead}>
-          {shown.length > 0
-            ? `${plural(total, "failed run")} in ${plural(shown.length, "cause")}${filters.time ? ` · ${filters.time.charAt(0).toLowerCase()}${filters.time.slice(1)}` : ""}`
-            : "Nothing failed in this window."}
-        </p>
+        <p className={styles.lead}>{shown.length > 0 ? lead : "Nothing failed in this window."}</p>
       </header>
 
       <div className={cx("layout-split--secondary", styles.columns)}>
@@ -148,105 +172,191 @@ export function FailureClusters({
               setOpenFilter(undefined);
             }}
           />
-          
+
           {shown.length === 0 ? (
             <Empty icon="CircleCheck" title="No failures in this window" description="Try a longer window or clear the filters." outlined />
           ) : (
-            <ul
-              role="listbox"
-              aria-label={`Failure causes, largest first, ${shown.length}`}
-              className={styles.list}
-              onKeyDown={handleListKey}
-            >
-              {shown.map((cluster) => {
-                const isSelected = cluster.id === selected?.id;
-                const trend = trendWords(cluster.trend);
-                const TrendIcon = TREND_ICON[trend.direction];
+            <div role="listbox" aria-label={`Failure causes, ${shown.length}`} className={styles.list} onKeyDown={handleListKey}>
+              {groups.map((group) => {
+                const name = labels.failureGroup(group.group);
                 return (
-                  <li
-                    key={cluster.id}
-                    ref={(node) => {
-                      optionRefs.current.set(cluster.id, node);
-                    }}
-                    role="option"
-                    aria-selected={isSelected}
-                    tabIndex={isSelected ? 0 : -1}
-                    className={cx(styles.option, isSelected && styles.selected)}
-                    onClick={() => select(cluster.id)}
-                  >
-                    <span className={styles.optionTop}>
-                      <span className={styles.cause}>{cluster.title}</span>
-                      <NumberTransition className={styles.count} value={cluster.count} label={plural(cluster.count, "failed run")} />
-                    </span>
-                    <span className={styles.optionMeta}>
-                      <Badge tone={STATUS_TONE[cluster.status]} appearance="soft" size="sm">
-                        {STATUS_LABEL[cluster.status]}
-                      </Badge>
-                      <span className={styles.trend}>
-                        <TrendIcon size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                        {trend.text}
-                      </span>
-                    </span>
-                  </li>
+                  <div key={group.group} role="group" aria-label={`${name}, ${plural(group.total, "failed run")}`} className={styles.group}>
+                    <div className={styles.groupHead} aria-hidden="true">
+                      <span>{name}</span>
+                      <span className={styles.groupTotal}>{group.total}</span>
+                    </div>
+                    {group.clusters.map((cluster) => (
+                      <ClusterOption
+                        key={cluster.id}
+                        cluster={cluster}
+                        labels={labels}
+                        selected={cluster.id === selected?.id}
+                        optionRef={(node) => {
+                          optionRefs.current.set(cluster.id, node);
+                        }}
+                        onSelect={() => select(cluster.id)}
+                      />
+                    ))}
+                  </div>
                 );
               })}
-            </ul>
+            </div>
           )}
         </div>
 
-        {selected ? <ClusterDetail cluster={selected} titleId={detailTitleId} onMarkKnown={onMarkKnown} onMute={onMute} onOpenIssue={onOpenIssue} /> : null}
+        {selected ? (
+          <ClusterDetail
+            cluster={selected}
+            titleId={detailTitleId}
+            labels={labels}
+            time={filters.time}
+            onMarkKnown={onMarkKnown}
+            onMute={onMute}
+            onOpenIssue={onOpenIssue}
+          />
+        ) : null}
       </div>
+
+      {selected ? (
+        <Card
+          flush
+          className={styles.runs}
+          title={labels.failureRecentRuns}
+          description={labels.failureRecentRunsFor(selected.runs.length, selected.title)}
+        >
+          {/* The Card title names the table; no repeated caption under it. */}
+          <Table
+            columns={[
+              { key: "run", header: "Run" },
+              { key: "agent", header: "Agent" },
+              { key: "when", header: "When" },
+              { key: "step", header: "Step" },
+            ]}
+            rows={selected.runs.map((run) => ({
+              run: run.href ? (
+                <Link href={run.href} variant="inline">
+                  {run.label}
+                </Link>
+              ) : (
+                run.label
+              ),
+              agent: run.agent,
+              when: run.when,
+              step: run.step,
+            }))}
+            emptyLabel="No runs in this window"
+          />
+        </Card>
+      ) : null}
     </section>
+  );
+}
+
+function ClusterOption({
+  cluster,
+  labels,
+  selected,
+  optionRef,
+  onSelect,
+}: {
+  cluster: FailureCluster;
+  labels: KitLabels;
+  selected: boolean;
+  optionRef: (node: HTMLDivElement | null) => void;
+  onSelect: () => void;
+}) {
+  const regressed = cluster.status === "regressed";
+  const trend = trendWords(cluster.trend);
+  const TrendIcon = regressed ? History : TREND_ICON[trend.direction];
+  const words = regressed ? labels.failureBack(cluster.fixedAt) : trend.text;
+  return (
+    <div
+      ref={optionRef}
+      role="option"
+      aria-selected={selected}
+      tabIndex={selected ? 0 : -1}
+      className={cx(styles.option, selected && styles.selected)}
+      onClick={onSelect}
+    >
+      <span className={styles.optionTop}>
+        <span className={styles.cause}>{cluster.title}</span>
+        <NumberTransition className={styles.count} value={cluster.count} label={plural(cluster.count, "failed run")} />
+      </span>
+      <span className={styles.errorLine}>{errorLine(cluster.sample.error)}</span>
+      <span className={styles.optionMeta}>
+        <Badge tone={STATUS_TONE[cluster.status]} appearance="soft" size="sm">
+          {STATUS_LABEL[cluster.status]}
+        </Badge>
+        <span className={styles.trend}>
+          <TrendIcon size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          {cluster.issue ? `${words} · ${cluster.issue.key}` : words}
+        </span>
+      </span>
+    </div>
   );
 }
 
 function ClusterDetail({
   cluster,
   titleId,
+  labels,
+  time,
   onMarkKnown,
   onMute,
   onOpenIssue,
 }: {
   cluster: FailureCluster;
   titleId: string;
+  labels: KitLabels;
+  time?: string;
   onMarkKnown?: (id: string) => void;
   onMute?: (id: string) => void;
   onOpenIssue?: (id: string) => void;
 }) {
-  const labels = cluster.trendLabels ?? cluster.trend.map((_, i) => `Period ${i + 1}`);
+  const chartLabels = cluster.trendLabels ?? cluster.trend.map((_, i) => `Period ${i + 1}`);
+  const read = chartRead(cluster.trend);
+  const series: { label: string; data: number[]; dashed?: boolean }[] = [{ label: "Failed runs", data: cluster.trend }];
+  if (cluster.previousTrend?.length) series.push({ label: labels.failurePrevious(time), data: cluster.previousTrend, dashed: true });
+  const facts: { key: "runs" | "agents" | "firstSeen" | "lastSeen"; value: ReactNode }[] = [
+    {
+      key: "runs",
+      value: <NumberTransition className={styles.factMetric} value={cluster.count} label={plural(cluster.count, "failed run")} />,
+    },
+    { key: "agents", value: cluster.agents.map((a) => a.name).join(", ") },
+    { key: "firstSeen", value: cluster.firstSeen },
+    { key: "lastSeen", value: cluster.lastSeen },
+  ];
   return (
     <section className={styles.detail} aria-labelledby={titleId}>
       <header className={styles.detailHead}>
-        <div className={styles.detailHeading}>
+        <div className={styles.detailTitleRow}>
           <h3 id={titleId} className={styles.detailTitle}>
             {cluster.title}
           </h3>
-          <p className={styles.detailMeta}>
-            <Badge tone={STATUS_TONE[cluster.status]} appearance="soft" size="sm">
-              {STATUS_LABEL[cluster.status]}
-            </Badge>
-            <span>
-              <NumberTransition value={cluster.count} label={plural(cluster.count, "failed run")} />
-              <span aria-hidden="true">{cluster.count === 1 ? " failed run" : " failed runs"}</span>
-            </span>
-            <span>{listWords(cluster.agents.map((a) => a.name))}</span>
-            <span>First seen {cluster.firstSeen}</span>
-            <span>Last seen {cluster.lastSeen}</span>
-          </p>
-          {cluster.sample.summary ? <p className={styles.summary}>{cluster.sample.summary}</p> : null}
+          <Badge tone={STATUS_TONE[cluster.status]} appearance="soft" size="sm">
+            {STATUS_LABEL[cluster.status]}
+          </Badge>
+          {cluster.issue ? (
+            cluster.issue.href ? (
+              <Link href={cluster.issue.href} variant="inline" className={styles.issue}>
+                {cluster.issue.key}
+              </Link>
+            ) : (
+              <span className={styles.issue}>{cluster.issue.key}</span>
+            )
+          ) : null}
         </div>
+        {cluster.sample.summary ? <p className={styles.summary}>{cluster.sample.summary}</p> : null}
       </header>
 
-      <LineChart
-        title="Failures over time"
-        labels={labels}
-        series={[{ label: "Failed runs", data: cluster.trend }]}
-        variant="area"
-        height={160}
-        includeZero
-        showGrid={false}
-        tickInterval={Math.max(1, Math.ceil(labels.length / 4))}
-      />
+      <dl className={styles.facts}>
+        {facts.map((fact) => (
+          <div key={fact.key} className={styles.fact}>
+            <dt className={styles.factLabel}>{labels.failureFact(fact.key)}</dt>
+            <dd className={styles.factValue}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className={styles.block}>
         <h4 className={styles.sectionTitle}>Sample failing call</h4>
@@ -261,31 +371,18 @@ function ClusterDetail({
         />
       </div>
 
-      <div className={styles.block}>
-        <h4 className={styles.sectionTitle}>Recent runs</h4>
-        <Table
-          caption={`Recent failed runs for ${cluster.title}`}
-          columns={[
-            { key: "run", header: "Run" },
-            { key: "agent", header: "Agent" },
-            { key: "when", header: "When" },
-            { key: "step", header: "Step" },
-          ]}
-          rows={cluster.runs.map((run) => ({
-            run: run.href ? (
-              <Link href={run.href} variant="inline">
-                {run.label}
-              </Link>
-            ) : (
-              run.label
-            ),
-            agent: run.agent,
-            when: run.when,
-            step: run.step,
-          }))}
-          emptyLabel="No runs in this window"
-        />
-      </div>
+      <LineChart
+        title="Failures over time"
+        description={labels.failureChartRead(read.last, chartLabels[chartLabels.length - 1], read.ratio)}
+        labels={chartLabels}
+        series={series}
+        variant="area"
+        height={200}
+        includeZero
+        referenceLine={read.average > 0 ? { value: read.average, label: labels.failureAverage(read.average), highlight: "above" } : undefined}
+        highlightLast
+        tickInterval={Math.max(1, Math.ceil(chartLabels.length / 4))}
+      />
 
       {/* Actions come after the evidence, in reading and tab order. */}
       {onMarkKnown || onMute || onOpenIssue ? (
