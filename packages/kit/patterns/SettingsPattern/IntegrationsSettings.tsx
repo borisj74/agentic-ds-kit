@@ -200,7 +200,7 @@ export function IntegrationsSettings({ narrow = false, logos, onSave, onCancel, 
               {AVAILABLE_APPS.map((app) => (
                 <li key={app.id}>
                   <Card flush>
-                    <ListView label={app.name} size="xs" items={available([app])} onAction={connect} />
+                    <ListView label={app.name} size="xs" flush items={available([app])} onAction={connect} />
                   </Card>
                 </li>
               ))}

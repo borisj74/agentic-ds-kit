@@ -656,6 +656,8 @@ export function ListView({
       role={listRole}
       aria-label={label}
       aria-multiselectable={selection === "multiple" || undefined}
+      // A flush list is a framed child: a flush Card gives it the inner radius where it meets the card's edge.
+      data-kit-frame={flush ? "" : undefined}
     >
       <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {sections.map((section) => {

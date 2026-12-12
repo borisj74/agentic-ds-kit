@@ -578,6 +578,23 @@ button.body:focus {
   border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
+/* A flush list in a flush Card takes the card's inner radius at the edges it meets (Card sets it on
+   [data-kit-frame]); the first and last rows inherit it, so the hover wash, the glide and an open row's
+   tint stay inside the card's corners. An open last row keeps its square foot. */
+.root.flush > .group:first-of-type,
+.root.flush > .group:first-of-type > .item:first-child,
+.root.flush > .group:first-of-type > .item:first-child > .row {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.root.flush > .group:last-of-type,
+.root.flush > .group:last-of-type > .item:last-child,
+.root.flush > .group:last-of-type > .item:last-child > .row:not([data-expanded]) {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
 /* A plain icon in a flush row sits at its own size, so a one-line row stays 44 high. */
 .flush .leading:has(> svg) {
   width: auto;
@@ -792,6 +809,23 @@ button.body:focus {
 .detail[data-lead="priority"] {
   --listview-lead: var(--space-4);
   --listview-lead-gap: var(--space-2);
+}
+
+/* A flush list in a flush Card takes the card's inner radius at the edges it meets (Card sets it on
+   [data-kit-frame]); the first and last rows inherit it, so the hover wash, the glide and an open row's
+   tint stay inside the card's corners. An open last row keeps its square foot. */
+.root.flush > .group:first-of-type,
+.root.flush > .group:first-of-type > .item:first-child,
+.root.flush > .group:first-of-type > .item:first-child > .row {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.root.flush > .group:last-of-type,
+.root.flush > .group:last-of-type > .item:last-child,
+.root.flush > .group:last-of-type > .item:last-child > .row:not([data-expanded]) {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
 
 /* A plain icon in a flush row sits at its own size (16 compact, 18 otherwise). */
