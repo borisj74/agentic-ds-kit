@@ -472,6 +472,42 @@
     flex-basis: 100%;
   }
 
+  /* The footer stacks too: a real table row left behind keeps the table's columns, and every stacked
+     row would then fill only the first one. The row carries the line and tint; the value sits at the
+     end, before the row menu slot, in line with the stacked row values. */
+  .stack .tfoot .tr {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-2);
+    padding-block: var(--space-3);
+    padding-inline: var(--table-inset);
+    border-top: var(--border-divider) solid var(--border-faint);
+    background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+  }
+
+  .stack .tfoot .tr .td {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border-top: none;
+  }
+
+  .stack .tfoot .numeric {
+    margin-inline-start: auto;
+  }
+
+  /* The empty footer cell under the row menus keeps their 56px, so the total lines up with the values. */
+  .stack .tfoot .actions {
+    flex: 0 0 calc(var(--space-12) + var(--space-2));
+  }
+
+  .stack .tbody:has(> .tr.highlight:last-child) + .tfoot .tr {
+    border-top-color: transparent;
+  }
+
   /* The first-cell link covers the stacked row; the row menu sits above it. */
   .stack .linked .rowLink::after {
     content: "";
