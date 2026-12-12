@@ -54,11 +54,16 @@ export interface OverlayHeaderProps {
   onClose?: () => void;
   /** Lucide icon before the eyebrow when the tone has none (the date pickers' CalendarDays). */
   icon?: string;
+  /**
+   * Replaces the visible title row's copy (Drawer header): the node sits beside Close and the h2 title
+   * stays in the DOM, visually hidden, as the dialog's name.
+   */
+  heading?: ReactNode;
   className?: string;
 }
 
 /** Tone icon + eyebrow and Close on top, then the h2 title and the description (one sentence, or rich content). */
-export function OverlayHeader({ title, titleId, description, descriptionId, eyebrow, tone = "neutral", onClose, icon, className }: OverlayHeaderProps) {
+export function OverlayHeader({ title, titleId, description, descriptionId, eyebrow, tone = "neutral", onClose, icon, heading, className }: OverlayHeaderProps) {
   const labels = useKitLabels();
   const status = tone === "neutral" ? null : tone;
   const topIcon = status ? TONE_ICON[status] : icon;
@@ -78,11 +83,12 @@ export function OverlayHeader({ title, titleId, description, descriptionId, eyeb
           {close}
         </div>
       ) : null}
-      <div className={styles.titleRow}>
+      <div className={cx(styles.titleRow, heading ? styles.titleRowHeading : undefined)}>
         <div className={styles.copy}>
-          <h2 id={titleId} className={styles.title}>
+          <h2 id={titleId} className={heading ? styles.titleHidden : styles.title}>
             {title}
           </h2>
+          {heading ? <div className={styles.heading}>{heading}</div> : null}
           {typeof description === "string" && description ? (
             <p id={descriptionId} className={styles.description}>
               {description}

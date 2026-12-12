@@ -26,6 +26,11 @@ const FULL_CLASS = {
   md: styles.fullBelowMd,
 } as const;
 
+const FLUSH_CLASS = {
+  sm: styles.flushBelowSm,
+  md: styles.flushBelowMd,
+} as const;
+
 export function Drawer({
   open,
   title,
@@ -35,6 +40,8 @@ export function Drawer({
   side = "right",
   size = "md",
   fullScreenBelow,
+  flushBelow,
+  header,
   showClose = true,
   onClose,
   children,
@@ -122,7 +129,7 @@ export function Drawer({
   return createPortal(
     <div
       ref={overlayRef}
-      className={cx(styles.overlay, fullScreenBelow && FULL_CLASS[fullScreenBelow], scope.fontClassName)}
+      className={cx(styles.overlay, flushBelow && FLUSH_CLASS[flushBelow], fullScreenBelow && FULL_CLASS[fullScreenBelow], scope.fontClassName)}
       data-theme-scope={scope.id}
       data-theme={scope.mode === "dark" ? "dark" : undefined}
       role="presentation"
@@ -146,8 +153,9 @@ export function Drawer({
       >
         <OverlayDescriptionContext.Provider value={descriptionContext}>
           <OverlayHeader
-            className={styles.header}
+            className={cx(styles.header, header ? styles.headerNode : undefined)}
             title={title}
+            heading={header}
             titleId={titleId}
             description={description}
             descriptionId={descriptionId}

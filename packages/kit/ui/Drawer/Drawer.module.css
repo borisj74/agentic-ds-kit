@@ -216,6 +216,119 @@
   }
 }
 
+/* header: one 56px row (the node, then Close) with a hairline under it, so the body starts right below. */
+.header.headerNode {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* As tall as AppHeader (control-lg plus space-2 above and below). */
+  min-height: calc(var(--space-10) + var(--space-2) * 2);
+  box-sizing: border-box;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* flushBelow: a left or right Drawer sits flush on its edge at full height below the breakpoint, at its
+   size width, rounded only on the open side, with a tight body. Before fullScreenBelow so that one wins when both apply.
+   40rem and 64rem are --grid-breakpoint-sm / -md (media queries cannot read var()). */
+@media (max-width: 39.99rem) {
+  .flushBelowSm {
+    padding: 0;
+  }
+
+  .flushBelowSm .panel.left,
+  .flushBelowSm .panel.right {
+    align-self: stretch;
+    max-height: none;
+    margin: 0;
+    border-block: 0;
+    border-radius: 0;
+  }
+
+  /* Keeps its size width (the bottom-sheet rule below 30rem would make it full width). */
+  .flushBelowSm .panel.sizeSm:is(.left, .right) {
+    width: min(var(--layout-drawer-sm), 100%);
+  }
+
+  .flushBelowSm .panel.sizeMd:is(.left, .right) {
+    width: min(var(--layout-drawer-md), 100%);
+  }
+
+  .flushBelowSm .panel.sizeLg:is(.left, .right) {
+    width: min(var(--layout-drawer-lg), 100%);
+  }
+
+  /* A tight body (space-2), so a nav's rows sit space-2 from the sheet's edges. */
+  .flushBelowSm .panel:is(.left, .right) > .body {
+    padding: var(--space-2);
+  }
+
+  .flushBelowSm .panel.left {
+    margin-inline-end: auto;
+    border-inline-start: 0;
+    border-start-end-radius: var(--radius-surface-md);
+    border-end-end-radius: var(--radius-surface-md);
+    animation-name: enterLeft;
+  }
+
+  .flushBelowSm .panel.right {
+    margin-inline-start: auto;
+    border-inline-end: 0;
+    border-start-start-radius: var(--radius-surface-md);
+    border-end-start-radius: var(--radius-surface-md);
+    animation-name: enterRight;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .flushBelowMd {
+    padding: 0;
+  }
+
+  .flushBelowMd .panel.left,
+  .flushBelowMd .panel.right {
+    align-self: stretch;
+    max-height: none;
+    margin: 0;
+    border-block: 0;
+    border-radius: 0;
+  }
+
+  /* Keeps its size width (the bottom-sheet rule below 30rem would make it full width). */
+  .flushBelowMd .panel.sizeSm:is(.left, .right) {
+    width: min(var(--layout-drawer-sm), 100%);
+  }
+
+  .flushBelowMd .panel.sizeMd:is(.left, .right) {
+    width: min(var(--layout-drawer-md), 100%);
+  }
+
+  .flushBelowMd .panel.sizeLg:is(.left, .right) {
+    width: min(var(--layout-drawer-lg), 100%);
+  }
+
+  /* A tight body (space-2), so a nav's rows sit space-2 from the sheet's edges. */
+  .flushBelowMd .panel:is(.left, .right) > .body {
+    padding: var(--space-2);
+  }
+
+  .flushBelowMd .panel.left {
+    margin-inline-end: auto;
+    border-inline-start: 0;
+    border-start-end-radius: var(--radius-surface-md);
+    border-end-end-radius: var(--radius-surface-md);
+    animation-name: enterLeft;
+  }
+
+  .flushBelowMd .panel.right {
+    margin-inline-start: auto;
+    border-inline-end: 0;
+    border-start-start-radius: var(--radius-surface-md);
+    border-end-start-radius: var(--radius-surface-md);
+    animation-name: enterRight;
+  }
+}
+
 /* fullScreenBelow: a left or right Drawer fills the screen below the breakpoint. After the bottom-sheet
    rule so it wins under 30rem too. 40rem and 64rem are --grid-breakpoint-sm / -md (media queries cannot read var()). */
 @media (max-width: 39.99rem) {

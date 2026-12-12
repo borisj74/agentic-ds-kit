@@ -306,6 +306,40 @@ describe("Drawer description", { skip }, () => {
   });
 });
 
+describe("Drawer header and flushBelow", { skip }, () => {
+  test("header replaces the visible title; the h2 title still names the dialog", async () => {
+    const header = h("span", { "data-testid": "switcher" }, "Ledgerline");
+    const view = await render(h(Open, { kind: "Drawer", props: { title: "Ledgerline", side: "left", size: "sm", header } }, fields()));
+    const dialog = document.querySelector('[role="dialog"]');
+    const title = document.getElementById(dialog.getAttribute("aria-labelledby"));
+    assert.equal(title?.tagName, "H2");
+    assert.equal(title.textContent, "Ledgerline");
+    assert.match(title.className, /_titleHidden_/);
+    assert.ok(dialog.querySelector('header [data-testid="switcher"]'), "the node sits in the header");
+    assert.ok(dialog.querySelector('header button[aria-label="Close"]'), "Close stays beside it");
+    assert.match(dialog.querySelector("header").className, /_headerNode_/);
+    await view.unmount();
+  });
+
+  test("without header the title shows as before", async () => {
+    const view = await render(h(Open, { kind: "Drawer", props: { title: "Filters" } }, fields()));
+    const dialog = document.querySelector('[role="dialog"]');
+    const title = document.getElementById(dialog.getAttribute("aria-labelledby"));
+    assert.doesNotMatch(title.className, /_titleHidden_/);
+    assert.doesNotMatch(dialog.querySelector("header").className, /_headerNode_/);
+    await view.unmount();
+  });
+
+  test("flushBelow marks the overlay; off by default", async () => {
+    const flush = await render(h(Open, { kind: "Drawer", props: { title: "Nav", side: "left", size: "sm", flushBelow: "md" } }, fields()));
+    assert.match(document.querySelector('[role="dialog"]').parentElement.className, /_flushBelowMd_/);
+    await flush.unmount();
+    const plain = await render(h(Open, { kind: "Drawer", props: { title: "Nav", side: "left" } }, fields()));
+    assert.doesNotMatch(document.querySelector('[role="dialog"]').parentElement.className, /_flushBelow/);
+    await plain.unmount();
+  });
+});
+
 describe("NotificationStack narrow Drawer", { skip }, () => {
   test("Mark all read sits in the Drawer description; only the unread count describes the dialog", async () => {
     const wide = window.matchMedia;
