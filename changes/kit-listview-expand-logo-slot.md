@@ -1,0 +1,3 @@
+### Added
+
+- **ListView rows can show an app logo and open details in place.** `item.logo` puts the app's own mark on a 36px neutral tile in the leading slot. `item.detail` gives the row a chevron (`aria-expanded`, named "{primary} details") and opens that content under the row, starting at the copy column, with the open row's head tinted. Use `expanded` / `defaultExpanded` / `onExpandedChange` to control which rows are open. Enter, Space (when there is no selection) and the left and right arrows toggle a focused row. Detail works independently of selection and is ignored on drill rows. Lists that don't pass these props render as before.

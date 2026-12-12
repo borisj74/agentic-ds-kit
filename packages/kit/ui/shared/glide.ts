@@ -35,6 +35,8 @@ export interface GlideOptions {
   target?: () => HTMLElement | null;
   /** Selector for the painted part inside a matched item (e.g. the row inside a focusable wrapper). */
   paint?: string;
+  /** Selector for parts inside a followed item that never move the layer (e.g. a row's open detail panel). */
+  ignore?: string;
   /** Turn the layer off (e.g. a closed rail that keeps its own fills). */
   enabled?: boolean;
 }
@@ -67,7 +69,7 @@ function usable(el: HTMLElement | null, container: HTMLElement): el is HTMLEleme
   return el.getClientRects().length > 0;
 }
 
-export function useGlide({ containerRef, layerRef, follow, target, paint, enabled = true }: GlideOptions) {
+export function useGlide({ containerRef, layerRef, follow, target, paint, ignore, enabled = true }: GlideOptions) {
   const placed = useRef<Placed | null>(null);
   const hovered = useRef<HTMLElement | null>(null);
   const focused = useRef<HTMLElement | null>(null);
@@ -133,13 +135,17 @@ export function useGlide({ containerRef, layerRef, follow, target, paint, enable
 
   // Listeners live on the current container node. Portaled panels mount and unmount with their
   // menu, so rebind whenever the node (or the options) change instead of once on mount.
-  const bound = useRef<{ node: HTMLElement; follow?: string; off: () => void } | null>(null);
+  const bound = useRef<{ node: HTMLElement; follow?: string; ignore?: string; off: () => void } | null>(null);
 
   function bind(node: HTMLElement): () => void {
     function itemFrom(eventTarget: EventTarget | null): HTMLElement | null {
       if (!follow || !(eventTarget instanceof Element)) return null;
       const item = eventTarget.closest<HTMLElement>(follow);
-      return item && node.contains(item) ? item : null;
+      if (!item || !node.contains(item)) return null;
+      // An ignored part inside this container (not one around it, like a panel holding a nested list)
+      // never moves the layer, nor does anything in it.
+      const skip = ignore ? eventTarget.closest(ignore) : null;
+      return skip && node.contains(skip) ? null : item;
     }
     function onOver(event: PointerEvent) {
       if (event.pointerType === "touch") return;
@@ -203,7 +209,7 @@ export function useGlide({ containerRef, layerRef, follow, target, paint, enable
     const layer = layerRef.current;
     const current = bound.current;
     const live = enabled && container && layer ? container : null;
-    if (current && (current.node !== live || current.follow !== follow)) {
+    if (current && (current.node !== live || current.follow !== follow || current.ignore !== ignore)) {
       current.off();
       current.node.removeAttribute("data-glide");
       bound.current = null;
@@ -213,7 +219,7 @@ export function useGlide({ containerRef, layerRef, follow, target, paint, enable
     }
     if (layer && !live) api.current.hide(layer);
     if (!live || !layer) return;
-    if (!bound.current) bound.current = { node: live, follow, off: bind(live) };
+    if (!bound.current) bound.current = { node: live, follow, ignore, off: bind(live) };
     live.setAttribute("data-glide", "");
     api.current.update(true);
   });

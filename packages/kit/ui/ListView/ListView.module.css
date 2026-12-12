@@ -661,3 +661,180 @@ button.body:focus {
     flex: 1 1 auto;
   }
 }
+
+/* item.logo: the app's own mark on a 36px neutral tile (32 at xs), framed like an outline neutral Button, in its
+   own colours. At md and lg the copy starts 16 after the tile. */
+.leading.logoSlot,
+.flush .leading.logoSlot {
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+}
+
+.xs .leading.logoSlot {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+}
+
+.md .leading.logoSlot,
+.lg .leading.logoSlot {
+  margin-inline-end: var(--space-2);
+}
+
+.logoTile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--border-control) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.logoTile > svg,
+.logoTile > img {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-5);
+  object-fit: contain;
+}
+
+.xs .logoTile > svg,
+.xs .logoTile > img {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+/* item.detail: the chevron is the row's last control; it turns up while the detail is open. */
+.expandToggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.expandButton svg {
+  transition: transform var(--motion-expand-duration) var(--motion-expand-easing);
+}
+
+.expandButtonOpen svg {
+  transform: rotate(180deg);
+}
+
+/* An open row's head is tinted and squared at the foot, with a rule under it; the panel below stays on the surface. */
+.row[data-expanded] {
+  background-color: var(--surface-muted);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: inset 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
+}
+
+.row[data-expanded][data-selected] {
+  background-color: var(--action-selected);
+}
+
+.flush .row[data-expanded][data-selected] {
+  box-shadow:
+    inset var(--border-width-medium) 0 0 0 var(--border-brand),
+    inset 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
+}
+
+/* Pressing the chevron is not a press on the row. */
+.row:has(.expandToggle:active) {
+  transform: none;
+}
+
+/* The panel starts at the copy column: the row's inline padding, the checkbox when there is one, then the
+   leading mark and its gap. */
+.root {
+  --listview-pad-x: var(--space-2);
+}
+
+.md {
+  --listview-pad-x: var(--space-3);
+}
+
+.lg,
+.flush {
+  --listview-pad-x: var(--space-4);
+}
+
+.flush.md {
+  --listview-pad-x: var(--space-6);
+}
+
+.detail {
+  --listview-check: 0px;
+  --listview-lead: 0px;
+  --listview-lead-gap: 0px;
+}
+
+.detail[data-check] {
+  --listview-check: calc(var(--space-4) + var(--space-2));
+}
+
+.detail[data-lead="media"],
+.detail[data-lead="icon"] {
+  --listview-lead: var(--space-10);
+  --listview-lead-gap: var(--space-2);
+}
+
+.sm .detail[data-lead="media"],
+.sm .detail[data-lead="icon"] {
+  --listview-lead: var(--space-8);
+}
+
+.xs .detail[data-lead="media"],
+.xs .detail[data-lead="icon"],
+.detail[data-lead="priority"] {
+  --listview-lead: var(--space-4);
+  --listview-lead-gap: var(--space-2);
+}
+
+/* A plain icon in a flush row sits at its own size (16 compact, 18 otherwise). */
+.flush .detail[data-lead="icon"] {
+  --listview-lead: calc(var(--space-4) + var(--space-px));
+}
+
+.flush.xs .detail[data-lead="icon"],
+.flush.sm .detail[data-lead="icon"] {
+  --listview-lead: var(--space-4);
+}
+
+.detail[data-lead="dot"] {
+  --listview-lead: var(--space-2);
+  --listview-lead-gap: var(--space-2);
+}
+
+.detail[data-lead="logo"] {
+  --listview-lead: var(--control-height-md);
+  --listview-lead-gap: var(--space-2);
+}
+
+.xs .detail[data-lead="logo"] {
+  --listview-lead: var(--control-height-sm);
+}
+
+.md .detail[data-lead="logo"],
+.lg .detail[data-lead="logo"] {
+  --listview-lead-gap: var(--space-4);
+}
+
+.detailBody {
+  box-sizing: border-box;
+  padding-block: var(--space-4);
+  padding-inline-start: calc(var(--listview-pad-x) + var(--listview-check) + var(--listview-lead) + var(--listview-lead-gap));
+  padding-inline-end: var(--listview-pad-x);
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expandButton svg {
+    transition: none;
+  }
+}

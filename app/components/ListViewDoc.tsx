@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ListView } from "agentic-ds-kit";
+import { Checkbox, Field, ListView, Select } from "agentic-ds-kit";
 import type { ListViewItem } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { SalesforceLogo, SlackLogo, StripeLogo } from "./logos";
 
 const PEOPLE: ListViewItem[] = [
   {
@@ -97,6 +98,57 @@ const CODE = `<ListView
     { id: "jon", primary: "Jon Hale", secondary: "jon@acme.com", name: "Jon Hale" },
   ]}
 />`;
+
+const SYNC_OPTIONS = [
+  { value: "15m", label: "Every 15 minutes" },
+  { value: "1h", label: "Every hour" },
+  { value: "1d", label: "Once a day" },
+];
+
+function SyncSettings({ app }: { app: string }) {
+  const id = `sync-${app.toLowerCase()}`;
+  return (
+    <div className={styles.previewStack}>
+      <Field label="Sync frequency" htmlFor={id}>
+        <Select id={id} defaultValue="1h" options={SYNC_OPTIONS} />
+      </Field>
+      <Checkbox id={`${id}-paid`} label={`Mark invoices paid when ${app} records a payment`} defaultChecked />
+    </div>
+  );
+}
+
+const APPS: ListViewItem[] = [
+  {
+    id: "stripe",
+    primary: "Stripe",
+    secondary: "Payments · account ending 4F2K",
+    logo: <StripeLogo />,
+    badge: "Connected",
+    badgeTone: "success",
+    meta: "synced 09:42",
+    detail: <SyncSettings app="Stripe" />,
+  },
+  {
+    id: "slack",
+    primary: "Slack",
+    secondary: "Alerts · #billing-ops · access ran out 2 Dec",
+    logo: <SlackLogo />,
+    badge: "Reconnect needed",
+    badgeTone: "warning",
+    actions: [{ id: "reconnect", label: "Reconnect", actionLabel: "Reconnect Slack" }],
+    detail: <SyncSettings app="Slack" />,
+  },
+  {
+    id: "salesforce",
+    primary: "Salesforce",
+    secondary: "CRM · accounts and contracts",
+    logo: <SalesforceLogo />,
+    badge: "Connected",
+    badgeTone: "success",
+    meta: "synced 08:00",
+    detail: <SyncSettings app="Salesforce" />,
+  },
+];
 
 export function ListViewDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -364,6 +416,30 @@ export function ListViewDoc() {
       primaryAction: { id: "link", label: "Send link", actionLabel: "Send link Marlow Dental" },
       actions: [{ id: "open", label: "Open in Stripe" }, { id: "snooze", label: "Snooze a week" }],
     },
+  ]}
+/>`}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Connected apps: logo and detail</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameMd}>
+                  <ListView label="Connected apps" items={APPS} defaultExpanded={["stripe"]} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  logo puts the app&apos;s own mark on a 36px tile in the leading slot. detail opens in place under the row from its chevron, the row, Enter or the arrow keys; the open row&apos;s head is tinted and the panel starts at the copy column. It is independent of selection, and ignored on drill rows.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<ListView
+  label="Connected apps"
+  defaultExpanded={["stripe"]}
+  items={[
+    { id: "stripe", primary: "Stripe", secondary: "Payments", logo: <StripeLogo />, badge: "Connected", badgeTone: "success", detail: <SyncSettings app="Stripe" /> },
+    { id: "slack", primary: "Slack", secondary: "Alerts", logo: <SlackLogo />, badge: "Reconnect needed", badgeTone: "warning", detail: <SyncSettings app="Slack" /> },
   ]}
 />`}
               />
