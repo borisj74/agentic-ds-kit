@@ -2,7 +2,7 @@
  * SettingsPattern: the settings SideNav (Back to app, Workspace and You groups, the current row marked),
  * the PageHeader with its scope line and no breadcrumb when wide, General's SaveBar and Delete workspace,
  * and below --grid-breakpoint-md the index page of two LinkLists with Back to Settings returning focus to
- * the row you came from. The pattern is copy-in source (not in dist): this transpiles it and the
+ * the row you came from, and Integrations' connected-apps ListView with Stripe open in place. The pattern is copy-in source (not in dist): this transpiles it and the
  * patterns it uses into a temp folder inside the kit, with ui imports pointing at the built kit (dist).
  */
 import assert from "node:assert/strict";
@@ -32,7 +32,7 @@ const skip = JSDOM ? false : "jsdom is not installed";
 
 const kitDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = mkdtempSync(join(kitDir, ".settings-test-"));
-const FOLDERS = ["SettingsPattern", "IntegrationSettingsPattern"];
+const FOLDERS = ["SettingsPattern"];
 
 let h;
 let act;
@@ -156,6 +156,9 @@ async function render(props = {}) {
 }
 
 const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+/** A button named through aria-labelledby (ListView's actionLabel), found by that name. */
+const byName = (root, name) =>
+  [...root.querySelectorAll("button[aria-labelledby]")].find((el) => document.getElementById(el.getAttribute("aria-labelledby"))?.textContent === name);
 const byText = (root, selector, text) => [...root.querySelectorAll(selector)].find((el) => el.textContent.trim().startsWith(text));
 
 async function click(el) {
@@ -303,5 +306,61 @@ describe("SettingsPattern", { skip }, () => {
     assert.ok(main.querySelector('[aria-label="Role for Marco Li"]'), "role Select named for the member");
     assert.match(main.textContent, /Showing 5 of 12/);
     await view.unmount();
+  });
+  test("Integrations: connected apps in one ListView with logos, Stripe open in place with its own save row", async () => {
+    narrow = false;
+    const saved = [];
+    const logos = { stripe: h("svg", { "data-logo": "stripe" }), slack: h("svg", { "data-logo": "slack" }) };
+    const view = await render({ section: "integrations", integrationLogos: logos, onSave: (section) => saved.push(section) });
+    const main = view.container.querySelector("main");
+    assert.equal(main.querySelector("h1").textContent, "Integrations");
+    const list = main.querySelector('[aria-label="Connected apps"]');
+    assert.ok(list, "one ListView for connected apps");
+    assert.match(list.textContent, /Stripe[\s\S]*Slack[\s\S]*Shopify/);
+    assert.ok(list.querySelector('[data-logo="stripe"]') && list.querySelector('[data-logo="slack"]'), "passed logos render on the tiles");
+    assert.ok(!main.textContent.includes("Last sync"), "no embedded integration-settings form");
+
+    const chevron = main.querySelector('[aria-label="Stripe details"]');
+    assert.equal(chevron.getAttribute("aria-expanded"), "true", "Stripe opens by default");
+    const panel = document.getElementById(chevron.getAttribute("aria-controls"));
+    assert.match(panel.textContent, /Synced so far[\s\S]*128 invoices, 41 payments/);
+    assert.match(panel.textContent, /Sync frequency[\s\S]*Edited[\s\S]*Was every 15 minutes/);
+    assert.match(panel.textContent, /1010 · Stripe clearing/);
+    assert.equal(panel.querySelectorAll('input[type="checkbox"]').length, 2);
+    assert.match(panel.querySelector('[role="status"]').textContent, /1 unsaved change[\s\S]*Sync frequency/);
+
+    assert.match(list.textContent, /Reconnect needed/);
+    assert.ok(byName(main, "Reconnect Slack"), "Reconnect is named for Slack");
+    for (const name of ["PayPal", "Salesforce", "Twilio"]) assert.ok(byName(main, `Connect ${name}`), `Connect ${name}`);
+
+    const solids = [...main.querySelectorAll("button")].filter((el) => el.textContent.trim() === "Save sync settings");
+    assert.equal(solids.length, 1);
+    await click(solids[0]);
+    assert.deepEqual(saved, ["integrations"]);
+    assert.match(panel.querySelector('[role="status"]').textContent, /All changes saved/);
+    await view.unmount();
+  });
+
+  test("Integrations without logos falls back to an icon; narrow keeps Ask and lists Add an app in one ListView", async () => {
+    narrow = true;
+    const ask = h("button", { type: "button" }, "Ask");
+    const view = await render({ section: "integrations", headerActions: ask });
+    const main = view.container.querySelector("main");
+    assert.ok(byText(main, ".layout-header button", "Ask"), "Ask stays on the narrow title row");
+    assert.ok(main.querySelector('[aria-label="Apps you can add"]'), "Add an app is one list when narrow");
+    assert.ok(!main.querySelector('[aria-label="Connected apps"] [data-logo]'), "no logos passed");
+    await view.unmount();
+
+    const team = await render({ section: "team", headerActions: ask });
+    assert.ok(!byText(team.container, ".layout-header button", "Ask"), "Team's Invite takes the narrow title row");
+    await team.unmount();
+    narrow = false;
+  });
+
+  test("the brand plan line is sans, not mono", () => {
+    const css = readFileSync(join(kitDir, "patterns/SettingsPattern/SettingsPattern.css"), "utf8");
+    const rules = [...css.matchAll(/\.settings-pattern__brand-plan \{([^}]*)\}/g)].map((match) => match[1]).join("");
+    assert.match(rules, /font-family: var\(--font-sans\)/);
+    assert.doesNotMatch(rules, /--font-mono/);
   });
 });
