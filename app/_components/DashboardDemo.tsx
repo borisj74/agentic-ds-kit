@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 import { Button, type SideNavItemData } from "agentic-ds-kit";
 import { AppShellPattern } from "../../packages/kit/patterns/AppShellPattern";
-import type { AppShellPatternProps } from "../../packages/kit/patterns/AppShellPattern";
+import type { AppShellNav, AppShellPatternProps } from "../../packages/kit/patterns/AppShellPattern";
 import { DashboardPattern } from "../../packages/kit/patterns/DashboardPattern";
 import type { DashboardPatternProps } from "../../packages/kit/patterns/DashboardPattern";
 import { sampleExchange } from "../../packages/kit/patterns/DashboardPattern/dashboard-data";
@@ -61,9 +61,29 @@ export function DashboardScreen({ view }: { view?: string }) {
   return <DashboardPattern {...dashboardViewProps(view)} shell={northwindShell("home")} />;
 }
 
+/**
+ * A new workspace's nav: Home carries the setup count (3/5), and Invoices drops the dashboard's
+ * count, so an empty list never claims invoices.
+ */
+function firstRunNavItems(items: SideNavItemData[]): SideNavItemData[] {
+  return items.map((item) => {
+    if (item.items?.length) return { ...item, items: firstRunNavItems(item.items) };
+    if (item.id === "home") return { ...item, badge: "3/5" };
+    if (item.id === "invoices") return { ...item, badge: undefined };
+    return item;
+  });
+}
+
+/** The Northwind shell for a first run: nav open, Billing > Invoices current. */
+function firstRunShell(): Omit<AppShellPatternProps, "children"> {
+  const shell = northwindShell("invoices");
+  const nav = shell.nav as AppShellNav;
+  return { ...shell, defaultCollapsed: false, nav: { ...nav, items: firstRunNavItems(nav.items ?? []) } };
+}
+
 /** empty-first-run as a full screen: its own page in the Northwind shell, Billing > Invoices current. */
 export function EmptyFirstRunScreen() {
-  return <EmptyFirstRunPattern shell={northwindShell("invoices")} />;
+  return <EmptyFirstRunPattern shell={firstRunShell()} />;
 }
 
 /** Ledgerline's nav with Invoices current and its overdue count, as on the Paper list-detail board. */

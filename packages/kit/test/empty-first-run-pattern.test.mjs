@@ -170,6 +170,16 @@ describe("EmptyFirstRunPattern first run", () => {
     assert.ok(!done.includes("Open setup"));
     assert.ok(!done.includes("Setup 3 of 5"));
   });
+
+  test("the setup line's Divider is the faint rule, not the strong one; wide, the page has no narrow modifier", () => {
+    const html = ssr();
+    const rule = html.match(/<hr[^>]*class="([^"]+)"[^>]*>/)?.[1];
+    assert.ok(rule, "Divider renders an hr");
+    assert.match(rule, /faint/);
+    assert.ok(!/_default_/.test(rule), "no tone=default (border-strong)");
+    assert.match(html, /<main class="[^"]*empty-first-run-pattern(?!--)/);
+    assert.ok(!html.includes("empty-first-run-pattern--narrow"));
+  });
 });
 
 describe("EmptyFirstRunPattern interactions", { skip }, () => {

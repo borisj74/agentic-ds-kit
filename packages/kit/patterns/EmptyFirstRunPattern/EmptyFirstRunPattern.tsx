@@ -237,7 +237,7 @@ function EmptyFirstRunPage({
   );
 
   return (
-    <main className="layout-canvas layout-canvas--sticky-header empty-first-run-pattern">
+    <main className={`layout-canvas layout-canvas--sticky-header empty-first-run-pattern${narrow ? " empty-first-run-pattern--narrow" : ""}`}>
       <div className="layout-header">
         <PageHeader
           title="Invoices"
@@ -289,7 +289,7 @@ function EmptyFirstRunPage({
               />
               {setup ? (
                 <>
-                  <Divider tone="default" />
+                  <Divider />
                   <div className="empty-first-run-pattern__setup">
                     <p id={setupLineId} className="empty-first-run-pattern__setup-text">
                       <span className="empty-first-run-pattern__setup-count">
