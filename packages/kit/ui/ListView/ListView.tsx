@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { BlurCrossfade } from "../BlurCrossfade";
@@ -47,6 +47,17 @@ function toneClass(tone: ListViewItem["metaTone"]): string | undefined {
 function hasAvatar(item: ListViewItem): boolean {
   return Boolean(item.name || item.src || item.initials);
 }
+
+/** Which leading mark a row shows, so an open detail panel can start at the copy column. */
+function leadOf(item: ListViewItem): "logo" | "media" | "icon" | "priority" | "dot" | "none" {
+  if (item.logo != null && item.logo !== false) return "logo";
+  if (hasAvatar(item)) return "media";
+  if (item.icon) return "icon";
+  if (item.priority) return "priority";
+  if (item.dot) return "dot";
+  return "none";
+}
+
 
 function bindInertControls(el: HTMLElement | null) {
   el?.querySelectorAll("button, input").forEach((node) => {
@@ -141,6 +152,9 @@ export function ListView({
   onOpen,
   onAction,
   onToggle,
+  expanded: expandedProp,
+  defaultExpanded,
+  onExpandedChange,
   groups,
   collapsibleGroups = false,
   empty,
@@ -159,13 +173,18 @@ export function ListView({
   const glideRef = useRef<HTMLSpanElement>(null);
   const rootRefs = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
   // The hover wash is one layer that glides between rows on hover and keyboard focus.
-  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.item}`, paint: `.${styles.row}` });
+  // An open detail panel is not part of its row's wash: hovering or focusing inside it leaves the layer alone.
+  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.item}`, paint: `.${styles.row}`, ignore: `.${styles.detail}` });
   const selectedControlled = selectedProp !== undefined;
   const [selectedUncontrolled, setSelectedUncontrolled] = useState<string[]>(defaultSelected ?? []);
   const selectedIds = selectedControlled ? selectedProp : selectedUncontrolled;
   const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
   const ordered = useMemo(() => (sort === "priority" ? byPriority(items) : items), [items, sort]);
   const sections = useMemo(() => sectionsOf(ordered, groups), [ordered, groups]);
+  const expandedControlled = expandedProp !== undefined;
+  const [expandedUncontrolled, setExpandedUncontrolled] = useState<string[]>(defaultExpanded ?? []);
+  const expandedIds = expandedControlled ? expandedProp : expandedUncontrolled;
+  const expandedSet = useMemo(() => new Set(expandedIds), [expandedIds]);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const collapsedSet = useMemo(() => new Set(collapsed), [collapsed]);
   const shown = useMemo(() => {
@@ -191,6 +210,23 @@ export function ListView({
   const iconPx = compact ? 16 : 18;
   const avatarSize = compact ? "sm" : "md";
   const checkSize = compact ? "sm" : "md";
+  // item.detail opens in place; a drill row opens elsewhere, so detail is ignored there.
+  const drillDetail = drill && items.some((item) => item.detail != null);
+  useEffect(() => {
+    if (drillDetail && process.env.NODE_ENV !== "production") {
+      console.warn('[agentic-ds-kit] ListView: item.detail is ignored with interaction="drill". A drill row opens elsewhere; use interaction="none" for in-place detail.');
+    }
+  }, [drillDetail]);
+  const hasDetail = (item: ListViewItem) => !drill && item.detail != null && item.detail !== false;
+
+  function toggleExpanded(id: string, open?: boolean) {
+    const isOpen = expandedSet.has(id);
+    const next = open ?? !isOpen;
+    if (next === isOpen) return;
+    const ids = next ? [...expandedIds, id] : expandedIds.filter((entry) => entry !== id);
+    if (!expandedControlled) setExpandedUncontrolled(ids);
+    onExpandedChange?.(ids);
+  }
 
   function setSelected(next: string[]) {
     if (!selectable) return;
@@ -268,6 +304,19 @@ export function ListView({
     }
     const item = items.find((entry) => entry.id === key);
     if (!item || item.disabled) return;
+    if (hasDetail(item)) {
+      // A row with detail: Enter toggles it, Space too unless Space selects; arrows open and close it.
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        toggleExpanded(item.id, event.key === "ArrowRight");
+        return;
+      }
+      if (event.key === "Enter" || (event.key === " " && !selectable)) {
+        event.preventDefault();
+        toggleExpanded(item.id);
+        return;
+      }
+    }
     if (event.key === " ") {
       event.preventDefault();
       applySelection(item.id);
@@ -281,13 +330,27 @@ export function ListView({
   }
 
   function onRowClick(event: MouseEvent<HTMLElement>, item: ListViewItem) {
-    if ((event.target as HTMLElement).closest("button, input, a")) return;
+    const target = event.target as HTMLElement;
+    // A click inside an open detail panel belongs to its content, never to the row.
+    if (target.closest(`.${styles.detail}`)) return;
+    if (target.closest("button, input, a")) return;
     if (item.disabled) return;
+    if (hasDetail(item) && !selectable) {
+      toggleExpanded(item.id);
+      return;
+    }
     applySelection(item.id);
     if (drill) openItem(item);
   }
 
   function renderLeading(item: ListViewItem): ReactNode {
+    if (leadOf(item) === "logo") {
+      return (
+        <span className={cx(styles.leading, styles.logoSlot)} aria-hidden>
+          <span className={styles.logoTile}>{item.logo}</span>
+        </span>
+      );
+    }
     if (hasAvatar(item)) {
       return (
         <span className={styles.leading}>
@@ -639,8 +702,11 @@ export function ListView({
               ? section.items.map((item) => {
                   const itemId = `${uid}-${item.id}`;
                   const isSelected = selectable && selected.has(item.id);
-                  const tabIndex =
-                    focusedKey === item.id || (focusedKey === null && shown[0] === item.id) ? 0 : -1;
+                  const isFocusRow = focusedKey === item.id || (focusedKey === null && shown[0] === item.id);
+                  const tabIndex = isFocusRow ? 0 : -1;
+                  const detail = hasDetail(item);
+                  const isExpanded = detail && expandedSet.has(item.id);
+                  const detailId = `${itemId}-detail`;
                   return (
                     <div
                       key={item.id}
@@ -675,6 +741,7 @@ export function ListView({
                         className={cx(styles.row, motion.hoverTint, !item.disabled && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
+                        data-expanded={isExpanded || undefined}
                       >
                         {selection === "multiple" ? (
                           <span
@@ -699,7 +766,7 @@ export function ListView({
                         {renderBody(item)}
                         <span
                           className={styles.trail}
-                          ref={item.toggle ? bindRowControls(focusedKey === item.id || (focusedKey === null && shown[0] === item.id)) : bindInertControls}
+                          ref={item.toggle || detail ? bindRowControls(isFocusRow) : bindInertControls}
                         >
                           {item.value ? (
                             <span className={styles.valueStack}>
@@ -732,6 +799,22 @@ export function ListView({
                               />
                             </span>
                           ) : null}
+                          {detail ? (
+                            <span className={styles.expandToggle} onClick={(event) => event.stopPropagation()}>
+                              <Button
+                                size="sm"
+                                appearance="ghost"
+                                mode="neutral"
+                                iconStart="ChevronDown"
+                                ariaLabel={`${item.primary} details`}
+                                aria-expanded={isExpanded}
+                                aria-controls={detailId}
+                                disabled={item.disabled}
+                                className={cx(styles.expandButton, isExpanded && styles.expandButtonOpen)}
+                                onClick={() => toggleExpanded(item.id)}
+                              />
+                            </span>
+                          ) : null}
                           {drill ? (
                             <span className={styles.chevron} aria-hidden>
                               <LucideByName name="ChevronRight" size={iconPx} />
@@ -739,6 +822,21 @@ export function ListView({
                           ) : null}
                         </span>
                       </div>
+                      {detail ? (
+                        <div
+                          id={detailId}
+                          role="region"
+                          aria-label={`${item.primary} details`}
+                          className={cx(styles.detail, motion.glide, isExpanded && motion.glideOpen)}
+                          data-lead={leadOf(item)}
+                          data-check={selection === "multiple" || undefined}
+                          inert={!isExpanded}
+                        >
+                          <div className={motion.glideInner}>
+                            <div className={cx(styles.detailBody, motion.glideFade)}>{item.detail}</div>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
                   );
                 })

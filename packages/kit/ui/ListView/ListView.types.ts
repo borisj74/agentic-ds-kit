@@ -1,6 +1,6 @@
 import type { AvatarTone } from "../Avatar/Avatar.types";
 import type { KitIcon } from "../Button/lucideName";
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { BadgeTone } from "../Badge/Badge.types";
 
 /**
@@ -119,6 +119,18 @@ export interface ListViewItem {
   toggle?: ListViewToggle;
   /** The row's text fades to muted, e.g. a paused schedule. The words must still say it. Default false. */
   muted?: boolean;
+  /**
+   * The app's own logo (an inline SVG, image or element) on a 36px neutral tile in the leading slot, in its own
+   * colours (32px at size xs). Wins over avatar, icon, priority and dot. Decorative (aria-hidden); primary stays
+   * the row's name.
+   */
+  logo?: ReactNode;
+  /**
+   * Content that opens in place under the row: the row gets a trailing chevron (a kit Button with aria-expanded,
+   * named "{primary} details") and the panel starts at the copy column. Independent of selection; ignored with
+   * interaction drill (dev warning).
+   */
+  detail?: ReactNode;
 }
 
 export interface ListViewGroup {
@@ -156,6 +168,12 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   interaction?: ListViewInteraction;
   onOpen?: (id: string) => void;
   onAction?: (itemId: string, actionId: string) => void;
+  /** Controlled ids of rows whose detail is open. */
+  expanded?: string[];
+  /** Uncontrolled ids of rows whose detail starts open. */
+  defaultExpanded?: string[];
+  /** (expanded: string[]) => void. Called when a row's detail opens or closes. */
+  onExpandedChange?: (expanded: string[]) => void;
   /** (itemId, checked) => void. Called when a row's toggle Switch changes. */
   onToggle?: (itemId: string, checked: boolean) => void;
   groups?: ListViewGroup[];
