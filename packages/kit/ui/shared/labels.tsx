@@ -388,6 +388,24 @@ export interface KitLabels {
   anomalyBackedBy: string;
   /** AnomalyDetail: the action on an unverified cause row. */
   anomalyCheckNow: string;
+  /** FailureClusters: a list group's name. */
+  failureGroup: (group: "attention" | "known" | "fixed") => string;
+  /** FailureClusters: the lead's count of causes that need a person, e.g. "3 need a look". */
+  failureNeedLook: (count: number) => string;
+  /** FailureClusters: a regressed row's words in place of the trend, e.g. "Fixed Thu, back this period". */
+  failureBack: (fixedAt?: string) => string;
+  /** FailureClusters: a fact label in the opened cause. */
+  failureFact: (fact: "runs" | "agents" | "firstSeen" | "lastSeen") => string;
+  /** FailureClusters: the chart reading, e.g. "18 since 21:00, over 3 times the average". `ratio` is the last bucket over the average. */
+  failureChartRead: (last: number, since: string | undefined, ratio: number) => string;
+  /** FailureClusters: the chart's average guide, e.g. "Average 5". */
+  failureAverage: (average: number) => string;
+  /** FailureClusters: the dashed comparison series, from the time filter, e.g. "Previous 24 hours". */
+  failurePrevious: (time?: string) => string;
+  /** FailureClusters: the recent runs Card title. */
+  failureRecentRuns: string;
+  /** FailureClusters: the recent runs Card description, e.g. "3 most recent failed runs for Stripe 429 rate limit". */
+  failureRecentRunsFor: (count: number, cause: string) => string;
 }
 
 /** The unit relativeIn and relativeAgo count in. */
@@ -636,6 +654,30 @@ export const DEFAULT_KIT_LABELS: KitLabels = {
   },
   anomalyBackedBy: "Backed by evidence",
   anomalyCheckNow: "Check now",
+  failureGroup: (group) => (group === "attention" ? "Needs a look" : group === "known" ? "Known" : "Fixed"),
+  failureNeedLook: (count) => `${count} ${count === 1 ? "needs" : "need"} a look`,
+  failureBack: (fixedAt) => (fixedAt ? `Fixed ${fixedAt}, back this period` : "Back this period"),
+  failureFact: (fact) =>
+    fact === "runs" ? "Failed runs" : fact === "agents" ? "Agents" : fact === "firstSeen" ? "First seen" : "Last seen",
+  failureChartRead: (last, since, ratio) => {
+    const when = since ? `since ${since}` : "in the last period";
+    const versus =
+      ratio >= 2
+        ? `over ${Math.floor(ratio)} times the average`
+        : ratio > 1.2
+          ? "above the average"
+          : ratio < 0.8
+            ? "below the average"
+            : "about the average";
+    return `${last} ${when}, ${versus}`;
+  },
+  failureAverage: (average) => `Average ${average}`,
+  failurePrevious: (time) => {
+    const span = time?.replace(/^last\s+/i, "");
+    return span && span !== time ? `Previous ${span}` : "Previous period";
+  },
+  failureRecentRuns: "Recent runs",
+  failureRecentRunsFor: (count, cause) => `${count} most recent failed ${count === 1 ? "run" : "runs"} for ${cause}`,
 };
 
 const KitLabelsContext = createContext<KitLabels>(DEFAULT_KIT_LABELS);

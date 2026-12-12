@@ -45,14 +45,40 @@
   min-width: 0;
 }
 
-/* Cluster list: a listbox, arrow keys move the selection */
+/* Cluster list: one listbox in triage groups (Needs a look, Known, Fixed); arrow keys move the
+   selection across groups. */
 .list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  overflow: clip;
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+}
+
+/* Group header: a quiet 32 strip, the name on the left and its run total in mono on the right. */
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+  padding-inline: var(--space-3);
+  background-color: var(--bg-subtle);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+.groupTotal {
+  font-family: var(--font-mono);
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-muted);
+}
+
+.group + .group > .groupHead,
+.groupHead + .option,
+.option + .option {
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .option {
@@ -61,20 +87,6 @@
   padding: var(--space-3);
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--motion-ease-out);
-}
-
-.option + .option {
-  border-top: var(--border-width-thin) solid var(--border-faint);
-}
-
-.option:first-child {
-  border-start-start-radius: var(--radius-surface-md);
-  border-start-end-radius: var(--radius-surface-md);
-}
-
-.option:last-child {
-  border-end-start-radius: var(--radius-surface-md);
-  border-end-end-radius: var(--radius-surface-md);
 }
 
 .option:hover {
@@ -117,6 +129,18 @@
   color: var(--text-fg);
 }
 
+/* The error's first line: the clearest evidence, one line in mono. */
+.errorLine {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .optionMeta {
   display: flex;
   flex-wrap: wrap;
@@ -134,44 +158,43 @@
   color: var(--text-fg-muted);
 }
 
-/* Selected cluster */
+/* Selected cluster: reads like a ticket. Its own inline-size container, so the facts go 2 x 2
+   when the column is narrow. */
 .detail {
+  container: failuredetail / inline-size;
   gap: var(--space-5);
 }
 
 .detailHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.detailHeading {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
 }
 
-/* The selected cause: 14, one step under the 18 block title. */
+.detailTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+/* The opened cause: 18, a ticket title, the same size as the block title. */
 .detailTitle {
   margin: 0;
-  font-size: var(--type-size-body-sm);
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
-  line-height: var(--type-line-body-sm);
+  line-height: var(--type-line-ui-lg);
   color: var(--text-fg);
   overflow-wrap: anywhere;
 }
 
-.detailMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
+.issue {
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
 
@@ -182,10 +205,59 @@
   color: var(--text-fg);
 }
 
-/* Actions close the detail, after the evidence: kit CardFooter without its divider, right-aligned. */
+/* Facts: label over value between a top and a bottom rule, divided cells. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: var(--border-width-thin) solid var(--border-faint);
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.fact:first-child {
+  padding-inline-start: 0;
+}
+
+.fact + .fact {
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.factLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.factValue {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--type-line-ui-xl);
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  overflow-wrap: anywhere;
+}
+
+.factMetric {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-metric);
+  font-weight: var(--type-weight-metric);
+  line-height: var(--type-line-ui-xl);
+}
+
+/* Actions close the detail, after the evidence: kit CardFooter with its top rule, right-aligned,
+   with no card inset. */
 .detail > .actions {
-  padding: 0;
-  border-top: 0;
+  padding: var(--space-4) 0 0;
 }
 
 .block {
@@ -205,6 +277,22 @@
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
+}
+
+/* 2 x 2 facts below --grid-breakpoint-sm (40rem) of detail width. */
+@container failuredetail (max-width: 40rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fact:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .fact:nth-child(n + 3) {
+    border-top: var(--border-width-thin) solid var(--border-faint);
+  }
 }
 
 /* Below the stack point the cluster list sits over the selected cluster. 64rem is

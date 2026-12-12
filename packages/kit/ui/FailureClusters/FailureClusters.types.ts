@@ -29,6 +29,13 @@ export interface FailureSample {
   duration?: string;
 }
 
+/** An issue that tracks a cause. */
+export interface FailureIssue {
+  /** Issue key, e.g. "OPS-212". */
+  key: string;
+  href?: string;
+}
+
 export interface FailureCluster {
   id: string;
   /** Short likely cause, e.g. "Stripe 429 rate limit". */
@@ -39,6 +46,11 @@ export interface FailureCluster {
   agents: FailureAgent[];
   /** Failures per time bucket, oldest first. */
   trend: number[];
+  /**
+   * The same buckets one window earlier, oldest first. Drawn as a dashed comparison line in the
+   * chart ("Previous 24 hours"). Optional; no comparison line when omitted.
+   */
+  previousTrend?: number[];
   /** Labels for the trend buckets (LineChart axis). */
   trendLabels?: string[];
   firstSeen: string;
@@ -47,6 +59,13 @@ export interface FailureCluster {
   runs: FailureRun[];
   /** Set while muted, e.g. "until 14:02 tomorrow". */
   mutedUntil?: string;
+  /**
+   * When a regressed cause was last fixed, as shown, e.g. "Thu". Its row then reads "Fixed Thu,
+   * back this period" in place of the trend. Optional.
+   */
+  fixedAt?: string;
+  /** The issue tracking this cause, e.g. { key: "OPS-212", href }. Shown after the trend and in the detail. Optional. */
+  issue?: FailureIssue;
 }
 
 export interface FailureFilters {

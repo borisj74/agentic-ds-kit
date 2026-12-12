@@ -17129,7 +17129,7 @@
     {
       "id": "failureclusters",
       "group": "component",
-      "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); beside it the selected cluster: status, count, affected agents as text, first and last seen, the cause in a sentence (sample.summary), a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block.",
+      "intent": "Block: failed agent runs grouped by likely cause and triaged by what needs a person. A FilterBar (time, agent, status) over one listbox in groups, each with a 32px header naming it and its run total in mono: Needs a look (Regressed first, then New, each largest first), Known, Fixed. Each row has its cause and count, the error's first line in mono, a status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); a regressed row says \"Fixed Thu, back this period\" (fixedAt) instead, and a known cause adds its issue key. Beside it the selected cluster reads like a ticket: an 18px h3 with its status, the cause in a sentence (sample.summary), a facts row (failed runs, agents, first and last seen), the sample failing call in a ToolCallCard opened to its error, then a LineChart over time with the previous period dashed (previousTrend), the average as a reference line and the last value marked. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block. Recent runs for the selected cluster are a flush Card with a Table under both columns.",
       "useWhen": [
         "ops needs to see which causes break agent runs across many agents",
         "a person decides whether a failure is known, should be muted or needs an issue",
@@ -17152,7 +17152,7 @@
         "clusters": {
           "type": "array",
           "required": true,
-          "note": "{ id, title, status: \"new\" | \"known\" | \"fixed\" | \"regressed\", count, agents: { name, src? }[] (named as text; src is unused), trend: number[] (oldest first), trendLabels?, firstSeen, lastSeen, sample: { name, summary? (the cause in one sentence, shown under the h3), args?, error, duration? }, runs: { id, label, href?, agent, when, step }[], mutedUntil? }[]. Sorted largest first. A fixed cluster that comes back should be passed as regressed."
+          "note": "{ id, title, status: \"new\" | \"known\" | \"fixed\" | \"regressed\", count, agents: { name, src? }[] (named as text; src is unused), trend: number[] (oldest first), previousTrend?: number[] (the same buckets one window earlier, drawn dashed), trendLabels?, firstSeen, lastSeen, fixedAt? (when a regressed cause was last fixed, e.g. \"Thu\"), issue?: { key, href? } (e.g. OPS-212, shown after the trend and in the detail), sample: { name, summary? (the cause in one sentence, shown under the h3), args?, error (its first line shows in the row), duration? }, runs: { id, label, href?, agent, when, step }[], mutedUntil? }[]. Listed in triage order: Needs a look (Regressed, then New, each largest first), Known, Fixed. A fixed cluster that comes back should be passed as regressed."
         },
         "title": {
           "type": "string",
@@ -17166,7 +17166,7 @@
         "onSelect": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Click, or Up / Down / Home / End in the list."
+          "note": "(id) => void. Click, or Up / Down / Home / End in the list (across groups, in triage order)."
         },
         "filters": {
           "type": "object",
