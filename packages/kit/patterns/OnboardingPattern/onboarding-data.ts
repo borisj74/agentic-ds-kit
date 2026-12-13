@@ -10,7 +10,8 @@ export const STEPS: { id: OnboardingStep; label: string; title: string; subtitle
   { id: "review", label: "Review", title: "Review and confirm", subtitle: "Nothing is created until you confirm" },
 ];
 
-export const PRODUCT = { name: "Northwind", mark: "N" };
+/** Default brand; pass productName and logo to OnboardingPattern for your own. */
+export const PRODUCT = { name: "Northwind" };
 
 export interface BusinessValues {
   name: string;

@@ -95,12 +95,12 @@ describe("inset spacing (as the SideNav preview)", () => {
     );
   });
 
-  test("rails on an inset shell are radius md panels", () => {
+  test("rails on an inset shell are radius md panels; the onboarding steps column is lg, like its panel", () => {
     assert.match(read("ui/shared/appNav.tsx"), /<SideNavRoot[\s\S]*?radius="md"/);
     assert.match(read("patterns/AppShellPattern/AppShellPattern.tsx"), /radius=\{inDrawer \|\| framed \? "md" : "none"\}/);
     assert.match(read("patterns/AppShellPattern/AppShellPattern.tsx"), /framed=\{layout === "inset"\}/);
     assert.match(read("patterns/SettingsPattern/SettingsPattern.tsx"), /<SideNavRoot aria-label="Settings" radius="md" open>/);
-    assert.match(read("patterns/OnboardingPattern/OnboardingPattern.tsx"), /setup`\} radius="md" open>/);
+    assert.match(read("patterns/OnboardingPattern/OnboardingPattern.tsx"), /setup`\} radius="lg" open>/);
   });
 });
 

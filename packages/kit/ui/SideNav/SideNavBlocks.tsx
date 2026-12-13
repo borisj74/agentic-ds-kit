@@ -202,6 +202,7 @@ export function SideNavRoot({
         className={cx(
           styles.root,
           radius === "none" && styles.radiusNone,
+          radius === "lg" && styles.radiusLg,
           // rail-subnav: the closed-rail look is scoped to the rail panel, so the column stays open.
           !open && !railSubnav && styles.rootClosed,
           railSubnav && styles.railSubnav,

@@ -49,10 +49,11 @@
       "type": "enum",
       "values": [
         "md",
+        "lg",
         "none"
       ],
       "default": "md",
-      "note": "Rail corners. md is radius-surface-md. none is a flush square column next to AppHeader."
+      "note": "Rail corners. md is radius-surface-md. lg is radius-surface-lg, the corners of the layout-shell--inset page panel, so a nav on the canvas matches it. none is a flush square column next to AppHeader."
     },
     "variant": {
       "type": "enum",
@@ -263,6 +264,7 @@
     "border.faint",
     "border.surface",
     "border.divider",
+    "line.default",
     "fill.brand",
     "brand.onBrand",
     "icon.secondary",
@@ -276,6 +278,7 @@
     "layout.sidebar",
     "layout.sidebarCompact",
     "radius.surfaceMd",
+    "radius.surfaceLg",
     "radius.controlMd",
     "radius.0",
     "motion.expand.duration",

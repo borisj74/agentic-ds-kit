@@ -69,7 +69,8 @@
   flex-shrink: 0;
   min-width: 0;
   padding: var(--space-inset-sm);
-  border-bottom: var(--border-divider) solid var(--border-subtle);
+  /* line-default: border-subtle is the canvas colour, so on the card surface the rule vanished. */
+  border-bottom: var(--border-divider) solid var(--line-default);
   overflow: hidden;
 }
 
@@ -785,4 +786,12 @@
   .submenuSlot {
     transition: none;
   }
+}
+
+/* lg: the radius-surface-lg corners of the layout-shell--inset page panel, so both panels match.
+   Last in the file so it wins over the md corners of the closed and rail-subnav frames. */
+.radiusLg .panel,
+.rootClosed.radiusLg,
+.railSubnav.radiusLg {
+  border-radius: var(--radius-surface-lg);
 }

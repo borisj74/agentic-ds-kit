@@ -732,7 +732,8 @@ export function SideNavDoc() {
                 <p className={styles.usageBody}>
                   Put SideNav next to the page. Pass groups of icon items with optional badges.
                   The panel icon closes. The brand mark reopens. Rail corners use
-                  radius-surface-md. Item hover, active, and focus fills use
+                  radius-surface-md, or radius-surface-lg with <code>radius=&quot;lg&quot;</code> to match an
+                  inset page panel. Item hover, active, and focus fills use
                   radius-control-md. When
                   AppHeader already provides brand, pass <code>showHeader={"{false}"}</code> and{" "}
                   <code>radius=&quot;none&quot;</code> so the column sits flush. Use DocsNav for a docs

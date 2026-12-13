@@ -38,8 +38,8 @@
   ],
   "defaults": [
     "Four steps: Business (name, country, currency, optional VAT), Plan (a kit TileGroup with the price in meta), Billing (email, payment terms, invoice prefix), Review (a kit ListView, one group per step with an Edit action, and the first invoice with its amount as value)",
-    "Stage look: a steps column on the canvas with the brand and vertical ProgressSteps (Done steps show a short summary and go back on click), and the step on an inset card panel (layout-shell--inset) with Step N of 4 as the PageHeader eyebrow. Below --grid-breakpoint-md a reduced AppHeader with the brand, horizontal ProgressSteps and Save and exit. No dense app nav",
-    "The step column is layout-container-sm, centred on the page; the footer bar holds Save and exit (start, wide only), Back and the primary (end); below md Back sits at the start",
+    "Stage look: a steps column on the canvas (SideNav radius lg, the same corners as the panel) with the brand (productName and logo, default Northwind) and vertical ProgressSteps (Done steps show a short summary and go back on click), and the step on an inset card panel (layout-shell--inset) with Step N of 4 as the PageHeader eyebrow. Below --grid-breakpoint-md a reduced AppHeader with the brand, horizontal ProgressSteps and Save and exit. No dense app nav",
+    "The step column is layout-container-sm, centred across the panel and top-aligned 96px (space-16 + space-8) from its top, so the heading stays put between steps; the footer bar holds Save and exit (start, wide only), Back and the primary (end); below md Back sits at the start",
     "Enter submits the step (⏎ on Continue); onConfirm may return a promise to hold the submitting state, and onFinish runs after it resolves",
     "Confirm has a Check icon; Edit on a Review row goes back to that step"
   ],
