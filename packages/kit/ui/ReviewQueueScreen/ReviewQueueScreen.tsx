@@ -707,7 +707,7 @@ export function ReviewQueueScreen({
               id={approveId}
               size={control}
               block={oneColumn}
-              iconStart={Check}
+              iconStart={oneColumn ? undefined : Check}
               disabled={blocked}
               aria-labelledby={`${approveId} ${subjectId}`}
               aria-describedby={blocked ? blockedId : undefined}

@@ -174,7 +174,7 @@
     "The item header (title with the time-left Badge, the meta line, and the Fields / Document toggle) stays pinned at the top of the item; the issue Alert, fields and comment scroll under it. Reject, Reassign and Approve & post share one footer row, with \"Resolve 1 issue to approve\" just above Approve",
     "Below --grid-breakpoint-lg: queue and item (5 and 7 columns); the document becomes a Fields / Document SegmentedControl in the item, and a highlight switches back to Fields and focuses its field",
     "Below --grid-breakpoint-md: the nav moves into a left kit Drawer",
-    "Below --grid-breakpoint-sm: one column at a time; rows drill into the item. A back bar has a ghost Queue button and the item's place in the list (\"2 of 12\"). The summary drops the median. Inputs, the comment and the footer go to size lg: \"Resolve 1 issue to approve\" on its own line, then Reject, Reassign as an outline IconButton named \"Reassign <title>\", and Approve & post filling the rest of the row",
+    "Below --grid-breakpoint-sm: one column at a time; rows drill into the item. A back bar has a ghost Queue button and the item's place in the list (\"2 of 12\"). The summary drops the median. Inputs, the comment and the footer go to size lg: \"Resolve 1 issue to approve\" on its own line, then Reject (with its icon), Reassign as an outline IconButton named \"Reassign <title>\", and Approve & post filling the rest of the row without its icon so its label fits on one line",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [
