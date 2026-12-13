@@ -54,6 +54,41 @@ button.groupHeader:focus-visible {
   min-width: 0;
 }
 
+/* group.description (opt-in): a quiet line after the label; it moves under the label when the header is narrow. */
+.groupLabelDescribed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.groupDescription {
+  flex: 1 1 0;
+  min-width: min(100%, var(--layout-sidebar));
+  color: var(--text-muted);
+  font-weight: var(--type-weight-body);
+}
+
+/* groupSelectAll (opt-in): the select-all Checkbox sits in the rows' check lane; the text takes the rest. */
+.groupText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.checkSpacer {
+  display: inline-block;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.checkSpacerSm {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
 /* group.total: the group's sum on the right of the header, quiet and in tabular figures. */
 .groupTotal {
   flex-shrink: 0;

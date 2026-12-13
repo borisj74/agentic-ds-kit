@@ -2319,12 +2319,17 @@
         "groups": {
           "type": "array",
           "required": false,
-          "note": "Optional section headers. item.group selects the section. total is the group's sum, like a month's amount, on the right of the header in tabular figures and part of the group's name."
+          "note": "Optional section headers. item.group selects the section. total is the group's sum, like a month's amount, on the right of the header in tabular figures and part of the group's name. description (opt-in) is one plain line after the label, like what a role can do; it wraps under the label when the header is narrow and is part of the group's name."
         },
         "collapsibleGroups": {
           "type": "boolean",
           "default": false,
           "note": "When true, group headers toggle their rows. Expanded by default."
+        },
+        "groupSelectAll": {
+          "type": "boolean",
+          "default": false,
+          "note": "Opt-in, with selection multiple and groups: a select-all kit Checkbox in each group header, checked when every enabled row is selected and indeterminate when some are. A group with no enabled rows keeps the empty slot. Ignored with collapsibleGroups."
         },
         "truncate": {
           "type": "enum",
@@ -2339,7 +2344,7 @@
         "flush": {
           "type": "boolean",
           "default": false,
-          "note": "Rows meet the list's edges: square rows with a 1px rule between rows, text inset 16 at xs, sm and lg and 24 at md (where the second line tightens to 12/16), and a plain icon at its own size. A selected row fills edge to edge with a 2px brand edge on its start side. Use it in a list pane or a flush Card; the Card head or your own rules close the ends. In a flush Card, the first and last rows take the card's inner corners where the list meets its edge, so the hover wash and an open row's tint stay inside them."
+          "note": "Rows meet the list's edges: square rows with a 1px rule between rows, text inset 16 at xs, sm and lg and 24 at md (where the second line tightens to 12/16), and a plain icon at its own size. A selected row fills edge to edge with a 2px brand edge on its start side. Use it in a list pane or a flush Card; the Card head or your own rules close the ends. In a flush Card, the first and last rows take the card's inner corners where the list meets its edge, so the hover wash and an open row's tint stay inside them. Flush rows don't shrink on press (non-flush rows do), so wide rows never shift at their edges."
         },
         "sort": {
           "type": "enum",
@@ -17882,6 +17887,27 @@
         "General, Profile and Notifications end in one kit SaveBar (Cancel and Save changes); Security's sign-in rules end in their own save row in the card (Cancel and Save sign-in rules), and so do Stripe's sync settings in its open row (Cancel and Save sync settings); the other sections have no save bar and act per card",
         "Integrations lists connected apps in one kit ListView with item.logo and item.detail, a row's settings opening in place under it; do not build a second integration form or a Drawer for them",
         "Money arrives pre-formatted from your app; label example data as example"
+      ]
+    },
+    {
+      "id": "team-members",
+      "group": "pattern",
+      "intent": "Team page example for one workspace (Northwind Studio, example), inside the settings pattern's shell with Team marked current. A PageHeader (Team, a scope line that says who can change it, Ask and Invite people), then seats left with no card: the count and the extra seat price, a kit Meter of seats used with a text legend (members, pending invites, free) and Add seats. Then one flush Card: search and By role / A–Z, and everyone in a kit ListView grouped by role (Owner, Admins, Billing, Members), each group header saying how many people and invites it holds and what the role can do. Invites sit in their role with a Mail icon, who sent them and when they run out. Status is a Badge (Active, Invited, Inactive, Expired). Row menus: Copy email, Change role, Remove (an AlertDialog) for members; Resend, Copy link, Revoke for invites. Show n more names the hidden people. Wide: rows and whole groups select for Move to role and Remove in the toolbar. Below --grid-breakpoint-md: Back to Settings, Invite people under the seats beside Add seats, a full-width search, By role / A–Z with the count, and rows without checkboxes. Just you: an outlined first-use Empty with Copy invite link and Invite people, then the three roles at a glance as Cards. Invite people opens a right Drawer; loading shows Skeletons.",
+      "must": [
+        "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, rows, dialogs, bars, avatars)",
+        "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+        "At most one appearance=\"solid\" mode=\"primary\" Button per view: Invite people (the PageHeader when wide, under the seats when narrow, in the Empty for just you) or Send invites in the open Drawer",
+        "The page renders inside the settings pattern (children, with Team marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+        "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content, layout-split--thirds) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+        "Members and invites are one kit ListView grouped by role (groups with description); do not rebuild group headers or rows by hand",
+        "Each group header says what the role can do in one plain line (group description), so nobody has to look roles up",
+        "Status is a word in a kit Badge (Active, Invited, Inactive, Expired), never colour alone",
+        "Seats count pending invites, and the page says how many are free and what an extra seat costs",
+        "An invite shows who sent it and when it runs out (or ran out), so nobody waits on a dead link",
+        "The owner can't be selected, moved or removed; Remove always goes through a kit AlertDialog (danger) that names who loses access",
+        "Bulk actions (Move to role, Remove) are outline kit Buttons and a DropdownMenu, never solid primary",
+        "Below --grid-breakpoint-md, rows have no checkboxes and Back to Settings is the first step",
+        "Money and dates arrive pre-formatted from your app; label example data as example"
       ]
     },
     {

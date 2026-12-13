@@ -15,6 +15,7 @@ import onboarding from "../packages/kit/contracts/patterns/onboarding.json";
 import settings from "../packages/kit/contracts/patterns/settings.json";
 import settingsForm from "../packages/kit/contracts/patterns/settings-form.json";
 import signIn from "../packages/kit/contracts/patterns/sign-in.json";
+import teamMembers from "../packages/kit/contracts/patterns/team-members.json";
 
 /** The pattern contract fields the docs read (packages/kit/contracts/patterns/<id>.json). */
 export interface PatternContract {
@@ -44,6 +45,7 @@ export const PATTERN_CONTRACTS: Record<Exclude<PatternSlug, "layouts">, PatternC
   integrations,
   "integration-settings": integrationSettings,
   settings,
+  "team-members": teamMembers,
   onboarding,
   "insight-stack": insightStack,
   "run-detail": runDetail,

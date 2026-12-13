@@ -49,6 +49,12 @@ describe("ListView flush", () => {
     assert.match(added[0], /flush/);
   });
 
+  test("flush rows skip the press shrink; plain rows keep it", () => {
+    const press = (html) => (html.match(/class="[^"]*_press_[^"]*"/g) ?? []).length;
+    assert.equal(press(list()), items.length);
+    assert.equal(press(list({ flush: true })), 0);
+  });
+
   test("a flush selected row still sets aria-selected", () => {
     const html = list({ flush: true, selection: "single", selected: ["a"] });
     assert.match(html, /role="option"[^>]*aria-label="Pinecrest Clinics[^"]*"[^>]*aria-selected="true"/);

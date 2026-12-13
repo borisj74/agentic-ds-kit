@@ -157,14 +157,20 @@
       "itemShape": {
         "id": "string",
         "label": "string",
-        "total": "string?"
+        "total": "string?",
+        "description": "string?"
       },
-      "note": "Optional section headers. item.group selects the section. total is the group's sum, like a month's amount, on the right of the header in tabular figures and part of the group's name."
+      "note": "Optional section headers. item.group selects the section. total is the group's sum, like a month's amount, on the right of the header in tabular figures and part of the group's name. description (opt-in) is one plain line after the label, like what a role can do; it wraps under the label when the header is narrow and is part of the group's name."
     },
     "collapsibleGroups": {
       "type": "boolean",
       "default": false,
       "note": "When true, group headers toggle their rows. Expanded by default."
+    },
+    "groupSelectAll": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in, with selection multiple and groups: a select-all kit Checkbox in each group header, checked when every enabled row is selected and indeterminate when some are. A group with no enabled rows keeps the empty slot. Ignored with collapsibleGroups."
     },
     "truncate": {
       "type": "enum",
@@ -179,7 +185,7 @@
     "flush": {
       "type": "boolean",
       "default": false,
-      "note": "Rows meet the list's edges: square rows with a 1px rule between rows, text inset 16 at xs, sm and lg and 24 at md (where the second line tightens to 12/16), and a plain icon at its own size. A selected row fills edge to edge with a 2px brand edge on its start side. Use it in a list pane or a flush Card; the Card head or your own rules close the ends. In a flush Card, the first and last rows take the card's inner corners where the list meets its edge, so the hover wash and an open row's tint stay inside them."
+      "note": "Rows meet the list's edges: square rows with a 1px rule between rows, text inset 16 at xs, sm and lg and 24 at md (where the second line tightens to 12/16), and a plain icon at its own size. A selected row fills edge to edge with a 2px brand edge on its start side. Use it in a list pane or a flush Card; the Card head or your own rules close the ends. In a flush Card, the first and last rows take the card's inner corners where the list meets its edge, so the hover wash and an open row's tint stay inside them. Flush rows don't shrink on press (non-flush rows do), so wide rows never shift at their edges."
     },
     "sort": {
       "type": "enum",
@@ -245,6 +251,7 @@
       "Selected rows set aria-selected; disabled rows set aria-disabled and are not selectable or opened",
       "interaction=drill makes the row body a button and exposes a trailing chevron; Enter opens, Space selects when selection is on",
       "Grouped rows sit in role=group labelled by the header; collapsible headers are buttons with aria-expanded",
+      "groupSelectAll puts a named kit Checkbox (Select all in {label}) in the header, outside the group's name; it is a tab stop, unlike the row checkboxes",
       "When items is empty, kit Empty is rendered (title required) and the list keeps its accessible name",
       "Keyboard: Up/Down move among visible rows and collapsible headers; Home/End; Space/Enter activate; trailing actions and checkboxes are not in the tab order, except in a row with a toggle: while it is the focused row, Tab moves to its Switch and actions, then out of the list",
       "truncate clips visually only: the row's accessible name and the title attribute keep the full primary and secondary text",

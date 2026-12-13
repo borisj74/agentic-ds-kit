@@ -1593,6 +1593,16 @@
     "add": "npx agentic-ds-kit add settings"
   },
   {
+    "id": "team-members",
+    "intent": "Team page example for one workspace (Northwind Studio, example), inside the settings pattern's shell with Team marked current. A PageHeader (Team, a scope line that says who can change it, Ask and Invite people), then seats left with no card: the count and the extra seat price, a kit Meter of seats used with a text legend (members, pending invites, free) and Add seats. Then one flush Card: search and By role / A–Z, and everyone in a kit ListView grouped by role (Owner, Admins, Billing, Members), each group header saying how many people and invites it holds and what the role can do. Invites sit in their role with a Mail icon, who sent them and when they run out. Status is a Badge (Active, Invited, Inactive, Expired). Row menus: Copy email, Change role, Remove (an AlertDialog) for members; Resend, Copy link, Revoke for invites. Show n more names the hidden people. Wide: rows and whole groups select for Move to role and Remove in the toolbar. Below --grid-breakpoint-md: Back to Settings, Invite people under the seats beside Add seats, a full-width search, By role / A–Z with the count, and rows without checkboxes. Just you: an outlined first-use Empty with Copy invite link and Invite people, then the three roles at a glance as Cards. Invite people opens a right Drawer; loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/team-members.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add team-members"
+  },
+  {
     "id": "onboarding",
     "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",
     "group": "pattern",
