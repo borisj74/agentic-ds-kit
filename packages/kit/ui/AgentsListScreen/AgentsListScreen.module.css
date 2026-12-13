@@ -85,8 +85,36 @@
   min-width: 0;
 }
 
+/* The name leads its row: 14px label weight in full ink, not the muted ghost text. */
 .agentName {
   margin-inline-start: calc(var(--space-inset-sm) * -1);
+}
+
+/* Beats the ghost neutral muted ink (two classes) without depending on stylesheet order. */
+.agent > .agentName:not(:disabled) {
+  color: var(--text-fg);
+}
+
+/* Cost and other figures: mono, tabular, so the column lines up. */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.successBar {
+  min-width: calc(var(--space-16) * 2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(var(--space-px) * -1);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .job,

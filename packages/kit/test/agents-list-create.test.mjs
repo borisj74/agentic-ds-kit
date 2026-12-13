@@ -149,3 +149,31 @@ describe("AgentsListScreen create flow", { skip }, () => {
     assert.equal(draft.job, "");
   });
 });
+
+describe("AgentsListScreen cards (below --grid-breakpoint-sm)", { skip }, () => {
+  test("each card has its on/off Switch and a note led by the status word; no owner, no Badge", async () => {
+    const wide = window.matchMedia;
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    try {
+      const onToggle = mock.fn();
+      const container = await mount(h(AgentsListScreen, { onToggle }));
+      assert.ok(container.querySelector("table") === null, "cards replace the Table");
+      const switches = Array.from(container.querySelectorAll('[role="switch"]')).map((s) => s.getAttribute("aria-label"));
+      assert.ok(switches.includes("Collections on"));
+      assert.ok(switches.includes("Tax on"));
+      const text = container.textContent;
+      assert.ok(text.includes("Active · 12 min ago · 97% success"));
+      assert.ok(text.includes("Needs attention · 2 h ago · 91% success"));
+      assert.ok(text.includes("Draft · Never run"));
+      assert.ok(container.querySelector('[class*="_badge_"]') === null, "cards lead with the status word, no Badge");
+      assert.ok(!text.includes("Dana Whit"), "owner is left off the cards");
+      assert.ok(text.includes("Never run"));
+      const tax = container.querySelector('[role="switch"][aria-label="Tax on"]');
+      assert.ok(tax.disabled || tax.getAttribute("aria-disabled") === "true");
+      await click(container.querySelector('[role="switch"][aria-label="Collections on"]'));
+      assert.deepEqual(onToggle.mock.calls[0].arguments, ["collections", false]);
+    } finally {
+      window.matchMedia = wide;
+    }
+  });
+});

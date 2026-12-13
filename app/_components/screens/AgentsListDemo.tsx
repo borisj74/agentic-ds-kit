@@ -14,10 +14,24 @@ const NONE_PAUSED: AgentsListAgent[] = SAMPLE_AGENTS.map((agent) =>
   agent.status === "paused" ? { ...agent, status: "active" } : agent,
 );
 
-const AGENTS: Partial<Record<ScreenState, AgentsListAgent[]>> = {
-  "needs-attention": SAMPLE_AGENTS_FAILING,
-  "filtered-empty": NONE_PAUSED,
+/** Owners with a photo (public/faces); the kit sample stays initials-only, since it ships without images.
+    Alex Morgan shares the signed-in account's photo (DEMO_USER). */
+const PHOTOS: Record<string, string> = {
+  "Dana Whit": "/faces/iris-okafor.jpg",
+  [DEMO_USER.name]: DEMO_USER.src,
 };
+
+const withPhotos = (agents: AgentsListAgent[]): AgentsListAgent[] =>
+  agents.map((agent) =>
+    PHOTOS[agent.owner.name] ? { ...agent, owner: { ...agent.owner, src: PHOTOS[agent.owner.name] } } : agent,
+  );
+
+const AGENTS: Partial<Record<ScreenState, AgentsListAgent[]>> = {
+  "needs-attention": withPhotos(SAMPLE_AGENTS_FAILING),
+  "filtered-empty": withPhotos(NONE_PAUSED),
+};
+
+const DEFAULT_AGENTS = withPhotos(SAMPLE_AGENTS);
 
 /** The live Agents list screen with its sample agents, in one of its page states. */
 export function AgentsListDemo({ state }: { state: ScreenState }) {
@@ -49,7 +63,7 @@ export function AgentsListDemo({ state }: { state: ScreenState }) {
       user={DEMO_USER}
       key={state}
       ref={root}
-      agents={AGENTS[state] ?? SAMPLE_AGENTS}
+      agents={AGENTS[state] ?? DEFAULT_AGENTS}
       selectedId={selected}
       onSelect={setSelected}
       filter={filter}

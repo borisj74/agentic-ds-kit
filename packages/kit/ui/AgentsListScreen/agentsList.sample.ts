@@ -20,7 +20,7 @@ const STANDARD_PERMISSIONS: AgentsListAgent["permissions"] = [
   { id: "refund", label: "Refund above $250", level: "never" },
 ];
 
-/** Dunning when it is only waiting on a plan review: the Default sample. */
+/** Dunning when it waits on a plan review: the Default sample. Its issue puts the page's warning Alert on the default view. */
 const DUNNING: AgentsListAgent = {
   id: "dunning",
   name: "Dunning",
@@ -45,6 +45,7 @@ const DUNNING: AgentsListAgent = {
     { id: "email", label: "Email a payment reminder", level: "auto" },
     { id: "pause", label: "Pause a subscription", level: "ask" },
   ],
+  issue: "A plan waits for your OK: move retries to the customer's local morning.",
 };
 
 /** Dunning when it fails: three of its last five runs hit the payment provider's rate limit. */

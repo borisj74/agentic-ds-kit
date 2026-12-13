@@ -40,6 +40,7 @@ import { ListView } from "../ListView";
 import { Modal } from "../Modal";
 import type { ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
+import { Progress } from "../Progress";
 import { Scorecard } from "../Scorecard";
 import { Section } from "../Section";
 import { SegmentedControl } from "../SegmentedControl";
@@ -178,10 +179,36 @@ function StatusBadge({ status }: { status: AgentsListStatus }) {
 function AgentCell({ label, job, icon, onOpen }: { label: string; job: string; icon?: KitIcon; onOpen: () => void }) {
   return (
     <span className={styles.agent}>
-      <Button appearance="ghost" mode="neutral" size="sm" iconStart={icon ?? Bot} onClick={onOpen} className={styles.agentName}>
+      <Button appearance="ghost" mode="neutral" size="md" iconStart={icon ?? Bot} onClick={onOpen} className={styles.agentName}>
         {label}
       </Button>
       <span className={styles.job}>{job}</span>
+    </span>
+  );
+}
+
+/** Success over 7 days: a neutral bar with its mono percent; amber only on an agent that needs attention. */
+function SuccessCell({ agent }: { agent: AgentsListAgent }) {
+  if (agent.successRate === undefined) return <NoValue label="No runs" />;
+  return (
+    <Progress
+      size="sm"
+      value={agent.successRate}
+      showValue
+      valuePosition="end"
+      tone={agent.status === "needs-attention" ? "warning" : "neutral"}
+      ariaLabel={`${agent.name} success, 7 days`}
+      className={styles.successBar}
+    />
+  );
+}
+
+/** A dash for a figure an agent does not have yet, like a Draft's success and cost, named for screen readers. */
+function NoValue({ label }: { label: string }) {
+  return (
+    <span className={styles.muted}>
+      <span aria-hidden="true">—</span>
+      <span className={styles.srOnly}>{label}</span>
     </span>
   );
 }
@@ -228,7 +255,7 @@ const BLANK_STARTER: ListViewItem = {
  * Screen: every agent in the workspace on one page. An app SideNav (in a Drawer below
  * --grid-breakpoint-md), a PageHeader with the counts, Templates and New agent (both open the
  * Start a new agent Modal of starters; a pick opens the New agent setup Drawer on a Draft), a warning Alert
- * when an agent is failing, the status filter with counts, search, owner and sort, then a Table of
+ * when an agent needs attention, the status filter with counts, search, owner and sort, then a Table of
  * agents (cards below --grid-breakpoint-sm) with status, owner, last run, success, cost, an on/off
  * Switch and a row menu. A row opens the detail Drawer: summary, stats, recent runs, the pending
  * plan, permissions and owner, linking to Run / Handoffs, Plan review and Agent permissions.
@@ -572,13 +599,9 @@ export function AgentsListScreen({
       <Cell type="avatar" size="sm" name={agent.owner.name} src={agent.owner.src} avatarTone={agent.owner.tone} label={agent.owner.name} text={!compact} />
     ),
     lastRun: <LastRunCell agent={agent} />,
-    success:
-      agent.successRate === undefined ? (
-        <span className={styles.muted}>No runs</span>
-      ) : (
-        <Cell type="progress" size="sm" value={agent.successRate} label={`${agent.successRate}%`} />
-      ),
-    cost: money.format(agent.cost ?? 0),
+    success: <SuccessCell agent={agent} />,
+    cost:
+      agent.status === "draft" ? <NoValue label="No cost yet" /> : <span className={styles.figure}>{money.format(agent.cost ?? 0)}</span>,
     on: (
       <Switch
         size="sm"
@@ -613,22 +636,25 @@ export function AgentsListScreen({
     return (b.lastRun?.at ?? 0) - (a.lastRun?.at ?? 0);
   });
 
+  /* Cards below --grid-breakpoint-sm: the trailing lane holds the menu, the Switch and the drill chevron, so the
+     status leads the note as a word (the Table keeps the Badge), then the last run and the success rate. */
   const cardItems: ListViewItem[] = sortedCards.map((agent) => {
-    const status = STATUS[agent.status];
-    const last = !agent.lastRun
-      ? "Never run"
-      : agent.lastRun.result === "running"
-        ? agent.lastRun.when
-        : `${agent.lastRun.when} · ${RESULT[agent.lastRun.result].label}`;
+    const note = [
+      STATUS[agent.status].label,
+      agent.lastRun ? agent.lastRun.when : "Never run",
+      agent.lastRun?.result === "failed" ? RESULT.failed.label : null,
+      agent.successRate === undefined ? null : `${agent.successRate}% success`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return {
       id: agent.id,
       primary: agent.name,
       secondary: agent.job,
       icon: agent.icon ?? Bot,
-      badge: status.label,
-      badgeTone: status.tone === "warning" ? "warning" : status.tone === "success" ? "success" : "neutral",
-      note: `${last} · ${agent.owner.name}`,
-      noteTone: agent.lastRun?.result === "failed" ? "danger" : "neutral",
+      note,
+      noteTone: agent.lastRun?.result === "failed" ? "danger" : agent.status === "needs-attention" ? "warning" : "neutral",
+      toggle: { checked: isOn(agent.status), label: `${agent.name} on`, disabled: agent.status === "draft" },
       actions: menu(agent).map((item) => ({ id: item.id, label: item.label, icon: item.icon, danger: item.danger })),
     };
   });
@@ -670,6 +696,10 @@ export function AgentsListScreen({
         size="lg"
         interaction="drill"
         onOpen={(id) => select(id)}
+        onToggle={(id, checked) => {
+          const agent = visible.find((item) => item.id === id);
+          if (agent) toggle(agent, checked);
+        }}
         onAction={(id, actionId) => {
           const agent = visible.find((item) => item.id === id);
           if (agent) act(agent, actionId as AgentsListAction);
@@ -695,7 +725,7 @@ export function AgentsListScreen({
         />
       </Section>
       {selected.issue ? (
-        <Alert variant="warning" title={`${selected.name} is failing`}>
+        <Alert variant="warning" title={`${selected.name} needs attention`}>
           {selected.issue}
         </Alert>
       ) : null}
