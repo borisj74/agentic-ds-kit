@@ -145,7 +145,7 @@ describe("IntegrationPicker opt-ins (narrow list)", { skip }, () => {
   test("under 40rem: a category Select, divided rows with the category, narrowLimit rows and Show n more", async () => {
     width = 390;
     const root = await mount({ narrowLayout: "list", narrowLimit: 3, flush: true });
-    assert.equal(root.querySelector('[role="radiogroup"]'), null, "no SegmentedControl");
+    assert.ok(root.querySelector('[role="radiogroup"]') === null, "no SegmentedControl");
     const select = root.querySelector('button[aria-label="Category"]');
     assert.ok(select, "a labelled kit Select");
     assert.match(select.textContent, /All categories/);

@@ -41,6 +41,14 @@
   flex: 0 0 auto;
 }
 
+/* Inline, the title reads as a page section heading (the size of a kit Section title). */
+.toolbarInline .title {
+  font-family: var(--font-display);
+  font-size: var(--type-size-ui-lg);
+  line-height: var(--type-line-ui-lg);
+  color: var(--text-primary);
+}
+
 .toolbarInline > .controls {
   flex: 1 1 calc(var(--space-16) * 6);
   flex-wrap: nowrap;
@@ -440,6 +448,16 @@
   .categories {
     flex: 1 1 100%;
     min-width: 0;
+  }
+
+  /* Inline header: the title row, then search, then the categories, each on its own row. */
+  .toolbarInline > .header,
+  .toolbarInline > .controls {
+    flex: 1 1 100%;
+  }
+
+  .toolbarInline > .controls {
+    flex-wrap: wrap;
   }
 }
 

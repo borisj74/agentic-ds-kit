@@ -227,7 +227,8 @@
     "bg.control",
     "shadow.xs",
     "text.primary",
-    "border.control"
+    "border.control",
+    "type.size.uiLg"
   ],
   "a11y": {
     "element": "section",
