@@ -17931,6 +17931,26 @@
       ]
     },
     {
+      "id": "notification-settings",
+      "group": "pattern",
+      "intent": "Notifications page for one person (Northwind Studio, example), inside the settings pattern's shell with Notifications marked current. A PageHeader (Notifications, a personal scope line, Ask), a warning Alert when Slack is paused (what happened, that choices are kept, Reconnect), then two Sections of kinds: Needs you (sent right away, never bundled) and Updates (wait for the email digest). Each is a kit Table with a Kind column (icon, the kind and a real example) and In app, Email and Slack lanes of kit Switches; while Slack is paused every Slack Switch is disabled and keeps its value. Then the Email digest (a Select with when the next one goes and how big it is) and Quiet hours (a Switch, From and To TimePickers in 24-hour time, Days with the time zone, and a Checkbox to let Needs you through). One SaveBar saves it all and names what changed. Below --grid-breakpoint-md: Back to Settings, the Table stays a four-column grid with compact channel lanes (no stack, no sideways scroll), From and To side by side, and a stacked SaveBar. Loading shows Skeletons.",
+      "must": [
+        "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, switches, alerts, bars, time inputs)",
+        "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+        "At most one appearance=\"solid\" mode=\"primary\" Button per view: Save changes in the SaveBar; Reconnect and Ask are outline",
+        "The page renders inside the settings pattern (children, with Notifications marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+        "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+        "Kinds and channels are a kit Table with one kit Switch per cell, each named by kind and channel (\"Run failed in Slack\"); channel lanes use Table columns[].compact and the Table never stacks",
+        "The scope line says a change reaches only you",
+        "A paused channel says so in a warning Alert with a way back (Reconnect) and keeps its choices: its Switches are disabled, not cleared",
+        "Needs you and Updates say how they arrive (right away vs the digest); the kind's icon tone is never the only signal, the kind's name says it",
+        "The SaveBar names what changed (a kind and its channel, Email digest, Quiet hours) and Cancel puts everything back",
+        "Times use the kit TimePicker (HH:mm values); the time zone is shown next to the days",
+        "Below --grid-breakpoint-md, Back to Settings is the first step and Selects are lg 40",
+        "Counts, times and examples arrive pre-formatted from your app; label example data as example"
+      ]
+    },
+    {
       "id": "onboarding",
       "group": "pattern",
       "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",

@@ -14,6 +14,7 @@ import { OnboardingScreen, SettingsScreen } from "./ScreensPatternDemo";
 import { SignInScreen } from "./SignInDemo";
 import { TeamMembersScreen } from "./TeamMembersScreen";
 import { AccountSecurityScreen } from "./AccountSecurityScreen";
+import { NotificationSettingsScreen } from "./NotificationSettingsScreen";
 
 /** One pattern screen, full size. The frame route renders it alone, so it fills the viewport. */
 export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string }) {
@@ -44,6 +45,8 @@ export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string 
       return <TeamMembersScreen view={current} />;
     case "account-security":
       return <AccountSecurityScreen view={current} />;
+    case "notification-settings":
+      return <NotificationSettingsScreen view={current} />;
     case "onboarding":
       return <OnboardingScreen view={current} />;
     case "insight-stack":

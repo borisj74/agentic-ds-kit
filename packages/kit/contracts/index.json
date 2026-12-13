@@ -1613,6 +1613,16 @@
     "add": "npx agentic-ds-kit add account-security"
   },
   {
+    "id": "notification-settings",
+    "intent": "Notifications page for one person (Northwind Studio, example), inside the settings pattern's shell with Notifications marked current. A PageHeader (Notifications, a personal scope line, Ask), a warning Alert when Slack is paused (what happened, that choices are kept, Reconnect), then two Sections of kinds: Needs you (sent right away, never bundled) and Updates (wait for the email digest). Each is a kit Table with a Kind column (icon, the kind and a real example) and In app, Email and Slack lanes of kit Switches; while Slack is paused every Slack Switch is disabled and keeps its value. Then the Email digest (a Select with when the next one goes and how big it is) and Quiet hours (a Switch, From and To TimePickers in 24-hour time, Days with the time zone, and a Checkbox to let Needs you through). One SaveBar saves it all and names what changed. Below --grid-breakpoint-md: Back to Settings, the Table stays a four-column grid with compact channel lanes (no stack, no sideways scroll), From and To side by side, and a stacked SaveBar. Loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/notification-settings.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add notification-settings"
+  },
+  {
     "id": "onboarding",
     "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",
     "group": "pattern",

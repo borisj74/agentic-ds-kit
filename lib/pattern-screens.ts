@@ -129,6 +129,11 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "turn-off-confirm", label: "Turn off" },
     { id: "loading", label: "Loading" },
   ],
+  "notification-settings": [
+    { id: "default", label: "Slack paused" }, // dirty: Plan ready for review by email, Quiet hours
+    { id: "slack-connected", label: "Slack connected" },
+    { id: "loading", label: "Loading" },
+  ],
   onboarding: ONBOARDING_SCREENS.map(({ id, label }) => ({ id, label })),
   "insight-stack": [
     { id: "specimens", label: "All" }, // Ranked, loading and all clear
@@ -179,6 +184,7 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   "integration-settings": "One integration's status and last sync, the sync error with Retry, sync settings, and Disconnect kept away from Save.",
   settings: "A settings nav in two groups (Workspace, You) beside each section, with a scope line under the title; an index page of two lists at 390.",
   "account-security": "Account and Security inside Settings: your profile, a checkup of your protections, two-factor with recovery codes, your sessions, and the workspace's sign-in rules.",
+  "notification-settings": "Notifications inside Settings: what needs you and what's an update, each by app, email and Slack, the email digest, and quiet hours.",
   "team-members": "Team inside Settings: seats left, everyone grouped by role with what each role can do, invites with who sent them, Move to role and Remove.",
   onboarding: "Four setup steps (business, plan, billing, review) with progress, a validation error and a creating state.",
   "insight-stack": "Deprecated: stack kit InsightCards in an ordered list; this pattern will be removed in the next minor release. A ranked AI summary card: findings with a change and a Why? panel, a loading state and an all-clear state.",
@@ -202,6 +208,7 @@ export const PATTERN_ADD: Record<ScreenSlug, string> = {
   settings: "npx agentic-ds-kit add settings",
   "team-members": "npx agentic-ds-kit add team-members",
   "account-security": "npx agentic-ds-kit add account-security",
+  "notification-settings": "npx agentic-ds-kit add notification-settings",
   onboarding: "npx agentic-ds-kit add onboarding",
   "insight-stack": "npx agentic-ds-kit add insight-stack",
   "run-detail": "npx agentic-ds-kit add run-detail",

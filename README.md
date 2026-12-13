@@ -54,7 +54,7 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 - 154 components
 - 17 blocks
 - 13 screens
-- 14 patterns
+- 15 patterns
 
 Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans
 
@@ -107,7 +107,7 @@ SettingsPreferencesScreen, WorkflowBuilderScreen, AgentsListScreen, AgentChatWor
 Patterns are examples of what you can build from the components, not rules: start from one, borrow from it, or ignore it. Layout (top bar, side nav, both, neither) is your choice. None are exported from the package; `npx agentic-ds-kit add <id>` copies one's source into your app. Each contract lists `must` (kit look and accessibility) and `defaults` (suggestions you can change).
 
 <!-- catalog:patterns -->
-`dashboard`, `settings-form`, `list-detail`, `empty-first-run`, `app-shell`, `sign-in`, `integrations`, `integration-settings`, `assistant-start`, `agent-permissions`, `settings`, `team-members`, `account-security`, `onboarding`
+`dashboard`, `settings-form`, `list-detail`, `empty-first-run`, `app-shell`, `sign-in`, `integrations`, `integration-settings`, `assistant-start`, `agent-permissions`, `settings`, `team-members`, `account-security`, `notification-settings`, `onboarding`
 <!-- /catalog:patterns -->
 
 ### Playground
