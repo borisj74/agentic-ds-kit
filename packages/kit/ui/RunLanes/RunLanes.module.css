@@ -12,12 +12,18 @@
   container: runlanes / inline-size;
   box-sizing: border-box;
   min-width: 0;
+  /* The frame: the board on a muted surface, so the cards read as chips on it. */
+  padding: var(--space-3);
+  background-color: var(--surface-muted);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
 }
 
 /* Narrow (below --grid-breakpoint-sm of block width): a slimmer pinned lane header, name only,
    so more of the run shows beside it. Container queries cannot read var(). */
 @container runlanes (max-width: 40rem) {
-  .lane {
+  /* On the scroller, so the lanes and its scroll-padding read the same slim width. */
+  .scroller {
     --run-lane-agent: calc(var(--space-16) + var(--space-12));
   }
 
@@ -39,11 +45,13 @@
   white-space: nowrap;
 }
 
-/* Sideways scroll when the run is wider than the space; the lane headers stay put. */
+/* Sideways scroll when the run is wider than the space; the lane headers stay put. Focus and
+   scrollIntoView stop beside the pinned lane column, not under it. */
 .scroller {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  border-radius: var(--radius-surface-md);
+  scroll-padding-inline-start: var(--run-lane-agent);
+  border-radius: var(--radius-control-md);
 }
 
 .scroller:focus-visible {
@@ -77,7 +85,9 @@
   border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
-/* Lane header: sticky on the start edge, over the connectors when the board scrolls. */
+/* Lane header: pinned on the start edge, opaque on the frame's surface, over the connectors and
+   cards when the board scrolls. Its end border shows only once the board has left the start
+   (data-scrolled on the scroller); it is always there in transparent, so nothing shifts. */
 .agent {
   position: sticky;
   inset-inline-start: 0;
@@ -90,7 +100,18 @@
   height: 100%;
   min-width: 0;
   padding-inline-end: var(--space-2);
-  background-color: var(--surface-card);
+  background-color: var(--surface-muted);
+  border-inline-end: var(--border-width-thin) solid transparent;
+}
+
+.scroller[data-scrolled] .agent {
+  border-inline-end-color: var(--border-faint);
+}
+
+/* The lane line belongs to the lane, under the connectors; the pinned column redraws it over them,
+   so no connector shows through the column where it crosses a lane line. */
+.lane + .lane .agent {
+  box-shadow: 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
 }
 
 .agentText {
@@ -410,12 +431,6 @@
   .connectors .travelDot {
     display: none;
   }
-}
-
-.connectors .edgeDot {
-  fill: var(--surface-card);
-  stroke: currentColor;
-  stroke-width: var(--border-width-thin);
 }
 
 .connectors .edgeTip {
