@@ -1,0 +1,77 @@
+{
+  "id": "account-security",
+  "status": "stable",
+  "level": "template",
+  "role": "example",
+  "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
+  "delivery": "copy-in",
+  "add": "npx agentic-ds-kit add account-security",
+  "requires": [
+    "settings"
+  ],
+  "import": "import { AccountSecurityPattern } from \"@/components/patterns/account-security\";",
+  "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/account-security/) with this contract beside it, and the settings example it renders into components/patterns/settings/ (kept if you already have it). You own the copies: replace the example data in account-security-data.ts, drop what you don't need, and keep the `must` lines.",
+  "intent": "Account and Security pages for one workspace (Northwind Studio, example), inside the settings pattern's shell. Account (Profile marked current, personal): a PageHeader (Account, a scope line, Ask), a Profile FieldSet (Avatar and Change photo, Name with Edited, Email with a hint), a checkup line (3 of 4 protections on, the next step, the count and a kit Meter), then Password and Two-factor sign-in in one kit ListView in a flush Card. Rows open in place (item detail): Password with current and new password Fields; Two-factor with a Method RadioGroup, recovery codes (how many are left, Download, Make new codes, the codes in two mono columns) and Turn off two-factor, which goes through a danger AlertDialog that lists what stops working. Then Your sessions (Sign out other sessions and a ListView of devices with This device, Unused n days and Sign out) and a SaveBar that saves the profile only. Security (workspace): who has two-step (a checkup line and a ListView with Remind), sign-in rules in a FieldSet (the SSO connection, Require SSO and Two-step as Switches, their own save row) and a Danger zone with Delete workspace (type the name to confirm). Below --grid-breakpoint-md: Back to Settings, stacked fields and full-width buttons. Loading shows Skeletons.",
+  "contains": [
+    "pageheader",
+    "button",
+    "fieldset",
+    "field",
+    "input",
+    "avatar",
+    "divider",
+    "meter",
+    "card",
+    "listview",
+    "badge",
+    "radiogroup",
+    "section",
+    "savebar",
+    "switch",
+    "alertdialog",
+    "skeleton"
+  ],
+  "must": [
+    "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (rows, dialogs, bars, avatars, switches)",
+    "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+    "At most one appearance=\"solid\" mode=\"primary\" Button per view: Save changes in the SaveBar on Account, Save sign-in rules on Security",
+    "The page renders inside the settings pattern (children, with Profile or Security marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+    "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content, layout-split) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+    "Protections, sessions, members and the SSO connection are kit ListView rows; open rows use ListView item detail; do not rebuild rows or chevrons by hand",
+    "The scope line says who a change reaches: personal on Account, the whole workspace (and who can change it) on Security",
+    "The SaveBar saves the profile only and says so; security actions (password, method, codes, sign-outs, Remind) act on their own",
+    "Status is a word (Set, On, Connected, This device, Unused 6 days, Reminded today) in a kit Badge, or in the ListView row note when narrow, never colour alone",
+    "Turn off two-factor and Delete workspace go through a kit AlertDialog (danger) that says what stops working; Delete workspace asks you to type the workspace name",
+    "This device can't sign itself out; every other session has its own Sign out",
+    "Below --grid-breakpoint-md, Back to Settings is the first step and controls are lg 40",
+    "Dates, counts and codes arrive pre-formatted from your app; label example data as example"
+  ],
+  "defaults": [
+    "Scope lines: \"Personal setting · only changes it for you\" on Account; \"Workspace setting · applies to all 12 members · owners can change it\" on Security wide, \"Workspace setting · owners can change it\" narrow",
+    "headerActions (e.g. Ask, outline neutral with MessageCircle, sm wide and lg narrow) sit at the end of the PageHeader",
+    "The demo opens dirty: Name is edited (\"Priya Shah-Okafor\"), so the SaveBar reads \"1 unsaved change\" over \"Name · Profile only; security actions save on their own\"; Require SSO is edited, so the rules' save row reads \"1 unsaved change\"",
+    "Checkup lines sit on the page with no card: a heading, the next step, an n / total count in mono and a plain Meter",
+    "Two-factor sign-in starts open; the Method RadioGroup is horizontal wide and vertical narrow",
+    "Recovery codes: a warning Badge with how many are left, ghost Download and outline Make new codes (Make new codes first narrow, under the codes), then the codes in two tabular mono columns on the muted surface",
+    "Narrow drops Change on the Password row (opening the row is the way in), puts Sign out other sessions full width over the list, and moves Unused 6 days to the row note under the device",
+    "Rules are Fields with the label on top (Edited beside it) and a Switch, hint under it",
+    "Danger zone: \"Can't be undone. Owners only.\" over a Card with Delete workspace (outline danger, Trash2)",
+    "Loading shows Skeletons for the checkup and each list in the same places",
+    "No motion beyond kit overlays (AlertDialog) and ListView's open rows, which honour reduced motion"
+  ],
+  "states": {
+    "page": [
+      "account (Profile current, two-factor open, name edited)",
+      "security (Security current, Require SSO edited)",
+      "loading"
+    ],
+    "overlays": [
+      "turn off two-factor confirm (defaultTurnOffOpen)",
+      "delete workspace confirm"
+    ],
+    "narrow": [
+      "below --grid-breakpoint-md: Back to Settings, stacked fields, full-width lg buttons, vertical Method"
+    ]
+  },
+  "snippet": "<AccountSecurityPattern appHref=\"/\" headerActions={<Ask />} onSaveProfile={saveProfile} onTurnOffTwoFactor={turnOff} onSignOut={signOut} onSaveRules={saveRules} onDeleteWorkspace={deleteWorkspace} />"
+}

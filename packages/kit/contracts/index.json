@@ -1603,6 +1603,16 @@
     "add": "npx agentic-ds-kit add team-members"
   },
   {
+    "id": "account-security",
+    "intent": "Account and Security pages for one workspace (Northwind Studio, example), inside the settings pattern's shell. Account (Profile marked current, personal): a PageHeader (Account, a scope line, Ask), a Profile FieldSet (Avatar and Change photo, Name with Edited, Email with a hint), a checkup line (3 of 4 protections on, the next step, the count and a kit Meter), then Password and Two-factor sign-in in one kit ListView in a flush Card. Rows open in place (item detail): Password with current and new password Fields; Two-factor with a Method RadioGroup, recovery codes (how many are left, Download, Make new codes, the codes in two mono columns) and Turn off two-factor, which goes through a danger AlertDialog that lists what stops working. Then Your sessions (Sign out other sessions and a ListView of devices with This device, Unused n days and Sign out) and a SaveBar that saves the profile only. Security (workspace): who has two-step (a checkup line and a ListView with Remind), sign-in rules in a FieldSet (the SSO connection, Require SSO and Two-step as Switches, their own save row) and a Danger zone with Delete workspace (type the name to confirm). Below --grid-breakpoint-md: Back to Settings, stacked fields and full-width buttons. Loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/account-security.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add account-security"
+  },
+  {
     "id": "onboarding",
     "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",
     "group": "pattern",

@@ -17911,6 +17911,26 @@
       ]
     },
     {
+      "id": "account-security",
+      "group": "pattern",
+      "intent": "Account and Security pages for one workspace (Northwind Studio, example), inside the settings pattern's shell. Account (Profile marked current, personal): a PageHeader (Account, a scope line, Ask), a Profile FieldSet (Avatar and Change photo, Name with Edited, Email with a hint), a checkup line (3 of 4 protections on, the next step, the count and a kit Meter), then Password and Two-factor sign-in in one kit ListView in a flush Card. Rows open in place (item detail): Password with current and new password Fields; Two-factor with a Method RadioGroup, recovery codes (how many are left, Download, Make new codes, the codes in two mono columns) and Turn off two-factor, which goes through a danger AlertDialog that lists what stops working. Then Your sessions (Sign out other sessions and a ListView of devices with This device, Unused n days and Sign out) and a SaveBar that saves the profile only. Security (workspace): who has two-step (a checkup line and a ListView with Remind), sign-in rules in a FieldSet (the SSO connection, Require SSO and Two-step as Switches, their own save row) and a Danger zone with Delete workspace (type the name to confirm). Below --grid-breakpoint-md: Back to Settings, stacked fields and full-width buttons. Loading shows Skeletons.",
+      "must": [
+        "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (rows, dialogs, bars, avatars, switches)",
+        "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+        "At most one appearance=\"solid\" mode=\"primary\" Button per view: Save changes in the SaveBar on Account, Save sign-in rules on Security",
+        "The page renders inside the settings pattern (children, with Profile or Security marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+        "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content, layout-split) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+        "Protections, sessions, members and the SSO connection are kit ListView rows; open rows use ListView item detail; do not rebuild rows or chevrons by hand",
+        "The scope line says who a change reaches: personal on Account, the whole workspace (and who can change it) on Security",
+        "The SaveBar saves the profile only and says so; security actions (password, method, codes, sign-outs, Remind) act on their own",
+        "Status is a word (Set, On, Connected, This device, Unused 6 days, Reminded today) in a kit Badge, or in the ListView row note when narrow, never colour alone",
+        "Turn off two-factor and Delete workspace go through a kit AlertDialog (danger) that says what stops working; Delete workspace asks you to type the workspace name",
+        "This device can't sign itself out; every other session has its own Sign out",
+        "Below --grid-breakpoint-md, Back to Settings is the first step and controls are lg 40",
+        "Dates, counts and codes arrive pre-formatted from your app; label example data as example"
+      ]
+    },
+    {
       "id": "onboarding",
       "group": "pattern",
       "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",

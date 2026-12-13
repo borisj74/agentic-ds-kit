@@ -13,6 +13,7 @@ import { BillingScheduleScreen, IntegrationSettingsScreen } from "./SaasPatternD
 import { OnboardingScreen, SettingsScreen } from "./ScreensPatternDemo";
 import { SignInScreen } from "./SignInDemo";
 import { TeamMembersScreen } from "./TeamMembersScreen";
+import { AccountSecurityScreen } from "./AccountSecurityScreen";
 
 /** One pattern screen, full size. The frame route renders it alone, so it fills the viewport. */
 export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string }) {
@@ -41,6 +42,8 @@ export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string 
       return <SettingsScreen view={current} />;
     case "team-members":
       return <TeamMembersScreen view={current} />;
+    case "account-security":
+      return <AccountSecurityScreen view={current} />;
     case "onboarding":
       return <OnboardingScreen view={current} />;
     case "insight-stack":
