@@ -1,7 +1,7 @@
 /**
  * ListView item.logo and item.detail. SSR checks the logo tile, the chevron and the closed panel, and that rows
  * without either render as before; jsdom drives the chevron, the keyboard, clicks inside the panel, controlled
- * expanded and drill. Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
+ * expanded and drill rows with detail. Runs against the built kit (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
 import { register } from "node:module";
@@ -138,9 +138,21 @@ describe("ListView logo and detail: markup", () => {
     assert.doesNotMatch(html, /details"|role="region"|logoTile|data-expanded|aria-expanded|data-lead/);
   });
 
-  test("drill ignores detail: no panel, no expand chevron", () => {
+  test("drill without expanded renders as before: no panel, no expand chevron", () => {
     const html = renderToStaticMarkup(h(ListView, { label: "Apps", items: APPS(), interaction: "drill" }));
     assert.doesNotMatch(html, /role="region"|aria-label="Stripe details"/);
+  });
+
+  test("drill with expanded: the panel shows open under its row, the drill chevron stays, no expand chevron", () => {
+    const html = renderToStaticMarkup(h(ListView, { label: "Apps", items: APPS(), interaction: "drill", expanded: ["stripe"] }));
+    const region = html.match(/<div id="[^"]*-stripe-detail"[^>]*>/)?.[0];
+    assert.ok(region, "Stripe panel renders");
+    assert.match(region, /role="region"/);
+    assert.doesNotMatch(region, /inert/);
+    assert.ok(html.includes("Stripe settings"));
+    assert.ok(!html.includes("Slack settings"), "rows not in expanded keep no panel");
+    assert.doesNotMatch(html, /<button[^>]*aria-label="Stripe details"/);
+    assert.match(html, /<span class="[^"]*chevron[^"]*" aria-hidden="true">/, "the drill chevron stays");
   });
 });
 
@@ -223,17 +235,24 @@ describe("ListView detail: behaviour", { skip }, () => {
     assert.equal(chevron("Slack").getAttribute("aria-expanded"), "false");
   });
 
-  test("drill with detail warns once in development", async () => {
+  test("drill with expanded: the row opens with onOpen, a click in the panel does not, and nothing warns", async () => {
+    const opened = [];
     const warn = console.warn;
     const warnings = [];
     console.warn = (...args) => warnings.push(args.join(" "));
     try {
-      await mount(h(ListView, { label: "Apps", items: APPS(), interaction: "drill" }));
+      await mount(h(ListView, { label: "Apps", items: APPS(), interaction: "drill", expanded: ["stripe"], onOpen: (id) => opened.push(id) }));
     } finally {
       console.warn = warn;
     }
-    assert.equal(warnings.filter((line) => line.includes("item.detail is ignored")).length, 1);
-    assert.ok(document.querySelector("[role=region]") === null);
+    assert.equal(warnings.filter((line) => line.includes("item.detail")).length, 0);
+    assert.ok(panel("Stripe"), "panel shows");
+    await act(async () => panel("Stripe").querySelector("button").click());
+    assert.deepEqual(opened, [], "a click in the panel belongs to its content");
+    await act(async () => rows()[0].querySelector("button").click());
+    assert.deepEqual(opened, ["stripe"], "the row body still drills");
+    await key(rows()[1], "Enter");
+    assert.deepEqual(opened, ["stripe", "slack"]);
   });
 
   test("controlled expanded follows the prop only", async () => {

@@ -1,6 +1,6 @@
 /* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
-   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. Needs attention and
-   the chart sit beside the Agents rail (layout-split--primary) from --grid-breakpoint-lg up; below it
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The queue sits beside
+   the rail (chart and agent activity) (layout-split--primary) from --grid-breakpoint-lg up; below it
    the rail moves under them. */
 .shell {
   min-width: 0;
@@ -78,14 +78,19 @@
   line-height: var(--type-line-body-sm);
 }
 
-/* KPIs: the Overdue hero beside the divided strip (layout-split--secondary). Below
-   --grid-breakpoint-lg the strip goes under the hero; media queries cannot read var(). */
-.kpis {
+/* The queue filter: the first row of the flush queue Card, above the list, inset like the Card header
+   (space.6 on md, space.4 on the phone's sm Card). Full width on a phone. Media queries cannot read var(),
+   so --grid-breakpoint-sm is written out. */
+.filter {
+  display: flex;
+  justify-content: flex-start;
+  padding-block: var(--space-inset-md) var(--space-inset-sm);
+  padding-inline: var(--space-inset-xl);
   min-width: 0;
 }
 
-@media (width < 80rem) {
-  .kpis:global(.layout-split--secondary) {
-    grid-template-columns: minmax(0, 1fr);
+@media (width < 40rem) {
+  .filter {
+    padding-inline: var(--space-inset-lg);
   }
 }

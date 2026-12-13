@@ -44,7 +44,7 @@ export interface BillingOpsRunStep {
   sublabel?: string;
 }
 
-/** One row of Needs attention: a failed payment run, a dispute or a big overdue account. */
+/** One row of the queue: a failed payment run, a dispute or a big overdue account. */
 export interface BillingOpsAttentionItem {
   id: string;
   kind: BillingOpsAttentionKind;
@@ -69,9 +69,15 @@ export interface BillingOpsAttentionItem {
 
 export type BillingOpsApprovalStatus = "pending" | "approved" | "denied";
 
-/** One agent action waiting for a person, shown as a row in Waiting on you and as an ApprovalCard in the Drawer. */
+/**
+ * One agent action waiting for a person: the agent's fix for a queue row, shown under that row. A failed run's
+ * proposal opens as an ApprovalCard in place; the others are one-line strips whose Review opens the ApprovalCard
+ * in the Drawer.
+ */
 export interface BillingOpsApproval {
   id: string;
+  /** The queue row (attention id) the action fixes. Left out or not found: a row in a Waiting on you group at the end of the queue. */
+  attentionId?: string;
   /** The agent that asks, e.g. "Collections agent". */
   agent: string;
   /** The action as a question, e.g. "Write off $1,840 for Bluebird Cafe?". */
@@ -104,7 +110,7 @@ export interface BillingOpsActivity {
   note?: string;
 }
 
-/** A failed payment run: a danger Alert at the top and its rows first in Needs attention. */
+/** A failed payment run: a danger Alert at the top and its rows first in the queue. */
 export interface BillingOpsIncident {
   /** The attention row of the run, opened by View run. */
   runId: string;
@@ -153,9 +159,9 @@ export interface BillingOpsUser {
 export interface BillingOpsCommandCenterScreenProps {
   /** The four KPIs for the current range. Sample data for the range when omitted. */
   metrics?: BillingOpsMetric[];
-  /** Needs attention rows. Sample rows when omitted; [] is the all-clear day. */
+  /** Queue rows. Sample rows when omitted; [] is the all-clear day. */
   attention?: BillingOpsAttentionItem[];
-  /** Agent actions waiting for a person. Sample approvals when omitted. */
+  /** Agent actions waiting for a person, each under its queue row (attentionId). Sample approvals when omitted. */
   approvals?: BillingOpsApproval[];
   /** Agent steps for the activity feed. Sample steps when omitted. */
   activity?: BillingOpsActivity[];
