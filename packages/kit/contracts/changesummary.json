@@ -34,7 +34,7 @@
     "items": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, before, after, delta, direction: 'up'|'down'|'flat', sentiment?: 'good'|'bad'|'neutral', why?: string }[] — values are pre-formatted strings; why is a one-line caption with no trailing period."
+      "note": "{ id, label, before?, after, delta?, direction?: 'up'|'down'|'flat', sentiment?: 'good'|'bad'|'neutral', why?: string }[] — values are pre-formatted strings; why is a one-line caption with no trailing period. before, delta and direction go together: all three for a move (before → after with its Delta), or none for one figure (after alone, no arrow and no Delta, spoken as label and value, e.g. \"Run, estimated ~4 min · ~$0.80\")."
     },
     "summary": {
       "type": "string",

@@ -119,6 +119,23 @@ describe("ChangeSummary layout=strip", () => {
     assert.ok(!html.includes("View full report"));
   });
 
+  test("an after-only item is one figure: no arrow, no Delta; a full item still shows before → after and its Delta", () => {
+    const estimate = { id: "est", label: "Run, estimated", after: "~4 min · ~$0.80" };
+    const html = render({ layout: "strip", items: [items[0], estimate] });
+    const [full, figure] = html.split("<li").slice(1);
+    // Full item unchanged: before, the arrow icon, after and the Delta value.
+    assert.ok(full.includes("$372.1k") && full.includes("$412.6k") && full.includes("lucide-arrow-right") && full.includes("+10.9%"));
+    // After-only: the figure alone, spoken as label and value.
+    assert.ok(figure.includes("~4 min · ~$0.80"));
+    assert.ok(figure.includes(">Run, estimated ~4 min · ~$0.80.<"));
+    assert.ok(!figure.includes("lucide-arrow-right"));
+    assert.ok(!figure.includes("undefined"));
+    for (const layout of ["list", "compact"]) {
+      const other = render({ layout, items: [estimate] });
+      assert.ok(other.includes("~4 min · ~$0.80") && !other.includes("undefined") && !other.includes("from "), layout);
+    }
+  });
+
   test("the default list keeps its sentiment words", () => {
     assert.ok(render({}).includes("· good"));
   });
