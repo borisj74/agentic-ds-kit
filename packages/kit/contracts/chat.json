@@ -42,7 +42,8 @@
     "skeleton",
     "spinner",
     "agentplan",
-    "chatcomposer"
+    "chatcomposer",
+    "alert"
   ],
   "props": {
     "title": {
@@ -115,6 +116,22 @@
       "type": "string",
       "required": false,
       "note": "Empty state line under the intro in Geist Mono (caption, tabular figures): the key figures the assistant reads, like \"October MRR $184,320  -3.1% vs September\". Plain text."
+    },
+    "figures": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "label": "string",
+        "value": "string",
+        "note": "string?"
+      },
+      "note": "Opt-in, in place of summary (set one or the other). The key figures as labelled values in one row under the intro, 16 below it, in equal columns split by 1px --line-default rules: label caption sans, value mono ui-lg (ui-md in a narrow panel) with tabular figures, note mono caption. A dl. Hidden while loading. Values are figures only; status still needs words."
+    },
+    "notice": {
+      "type": "object",
+      "required": false,
+      "itemShape": "AlertProps",
+      "note": "Opt-in. One kit Alert in the guided empty state, between the greeting block and the composer (the three 24 apart), for something that changes what the assistant can answer, like a source whose sign-in expired. Takes Alert's props: use variant warning or danger, and action appearance outline so Send stays the view's one solid primary. Hidden while loading and once the thread has messages."
     },
     "composerLabel": {
       "type": "string",
@@ -413,7 +430,8 @@
     "Do not build an attachment row, mode switch, model chip or mic beside Chat — pass attachments, mode, models or dictation",
     "Do not put tokens inside the text with contenteditable — commands and mentions become Tag tokens at the start of the field",
     "Do not upload inside Chat — onAttach hands files to the app, which passes attachments back",
-    "Do not pass anything but a kit Card in a card part, and do not use it for what metrics, table, chart, sources, followups or plan already draw"
+    "Do not pass anything but a kit Card in a card part, and do not use it for what metrics, table, chart, sources, followups or plan already draw",
+    "Do not put an Alert above or beside Chat to stand for a problem with the assistant's sources — pass notice"
   ],
   "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />\n\n<Chat\n  title=\"Ask\"\n  messages={[]}\n  context={{ label: \"Revenue · Last 30 days\", onRemove: clearContext }}\n  suggestions={[\"What drove the change?\"]}\n  onSend={handleSend}\n/>\n\n<Chat title=\"Ask about revenue\" embedded messages={messages} suggestions={suggestions} onSend={handleSend} />\n\n<Chat\n  greeting=\"Good morning, Ada\"\n  intro=\"Ask about this dashboard.\"\n  suggestions={[{ label: \"What drove MRR this period?\", hint: \"Looks at MRR movements\", icon: \"TrendingUp\" }]}\n  recent={recent}\n  onSend={handleSend}\n/>\n\n<Chat messages={messages} isThinking={busy} thinkingSteps={steps} onStop={stop} onSend={handleSend} />\n\n<Chat title=\"Billing assistant\" embedded loading greeting=\"Good morning, Maya\" intro=\"Reading Stripe and QuickBooks\" onSend={handleSend} />\n\n<Chat\n  messages={messages}\n  attachments={files}\n  onAttach={upload}\n  onAttachmentRemove={remove}\n  onAttachmentRetry={retry}\n  defaultMode=\"ask\"\n  models={models}\n  model={model}\n  onModelChange={setModel}\n  dictation\n  commands={[{ id: \"summarize\", label: \"summarize\", hint: \"Summarize the thread\" }]}\n  mentions={[{ id: \"q3\", label: \"Q3 forecast.xlsx\", kind: \"file\" }]}\n  onSend={(text, { attachments, tokens, mode, model }) => send(text, { attachments, tokens, mode, model })}\n/>"
 }

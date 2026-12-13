@@ -8,6 +8,7 @@ import type {
 } from "../ChatComposer/ChatComposer.types";
 
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
+import type { AlertProps } from "../Alert/Alert.types";
 import type { AgentPlanProps } from "../AgentPlan/AgentPlan.types";
 import type { KitIcon } from "../Button/lucideName";
 import type { ChartDatum } from "../shared/chartMath";
@@ -115,6 +116,16 @@ export type ChatRadius = "lg" | "none";
 
 export type ChatSuggestionLayout = "list" | "grid";
 
+/** One key figure in the guided empty state: a label, the value in mono and an optional note under it. */
+export interface ChatFigure {
+  /** What the value is, like "October MRR". */
+  label: string;
+  /** The figure, like "$184,320". Mono, tabular. */
+  value: string;
+  /** Context under the value, like "−3.1% vs September". Mono, muted. */
+  note?: string;
+}
+
 export type {
   ChatAttachment,
   ChatCommand,
@@ -157,6 +168,17 @@ export interface ChatProps extends Omit<ComponentPropsWithoutRef<"section">, Cha
    * "October MRR $184,320 · -3.1% vs September". Plain text; status still needs words.
    */
   summary?: string;
+  /**
+   * Opt-in: the key figures as labelled values in a row under the intro, split by 1px rules, in
+   * place of `summary` (set one or the other). Values are mono; status still needs words.
+   */
+  figures?: ChatFigure[];
+  /**
+   * Opt-in: one kit Alert in the guided empty state, between the greeting block and the composer,
+   * for something that changes what the assistant can answer (a source that needs a sign-in).
+   * Gone once the thread has messages, and while loading.
+   */
+  notice?: AlertProps;
   /**
    * Visible label above the composer input, like "Ask the billing assistant". It names the input
    * instead of the placeholder. In the guided empty state the labelled composer sits under the

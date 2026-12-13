@@ -581,6 +581,72 @@
   color: var(--text-secondary);
 }
 
+/* figures: the key figures as labelled values in a row, 16 under the intro, split by 1px rules.
+   Equal columns; label caption sans, value mono ui-lg (ui-md in a narrow panel), note mono caption. */
+.figures {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding-block-start: var(--space-2);
+}
+
+.figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-4);
+  border-inline-start: var(--border-width-thin) solid var(--line-default);
+}
+
+.figure:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.figure:last-child {
+  padding-inline-end: 0;
+}
+
+.figureLabel,
+.figureNote {
+  margin: 0;
+  font-size: var(--type-size-ui-xs);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+}
+
+.figureLabel {
+  font-family: var(--font-sans);
+}
+
+.figureValue,
+.figureNote {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureValue {
+  margin: 0;
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-metric);
+  line-height: var(--type-line-ui-lg);
+  color: var(--text-primary);
+}
+
+/* 30rem: the narrow-panel cut used above (see the bodyAssistant rule). */
+@container chat (width < 30rem) {
+  .figure {
+    padding-inline: var(--space-3);
+  }
+
+  .figureValue {
+    font-size: var(--type-size-ui-md);
+    line-height: var(--type-line-ui-md);
+  }
+}
+
 /* composerLabel: a visible label over the input, as kit Field draws one. */
 .composerLabel {
   grid-column: 1 / -1;
@@ -594,6 +660,11 @@
    (8 inside, 16 to the suggestions), 32 under the greeting block. */
 .guided:has(> .composerGroup) {
   gap: var(--space-8);
+}
+
+/* A notice between the greeting block and the composer: the three sit 24 apart. */
+.guided:has(> .notice) {
+  gap: var(--space-6);
 }
 
 .composerGroup {

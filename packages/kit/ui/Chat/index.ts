@@ -15,6 +15,7 @@ export type {
   ChatError,
   ChatSuggestion,
   ChatSuggestionLayout,
+  ChatFigure,
   ChatRecent,
   ChatAttachment,
   ChatCommand,

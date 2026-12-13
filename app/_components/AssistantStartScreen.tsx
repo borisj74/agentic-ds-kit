@@ -9,8 +9,16 @@ const STATE: Record<string, AssistantStartState> = {
   "reconnect-error": "reconnect-error",
 };
 
-/** assistant-start as a full screen (Paper p-A-1, 4GX4-0) in the Northwind shell, Home current. `view` picks the page state. */
+/**
+ * assistant-start as a full screen (Paper Pa7 AssistantStart · B Heads-up) in the Northwind shell,
+ * Home current, with the nav open as on the empty first run. `view` picks the page state.
+ */
 export function AssistantStartScreen({ view = "default" }: { view?: string }) {
   // The demo shell's narrow top bar is its own; drop it so the Northwind shell's shows.
-  return <AssistantStartPattern state={STATE[view] ?? "ready"} shell={{ ...northwindShell("home"), narrowHeader: undefined }} />;
+  return (
+    <AssistantStartPattern
+      state={STATE[view] ?? "ready"}
+      shell={{ ...northwindShell("home"), defaultCollapsed: false, narrowHeader: undefined }}
+    />
+  );
 }

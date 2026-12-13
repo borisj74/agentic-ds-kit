@@ -5271,7 +5271,8 @@
         "Do not build an attachment row, mode switch, model chip or mic beside Chat — pass attachments, mode, models or dictation",
         "Do not put tokens inside the text with contenteditable — commands and mentions become Tag tokens at the start of the field",
         "Do not upload inside Chat — onAttach hands files to the app, which passes attachments back",
-        "Do not pass anything but a kit Card in a card part, and do not use it for what metrics, table, chart, sources, followups or plan already draw"
+        "Do not pass anything but a kit Card in a card part, and do not use it for what metrics, table, chart, sources, followups or plan already draw",
+        "Do not put an Alert above or beside Chat to stand for a problem with the assistant's sources — pass notice"
       ],
       "props": {
         "title": {
@@ -5330,6 +5331,16 @@
           "type": "string",
           "required": false,
           "note": "Empty state line under the intro in Geist Mono (caption, tabular figures): the key figures the assistant reads, like \"October MRR $184,320  -3.1% vs September\". Plain text."
+        },
+        "figures": {
+          "type": "array",
+          "required": false,
+          "note": "Opt-in, in place of summary (set one or the other). The key figures as labelled values in one row under the intro, 16 below it, in equal columns split by 1px --line-default rules: label caption sans, value mono ui-lg (ui-md in a narrow panel) with tabular figures, note mono caption. A dl. Hidden while loading. Values are figures only; status still needs words."
+        },
+        "notice": {
+          "type": "object",
+          "required": false,
+          "note": "Opt-in. One kit Alert in the guided empty state, between the greeting block and the composer (the three 24 apart), for something that changes what the assistant can answer, like a source whose sign-in expired. Takes Alert's props: use variant warning or danger, and action appearance outline so Send stays the view's one solid primary. Hidden while loading and once the thread has messages."
         },
         "composerLabel": {
           "type": "string",
@@ -17735,7 +17746,7 @@
     {
       "id": "assistant-start",
       "group": "pattern",
-      "intent": "An assistant's start page inside the app-shell example (flat): SideNav when wide, the nav in a kit Drawer from a top bar below --grid-breakpoint-md. In main, one centred column at --grid-width-sm: kit Chat embedded in its guided empty state with a greeting, an intro, a mono summary of the key figures, the labelled composer (composerLabel) with the one solid Send, and suggestions as a 2x2 grid of outline Buttons that send (suggestionLayout grid, stacked when narrow). Under it, 32 apart, a Connected apps Card (Ask in the header) with a ListView of the sources answers use, each status a Badge word in one lane and Reconnect as the row's action. Loading uses Chat loading and Skeleton rows; a failed reconnect says what answers skip. After the first send the thread fills the page.",
+      "intent": "An assistant's start page inside the app-shell example (flat): SideNav when wide, the nav in a kit Drawer from a top bar below --grid-breakpoint-md. In main, one centred column at --grid-width-sm: kit Chat embedded in its guided empty state with a greeting, an intro, the key figures as three labelled values (figures), a heads-up Alert about a source that needs a sign-in (notice) above the labelled composer (composerLabel) with the one solid Send, and suggestions as a 2x2 grid of outline Buttons that send (suggestionLayout grid, stacked when narrow). Under it, 32 apart, a Connected apps Card (Ask in the header) with a ListView of the sources answers use, each status a Badge word in one lane and no row actions. Loading uses Chat loading and Skeleton rows; a failed reconnect turns the Alert danger and says what answers skip. After the first send the thread fills the page.",
       "useWhen": [
         "The landing page of an in-app assistant that answers from the workspace's data",
         "An assistant start page that should show which sources answers come from and which need attention"
@@ -17752,6 +17763,7 @@
         "Render the page content inside a main landmark; SideNav is the nav landmark when wide and sits in a kit Drawer, opened by a named Menu Button, when narrow",
         "The assistant is one kit Chat with embedded, composerLabel and suggestionLayout grid; suggestions are ChatSuggestion objects, not a local grid of buttons, and the composer is Chat's, not a local input",
         "Each app's status is a Badge word, never colour alone; a failed reconnect says in words what answers skip",
+        "A source that needs a sign-in is one kit Alert passed as Chat notice, above the composer: warning while the sign-in is expired, danger when a reconnect failed, with an outline action, not a Reconnect button on the app's row",
         "While data loads, pass Chat loading and put aria-busy on the Card with Skeleton rows"
       ]
     },
