@@ -1743,7 +1743,7 @@
   },
   {
     "id": "review-queue",
-    "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+    "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
     "group": "screen",
     "kind": "screen",
     "path": "contracts/screens/review-queue.json",

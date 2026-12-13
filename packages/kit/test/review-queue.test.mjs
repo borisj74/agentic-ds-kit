@@ -131,6 +131,40 @@ describe("ReviewQueueScreen", () => {
     assert.ok(!render().includes("Resolve 1 issue to approve"), "the first sample item is ready");
   });
 
+  test("A Tidy: the queue is grouped by due, with counts, and rows show priority and reason only", () => {
+    const out = render();
+    for (const [label, count] of [["Due within an hour", 3], ["Later today", 5], ["This week", 4]]) {
+      assert.ok(out.includes(label), label);
+      assert.ok(new RegExp(`${label}[\\s\\S]{0,400}?>${count}<`).test(out), `${label} count ${count}`);
+    }
+    assert.ok(out.includes("Over the $10,000 approval limit"));
+    assert.ok(!out.includes("AP intake · Over the"), "no workflow on the row");
+    assert.equal(SAMPLE.filter((item) => item.due === "week").length, 4);
+  });
+
+  test("A Tidy: item head has only the time-left Badge, priority on the meta line", () => {
+    const out = render({ selectedId: "inv-7731" });
+    assert.ok(out.includes("High priority · AP intake · "));
+    assert.ok(out.includes("Received 09:14") && !out.includes("Received Today"));
+    const head = out.slice(out.indexOf("itemHead"), out.indexOf("itemScroll"));
+    assert.ok(head.includes(">12m left<"), "time-left Badge beside the title");
+    assert.ok(!head.includes(">High priority<"), "no priority Badge");
+  });
+
+  test("A Tidy: page Alert with an outline fix, fields without a Card, to check first", () => {
+    const out = render({ selectedId: "inv-7731" });
+    assert.ok(!/>Warning</.test(out), "no tone word above the issue title");
+    assert.ok(out.includes("Extracted fields") && out.includes("8 fields · 2 to check"));
+    assert.match(out, /<h3[^>]*>Extracted fields<\/h3>/);
+    const order = ["PO number", "Tax", "Vendor", "Invoice number"].map((label) => out.indexOf(`>${label}<`));
+    assert.deepEqual([...order].sort((a, b) => a - b), order, "fields to check come first");
+    const screen = readFileSync(new URL("../ui/ReviewQueueScreen/ReviewQueueScreen.tsx", import.meta.url), "utf8");
+    assert.ok(!screen.includes('from "../Card"'));
+    assert.ok(screen.includes('placement="page"') && !screen.includes('placement="inline"'));
+    assert.ok(/appearance: "outline"/.test(screen), "the fix is outline, Approve & post stays the one primary");
+    assert.ok(/<IconButton[\s\S]*?ariaLabel=\{`Reassign \$\{entry\.title\}`\}[\s\S]*?size="lg"/.test(screen), "phone Reassign");
+  });
+
   test("one solid primary Button in the source: Approve & post", () => {
     const screen = readFileSync(new URL("../ui/ReviewQueueScreen/ReviewQueueScreen.tsx", import.meta.url), "utf8");
     const preview = readFileSync(new URL("../ui/DocumentPreview/DocumentPreview.tsx", import.meta.url), "utf8");
@@ -173,7 +207,7 @@ describe("ReviewQueueScreen", () => {
     const head = out.indexOf("itemHead");
     const scroll = out.indexOf("itemScroll");
     assert.ok(head === -1 || head < scroll, "head before scroll");
-    assert.ok(out.lastIndexOf("PO-7782 not found") > out.indexOf("Received Today 09:14"));
+    assert.ok(out.lastIndexOf("PO-7782 not found") > out.indexOf("Received 09:14"));
   });
 
   test("workspace and user reach the app nav", () => {

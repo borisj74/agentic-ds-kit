@@ -24,7 +24,6 @@ import { AlertDialog } from "../AlertDialog";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { Card } from "../Card";
 import { Command } from "../Command";
 import { DocumentPreview } from "../DocumentPreview";
 import { Drawer } from "../Drawer";
@@ -42,7 +41,7 @@ import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Textarea } from "../Textarea";
 import type { BadgeTone } from "../Badge/Badge.types";
-import type { ListViewItem } from "../ListView/ListView.types";
+import type { ListViewGroup, ListViewItem } from "../ListView/ListView.types";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
 import {
@@ -114,14 +113,20 @@ const NAV: AppNavGroup[] = [
 const LOW = 70;
 const HIGH = 90;
 
-const PRIORITY: Record<ReviewQueuePriority, { word: string; tone: BadgeTone }> = {
-  high: { word: "High priority", tone: "warning" },
-  medium: { word: "Medium priority", tone: "neutral" },
-  low: { word: "Low priority", tone: "neutral" },
+/** The priority word leads the item's meta line; the queue row shows it with ListView's bars. */
+const PRIORITY: Record<ReviewQueuePriority, string> = {
+  high: "High priority",
+  medium: "Medium priority",
+  low: "Low priority",
 };
 
 /** Red only for time pressure: overdue or under an hour. */
-const DUE_TONE: Record<ReviewQueueDue, BadgeTone> = { overdue: "danger", soon: "danger", ok: "neutral" };
+const DUE_TONE: Record<ReviewQueueDue, BadgeTone> = { overdue: "danger", soon: "danger", ok: "neutral", week: "neutral" };
+
+/** Queue groups, by due: overdue and soon are within the hour, ok later today, week this week. */
+type DueGroup = "hour" | "today" | "week";
+const DUE_GROUP: Record<ReviewQueueDue, DueGroup> = { overdue: "hour", soon: "hour", ok: "today", week: "week" };
+const GROUP_LABEL: Record<DueGroup, string> = { hour: "Due within an hour", today: "Later today", week: "This week" };
 
 const AVAILABILITY: Record<ReviewQueuePerson["availability"], string> = {
   online: "Available",
@@ -141,7 +146,7 @@ const SHORTCUTS: { keys: string[]; what: string }[] = [
 
 type Filter = "all" | "urgent" | "mine";
 
-const isUrgent = (item: ReviewQueueItem) => item.due !== "ok";
+const isUrgent = (item: ReviewQueueItem) => item.due === "overdue" || item.due === "soon";
 
 function confidenceWord(confidence: number): string {
   return confidence < LOW ? `${confidence}% · Low confidence` : `${confidence}% confidence`;
@@ -322,7 +327,7 @@ export function ReviewQueueScreen({
     ? undefined
     : clear
       ? "Nothing waits for review"
-      : [`${live.length} pending`, `${urgent.length} urgent`, median ? `median handle time ${median}` : null]
+      : [`${live.length} pending`, `${urgent.length} urgent`, median && !oneColumn ? `median handle time ${median}` : null]
           .filter(Boolean)
           .join(" · ");
 
@@ -331,10 +336,17 @@ export function ReviewQueueScreen({
   const rows: ListViewItem[] = visible.map((entry) => ({
     id: entry.id,
     primary: entry.title,
-    secondary: `${entry.workflow} · ${entry.reason}`,
+    secondary: entry.reason,
     priority: entry.priority,
+    group: DUE_GROUP[entry.due],
     badge: entry.timeLeft,
     badgeTone: DUE_TONE[entry.due],
+  }));
+
+  const groups: ListViewGroup[] = (Object.keys(GROUP_LABEL) as DueGroup[]).map((id) => ({
+    id,
+    label: GROUP_LABEL[id],
+    total: String(rows.filter((row) => row.group === id).length),
   }));
 
   const queue = (
@@ -342,22 +354,24 @@ export function ReviewQueueScreen({
       <h2 id={`${uid}-queue`} className={styles.srOnly}>
         Queue
       </h2>
-      {loading ? (
-        <Skeleton shape="rect" height="var(--space-8)" label="" />
-      ) : (
-        <SegmentedControl
-          ariaLabel="Queue filter"
-          size="sm"
-          fullWidth
-          value={filter}
-          onChange={(value) => setFilter(value as Filter)}
-          items={[
-            { value: "all", label: `All ${live.length}` },
-            { value: "urgent", label: `Urgent ${urgent.length}` },
-            { value: "mine", label: `Mine ${mine.length}` },
-          ]}
-        />
-      )}
+      <div className={styles.queueFilter}>
+        {loading ? (
+          <Skeleton shape="rect" height="var(--space-8)" label="" />
+        ) : (
+          <SegmentedControl
+            ariaLabel="Queue filter"
+            size="sm"
+            fullWidth
+            value={filter}
+            onChange={(value) => setFilter(value as Filter)}
+            items={[
+              { value: "all", label: `All ${live.length}` },
+              { value: "urgent", label: `Urgent ${urgent.length}` },
+              { value: "mine", label: `Mine ${mine.length}` },
+            ]}
+          />
+        )}
+      </div>
       <div className={styles.queueList}>
         {loading ? (
           <Skeleton layout="list" lines={6} label="Loading review queue" />
@@ -365,8 +379,10 @@ export function ReviewQueueScreen({
           <ListView
             label="Review queue"
             items={rows}
+            groups={groups}
             size="sm"
             flush
+            truncate="secondary"
             selection={oneColumn ? "none" : "single"}
             interaction={oneColumn ? "drill" : "none"}
             selected={item && !oneColumn ? [item.id] : []}
@@ -447,6 +463,11 @@ export function ReviewQueueScreen({
     const priority = PRIORITY[entry.priority];
     const blocked = isBlocked(entry);
     const low = entry.fields.filter((field) => field.confidence < LOW && !isEdited(entry, field)).length;
+    // Fields to check first, by what the agent read (not by edits, so a field does not move while typed in).
+    const toCheck = (field: ReviewQueueField) => field.confidence < LOW || field.id === entry.issue?.fieldId;
+    const fields = [...entry.fields.filter(toCheck), ...entry.fields.filter((field) => !toCheck(field))];
+    const position = visible.findIndex((other) => other.id === entry.id) + 1;
+    const control = oneColumn ? "lg" : "sm";
     const subjectId = `${uid}-${entry.id}-subject`;
     const approveId = `${uid}-${entry.id}-approve`;
     const rejectId = `${uid}-${entry.id}-reject`;
@@ -461,25 +482,27 @@ export function ReviewQueueScreen({
               <Button size="sm" appearance="ghost" mode="neutral" iconStart={ChevronLeft} onClick={() => setPhoneView("queue")}>
                 Queue
               </Button>
+              {position > 0 ? (
+                <span className={styles.counter}>
+                  {position} of {visible.length}
+                </span>
+              ) : null}
             </div>
           ) : null}
           <header className={styles.head}>
-            <h2 id={`${uid}-${entry.id}-title`} className={styles.title}>
-              {entry.title}
-            </h2>
-            <span id={subjectId} className={styles.srOnly}>
-              {entry.title}
-            </span>
-            <div className={styles.badges}>
-              <Badge size="sm" tone={priority.tone}>
-                {priority.word}
-              </Badge>
-              <Badge size="sm" tone={DUE_TONE[entry.due]} icon={Clock}>
+            <div className={styles.titleRow}>
+              <h2 id={`${uid}-${entry.id}-title`} className={styles.title}>
+                {entry.title}
+              </h2>
+              <Badge size="sm" tone={DUE_TONE[entry.due]} icon={Clock} className={styles.due}>
                 {entry.timeLeft}
               </Badge>
             </div>
+            <span id={subjectId} className={styles.srOnly}>
+              {entry.title}
+            </span>
             <p className={styles.meta}>
-              {entry.workflow} · <span className={styles.mono}>{entry.runId}</span> · Received {entry.receivedAt}
+              {priority} · {entry.workflow} · <span className={styles.mono}>{entry.runId}</span> · Received {entry.receivedAt}
             </p>
           </header>
 
@@ -505,10 +528,18 @@ export function ReviewQueueScreen({
             <>
               {issue && blocked ? (
                 <Alert
-                  placement="inline"
+                  placement="page"
                   variant="warning"
                   title={issue.title}
-                  action={issue.fix ? { label: issue.fix.label, onClick: () => setField(entry, issue.fix!.fieldId, issue.fix!.value) } : undefined}
+                  action={
+                    issue.fix
+                      ? {
+                          label: issue.fix.label,
+                          appearance: "outline",
+                          onClick: () => setField(entry, issue.fix!.fieldId, issue.fix!.value),
+                        }
+                      : undefined
+                  }
                   secondaryAction={
                     issue.link
                       ? { label: issue.link.label, icon: "ExternalLink", onClick: () => window.open(issue.link!.href, "_blank", "noopener") }
@@ -519,26 +550,29 @@ export function ReviewQueueScreen({
                 </Alert>
               ) : null}
               {issue && !blocked ? (
-                <Alert placement="inline" variant="success" title={`Resolved: ${issue.title}`}>
+                <Alert placement="page" variant="success" title={`Resolved: ${issue.title}`}>
                   {issue.fieldId
                     ? `${entry.fields.find((field) => field.id === issue.fieldId)?.label ?? "The field"} is now ${edits[entry.id]?.[issue.fieldId] ?? ""}.`
                     : undefined}
                 </Alert>
               ) : null}
 
-              <Card
-                title="Extracted fields"
-                headingLevel={3}
-                size="sm"
-                description={low > 0 ? `${entry.fields.length} fields · ${low} low confidence` : `${entry.fields.length} fields`}
-              >
+              <section className={styles.fieldGroup} aria-labelledby={`${uid}-${entry.id}-fields`}>
+                <div className={styles.fieldsHead}>
+                  <h3 id={`${uid}-${entry.id}-fields`} className={styles.fieldsTitle}>
+                    Extracted fields
+                  </h3>
+                  <p className={styles.fieldsCount}>
+                    {low > 0 ? `${entry.fields.length} fields · ${low} to check` : `${entry.fields.length} fields`}
+                  </p>
+                </div>
                 <div className={styles.fields}>
-                  {entry.fields.map((field) => {
+                  {fields.map((field) => {
                     const id = `${uid}-${entry.id}-${field.id}`;
                     const edited = isEdited(entry, field);
                     const flagged = field.confidence < LOW && !edited;
                     return (
-                      <div key={field.id} className={cx(styles.field, field.id === activeField && styles.fieldActive)}>
+                      <div key={field.id} className={styles.field}>
                         <Field
                           label={field.label}
                           htmlFor={id}
@@ -547,7 +581,7 @@ export function ReviewQueueScreen({
                         >
                           <Input
                             id={id}
-                            size="sm"
+                            size={control}
                             value={valueOf(entry, field)}
                             onChange={(value) => setField(entry, field.id, value)}
                             onFocus={() => setActiveField(field.id)}
@@ -562,7 +596,7 @@ export function ReviewQueueScreen({
                     );
                   })}
                 </div>
-              </Card>
+              </section>
 
               {entry.context?.length ? (
                 <ListView
@@ -579,7 +613,7 @@ export function ReviewQueueScreen({
               <Field label="Comment" htmlFor={`${uid}-${entry.id}-comment`} optional hint="Saved with your decision in the audit log.">
                 <Textarea
                   id={`${uid}-${entry.id}-comment`}
-                  size="sm"
+                  size={control}
                   rows={2}
                   placeholder="Add a note"
                   value={comments[entry.id] ?? ""}
@@ -591,10 +625,15 @@ export function ReviewQueueScreen({
         </div>
 
         <div className={cx(styles.footer, oneColumn && styles.footerCompact)}>
+          {oneColumn && blocked ? (
+            <span id={blockedId} className={styles.blocked}>
+              Resolve 1 issue to approve
+            </span>
+          ) : null}
           <div className={styles.footerStart}>
             <Button
               id={rejectId}
-              size="sm"
+              size={control}
               appearance="outline"
               mode="danger"
               iconStart={X}
@@ -611,9 +650,19 @@ export function ReviewQueueScreen({
               onOpenChange={setReassignOpen}
               placement="top"
               trigger={
-                <Button size="sm" appearance="outline" mode="neutral" iconStart={oneColumn ? undefined : UserRoundPlus}>
-                  Reassign
-                </Button>
+                oneColumn ? (
+                  <IconButton
+                    icon={UserRoundPlus}
+                    ariaLabel={`Reassign ${entry.title}`}
+                    size="lg"
+                    appearance="outline"
+                    mode="neutral"
+                  />
+                ) : (
+                  <Button size="sm" appearance="outline" mode="neutral" iconStart={UserRoundPlus}>
+                    Reassign
+                  </Button>
+                )
               }
             >
               <Command
@@ -649,14 +698,15 @@ export function ReviewQueueScreen({
             </Popover>
           </div>
           <div className={styles.footerEnd}>
-            {blocked ? (
+            {blocked && !oneColumn ? (
               <span id={blockedId} className={styles.blocked}>
                 Resolve 1 issue to approve
               </span>
             ) : null}
             <Button
               id={approveId}
-              size="sm"
+              size={control}
+              block={oneColumn}
               iconStart={oneColumn ? undefined : Check}
               disabled={blocked}
               aria-labelledby={`${approveId} ${subjectId}`}
@@ -707,13 +757,11 @@ export function ReviewQueueScreen({
     body = (
       <div className={cx(styles.columns, noPreviewColumn ? styles.two : styles.three)}>
         {queue}
-        {noPreviewColumn ? null : loading ? (
-          <div className={styles.preview}>
-            <Skeleton shape="rect" width="100%" height="100%" label="" />
+        {noPreviewColumn ? null : (
+          <div className={styles.previewColumn}>
+            {loading ? <Skeleton shape="rect" width="100%" height="100%" label="" /> : item ? preview(item) : null}
           </div>
-        ) : item ? (
-          preview(item)
-        ) : null}
+        )}
         {loading ? itemLoading : item ? itemPane(item) : null}
       </div>
     );

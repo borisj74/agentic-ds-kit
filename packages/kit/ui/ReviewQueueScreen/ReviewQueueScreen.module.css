@@ -25,19 +25,26 @@
   white-space: nowrap;
 }
 
-/* layout-content fills the canvas row; the columns scroll, not the page. */
+/* layout-content fills the canvas row; the columns scroll, not the page. No padding: the columns
+   run edge to edge under the header rule, with rules between them instead of boxes. */
 .body:global(.layout-content) {
   grid-template-rows: minmax(0, 1fr);
   align-content: stretch;
+  padding: 0;
+  border-top: var(--border-width-thin) solid var(--border-faint);
   overflow: hidden;
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  gap: var(--grid-gutter-md);
   min-width: 0;
   min-height: 0;
+}
+
+.three > * + *,
+.two > * + * {
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Wide: queue 3, document 5, item 4 of the 12 columns. */
@@ -69,6 +76,7 @@
 
 .clear {
   display: grid;
+  padding: var(--layout-margin-md);
   place-items: center;
   min-height: 0;
 }
@@ -78,20 +86,30 @@
 .queue {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-3);
   min-width: 0;
   min-height: 0;
+}
+
+/* The filter sits inset; the grouped list below it runs to the column's edges. */
+.queueFilter {
+  padding: var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
 }
 
 .queueList {
   min-height: 0;
   overflow: auto;
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
-  background-color: var(--bg-surface);
 }
 
 /* ---------- Document ---------- */
+
+/* The document column: DocumentPreview keeps its own frame, inset from the column rules. */
+.previewColumn {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+}
 
 .preview {
   min-width: 0;
@@ -138,9 +156,6 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
-  border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-md);
-  background-color: var(--bg-surface);
   overflow: hidden;
 }
 
@@ -161,8 +176,20 @@
   overflow: auto;
 }
 
+/* Phone: Queue back on the start side, the item's place in the list on the end. */
 .back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.counter {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .head {
@@ -170,20 +197,27 @@
   gap: var(--space-2);
 }
 
+/* Title with the time-left Badge on its end; priority moves to the meta line. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .title {
+  min-width: 0;
   margin: 0;
   color: var(--text-fg);
   font-family: var(--font-heading);
-  font-size: var(--type-size-title-section);
-  font-weight: var(--type-weight-title-section);
-  line-height: var(--type-line-title-section);
-  letter-spacing: var(--type-tracking-title-section);
+  font-size: var(--type-size-heading-5);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-5);
+  letter-spacing: var(--type-tracking-heading-5);
 }
 
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.due {
+  flex-shrink: 0;
 }
 
 .meta {
@@ -197,20 +231,43 @@
   font-family: var(--font-mono);
 }
 
-.fields {
+/* Fields sit on the item, no Card: a heading row, then the fields to check first. */
+.fieldGroup {
   display: grid;
   gap: var(--space-3);
 }
 
-/* The field linked to the active highlight: a primary edge on its start side. */
-.field {
-  position: relative;
-  padding-inline-start: var(--space-2);
-  border-inline-start: var(--border-width-medium) solid transparent;
+.fieldsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.fieldActive {
-  border-inline-start-color: var(--border-focus);
+.fieldsTitle {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body-sm);
+}
+
+.fieldsCount {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* A field: the Low confidence Badge sits on its label line. The field linked to the active
+   highlight is marked by its Input's focus ring, no edge of its own. */
+.field {
+  position: relative;
 }
 
 /* Low confidence: a warning Badge on the label line. The hint says the same in words. */
@@ -231,14 +288,23 @@
   background-color: var(--bg-surface);
 }
 
-/* Phone width: tighter gaps, and the hint wraps above Approve so the row still fits. */
+/* Phone width: the hint on its own line above the row, then Reject, Reassign (icon only) and
+   Approve & post filling the rest. */
 .footerCompact {
+  flex-wrap: wrap;
   gap: var(--space-2);
-  padding-inline: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
 .footerCompact .blocked {
+  flex-basis: 100%;
+  text-align: start;
   white-space: normal;
+}
+
+.footerCompact .footerEnd {
+  flex: 1;
+  align-items: stretch;
 }
 
 .footerStart {
