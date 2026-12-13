@@ -133,6 +133,7 @@ export function RunLanes({
   const uid = useId();
   const titleId = `${uid}-title`;
   const boardRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [stagger, setStagger] = useState(0);
   const getBoard = useCallback(() => boardRef.current, []);
@@ -207,6 +208,17 @@ export function RunLanes({
     observer.observe(board);
     return () => observer.disconnect();
   }, [measure, loading, agents]);
+
+  // data-scrolled on the scroller once it leaves the start edge (RTL scrolls negative), for the pinned
+  // column's end border. Set on the element, not in state, so scrolling never re-renders.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return undefined;
+    const sync = () => scroller.toggleAttribute("data-scrolled", Math.abs(scroller.scrollLeft) > 0);
+    sync();
+    scroller.addEventListener("scroll", sync, { passive: true });
+    return () => scroller.removeEventListener("scroll", sync);
+  }, []);
 
   function renderTask(task: RunLanesTask) {
     const kind = task.kind ?? "task";
@@ -411,7 +423,7 @@ export function RunLanes({
         {title}
       </h2>
       {/* The board scrolls sideways when the run is wider than the space; the region takes focus so keys can scroll it. */}
-      <div className={styles.scroller} role="region" aria-label={`${title}, scrolls sideways`} tabIndex={0}>
+      <div ref={scrollerRef} className={styles.scroller} role="region" aria-label={`${title}, scrolls sideways`} tabIndex={0}>
         <div ref={boardRef} className={styles.board} style={{ ["--run-cols" as string]: loading ? 6 : columnCount }}>
           {loading ? null : (
             <svg className={styles.connectors} width={size[0]} height={size[1]} aria-hidden="true" focusable="false">
@@ -420,7 +432,6 @@ export function RunLanes({
                   {/* Started work draws in (stroke-dashoffset on a unit pathLength); planned work keeps its dashes. */}
                   <path className={styles.edge} d={edge.d} pathLength={edge.tone === "planned" ? undefined : 1} />
                   <path className={styles.edgeTint} d={edge.d} pathLength={1} />
-                  <circle className={styles.edgeDot} cx={edge.from[0]} cy={edge.from[1]} r={3} />
                   <path
                     className={styles.edgeTip}
                     d={`M ${edge.to[0] - 6} ${edge.to[1] - 4} L ${edge.to[0]} ${edge.to[1]} L ${edge.to[0] - 6} ${edge.to[1] + 4} Z`}

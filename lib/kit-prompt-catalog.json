@@ -13295,7 +13295,7 @@
     {
       "id": "runlanes",
       "group": "component",
-      "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff, an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. Scrolls sideways when the run is wider than the space.",
+      "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff (plain lines with an arrowhead, no end dot), an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. The board sits in its own frame (muted surface, faint border, surface radius, space-3 padding), so don't wrap it in a Card. Scrolls sideways when the run is wider than the space, with the lane column pinned on the start side; a faint end border shows on that column once the board has left the start (inline-start, so RTL pins on the right).",
       "useWhen": [
         "show who handed what to whom across one whole run, in order",
         "a run with a person in the loop: an approval gate before the last steps",

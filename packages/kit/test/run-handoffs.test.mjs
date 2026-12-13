@@ -115,6 +115,31 @@ describe("RunLanes render", () => {
     assert.equal(out.split("Loading run lanes").length - 1, 1);
   });
 
+  test("the frame, the pinned lane column and its scrolled border use semantic tokens, inline-start/end", () => {
+    const css = readFileSync(new URL("../ui/RunLanes/RunLanes.module.css", import.meta.url), "utf8");
+    const rule = (selector) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.[\]]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    const root = rule(".root");
+    assert.match(root, /background-color: var\(--surface-muted\)/);
+    assert.match(root, /border: var\(--border-width-thin\) solid var\(--border-faint\)/);
+    assert.match(root, /border-radius: var\(--radius-surface-md\)/);
+    assert.match(root, /padding: var\(--space-3\)/);
+    const agent = rule(".agent");
+    assert.match(agent, /position: sticky/);
+    assert.match(agent, /inset-inline-start: 0/);
+    assert.match(agent, /background-color: var\(--surface-muted\)/);
+    assert.match(agent, /border-inline-end: [^;]*transparent/);
+    assert.match(rule(".scroller[data-scrolled] .agent"), /border-inline-end-color: var\(--border-faint\)/);
+    assert.match(rule(".scroller"), /scroll-padding-inline-start: var\(--run-lane-agent\)/);
+    assert.doesNotMatch(css, /border-(left|right)\b|\b(left|right):/);
+  });
+
+  test("unscrolled on the server: no data-scrolled; connectors end without a dot", () => {
+    assert.ok(!html().includes("data-scrolled"));
+    // Lucide icons draw circles too, so read the connector source: no dot at a connector's start.
+    const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(source, /<circle\b/);
+  });
+
   test("lucide icons keep the default stroke", () => {
     const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     assert.ok(!/strokeWidth=\{(?!ICON_STROKE)/.test(source));
