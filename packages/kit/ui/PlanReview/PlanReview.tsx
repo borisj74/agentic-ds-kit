@@ -16,6 +16,7 @@ import styles from "./PlanReview.module.css";
 import { nisthaAttr } from "../shared/inspect";
 import { KeyHint } from "../shared/ResolvedRow";
 import { handleReviewKeys } from "../shared/reviewKeys";
+import { useNarrow } from "../shared/useNarrow";
 
 export type { PlanReviewProps, PlanReviewDecision, PlanReviewApproval } from "./PlanReview.types";
 
@@ -41,6 +42,7 @@ export function PlanReview(props: PlanReviewProps) {
     onAutonomyChange,
     autonomyOptions = AUTONOMY_STOPS,
     stickyDecision = false,
+    decisionPlacement = "card",
     decision = "pending",
     decisionNote,
     onApprove,
@@ -64,6 +66,10 @@ export function PlanReview(props: PlanReviewProps) {
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef<HTMLButtonElement>(null);
   const pending = decision === "pending";
+  const onPage = decisionPlacement === "page";
+  // On the page the bar stacks under 40rem of its own width (--grid-breakpoint-sm) with 40px buttons.
+  const { ref: barRef, narrow: barNarrow } = useNarrow<HTMLDivElement>(40);
+  const buttonSize = onPage && barNarrow ? "lg" : "md";
 
   function changeAutonomy(next: string) {
     if (autonomyProp === undefined) setInnerAutonomy(next);
@@ -145,11 +151,11 @@ export function PlanReview(props: PlanReviewProps) {
             className={styles.actions}
             end={
               <>
-                <Button size="md" appearance="ghost" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={closeNote}>
+                <Button size={buttonSize} appearance="ghost" mode="neutral" shortcut="Esc" aria-keyshortcuts="Escape" onClick={closeNote}>
                   Cancel
                 </Button>
                 <Button
-                  size="md"
+                  size={buttonSize}
                   appearance="outline"
                   mode="neutral"
                   shortcut="⌘⏎"
@@ -177,18 +183,18 @@ export function PlanReview(props: PlanReviewProps) {
           end={
             <>
               {onReject ? (
-                <Button size="md" appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onReject}>
+                <Button size={buttonSize} appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onReject}>
                   Reject
                 </Button>
               ) : null}
               {onRequestChanges ? (
-                <Button ref={requestRef} size="md" appearance="outline" mode="neutral" iconStart="MessageSquare" onClick={openNote}>
+                <Button ref={requestRef} size={buttonSize} appearance="outline" mode="neutral" iconStart="MessageSquare" onClick={openNote}>
                   Request changes
                 </Button>
               ) : null}
               {onApprove ? (
                 <Button
-                  size="md"
+                  size={buttonSize}
                   iconStart="Check"
                   aria-describedby={hintId}
                   aria-keyshortcuts="Meta+Enter Control+Enter"
@@ -232,7 +238,7 @@ export function PlanReview(props: PlanReviewProps) {
         editable={pending}
         reorderable={reorderable}
         onChange={pending ? onStepsChange : undefined}
-        stickyFooter={stickyDecision}
+        stickyFooter={onPage ? false : stickyDecision}
         headerEnd={
           <AutonomyDial
             layout="compact"
@@ -245,8 +251,13 @@ export function PlanReview(props: PlanReviewProps) {
         }
         band={changes ? <ChangeSummary layout="strip" title={changesTitle} period={changesPeriod} items={changes} /> : undefined}
         lanes={stepLanes(steps, autonomy)}
-        footer={decisionArea}
+        footer={onPage ? undefined : decisionArea}
       />
+      {onPage ? (
+        <div ref={barRef} className={styles.pageBar}>
+          {decisionArea}
+        </div>
+      ) : null}
     </section>
   );
 }

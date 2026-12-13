@@ -88,7 +88,7 @@ describe("PlanReview: reorderable and stickyDecision", () => {
     const source = readFileSync(new URL("../ui/PlanReview/PlanReview.tsx", import.meta.url), "utf8");
     assert.match(source, /stickyDecision = false/);
     // The decision is the plan card's footer, so AgentPlan's stickyFooter pins it.
-    assert.match(source, /stickyFooter=\{stickyDecision\}/);
+    assert.match(source, /stickyFooter=\{onPage \? false : stickyDecision\}/);
     const css = readFileSync(new URL("../ui/AgentPlan/AgentPlan.module.css", import.meta.url), "utf8");
     assert.match(css, /\.footerSticky \{[^}]*position: sticky;[^}]*inset-block-end: [^;]+;[^}]*background-color: var\(--surface-card\);/s);
   });

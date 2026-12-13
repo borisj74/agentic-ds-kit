@@ -140,6 +140,19 @@ describe("PlanReview render", () => {
     assert.ok(shown.includes(">Plan review</h2>") && shown.includes("Nothing runs until you approve."));
   });
 
+  test("decisionPlacement page: the decision leaves the card for a bar after it", () => {
+    const node = tree({ ...handlers, decisionPlacement: "page", stickyDecision: true });
+    const plan = findAll(node, AgentPlan)[0];
+    assert.equal(plan.props.footer, undefined);
+    assert.equal(plan.props.stickyFooter, false);
+    const html = render({ ...handlers, decisionPlacement: "page" });
+    assert.ok(html.indexOf("Add step") < html.indexOf("Your decision"));
+    assert.ok(html.indexOf("Your decision") < html.indexOf("Approve plan"));
+    assert.equal(solidPrimaries(html), 1);
+    // Default stays in the card footer.
+    assert.notEqual(findAll(tree(handlers), AgentPlan)[0].props.footer, undefined);
+  });
+
   test("stickyDecision pins the plan card's footer", () => {
     const plan = findAll(tree({ ...handlers, stickyDecision: true }), AgentPlan)[0];
     assert.equal(plan.props.stickyFooter, true);

@@ -97,6 +97,15 @@
       "default": false,
       "note": "Pins the plan card's footer (the hint and the buttons) to the bottom of the scroll area on the card surface (AgentPlan stickyFooter), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
     },
+    "decisionPlacement": {
+      "type": "enum",
+      "values": [
+        "card",
+        "page"
+      ],
+      "default": "card",
+      "note": "Where the decision sits. card: the plan card's footer, after Add step. page: a bar after the card, pinned to the bottom of the page's scroll area and as wide as the page panel (it bleeds through layout-content's --layout-margin-md inline padding and keeps that inset inside, with a divider rule above); below --grid-breakpoint-sm of its width the buttons stack full width with Approve plan first at size lg (40px). For a block placed straight in layout-content, such as PlanReviewScreen; stickyDecision is ignored with page."
+    },
     "decision": {
       "type": "enum",
       "values": [
@@ -147,7 +156,8 @@
   },
   "layout": [
     "one AgentPlan card under the block's h2 and lead (none with showHeading false): the compact AutonomyDial in the card header beside the title (AgentPlan headerEnd), What the plan changes as a ChangeSummary strip under the header (AgentPlan band), each step with a lane (Runs alone or Waits for you at the chosen stop), and the decision in the card footer after Add step (AgentPlan footer): the hint and key hint, then Reject, Request changes and Approve plan",
-    "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the stops stack under the title, the figures go two per row, each lane drops under its why line, Add step sits under the steps, and the decision buttons take the full width with Approve plan first"
+    "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the stops stack under the title, the figures go two per row, each lane drops under its why line, Add step sits under the steps, and the decision buttons take the full width with Approve plan first",
+    "decisionPlacement=\"page\": Add step stays in the card footer; the hint, key hint and buttons move to a full-width bar after the card, pinned to the bottom of the scroll area"
   ],
   "tokens": [
     "text.fg",
@@ -161,7 +171,11 @@
     "space.3",
     "grid.breakpoint.sm",
     "space.4",
-    "space.px"
+    "space.px",
+    "layout.margin.md",
+    "border.divider",
+    "border.width.thin",
+    "surface.card"
   ],
   "a11y": {
     "element": "section",
@@ -174,7 +188,8 @@
       "with stickyDecision the decision row stays in reading order at the end of the block; only its position is pinned",
       "the steps, their lanes, Edit / Remove buttons and the autonomy radio group are AgentPlan's and AutonomyDial's own controls; each lane is a word, and the dial keeps \"Autonomy\" as its accessible name",
       "below 40rem the buttons show Approve plan first by layout only; their reading and focus order stays Reject, Request changes, Approve plan",
-      "no motion of its own"
+      "no motion of its own",
+      "with decisionPlacement=\"page\" the decision bar stays inside the block's section, last in reading order, so ⌘/Ctrl+Enter and Escape still reach it"
     ]
   },
   "doNot": [
@@ -187,7 +202,8 @@
     "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
     "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place",
     "Do not place the plan, the changes and the dial as separate cards; PlanReview is one plan card",
-    "Do not add an Approval badge or a second waits marker on steps; the lane names them"
+    "Do not add an Approval badge or a second waits marker on steps; the lane names them",
+    "Do not use decisionPlacement=\"page\" inside a Card, Modal, Drawer or any parent other than layout-content; the bar bleeds through layout-content's padding"
   ],
   "snippet": "<PlanReview planTitle=\"Add rate limiting to the public API\" agent=\"Backend agent\" target=\"acme/api\" steps={steps} onStepsChange={setSteps} changes={changes} onApprove={({ autonomy, steps }) => run(autonomy, steps)} onRequestChanges={sendBack} onReject={reject} />"
 }
