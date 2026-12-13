@@ -1,0 +1,120 @@
+/* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app) turns modules into
+   global CSS with no class map. The notification-settings-pattern__ prefix keeps names unique. The page also
+   takes the settings pattern's page class (settings-pattern) for its header inset. */
+
+/* One column: the Slack Alert, Needs you, Updates, then the digest and quiet hours, split by Dividers. */
+.notification-settings-pattern__sheet {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Kind cell: a fixed icon slot, then the kind and a real example. The example wraps (the Table keeps
+   cells on one line), so the channel lanes keep their width at 390. */
+.notification-settings-pattern__kind {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Narrow: the kind takes the Kind column's own minimum (--layout-metrics-min), so the example wraps under
+   the name instead of widening the Table past the screen. */
+.settings-pattern--narrow .notification-settings-pattern__kind {
+  inline-size: var(--layout-metrics-min);
+}
+
+.notification-settings-pattern__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--icon-size-sm);
+  block-size: var(--type-line-body-sm);
+  color: var(--icon-muted);
+}
+
+.notification-settings-pattern__icon svg {
+  inline-size: var(--icon-size-sm);
+  block-size: var(--icon-size-sm);
+}
+
+.notification-settings-pattern__icon--warning {
+  color: var(--icon-warning);
+}
+
+.notification-settings-pattern__icon--danger {
+  color: var(--icon-danger);
+}
+
+.notification-settings-pattern__two-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-2xs);
+  min-width: 0;
+}
+
+.notification-settings-pattern__strong {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.notification-settings-pattern__caption {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* The digest sits in the first third of a kit layout-split--thirds (full width once the content column narrows).
+   Quiet-hour controls sit at the metrics minimum wide (no column count); narrow, From and To share a row and
+   Days goes full width under them. */
+.notification-settings-pattern__times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-gap-md);
+  justify-self: stretch;
+  min-width: 0;
+}
+
+.notification-settings-pattern__times > * {
+  flex: 0 1 var(--layout-metrics-min);
+  min-width: 0;
+}
+
+.settings-pattern--narrow .notification-settings-pattern__times > * {
+  flex: 1 1 0;
+}
+
+.settings-pattern--narrow .notification-settings-pattern__times > :last-child {
+  flex-basis: 100%;
+}
+
+/* Quiet hours: the Switch under the heading, then the times, then the Checkbox. */
+.notification-settings-pattern__quiet {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  min-width: 0;
+}
+
+/* The quiet hours Switch keeps to its label and track instead of spanning the column. */
+.notification-settings-pattern__quiet-switch {
+  justify-self: start;
+}
+
+.notification-settings-pattern__through {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The description lines up under the Checkbox label, past the box. */
+.notification-settings-pattern__through > .notification-settings-pattern__caption {
+  padding-inline-start: var(--space-6);
+}
