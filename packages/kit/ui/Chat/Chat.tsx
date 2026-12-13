@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Check, CircleDashed, FileText, TriangleAlert } from "lucide-react";
 import { AgentPlan } from "../AgentPlan";
+import { Alert } from "../Alert";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
 import { Input } from "../Input";
@@ -55,6 +56,7 @@ export type {
   ChatStepStatus,
   ChatSuggestion,
   ChatSuggestionLayout,
+  ChatFigure,
 } from "./Chat.types";
 
 /** "0.8s" from milliseconds; undefined when there is no time. */
@@ -342,6 +344,8 @@ export function Chat({
   greeting,
   intro,
   summary,
+  figures,
+  notice,
   composerLabel,
   recent,
   recentEmptyLabel,
@@ -414,7 +418,11 @@ export function Chat({
   const plainSuggestions = suggestions.filter((item): item is string => !isRich(item));
   const isEmpty = messages.length === 0 && !isThinking;
   const grid = suggestionLayout === "grid";
-  const guided = isEmpty && Boolean(greeting || intro || summary || recent || richSuggestions.length > 0 || loading);
+  const shownFigures = figures && figures.length > 0 && !loading ? figures : undefined;
+  const hasFigures = Boolean(shownFigures);
+  const guided = isEmpty && Boolean(greeting || intro || summary || hasFigures || recent || richSuggestions.length > 0 || loading);
+  // The notice is about what can be answered now; it waits until the data has loaded.
+  const shownNotice = guided && !loading ? notice : undefined;
   // A labelled composer leads the guided empty state, above the suggestions.
   const composerTop = guided && Boolean(composerLabel);
 
@@ -749,13 +757,26 @@ export function Chat({
         {isEmpty && !guided ? <p className={styles.empty}>{emptyState}</p> : null}
         {guided ? (
           <div className={styles.guided}>
-            {greeting || intro || summary ? (
+            {greeting || intro || summary || hasFigures ? (
               <div className={styles.greetingBlock}>
                 {greeting ? <p className={styles.greeting}>{greeting}</p> : null}
                 {intro ? <p className={styles.intro}>{intro}</p> : null}
-                {summary ? <p className={styles.summary}>{summary}</p> : null}
+                {shownFigures ? (
+                  <dl className={styles.figures}>
+                    {shownFigures.map((figure, index) => (
+                      <div key={`${figure.label}-${index}`} className={styles.figure}>
+                        <dt className={styles.figureLabel}>{figure.label}</dt>
+                        <dd className={styles.figureValue}>{figure.value}</dd>
+                        {figure.note ? <dd className={styles.figureNote}>{figure.note}</dd> : null}
+                      </div>
+                    ))}
+                  </dl>
+                ) : summary ? (
+                  <p className={styles.summary}>{summary}</p>
+                ) : null}
               </div>
             ) : null}
+            {shownNotice ? <Alert {...shownNotice} className={cx(styles.notice, shownNotice.className)} /> : null}
             {contextBlock}
             {composerTop ? (
               <div className={styles.composerGroup}>
