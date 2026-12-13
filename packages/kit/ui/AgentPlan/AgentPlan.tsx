@@ -525,7 +525,8 @@ export function AgentPlan({
                 <div className={styles.stepBody}>
                   <div className={styles.stepRow}>
                     <span className={styles.label}>{step.label}</span>
-                    {step.risk ? (
+                    {/* With lanes the lane carries the step; only High risk keeps its Badge. */}
+                    {step.risk && (!hasLanes || step.risk === "high") ? (
                       <Badge tone={RISK_BADGE[step.risk].tone} size="sm" className={styles.approval}>
                         {RISK_BADGE[step.risk].label}
                       </Badge>

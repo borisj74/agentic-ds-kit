@@ -53,6 +53,13 @@ describe("AgentPlan: risk, why, reorderable", () => {
     assert.ok(out.includes(">Find the cause first</p>"));
   });
 
+  test("with lanes only High risk keeps its Badge", () => {
+    const out = render({ lanes: { a: "alone", b: "alone", c: "waits" } });
+    assert.ok(out.includes(">High risk<"));
+    assert.ok(!out.includes(">Low risk<"));
+    assert.ok(!out.includes(">Medium risk<"));
+  });
+
   test("nothing new without risk, why or reorderable", () => {
     const out = render({ steps: [{ id: "x", label: "Plain step" }, { id: "y", label: "Other" }] });
     assert.ok(!out.includes(" risk<"));
@@ -108,10 +115,11 @@ describe("PlanReviewScreen", () => {
     assert.ok(out.includes(">Run this plan to fix INV-1842?</h2>"));
   });
 
-  test("steps are an ordered list with risk words and reorder buttons", () => {
+  test("steps are an ordered list with lanes and reorder buttons; Low and Medium risk Badges hide with lanes", () => {
     const out = render();
     assert.ok(out.includes("<ol"));
-    assert.ok(out.includes(">Medium risk<") && out.includes(">Low risk<"));
+    assert.ok(out.includes("Runs alone") && out.includes("Waits for you"));
+    assert.ok(!out.includes(">Medium risk<") && !out.includes(">Low risk<"));
     assert.ok(out.includes('aria-label="Move step 2 up: Round once per invoice, not per line"'));
   });
 
