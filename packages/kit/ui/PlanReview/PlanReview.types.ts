@@ -56,5 +56,10 @@ export interface PlanReviewProps extends Omit<ComponentPropsWithoutRef<"section"
   onReject?: () => void;
   /** Block heading, best as the question, e.g. "Run this plan to close INV-1842?". Default "Plan review". */
   title?: string;
+  /**
+   * Show the block's h2 (title) and the lead under it. Default true. Pass false when the page title
+   * already asks the question: the section is then named by title through aria-label.
+   */
+  showHeading?: boolean;
   ref?: Ref<HTMLElement>;
 }

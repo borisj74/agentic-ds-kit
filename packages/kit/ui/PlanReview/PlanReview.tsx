@@ -47,6 +47,7 @@ export function PlanReview(props: PlanReviewProps) {
     onRequestChanges,
     onReject,
     title = "Plan review",
+    showHeading = true,
     className,
     onKeyDown,
     ref,
@@ -205,13 +206,23 @@ export function PlanReview(props: PlanReviewProps) {
   );
 
   return (
-    <section {...rest} {...nisthaAttr("planreview", rest)} ref={ref} className={cx(styles.root, className)} aria-labelledby={titleId} onKeyDown={blockKeys}>
-      <header className={styles.head}>
-        <h2 id={titleId} className={styles.title}>
-          {title}
-        </h2>
-        <p className={styles.lead}>{planLead(steps, agent, target)}</p>
-      </header>
+    <section
+      {...rest}
+      {...nisthaAttr("planreview", rest)}
+      ref={ref}
+      className={cx(styles.root, className)}
+      aria-labelledby={showHeading ? titleId : undefined}
+      aria-label={showHeading ? undefined : title}
+      onKeyDown={blockKeys}
+    >
+      {showHeading ? (
+        <header className={styles.head}>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+          <p className={styles.lead}>{planLead(steps, agent, target)}</p>
+        </header>
+      ) : null}
 
       <AgentPlan
         title={planTitle}

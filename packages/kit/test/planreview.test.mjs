@@ -129,6 +129,17 @@ describe("PlanReview render", () => {
     assert.ok(html.indexOf("Read the router") < html.indexOf("Approve plan"));
   });
 
+  test("showHeading false drops the h2 and lead; the section is named by title", () => {
+    const html = render({ ...handlers, title: "Run this plan?", showHeading: false });
+    assert.ok(!html.includes("<h2"));
+    assert.ok(!html.includes("Nothing runs until you approve."));
+    assert.match(html, /<section[^>]*aria-label="Run this plan\?"/);
+    assert.ok(!html.slice(0, html.indexOf(">")).includes("aria-labelledby"), "root section has no aria-labelledby");
+    // Default keeps both.
+    const shown = render(handlers);
+    assert.ok(shown.includes(">Plan review</h2>") && shown.includes("Nothing runs until you approve."));
+  });
+
   test("stickyDecision pins the plan card's footer", () => {
     const plan = findAll(tree({ ...handlers, stickyDecision: true }), AgentPlan)[0];
     assert.equal(plan.props.stickyFooter, true);

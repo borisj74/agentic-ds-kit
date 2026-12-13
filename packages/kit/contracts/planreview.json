@@ -132,6 +132,11 @@
       "type": "string",
       "default": "Plan review",
       "note": "Block heading, best as the question, e.g. \"Run this plan to close INV-1842?\"."
+    },
+    "showHeading": {
+      "type": "boolean",
+      "default": true,
+      "note": "The block's h2 (title) and the lead under it. Pass false when the page title already asks the question (a screen's h1): the h2 and lead drop, and the section is named by title through aria-label."
     }
   },
   "passthrough": {
@@ -141,7 +146,7 @@
     "rest": "section"
   },
   "layout": [
-    "one AgentPlan card under the block's h2 and lead: the compact AutonomyDial in the card header beside the title (AgentPlan headerEnd), What the plan changes as a ChangeSummary strip under the header (AgentPlan band), each step with a lane (Runs alone or Waits for you at the chosen stop), and the decision in the card footer after Add step (AgentPlan footer): the hint and key hint, then Reject, Request changes and Approve plan",
+    "one AgentPlan card under the block's h2 and lead (none with showHeading false): the compact AutonomyDial in the card header beside the title (AgentPlan headerEnd), What the plan changes as a ChangeSummary strip under the header (AgentPlan band), each step with a lane (Runs alone or Waits for you at the chosen stop), and the decision in the card footer after Add step (AgentPlan footer): the hint and key hint, then Reject, Request changes and Approve plan",
     "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the stops stack under the title, the figures go two per row, each lane drops under its why line, Add step sits under the steps, and the decision buttons take the full width with Approve plan first"
   ],
   "tokens": [
@@ -161,7 +166,7 @@
   "a11y": {
     "element": "section",
     "requirements": [
-      "section aria-labelledby the h2 title; place it inside the page's <main>",
+      "section aria-labelledby the h2 title (with showHeading false: aria-label from title, no h2); place it inside the page's <main>",
       "the decision is a section labelled by a visually hidden h3 \"Your decision\" in the plan card footer; Approve plan is described by the line that names the steps that wait for your OK at the chosen autonomy (e.g. \"Runs 6 steps, stops once for your OK at step 2\")",
       "⌘/Ctrl+Enter approves and Escape rejects while focus is in the block; text fields keep both keys; Approve plan and Reject carry aria-keyshortcuts; the key hint line is aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "the note is a kit Field + Textarea labelled \"What should change?\"; it takes focus when opened, Escape cancels and returns focus to Request changes, ⌘/Ctrl+Enter sends",
