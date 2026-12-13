@@ -140,6 +140,26 @@ describe("RunLanes render", () => {
     assert.doesNotMatch(source, /<circle\b/);
   });
 
+  test("live flow: the dot is never in the server markup, aria-hidden in the connector svg, and only for running targets", () => {
+    const live = renderToStaticMarkup(
+      React.createElement(RunLanes, {
+        agents: [{ id: "a", name: "A" }, { id: "b", name: "B" }],
+        tasks: [
+          { id: "one", agentId: "a", title: "Plan", status: "done", next: ["two"] },
+          { id: "two", agentId: "b", title: "Build", status: "running" },
+        ],
+      }),
+    );
+    assert.ok(!/<circle[^>]*r="3"/.test(live));
+    assert.match(live, /<svg[^>]*aria-hidden="true"[^>]*focusable="false"/);
+    // The running step keeps its accessible name; the dot adds nothing to it.
+    assert.ok(live.includes('aria-label="Build, Running"'));
+    const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
+    assert.match(source, /if \(edge\.target\.status !== "running"\) return null;/);
+    const css = readFileSync(new URL("../ui/RunLanes/RunLanes.module.css", import.meta.url), "utf8");
+    assert.match(css, /\.connectors \{[^}]*pointer-events: none;/);
+  });
+
   test("lucide icons keep the default stroke", () => {
     const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     assert.ok(!/strokeWidth=\{(?!ICON_STROKE)/.test(source));

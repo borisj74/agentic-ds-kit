@@ -9,6 +9,11 @@ export const TRAVEL_SPEED = 170;
 /** Shortest and longest trip, in ms: short hops stay calm, long paths stay quick. */
 export const TRAVEL_MIN_MS = 1800;
 export const TRAVEL_MAX_MS = 3400;
+/**
+ * A fixed trip for a live loop that should read as a steady pulse rather than a pace (RunLanes'
+ * handoff into running work). No motion token is this long, so the value lives here.
+ */
+export const TRAVEL_LIVE_MS = 1800;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -76,6 +81,10 @@ export interface TravelOptions {
   playKey?: string;
   /** Wait this many ms before the first trip, so dots don't move in step. */
   delay?: number;
+  /** Trip time in ms. Default: from the path's length (travelDuration). */
+  duration?: number;
+  /** A loop rests this many ms, hidden, between trips. Default 0 (the next trip starts at once). Ignored with `once`. */
+  hold?: number;
   /** A one-off trip is about to wait and travel (e.g. hide the mark it will land on). */
   onStart?: () => void;
   /** A one-off trip landed. */
@@ -86,8 +95,10 @@ export interface TravelOptions {
 
 /**
  * Moves a dot along `points` with the Web Animations API: transform and opacity only, eased with
- * --motion-ease-in-out. By default it loops, and a new path restarts the trip. With `once` it makes
- * one trip per `playKey` and lands. Under reduced motion it does nothing, and no callback runs.
+ * --motion-ease-in-out. By default it loops, and a new path restarts the trip; with `hold` each trip
+ * is eased on its own and the dot rests hidden between trips. With `once` it makes one trip per
+ * `playKey` and lands. Under reduced motion it does nothing, and no callback runs. Unmounting, or a
+ * new path or key, cancels the animation and any pending rest.
  */
 export function useTravel<T extends Element>(points: readonly TravelPoint[] | null, options: TravelOptions = {}) {
   const ref = useRef<T>(null);
@@ -105,13 +116,25 @@ export function useTravel<T extends Element>(points: readonly TravelPoint[] | nu
     const frames = travelKeyframes(route);
     if (!frames.length) return undefined;
     let landed = false;
+    let rest: ReturnType<typeof setTimeout> | undefined;
     if (opts.once) opts.onStart?.();
+    // A loop with a rest plays one trip at a time, so the easing covers the trip and not the rest.
+    const resting = !opts.once && (opts.hold ?? 0) > 0;
     const animation = node.animate(frames, {
-      duration: travelDuration(travelLength(route)),
+      duration: opts.duration ?? travelDuration(travelLength(route)),
       delay: opts.delay ?? 0,
       easing: tokenOf(node, "--motion-ease-in-out", "ease-in-out"),
-      iterations: opts.once ? 1 : Infinity,
+      iterations: opts.once || resting ? 1 : Infinity,
     });
+    if (resting) {
+      animation.onfinish = () => {
+        rest = setTimeout(() => {
+          // The start delay only staggers the first trip.
+          animation.effect?.updateTiming({ delay: 0 });
+          animation.play();
+        }, opts.hold);
+      };
+    }
     if (opts.once) {
       animation.finished.then(
         () => {
@@ -122,6 +145,8 @@ export function useTravel<T extends Element>(points: readonly TravelPoint[] | nu
       );
     }
     return () => {
+      clearTimeout(rest);
+      animation.onfinish = null;
       animation.cancel();
       if (opts.once && !landed) latest.current.options.onStop?.();
     };

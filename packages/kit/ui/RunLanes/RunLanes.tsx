@@ -13,7 +13,7 @@ import type { BadgeTone } from "../Badge/Badge.types";
 import { AgentStatusIcon, toAgentStatus } from "../shared/agentStatus";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
-import { msOf, TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
+import { msOf, TRAVEL_LIVE_MS, TravelDot, useReducedMotion, type TravelPoint } from "../shared/travel";
 import {
   RUN_LANES_STATUS_WORD,
   columnsOf,
@@ -52,8 +52,8 @@ interface Edge {
   to: [number, number];
   /** The elbow's corners, for the travelling dot on a handoff into running work. */
   route: TravelPoint[];
-  /** The target step: its status picks the dot, and a landing dot rests on its status icon. */
-  target: { id: string; status: RunLanesTaskStatus; icon: TravelPoint | null };
+  /** The target step: only a running one gets a dot. */
+  target: { id: string; status: RunLanesTaskStatus };
 }
 
 /** A length custom property on `node` in px (tokens are px; rem is turned into px). */
@@ -91,26 +91,13 @@ function People({ agents }: { agents: RunLanesAgent[] }) {
 }
 
 /**
- * The dot on one handoff. Into running work it loops; into a step that finished or stopped it makes
- * one trip that lands on the step's status icon, and a done check then draws in. Planned work has none.
+ * The dot on one handoff: it loops only into running work, a fixed trip and a hidden rest, so it
+ * shows where work is moving now. Every other handoff stays still. When the step leaves running the
+ * dot unmounts and its animation is cancelled (see useTravel).
  */
-function EdgeDot({ edge, delay, board }: { edge: Edge; delay: number; board: () => HTMLElement | null }) {
-  const { status, id, icon } = edge.target;
-  if (status === "pending") return null;
-  if (status === "running") return <TravelDot className={styles.travelDot} points={edge.route} delay={delay} />;
-  const check = () => (status === "done" ? board()?.querySelector(`[data-run-node="${CSS.escape(id)}"] > svg`) : null);
-  return (
-    <TravelDot
-      className={styles.travelDot}
-      points={icon ? [...edge.route, icon] : edge.route}
-      once
-      playKey={status}
-      delay={delay}
-      onStart={() => check()?.classList.add(motion.strokeWait)}
-      onLand={() => check()?.classList.replace(motion.strokeWait, motion.strokeDraw)}
-      onStop={() => check()?.classList.remove(motion.strokeWait, motion.strokeDraw)}
-    />
-  );
+function EdgeDot({ edge, delay, hold }: { edge: Edge; delay: number; hold: number }) {
+  if (edge.target.status !== "running") return null;
+  return <TravelDot className={styles.travelDot} points={edge.route} delay={delay} duration={TRAVEL_LIVE_MS} hold={hold} />;
 }
 
 /**
@@ -136,7 +123,9 @@ export function RunLanes({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [stagger, setStagger] = useState(0);
-  const getBoard = useCallback(() => boardRef.current, []);
+  const [hold, setHold] = useState(0);
+  // Each task's status at the last commit, to spot a step that just turned done.
+  const statusRef = useRef<Map<string, RunLanesTaskStatus> | null>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [uncontrolled, setUncontrolled] = useState<string | null>(null);
   const selected = selectedTaskId !== undefined ? selectedTaskId : uncontrolled;
@@ -163,11 +152,6 @@ export function RunLanes({
     const bend = lengthOf(board, "--run-bend");
     const radius = lengthOf(board, "--run-turn");
     const node = (id: string) => board.querySelector<HTMLElement>(`[data-run-node="${CSS.escape(id)}"]`)?.getBoundingClientRect();
-    // A card's status icon centre, for a landing dot; gates and start / end marks have none.
-    const iconAt = (id: string, frame: DOMRect): TravelPoint | null => {
-      const icon = board.querySelector(`[data-run-node="${CSS.escape(id)}"] > svg`)?.getBoundingClientRect();
-      return icon ? [icon.left + icon.width / 2 - frame.left, icon.top + icon.height / 2 - frame.top] : null;
-    };
     const next: Edge[] = [];
     for (const task of tasks) {
       const a = node(task.id);
@@ -188,12 +172,13 @@ export function RunLanes({
           from: [x1, y1],
           to: [x2, y2],
           route: Math.abs(y2 - y1) < 1 ? [[x1, y1], [x2, y2]] : [[x1, y1], [turn, y1], [turn, y2], [x2, y2]],
-          target: { id: targetId, status: target.status, icon: iconAt(targetId, box) },
+          target: { id: targetId, status: target.status },
         });
       }
     }
     setEdges(next);
     setStagger(msOf(board, "--motion-duration-150"));
+    setHold(msOf(board, "--motion-duration-400"));
     setSize([board.scrollWidth, board.scrollHeight]);
     // taskById is rebuilt from tasks on every render; tasks is the real input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,6 +193,21 @@ export function RunLanes({
     observer.observe(board);
     return () => observer.disconnect();
   }, [measure, loading, agents]);
+
+  // A step that turns done draws its check in once (shared stroke draw). Added from script on a live
+  // change only, so the first render, no JS or reduced motion shows the check at once.
+  useLayoutEffect(() => {
+    const before = statusRef.current;
+    if (loading) return;
+    statusRef.current = new Map(tasks.map((task) => [task.id, task.status]));
+    const board = boardRef.current;
+    if (!before || !board) return;
+    for (const task of tasks) {
+      const was = before.get(task.id);
+      if (task.status !== "done" || was === undefined || was === "done") continue;
+      board.querySelector(`[data-run-node="${CSS.escape(task.id)}"] > svg`)?.classList.add(motion.strokeDraw);
+    }
+  }, [tasks, loading]);
 
   // data-scrolled on the scroller once it leaves the start edge (RTL scrolls negative), for the pinned
   // column's end border. Set on the element, not in state, so scrolling never re-renders.
@@ -436,7 +436,7 @@ export function RunLanes({
                     className={styles.edgeTip}
                     d={`M ${edge.to[0] - 6} ${edge.to[1] - 4} L ${edge.to[0]} ${edge.to[1]} L ${edge.to[0] - 6} ${edge.to[1] + 4} Z`}
                   />
-                  {reduced ? null : <EdgeDot edge={edge} delay={index * stagger} board={getBoard} />}
+                  {reduced ? null : <EdgeDot edge={edge} delay={index * stagger} hold={hold} />}
                 </g>
               ))}
             </svg>
