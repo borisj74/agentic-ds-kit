@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Bot, ClipboardList, LayoutGrid, Link as LinkIcon, List, Menu, RotateCcw } from "lucide-react";
+import { Bot, ClipboardList, LayoutGrid, Link as LinkIcon, Menu, RotateCcw } from "lucide-react";
 import type { AgentPlanStep } from "../AgentPlan/AgentPlan.types";
 import { Alert } from "../Alert";
 import { Drawer } from "../Drawer";
@@ -57,11 +57,21 @@ const NAV: AppNavGroup[] = [
   ] },
 ];
 
-const DECISION_WORD: Record<PlanReviewDecision, string> = {
-  pending: "Planned",
-  approved: "Approved",
-  "changes-requested": "Changes requested",
-  rejected: "Rejected",
+/** Where the plan stands, as the subtitle names it. "edited" is a pending plan whose working copy differs. */
+type PlanStanding = PlanReviewDecision | "edited";
+
+/**
+ * The PageHeader subtitle for each standing: who proposes how many steps, on what, for whom and when.
+ * A pending, unedited plan reads as one sentence; the others lead with the standing.
+ */
+const SUBTITLE: Record<PlanStanding, (p: { steps: string; on: string; agent: string; owner: string; at: string }) => string> = {
+  pending: ({ steps, on, agent, owner, at }) =>
+    `${agent} proposes ${steps}${on} for ${owner} · ${at}. Nothing runs until you approve.`,
+  edited: ({ steps, on, agent, owner, at }) =>
+    `Edited · ${steps}${on} · ${agent} for ${owner} · ${at}. Nothing runs until you approve.`,
+  approved: ({ steps, on, agent, owner, at }) => `Approved · ${steps}${on} · ${agent} for ${owner} · ${at}`,
+  "changes-requested": ({ steps, on, agent, at }) => `Changes requested · sent back to ${agent} · ${steps}${on} · ${at}`,
+  rejected: ({ steps, on, agent, owner, at }) => `Rejected · ${steps}${on} · ${agent} for ${owner} · ${at}`,
 };
 
 function plural(count: number, word: string) {
@@ -193,14 +203,13 @@ export function PlanReviewScreen({
     ? undefined
     : noPlan
       ? `No plan yet · ${plan.agent} for ${plan.owner.name}`
-      : [
-          edits ? "Edited" : DECISION_WORD[decision],
-          plural(working.length, "step"),
-          `est. ${plan.estimate.time}`,
-          plan.estimate.cost,
-          `${plan.agent} for ${plan.owner.name}`,
-          plan.proposedAt,
-        ].join(" · ");
+      : SUBTITLE[edits ? "edited" : decision]({
+          steps: plural(working.length, "step"),
+          on: plan.target ? ` on ${plan.target}` : "",
+          agent: plan.agent,
+          owner: plan.owner.name,
+          at: plan.proposedAt,
+        });
 
   const nav = (
     <AppNav
@@ -318,6 +327,7 @@ export function PlanReviewScreen({
           <div className="layout-header">
             <PageHeader
               title={plan.title}
+              breadcrumbs={[{ label: "Runs", onClick: () => go("runs") }, { label: plan.title }]}
               subtitle={subtitle}
               actions={
                 narrow ? (
@@ -338,7 +348,6 @@ export function PlanReviewScreen({
                   icon: LinkIcon,
                   onSelect: () => void navigator.clipboard?.writeText(window.location.href),
                 },
-                { id: "runs", label: "All runs", icon: List, onSelect: () => go("runs") },
               ]}
             />
           </div>

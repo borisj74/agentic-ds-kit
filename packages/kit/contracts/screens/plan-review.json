@@ -5,7 +5,7 @@
   "summary": "Approve an agent's plan before it runs, as a whole page: the steps with their risk and why, what the plan changes with its cost and time, the autonomy for the run, and Approve plan.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
+  "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with a Runs breadcrumb, the run title and the status line (Planner proposes 6 steps on northwind/billing for Alex Morgan · 14:02. Nothing runs until you approve.), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
   "import": "import { PlanReviewScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "an agent proposes a multi-step plan and a person reviews, edits and approves it before anything runs",
@@ -40,7 +40,7 @@
       "type": "object",
       "required": false,
       "shape": "{ title, question?, planTitle, agent, target?, owner: { name, src? }, proposedAt, estimate: { time, cost }, steps: { id, label, tool?, target?, note?, needsApproval?, risk?: \"low\" | \"medium\" | \"high\", why? }[], changes?: { id, label, before, after, delta, direction, sentiment?, why? }[], changesPeriod?, autonomy?, autonomyOptions?, decision?: \"pending\" | \"approved\" | \"changes-requested\" | \"rejected\", decisionNote? }",
-      "note": "The plan as the agent proposed it (the saved version). title is the page h1; question is the PlanReview heading (default \"Run this plan?\"). The status line counts the working steps and shows estimate.time and estimate.cost as given; the estimate also ends What the plan changes as two neutral rows (Run time, estimated and Run cost, estimated). A step with risk \"high\" puts a warning Alert above the plan that names it and says whether it waits for your OK. decision left out: the screen keeps it, and Approve, Request changes and Reject set it with a note and the time. Sample billing-fix plan when omitted."
+      "note": "The plan as the agent proposed it (the saved version). title is the page h1; question is the PlanReview heading (default \"Run this plan?\"). The status line names the agent, counts the working steps and names the target, owner and proposedAt; the other standings lead with Edited, Approved, Changes requested or Rejected. the estimate also ends What the plan changes as two neutral rows (Run time, estimated and Run cost, estimated). A step with risk \"high\" puts a warning Alert above the plan that names it and says whether it waits for your OK. decision left out: the screen keeps it, and Approve, Request changes and Reject set it with a note and the time. Sample billing-fix plan when omitted."
     },
     "steps": {
       "type": "array",
@@ -97,7 +97,7 @@
     "onNavigate": {
       "type": "function",
       "required": false,
-      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; \"runs\" also from All runs in the … menu)."
+      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; \"runs\" also from the Runs breadcrumb, or its back step below 40rem)."
     },
     "loading": {
       "type": "boolean",
@@ -141,6 +141,7 @@
     "element": "div",
     "requirements": [
       "Renders its own <main> named Plan: <title>; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader breadcrumbs: Runs (a button that calls onNavigate(\"runs\")) then the run title; below 40rem one back step, ‹ Runs. Copy plan link is an outline Button when the header is wider than 40rem, in the ⋯ menu below",
       "PageHeader title is the page h1; PlanReview is a section with an h2 (the question), the plan card an h3, and the decision a section with its h3",
       "The steps are an ordered list. Move up and Move down are icon Buttons named with the step (\"Move step 2 up: Round once per invoice\"); focus stays on the arrow and the new position is announced politely. No drag",
       "Risk is a Badge with the word (Low risk, Medium risk, High risk), never colour alone; the High risk Alert names the step in text",
