@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
 import type { DropdownMenuGroup } from "../DropdownMenu";
 
@@ -15,6 +15,11 @@ export interface IntegrationItem {
   status: IntegrationStatus;
   /** Lucide name or element for the tile, e.g. "Landmark". Default "Plug". */
   icon?: KitIcon;
+  /**
+   * The app's own mark (an inline SVG, image or element) on the tile's 32px neutral logo tile, in its own
+   * colours. Wins over icon. Decorative (aria-hidden); name stays the tile's name.
+   */
+  logo?: ReactNode;
   /** connectFlow "detail": who makes it, e.g. "Example Inc." Shown under the name in the drawer. */
   publisher?: string;
   /** connectFlow "detail": longer copy for the drawer. Default: `description`. */
@@ -38,6 +43,12 @@ export type IntegrationTileSize = "default" | "compact";
 
 /** "auto" fills the row with tiles 224 wide or more. 3: three columns, then two under 64rem and one under 40rem of picker width (--grid-width-md / -sm). */
 export type IntegrationColumns = "auto" | 3;
+
+/** "stacked": the title row, then search and categories. "inline": title, search and categories share one row and wrap when narrow. */
+export type IntegrationHeaderLayout = "stacked" | "inline";
+
+/** "grid": tiles at every width. "list": under 40rem of picker width, one divided list and a category Select. */
+export type IntegrationNarrowLayout = "grid" | "list";
 
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
 type IntegrationPickerOwnedKeys = "children" | "title" | "aria-labelledby";
@@ -65,6 +76,17 @@ export interface IntegrationPickerProps extends Omit<ComponentPropsWithoutRef<"s
   tileSize?: IntegrationTileSize;
   /** Default "auto". 3 keeps three columns on a wide page, then two, then one. */
   columns?: IntegrationColumns;
+  /** No card of its own: no border, padding, background or shadow, for a picker inside a Section or a page. Tiles keep their borders. Default false. */
+  flush?: boolean;
+  /** Default "stacked". "inline" puts the title and note, search and categories on one row (a page section heading). */
+  headerLayout?: IntegrationHeaderLayout;
+  /**
+   * Default "grid". "list": under 40rem (--grid-breakpoint-sm) of picker width the tiles become one divided
+   * list (logo, name, category, then the word or action) and the category filter becomes a kit Select.
+   */
+  narrowLayout?: IntegrationNarrowLayout;
+  /** With narrowLayout "list": rows shown in the narrow list before a "Show n more" button. Default: all. */
+  narrowLimit?: number;
   /** Hides the title and the connected note visually (still the section's name), for a page whose PageHeader says it. Default false. */
   hideHeader?: boolean;
   /**

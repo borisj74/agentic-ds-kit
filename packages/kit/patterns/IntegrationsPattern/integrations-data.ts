@@ -1,4 +1,3 @@
-import type { DropdownMenuGroup } from "../../ui/DropdownMenu";
 import type { IntegrationItem } from "../../ui/IntegrationPicker";
 import type { SelectOption } from "../../ui/Select";
 import type { SideNavGroup } from "../../ui/SideNav";
@@ -8,7 +7,7 @@ import type { SideNavGroup } from "../../ui/SideNav";
 export const PAGE = {
   product: "Northwind",
   title: "Integrations",
-  note: "example providers",
+  subtitle: "The tools Northwind bills, collects and alerts through · example providers",
   apiKeys: "API keys",
   request: "Request integration",
   account: { name: "Alex Morgan", secondary: "Billing admin", initials: "AM" },
@@ -36,216 +35,214 @@ export const NAV: SideNavGroup[] = [
   },
 ];
 
-export const CATEGORIES = ["Payments", "Accounting", "CRM", "Alerts", "Identity", "Tax", "Data"];
+/** Add an app's category filter, in this order. */
+export const CATEGORIES = ["Payments", "Sales", "Messaging", "Identity", "Data"];
 
-/** The catalogue. Real provider names are examples: the page says so in its subtitle. */
+/**
+ * The catalogue. Connected apps (connected or attention) list first in their own Section; the rest fill Add an
+ * app. For a connected app, description is what it does here and the account it reaches, and meta is its sync.
+ * Real provider names are examples: the page says so in its subtitle.
+ */
 export const INTEGRATIONS: IntegrationItem[] = [
+  {
+    id: "slack",
+    name: "Slack",
+    category: "Messaging",
+    icon: "MessageSquare",
+    status: "connected",
+    description: "Alerts · #billing-ops · posts failed payments and overdue invoices",
+  },
   {
     id: "stripe",
     name: "Stripe",
     category: "Payments",
     icon: "CreditCard",
     status: "connected",
-    meta: "Synced 4m ago",
-    description: "Collects card and bank payments for 1,240 open invoices and posts payouts nightly.",
+    meta: "synced 09:42 · next 09:57",
+    description: "Payments · Northwind Inc. · live mode · account ending 4F2K",
   },
   {
-    id: "netsuite",
-    name: "NetSuite",
-    category: "Accounting",
-    icon: "Layers",
+    id: "shopify",
+    name: "Shopify",
+    category: "Sales",
+    icon: "ShoppingBag",
     status: "connected",
-    meta: "Synced 9m ago",
-    description: "Posts issued invoices, credit memos and payments to the general ledger.",
+    meta: "synced 08:00 · hourly",
+    description: "Store · orders become invoices · northwind-studio.myshopify.com",
+  },
+  {
+    id: "paypal",
+    name: "PayPal",
+    category: "Payments",
+    icon: "Wallet",
+    status: "available",
+    tag: "Popular",
+    meta: "Used by 2.1k teams",
+    publisher: "PayPal",
+    description: "Adds a PayPal button to the invoice payment page.",
+    about: "Adds a PayPal button to every invoice payment page. Paid invoices are marked paid in Northwind as soon as PayPal confirms.",
   },
   {
     id: "salesforce",
     name: "Salesforce",
-    category: "CRM",
+    category: "Sales",
     icon: "Cloud",
-    status: "connected",
-    meta: "Synced 2m ago",
-    description: "Creates a draft invoice when an opportunity closes and syncs account owners.",
-  },
-  {
-    id: "slack",
-    name: "Slack",
-    category: "Alerts",
-    icon: "MessageSquare",
-    status: "connected",
-    meta: "Synced just now",
-    description: "Posts failed payments and overdue invoices to #billing-alerts.",
-  },
-  {
-    id: "okta",
-    name: "Okta",
-    category: "Identity",
-    icon: "Shield",
-    status: "connected",
-    meta: "Synced 30m ago",
-    description: "Single sign-on for 14 finance seats and syncs groups to Northwind roles.",
-  },
-  {
-    id: "avalara",
-    name: "Avalara",
-    category: "Tax",
-    icon: "ClipboardList",
-    status: "connected",
-    meta: "Synced 1h ago",
-    description: "Calculates sales tax and VAT on every invoice line before it is issued.",
-  },
-  {
-    id: "quickbooks",
-    name: "QuickBooks",
-    category: "Accounting",
-    icon: "FileText",
     status: "available",
-    tag: "Popular",
-    meta: "Used by 1.4k teams",
-    description: "Posts invoices and payments to QuickBooks Online for smaller entities.",
+    meta: "Used by 1.8k teams",
+    description: "Creates a draft invoice when an opportunity closes.",
   },
   {
-    id: "xero",
-    name: "Xero",
-    category: "Accounting",
-    icon: "ChartBar",
+    id: "twilio",
+    name: "Twilio",
+    category: "Messaging",
+    icon: "MessageCircle",
     status: "available",
-    meta: "Used by 860 teams",
-    description: "Keeps invoices, contacts and payments in step with Xero.",
-  },
-  {
-    id: "hubspot",
-    name: "HubSpot",
-    category: "CRM",
-    icon: "Users",
-    status: "available",
-    tag: "Popular",
-    meta: "Used by 2.1k teams",
-    description: "Shows invoice status and balance on each HubSpot company record.",
+    meta: "Used by 640 teams",
+    description: "Texts payment reminders before and after the due date.",
   },
   {
     id: "teams",
     name: "Microsoft Teams",
-    category: "Alerts",
-    icon: "MessageCircle",
+    category: "Messaging",
+    icon: "Users",
     status: "available",
     meta: "Used by 1.1k teams",
-    description: "Sends payment alerts and a weekly collections digest to any channel.",
+    description: "Posts payment alerts and a weekly collections digest to a channel.",
   },
   {
-    id: "snowflake",
-    name: "Snowflake",
-    category: "Data",
-    icon: "Database",
+    id: "gmail",
+    name: "Gmail",
+    category: "Messaging",
+    icon: "Mail",
     status: "available",
-    meta: "Used by 540 teams",
-    description: "Exports invoices, payments and usage to your warehouse every hour.",
+    tag: "Popular",
+    meta: "Used by 3.2k teams",
+    description: "Sends invoices and reminders from your own address.",
   },
   {
-    id: "zendesk",
-    name: "Zendesk",
-    category: "Alerts",
-    icon: "Inbox",
+    id: "auth0",
+    name: "Auth0",
+    category: "Identity",
+    icon: "Shield",
+    status: "available",
+    meta: "Used by 420 teams",
+    description: "Single sign-on for finance seats; maps groups to roles.",
+  },
+  {
+    id: "sheets",
+    name: "Google Sheets",
+    category: "Data",
+    icon: "Sheet",
+    status: "available",
+    meta: "Used by 1.6k teams",
+    description: "Exports invoices and payments to a sheet every hour.",
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    category: "Data",
+    icon: "FileText",
+    status: "available",
+    meta: "Used by 380 teams",
+    description: "Keeps a page of open invoices for each customer.",
+  },
+  {
+    id: "discord",
+    name: "Discord",
+    category: "Messaging",
+    icon: "MessagesSquare",
     status: "comingSoon",
-    description: "Shows a customer's open invoices beside each support ticket.",
+    description: "Posts payment alerts to a server channel.",
   },
 ];
 
-/** The Needs attention view: Salesforce's last sync failed. */
-export const ATTENTION_ID = "salesforce";
+/** The connected row's shorter line for a narrow page. */
+export const CONNECTED_SHORT: Record<string, string> = {
+  slack: "Alerts · #billing-ops",
+  stripe: "Payments · live mode · account ending 4F2K",
+  shopify: "Store · orders become invoices",
+};
+
+/** The default view: Slack's access ran out, so its row needs a reconnect. attention={false} shows all connected. */
+export const ATTENTION_ID = "slack";
 
 export function withAttention(items: IntegrationItem[]): IntegrationItem[] {
-  return items.map((item) => (item.id === ATTENTION_ID ? { ...item, status: "attention", meta: "Sync failed 2h ago" } : item));
+  return items.map((item) =>
+    item.id === ATTENTION_ID ? { ...item, status: "attention", description: "Alerts · #billing-ops · access ran out 2 Dec", meta: undefined } : item,
+  );
 }
 
-export const ATTENTION_ALERT = {
-  title: "Salesforce stopped syncing",
-  body: "Its access token expired 2 hours ago. 38 closed opportunities are waiting to become draft invoices.",
-  action: "Reconnect",
+/* Connected section */
+
+export const CONNECTED = {
+  title: "Connected",
+  label: "Connected apps",
+  summary: (count: number, needs: number) => `${count} ${count === 1 ? "app" : "apps"}${needs ? ` · ${needs} needs you` : ""}`,
+  /** Paper sends a row to Settings › Integrations; this example opens its Configure panel in place. */
+  hint: "Open an app to change what it syncs, in Settings › Integrations",
+  connected: "Connected",
+  attention: "Reconnect needed",
+  reconnect: "Reconnect",
+  empty: "Nothing connected yet",
+  emptyHint: "Connect an app below and it shows here.",
 } as const;
 
-/** The tile menu of a connected integration. Pause turns into Resume while sync is paused. */
-export function tileMenu(item: IntegrationItem): DropdownMenuGroup[] | undefined {
-  if (item.status !== "connected" && item.status !== "attention") return undefined;
-  return [
-    {
-      heading: item.name,
-      items: [
-        { id: "configure", label: "Configure", icon: "Settings" },
-        { id: "sync", label: "Sync now", icon: "RefreshCw" },
-        { id: "log", label: "View sync log", icon: "History" },
-        item.paused ? { id: "resume", label: "Resume sync", icon: "Play" } : { id: "pause", label: "Pause sync", icon: "Pause" },
-      ],
-    },
-    { items: [{ id: "disconnect", label: "Disconnect", icon: "Unplug", danger: true }] },
-  ];
-}
+/* Add an app */
+
+export const CATALOGUE = {
+  title: "Add an app",
+  note: (available: number, soon: number) => `${available} available${soon ? ` · ${soon} coming soon` : ""}`,
+  /** Rows in the narrow list before Show n more. */
+  narrowLimit: 3,
+} as const;
 
 /* Connect dialog */
 
 export const CONNECT = {
   title: (name: string) => `Connect ${name}`,
-  description: (name: string) => `Give Northwind Billing access to a ${name} account.`,
-  accountLabel: "Account",
-  accountHint: "3 accounts · you are an owner",
-  accessLegend: "Entity access",
-  permissionsLegend: "What Northwind asks for",
-  permissionsHint: "Required permissions can’t be turned off. You can change the rest later.",
+  /** Under the title: category, who makes it, and how many teams use it. */
+  description: (item: IntegrationItem) =>
+    [item.category, `by ${item.publisher ?? item.name}`, item.meta?.replace(/^Used by/, "used by")].filter(Boolean).join(" · "),
+  accountLabel: (item: IntegrationItem) => (item.category === "Payments" ? "Bill payments to" : "Use with"),
+  permissionsLegend: (name: string) => `What ${name} can do`,
   required: "Required",
-  handoff: (name: string) => `You finish signing in on ${name}. Nothing syncs until you confirm there.`,
+  handoff: (name: string) => `You’ll sign in on ${name} next`,
   cancel: "Cancel",
   continue: (name: string) => `Continue to ${name}`,
 } as const;
 
 export const CONNECT_ACCOUNTS: SelectOption[] = [
-  { value: "us", label: "Northwind US · acct_1Nw…4F" },
-  { value: "eu", label: "Northwind EU · acct_1Nw…9K" },
-  { value: "uk", label: "Northwind UK · acct_1Nw…2B" },
+  { value: "us", label: "Northwind Inc. · USD" },
+  { value: "uk", label: "Northwind UK Ltd · GBP" },
+  { value: "de", label: "Northwind GmbH · EUR" },
 ];
-
-export const ENTITIES: SelectOption[] = [
-  { value: "us", label: "Northwind Inc." },
-  { value: "ca", label: "Northwind Canada" },
-  { value: "uk", label: "Northwind UK Ltd" },
-  { value: "de", label: "Northwind GmbH" },
-  { value: "fr", label: "Northwind SAS" },
-  { value: "au", label: "Northwind Pty" },
-  { value: "jp", label: "Northwind KK" },
-  { value: "sg", label: "Northwind Pte" },
-];
-
-export const DEFAULT_ENTITIES = ["us", "ca", "uk"];
-
-export function accessOptions(selected: string[]) {
-  const count = ENTITIES.filter((entity) => selected.includes(entity.value)).length;
-  return [
-    { value: "all", label: "All entities", description: "Includes entities you add later" },
-    {
-      value: "selected",
-      label: "Only selected entities",
-      description: count ? `${count} of ${ENTITIES.length} selected` : `None of ${ENTITIES.length} selected yet`,
-    },
-  ];
-}
 
 export interface ConnectPermission {
   id: string;
   label: string;
-  hint: string;
   required: boolean;
 }
 
-export const PERMISSIONS: ConnectPermission[] = [
-  { id: "read", label: "Read customers and invoices", hint: "Match customers and keep balances in step", required: true },
-  { id: "payments", label: "Read payments and payouts", hint: "Mark invoices paid when money arrives", required: true },
-  { id: "refunds", label: "Issue refunds", hint: "Only refunds someone approves in Northwind", required: false },
-  { id: "webhooks", label: "Receive payment webhooks", hint: "Updates arrive within seconds, not on the next sync", required: true },
-];
+/** What the app can do once connected: PayPal's own list, or a general one for the rest. */
+export function permissionsFor(item: IntegrationItem): ConnectPermission[] {
+  if (item.id === "paypal") {
+    return [
+      { id: "button", label: "Show a PayPal button on invoice pages", required: true },
+      { id: "status", label: "Read payment status", required: true },
+      { id: "refunds", label: "Refund PayPal payments from Northwind", required: false },
+    ];
+  }
+  return [
+    { id: "read", label: "Read invoices and customers", required: true },
+    { id: "status", label: "Send status back to Northwind", required: true },
+    { id: "write", label: `Change records in ${item.name}`, required: false },
+  ];
+}
 
 /* Configure panel */
 
 export const CONFIGURE = {
-  description: (name: string) => `${name.toLowerCase()}.northwind.com · connected 12 Mar 2026`,
+  description: (name: string) => `${name} · connected 12 Mar 2026`,
   tabsLabel: "Integration settings",
   mapping: "Mapping",
   rules: "Sync rules",

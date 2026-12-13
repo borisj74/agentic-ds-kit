@@ -1,65 +1,69 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Alert } from "../../ui/Alert";
 import { AlertDialog } from "../../ui/AlertDialog";
 import { AppHeader } from "../../ui/AppHeader";
 import { Avatar } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
 import { Button } from "../../ui/Button";
+import { Card } from "../../ui/Card";
 import { Checkbox } from "../../ui/Checkbox";
 import { Drawer } from "../../ui/Drawer";
 import { Field } from "../../ui/Field";
 import { FieldSet } from "../../ui/FieldSet";
 import { IconButton } from "../../ui/IconButton";
 import { IntegrationPicker, type IntegrationItem } from "../../ui/IntegrationPicker";
+import { ListView, type ListViewItem } from "../../ui/ListView";
 import { Modal } from "../../ui/Modal";
 import { PageHeader } from "../../ui/PageHeader";
-import { RadioGroup } from "../../ui/RadioGroup";
 import { Section } from "../../ui/Section";
 import { Select } from "../../ui/Select";
 import { SideNav } from "../../ui/SideNav";
+import { Skeleton } from "../../ui/Skeleton";
 import { Table, type TableColumn } from "../../ui/Table";
 import { Tabs } from "../../ui/Tabs";
 import { Input } from "../../ui/Input";
 import { Textarea } from "../../ui/Textarea";
 import {
   ACTIVITY,
-  ATTENTION_ALERT,
-  ATTENTION_ID,
+  CATALOGUE,
   CATEGORIES,
   CONFIGURE,
   CONNECT,
   CONNECT_ACCOUNTS,
-  DEFAULT_ENTITIES,
+  CONNECTED,
+  CONNECTED_SHORT,
   DISCONNECT,
-  ENTITIES,
   FREQUENCIES,
   INTEGRATIONS,
   NAV,
   PAGE,
-  PERMISSIONS,
   RECORDS,
   REQUEST,
   RECORD_TARGETS,
   RULES,
   STATUSES,
   STATUS_TARGETS,
-  accessOptions,
   existingKind,
   findExisting,
-  tileMenu,
+  permissionsFor,
   withAttention,
   type IntegrationsTab,
 } from "./integrations-data";
 import "./IntegrationsPattern.css";
 
+/** Each app's own mark, by item id (an inline SVG, image or element). Without one, the app shows its Lucide icon. */
+export type IntegrationLogos = Partial<Record<string, ReactNode>>;
+
 export interface IntegrationsPatternProps {
   /** The catalogue. Defaults to the Northwind demo providers. */
   items?: IntegrationItem[];
-  /** Salesforce's last sync failed: its tile needs attention and a page Alert says why (a demo view). */
+  /** Each app's own mark on its row and tile, by id. The kit bundles no brand logos: pass your own. */
+  logos?: IntegrationLogos;
+  /** Slack's access ran out: its Connected row says Reconnect needed (a demo view). Default true; false shows every app connected. */
   attention?: boolean;
-  /** The catalogue is still loading: the header stays, the tiles are Skeletons. */
+  /** The catalogue is still loading: the header stays, the rows and tiles are Skeletons. */
   loading?: boolean;
   /** Search text on first render, e.g. a typo for the empty search view. */
   defaultQuery?: string;
@@ -67,12 +71,10 @@ export interface IntegrationsPatternProps {
   defaultConnectId?: string;
   /** Open the Configure panel for this id on first render (a demo view). */
   defaultConfigureId?: string;
-  /** Continue in the Connect dialog: hand off to the provider. Default: the tile reads Connecting…, then Connected. */
-  onConnect?: (id: string, settings: { account: string; access: "all" | "selected"; entities: string[]; permissions: string[] }) => void;
+  /** Continue in the Connect dialog: hand off to the provider. Default: the tile reads Connecting…, then the app joins Connected. */
+  onConnect?: (id: string, settings: { account: string; permissions: string[] }) => void;
   onDisconnect?: (id: string) => void;
   onSaveMapping?: (id: string) => void;
-  onSyncNow?: (id: string) => void;
-  onPausedChange?: (id: string, paused: boolean) => void;
   onApiKeys?: () => void;
   /** Send request in the Request dialog (opened by Request integration and by the empty search). */
   onRequest?: (request: { name: string; reason: string }) => void;
@@ -87,7 +89,8 @@ export interface IntegrationsPatternProps {
 
 /*
  * Narrow = below --grid-breakpoint-md (64rem), read at runtime. Below it the SideNav moves into a Drawer
- * opened from AppHeader's Menu button, and the Configure panel fills the screen. 64rem is the fallback.
+ * opened from AppHeader's Menu button, the Connected rows grow to touch size and the Configure panel fills
+ * the screen. 64rem is the fallback.
  */
 function narrowQuery(): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue("--grid-breakpoint-md").trim();
@@ -110,6 +113,8 @@ function useNarrow(): boolean {
 
 const noop = () => {};
 
+const isConnected = (item: IntegrationItem) => item.status === "connected" || item.status === "attention";
+
 const RECORD_COLUMNS: TableColumn[] = [
   { key: "source", header: "Northwind" },
   { key: "target", header: "Sends to" },
@@ -127,15 +132,18 @@ const ACTIVITY_COLUMNS: TableColumn[] = [
 ];
 
 /**
- * Integrations page: a PageHeader (connected and available counts, API keys, Request integration) over a
- * kit IntegrationPicker in three columns. Connected tiles carry a sync Switch and a menu (Configure, Sync
- * now, View sync log, Pause, Disconnect); available tiles carry Connect, which opens a Modal (account,
- * entity access, permissions) before handing off to the provider. Configure opens a Drawer with Mapping,
- * Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping.
+ * Integrations page, connected apps first: a PageHeader (API keys, Request integration) over a Connected
+ * Section (a flush Card with one drill ListView row per app: logo, what it does, a status Badge, the last
+ * sync, and Reconnect on an app that needs it), then Add an app, a flush kit IntegrationPicker of the apps
+ * not yet connected with its search and categories on the heading line (a divided list with a category
+ * Select and Show more on a narrow page). Connect opens a Modal (about, the account, what the app can do)
+ * before handing off to the provider. A connected row opens the Configure Drawer: Mapping, Sync rules and
+ * Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping.
  */
 export function IntegrationsPattern({
   items: initialItems = INTEGRATIONS,
-  attention = false,
+  logos,
+  attention = true,
   loading = false,
   defaultQuery = "",
   defaultConnectId,
@@ -143,8 +151,6 @@ export function IntegrationsPattern({
   onConnect,
   onDisconnect = noop,
   onSaveMapping = noop,
-  onSyncNow = noop,
-  onPausedChange = noop,
   onApiKeys = noop,
   onRequest = noop,
   viewport = true,
@@ -162,8 +168,6 @@ export function IntegrationsPattern({
   // Connect dialog
   const [connectId, setConnectId] = useState<string | null>(defaultConnectId ?? null);
   const [account, setAccount] = useState(CONNECT_ACCOUNTS[0].value);
-  const [access, setAccess] = useState<"all" | "selected">("selected");
-  const [entities, setEntities] = useState<string[]>(DEFAULT_ENTITIES);
   const [optional, setOptional] = useState<string[]>([]);
 
   // Configure panel
@@ -181,7 +185,7 @@ export function IntegrationsPattern({
   /** The provider just requested: the dialog shows its sent state until Done. */
   const [requestSent, setRequestSent] = useState<string | null>(null);
 
-  // Disconnect confirm (from a tile menu or from the panel)
+  // Disconnect confirm (from the panel)
   const [disconnectId, setDisconnectId] = useState<string | null>(null);
 
   const timers = useRef<number[]>([]);
@@ -191,9 +195,14 @@ export function IntegrationsPattern({
   const connecting = byId(connectId);
   const configuring = byId(configureId);
   const disconnecting = byId(disconnectId);
-  const connected = items.filter((item) => item.status === "connected" || item.status === "attention").length;
-  const subtitle = `${connected} connected · ${items.length} available · ${PAGE.note}`;
-  const showAttention = items.some((item) => item.id === ATTENTION_ID && item.status === "attention");
+  const withLogo = (item: IntegrationItem): IntegrationItem => (logos?.[item.id] != null ? { ...item, logo: logos[item.id] } : item);
+  const connectedApps = items.filter(isConnected);
+  // The app being connected stays in the catalogue (reading Connecting…) until the hand-off comes back.
+  const catalogue = items.filter((item) => !isConnected(item)).map(withLogo);
+  const needsYou = connectedApps.filter((item) => item.status === "attention").length;
+  const available = catalogue.filter((item) => item.status === "available").length;
+  const comingSoon = catalogue.filter((item) => item.status === "comingSoon").length;
+  const permissions = connecting ? permissionsFor(connecting) : [];
 
   function update(id: string, patch: Partial<IntegrationItem>) {
     setItems((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -205,50 +214,37 @@ export function IntegrationsPattern({
 
   function openConnect(id: string) {
     setAccount(CONNECT_ACCOUNTS[0].value);
-    setAccess("selected");
-    setEntities(DEFAULT_ENTITIES);
     setOptional([]);
     setConnectId(id);
   }
 
   function continueConnect() {
     if (!connecting) return;
-    const id = connecting.id;
+    const { id, name } = connecting;
     const settings = {
       account,
-      access,
-      entities: access === "all" ? ENTITIES.map((entity) => entity.value) : entities,
-      permissions: PERMISSIONS.filter((p) => p.required || optional.includes(p.id)).map((p) => p.id),
+      permissions: permissions.filter((p) => p.required || optional.includes(p.id)).map((p) => p.id),
     };
+    const reconnect = connecting.status === "attention";
     setConnectId(null);
     if (onConnect) {
       onConnect(id, settings);
       return;
     }
     // Demo: the provider hand-off comes back after a moment.
+    if (reconnect) {
+      // Back to its usual line: the original item, before withAttention said access ran out.
+      const usual = initialItems.find((item) => item.id === id)?.description ?? connecting.description;
+      update(id, { status: "connected", meta: "synced just now", description: usual });
+      setAnnouncement(`${name} reconnected`);
+      return;
+    }
     setConnectingId(id);
     later(() => {
       setConnectingId(undefined);
-      update(id, { status: "connected", meta: "Synced just now", tag: undefined });
-      setAnnouncement(`${connecting.name} connected`);
+      update(id, { status: "connected", meta: "synced just now", tag: undefined });
+      setAnnouncement(`${name} connected`);
     }, 1600);
-  }
-
-  function syncNow(item: IntegrationItem) {
-    onSyncNow(item.id);
-    update(item.id, { meta: "Syncing…" });
-    setAnnouncement(`Syncing ${item.name}`);
-    later(() => {
-      update(item.id, { meta: "Synced just now", ...(item.status === "attention" ? { status: "connected" } : {}) });
-      setAnnouncement(`${item.name} synced`);
-    }, 1200);
-  }
-
-  function setPaused(id: string, paused: boolean) {
-    const item = byId(id);
-    onPausedChange(id, paused);
-    update(id, { paused });
-    if (item) setAnnouncement(paused ? `${item.name} sync paused` : `${item.name} sync resumed`);
   }
 
   function openConfigure(id: string, start: IntegrationsTab = "mapping") {
@@ -256,15 +252,9 @@ export function IntegrationsPattern({
     setConfigureId(id);
   }
 
-  function onTileAction(id: string, action: string) {
-    const item = byId(id);
-    if (!item) return;
-    if (action === "configure") openConfigure(id);
-    else if (action === "log") openConfigure(id, "activity");
-    else if (action === "sync") syncNow(item);
-    else if (action === "pause") setPaused(id, true);
-    else if (action === "resume") setPaused(id, false);
-    else if (action === "disconnect") setDisconnectId(id);
+  /** A connected row's action: Reconnect goes through the Connect dialog again. */
+  function onRowAction(id: string, action: string) {
+    if (action === "reconnect") openConnect(id);
   }
 
   function confirmDisconnect() {
@@ -335,40 +325,79 @@ export function IntegrationsPattern({
     </>
   );
 
+  const rows: ListViewItem[] = connectedApps.map((app) => {
+    const needs = app.status === "attention";
+    const logo = logos?.[app.id];
+    return {
+      id: app.id,
+      ...(logo != null ? { logo } : { icon: app.icon ?? "Plug" }),
+      primary: app.name,
+      // Narrow, the sync time ends the second line, so the trail keeps only the Badge.
+      secondary: narrow && !needs ? (CONNECTED_SHORT[app.id] ?? app.description) : app.description,
+      note: narrow ? app.meta : undefined,
+      meta: narrow ? undefined : app.meta,
+      badge: needs ? CONNECTED.attention : CONNECTED.connected,
+      badgeTone: needs ? "warning" : "success",
+      primaryAction: needs ? { id: "reconnect", label: CONNECTED.reconnect, actionLabel: `${CONNECTED.reconnect} ${app.name}` } : undefined,
+    };
+  });
+
+  const hint = <p className="integrations-pattern__hint integrations-pattern__note">{CONNECTED.hint}</p>;
+
   const main = (
     <main className="layout-content">
-      <PageHeader title={PAGE.title} subtitle={subtitle} actions={headerActions} />
+      <PageHeader title={PAGE.title} subtitle={PAGE.subtitle} actions={headerActions} />
 
-      {showAttention ? (
-        <Alert
-          variant="warning"
-          placement="page"
-          title={ATTENTION_ALERT.title}
-          action={{ label: ATTENTION_ALERT.action, appearance: "outline", icon: "RefreshCw", onClick: () => syncNow(byId(ATTENTION_ID)!) }}
+      <div className="integrations-pattern__sections">
+        <Section
+          title={CONNECTED.title}
+          size="sm"
+          description={loading ? undefined : CONNECTED.summary(connectedApps.length, needsYou)}
+          actions={narrow ? undefined : hint}
         >
-          {ATTENTION_ALERT.body}
-        </Alert>
-      ) : null}
+          <div className="integrations-pattern__connected">
+            <Card flush>
+              {loading ? (
+                <div className={`integrations-pattern__loading${narrow ? " integrations-pattern__loading--narrow" : ""}`}>
+                  <Skeleton layout="list" lines={3} label="Loading connected apps" />
+                </div>
+              ) : (
+                <ListView
+                  label={CONNECTED.label}
+                  size={narrow ? "lg" : "md"}
+                  flush
+                  interaction="drill"
+                  items={rows}
+                  onOpen={(id) => openConfigure(id)}
+                  onAction={onRowAction}
+                  empty={{ title: CONNECTED.empty, description: CONNECTED.emptyHint, icon: "Unplug" }}
+                />
+              )}
+            </Card>
+            {narrow ? hint : null}
+          </div>
+        </Section>
 
-      <IntegrationPicker
-        title={PAGE.title}
-        hideHeader
-        columns={3}
-        items={items}
-        categories={CATEGORIES}
-        showConnected
-        query={query}
-        onQueryChange={setQuery}
-        category={category}
-        onCategoryChange={setCategory}
-        connectingId={connectingId}
-        onConnect={openConnect}
-        onPausedChange={setPaused}
-        tileMenu={tileMenu}
-        onTileAction={onTileAction}
-        onRequest={() => openRequest(query.trim())}
-        loading={loading}
-      />
+        <IntegrationPicker
+          title={CATALOGUE.title}
+          note={loading ? undefined : CATALOGUE.note(available, comingSoon)}
+          flush
+          headerLayout="inline"
+          narrowLayout="list"
+          narrowLimit={CATALOGUE.narrowLimit}
+          columns={3}
+          items={catalogue}
+          categories={CATEGORIES}
+          query={query}
+          onQueryChange={setQuery}
+          category={category}
+          onCategoryChange={setCategory}
+          connectingId={connectingId}
+          onConnect={openConnect}
+          onRequest={() => openRequest(query.trim())}
+          loading={loading}
+        />
+      </div>
 
       <p role="status" className="integrations-pattern__sr-only">
         {announcement}
@@ -413,23 +442,17 @@ export function IntegrationsPattern({
       <Modal
         open={Boolean(connecting)}
         title={connecting ? CONNECT.title(connecting.name) : ""}
-        description={connecting ? CONNECT.description(connecting.name) : undefined}
+        description={connecting ? CONNECT.description(connecting) : undefined}
         size="md"
         onClose={() => setConnectId(null)}
+        footerStart={connecting ? <span className="integrations-pattern__hint">{CONNECT.handoff(connecting.name)}</span> : null}
         footer={
           connecting ? (
             <>
               <Button size="sm" appearance="outline" mode="neutral" onClick={() => setConnectId(null)}>
                 {CONNECT.cancel}
               </Button>
-              <Button
-                size="sm"
-                appearance="solid"
-                mode="primary"
-                iconEnd="ExternalLink"
-                disabled={access === "selected" && entities.length === 0}
-                onClick={continueConnect}
-              >
+              <Button size="sm" appearance="solid" mode="primary" iconEnd="ExternalLink" onClick={continueConnect}>
                 {CONNECT.continue(connecting.name)}
               </Button>
             </>
@@ -438,54 +461,31 @@ export function IntegrationsPattern({
       >
         {connecting ? (
           <div className="integrations-pattern__stack">
-            <Field label={CONNECT.accountLabel} htmlFor={`${uid}-account`} hint={CONNECT.accountHint}>
+            <p className="integrations-pattern__body">{connecting.about ?? connecting.description}</p>
+            <Field label={CONNECT.accountLabel(connecting)} htmlFor={`${uid}-account`}>
               <Select id={`${uid}-account`} options={CONNECT_ACCOUNTS} value={account} onChange={(value) => setAccount(value as string)} />
             </Field>
-            <RadioGroup
-              name={`${uid}-access`}
-              legend={CONNECT.accessLegend}
-              layout="card"
-              options={accessOptions(entities)}
-              value={access}
-              onChange={(value) => setAccess(value as "all" | "selected")}
-            />
-            {access === "selected" ? (
-              <Field label="Entities" htmlFor={`${uid}-entities`} error={entities.length === 0 ? "Pick at least one entity." : undefined}>
-                <Select
-                  id={`${uid}-entities`}
-                  multiple
-                  maxVisible={2}
-                  options={ENTITIES}
-                  value={entities}
-                  onChange={(value) => setEntities(value as string[])}
-                />
-              </Field>
-            ) : null}
-            <FieldSet legend={CONNECT.permissionsLegend} description={CONNECT.permissionsHint}>
-              {PERMISSIONS.map((permission) => (
+            <FieldSet legend={CONNECT.permissionsLegend(connecting.name)}>
+              {permissions.map((permission) => (
                 <div key={permission.id} className="integrations-pattern__permission">
                   <Checkbox
                     id={`${uid}-perm-${permission.id}`}
                     label={permission.label}
-                    describedBy={`${uid}-perm-${permission.id}-hint`}
+                    describedBy={permission.required ? `${uid}-perm-${permission.id}-required` : undefined}
                     checked={permission.required || optional.includes(permission.id)}
                     disabled={permission.required}
                     onChange={(on) =>
                       setOptional((list) => (on ? [...list, permission.id] : list.filter((id) => id !== permission.id)))
                     }
                   />
-                  <span id={`${uid}-perm-${permission.id}-hint`} className="integrations-pattern__hint">
-                    {permission.hint}
-                  </span>
                   {permission.required ? (
-                    <Badge size="sm" tone="neutral" className="integrations-pattern__required">
+                    <Badge id={`${uid}-perm-${permission.id}-required`} size="sm" tone="neutral" className="integrations-pattern__required">
                       {CONNECT.required}
                     </Badge>
                   ) : null}
                 </div>
               ))}
             </FieldSet>
-            <p className="integrations-pattern__hint">{CONNECT.handoff(connecting.name)}</p>
           </div>
         ) : (
           <span />

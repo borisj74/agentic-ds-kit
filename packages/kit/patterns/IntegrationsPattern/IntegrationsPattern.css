@@ -7,22 +7,46 @@
   --appheader-title-size: var(--type-size-body-sm);
 }
 
-/* Dialog and panel bodies: one column of fields and groups. */
-.integrations-pattern__stack {
+/* Connected, then Add an app. */
+.integrations-pattern__sections {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-section-sm);
   min-width: 0;
 }
 
-/* A permission: the Checkbox and its label, the hint under the label, and Required at the end. */
+/* The Connected card, and on a narrow page the hint under it. */
+.integrations-pattern__connected {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Loading rows sit at the ListView row insets inside the flush Card: md wide, lg narrow. */
+.integrations-pattern__loading {
+  padding-block: var(--space-4);
+  padding-inline: var(--space-6);
+}
+
+.integrations-pattern__loading--narrow {
+  padding-inline: var(--space-4);
+}
+
+/* Dialog and panel bodies: one column of fields and groups. */
+.integrations-pattern__stack {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* A permission: the Checkbox and its label, then Required at the end. */
 .integrations-pattern__permission {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.integrations-pattern__permission > .integrations-pattern__body {
+.integrations-pattern__body {
   margin: 0;
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
@@ -30,21 +54,15 @@
 }
 
 .integrations-pattern__hint {
-  grid-column: 1;
-  /* Under the label text, past the Checkbox box and its gap. */
-  padding-inline-start: var(--space-6);
-}
-
-.integrations-pattern__required {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.integrations-pattern__hint {
   margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+}
+
+/* The Connected hint: muted on the heading line when wide, under the card when narrow. */
+.integrations-pattern__note {
+  color: var(--text-fg-subtle);
 }
 
 .integrations-pattern__sr-only {

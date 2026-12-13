@@ -2,7 +2,7 @@
   "id": "integrationpicker",
   "status": "stable",
   "level": "organism",
-  "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Built on kit Input, SegmentedControl, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
+  "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Opt-in: flush (no card of its own), headerLayout \"inline\" (title, search and categories on one row), narrowLayout \"list\" (under 40rem of picker width, one divided list, a category Select and narrowLimit rows before Show n more) and item.logo (the app's own mark on the tile). Built on kit Input, SegmentedControl, Select, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
   "useWhen": [
     "let people find and connect integrations in settings or onboarding",
     "show which integrations are connected",
@@ -23,6 +23,7 @@
     "empty",
     "input",
     "segmentedcontrol",
+    "select",
     "skeleton",
     "switch"
   ],
@@ -30,7 +31,7 @@
     "items": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, description, category?, status: 'available'|'connected'|'attention'|'comingSoon', icon?, publisher?, about?, permissions?: string[], connectedNote?, meta?, tag?, paused? }[]. attention: connected but needs a look (counts as connected, warning word). meta: muted text after the status word, e.g. \"Synced 4m ago\". tag: one neutral Badge in the tile head, e.g. \"Popular\". paused: with onPausedChange, the Switch reads off and the word is Paused. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer."
+      "note": "{ id, name, description, category?, status: 'available'|'connected'|'attention'|'comingSoon', icon?, logo?, publisher?, about?, permissions?: string[], connectedNote?, meta?, tag?, paused? }[]. attention: connected but needs a look (counts as connected, warning word). meta: muted text after the status word, e.g. \"Synced 4m ago\". tag: one neutral Badge in the tile head, e.g. \"Popular\". paused: with onPausedChange, the Switch reads off and the word is Paused. publisher, about, permissions and connectedNote show in the connectFlow \"detail\" drawer. logo: the app's own mark (inline SVG, image or element) on the 32px neutral logo tile in its own colours; wins over icon; decorative."
     },
     "title": {
       "type": "string",
@@ -98,6 +99,34 @@
       "type": "boolean",
       "default": false,
       "note": "Hides the title and connected note visually; the title still names the section. For a page whose PageHeader already says it."
+    },
+    "flush": {
+      "type": "boolean",
+      "default": false,
+      "note": "No card of its own: no border, padding, background or shadow, for a picker inside a Section or a page. Tiles keep their borders."
+    },
+    "headerLayout": {
+      "type": "enum",
+      "values": [
+        "stacked",
+        "inline"
+      ],
+      "default": "stacked",
+      "note": "inline: the title and note, search and categories share one row and wrap when narrow (a page section heading)."
+    },
+    "narrowLayout": {
+      "type": "enum",
+      "values": [
+        "grid",
+        "list"
+      ],
+      "default": "grid",
+      "note": "list: under 40rem (--grid-breakpoint-sm) of picker width, one divided list of rows (logo, name, category, then the word or action) and the category filter as a kit Select (All categories). The picker reads its own width."
+    },
+    "narrowLimit": {
+      "type": "number",
+      "required": false,
+      "note": "With narrowLayout list: rows shown in the narrow list before a ghost Show n more button. Default: all."
     },
     "onConnect": {
       "type": "function",
@@ -194,7 +223,12 @@
     "motion.duration200",
     "type.size.bodyMd",
     "status.warningText",
-    "icon.warning"
+    "icon.warning",
+    "bg.control",
+    "shadow.xs",
+    "text.primary",
+    "border.control",
+    "type.size.uiLg"
   ],
   "a11y": {
     "element": "section",
@@ -207,7 +241,9 @@
       "the detail drawer is a kit Drawer (dialog, focus trap, Escape, focus returns to the tile action)",
       "tiles fade and rise in when the filter changes, off under prefers-reduced-motion",
       "the sync Switch is named \"Sync <name>\" and the tile menu \"<name> actions\"; the menu is a kit DropdownMenu (arrow keys, Escape, focus back to its trigger)",
-      "hideHeader keeps the title in the accessibility tree as the section's name"
+      "hideHeader keeps the title in the accessibility tree as the section's name",
+      "narrowLayout list: the category Select is a labelled kit Select (Category); Show n more reveals the rest and moves focus to the first revealed row's action (or the list)",
+      "item.logo is decorative (aria-hidden); the tile's name names it"
     ]
   },
   "doNot": [
