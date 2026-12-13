@@ -13,3 +13,7 @@ export { TwilioLogo } from "./TwilioLogo";
 export { GoogleLogo } from "./GoogleLogo";
 export { AppleLogo } from "./AppleLogo";
 export { AgentixLogo } from "./AgentixLogo";
+export { MicrosoftTeamsLogo } from "./MicrosoftTeamsLogo";
+export { Auth0Logo } from "./Auth0Logo";
+export { GoogleSheetsLogo } from "./GoogleSheetsLogo";
+export { DiscordLogo } from "./DiscordLogo";
