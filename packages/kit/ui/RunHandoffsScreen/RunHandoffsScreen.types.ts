@@ -1,3 +1,4 @@
+import type { ApprovalCardAction } from "../ApprovalCard/ApprovalCard.types";
 import type { RunLanesAgent, RunLanesTask } from "../RunLanes/RunLanes.types";
 import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../SettingsPreferencesScreen/SettingsPreferencesScreen.types";
 
@@ -23,12 +24,24 @@ export interface RunHandoff {
   to: string;
   /** What changed hands, like "Patch v2" or "Approve deploy". */
   what: string;
-  /** needs-you puts Reject and Approve on the row and highlights it. */
+  /** needs-you highlights the row; its detail, when given, shows as the decision card at the top. */
   state: RunHandoffState;
   /** Shown as given, like "14:07:16". */
   at: string;
   /** RunLanes task ids this handoff links; the row's chevron opens the last one in the lanes. A needs-you row lists its gate. */
   taskIds?: string[];
+  /** needs-you only: the decision card above the lanes (a compact ApprovalCard). No detail, no card. */
+  detail?: RunHandoffDetail;
+}
+
+/** The decision card for a needs-you handoff. */
+export interface RunHandoffDetail {
+  /** The question, like "Deploy to production?". */
+  title: string;
+  /** One line on why it waits on you. */
+  description: string;
+  /** Exactly what runs on Approve: a command or a diff, as ApprovalCard shows it. */
+  action: ApprovalCardAction;
 }
 
 /** App nav brand: same shape as SettingsPreferencesScreen's workspace. */
@@ -46,9 +59,9 @@ export interface RunHandoffsScreenProps {
   agents?: RunHandoffsAgent[];
   /** Newest first. Sample handoffs when omitted. */
   handoffs?: RunHandoff[];
-  /** (handoffId) => void. Approve on the needs-you row, or on the gate it lists. */
+  /** (handoffId) => void. Approve on the decision card, or in the popover of the gate it lists. */
   onApprove?: (handoffId: string) => void;
-  /** (handoffId) => void. Reject on the needs-you row, or on the gate it lists. */
+  /** (handoffId) => void. Reject on the decision card, or in the popover of the gate it lists. */
   onReject?: (handoffId: string) => void;
   /** () => void. Stop run in the header, after its AlertDialog. */
   onStop?: () => void;

@@ -2,10 +2,10 @@
   "id": "run-handoffs",
   "kind": "screen",
   "category": "Agents",
-  "summary": "One multi-agent run as a whole page: a lane per agent with task cards and an approval gate, and every handoff in a table with Approve on the one that needs you.",
+  "summary": "One multi-agent run as a whole page: the decision that needs you first, a lane per agent with task cards and an approval gate, and every handoff in a table.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title, Stop run and a … menu, RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with Reject and Approve on the row that needs you. Pass the run and callbacks; loading and empty are built in.",
+  "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with Runs breadcrumbs, the run title, a status line, Copy run link and Stop run, a compact ApprovalCard for the handoff that needs you (Reject and Approve), RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with the needs-you row highlighted. Pass the run and callbacks; loading and empty are built in.",
   "import": "import { RunHandoffsScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "one multi-agent run as its own page: who did what, who handed what to whom, and what waits on you",
@@ -22,8 +22,10 @@
     "drawer",
     "iconbutton",
     "pageheader",
+    "breadcrumb",
     "button",
     "alertdialog",
+    "approvalcard",
     "runlanes",
     "table",
     "badge",
@@ -47,23 +49,23 @@
     "handoffs": {
       "type": "array",
       "required": false,
-      "shape": "{ id, from, to, what, state: \"needs-you\" | \"waiting\" | \"handed-over\" | \"in-progress\" | \"failed\", at, taskIds?: string[] }[]",
-      "note": "Newest first. from and to are agent ids. needs-you highlights the row and puts Reject and Approve on it; list its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
+      "shape": "{ id, from, to, what, state: \"needs-you\" | \"waiting\" | \"handed-over\" | \"in-progress\" | \"failed\", at, taskIds?: string[], detail?: { title: string, description: string, action: ApprovalCard action } }[]",
+      "note": "Newest first. from and to are agent ids. needs-you highlights the row; its detail (screen-local) shows as a compact ApprovalCard above the lanes, with title, description and the exact action (no detail, no card). List its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
     },
     "onApprove": {
       "type": "function",
       "required": false,
-      "note": "(handoffId) => void. Approve on the needs-you row (the page's one solid primary), or in the gate's popover."
+      "note": "(handoffId) => void. Approve on the decision card (the page's one solid primary), or in the gate's popover. The card then shows its resolved row (Approved, by you, just now)."
     },
     "onReject": {
       "type": "function",
       "required": false,
-      "note": "(handoffId) => void. Reject on the needs-you row, or in the gate's popover."
+      "note": "(handoffId) => void. Reject on the decision card, or in the gate's popover. The card then shows its resolved row (Denied, by you, just now)."
     },
     "onStop": {
       "type": "function",
       "required": false,
-      "note": "() => void. Stop run (outline neutral, shown while running or waiting), after a kit AlertDialog confirms it."
+      "note": "() => void. Stop run (outline neutral, Square icon, shown while running or waiting), after a kit AlertDialog confirms it."
     },
     "onSelectTask": {
       "type": "function",
@@ -73,7 +75,7 @@
     "onNavigate": {
       "type": "function",
       "required": false,
-      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
+      "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; the Runs breadcrumb is \"runs\")."
     },
     "workspace": {
       "type": "object",
@@ -90,12 +92,12 @@
     "loading": {
       "type": "boolean",
       "default": false,
-      "note": "Nav and PageHeader title stay; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
+      "note": "Nav and PageHeader title stay; no decision card; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
     },
     "empty": {
       "type": "boolean",
       "default": false,
-      "note": "No handoffs yet: the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
+      "note": "No handoffs yet: no decision card, the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
     },
     "className": {
       "type": "string",
@@ -111,7 +113,7 @@
       "live"
     ],
     "run": [
-      "waiting (a gate needs you: highlighted row with Reject and Approve)",
+      "waiting (a gate needs you: \"Waiting for you to approve the …\" in the status line, the decision card on top, the needs-you row highlighted)",
       "running (live: a running card, planned cards dashed, an In progress row)",
       "done, failed or stopped (no Stop run)"
     ],
@@ -131,10 +133,11 @@
     "element": "div",
     "requirements": [
       "Renders its own <main> (named Run: <title>); the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "PageHeader breadcrumbs (Runs › the run) are a kit Breadcrumb nav; below 40rem they shrink to one back step to Runs",
       "PageHeader title is the page h1; the lanes are a section with a visually hidden h2",
       "The lanes have a text equivalent: an ordered list of lanes, each a list of that agent's tasks named with title, status word and duration",
       "Each card opens a kit Popover (a named dialog that takes focus and closes on Escape back to the card)",
-      "Approve and Reject are named by what they approve (\"Approve deploy\", \"Reject deploy\") on the row and in the gate's popover",
+      "Approve and Reject on the decision card sit in an article named by its title (\"Deploy to production?\"); in the gate's popover they are named by what they approve (\"Approve deploy\", \"Reject deploy\")",
       "State is never colour alone: status icons and words on cards, a word and icon in every State Badge, dashed planned cards",
       "Each chevron is named \"Show <what> in the lanes\"; it scrolls the card into view and opens its popover",
       "Stop run confirms in a kit AlertDialog",
@@ -147,13 +150,14 @@
     "Wide: SideNav on the canvas, the page on the inset panel (layout-shell--inset)",
     "Below --grid-breakpoint-md: the page alone; the nav moves into a left kit Drawer",
     "When the run is wider than the page (below about 900px for the sample), the lanes scroll sideways with the lane headers pinned",
-    "Below 480px of table width each handoff row stacks into two lines (Table stack); Reject and Approve wrap under the text",
+    "Below 40rem Copy run link folds into the PageHeader … menu; Stop run stays as the one visible button",
+    "Below 480px of table width each handoff row stacks into two lines (Table stack)",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [
     "Do not copy the screen's parts into a local cousin; change it through its props or compose RunLanes and Table yourself",
     "Do not wrap it in an app shell or another main",
-    "Do not add a second solid primary Button; Approve on the needs-you row is the only one",
+    "Do not add a second solid primary Button; Approve on the decision card is the only one",
     "Do not colour lanes per agent",
     "Do not stop a run without the AlertDialog",
     "Do not use raw hex"

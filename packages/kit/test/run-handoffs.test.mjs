@@ -39,6 +39,7 @@ let React;
 let renderToStaticMarkup;
 let RunLanes;
 let RunHandoffsScreen;
+let SAMPLE_HANDOFFS;
 
 before(async () => {
   logic = await import("../dist/ui/RunLanes/runLanes.logic.js");
@@ -46,6 +47,7 @@ before(async () => {
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ RunLanes } = await import("../dist/ui/RunLanes/RunLanes.js"));
   ({ RunHandoffsScreen } = await import("../dist/ui/RunHandoffsScreen/RunHandoffsScreen.js"));
+  ({ SAMPLE_HANDOFFS } = await import("../dist/ui/RunHandoffsScreen/runHandoffs.sample.js"));
 });
 
 describe("RunLanes logic", () => {
@@ -129,20 +131,53 @@ describe("RunHandoffsScreen", () => {
     assert.ok(out.includes('aria-label="Handoffs"'));
   });
 
-  test("the needs-you row names what Approve and Reject act on", () => {
+  test("header: Runs breadcrumbs, the waiting status line, Copy run link and Stop run", () => {
     const out = render();
-    assert.match(out, /aria-labelledby="[^"]*-approve [^"]*-subject"/);
-    assert.match(out, /aria-labelledby="[^"]*-reject [^"]*-subject"/);
-    assert.ok(out.includes(">deploy</span>"));
+    assert.match(out, /<nav[^>]*aria-label="Breadcrumb"/);
+    assert.ok(out.includes(">Runs<"));
+    const text = out.replace(/<[^>]*>/g, "");
+    assert.ok(text.includes("Waiting for you to approve the deploy · 6 of 9 steps done"));
+    assert.ok(out.includes("Copy run link"));
+    assert.ok(out.includes("Stop run"));
+    assert.ok(!out.includes("All runs"));
   });
 
-  test("one solid primary Button: Approve on the row; the gate's Approve is outline", () => {
+  test("the decision card comes first, named by its title, with the exact command", () => {
+    const out = render();
+    const card = out.indexOf("Deploy to production?");
+    assert.ok(card > 0 && card < out.indexOf("Approval: Approve deploy"));
+    assert.match(out, /<article[^>]*aria-labelledby="([^"]+)"[\s\S]*?<h3[^>]*id="\1"[^>]*>[\s\S]*?Deploy to production\?/);
+    assert.ok(out.includes("Tester handed you a green build: the suite failed once on rounding"));
+    assert.ok(out.includes("vercel deploy --prod"));
+    assert.ok(out.includes("main @ 3f2a91c · Patch v2 · 24 of 24 tests pass"));
+    assert.ok(out.includes("northwind / production"));
+    assert.ok(out.includes(">Reject<"));
+  });
+
+  test("Approve shows once: on the card, not on the needs-you row", () => {
+    const out = render();
+    assert.equal(out.split(">Approve<").length - 1, 1);
+    assert.ok(out.includes("Needs you"));
+  });
+
+  test("no card while loading, when empty, without detail, or with nothing that needs you", () => {
+    const [ask, ...rest] = SAMPLE_HANDOFFS;
+    assert.ok(!render({ loading: true }).includes("Deploy to production?"));
+    assert.ok(!render({ empty: true }).includes("Deploy to production?"));
+    assert.ok(!render({ handoffs: [{ ...ask, detail: undefined }, ...rest] }).includes("Deploy to production?"));
+    assert.ok(!render({ handoffs: rest }).includes("Deploy to production?"));
+  });
+
+  test("one solid primary Button: the card's Approve; the gate's Approve is outline", () => {
     // CSS modules are stubbed here, so read the sources: a Button with no appearance is solid primary.
     const screen = readFileSync(new URL("../ui/RunHandoffsScreen/RunHandoffsScreen.tsx", import.meta.url), "utf8");
     const lanes = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     const solid = (source) => (source.match(/<Button\b[^>]*>/gs) ?? []).filter((tag) => !/appearance=/.test(tag));
-    assert.equal(solid(screen).length, 1);
+    assert.equal(solid(screen).length, 0);
     assert.equal(solid(lanes).length, 0);
+    const cards = screen.match(/<ApprovalCard\b[^>]*>/gs) ?? [];
+    assert.equal(cards.length, 1);
+    assert.doesNotMatch(cards[0], /approveAppearance/);
   });
 
   test("chevrons are named by what they show", () => {
