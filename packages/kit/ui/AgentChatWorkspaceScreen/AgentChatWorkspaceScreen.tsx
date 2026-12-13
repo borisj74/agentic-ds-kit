@@ -619,7 +619,7 @@ export function AgentChatWorkspaceScreen({
               breadcrumbs={selected ? [{ label: "Chats", onClick: () => go("chats") }, { label: selected.title }] : undefined}
               actions={
                 compact || narrow ? (
-                  <span className={styles.headerActions}>
+                  <>
                     <Button
                       size="sm"
                       appearance="outline"
@@ -653,7 +653,7 @@ export function AgentChatWorkspaceScreen({
                         onClick={() => setNavOpen(true)}
                       />
                     ) : null}
-                  </span>
+                  </>
                 ) : undefined
               }
               overflowActions={

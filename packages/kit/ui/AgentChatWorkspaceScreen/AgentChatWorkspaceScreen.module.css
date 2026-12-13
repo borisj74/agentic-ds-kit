@@ -16,13 +16,6 @@
   min-height: 0;
 }
 
-.headerActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-gap-sm);
-}
-
 /* Three framed panels with WorkflowBuilder's gutters: --grid-gutter-md between them and the
    page inset around them. */
 .workspace:global(.layout-workspace) {

@@ -1,9 +1,11 @@
 "use client";
 
+import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { Breadcrumb } from "../Breadcrumb";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
+import { IconButton } from "../IconButton";
 import { Link } from "../Link";
 import { LucideByName } from "../Button/lucideName";
 import type { PageHeaderProps } from "./PageHeader.types";
@@ -13,6 +15,38 @@ import styles from "./PageHeader.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { PageHeaderProps, PageHeaderOverflowAction, PageHeaderAvatar } from "./PageHeader.types";
+
+/**
+ * Lays the actions slot out flat (fragments opened, in order) and wraps each kit IconButton in a
+ * box of PageHeader's own, so the narrow layout can keep icon-only buttons in the title row while
+ * labelled Buttons and fields move under it. Keys follow each child's place in the slot, so the
+ * same child keeps its key when a sibling comes and goes (a Menu button shown only when narrow).
+ */
+function layOutActions(actions: ReactNode, keyPrefix = ""): { nodes: ReactNode[]; icons: number; others: number } {
+  const nodes: ReactNode[] = [];
+  let icons = 0;
+  let others = 0;
+  for (const child of Children.toArray(actions)) {
+    const key = `${keyPrefix}${isValidElement(child) ? String(child.key) : String(nodes.length)}`;
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+      const inner = layOutActions(child.props.children, `${key}/`);
+      nodes.push(...inner.nodes);
+      icons += inner.icons;
+      others += inner.others;
+    } else if (isValidElement(child) && child.type === IconButton) {
+      icons += 1;
+      nodes.push(
+        <span key={key} className={styles.iconAction}>
+          {child}
+        </span>,
+      );
+    } else {
+      others += 1;
+      nodes.push(isValidElement(child) ? <Fragment key={key}>{child}</Fragment> : child);
+    }
+  }
+  return { nodes, icons, others };
+}
 
 export function PageHeader({
   title,
@@ -37,6 +71,9 @@ export function PageHeader({
   // The h1 already names the page, so an avatar of the same name would only repeat it.
   const avatarRepeatsTitle = avatar ? avatar.name.trim().toLowerCase() === title.trim().toLowerCase() : false;
   const overflow = overflowActions && overflowActions.length > 0 ? overflowActions : undefined;
+  const laidOut = layOutActions(actions);
+  // Narrow, icon-only buttons and the ⋯ menu stay in the title row; anything else moves under it.
+  const iconsUp = laidOut.icons > 0 || Boolean(overflow);
 
   return (
     <header
@@ -77,7 +114,7 @@ export function PageHeader({
           {cover}
         </div>
       ) : null}
-      <div className={styles.row}>
+      <div className={cx(styles.row, iconsUp ? styles.iconsUp : undefined)}>
         {avatar ? (
           <span
             className={cx(styles.avatar, avatar.shape === "square" ? styles.avatarSquare : undefined)}
@@ -91,7 +128,7 @@ export function PageHeader({
           <h1 className={styles.title}>{title}</h1>
           {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
         </div>
-        {actions || overflow ? (
+        {laidOut.nodes.length > 0 || overflow ? (
           <div className={styles.actions}>
             {overflow
               ? overflow.map((action) => (
@@ -108,7 +145,7 @@ export function PageHeader({
                   </Button>
                 ))
               : null}
-            {actions}
+            {laidOut.nodes}
             {overflow ? (
               <div className={styles.overflowMenu}>
                 <DropdownMenu
