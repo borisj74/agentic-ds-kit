@@ -138,6 +138,11 @@ export interface ListViewGroup {
   label: string;
   /** A total for the group, like a month's amount ("$3,738.00"), on the right of the header in tabular figures. */
   total?: string;
+  /**
+   * Opt-in: one plain line about the group after its label, like what a role can do. Wraps under the label
+   * when the header is narrow; part of the group's name.
+   */
+  description?: string;
 }
 
 export interface ListViewEmpty {
@@ -178,6 +183,12 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   onToggle?: (itemId: string, checked: boolean) => void;
   groups?: ListViewGroup[];
   collapsibleGroups?: boolean;
+  /**
+   * Opt-in, with selection multiple and groups: a select-all Checkbox in each group header (checked when every
+   * enabled row is selected, indeterminate when some are). A group with no enabled rows keeps the empty slot.
+   * Ignored with collapsibleGroups. Default false.
+   */
+  groupSelectAll?: boolean;
   empty?: ListViewEmpty;
   /**
    * Clip long lines to one line with an ellipsis (e.g. emails in a narrow rail) instead of

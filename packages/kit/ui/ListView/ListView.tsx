@@ -157,6 +157,7 @@ export function ListView({
   onExpandedChange,
   groups,
   collapsibleGroups = false,
+  groupSelectAll = false,
   empty,
   truncate = "none",
   sort = "none",
@@ -244,6 +245,16 @@ export function ListView({
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
+    setSelected([...next]);
+  }
+
+  // Group select-all: every enabled row of the group on, or (when all are on already) off.
+  function toggleGroupSelection(ids: string[], allOn: boolean) {
+    const next = new Set(selected);
+    for (const id of ids) {
+      if (allOn) next.delete(id);
+      else next.add(id);
+    }
     setSelected([...next]);
   }
 
@@ -627,6 +638,17 @@ export function ListView({
   }
 
   const hasPrimaryLane = items.some((item) => Boolean(item.primaryAction));
+  const groupCheck = groupSelectAll && selection === "multiple" && !collapsibleGroups;
+  // The group's label, then its description (opt-in), which wraps under the label when the header is narrow.
+  const groupText = (group: ListViewGroup) =>
+    group.description ? (
+      <span className={cx(styles.groupLabel, styles.groupLabelDescribed)}>
+        <span>{group.label}</span>
+        <span className={styles.groupDescription}>{group.description}</span>
+      </span>
+    ) : (
+      <span className={styles.groupLabel}>{group.label}</span>
+    );
   const rootClass = cx(
     styles.root,
     styles[size],
@@ -691,12 +713,41 @@ export function ListView({
                 <span className={styles.groupTwist} aria-hidden>
                   <LucideByName name="ChevronRight" size={16} className={styles.groupTwistIcon} />
                 </span>
-                <span className={styles.groupLabel}>{group.label}</span>
+                {groupText(group)}
                 {group.total ? <span className={styles.groupTotal}>{group.total}</span> : null}
               </button>
+            ) : group && groupCheck ? (
+              (() => {
+                const ids = section.items.filter((item) => !item.disabled).map((item) => item.id);
+                const on = ids.filter((id) => selected.has(id)).length;
+                const allOn = ids.length > 0 && on === ids.length;
+                return (
+                  <div className={styles.groupHeader}>
+                    {/* The checkbox stays out of the group's name: the label (and total) name it. */}
+                    <span className={styles.check}>
+                      {ids.length ? (
+                        <Checkbox
+                          id={`${uid}-${group.id}-check`}
+                          size={checkSize}
+                          ariaLabel={`Select all in ${group.label}`}
+                          checked={allOn}
+                          indeterminate={on > 0 && !allOn}
+                          onChange={() => toggleGroupSelection(ids, allOn)}
+                        />
+                      ) : (
+                        <span className={cx(styles.checkSpacer, compact && styles.checkSpacerSm)} aria-hidden />
+                      )}
+                    </span>
+                    <span id={`${uid}-${group.id}-label`} className={styles.groupText}>
+                      {groupText(group)}
+                      {group.total ? <span className={styles.groupTotal}>{group.total}</span> : null}
+                    </span>
+                  </div>
+                );
+              })()
             ) : group ? (
               <div id={`${uid}-${group.id}-label`} className={styles.groupHeader}>
-                <span className={styles.groupLabel}>{group.label}</span>
+                {groupText(group)}
                 {group.total ? <span className={styles.groupTotal}>{group.total}</span> : null}
               </div>
             ) : null}
