@@ -85,5 +85,11 @@ export interface ApprovalCardProps extends Omit<ComponentPropsWithoutRef<"articl
   resolvedAt?: string;
   approveLabel?: string;
   denyLabel?: string;
+  /**
+   * solid (default): Approve is the view's one solid primary. outline: Approve is an outline neutral Button
+   * with the same Check icon and keys, for a card shown inline on a page whose header already holds the one
+   * solid primary (like a proposal opened under a queue row).
+   */
+  approveAppearance?: "solid" | "outline";
   ref?: Ref<HTMLElement>;
 }

@@ -120,6 +120,15 @@
     "denyLabel": {
       "type": "string",
       "default": "Deny"
+    },
+    "approveAppearance": {
+      "type": "enum",
+      "values": [
+        "solid",
+        "outline"
+      ],
+      "default": "solid",
+      "note": "solid: Approve is the view's one solid primary. outline: Approve is an outline neutral Button with the same Check icon, label and ⌘/Ctrl+Enter, for a card shown inline on a page whose header already holds the one solid primary (a proposal opened under a queue row). Opt-in; leave it out everywhere else."
     }
   },
   "passthrough": {
@@ -180,7 +189,7 @@
   "doNot": [
     "Do not invent a local ApprovalCard, ConfirmCard, or PermissionCard",
     "Do not paraphrase the action: show the exact command or diff",
-    "Approve is the view's one solid primary; Deny stays outline neutral",
+    "Approve is the view's one solid primary (approveAppearance outline only when the page already has one); Deny stays outline neutral",
     "Do not use raw hex; risk colors come from status tokens",
     "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
     "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",

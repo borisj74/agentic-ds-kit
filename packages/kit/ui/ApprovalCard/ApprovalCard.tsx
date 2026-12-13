@@ -117,6 +117,7 @@ export function ApprovalCard({
   resolvedAt,
   approveLabel = "Approve",
   denyLabel = "Deny",
+  approveAppearance = "solid",
   className,
   ref,
   ...rest
@@ -211,13 +212,15 @@ export function ApprovalCard({
   const callout = variant === "callout";
   const small = compact || callout;
 
-  // One Approve for every variant: the view's one solid primary. Compact and callout use sm with the
+  // One Approve for every variant: the view's one solid primary, or outline neutral when the page
+  // already has its solid primary (approveAppearance outline). Compact and callout use sm with the
   // shortcut; compact drops the icon.
+  const outlineApprove = approveAppearance === "outline";
   const approveButton = (
     <Button
       size={small ? "sm" : undefined}
-      appearance="solid"
-      mode="primary"
+      appearance={outlineApprove ? "outline" : "solid"}
+      mode={outlineApprove ? "neutral" : "primary"}
       iconStart={compact ? undefined : "Check"}
       shortcut={small ? "⌘⏎" : undefined}
       aria-keyshortcuts="Meta+Enter Control+Enter"
