@@ -149,7 +149,16 @@ type QueueFilter = "all" | "ready";
 const ASK_PREFIX = "ask:";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const compactMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+/* Short US dollars for the chart's source line and gap callout ("$1.24M", "$190K", "$8.6K"). Built by hand, not with
+   Intl compact notation, so the line reads the same on every Node and browser ICU version. */
+function shortMoney(value: number): string {
+  const sign = value < 0 ? "−" : "";
+  const abs = Math.abs(value);
+  const trim = (text: string) => (text.includes(".") ? text.replace(/\.?0+$/, "") : text);
+  if (abs >= 1e6) return `${sign}$${trim((abs / 1e6).toFixed(2))}M`;
+  if (abs >= 1e3) return `${sign}$${trim((abs / 1e3).toFixed(abs >= 1e5 ? 0 : 1))}K`;
+  return `${sign}${money.format(abs)}`;
+}
 
 function initialsOf(name: string): string {
   return name
@@ -568,9 +577,9 @@ export function BillingOpsCommandCenterScreen({
     <Card
       size="sm"
       source={[
-        `Billed ${metricValue("billed") ?? compactMoney.format(lastBilled)}`,
-        `Collected ${metricValue("collected") ?? compactMoney.format(lastCollected)}`,
-        `Gap ${compactMoney.format(gap)}`,
+        `Billed ${metricValue("billed") ?? shortMoney(lastBilled)}`,
+        `Collected ${metricValue("collected") ?? shortMoney(lastCollected)}`,
+        `Gap ${shortMoney(gap)}`,
       ].join(" · ")}
     >
       <LineChart
@@ -583,7 +592,7 @@ export function BillingOpsCommandCenterScreen({
           { label: "Billed", data: chart.billed },
           { label: "Collected", data: chart.collected },
         ]}
-        fillBetween={gap ? { upper: 0, lower: 1, label: "Not collected yet", tone: "caution", callout: { text: `−${compactMoney.format(gap)}` } } : undefined}
+        fillBetween={gap ? { upper: 0, lower: 1, label: "Not collected yet", tone: "caution", callout: { text: `−${shortMoney(gap)}` } } : undefined}
         height={phone ? 160 : 200}
         includeZero
       />
