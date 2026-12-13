@@ -44,6 +44,14 @@ export interface PlanReviewProps extends Omit<ComponentPropsWithoutRef<"section"
   autonomyOptions?: AutonomyStop[];
   /** Pin the decision row to the bottom of the scroll area, so Approve plan stays in reach on long plans and phones. Default false. */
   stickyDecision?: boolean;
+  /**
+   * Where the decision sits. "card" (default): the plan card's footer, after Add step. "page": a bar after
+   * the card, pinned to the bottom of the page's scroll area and as wide as the page panel (it bleeds
+   * through layout-content's inline padding); below 40rem of its width the buttons stack full width with
+   * Approve plan first, at size lg. For a block placed straight in layout-content; stickyDecision is
+   * ignored with "page".
+   */
+  decisionPlacement?: "card" | "page";
   /** Where the review stands. Default "pending". */
   decision?: PlanReviewDecision;
   /** One line under the outcome, e.g. "by you · 14:02". */
@@ -56,5 +64,10 @@ export interface PlanReviewProps extends Omit<ComponentPropsWithoutRef<"section"
   onReject?: () => void;
   /** Block heading, best as the question, e.g. "Run this plan to close INV-1842?". Default "Plan review". */
   title?: string;
+  /**
+   * Show the block's h2 (title) and the lead under it. Default true. Pass false when the page title
+   * already asks the question: the section is then named by title through aria-label.
+   */
+  showHeading?: boolean;
   ref?: Ref<HTMLElement>;
 }

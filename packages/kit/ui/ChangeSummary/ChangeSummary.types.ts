@@ -3,22 +3,36 @@ import type { ComponentPropsWithoutRef, Ref } from "react";
 export type ChangeDirection = "up" | "down" | "flat";
 export type ChangeSentiment = "good" | "bad" | "neutral";
 
-export interface ChangeItem {
+interface ChangeItemBase {
   id: string;
   /** e.g. "MRR" */
   label: string;
-  /** Formatted value at the start of the period, e.g. "$48.2K". */
-  before: string;
-  /** Formatted value at the end, e.g. "$52.9K". */
+  /** Formatted value at the end, e.g. "$52.9K". Alone (no before, delta or direction) it is one figure, e.g. an estimate. */
   after: string;
-  /** Formatted change, e.g. "+9.8%", "−5", "0 pts". */
-  delta: string;
-  direction: ChangeDirection;
   /** Whether this move is good for the business. Set per metric (churn down is good). Default neutral. */
   sentiment?: ChangeSentiment;
   /** One short reason under the values, e.g. "Annual offer brought 18 upgrades". A caption: no trailing period. */
   why?: string;
 }
+
+/** A move from before to after. */
+interface ChangeItemMove {
+  /** Formatted value at the start of the period, e.g. "$48.2K". */
+  before: string;
+  /** Formatted change, e.g. "+9.8%", "−5", "0 pts". */
+  delta: string;
+  direction: ChangeDirection;
+}
+
+/** One figure with no move: before, delta and direction are left out together. */
+interface ChangeItemFigure {
+  before?: never;
+  delta?: never;
+  direction?: never;
+}
+
+/** A metric that moved (before, delta and direction), or one figure (after alone). All three or none. */
+export type ChangeItem = ChangeItemBase & (ChangeItemMove | ChangeItemFigure);
 
 /** How rows are grouped. "sentiment" shows Better, Worse and Steady groups, each with a count. */
 export type ChangeGroupBy = "sentiment";

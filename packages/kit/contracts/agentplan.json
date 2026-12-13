@@ -38,7 +38,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
+      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset; with lanes only High risk shows. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
     },
     "status": {
       "type": "enum",
@@ -86,7 +86,7 @@
     "lanes": {
       "type": "Record<string, \"alone\" | \"waits\">",
       "required": false,
-      "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides."
+      "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides, and so do Low and Medium risk Badges; High risk keeps its Badge."
     },
     "footer": {
       "type": "ReactNode",

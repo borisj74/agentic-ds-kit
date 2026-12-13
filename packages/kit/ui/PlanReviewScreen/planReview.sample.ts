@@ -77,7 +77,7 @@ export const SAMPLE_PLAN: PlanReviewScreenPlan = {
   target: "northwind/billing",
   owner: { name: "Alex Morgan" },
   proposedAt: "14:02",
-  estimate: { time: "4 min", cost: "~$0.80" },
+  estimate: { time: "~4 min", cost: "~$0.80" },
   steps: SAMPLE_PLAN_STEPS,
   changes: [
     {

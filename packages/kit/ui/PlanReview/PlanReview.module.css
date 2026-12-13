@@ -68,6 +68,21 @@
   border-top: 0;
 }
 
+/* decisionPlacement="page": the decision is a bar after the plan card, pinned to the bottom of the
+   page's scroll area and as wide as the page panel. It bleeds through the layout-content inline
+   padding (--layout-margin-md) and keeps the same inset inside, so the hint lines up with the card. */
+.pageBar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  margin-inline: calc(var(--layout-margin-md) * -1);
+  padding-block: var(--space-4);
+  padding-inline: var(--layout-margin-md);
+  border-block-start: var(--border-width-thin) solid var(--border-divider);
+  background-color: var(--surface-card);
+  min-width: 0;
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

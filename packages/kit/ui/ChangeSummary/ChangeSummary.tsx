@@ -201,6 +201,7 @@ export function ChangeSummary({
 function spokenLine(item: ChangeItem) {
   const sentiment = item.sentiment ?? "neutral";
   const why = item.why ? ` ${item.why}.` : "";
+  if (item.before === undefined) return `${item.label} ${item.after}.${why}`;
   return `${item.label} ${DIRECTION_WORD[item.direction]} ${item.delta}, ${sentiment}. ${item.before} to ${item.after}.${why}`;
 }
 
@@ -214,12 +215,18 @@ function StripItem({ item }: { item: ChangeItem }) {
         {item.label}
       </span>
       <span className={styles.stripValues} aria-hidden="true">
-        <span className={styles.stripFigure}>
-          {item.before}
-          <ArrowRight size={14} strokeWidth={ICON_STROKE} className={styles.stripArrow} />
-          {item.after}
-        </span>
-        <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+        {item.before === undefined ? (
+          <span className={styles.stripFigure}>{item.after}</span>
+        ) : (
+          <>
+            <span className={styles.stripFigure}>
+              {item.before}
+              <ArrowRight size={14} strokeWidth={ICON_STROKE} className={styles.stripArrow} />
+              {item.after}
+            </span>
+            <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+          </>
+        )}
       </span>
     </li>
   );
@@ -239,11 +246,15 @@ function CompactItem({ item }: { item: ChangeItem }) {
       </span>
       <span className={styles.compactValues} aria-hidden="true">
         <span className={styles.compactFigure}>{item.after}</span>
-        <span className={styles.compactChange}>
-          <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
-          {sentiment === "bad" ? <span className={styles.compactWorse}>· worse</span> : null}
-        </span>
-        <span className={styles.compactFrom}>from {item.before}</span>
+        {item.before === undefined ? null : (
+          <>
+            <span className={styles.compactChange}>
+              <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="sm" className={styles.delta} />
+              {sentiment === "bad" ? <span className={styles.compactWorse}>· worse</span> : null}
+            </span>
+            <span className={styles.compactFrom}>from {item.before}</span>
+          </>
+        )}
       </span>
     </li>
   );
@@ -258,11 +269,17 @@ function Row({ item }: { item: ChangeItem }) {
       <span className={styles.main} aria-hidden="true">
         <span className={styles.labelLine}>
           <span className={styles.label}>{item.label}</span>
-          <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="md" className={styles.delta} />
+          {item.before === undefined ? null : (
+            <Delta value={item.delta} direction={item.direction} tone={SENTIMENT_TONE[sentiment]} size="md" className={styles.delta} />
+          )}
         </span>
         <span className={styles.values}>
-          <span className={styles.before}>{item.before}</span>
-          <ArrowRight size={12} strokeWidth={ICON_STROKE} className={cx(styles.valuesArrow, styles.metaIcon)} />
+          {item.before === undefined ? null : (
+            <>
+              <span className={styles.before}>{item.before}</span>
+              <ArrowRight size={12} strokeWidth={ICON_STROKE} className={cx(styles.valuesArrow, styles.metaIcon)} />
+            </>
+          )}
           <span className={styles.after}>{item.after}</span>
           <span className={styles.sentiment}>· {sentiment}</span>
         </span>

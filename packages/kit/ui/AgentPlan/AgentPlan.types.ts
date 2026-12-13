@@ -17,7 +17,7 @@ export interface AgentPlanStep {
   note?: string;
   /** The run pauses here for the person's OK. */
   needsApproval?: boolean;
-  /** How much harm the step can do. Shown as a "Low risk" / "Medium risk" / "High risk" Badge. Nothing when unset. */
+  /** How much harm the step can do. Shown as a "Low risk" / "Medium risk" / "High risk" Badge. Nothing when unset. With lanes only High shows. */
   risk?: AgentPlanStepRisk;
   /** One short line on why the agent takes this step, under the tool line. Nothing when unset. */
   why?: string;
@@ -59,7 +59,8 @@ export interface AgentPlanProps extends Omit<ComponentPropsWithoutRef<"section">
   /**
    * Opt-in lane per step, keyed by step id: "alone" shows "Runs alone", "waits" shows a "Waits for you"
    * Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval
-   * badge is hidden: the lane says it. Steps without an entry get an empty lane. Nothing when unset.
+   * badge is hidden: the lane says it. Low and Medium risk Badges hide too; High risk keeps its Badge.
+   * Steps without an entry get an empty lane. Nothing when unset.
    */
   lanes?: Record<string, AgentPlanStepLane>;
   /**

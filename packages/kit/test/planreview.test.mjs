@@ -129,6 +129,30 @@ describe("PlanReview render", () => {
     assert.ok(html.indexOf("Read the router") < html.indexOf("Approve plan"));
   });
 
+  test("showHeading false drops the h2 and lead; the section is named by title", () => {
+    const html = render({ ...handlers, title: "Run this plan?", showHeading: false });
+    assert.ok(!html.includes("<h2"));
+    assert.ok(!html.includes("Nothing runs until you approve."));
+    assert.match(html, /<section[^>]*aria-label="Run this plan\?"/);
+    assert.ok(!html.slice(0, html.indexOf(">")).includes("aria-labelledby"), "root section has no aria-labelledby");
+    // Default keeps both.
+    const shown = render(handlers);
+    assert.ok(shown.includes(">Plan review</h2>") && shown.includes("Nothing runs until you approve."));
+  });
+
+  test("decisionPlacement page: the decision leaves the card for a bar after it", () => {
+    const node = tree({ ...handlers, decisionPlacement: "page", stickyDecision: true });
+    const plan = findAll(node, AgentPlan)[0];
+    assert.equal(plan.props.footer, undefined);
+    assert.equal(plan.props.stickyFooter, false);
+    const html = render({ ...handlers, decisionPlacement: "page" });
+    assert.ok(html.indexOf("Add step") < html.indexOf("Your decision"));
+    assert.ok(html.indexOf("Your decision") < html.indexOf("Approve plan"));
+    assert.equal(solidPrimaries(html), 1);
+    // Default stays in the card footer.
+    assert.notEqual(findAll(tree(handlers), AgentPlan)[0].props.footer, undefined);
+  });
+
   test("stickyDecision pins the plan card's footer", () => {
     const plan = findAll(tree({ ...handlers, stickyDecision: true }), AgentPlan)[0];
     assert.equal(plan.props.stickyFooter, true);

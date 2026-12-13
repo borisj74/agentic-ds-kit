@@ -10563,7 +10563,7 @@
         "steps": {
           "type": "array",
           "required": true,
-          "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
+          "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset; with lanes only High risk shows. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
         },
         "status": {
           "type": "enum",
@@ -10611,7 +10611,7 @@
         "lanes": {
           "type": "Record<string, \"alone\" | \"waits\">",
           "required": false,
-          "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides."
+          "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides, and so do Low and Medium risk Badges; High risk keeps its Badge."
         },
         "footer": {
           "type": "ReactNode",
@@ -13808,7 +13808,7 @@
         "items": {
           "type": "array",
           "required": true,
-          "note": "{ id, label, before, after, delta, direction: 'up'|'down'|'flat', sentiment?: 'good'|'bad'|'neutral', why?: string }[] — values are pre-formatted strings; why is a one-line caption with no trailing period."
+          "note": "{ id, label, before?, after, delta?, direction?: 'up'|'down'|'flat', sentiment?: 'good'|'bad'|'neutral', why?: string }[] — values are pre-formatted strings; why is a one-line caption with no trailing period. before, delta and direction go together: all three for a move (before → after with its Delta), or none for one figure (after alone, no arrow and no Delta, spoken as label and value, e.g. \"Run, estimated ~4 min · ~$0.80\")."
         },
         "summary": {
           "type": "string",
@@ -16694,7 +16694,8 @@
         "Do not turn on stickyDecision inside a Card, Modal or Drawer; it pins to the nearest scroll area",
         "PlanReview has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place",
         "Do not place the plan, the changes and the dial as separate cards; PlanReview is one plan card",
-        "Do not add an Approval badge or a second waits marker on steps; the lane names them"
+        "Do not add an Approval badge or a second waits marker on steps; the lane names them",
+        "Do not use decisionPlacement=\"page\" inside a Card, Modal, Drawer or any parent other than layout-content; the bar bleeds through layout-content's padding"
       ],
       "props": {
         "planTitle": {
@@ -16765,6 +16766,15 @@
           "default": false,
           "note": "Pins the plan card's footer (the hint and the buttons) to the bottom of the scroll area on the card surface (AgentPlan stickyFooter), so Approve plan stays in reach while a long plan scrolls. For a full page or a phone; leave it off when the block sits in a card or a short panel."
         },
+        "decisionPlacement": {
+          "type": "enum",
+          "values": [
+            "card",
+            "page"
+          ],
+          "default": "card",
+          "note": "Where the decision sits. card: the plan card's footer, after Add step. page: a bar after the card, pinned to the bottom of the page's scroll area and as wide as the page panel (it bleeds through layout-content's --layout-margin-md inline padding and keeps that inset inside, with a divider rule above); below --grid-breakpoint-sm of its width the buttons stack full width with Approve plan first at size lg (40px). For a block placed straight in layout-content, such as PlanReviewScreen; stickyDecision is ignored with page."
+        },
         "decision": {
           "type": "enum",
           "values": [
@@ -16800,6 +16810,11 @@
           "type": "string",
           "default": "Plan review",
           "note": "Block heading, best as the question, e.g. \"Run this plan to close INV-1842?\"."
+        },
+        "showHeading": {
+          "type": "boolean",
+          "default": true,
+          "note": "The block's h2 (title) and the lead under it. Pass false when the page title already asks the question (a screen's h1): the h2 and lead drop, and the section is named by title through aria-label."
         }
       }
     },
@@ -19062,7 +19077,7 @@
     {
       "id": "plan-review",
       "group": "screen",
-      "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title and the status line (Planned · 6 steps · est. 4 min · ~$0.80 · agent for owner · time), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block: the steps as an ordered list with tool, target, a Low / Medium / High risk Badge, a short why, Approval flags and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, plus the estimated run time and cost); the AutonomyDial for this run; and Reject, Request changes (a note) and Approve plan, pinned to the bottom. Pass the plan and callbacks; loading and empty are built in.",
+      "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader whose title asks the question (Run this plan to fix INV-1842?) under a Runs breadcrumb, with the proposal as its subtitle (Planner proposes 6 steps on northwind/billing for Alex Morgan · 14:02. Nothing runs until you approve.), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block as one run sheet with no heading of its own: the steps as an ordered list with tool, target, a short why, a lane (Runs alone or Waits for you), a High risk Badge where one applies, and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, then one Run, estimated figure); the AutonomyDial for this run; and a decision bar pinned to the bottom of the panel, full width, with the stopping steps, Reject, Request changes (a note) and Approve plan. Pass the plan and callbacks; loading and empty are built in.",
       "useWhen": [
         "an agent proposes a multi-step plan and a person reviews, edits and approves it before anything runs",
         "the reviewer should see how risky each step is, why the agent takes it, and what the run will touch and cost",
@@ -19085,7 +19100,7 @@
         "plan": {
           "type": "object",
           "required": false,
-          "note": "The plan as the agent proposed it (the saved version). title is the page h1; question is the PlanReview heading (default \"Run this plan?\"). The status line counts the working steps and shows estimate.time and estimate.cost as given; the estimate also ends What the plan changes as two neutral rows (Run time, estimated and Run cost, estimated). A step with risk \"high\" puts a warning Alert above the plan that names it and says whether it waits for your OK. decision left out: the screen keeps it, and Approve, Request changes and Reject set it with a note and the time. Sample billing-fix plan when omitted."
+          "note": "The plan as the agent proposed it (the saved version). question is the page h1 (default \"Run this plan?\"); title names the run: the breadcrumb after Runs and the main's name (Plan: <title>). The status line names the agent, counts the working steps and names the target, owner and proposedAt; the other standings lead with Edited, Approved, Changes requested or Rejected. the estimate ends What the plan changes as one figure, Run, estimated with estimate.time · estimate.cost, no before or delta. A step with risk \"high\" puts a warning Alert above the plan that names it and says whether it waits for your OK. decision left out: the screen keeps it, and Approve, Request changes and Reject set it with a note and the time. Sample billing-fix plan when omitted."
         },
         "steps": {
           "type": "array",
@@ -19140,7 +19155,7 @@
         "onNavigate": {
           "type": "function",
           "required": false,
-          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; \"runs\" also from All runs in the … menu)."
+          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; \"runs\" also from the Runs breadcrumb, or its back step below 40rem)."
         },
         "loading": {
           "type": "boolean",

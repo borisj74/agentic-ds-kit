@@ -7,9 +7,9 @@ import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../S
 
 /** The plan as the agent proposed it (the saved version). */
 export interface PlanReviewScreenPlan {
-  /** The page title: the run the plan is for, like "Ship the billing fix". */
+  /** The run the plan is for, like "Ship the billing fix": the breadcrumb after Runs and the main's name. */
   title: string;
-  /** PlanReview heading, best as the question, like "Run this plan to fix INV-1842?". Default "Run this plan?". */
+  /** The page title (h1), best as the question, like "Run this plan to fix INV-1842?". Default "Run this plan?". */
   question?: string;
   /** The AgentPlan card title, like "Round invoice totals once, not per line". */
   planTitle: string;
@@ -21,7 +21,7 @@ export interface PlanReviewScreenPlan {
   owner: { name: string; src?: string };
   /** When it was proposed, shown as given, like "14:02". */
   proposedAt: string;
-  /** The agent's estimate for the whole run, shown as given: { time: "4 min", cost: "~$0.80" }. */
+  /** The agent's estimate for the whole run, shown as given in one "Run, estimated" figure: { time: "~4 min", cost: "~$0.80" }. */
   estimate: { time: string; cost: string };
   /** The saved steps. The screen edits a copy; Edited shows when the copy differs from these. */
   steps: AgentPlanStep[];
