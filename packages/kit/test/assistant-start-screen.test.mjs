@@ -227,6 +227,49 @@ describe("Chat suggestionLayout, summary and composerLabel", () => {
   });
 });
 
+describe("Chat figures and notice", () => {
+  const figures = [
+    { label: "October MRR", value: "$184,320", note: "\u22123.1% vs September" },
+    { label: "Overdue", value: "$23,480" },
+  ];
+  const notice = { variant: "warning", title: "QuickBooks sign-in expired", children: "Answers skip ledger and tax until you reconnect.", action: { label: "Reconnect", appearance: "outline", onClick() {} } };
+
+  test("figures: a dl of labelled values under the intro, in place of summary", () => {
+    const html = render(h(Chat, { greeting: "Hi", intro: "Ask about revenue.", figures, summary: "ignored" }));
+    const dl = html.match(/<dl class="_figures_\w+">[\s\S]*?<\/dl>/)[0];
+    assert.match(dl, /<dt class="_figureLabel_\w+">October MRR<\/dt><dd class="_figureValue_\w+">\$184,320<\/dd><dd class="_figureNote_\w+">\u22123\.1% vs September<\/dd>/);
+    assert.match(dl, /<dt[^>]*>Overdue<\/dt><dd[^>]*>\$23,480<\/dd><\/div>/, "no note, no empty dd");
+    assert.ok(html.indexOf("Ask about revenue.") < html.indexOf("<dl"));
+    assert.doesNotMatch(html, /ignored/);
+  });
+
+  test("figures alone turn on the guided empty state; hidden while loading", () => {
+    assert.match(render(h(Chat, { figures })), /_figures_/);
+    assert.doesNotMatch(render(h(Chat, { greeting: "Hi", figures, loading: true })), /_figures_/);
+  });
+
+  test("notice: one kit Alert between the greeting block and the labelled composer", () => {
+    const html = render(h(Chat, { greeting: "Hi", figures, notice, composerLabel: "Ask", suggestions, suggestionLayout: "grid" }));
+    assert.match(html, /QuickBooks sign-in expired/);
+    assert.match(html, /Answers skip ledger and tax until you reconnect\./);
+    const alert = html.indexOf("QuickBooks sign-in expired");
+    assert.ok(html.indexOf("</dl>") < alert);
+    assert.ok(alert < html.indexOf("<form"));
+    assert.ok(alert < html.indexOf('aria-label="Suggested prompts"'));
+  });
+
+  test("notice is hidden while loading and once the thread has messages", () => {
+    assert.doesNotMatch(render(h(Chat, { greeting: "Hi", notice, loading: true })), /QuickBooks sign-in expired/);
+    assert.doesNotMatch(render(h(Chat, { greeting: "Hi", notice, messages: [{ role: "user", content: "Hello" }] })), /QuickBooks sign-in expired/);
+  });
+
+  test("without figures or notice nothing new renders", () => {
+    const html = render(h(Chat, { greeting: "Hi", summary: "MRR $184,320" }));
+    assert.doesNotMatch(html, /_figures_|_notice_/);
+    assert.match(html, /_summary_\w+">MRR \$184,320</);
+  });
+});
+
 describe("Chat focus after a send from the top composer", () => {
   function Thread(props) {
     const [messages, setMessages] = useState([]);
@@ -274,7 +317,20 @@ describe("AssistantStartPattern", () => {
     assert.match(main, /aria-label="Billing assistant"/);
     assert.match(main, /Good morning, Maya/);
     assert.match(main, /Ask about invoices, customers and revenue\. Answers link the invoice or report they use\./);
-    assert.match(main, /class="_summary_\w+">October\u00a0MRR\u00a0\$184,320  -3\.1%\u00a0vs\u00a0September  Overdue\u00a07\u00a0·\u00a0\$23,480  Next\u00a0run\u00a0Dec\u00a01</);
+    assert.doesNotMatch(main, /_summary_/);
+    const figures = main.match(/<dl class="_figures_\w+">[\s\S]*?<\/dl>/)[0];
+    for (const [label, value, note] of [
+      ["October MRR", "$184,320", "\u22123.1% vs September"],
+      ["Overdue", "$23,480", "7 invoices"],
+      ["Next billing run", "Dec 1", "in 6 days · 214 invoices"],
+    ]) {
+      assert.ok(figures.includes(`>${label}</dt><dd class="`) && figures.includes(`>${value}</dd><dd class="`) && figures.includes(`>${note}</dd>`), label);
+    }
+    // The heads-up Alert sits between the figures and the composer, with an outline Reconnect.
+    const alert = main.indexOf("QuickBooks sign-in expired");
+    assert.ok(main.indexOf("</dl>") < alert && alert < main.indexOf("<form"));
+    assert.match(main, /Answers skip ledger and tax until you reconnect\./);
+    assert.match(main, /<button[^>]*_outline_[^>]*>[\s\S]*?Reconnect<\/span><\/button>/);
     assert.match(main, /<label for="([^"]+)"[^>]*>Ask the billing assistant<\/label>/);
     // Composer before the suggestions, which are a 2x2 grid of Buttons.
     assert.ok(main.indexOf("Ask the billing assistant") < main.indexOf("Why did MRR drop"));
@@ -287,7 +343,10 @@ describe("AssistantStartPattern", () => {
     assert.match(main, /Sources for every answer/);
     assert.match(main, /Stripe[\s\S]*Connected/);
     assert.match(main, /QuickBooks[\s\S]*Sign-in expired/);
-    assert.match(main, />Reconnect<\/span><\/button><span[^>]*>Reconnect QuickBooks</);
+    // App rows carry status Badges only: no row action and no empty action lane.
+    const rows = main.slice(main.indexOf("Connected apps"));
+    assert.doesNotMatch(rows, /<button[^>]*>[\s\S]*?Reconnect/);
+    assert.doesNotMatch(rows, /_primaryActionSlot_/);
     assert.doesNotMatch(main, /aria-busy="true"/);
   });
 
@@ -308,9 +367,19 @@ describe("AssistantStartPattern", () => {
     assert.doesNotMatch(main, /Sign-in expired/);
   });
 
-  test("reconnect-error: the QuickBooks row says in words what answers skip", () => {
+  test("loading: no figures and no Alert yet", () => {
+    const main = render(h(AssistantStartPattern, { state: "loading" }));
+    assert.doesNotMatch(main, /_figures_/);
+    assert.doesNotMatch(main, /QuickBooks sign-in expired/);
+  });
+
+  test("reconnect-error: the Alert turns danger and says what answers skip; the row reads Not connected", () => {
     const html = render(h(AssistantStartPattern, { state: "reconnect-error" }));
-    assert.match(html, /Not connected\. Answers skip ledger and tax data\./);
+    assert.match(html, /_danger_[\s\S]*Couldn&#x27;t reconnect QuickBooks/);
+    assert.match(html, /Answers skip ledger and tax data until it reconnects\./);
+    assert.match(html, />Try again<\/span><\/button>/);
+    assert.doesNotMatch(html, /QuickBooks sign-in expired/);
+    assert.match(html, /Not connected/);
     assert.match(html, /lucide-circle-x/);
   });
 
@@ -318,15 +387,14 @@ describe("AssistantStartPattern", () => {
     const reconnects = [];
     const sent = [];
     const container = await mount(h(AssistantStartPattern, { onReconnect: (id) => reconnects.push(id), onSend: (m) => sent.push(m) }));
-    const reconnect = [...container.querySelectorAll("button[aria-labelledby]")].find(
-      (button) => document.getElementById(button.getAttribute("aria-labelledby"))?.textContent === "Reconnect QuickBooks",
-    );
+    const reconnect = [...container.querySelectorAll("button")].find((button) => button.textContent.trim() === "Reconnect");
     await click(reconnect);
     assert.deepEqual(reconnects, ["quickbooks"]);
     const prompt = [...container.querySelectorAll("button, a")].find((el) => el.textContent.includes("Why did MRR drop 3.1% in October?"));
     await click(prompt);
     assert.deepEqual(sent, ["Why did MRR drop 3.1% in October?"]);
     assert.doesNotMatch(container.innerHTML, /Connected apps/);
+    assert.doesNotMatch(container.innerHTML, /QuickBooks sign-in expired/, "the Alert leaves with the empty state");
     assert.match(container.querySelector("main").className, /assistant-start-pattern--thread/);
   });
 });

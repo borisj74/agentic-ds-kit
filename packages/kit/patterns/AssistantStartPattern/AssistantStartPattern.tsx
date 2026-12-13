@@ -5,7 +5,8 @@ import { Building2, Calendar, ReceiptText } from "lucide-react";
 import { AppHeader } from "../../ui/AppHeader";
 import { Card } from "../../ui/Card";
 import { Chat } from "../../ui/Chat";
-import type { ChatMessage, ChatSuggestion } from "../../ui/Chat";
+import type { ChatFigure, ChatMessage, ChatSuggestion } from "../../ui/Chat";
+import type { AlertProps } from "../../ui/Alert";
 import { ListView } from "../../ui/ListView";
 import type { ListViewItem } from "../../ui/ListView";
 import { SideNavBrand } from "../../ui/SideNav";
@@ -15,9 +16,11 @@ import type { AppShellPatternProps } from "../AppShellPattern";
 import "./AssistantStartPattern.css";
 
 /**
- * ready: greeting, figures, suggestions and the Connected apps list.
+ * ready: greeting, figures, the QuickBooks sign-in Alert above the composer, suggestions and the
+ * Connected apps list.
  * loading: Chat loading (Skeleton suggestions, composer off) and Skeleton app rows, all aria-busy.
- * reconnect-error: QuickBooks failed to reconnect; its row says what answers now skip.
+ * reconnect-error: QuickBooks failed to reconnect; the Alert turns danger and says what answers skip,
+ * and its row reads Not connected.
  */
 export type AssistantStartState = "ready" | "loading" | "reconnect-error";
 
@@ -25,7 +28,7 @@ export interface AssistantStartPatternProps {
   state?: AssistantStartState;
   /** A question from the composer or a suggestion. The demo shows it in the thread while it thinks. */
   onSend?: (message: string) => void;
-  /** Reconnect on a connected app's row, with the app's id. */
+  /** Reconnect (or Try again) on the sign-in Alert above the composer, with the app's id. */
   onReconnect?: (id: string) => void;
   /** Ask in the Connected apps card header. */
   onAsk?: () => void;
@@ -80,12 +83,18 @@ export const ASSISTANT_START_DEMO_SHELL: Omit<AppShellPatternProps, "children"> 
 };
 
 const INTRO = "Ask about invoices, customers and revenue. Answers link the invoice or report they use.";
-const INTRO_NARROW = "Ask about Northwind invoices, customers and revenue.";
-/** The key figures, from your app's data. Mono, under the intro. */
-// Non-breaking spaces keep each figure with its label when the line wraps.
-const nb = (text: string) => text.replace(/ /g, "\u00a0");
-const SUMMARY = [nb("October MRR $184,320"), nb("-3.1% vs September"), nb("Overdue 7 · $23,480"), nb("Next run Dec 1")].join("  ");
-const SUMMARY_NARROW = [nb("October MRR $184,320"), nb("-3.1% vs September"), nb("Overdue 7 · $23,480")].join("  ");
+const INTRO_NARROW = "Ask about invoices, customers and revenue.";
+/** The key figures, from your app's data: labelled values under the intro. "−" is a true minus. */
+const FIGURES: ChatFigure[] = [
+  { label: "October MRR", value: "$184,320", note: "\u22123.1% vs September" },
+  { label: "Overdue", value: "$23,480", note: "7 invoices" },
+  { label: "Next billing run", value: "Dec 1", note: "in 6 days · 214 invoices" },
+];
+const FIGURES_NARROW: ChatFigure[] = [
+  { label: "October MRR", value: "$184,320", note: "\u22123.1%" },
+  { label: "Overdue", value: "$23,480", note: "7 invoices" },
+  { label: "Next run", value: "Dec 1", note: "in 6 days" },
+];
 
 const SUGGESTIONS: ChatSuggestion[] = [
   { label: "Why did MRR drop 3.1% in October?", hint: "Looks at MRR movements · Sep and Oct", icon: "TrendingDown" },
@@ -94,32 +103,45 @@ const SUGGESTIONS: ChatSuggestion[] = [
   { label: "Explain the $1,240 credit on INV-1842", hint: "Looks at the invoice and its credit notes", icon: "FileText" },
 ];
 
+/** Connected apps: each status a Badge word; the sign-in problem and its action live in the Alert. */
 function appRows(state: AssistantStartState, narrow: boolean): ListViewItem[] {
   const failed = state === "reconnect-error";
   return [
     {
       id: "stripe",
       primary: "Stripe",
-      secondary: narrow ? "Synced 09:41" : "Payments and subscriptions · synced 09:41",
+      secondary: narrow ? "synced 09:41" : "Payments and subscriptions · synced 09:41",
       badge: "Connected",
       badgeTone: "success",
     },
     {
       id: "quickbooks",
       primary: "QuickBooks",
-      secondary: failed
-        ? "Not connected. Answers skip ledger and tax data."
-        : narrow
-          ? "Last sync Nov 19 09:12"
-          : "Ledger and tax · last sync Nov 19 09:12",
+      secondary: failed ? "Not connected" : narrow ? "since Nov 19" : "Ledger and tax · last sync Nov 19 09:12",
       ...(failed ? { icon: "CircleX", iconTone: "danger" as const } : {}),
       badge: "Sign-in expired",
       badgeTone: "warning",
-      primaryAction: narrow
-        ? { id: "reconnect", label: "Reconnect QuickBooks" }
-        : { id: "reconnect", label: "Reconnect", actionLabel: "Reconnect QuickBooks" },
     },
   ];
+}
+
+/** The heads-up above the composer: QuickBooks needs a sign-in, so answers skip ledger and tax. */
+function signInNotice(state: AssistantStartState, narrow: boolean, onReconnect?: (id: string) => void): AlertProps {
+  const reconnect = () => onReconnect?.("quickbooks");
+  if (state === "reconnect-error") {
+    return {
+      variant: "danger",
+      title: "Couldn't reconnect QuickBooks",
+      children: "Answers skip ledger and tax data until it reconnects.",
+      action: { label: "Try again", appearance: "outline", onClick: reconnect },
+    };
+  }
+  return {
+    variant: "warning",
+    title: "QuickBooks sign-in expired",
+    children: "Answers skip ledger and tax until you reconnect.",
+    action: { label: narrow ? "Reconnect QuickBooks" : "Reconnect", appearance: "outline", onClick: reconnect },
+  };
 }
 
 /**
@@ -158,7 +180,8 @@ function AssistantStartPage({ state = "ready", onSend, onReconnect, onAsk }: Omi
           loading={loading}
           greeting="Good morning, Maya"
           intro={loading ? "Reading Stripe and QuickBooks" : narrow ? INTRO_NARROW : INTRO}
-          summary={loading ? undefined : narrow ? SUMMARY_NARROW : SUMMARY}
+          figures={narrow ? FIGURES_NARROW : FIGURES}
+          notice={signInNotice(state, narrow, onReconnect)}
           composerLabel="Ask the billing assistant"
           suggestions={SUGGESTIONS}
           suggestionLayout="grid"
@@ -186,7 +209,6 @@ function AssistantStartPage({ state = "ready", onSend, onReconnect, onAsk }: Omi
                 size={narrow ? "lg" : "sm"}
                 flush
                 items={appRows(state, narrow)}
-                onAction={(id) => onReconnect?.(id)}
               />
             )}
           </Card>
