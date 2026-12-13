@@ -10,7 +10,7 @@ import type {
 
 export type SideNavSide = "left" | "right";
 
-export type SideNavRadius = "md" | "none";
+export type SideNavRadius = "md" | "lg" | "none";
 
 /** What the brand mark sits on. brand: the filled brand tile (default). none: the rail surface, for a logo in brand colour. */
 export type SideNavMarkSurface = "brand" | "none";
@@ -68,7 +68,7 @@ export interface SideNavProps extends Omit<ComponentPropsWithoutRef<"aside">, Si
   markSurface?: SideNavMarkSurface;
   /** Brand header and close. Default true. Set false when AppHeader already provides brand. */
   showHeader?: boolean;
-  /** Rail corners. Default md. Use none when SideNav is flush in an app shell. */
+  /** Rail corners. Default md. lg matches a radius-surface-lg panel beside it (layout-shell--inset). Use none when SideNav is flush in an app shell. */
   radius?: SideNavRadius;
   /** Default single. rail-subnav: icon rail plus a sub-nav column; open, defaultOpen and the Toggle are ignored. */
   variant?: SideNavVariant;
@@ -108,7 +108,7 @@ export interface SideNavRootProps extends Omit<ComponentPropsWithoutRef<"aside">
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   side?: SideNavSide;
-  /** Rail corners. Default md. Use none when flush in an app shell. */
+  /** Rail corners. Default md. lg matches a radius-surface-lg panel beside it (layout-shell--inset). Use none when flush in an app shell. */
   radius?: SideNavRadius;
   /** Default single. rail-subnav: the rail stays icons only and parents fill `SideNav.SubNav`. */
   variant?: SideNavVariant;

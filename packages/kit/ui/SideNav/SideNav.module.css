@@ -787,3 +787,11 @@
     transition: none;
   }
 }
+
+/* lg: the radius-surface-lg corners of the layout-shell--inset page panel, so both panels match.
+   Last in the file so it wins over the md corners of the closed and rail-subnav frames. */
+.radiusLg .panel,
+.rootClosed.radiusLg,
+.railSubnav.radiusLg {
+  border-radius: var(--radius-surface-lg);
+}
