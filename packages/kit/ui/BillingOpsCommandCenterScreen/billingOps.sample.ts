@@ -13,46 +13,46 @@ import type {
 export const SAMPLE_BILLING_OPS_WORKSPACE: BillingOpsWorkspace = { name: "Northwind" };
 export const SAMPLE_BILLING_OPS_USER: BillingOpsUser = { name: "Alex Morgan", email: "alex@northwind.example" };
 
-/** The four KPIs for each range. 30d is month to date: $1.24M billed, $186K overdue across 42 invoices. */
+/** The four KPIs for each range. 30d is month to date: $1.24M billed, $186K overdue across 42 invoices. Sparklines are per-period amounts, so they move up and down. */
 export const SAMPLE_BILLING_OPS_METRICS: Record<BillingOpsRange, BillingOpsMetric[]> = {
   today: [
-    { id: "billed", label: "Billed", value: "$48.2K", delta: "+5.4%", trend: "up", goodWhen: "up", hint: "vs last Monday", sparkline: [4, 9, 15, 22, 31, 40, 48] },
-    { id: "collected", label: "Collected", value: "$39.6K", delta: "−2.1%", trend: "down", goodWhen: "up", hint: "vs last Monday", sparkline: [3, 8, 12, 19, 25, 33, 40] },
-    { id: "overdue", label: "Overdue", value: "$186K", delta: "+$12K", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [172, 174, 175, 179, 181, 184, 186] },
-    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+3", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 0, 1, 1, 2, 3, 3] },
+    { id: "billed", label: "Billed", value: "$48.2K", delta: "+5.4%", trend: "up", goodWhen: "up", hint: "vs last Monday", sparkline: [4, 11, 2, 14, 6, 18, 9] },
+    { id: "collected", label: "Collected", value: "$39.6K", delta: "−2.1%", trend: "down", goodWhen: "up", hint: "vs last Monday", sparkline: [3, 9, 1, 10, 7, 12, 8] },
+    { id: "overdue", label: "Overdue", value: "$186K", delta: "+$12K", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [172, 179, 170, 183, 176, 188, 186] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+3", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 1, 0, 2, 1, 0, 3] },
   ],
   "7d": [
-    { id: "billed", label: "Billed", value: "$296K", delta: "+6.8%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [38, 81, 126, 170, 218, 262, 296] },
-    { id: "collected", label: "Collected", value: "$251K", delta: "+1.2%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [31, 70, 104, 142, 181, 220, 251] },
-    { id: "overdue", label: "Overdue", value: "$186K", delta: "+9.4%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [170, 172, 176, 178, 181, 183, 186] },
-    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+2", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 0, 1, 1, 1, 1, 3] },
+    { id: "billed", label: "Billed", value: "$296K", delta: "+6.8%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [52, 32, 67, 25, 5, 6, 109] },
+    { id: "collected", label: "Collected", value: "$251K", delta: "+1.2%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [21, 49, 22, 66, 2, 3, 88] },
+    { id: "overdue", label: "Overdue", value: "$186K", delta: "+9.4%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [170, 181, 168, 184, 174, 190, 186] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+2", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 2, 1, 0, 1, 0, 3] },
   ],
   "30d": [
-    { id: "billed", label: "Billed", value: "$1.24M", delta: "+8.2%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [120, 260, 390, 530, 660, 790, 930, 1060, 1170, 1240] },
-    { id: "collected", label: "Collected", value: "$1.05M", delta: "+3.1%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [98, 220, 330, 450, 560, 670, 780, 890, 980, 1050] },
-    { id: "overdue", label: "Overdue", value: "$186K", delta: "+12%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [150, 158, 161, 166, 170, 172, 176, 180, 183, 186] },
-    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+1", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 1, 1, 1, 2, 2, 2, 2, 2, 3] },
+    { id: "billed", label: "Billed", value: "$1.24M", delta: "+8.2%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [140, 95, 180, 60, 210, 120, 175, 90, 230, 140] },
+    { id: "collected", label: "Collected", value: "$1.05M", delta: "+3.1%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [120, 70, 160, 85, 150, 110, 190, 60, 170, 140] },
+    { id: "overdue", label: "Overdue", value: "$186K", delta: "+12%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [150, 171, 158, 176, 163, 182, 169, 191, 178, 186] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+1", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 2, 1, 0, 3, 1, 1, 2, 0, 3] },
   ],
 };
 
-/** Billed against Collected, cumulative, for each range. */
+/** Billed against Collected, cumulative, for each range: lumpy days (big runs, quiet weekends) so the gap opens and closes. */
 export const SAMPLE_BILLING_OPS_CHART: Record<BillingOpsRange, BillingOpsChart> = {
   today: {
     labels: ["12 AM", "2 AM", "4 AM", "6 AM", "8 AM"],
-    billed: [4200, 15800, 29400, 40100, 48200],
-    collected: [3100, 11900, 23000, 32800, 39600],
+    billed: [2100, 17900, 21400, 39800, 48200],
+    collected: [900, 9800, 18600, 24100, 39600],
     title: "Collected trails billed by $8.6K",
   },
   "7d": {
     labels: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"],
-    billed: [38000, 81000, 126000, 170000, 218000, 262000, 296000],
-    collected: [31000, 70000, 104000, 142000, 181000, 220000, 251000],
+    billed: [52000, 84000, 151000, 176000, 181000, 187000, 296000],
+    collected: [21000, 70000, 92000, 158000, 160000, 163000, 251000],
     title: "Collected trails billed by $45K",
   },
   "30d": {
     labels: ["Nov 3", "Nov 6", "Nov 9", "Nov 12", "Nov 15", "Nov 18", "Nov 21", "Nov 24", "Nov 27", "Nov 30"],
-    billed: [120000, 260000, 390000, 530000, 660000, 790000, 930000, 1060000, 1170000, 1240000],
-    collected: [98000, 220000, 330000, 450000, 560000, 670000, 780000, 890000, 980000, 1050000],
+    billed: [95000, 310000, 355000, 580000, 640000, 860000, 915000, 1085000, 1130000, 1240000],
+    collected: [60000, 180000, 330000, 410000, 600000, 650000, 830000, 880000, 960000, 1050000],
     title: "Collected trails billed by $190K",
   },
 };
