@@ -790,8 +790,10 @@ export function ListView({
                       }}
                       onClick={(event) => onRowClick(event, item)}
                     >
+                      {/* Press shrinks a row a touch; a flush row spans its pane or card, where 1% moves the edges
+                          several px, so it keeps still and its fill and edge show the press. */}
                       <div
-                        className={cx(styles.row, motion.hoverTint, !item.disabled && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
+                        className={cx(styles.row, motion.hoverTint, !item.disabled && !flush && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
                         data-expanded={isExpanded || undefined}
