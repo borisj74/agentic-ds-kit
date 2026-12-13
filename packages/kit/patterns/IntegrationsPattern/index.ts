@@ -1,2 +1,2 @@
 export { IntegrationsPattern } from "./IntegrationsPattern";
-export type { IntegrationsPatternProps } from "./IntegrationsPattern";
+export type { IntegrationsPatternProps, IntegrationLogos } from "./IntegrationsPattern";
