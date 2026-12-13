@@ -4,8 +4,11 @@ import type { SettingsPreferencesUser, SettingsPreferencesWorkspace } from "../S
 
 export type ReviewQueuePriority = "high" | "medium" | "low";
 
-/** How close the item is to its deadline: overdue or soon (under an hour) count as urgent. */
-export type ReviewQueueDue = "overdue" | "soon" | "ok";
+/**
+ * How close the item is to its deadline, and its queue group. overdue or soon (under an hour) count
+ * as urgent and group as Due within an hour; ok is Later today; week is This week.
+ */
+export type ReviewQueueDue = "overdue" | "soon" | "ok" | "week";
 
 /** Where a value sits on the page, in percent of the page (0 to 100). page is 1-based, default 1. */
 export interface ReviewQueueRegion extends DocumentPreviewBox {
@@ -75,7 +78,7 @@ export interface ReviewQueueItem {
   assignedToMe?: boolean;
   /** Like "run_8f2c". */
   runId: string;
-  /** Shown as given, like "Today 09:14". */
+  /** Shown as given after "Received", like "09:14". */
   receivedAt: string;
   document: ReviewQueueDocument;
   fields: ReviewQueueField[];

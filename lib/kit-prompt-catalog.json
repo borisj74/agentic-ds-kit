@@ -19162,7 +19162,7 @@
     {
       "id": "review-queue",
       "group": "screen",
-      "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+      "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
       "useWhen": [
         "a person reviews what an agent extracted from invoices, receipts or forms before it is posted",
         "a queue with deadlines, where some items need a fix before they can go",
@@ -19186,7 +19186,7 @@
         "items": {
           "type": "array",
           "required": false,
-          "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
+          "note": "Waiting items, most urgent first. due sets the queue group and urgency: overdue or soon (under an hour) group as \"Due within an hour\" (with the count on the header), count as Urgent and make the time-left Badge danger; ok groups as \"Later today\" and week as \"This week\", both neutral. Each row shows its priority (ListView bars and word) and reason on one clipped line. The item head shows the title with only the time-left Badge, then one meta line: priority word, workflow, run id and \"Received <receivedAt>\". assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. Fields with a confidence under 70 or the open issue are listed first, under an \"Extracted fields\" heading with \"8 fields · 2 to check\"; they keep their place while edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
         },
         "selectedId": {
           "type": "string",
@@ -19201,7 +19201,7 @@
         "onApprove": {
           "type": "function",
           "required": false,
-          "note": "(id, { comment }) => void. Approve & post (the page's one solid primary), or A. Named \"Approve & post <title>\". Disabled while an issue is open, with \"Resolve 1 issue to approve\" beside it."
+          "note": "(id, { comment }) => void. Approve & post (the page's one solid primary), or A. Named \"Approve & post <title>\". Disabled while an issue is open, with \"Resolve 1 issue to approve\" above it."
         },
         "onReject": {
           "type": "function",

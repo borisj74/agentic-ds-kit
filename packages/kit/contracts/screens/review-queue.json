@@ -5,7 +5,7 @@
   "summary": "Check what an agent read from a document before it posts: the queue, the page with every value highlighted, and the fields with their confidence, the issue and its fix, and Approve & post.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns: the queue (All / Urgent / Mine SegmentedControl and a ListView listbox with priority, time left, workflow and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, fields with editable values and confidence, an issue Alert with its suggested fix, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+  "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
   "import": "import { ReviewQueueScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "a person reviews what an agent extracted from invoices, receipts or forms before it is posted",
@@ -28,7 +28,6 @@
     "listview",
     "documentpreview",
     "badge",
-    "card",
     "field",
     "input",
     "alert",
@@ -46,8 +45,8 @@
     "items": {
       "type": "array",
       "required": false,
-      "shape": "{ id, title, workflow, reason, priority: \"high\" | \"medium\" | \"low\", timeLeft, due: \"overdue\" | \"soon\" | \"ok\", assignedToMe?, runId, receivedAt, document: { fileName, pageCount?, src?, alt?, page?: ReactNode }, fields: { id, label, value, confidence, region?: { x, y, w, h, page? } }[], issue?: { title, body?, fieldId?, fix?: { label, fieldId, value }, link?: { label, href } }, context?: { id, kind: \"history\" | \"ai\", text }[] }[]",
-      "note": "Waiting items, most urgent first. due overdue or soon (under an hour) counts as Urgent and makes the time-left Badge danger; assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
+      "shape": "{ id, title, workflow, reason, priority: \"high\" | \"medium\" | \"low\", timeLeft, due: \"overdue\" | \"soon\" | \"ok\" | \"week\", assignedToMe?, runId, receivedAt, document: { fileName, pageCount?, src?, alt?, page?: ReactNode }, fields: { id, label, value, confidence, region?: { x, y, w, h, page? } }[], issue?: { title, body?, fieldId?, fix?: { label, fieldId, value }, link?: { label, href } }, context?: { id, kind: \"history\" | \"ai\", text }[] }[]",
+      "note": "Waiting items, most urgent first. due sets the queue group and urgency: overdue or soon (under an hour) group as \"Due within an hour\" (with the count on the header), count as Urgent and make the time-left Badge danger; ok groups as \"Later today\" and week as \"This week\", both neutral. Each row shows its priority (ListView bars and word) and reason on one clipped line. The item head shows the title with only the time-left Badge, then one meta line: priority word, workflow, run id and \"Received <receivedAt>\". assignedToMe counts in Mine. confidence is 0 to 100: every field's hint names it in words (\"96% confidence\"); under 70 is Low confidence (a warning Badge with an icon and the word, a longer hint, a dashed highlight) until the field is edited. Fields with a confidence under 70 or the open issue are listed first, under an \"Extracted fields\" heading with \"8 fields · 2 to check\"; they keep their place while edited. region is in percent of the page. document.src is an image of the page; without it, document.page is the page drawn as React in percent (the sample items pass a printed invoice), and with neither the screen draws each value at its region. In the document the field with the open issue is the warning (issue tone), other unedited low-confidence fields a softer warning tint, the rest neutral, and the active field gets the strong outline. An issue blocks Approve & post until its fix is applied or its field is edited. Approved and rejected items leave the queue on screen and the next one opens. Sample items when omitted."
     },
     "selectedId": {
       "type": "string",
@@ -62,7 +61,7 @@
     "onApprove": {
       "type": "function",
       "required": false,
-      "note": "(id, { comment }) => void. Approve & post (the page's one solid primary), or A. Named \"Approve & post <title>\". Disabled while an issue is open, with \"Resolve 1 issue to approve\" beside it."
+      "note": "(id, { comment }) => void. Approve & post (the page's one solid primary), or A. Named \"Approve & post <title>\". Disabled while an issue is open, with \"Resolve 1 issue to approve\" above it."
     },
     "onReject": {
       "type": "function",
@@ -137,8 +136,8 @@
     ],
     "item": [
       "ready (Approve & post on)",
-      "blocked (an issue Alert with a fix; Approve & post off with the reason beside it)",
-      "resolved (a success Alert says what changed)"
+      "blocked (a page Alert with the issue and its fix as an outline action; Approve & post off with the reason above it)",
+      "resolved (a page success Alert says what changed)"
     ],
     "field": [
       "confident (70 and up: the hint says \"96% confidence\")",
@@ -156,13 +155,13 @@
     "element": "div",
     "requirements": [
       "Renders its own <main> named Review queue; the app SideNav is an aside named App. Don't wrap the screen in another main",
-      "PageHeader title is the page h1; the queue, document and item are sections with h2s",
+      "PageHeader title is the page h1; the queue, document and item are sections with h2s; Extracted fields is an h3; the queue's due groups are ListView group headers with their counts in their names",
       "The queue is a kit ListView listbox: Up / Down / Home / End move, Enter or Space opens the row; the priority word and the time left are in each row's name",
       "J / K open the next and previous item, A approves, R rejects, while focus is in the screen and not in a text field or a dialog; the buttons carry aria-keyshortcuts. Shortcuts opens a kit Modal listing them with Kbd. On touch screens ((hover: none) and (pointer: coarse)) and below --grid-breakpoint-sm the Shortcuts button is hidden; the keys still work with a keyboard",
       "Every field names its confidence in text (\"61% · Low confidence\"), never colour alone; low ones also get a hint",
       "Each highlight is a button named \"Show <field> in fields, <confidence>\"; it moves focus to the field. Focusing a field marks its highlight active (aria-pressed)",
       "Approve & post and Reject are named by what they act on (\"Approve & post Globex · INV-7731\"); when blocked, Approve is disabled and described by \"Resolve 1 issue to approve\"",
-      "Reassign is a kit Popover with a kit Command: type to filter, arrows to move, Enter to pick, Esc closes it back to the trigger. Availability is a word in each row, not only the Avatar mark",
+      "Reassign (an IconButton named \"Reassign <title>\" below --grid-breakpoint-sm) is a kit Popover with a kit Command: type to filter, arrows to move, Enter to pick, Esc closes it back to the trigger. Availability is a word in each row, not only the Avatar mark",
       "Reject and bulk approve confirm in a kit AlertDialog",
       "Decisions are announced in a polite status line (\"Approved and posted …\")",
       "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
@@ -171,11 +170,11 @@
     ]
   },
   "responsive": [
-    "Wide: SideNav on the canvas, the page on the inset panel; queue, document and item on 3, 5 and 4 of the 12 grid columns, each scrolling on its own",
-    "The item header (title, badges, workflow, run id, received, and the Fields / Document toggle) stays pinned at the top of the item; the issue Alert, fields and comment scroll under it. Reject, Reassign and Approve & post share one footer row, with \"Resolve 1 issue to approve\" just above Approve; below --grid-breakpoint-sm the footer buttons drop their icons to fit",
+    "Wide: SideNav on the canvas, the page on the inset panel; queue, document and item on 3, 5 and 4 of the 12 grid columns, each scrolling on its own. The columns run edge to edge under the header with rules between them, not boxes; DocumentPreview keeps its own frame, inset in its column",
+    "The item header (title with the time-left Badge, the meta line, and the Fields / Document toggle) stays pinned at the top of the item; the issue Alert, fields and comment scroll under it. Reject, Reassign and Approve & post share one footer row, with \"Resolve 1 issue to approve\" just above Approve",
     "Below --grid-breakpoint-lg: queue and item (5 and 7 columns); the document becomes a Fields / Document SegmentedControl in the item, and a highlight switches back to Fields and focuses its field",
     "Below --grid-breakpoint-md: the nav moves into a left kit Drawer",
-    "Below --grid-breakpoint-sm: one column at a time; rows drill into the item, and a ghost Queue button goes back",
+    "Below --grid-breakpoint-sm: one column at a time; rows drill into the item. A back bar has a ghost Queue button and the item's place in the list (\"2 of 12\"). The summary drops the median. Inputs, the comment and the footer go to size lg: \"Resolve 1 issue to approve\" on its own line, then Reject, Reassign as an outline IconButton named \"Reassign <title>\", and Approve & post filling the rest of the row",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [

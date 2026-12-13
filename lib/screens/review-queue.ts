@@ -8,7 +8,7 @@ export const reviewQueueDoc: ScreenDoc = {
   contract: contract as ScreenContract,
   lead: "Check what an agent read from a document before it posts.",
   details:
-    "Check what an agent read from a document before it posts: the queue with priority and time left, the page with every extracted value highlighted, and the open item's fields with their confidence, the issue and its suggested fix, and Approve & post. Import it once, pass the items, the team and your callbacks; the shortcuts, the people picker, loading skeletons and the empty state come with it.",
+    "Check what an agent read from a document before it posts: the queue grouped by due with priority and time left, the page with every extracted value highlighted, and the open item's fields with their confidence, the issue and its suggested fix, and Approve & post. Import it once, pass the items, the team and your callbacks; the shortcuts, the people picker, loading skeletons and the empty state come with it.",
   usage: `import { ReviewQueueScreen } from "agentic-ds-kit";
 
 export default function ReviewPage({ items, team, loading }) {
