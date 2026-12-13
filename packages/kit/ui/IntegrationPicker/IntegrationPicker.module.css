@@ -14,6 +14,40 @@
   font-family: var(--font-sans);
 }
 
+/* flush: no card of its own, for a picker inside a Section or straight on a page. Tiles keep their borders. */
+.flush {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Title row, then search and categories (stacked); inline puts them on one row that wraps when narrow. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.toolbarInline {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.toolbarInline > .header {
+  flex: 0 0 auto;
+}
+
+.toolbarInline > .controls {
+  flex: 1 1 calc(var(--space-16) * 6);
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -59,6 +93,12 @@
   flex-wrap: nowrap;
   width: max-content;
   max-width: none;
+}
+
+/* Narrow list: the category Select takes the full row under search. */
+.categorySelect {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 /* Tiles are at least 14rem (space-16 × 3.5) and fill the row. */
@@ -240,6 +280,62 @@
 .tileCompact .tileFoot {
   flex-shrink: 0;
   margin-inline-start: auto;
+}
+
+/* narrowLayout list under 40rem: one divided list of rows, square inside one bordered card. */
+.gridList {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+}
+
+.gridList:focus {
+  outline: none;
+}
+
+.gridList:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+.tileRow {
+  flex-wrap: nowrap;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: 0;
+}
+
+.tileRow + .tileRow {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.showMore {
+  align-self: center;
+}
+
+/* item.logo: the app's own mark on a neutral control tile, in its own colours. */
+.logoMark {
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--bg-control);
+  border: var(--border-control) solid var(--border-faint);
+  box-shadow: var(--shadow-xs);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.logoMark > svg,
+.logoMark > img {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-5);
+  object-fit: contain;
+}
+
+.tileSoon .logoMark {
+  color: var(--text-primary);
 }
 
 /* Detail drawer (connectFlow "detail"). */

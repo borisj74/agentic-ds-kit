@@ -28,6 +28,7 @@ export function IntegrationTile({
   onPausedChange,
   menu,
   onMenuSelect,
+  row = false,
 }: {
   item: IntegrationItem;
   state: IntegrationTileState;
@@ -41,9 +42,11 @@ export function IntegrationTile({
   /** Overflow menu groups for this tile. */
   menu?: DropdownMenuGroup[];
   onMenuSelect?: (id: string, actionId: string) => void;
+  /** IntegrationPicker's narrow list: a divided row with the category under the name, laid out like compact. */
+  row?: boolean;
 }) {
   const nameId = useId();
-  const compact = size === "compact";
+  const compact = size === "compact" || row;
   const live = state === "connected" || state === "attention" || state === "paused";
   const action =
     live && onPausedChange ? (
@@ -66,16 +69,16 @@ export function IntegrationTile({
   // Compact tiles skip "Not connected": the Connect button says it.
   const word = compact && state === "available" && action ? null : <StatusWord state={state} meta={compact ? undefined : item.meta} />;
   return (
-    <li className={cx(styles.tile, compact && styles.tileCompact, state === "comingSoon" && styles.tileSoon)}>
+    <li className={cx(styles.tile, compact && styles.tileCompact, row && styles.tileRow, state === "comingSoon" && styles.tileSoon)}>
       <div className={styles.tileHead}>
-        <span className={styles.logo} aria-hidden="true">
-          <LucideByName name={item.icon ?? "Plug"} size={16} />
-        </span>
+        <TileLogo item={item} />
         <span className={styles.tileTitle}>
           <span id={nameId} className={styles.name}>
             {item.name}
           </span>
-          {compact ? (
+          {row ? (
+            item.category ? <span className={styles.category}>{item.category}</span> : null
+          ) : compact ? (
             <span className={styles.category}>{item.description}</span>
           ) : item.category ? (
             <span className={styles.category}>{item.category}</span>
@@ -110,6 +113,16 @@ export function IntegrationTile({
         </span>
       ) : null}
     </li>
+  );
+}
+
+/** The tile's 32px mark: the app's own logo on a neutral tile, or its Lucide icon (default Plug). Decorative. */
+export function TileLogo({ item, large = false }: { item: IntegrationItem; large?: boolean }) {
+  const hasLogo = item.logo != null && item.logo !== false;
+  return (
+    <span className={cx(large ? styles.detailLogo : styles.logo, hasLogo && styles.logoMark)} aria-hidden="true">
+      {hasLogo ? item.logo : <LucideByName name={item.icon ?? "Plug"} size={16} />}
+    </span>
   );
 }
 
