@@ -1,0 +1,82 @@
+{
+  "id": "team-members",
+  "status": "stable",
+  "level": "template",
+  "role": "example",
+  "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
+  "delivery": "copy-in",
+  "add": "npx agentic-ds-kit add team-members",
+  "requires": [
+    "settings"
+  ],
+  "import": "import { TeamMembersPattern } from \"@/components/patterns/team-members\";",
+  "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/team-members/) with this contract beside it, and the settings example it renders into components/patterns/settings/ (kept if you already have it). You own the copies: replace the example people in team-members-data.ts, drop what you don't need, and keep the `must` lines.",
+  "intent": "Team page example for one workspace (Northwind Studio, example), inside the settings pattern's shell with Team marked current. A PageHeader (Team, a scope line that says who can change it, Ask and Invite people), then seats left with no card: the count and the extra seat price, a kit Meter of seats used with a text legend (members, pending invites, free) and Add seats. Then one flush Card: search and By role / A–Z, and everyone in a kit ListView grouped by role (Owner, Admins, Billing, Members), each group header saying how many people and invites it holds and what the role can do. Invites sit in their role with a Mail icon, who sent them and when they run out. Status is a Badge (Active, Invited, Inactive, Expired). Row menus: Copy email, Change role, Remove (an AlertDialog) for members; Resend, Copy link, Revoke for invites. Show n more names the hidden people. Wide: rows and whole groups select for Move to role and Remove in the toolbar. Below --grid-breakpoint-md: Back to Settings, Invite people under the seats beside Add seats, a full-width search, By role / A–Z with the count, and rows without checkboxes. Just you: an outlined first-use Empty with Copy invite link and Invite people, then the three roles at a glance as Cards. Invite people opens a right Drawer; loading shows Skeletons.",
+  "contains": [
+    "pageheader",
+    "button",
+    "meter",
+    "input",
+    "segmentedcontrol",
+    "dropdownmenu",
+    "card",
+    "listview",
+    "badge",
+    "checkbox",
+    "empty",
+    "drawer",
+    "field",
+    "textarea",
+    "select",
+    "alertdialog",
+    "skeleton"
+  ],
+  "must": [
+    "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, rows, dialogs, bars, avatars)",
+    "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+    "At most one appearance=\"solid\" mode=\"primary\" Button per view: Invite people (the PageHeader when wide, under the seats when narrow, in the Empty for just you) or Send invites in the open Drawer",
+    "The page renders inside the settings pattern (children, with Team marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+    "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content, layout-split--thirds) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+    "Members and invites are one kit ListView grouped by role (groups with description); do not rebuild group headers or rows by hand",
+    "Each group header says what the role can do in one plain line (group description), so nobody has to look roles up",
+    "Status is a word in a kit Badge (Active, Invited, Inactive, Expired), never colour alone",
+    "Seats count pending invites, and the page says how many are free and what an extra seat costs",
+    "An invite shows who sent it and when it runs out (or ran out), so nobody waits on a dead link",
+    "The owner can't be selected, moved or removed; Remove always goes through a kit AlertDialog (danger) that names who loses access",
+    "Bulk actions (Move to role, Remove) are outline kit Buttons and a DropdownMenu, never solid primary",
+    "Below --grid-breakpoint-md, rows have no checkboxes and Back to Settings is the first step",
+    "Money and dates arrive pre-formatted from your app; label example data as example"
+  ],
+  "defaults": [
+    "By role is the default order; A–Z lists everyone by name (the owner stays first when wide)",
+    "Scope line: \"Workspace setting · applies to all 12 members · owners and admins can invite and change roles\" wide; \"Workspace setting · owners and admins can invite and change roles\" narrow and for just you",
+    "headerActions (e.g. Ask, outline neutral with MessageCircle, sm wide and lg narrow) sit before Invite people",
+    "Seats: \"3 seats left\" over \"12 of 15 on Pro · extra seats $29 / month\", a plain Meter (seats used) with a text legend instead of segments, then outline sm Add seats (lg narrow, beside Invite people)",
+    "Wide: the owner in its own list above the selectable one; a group header's select-all Checkbox (ListView groupSelectAll) picks every enabled row in the role; \"1 selected\", Move to role and Remove show in the toolbar while rows are selected",
+    "Controls are md 36 wide and lg 40 below --grid-breakpoint-md; rows are ListView md at both widths, and narrow rows clip long names and emails to one line (truncate both) with the time over the Badge (item.value)",
+    "Show 2 more (Omar Haddad, Yuki Tanaka) closes the list; it opens in place",
+    "Invite people opens a right kit Drawer with Email addresses, Role (its hint says what the role can do) and Message; Send invites is the Drawer's primary; it fills the screen below --grid-breakpoint-sm",
+    "Just you: an outlined first-use Empty (\"It’s just you so far\") with outline Copy invite link and Invite people, then Admin, Billing and Member Cards in layout-split--thirds",
+    "Loading shows Skeletons for the seats and the list in the same places",
+    "No motion beyond kit overlays (Drawer, AlertDialog, DropdownMenu), which honour reduced motion"
+  ],
+  "states": {
+    "page": [
+      "ready (by role, Tomás Reyes selected)",
+      "just-you",
+      "loading"
+    ],
+    "order": [
+      "by role",
+      "A–Z"
+    ],
+    "overlays": [
+      "invite drawer (inviteOpen)",
+      "remove confirm (defaultRemoveId)"
+    ],
+    "narrow": [
+      "below --grid-breakpoint-md: Back to Settings, no checkboxes, Invite people under the seats"
+    ]
+  },
+  "snippet": "<TeamMembersPattern appHref=\"/\" headerActions={<Ask />} onInvite={invite} onMoveToRole={moveToRole} onRemove={remove} onMemberAction={memberAction} onAddSeats={addSeats} />"
+}
