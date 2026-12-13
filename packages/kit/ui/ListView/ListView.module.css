@@ -64,7 +64,7 @@ button.groupHeader:focus-visible {
 
 .groupDescription {
   flex: 1 1 0;
-  min-width: min(100%, 24ch);
+  min-width: min(100%, var(--layout-sidebar));
   color: var(--text-muted);
   font-weight: var(--type-weight-body);
 }
