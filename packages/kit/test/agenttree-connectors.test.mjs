@@ -172,7 +172,18 @@ describe("dots on every started path", () => {
   test("a landing trip runs once and is keyed to the status, so it plays again only when the status changes", () => {
     const source = readFileSync(new URL("../ui/shared/travel.tsx", import.meta.url), "utf8");
     assert.match(source, /`once:\$\{options\.playKey \?\? ""\}/);
-    assert.match(source, /iterations: opts\.once \? 1 : Infinity/);
+    assert.match(source, /iterations: opts\.once \|\| resting \? 1 : Infinity/);
+  });
+
+  test("a loop with a hold plays one eased trip at a time, rests hidden, and leaves nothing behind", () => {
+    const source = readFileSync(new URL("../ui/shared/travel.tsx", import.meta.url), "utf8");
+    assert.equal(travel.TRAVEL_LIVE_MS, 1800);
+    assert.match(source, /const resting = !opts\.once && \(opts\.hold \?\? 0\) > 0;/);
+    assert.match(source, /duration: opts\.duration \?\? travelDuration\(travelLength\(route\)\)/);
+    // The stagger delay only applies to the first trip.
+    assert.match(source, /updateTiming\(\{ delay: 0 \}\);\s*animation\.play\(\);\s*\}, opts\.hold\);/);
+    // Cleanup clears the pending rest and cancels the animation.
+    assert.match(source, /return \(\) => \{\s*clearTimeout\(rest\);\s*animation\.onfinish = null;\s*animation\.cancel\(\);/);
   });
 
   test("dots start only once their whole route is drawn, with no stagger delay", () => {
