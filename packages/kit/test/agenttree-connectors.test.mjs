@@ -208,8 +208,14 @@ describe("dots on every started path", () => {
     for (const name of ["AgentTree", "RunLanes"]) {
       const source = readFileSync(new URL(`../ui/${name}/${name}.tsx`, import.meta.url), "utf8");
       const css = readFileSync(new URL(`../ui/${name}/${name}.module.css`, import.meta.url), "utf8");
-      assert.match(source, /classList\.add\(motion\.strokeWait\)/, name);
-      assert.match(source, /classList\.replace\(motion\.strokeWait, motion\.strokeDraw\)/, name);
+      if (name === "AgentTree") {
+        assert.match(source, /classList\.add\(motion\.strokeWait\)/, name);
+        assert.match(source, /classList\.replace\(motion\.strokeWait, motion\.strokeDraw\)/, name);
+      } else {
+        // RunLanes has no landing dot: the check draws when the step turns done.
+        assert.doesNotMatch(source, /strokeWait/, name);
+        assert.match(source, /classList\.add\(motion\.strokeDraw\)/, name);
+      }
       assert.doesNotMatch(css, /checkWait|checkDraw|stroke-dashoffset: -12/, name);
     }
   });
@@ -219,7 +225,7 @@ describe("dots on every started path", () => {
     const lanes = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     assert.match(tree, /const done = node\.status === "done";/);
     assert.match(tree, /\{reduced \? null : \(/);
-    assert.match(lanes, /status === "done" \? board\(\)/);
+    assert.match(lanes, /if \(task\.status !== "done" \|\| was === undefined \|\| was === "done"\) continue;/);
     assert.match(lanes, /\{reduced \? null : <EdgeDot/);
   });
 });
@@ -413,12 +419,13 @@ describe("RunLanes connectors", () => {
     assert.match(source, /pathLength=\{edge\.tone === "planned" \? undefined : 1\}/);
   });
 
-  test("pending handoffs get no dot; running ones loop; the rest land once", () => {
+  test("only handoffs into running work get a dot: a fixed trip with a hidden rest; the rest stay still", () => {
     const source = readFileSync(new URL("../ui/RunLanes/RunLanes.tsx", import.meta.url), "utf8");
     const dot = source.slice(source.indexOf("function EdgeDot"), source.indexOf("\n}\n", source.indexOf("function EdgeDot")));
-    assert.match(dot, /if \(status === "pending"\) return null;/);
-    assert.match(dot, /if \(status === "running"\) return <TravelDot className=\{styles\.travelDot\} points=\{edge\.route\} delay=\{delay\} \/>;/);
-    assert.match(dot, /points=\{icon \? \[\.\.\.edge\.route, icon\] : edge\.route\}\s*once/);
+    assert.match(dot, /if \(edge\.target\.status !== "running"\) return null;/);
+    assert.match(dot, /<TravelDot className=\{styles\.travelDot\} points=\{edge\.route\} delay=\{delay\} duration=\{TRAVEL_LIVE_MS\} hold=\{hold\} \/>/);
+    assert.doesNotMatch(dot, /once/);
+    assert.match(source, /setHold\(msOf\(board, "--motion-duration-400"\)\)/);
   });
 
   test("still renders on the server with no dot", () => {
@@ -434,7 +441,7 @@ describe("RunLanes connectors", () => {
 
   test("contract says what moves", () => {
     const contract = JSON.parse(readFileSync(new URL("../contracts/runlanes.json", import.meta.url), "utf8"));
-    assert.ok(contract.a11y.requirements.some((line) => line.startsWith("connectors draw in and the active dot moves, off under prefers-reduced-motion")));
+    assert.ok(contract.a11y.requirements.some((line) => line.startsWith("connectors draw in and one dot loops on each handoff into running work")));
   });
 });
 

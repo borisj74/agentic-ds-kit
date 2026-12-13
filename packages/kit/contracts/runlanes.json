@@ -118,7 +118,7 @@
       "Approve and Reject are named by what they approve (\"Approve deploy\", \"Reject deploy\")",
       "connectors are aria-hidden; From and To in the popover say the same in words",
       "the board is a focusable region that scrolls sideways; lane headers stay pinned in view, and focus or scrollIntoView stops beside them (scroll-padding), not under them",
-      "connectors draw in and the active dot moves, off under prefers-reduced-motion; the running icon stops under prefers-reduced-motion"
+      "connectors draw in and one dot loops on each handoff into running work; done, failed, waiting and planned handoffs stay still, so a finished or waiting run has no moving dot. The dot is aria-hidden and off under prefers-reduced-motion; the running icon stops under prefers-reduced-motion"
     ]
   },
   "doNot": [
