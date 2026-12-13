@@ -358,7 +358,9 @@ export function IntegrationsPattern({
           <div className="integrations-pattern__connected">
             <Card flush>
               {loading ? (
-                <Skeleton layout="list" lines={3} label="Loading connected apps" />
+                <div className={`integrations-pattern__loading${narrow ? " integrations-pattern__loading--narrow" : ""}`}>
+                  <Skeleton layout="list" lines={3} label="Loading connected apps" />
+                </div>
               ) : (
                 <ListView
                   label={CONNECTED.label}

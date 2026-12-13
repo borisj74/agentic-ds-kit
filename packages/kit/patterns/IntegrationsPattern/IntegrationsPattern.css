@@ -21,6 +21,16 @@
   min-width: 0;
 }
 
+/* Loading rows sit at the ListView row insets inside the flush Card: md wide, lg narrow. */
+.integrations-pattern__loading {
+  padding-block: var(--space-4);
+  padding-inline: var(--space-6);
+}
+
+.integrations-pattern__loading--narrow {
+  padding-inline: var(--space-4);
+}
+
 /* Dialog and panel bodies: one column of fields and groups. */
 .integrations-pattern__stack {
   display: grid;
