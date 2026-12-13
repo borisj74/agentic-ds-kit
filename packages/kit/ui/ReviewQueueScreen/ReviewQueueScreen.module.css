@@ -264,15 +264,10 @@
   gap: var(--space-4);
 }
 
-/* The field linked to the active highlight: a primary edge on its start side. */
+/* A field: the Low confidence Badge sits on its label line. The field linked to the active
+   highlight is marked by its Input's focus ring, no edge of its own. */
 .field {
   position: relative;
-  padding-inline-start: var(--space-2);
-  border-inline-start: var(--border-width-medium) solid transparent;
-}
-
-.fieldActive {
-  border-inline-start-color: var(--border-focus);
 }
 
 /* Low confidence: a warning Badge on the label line. The hint says the same in words. */

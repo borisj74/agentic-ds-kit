@@ -572,7 +572,7 @@ export function ReviewQueueScreen({
                     const edited = isEdited(entry, field);
                     const flagged = field.confidence < LOW && !edited;
                     return (
-                      <div key={field.id} className={cx(styles.field, field.id === activeField && styles.fieldActive)}>
+                      <div key={field.id} className={styles.field}>
                         <Field
                           label={field.label}
                           htmlFor={id}

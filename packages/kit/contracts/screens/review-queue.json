@@ -143,7 +143,7 @@
       "confident (70 and up: the hint says \"96% confidence\")",
       "low (under 70: a warning Low confidence Badge on the label line, the hint says \"61% · Low confidence. Check this against the document.\", a dashed highlight)",
       "edited (Field shows Edited)",
-      "active (linked to its highlight)"
+      "active (linked to its highlight; its Input's focus ring marks it, no edge of its own)"
     ],
     "layout": [
       "three columns (wide)",
