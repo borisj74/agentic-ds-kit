@@ -205,6 +205,34 @@ describe("OnboardingPattern steps", () => {
   });
 });
 
+describe("OnboardingPattern brand and layout", () => {
+  test("default brand is Northwind with its letter mark", () => {
+    const html = ssr();
+    assert.match(html, /aria-label="Northwind setup"/);
+    assert.match(html, />Northwind</);
+    assert.match(html, />N</);
+  });
+
+  test("productName and logo replace the brand; the logo sits bare on the steps column", () => {
+    const html = ssr({ productName: "Agentix", logo: h("svg", { "data-testid": "app-logo", "aria-hidden": "true" }) });
+    assert.match(html, /aria-label="Agentix setup"/);
+    assert.match(html, />Agentix</);
+    assert.match(html, /data-testid="app-logo"/);
+    assert.doesNotMatch(html, /Northwind setup/);
+  });
+
+  test("Stage: the steps column matches the panel corners and the step is top-aligned 96px down", () => {
+    const tsx = readFileSync(join(kitDir, "patterns/OnboardingPattern/OnboardingPattern.tsx"), "utf8");
+    assert.match(tsx, /<SideNavRoot[^>]*radius="lg"/);
+    const css = readFileSync(join(kitDir, "patterns/OnboardingPattern/OnboardingPattern.css"), "utf8");
+    assert.doesNotMatch(css, /align-content: center/);
+    assert.match(
+      css,
+      /\.onboarding-pattern__main--stage \.onboarding-pattern__content \{\s+padding-block-start: calc\(var\(--space-16\) \+ var\(--space-8\)\);/,
+    );
+  });
+});
+
 describe("OnboardingPattern interactions", { skip }, () => {
   test("an empty business name blocks Continue, shows the Field error and focuses the input", async () => {
     const steps = [];

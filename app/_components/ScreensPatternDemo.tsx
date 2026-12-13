@@ -5,7 +5,7 @@ import { ONBOARDING_SCREENS, SETTINGS_SCREENS } from "@/lib/pattern-screens";
 import { OnboardingPattern } from "../../packages/kit/patterns/OnboardingPattern";
 import { Button } from "agentic-ds-kit";
 import { SettingsPattern, type SettingsSection } from "../../packages/kit/patterns/SettingsPattern";
-import { PayPalLogo, SalesforceLogo, ShopifyLogo, SlackLogo, StripeLogo, TwilioLogo } from "../components/logos";
+import { AgentixLogo, PayPalLogo, SalesforceLogo, ShopifyLogo, SlackLogo, StripeLogo, TwilioLogo } from "../components/logos";
 
 /** Example marks for the Integrations rows: svgl logos saved in the docs app (the kit bundles none). */
 const INTEGRATION_LOGOS = {
@@ -65,7 +65,7 @@ export function SettingsScreen({ view }: { view?: string }) {
 
 
 /**
- * The onboarding pattern as a full screen. `view` is one of Paper's screens; the pattern's own
+ * The onboarding pattern as a full screen, branded Agentix like the sign-in demo. `view` is one of Paper's screens; the pattern's own
  * buttons also move between steps (creating the account waits a moment).
  */
 export function OnboardingScreen({ view }: { view?: string }) {
@@ -78,6 +78,8 @@ export function OnboardingScreen({ view }: { view?: string }) {
       onStepChange={(step) => setScreenId(step)}
       confirmState={screen.confirm}
       onConfirm={() => new Promise((resolve) => setTimeout(resolve, 1200))}
+      productName="Agentix"
+      logo={<AgentixLogo />}
     />
   );
 }

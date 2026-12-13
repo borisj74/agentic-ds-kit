@@ -37,13 +37,14 @@
   background: var(--surface-card);
 }
 
-/* Stage: the step sits in the middle of the panel. Narrow: it starts under the header. */
+/* The step starts at the top, so the heading stays put between steps. Stage: a fixed 96px
+   (space-16 + space-8) from the panel top. Narrow: it starts under the header. */
 .onboarding-pattern__content {
   align-content: start;
 }
 
 .onboarding-pattern__main--stage .onboarding-pattern__content {
-  align-content: center;
+  padding-block-start: calc(var(--space-16) + var(--space-8));
 }
 
 .onboarding-pattern__column {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { AppHeader } from "../../ui/AppHeader";
 import { BlurCrossfade } from "../../ui/BlurCrossfade";
 import { Button } from "../../ui/Button";
@@ -72,6 +72,13 @@ export interface OnboardingPatternProps {
   onFinish?: () => void;
   /** Fill the viewport height (layout-shell--viewport). Default true; turn it off inside a framed preview. */
   viewport?: boolean;
+  /** Your product's name beside the brand mark. Default the demo's "Northwind". */
+  productName?: string;
+  /**
+   * Your app mark in brand colour, decorative (aria-hidden): it sits bare on the steps column when wide and in the
+   * AppHeader below md. Left out, the mark is the first letter of productName on the brand tile.
+   */
+  logo?: ReactNode;
 }
 
 const ORDER: OnboardingStep[] = STEPS.map((step) => step.id);
@@ -120,6 +127,8 @@ export function OnboardingPattern({
   onSaveAndExit,
   onFinish,
   viewport = true,
+  productName = PRODUCT.name,
+  logo,
 }: OnboardingPatternProps) {
   // Stage (the site's look). Below md there is no room for the steps column: a reduced AppHeader carries them.
   const stage = !useNarrow();
@@ -276,8 +285,8 @@ export function OnboardingPattern({
     >
       {stage ? null : (
         <AppHeader
-          title={PRODUCT.name}
-          mark={PRODUCT.mark}
+          title={productName}
+          logo={logo}
           radius="none"
           search={false}
           center={<ProgressSteps size="sm" ariaLabel="Setup steps" current={index} steps={progressSteps} />}
@@ -288,9 +297,9 @@ export function OnboardingPattern({
       <div className={stage ? "layout-app" : "onboarding-pattern__single"}>
         {stage ? (
           <div className="onboarding-pattern__rail">
-            <SideNavRoot aria-label={`${PRODUCT.name} setup`} radius="md" open>
+            <SideNavRoot aria-label={`${productName} setup`} radius="lg" open>
               <SideNavHeader>
-                <SideNavBrand title={PRODUCT.name} mark={PRODUCT.mark} />
+                <SideNavBrand title={productName} mark={logo} markSurface={logo ? "none" : undefined} />
               </SideNavHeader>
               <SideNavSlot>
                 <ProgressSteps
