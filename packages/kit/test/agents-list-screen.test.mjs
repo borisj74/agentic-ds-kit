@@ -92,8 +92,12 @@ describe("AgentsListScreen", () => {
     assert.match(out, /<button[^>]*aria-label="Tax on"[^>]*disabled=""|<button[^>]*disabled=""[^>]*aria-label="Tax on"/);
   });
 
-  test("no failing alert by default; Needs attention names the failing agent", () => {
-    assert.ok(!render().includes("Dunning needs attention"));
+  test("default names Dunning's waiting plan; Needs attention keeps its own failing copy", () => {
+    const out = render();
+    assert.ok(out.includes("Dunning needs attention"));
+    assert.ok(out.includes("A plan waits for your OK: move retries to the customer&#x27;s local morning."));
+    assert.ok(out.includes(">Open Dunning<"));
+    assert.ok(out.includes(">View runs<"));
     const agents = SAMPLE_AGENTS.map((agent) =>
       agent.id === "dunning"
         ? {
@@ -103,11 +107,32 @@ describe("AgentsListScreen", () => {
           }
         : agent,
     );
-    const out = render({ agents });
-    assert.ok(out.includes("Dunning needs attention"));
-    assert.ok(out.includes("3 of its last 5 runs failed"));
-    assert.ok(out.includes(">Open Dunning<"));
-    assert.ok(out.includes(">Failed<"));
+    const failing = render({ agents });
+    assert.ok(failing.includes("Dunning needs attention"));
+    assert.ok(failing.includes("3 of its last 5 runs failed"));
+    assert.ok(!failing.includes("A plan waits for your OK: move retries"));
+    assert.ok(failing.includes(">Failed<"));
+  });
+
+  test("success is a neutral bar with its percent, amber only on the agent that needs attention", () => {
+    const out = render();
+    const bars = [...out.matchAll(/aria-label="([^"]+) success, 7 days"/g)].map((match) => match[1]);
+    assert.deepEqual(bars.sort(), ["Collections", "Dunning", "Invoice intake", "Refunds", "Revenue reports", "Subscriptions", "Support triage"]);
+    assert.ok(out.includes('aria-valuenow="91"'));
+    // Each bar's root carries its tone class (_warning_… or _neutral_…) just before its label.
+    const roots = [...out.matchAll(/<div class="_root_[^"]*_(warning|neutral)_[^"]*">(?:(?!_root_)[\s\S])*?aria-label="([^"]+) success, 7 days"/g)];
+    assert.equal(roots.length, 7);
+    const warning = roots.filter((match) => match[1] === "warning").map((match) => match[2]);
+    assert.deepEqual(warning, ["Dunning"]);
+  });
+
+  test("a draft shows dashes for success and cost, not results", () => {
+    const out = render();
+    const tax = out.slice(out.indexOf(">Tax<"));
+    const row = tax.slice(0, tax.indexOf("</tr>"));
+    assert.ok(!row.includes("$0.00"));
+    assert.ok(row.includes("No cost yet"));
+    assert.equal((row.match(/—/g) ?? []).length, 2);
   });
 
   test("filtered empty: No agents match with Clear filters", () => {
