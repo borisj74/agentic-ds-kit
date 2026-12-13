@@ -116,6 +116,13 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "disconnected", label: "Not connected" },
   ],
   settings: SETTINGS_SCREENS.filter(({ section }) => section !== null).map(({ id, label }) => ({ id, label })),
+  "team-members": [
+    { id: "default", label: "By role" }, // Tomás Reyes selected
+    { id: "just-you", label: "Just you" },
+    { id: "invite", label: "Invite" },
+    { id: "remove-confirm", label: "Remove" },
+    { id: "loading", label: "Loading" },
+  ],
   onboarding: ONBOARDING_SCREENS.map(({ id, label }) => ({ id, label })),
   "insight-stack": [
     { id: "specimens", label: "All" }, // Ranked, loading and all clear
@@ -165,6 +172,7 @@ export const PATTERN_BLURBS: Record<PatternSlug, string> = {
   integrations: "Connected apps first, with Reconnect and a Configure panel per app, then a catalogue to add one, with Connect and permissions.",
   "integration-settings": "One integration's status and last sync, the sync error with Retry, sync settings, and Disconnect kept away from Save.",
   settings: "A settings nav in two groups (Workspace, You) beside each section, with a scope line under the title; an index page of two lists at 390.",
+  "team-members": "Team inside Settings: seats left, everyone grouped by role with what each role can do, invites with who sent them, Move to role and Remove.",
   onboarding: "Four setup steps (business, plan, billing, review) with progress, a validation error and a creating state.",
   "insight-stack": "Deprecated: stack kit InsightCards in an ordered list; this pattern will be removed in the next minor release. A ranked AI summary card: findings with a change and a Why? panel, a loading state and an all-clear state.",
   "assistant-start": "An assistant's start page: a greeting with the key figures, prompts that send, and the connected apps answers come from.",
@@ -185,6 +193,7 @@ export const PATTERN_ADD: Record<ScreenSlug, string> = {
   integrations: "npx agentic-ds-kit add integrations",
   "integration-settings": "npx agentic-ds-kit add integration-settings",
   settings: "npx agentic-ds-kit add settings",
+  "team-members": "npx agentic-ds-kit add team-members",
   onboarding: "npx agentic-ds-kit add onboarding",
   "insight-stack": "npx agentic-ds-kit add insight-stack",
   "run-detail": "npx agentic-ds-kit add run-detail",
