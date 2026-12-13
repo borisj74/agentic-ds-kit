@@ -192,7 +192,7 @@
     "Approve is the view's one solid primary (approveAppearance outline only when the page already has one); Deny stays outline neutral",
     "Do not use raw hex; risk colors come from status tokens",
     "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
-    "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
+    "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state, RunDetail calls=\"inline\" and RunHandoffsScreen's needs-you decision; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
     "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
   ],
   "snippet": "<ApprovalCard title=\"Send a second reminder for INV-1842?\" description=\"Northwind owes $2,400.00, 18 days late.\" risk=\"medium\" facts={[{ label: \"Will do\", value: \"Email ap@northwind.com\" }, { label: \"Why medium\", value: \"Goes to the customer. Can't unsend.\" }]} action={{ kind: \"command\", command: \"dunning send --invoice INV-1842 --template overdue-2\", target: \"northwind / billing\" }} countdownSec={60} onApprove={approve} onDeny={deny} />"

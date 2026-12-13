@@ -98,7 +98,26 @@ export const SAMPLE_RUN: RunHandoffsRun = {
 
 /** Example handoffs, newest first. */
 export const SAMPLE_HANDOFFS: RunHandoff[] = [
-  { id: "h9", from: "tester", to: "you", what: "Approve deploy", state: "needs-you", at: "14:07:16", taskIds: ["rerun", "gate"] },
+  {
+    id: "h9",
+    from: "tester",
+    to: "you",
+    what: "Approve deploy",
+    state: "needs-you",
+    at: "14:07:16",
+    taskIds: ["rerun", "gate"],
+    detail: {
+      title: "Deploy to production?",
+      description:
+        "Tester handed you a green build: the suite failed once on rounding, Coder sent Patch v2, and the rerun passed. The changelog publishes after the deploy.",
+      action: {
+        kind: "command",
+        command: "vercel deploy --prod",
+        note: "main @ 3f2a91c · Patch v2 · 24 of 24 tests pass",
+        target: "northwind / production",
+      },
+    },
+  },
   { id: "h8", from: "writer", to: "you", what: "Changelog draft", state: "waiting", at: "14:07:16", taskIds: ["draft"] },
   { id: "h7", from: "coder", to: "tester", what: "Patch v2", state: "handed-over", at: "14:06:14", taskIds: ["update", "rerun"] },
   { id: "h6", from: "tester", to: "coder", what: "2 failing tests", state: "handed-over", at: "14:05:31", taskIds: ["suite", "update"] },

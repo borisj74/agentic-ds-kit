@@ -1,22 +1,22 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowRightLeft,
   Bot,
   ChevronRight,
-  CircleStop,
   CircleX,
   Clock,
   Hand,
   LayoutGrid,
   Link as LinkIcon,
-  List,
   LoaderCircle,
   Menu,
+  Square,
   type LucideIcon,
 } from "lucide-react";
 import { AlertDialog } from "../AlertDialog";
+import { ApprovalCard } from "../ApprovalCard";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -48,6 +48,7 @@ import { ShimmerText } from "../ShimmerText";
 
 export type {
   RunHandoff,
+  RunHandoffDetail,
   RunHandoffState,
   RunHandoffsAgent,
   RunHandoffsDestination,
@@ -131,9 +132,10 @@ function Who({ agent, arrow = false }: { agent?: RunHandoffsAgent; arrow?: boole
 
 /**
  * Screen: one multi-agent run as a whole page. An app SideNav (in a Drawer below
- * --grid-breakpoint-md), a PageHeader with Stop run and a … menu, RunLanes (one lane per agent,
- * task cards, an approval gate) and a Table of handoffs with Reject and Approve on the row that
- * needs you. Renders its own `<main>`; loading and empty are built in.
+ * --grid-breakpoint-md), a PageHeader with Runs breadcrumbs, Copy run link and Stop run, a compact
+ * ApprovalCard for the handoff that needs you, RunLanes (one lane per agent, task cards, an approval
+ * gate) and a Table of handoffs with the needs-you row highlighted. Renders its own `<main>`;
+ * loading and empty are built in.
  */
 export function RunHandoffsScreen({
   run = SAMPLE_RUN,
@@ -150,12 +152,13 @@ export function RunHandoffsScreen({
   empty = false,
   className,
 }: RunHandoffsScreenProps) {
-  const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useBelow("--grid-breakpoint-md", "64rem");
   const [navOpen, setNavOpen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  // The card's own resolved row after Approve or Reject, keyed by handoff id; the app updates the data.
+  const [decided, setDecided] = useState<Record<string, "approved" | "denied">>({});
 
   const noHandoffs = empty || handoffs.length === 0;
   const agentById = new Map(agents.map((agent) => [agent.id, agent]));
@@ -164,6 +167,22 @@ export function RunHandoffsScreen({
   const steps = run.tasks.filter((task) => (task.kind ?? "task") === "task");
   const doneSteps = steps.filter((task) => task.status === "done").length;
   const live = run.status === "running" || run.status === "waiting";
+  const ask = handoffs.find((handoff) => handoff.state === "needs-you");
+  const runWord = RUN_WORD[run.status];
+  // Waiting on an approval: say what the run waits for, like "Waiting for you to approve the deploy".
+  // Outside the crossfade (a small-value box), so the line wraps as plain text on narrow screens.
+  const waitsFor =
+    run.status === "waiting" && ask && /^approve\s/i.test(ask.what) ? ` to approve the ${subjectOf(ask.what)}` : "";
+
+  function approve(handoffId: string) {
+    setDecided((current) => ({ ...current, [handoffId]: "approved" }));
+    onApprove?.(handoffId);
+  }
+
+  function reject(handoffId: string) {
+    setDecided((current) => ({ ...current, [handoffId]: "denied" }));
+    onReject?.(handoffId);
+  }
 
   function go(destination: RunHandoffsDestination) {
     setNavOpen(false);
@@ -203,39 +222,10 @@ export function RunHandoffsScreen({
 
   const rows: TableRow[] = handoffs.map((handoff) => {
     const state = STATE[handoff.state];
-    let what: ReactNode = handoff.what;
-    if (handoff.state === "needs-you") {
-      const subjectId = `${uid}-${handoff.id}-subject`;
-      const rejectId = `${uid}-${handoff.id}-reject`;
-      const approveId = `${uid}-${handoff.id}-approve`;
-      what = (
-        <span className={styles.ask}>
-          <span className={styles.askText}>{handoff.what}</span>
-          <span id={subjectId} className={styles.srOnly}>
-            {subjectOf(handoff.what)}
-          </span>
-          <span className={styles.askActions}>
-            <Button
-              id={rejectId}
-              size="sm"
-              appearance="outline"
-              mode="neutral"
-              aria-labelledby={`${rejectId} ${subjectId}`}
-              onClick={() => onReject?.(handoff.id)}
-            >
-              Reject
-            </Button>
-            <Button id={approveId} size="sm" aria-labelledby={`${approveId} ${subjectId}`} onClick={() => onApprove?.(handoff.id)}>
-              Approve
-            </Button>
-          </span>
-        </span>
-      );
-    }
     return {
       from: <Who agent={agentById.get(handoff.from)} />,
       to: <Who agent={agentById.get(handoff.to)} arrow />,
-      what,
+      what: handoff.what,
       state: (
         <Badge size="sm" tone={state.tone} icon={state.icon}>
           {state.word}
@@ -280,6 +270,25 @@ export function RunHandoffsScreen({
     />
   );
 
+  // The decision first: the needs-you handoff's detail as a compact ApprovalCard. Its Approve is the
+  // page's one solid primary. No card while loading, when empty, or with no detail to show.
+  const decision = ask ? decided[ask.id] : undefined;
+  const card =
+    ask?.detail && !loading && !noHandoffs ? (
+      <ApprovalCard
+        variant="compact"
+        title={ask.detail.title}
+        description={ask.detail.description}
+        action={ask.detail.action}
+        denyLabel="Reject"
+        status={decision ?? "pending"}
+        resolvedBy={decision ? "you" : undefined}
+        resolvedAt={decision ? "just now" : undefined}
+        onApprove={() => approve(ask.id)}
+        onDeny={() => reject(ask.id)}
+      />
+    ) : null;
+
   const page = (
     <main
       className={cx("layout-canvas layout-canvas--sticky-header", styles.page)}
@@ -289,17 +298,15 @@ export function RunHandoffsScreen({
       <div className="layout-header">
         <PageHeader
           title={run.title}
+          breadcrumbs={[{ label: "Runs", onClick: () => go("runs") }, { label: run.title }]}
           subtitle={
             loading ? undefined : (
               <>
                 {/* The run word shimmers while it runs (kit ShimmerText) and crossfades to plain text after. */}
-                <BlurCrossfade contentKey={`${run.status}|${RUN_WORD[run.status]}`}>
-                  {run.status === "running" ? (
-                    <ShimmerText className={styles.liveWord}>{RUN_WORD[run.status]}</ShimmerText>
-                  ) : (
-                    RUN_WORD[run.status]
-                  )}
+                <BlurCrossfade contentKey={`${run.status}|${runWord}`}>
+                  {run.status === "running" ? <ShimmerText className={styles.liveWord}>{runWord}</ShimmerText> : runWord}
                 </BlurCrossfade>
+                {waitsFor}
                 {noHandoffs ? " · Nothing handed on yet" : ` · ${doneSteps} of ${steps.length} steps done`}
               </>
             )
@@ -317,12 +324,13 @@ export function RunHandoffsScreen({
                 />
               ) : null}
               {live && !loading ? (
-                <Button size="sm" appearance="outline" mode="neutral" iconStart={CircleStop} onClick={() => setConfirmStop(true)}>
+                <Button appearance="outline" mode="neutral" iconStart={Square} onClick={() => setConfirmStop(true)}>
                   Stop run
                 </Button>
               ) : null}
             </>
           }
+          // An outline Button beside Stop run when wide; in the … menu below 40rem (PageHeader folds it).
           overflowActions={[
             {
               id: "copy",
@@ -330,11 +338,11 @@ export function RunHandoffsScreen({
               icon: LinkIcon,
               onSelect: () => void navigator.clipboard?.writeText(window.location.href),
             },
-            { id: "runs", label: "All runs", icon: List, onSelect: () => go("runs") },
           ]}
         />
       </div>
       <div className={cx("layout-content", styles.body)}>
+        {card}
         <RunLanes
           title={`${run.title}: lanes`}
           agents={agents}
@@ -344,11 +352,11 @@ export function RunHandoffsScreen({
           onSelectTask={select}
           onApprove={(taskId) => {
             const handoff = handoffFor(taskId);
-            if (handoff) onApprove?.(handoff.id);
+            if (handoff) approve(handoff.id);
           }}
           onReject={(taskId) => {
             const handoff = handoffFor(taskId);
-            if (handoff) onReject?.(handoff.id);
+            if (handoff) reject(handoff.id);
           }}
         />
         {table}

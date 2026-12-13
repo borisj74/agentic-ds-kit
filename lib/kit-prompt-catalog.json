@@ -10206,7 +10206,7 @@
         "Approve is the view's one solid primary (approveAppearance outline only when the page already has one); Deny stays outline neutral",
         "Do not use raw hex; risk colors come from status tokens",
         "Do not hide the risk Badge for high-risk actions in the default variant; only variant=\"compact\" (AgentMonitor, RunDetail inline) leaves it to screen readers",
-        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state and RunDetail calls=\"inline\"; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
+        "Do not use variant=\"compact\" for standalone approvals (chat, trail, inbox); it is only for AgentMonitor's waiting state, RunDetail calls=\"inline\" and RunHandoffsScreen's needs-you decision; variant=\"callout\" is only for a WorkBoard waiting card, never standalone or in AgentMonitor",
         "Do not pass waitingSec to the default variant or use it as a deadline; it only shows in compact, and auto-deny is countdownSec"
       ],
       "props": {
@@ -19268,7 +19268,7 @@
     {
       "id": "run-handoffs",
       "group": "screen",
-      "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run title, Stop run and a … menu, RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with Reject and Approve on the row that needs you. Pass the run and callbacks; loading and empty are built in.",
+      "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with Runs breadcrumbs, the run title, a status line, Copy run link and Stop run, a compact ApprovalCard for the handoff that needs you (Reject and Approve), RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with the needs-you row highlighted. Pass the run and callbacks; loading and empty are built in.",
       "useWhen": [
         "one multi-agent run as its own page: who did what, who handed what to whom, and what waits on you",
         "a run with an approval gate before deploy or publish",
@@ -19282,7 +19282,7 @@
       "doNot": [
         "Do not copy the screen's parts into a local cousin; change it through its props or compose RunLanes and Table yourself",
         "Do not wrap it in an app shell or another main",
-        "Do not add a second solid primary Button; Approve on the needs-you row is the only one",
+        "Do not add a second solid primary Button; Approve on the decision card is the only one",
         "Do not colour lanes per agent",
         "Do not stop a run without the AlertDialog",
         "Do not use raw hex"
@@ -19301,22 +19301,22 @@
         "handoffs": {
           "type": "array",
           "required": false,
-          "note": "Newest first. from and to are agent ids. needs-you highlights the row and puts Reject and Approve on it; list its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
+          "note": "Newest first. from and to are agent ids. needs-you highlights the row; its detail (screen-local) shows as a compact ApprovalCard above the lanes, with title, description and the exact action (no detail, no card). List its gate in taskIds so the gate's popover acts on it too. The chevron opens the last of taskIds in the lanes. Sample handoffs when omitted."
         },
         "onApprove": {
           "type": "function",
           "required": false,
-          "note": "(handoffId) => void. Approve on the needs-you row (the page's one solid primary), or in the gate's popover."
+          "note": "(handoffId) => void. Approve on the decision card (the page's one solid primary), or in the gate's popover. The card then shows its resolved row (Approved, by you, just now)."
         },
         "onReject": {
           "type": "function",
           "required": false,
-          "note": "(handoffId) => void. Reject on the needs-you row, or in the gate's popover."
+          "note": "(handoffId) => void. Reject on the decision card, or in the gate's popover. The card then shows its resolved row (Denied, by you, just now)."
         },
         "onStop": {
           "type": "function",
           "required": false,
-          "note": "() => void. Stop run (outline neutral, shown while running or waiting), after a kit AlertDialog confirms it."
+          "note": "() => void. Stop run (outline neutral, Square icon, shown while running or waiting), after a kit AlertDialog confirms it."
         },
         "onSelectTask": {
           "type": "function",
@@ -19326,7 +19326,7 @@
         "onNavigate": {
           "type": "function",
           "required": false,
-          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; All runs in the … menu is \"runs\")."
+          "note": "(destination) => void. destination is \"overview\" | \"agents\" | \"runs\" | \"workflows\" | \"tools\" (app nav rows; the Runs breadcrumb is \"runs\")."
         },
         "workspace": {
           "type": "object",
@@ -19341,12 +19341,12 @@
         "loading": {
           "type": "boolean",
           "default": false,
-          "note": "Nav and PageHeader title stay; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
+          "note": "Nav and PageHeader title stay; no decision card; RunLanes shows Skeleton lane headers and cards; the Table shows Skeleton rows; main is aria-busy. No Stop run."
         },
         "empty": {
           "type": "boolean",
           "default": false,
-          "note": "No handoffs yet: the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
+          "note": "No handoffs yet: no decision card, the lanes keep the agents and the start mark, and kit Empty (no-data) \"No handoffs yet\" stands where the table goes. Also shown when handoffs is []."
         },
         "className": {
           "type": "string",

@@ -6,9 +6,9 @@ export const runHandoffsDoc: ScreenDoc = {
   label: "Run / Handoffs",
   name: "RunHandoffsScreen",
   contract: contract as ScreenContract,
-  lead: "One multi-agent run as a whole page: a lane per agent, the handoffs between them, and the approval that needs you.",
+  lead: "One multi-agent run as a whole page: the approval that needs you first, then a lane per agent and the handoffs between them.",
   details:
-    "One multi-agent run as a whole page: a lane per agent with task cards linked by their handoffs, an approval gate before deploy, and every handoff in a table with Approve on the one that needs you. Import it once, pass the run, its agents and handoffs, and your callbacks; the lanes' popovers, Stop run, loading skeletons and the empty state come with it.",
+    "One multi-agent run as a whole page: the decision that needs you as a compact ApprovalCard on top, a lane per agent with task cards linked by their handoffs, an approval gate before deploy, and every handoff in a table with the needs-you row highlighted. Import it once, pass the run, its agents and handoffs (the needs-you one with its detail), and your callbacks; the breadcrumbs, the lanes' popovers, Stop run, loading skeletons and the empty state come with it.",
   usage: `import { RunHandoffsScreen } from "agentic-ds-kit";
 
 export default function RunPage({ run, agents, handoffs, loading }) {
@@ -17,7 +17,8 @@ export default function RunPage({ run, agents, handoffs, loading }) {
     <RunHandoffsScreen
       run={run}                          // { title, status, tasks: [{ id, agentId, title, kind?, status, next? }] }
       agents={agents}                    // one lane each: { id, name, role?, icon?, person? }
-      handoffs={handoffs}                // newest first: { id, from, to, what, state, at, taskIds? }
+      handoffs={handoffs}                // newest first: { id, from, to, what, state, at, taskIds?, detail? }
+                                         // detail on the needs-you one: { title, description, action } for the decision card
       loading={loading}                  // Skeleton lanes and rows
       empty={handoffs?.length === 0}
       onApprove={(handoffId) => approve(handoffId)}
