@@ -127,8 +127,9 @@ export interface ListViewItem {
   logo?: ReactNode;
   /**
    * Content that opens in place under the row: the row gets a trailing chevron (a kit Button with aria-expanded,
-   * named "{primary} details") and the panel starts at the copy column. Independent of selection; ignored with
-   * interaction drill (dev warning).
+   * named "{primary} details") and the panel starts at the copy column. Independent of selection. With interaction
+   * drill the row keeps its drill chevron and opens with onOpen; its detail shows, always open, only while its id is
+   * in expanded or defaultExpanded.
    */
   detail?: ReactNode;
 }

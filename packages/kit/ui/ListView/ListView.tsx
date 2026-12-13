@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { BlurCrossfade } from "../BlurCrossfade";
@@ -211,14 +211,11 @@ export function ListView({
   const iconPx = compact ? 16 : 18;
   const avatarSize = compact ? "sm" : "md";
   const checkSize = compact ? "sm" : "md";
-  // item.detail opens in place; a drill row opens elsewhere, so detail is ignored there.
-  const drillDetail = drill && items.some((item) => item.detail != null);
-  useEffect(() => {
-    if (drillDetail && process.env.NODE_ENV !== "production") {
-      console.warn('[agentic-ds-kit] ListView: item.detail is ignored with interaction="drill". A drill row opens elsewhere; use interaction="none" for in-place detail.');
-    }
-  }, [drillDetail]);
+  // item.detail opens in place under a row with its own chevron. A drill row opens elsewhere, so it has no
+  // chevron of its own: its detail shows only while the caller lists it in expanded (or defaultExpanded).
   const hasDetail = (item: ListViewItem) => !drill && item.detail != null && item.detail !== false;
+  const drillDetailOpen = (item: ListViewItem) =>
+    drill && item.detail != null && item.detail !== false && expandedSet.has(item.id);
 
   function toggleExpanded(id: string, open?: boolean) {
     const isOpen = expandedSet.has(id);
@@ -758,7 +755,8 @@ export function ListView({
                   const isFocusRow = focusedKey === item.id || (focusedKey === null && shown[0] === item.id);
                   const tabIndex = isFocusRow ? 0 : -1;
                   const detail = hasDetail(item);
-                  const isExpanded = detail && expandedSet.has(item.id);
+                  const drillOpen = drillDetailOpen(item);
+                  const isExpanded = (detail && expandedSet.has(item.id)) || drillOpen;
                   const detailId = `${itemId}-detail`;
                   return (
                     <div
@@ -877,7 +875,7 @@ export function ListView({
                           ) : null}
                         </span>
                       </div>
-                      {detail ? (
+                      {detail || drillOpen ? (
                         <div
                           id={detailId}
                           role="region"
