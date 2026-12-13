@@ -434,21 +434,25 @@ export function TeamMembersPattern({
         </>
       ) : null}
       <Card flush>
-        {narrow ? null : (
-          <div className="team-members-pattern__toolbar">
-            <div className="team-members-pattern__search">{search}</div>
-            {orderControl}
-            {bulk}
-          </div>
-        )}
-        {state === "loading" ? (
-          <div className="team-members-pattern__loading">
-            <Skeleton layout="list" lines={6} label="Loading people" />
-          </div>
-        ) : (
-          lists
-        )}
-        {state === "loading" ? null : footer}
+        {/* One wrapper, so the toolbar, lists and footer stack with rules and no gap, and only the piece at the
+            card's edge takes its corner radius (Card would round every framed child's foot). */}
+        <div className="team-members-pattern__list">
+          {narrow ? null : (
+            <div className="team-members-pattern__toolbar">
+              <div className="team-members-pattern__search">{search}</div>
+              {orderControl}
+              {bulk}
+            </div>
+          )}
+          {state === "loading" ? (
+            <div className="team-members-pattern__loading">
+              <Skeleton layout="list" lines={6} label="Loading people" />
+            </div>
+          ) : (
+            lists
+          )}
+          {state === "loading" ? null : footer}
+        </div>
       </Card>
     </div>
   );

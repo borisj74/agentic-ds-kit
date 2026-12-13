@@ -62,6 +62,29 @@
   color: var(--text-fg-subtle);
 }
 
+/* Inside the flush Card: toolbar, lists and footer meet with a rule between them and no gap. The card's inner
+   radius sits on this wrapper; only the piece at its top or bottom edge inherits it, so a row's hover fill is
+   square where it meets a rule and follows the card's corner where it meets the card's edge. */
+.team-members-pattern__list {
+  display: grid;
+  min-width: 0;
+  border-radius: calc(var(--radius-surface-md) - var(--border-width-thin));
+}
+
+.team-members-pattern__list > * + * {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.team-members-pattern__list > :first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.team-members-pattern__list > :last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
 /* Wide toolbar at the top of the list card: search, By role / A–Z, then the bulk actions on the right. */
 .team-members-pattern__toolbar {
   display: flex;
@@ -69,7 +92,6 @@
   align-items: center;
   gap: var(--space-gap-md);
   padding: var(--space-4) var(--space-6);
-  border-block-end: var(--border-width-thin) solid var(--border-faint);
 }
 
 .team-members-pattern__search {
@@ -105,7 +127,6 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Loading rows sit at the ListView md row inset inside the flush Card. */
