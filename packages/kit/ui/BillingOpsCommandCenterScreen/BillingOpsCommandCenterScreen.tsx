@@ -15,6 +15,7 @@ import {
   RotateCw,
   Send,
   Users,
+  Wallet,
 } from "lucide-react";
 import { ActivityFeed } from "../ActivityFeed";
 import type { ActivityAgentEvent } from "../ActivityFeed/ActivityFeed.types";
@@ -35,11 +36,11 @@ import type { ListViewItem } from "../ListView/ListView.types";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
 import { Scoreboard } from "../Scoreboard";
-import { Scorecard } from "../Scorecard";
 import type { ScorecardProps } from "../Scorecard/Scorecard.types";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { Toast } from "../Toast";
+import { AgentStatusMark } from "../shared/agentStatus";
 import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
@@ -54,6 +55,7 @@ import {
 } from "./billingOps.sample";
 import type {
   BillingOpsAction,
+  BillingOpsApproval,
   BillingOpsApprovalStatus,
   BillingOpsAttentionItem,
   BillingOpsAttentionKind,
@@ -136,8 +138,45 @@ const KIND: Record<BillingOpsAttentionKind, { group: string; icon: KitIcon; noun
 
 const RISK_WORD = { low: "Low risk", medium: "Medium risk", high: "High risk" } as const;
 const RISK_TONE: Record<keyof typeof RISK_WORD, BadgeTone> = { low: "neutral", medium: "warning", high: "danger" };
+const RISK_NOTE_TONE = { low: "neutral", medium: "warning", high: "danger" } as const;
+
+/* The KPIs in Paper order, each with its tinted icon. Unknown ids keep their place after these. */
+const KPI_ORDER = ["overdue", "billed", "collected", "failed"];
+const KPI_ICON: Record<string, KitIcon> = { overdue: Clock, billed: FileText, collected: Wallet, failed: CreditCard };
+
+type QueueFilter = "all" | "ready";
+/* Rows of approvals with no queue row to sit under: ids carry this prefix in the queue ListView. */
+const ASK_PREFIX = "ask:";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const compactMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+/* "Since 06:00 · 4 today, 1 last night": the newest day's count from the top of its first hour, then the
+   steps before it (after 18:00 the day before reads "last night"). */
+function activitySummary(activity: { at: number | string }[]): string | undefined {
+  const times = activity.map((step) => new Date(step.at)).filter((date) => !Number.isNaN(date.getTime()));
+  if (!times.length) return undefined;
+  const newest = new Date(Math.max(...times.map((date) => date.getTime())));
+  const sameDay = (date: Date) => date.toDateString() === newest.toDateString();
+  const today = times.filter(sameDay);
+  const earlier = times.filter((date) => !sameDay(date));
+  const first = new Date(Math.min(...today.map((date) => date.getTime())));
+  const since = `Since ${String(first.getHours()).padStart(2, "0")}:00`;
+  const startOfDay = new Date(newest);
+  startOfDay.setHours(0, 0, 0, 0);
+  const lastNight = earlier.length > 0 && earlier.every((date) => startOfDay.getTime() - date.getTime() <= 6 * 3600 * 1000);
+  const tail = earlier.length ? `, ${earlier.length} ${lastNight ? "last night" : "earlier"}` : "";
+  return `${since} · ${today.length} today${tail}`;
+}
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -150,12 +189,13 @@ type Note = { key: number; title: string; description?: string; status: "success
  * Screen: the morning page of a billing operations lead. The shared Northwind app nav (Overview
  * active; in a Drawer below --grid-breakpoint-md), a PageHeader with a Today / 7d / 30d range and the
  * one solid primary (Retry failed runs while any run failed, New invoice otherwise), a danger Alert
- * when a payment run failed, four Scorecards (Billed, Collected, Overdue, Failed payments), then
- * Needs attention (failed runs, disputes and overdue accounts with a severity Badge) and the Billed
- * against Collected LineChart beside a rail with Waiting on you (agent actions to approve) and the
- * agents' activity. A row opens a Drawer with the run, the account or the ApprovalCard and its next
- * actions. The rail moves under the main column below --grid-breakpoint-lg. Renders its own `<main>`;
- * loading, all clear and error are built in.
+ * when a payment run failed, four equal Scorecards (Overdue, Billed, Collected, Failed payments), then
+ * one queue of what needs a person (failed runs, disputes and overdue accounts with a severity Badge and
+ * group totals, filtered All or Agent ready) with each agent proposal under its row: a failed run's
+ * ApprovalCard in place, the others as one-line strips with Review. Beside it, a rail with the Billed
+ * against Collected LineChart and the agents' activity. A row opens a Drawer with the run, the account
+ * or the ApprovalCard and its next actions. The rail moves under the queue below --grid-breakpoint-lg.
+ * Renders its own `<main>`; loading, all clear and error are built in.
  */
 export function BillingOpsCommandCenterScreen({
   metrics: metricsProp,
@@ -185,6 +225,7 @@ export function BillingOpsCommandCenterScreen({
   const [navOpen, setNavOpen] = useState(false);
   const [localRange, setLocalRange] = useState<BillingOpsRange>(defaultRange);
   const [open, setOpen] = useState<Open>(null);
+  const [filter, setFilter] = useState<QueueFilter>("all");
   const [decided, setDecided] = useState<Record<string, BillingOpsApprovalStatus>>({});
   /* All approvals already decided when the page opens (approvals-cleared): say so once. */
   const [note, setNote] = useState<Note>(() =>
@@ -317,55 +358,120 @@ export function BillingOpsCommandCenterScreen({
 
   /* ----- KPIs ----- */
 
-  /* Overdue leads as the hero card (lg, a reference sparkline with the range's dates, and how late
-     the oldest overdue account is); the other figures sit beside it as a divided strip of sm cards.
-     During an incident Failed payments carries a danger Run failed Badge. */
-  const dates: [string, string] = [chart.labels[0] ?? "", chart.labels[chart.labels.length - 1] ?? ""];
+  /* Four equal Scorecards (Overdue, Billed, Collected, Failed payments), each with a tinted icon, the delta
+     as a badge and a trend-toned area sparkline with its last point marked. Overdue adds how late the oldest
+     overdue account is. On a phone the strip goes two by two and the hints drop. During an incident Failed
+     payments carries a danger Run failed Badge (wider than a phone). */
   const oldestLate = overdueAccounts.find((item) => item.meta)?.meta;
+  const rank = (id: string) => (KPI_ORDER.includes(id) ? KPI_ORDER.indexOf(id) : KPI_ORDER.length);
+  const orderedMetrics = [...metrics].sort((a, b) => rank(a.id) - rank(b.id));
 
-  const scorecard = (metric: (typeof metrics)[number], size: ScorecardProps["size"]): ScorecardProps => ({
-    label: metric.label,
-    value: metric.value,
-    delta: metric.delta,
-    trend: metric.trend,
-    goodWhen: metric.goodWhen,
-    hint: metric.hint,
-    sparkline: metric.sparkline,
-    size,
-    ...(incident && metric.id === "failed" ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
-  });
+  const scorecard = (metric: (typeof metrics)[number]): ScorecardProps => {
+    const hint = metric.id === "overdue" ? [metric.hint, oldestLate ? `oldest ${oldestLate}` : undefined].filter(Boolean).join(" · ") : metric.hint;
+    return {
+      label: metric.label,
+      value: metric.value,
+      delta: metric.delta,
+      trend: metric.trend,
+      goodWhen: metric.goodWhen,
+      deltaAppearance: "badge",
+      hint: phone ? undefined : hint || undefined,
+      icon: KPI_ICON[metric.id],
+      iconAppearance: "tinted",
+      sparkline: metric.sparkline,
+      sparklineVariant: "area",
+      sparklineTone: "trend",
+      sparklineMarker: true,
+      size: phone ? "sm" : "md",
+      /* On a phone the card is too narrow for the icon, the label and a Badge; the incident Alert says it there. */
+      ...(incident && metric.id === "failed" && !phone ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
+    };
+  };
 
-  const hero = metrics.find((metric) => metric.id === "overdue");
-  const rest = metrics.filter((metric) => metric !== hero);
-  const kpis = hero ? (
-    <div className={cx("layout-split--secondary", styles.kpis)} role="group" aria-label="Key figures">
-      <Scorecard
-        fill
-        {...scorecard(hero, phone ? "md" : "lg")}
-        hint={[hero.hint, oldestLate ? `oldest ${oldestLate}` : undefined].filter(Boolean).join(" · ") || undefined}
-        {...(dates[0] ? { sparklineVariant: "reference" as const, sparklineDates: dates, highlightLast: 3 } : {})}
-      />
-      <Scoreboard aria-label="More figures" appearance="divided" items={rest.map((metric) => scorecard(metric, "sm"))} />
-    </div>
-  ) : (
-    <Scoreboard aria-label="Key figures" items={metrics.map((metric) => scorecard(metric, phone ? "sm" : "md"))} />
-  );
+  const kpis = <Scoreboard aria-label="Key figures" items={orderedMetrics.map(scorecard)} />;
 
-  /* ----- Needs attention ----- */
+  /* ----- Queue ----- */
+
+  /* One queue of what needs a person. Each pending agent proposal sits under its row (attentionId): a failed
+     run's opens in place as an ApprovalCard; the others are one-line strips whose Review opens the
+     ApprovalCard in the Drawer. Proposals with no row go in a Waiting on you group at the end. */
+  const proposalFor = new Map<string, BillingOpsApproval>();
+  for (const approval of pending) {
+    if (approval.attentionId && attention.some((item) => item.id === approval.attentionId) && !proposalFor.has(approval.attentionId)) {
+      proposalFor.set(approval.attentionId, approval);
+    }
+  }
+  const unlinked = pending.filter((approval) => !approval.attentionId || proposalFor.get(approval.attentionId) !== approval);
+  const readyCount = proposalFor.size + unlinked.length;
+  const queueFilter: QueueFilter = readyCount ? filter : "all";
+  const shownAttention = queueFilter === "ready" ? attention.filter((item) => proposalFor.has(item.id)) : attention;
+  const atRisk = attention.reduce((sum, item) => sum + item.amount, 0);
+
+  const inGroup = (groupId: string) => (item: BillingOpsAttentionItem) =>
+    groupId === "affected" ? affected.has(item.id) : item.kind === groupId && !affected.has(item.id);
 
   const attentionGroups = [
     ...(incident && affected.size ? [{ id: "affected", label: `Affected by ${attention.find((item) => item.id === incident.runId)?.runId ?? "the failed run"}` }] : []),
-    ...(Object.keys(KIND) as BillingOpsAttentionKind[])
-      .filter((kind) => attention.some((item) => item.kind === kind && !affected.has(item.id)))
-      .map((kind) => ({ id: kind, label: KIND[kind].group })),
-  ];
+    ...(Object.keys(KIND) as BillingOpsAttentionKind[]).map((kind) => ({ id: kind, label: KIND[kind].group })),
+  ]
+    .map((group) => ({ ...group, rows: shownAttention.filter(inGroup(group.id)) }))
+    .filter((group) => group.rows.length)
+    .map(({ rows, ...group }) => ({ ...group, rows, total: money.format(rows.reduce((sum, item) => sum + item.amount, 0)) }));
 
-  const attentionRow = (item: BillingOpsAttentionItem): ListViewItem => {
+  const proposalDetail = (item: BillingOpsAttentionItem, approval: BillingOpsApproval) =>
+    item.kind === "failed-run" ? (
+      <ApprovalCard
+        eyebrow={
+          <>
+            <AgentStatusMark status="needs-you" />
+            <span>{`${approval.agent} · ${approval.requestedAt}`}</span>
+          </>
+        }
+        title={approval.title}
+        description={approval.description}
+        risk={approval.risk}
+        action={approval.action}
+        facts={approval.facts}
+        approveAppearance="outline"
+        onApprove={() => decide(approval.id, "approved")}
+        onDeny={() => decide(approval.id, "denied")}
+      />
+    ) : (
+      /* On a phone the strip is a drill row (the row opens the ApprovalCard in the Drawer) with the risk as a
+         toned note in words, so the ask keeps the row's width; wider, it is a row with a risk Badge and Review. */
+      <ListView
+        label={`${approval.agent} proposal for ${item.title}`}
+        size="xs"
+        truncate={phone ? "none" : "both"}
+        interaction={phone ? "drill" : "none"}
+        onOpen={(id) => openRow("approval", id)}
+        items={[
+          {
+            id: approval.id,
+            primary: `${approval.agent} asks: ${approval.title}`,
+            secondary: approval.requestedAt,
+            initials: initialsOf(approval.agent),
+            name: approval.agent,
+            ...(phone
+              ? { note: RISK_WORD[approval.risk], noteTone: RISK_NOTE_TONE[approval.risk] }
+              : {
+                  badge: RISK_WORD[approval.risk],
+                  badgeTone: RISK_TONE[approval.risk],
+                  primaryAction: { id: "review", label: "Review", actionLabel: `Review ${approval.title}` },
+                }),
+          },
+        ]}
+        onAction={(id) => openRow("approval", id)}
+      />
+    );
+
+  const attentionRow = (item: BillingOpsAttentionItem, group: string): ListViewItem => {
     const hit = affected.has(item.id);
     const severity = SEVERITY[item.severity];
+    const proposal = proposalFor.get(item.id);
     return {
       id: item.id,
-      group: hit ? "affected" : item.kind,
+      group,
       primary: item.title,
       secondary: item.detail,
       note: hit ? "Run failed" : undefined,
@@ -377,21 +483,72 @@ export function BillingOpsCommandCenterScreen({
       badgeTone: severity.tone,
       meta: item.meta,
       metaTone: item.kind === "overdue" && item.severity !== "medium" ? "danger" : undefined,
+      detail: proposal ? proposalDetail(item, proposal) : undefined,
     };
   };
 
-  const needsAttention = (
-    <Card title={attention.length ? `${plural(attention.length, "item")} need a person` : "Needs attention"} headingLevel={2} size={phone ? "sm" : "md"} flush>
+  const askRow = (approval: BillingOpsApproval): ListViewItem => ({
+    id: `${ASK_PREFIX}${approval.id}`,
+    group: "asks",
+    primary: approval.title,
+    secondary: `${approval.agent} · ${approval.requestedAt}`,
+    icon: Bot,
+    badge: RISK_WORD[approval.risk],
+    badgeTone: RISK_TONE[approval.risk],
+    primaryAction: { id: "review", label: "Review", actionLabel: `Review ${approval.title}` },
+  });
+
+  const queueItems = [
+    ...attentionGroups.flatMap((group) => group.rows.map((item) => attentionRow(item, group.id))),
+    ...unlinked.map(askRow),
+  ];
+  const queueGroups = [
+    ...attentionGroups.map(({ id, label, total }) => ({ id, label, total })),
+    ...(unlinked.length ? [{ id: "asks", label: "Waiting on you" }] : []),
+  ];
+
+  function openQueueRow(id: string) {
+    if (id.startsWith(ASK_PREFIX)) openRow("approval", id.slice(ASK_PREFIX.length));
+    else openRow("attention", id);
+  }
+
+  const queue = (
+    <Card
+      title={attention.length ? `${plural(attention.length, "item")} need a person` : "Needs attention"}
+      description={
+        attention.length
+          ? [`${money.format(atRisk)} at risk`, readyCount ? `agents have a fix ready for ${readyCount}` : undefined].filter(Boolean).join(" · ")
+          : undefined
+      }
+      headingLevel={2}
+      size={phone ? "sm" : "md"}
+      flush
+    >
+      {attention.length && readyCount ? (
+        <div className={styles.filter}>
+          <SegmentedControl
+            ariaLabel="Show"
+            size="sm"
+            fullWidth={phone}
+            items={[
+              { value: "all", label: `All ${attention.length}` },
+              { value: "ready", label: `Agent ready ${readyCount}` },
+            ]}
+            value={queueFilter}
+            onChange={(value) => setFilter(value as QueueFilter)}
+          />
+        </div>
+      ) : null}
       <ListView
-        label="Needs attention, by severity"
+        label="Needs a person, by kind"
         size="sm"
         interaction="drill"
         truncate="secondary"
-        groups={attentionGroups}
-        items={attentionGroups.flatMap((group) =>
-          attention.filter((item) => (group.id === "affected" ? affected.has(item.id) : item.kind === group.id && !affected.has(item.id))).map(attentionRow),
-        )}
-        onOpen={(id) => openRow("attention", id)}
+        groups={queueGroups}
+        items={queueItems}
+        expanded={[...proposalFor.keys()]}
+        onOpen={openQueueRow}
+        onAction={(id) => openQueueRow(id)}
         empty={{ title: "All clear today", description: "No failed runs, disputes or big overdue accounts.", icon: CircleCheck }}
       />
     </Card>
@@ -399,53 +556,41 @@ export function BillingOpsCommandCenterScreen({
 
   /* ----- Chart ----- */
 
+  const lastBilled = chart.billed[chart.billed.length - 1] ?? 0;
+  const lastCollected = chart.collected[chart.collected.length - 1] ?? 0;
+  const gap = Math.max(0, lastBilled - lastCollected);
+  const rangeWords = RANGES.find((item) => item.value === range)?.subtitle.toLowerCase();
+  const biggestRun = [...failedRuns].sort((a, b) => b.amount - a.amount)[0];
+  const runShare = biggestRun && gap ? (biggestRun.amount >= gap ? "close the gap" : biggestRun.amount * 2 >= gap ? "close most of it" : "close part of it") : undefined;
+  const metricValue = (id: string) => metrics.find((metric) => metric.id === id)?.value;
+
   const cash = (
-    <LineChart
-      title={chart.title}
-      description={`Billed and collected, cumulative · ${RANGES.find((item) => item.value === range)?.subtitle.toLowerCase()}`}
-      variant="area"
-      labels={chart.labels}
-      series={[
-        { label: "Billed", data: chart.billed },
-        { label: "Collected", data: chart.collected },
-      ]}
-      height={phone ? 160 : 240}
-      includeZero
-    />
+    <Card
+      size="sm"
+      source={[
+        `Billed ${metricValue("billed") ?? compactMoney.format(lastBilled)}`,
+        `Collected ${metricValue("collected") ?? compactMoney.format(lastCollected)}`,
+        `Gap ${compactMoney.format(gap)}`,
+      ].join(" · ")}
+    >
+      <LineChart
+        title={`Billed and collected · ${rangeWords}`}
+        finding={chart.title}
+        description={biggestRun && runShare ? `${biggestRun.runId ?? biggestRun.title} holds ${money.format(biggestRun.amount)} of charges that would ${runShare}.` : undefined}
+        variant="line"
+        labels={chart.labels}
+        series={[
+          { label: "Billed", data: chart.billed },
+          { label: "Collected", data: chart.collected },
+        ]}
+        fillBetween={gap ? { upper: 0, lower: 1, label: "Not collected yet", tone: "caution", callout: { text: `−${compactMoney.format(gap)}` } } : undefined}
+        height={phone ? 160 : 200}
+        includeZero
+      />
+    </Card>
   );
 
   /* ----- Rail ----- */
-
-  const waiting = (
-    <Card
-      title="Waiting on you"
-      headingLevel={2}
-      size="sm"
-      flush
-      description={pending.length ? `${plural(pending.length, "agent action")} to approve` : undefined}
-    >
-      {pending.length ? (
-        <ListView
-          label="Agent actions waiting for your approval"
-          size="sm"
-          interaction="drill"
-          truncate={phone ? "both" : "secondary"}
-          items={pending.map((approval) => ({
-            id: approval.id,
-            primary: approval.title,
-            secondary: `${approval.agent} · ${approval.requestedAt}`,
-            badge: RISK_WORD[approval.risk],
-            badgeTone: RISK_TONE[approval.risk],
-            primaryAction: { id: "review", label: "Review", actionLabel: `Review ${approval.title}` },
-          }))}
-          onAction={(id) => openRow("approval", id)}
-          onOpen={(id) => openRow("approval", id)}
-        />
-      ) : (
-        <Empty kind="no-data" size="sm" icon={CircleCheck} title="Nothing waiting on you" description="Agents ask here before they move money or email a customer." />
-      )}
-    </Card>
-  );
 
   const events: ActivityAgentEvent[] = activity.map((step) => ({
     id: step.id,
@@ -460,7 +605,7 @@ export function BillingOpsCommandCenterScreen({
   }));
 
   const feed = (
-    <Card title="Agent activity" headingLevel={2} size="sm">
+    <Card title="Agent activity" description={activitySummary(activity)} headingLevel={2} size="sm">
       {events.length ? (
         <ActivityFeed variant="agent" title="Agent activity" events={events} />
       ) : (
@@ -470,8 +615,8 @@ export function BillingOpsCommandCenterScreen({
   );
 
   const rail = (
-    <aside className={styles.rail} aria-label="Agents">
-      {waiting}
+    <aside className={styles.rail} aria-label="Cash and agent activity">
+      {cash}
       {feed}
     </aside>
   );
@@ -549,7 +694,7 @@ export function BillingOpsCommandCenterScreen({
   } else if (openApproval) {
     const status = statusOf(openApproval.id, openApproval.status);
     drawerTitle = openApproval.agent;
-    drawerEyebrow = "Waiting on you";
+    drawerEyebrow = "Needs you";
     drawerBody = (
       <ApprovalCard
         title={openApproval.title}
@@ -581,11 +726,10 @@ export function BillingOpsCommandCenterScreen({
         </div>
         <div className={cx("layout-split--primary", styles.split)}>
           <div className={styles.column}>
-            <Skeleton layout="list" lines={6} label="Loading what needs attention" />
-            <Skeleton layout="card" lines={4} label="Loading the chart" />
+            <Skeleton layout="list" lines={8} label="Loading what needs a person" />
           </div>
           <div className={styles.rail}>
-            <Skeleton layout="list" lines={4} label="Loading approvals" />
+            <Skeleton layout="card" lines={4} label="Loading the chart" />
             <Skeleton layout="list" lines={4} label="Loading agent activity" />
           </div>
         </div>
@@ -597,10 +741,7 @@ export function BillingOpsCommandCenterScreen({
         {incidentAlert}
         {kpis}
         <div className={cx("layout-split--primary", styles.split)}>
-          <div className={styles.column}>
-            {needsAttention}
-            {cash}
-          </div>
+          <div className={styles.column}>{queue}</div>
           {rail}
         </div>
       </>

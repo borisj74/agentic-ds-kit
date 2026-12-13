@@ -1,8 +1,9 @@
 /**
  * BillingOpsCommandCenterScreen: the landmarks and h1, the range, the one solid primary (Retry failed
- * runs or New invoice), the KPIs, Needs attention with severity in words, the incident Alert and the
- * Affected group, Waiting on you with named Review buttons, the activity feed, and the all clear,
- * approvals cleared, loading and error states. Runs against the built kit (dist): build first (npm run
+ * runs or New invoice), the four KPI Scorecards, the queue with severity in words, group totals and the
+ * All / Agent ready filter, proposals under their rows (a failed run's ApprovalCard in place with an
+ * outline Approve, strips with named Review buttons), the incident Alert and the Affected group, the
+ * chart and activity rail, and the all clear, approvals cleared, loading and error states. Runs against the built kit (dist): build first (npm run
  * build -w agentic-ds-kit). CSS imports are stubbed so the pieces render on the server with
  * react-dom/server.
  */
@@ -36,12 +37,12 @@ const count = (out, needle) => out.split(needle).length - 1;
 const solidPrimaries = (out) => [...out.matchAll(/<button[^>]*class="[^"]*solid[^"]*primary[^"]*"[^>]*>/gi)].length;
 
 describe("BillingOpsCommandCenterScreen", () => {
-  test("own main, h1, the app nav and the Agents rail", () => {
+  test("own main, h1, the app nav and the chart and activity rail", () => {
     const out = render();
     assert.match(out, /<main[^>]*aria-label="Billing operations"/);
     assert.match(out, /<h1[^>]*>Billing operations<\/h1>/);
     assert.match(out, /aria-label="App"/);
-    assert.match(out, /<aside[^>]*aria-label="Agents"/);
+    assert.match(out, /<aside[^>]*aria-label="Cash and agent activity"/);
   });
 
   test("range: a Date range radiogroup with Today, 7d and 30d; 30d by default", () => {
@@ -74,14 +75,16 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.ok(out.includes("42 invoices"));
   });
 
-  test("KPIs: Overdue leads as the hero with dates and the oldest account; the rest in a strip", () => {
+  test("KPIs: four equal Scorecards in one Key figures strip, Overdue first with the oldest account", () => {
     const out = render();
-    assert.match(out, /role="group"[^>]*aria-label="Key figures"|aria-label="Key figures"[^>]*role="group"/);
-    assert.ok(out.includes("aria-label=\"More figures\""));
+    assert.ok(out.includes('aria-label="Key figures"'));
+    assert.ok(!out.includes('aria-label="More figures"'));
     assert.ok(out.includes("42 invoices · oldest 41 days late"));
-    assert.ok(out.includes("Nov 3") && out.includes("Nov 30"));
-    assert.ok(!out.includes("role=\"progressbar\""));
-    assert.ok(!out.includes(">1 critical<"));
+    assert.ok(out.includes("3 runs"));
+    assert.ok(out.includes("$486,700 not charged"));
+    assert.ok(out.includes("vs October"));
+    assert.ok(out.indexOf(">Overdue<") < out.indexOf(">Billed<"), "Overdue leads");
+    assert.ok(out.indexOf(">Collected<") < out.indexOf(">Failed payments<"));
   });
 
   test("range today: the KPIs and subtitle follow", () => {
@@ -90,9 +93,11 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.ok(out.includes("Today so far"));
   });
 
-  test("Needs attention: groups and severity in words", () => {
+  test("queue: title, money at risk, groups with totals and severity in words", () => {
     const out = render();
     assert.ok(out.includes("10 items need a person"));
+    assert.ok(out.includes("$603,300 at risk · agents have a fix ready for 5"));
+    for (const total of ["$486,700", "$29,450", "$87,150"]) assert.ok(out.includes(total), total);
     for (const group of ["Failed runs", "Disputes", "Overdue accounts"]) assert.ok(out.includes(group), group);
     for (const word of [">Critical<", ">High<", ">Medium<"]) assert.ok(out.includes(word), word);
     assert.ok(out.includes("$412,800"));
@@ -114,33 +119,68 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.equal(solidPrimaries(out), 1);
   });
 
-  test("Waiting on you: five rows with risk in words and named Review buttons", () => {
+  test("queue filter: All 10 and Agent ready 5 in a radiogroup", () => {
     const out = render();
-    assert.ok(out.includes("Waiting on you"));
-    assert.equal(count(out, ">Review<"), 5);
-    assert.ok(out.includes(">Review Retry PR-2291 on the backup processor?<"));
+    assert.match(out, /role="radiogroup"[^>]*aria-label="Show"|aria-label="Show"[^>]*role="radiogroup"/);
+    assert.ok(out.includes(">All 10<"));
+    assert.ok(out.includes(">Agent ready 5<"));
+  });
+
+  test("proposals: the failed run's ApprovalCard in place with an outline Approve, four strips with named Review", () => {
+    const out = render();
+    assert.ok(out.includes("Retry PR-2291 on the backup processor"));
+    assert.ok(out.includes("payments retry-run PR-2291 --processor backup --only-unsent"));
+    assert.ok(out.includes("Stripe · backup"));
+    assert.ok(out.includes("the 776 already sent are skipped"));
+    assert.ok(out.includes("Payments agent · 08:02"));
+    assert.ok(out.includes(">Approve<"));
+    assert.equal(solidPrimaries(out), 1, "Approve is outline; the header keeps the one solid primary");
+    assert.equal(count(out, ">Review<"), 4);
+    assert.ok(out.includes(">Review Pause dunning for Acme Logistics while the dispute is open?<"));
+    assert.ok(out.includes("Dunning agent asks: Pause dunning for Acme Logistics while the dispute is open?"));
     assert.ok(out.includes("High risk"));
     assert.ok(out.includes("Low risk"));
+    assert.ok(out.includes("Reply due in 6 days"));
+  });
+
+  test("an approval with no queue row goes in a Waiting on you group", () => {
+    const approvals = [...SAMPLE.SAMPLE_BILLING_OPS_APPROVALS, { ...SAMPLE.SAMPLE_BILLING_OPS_APPROVALS[1], id: "ap-free", attentionId: undefined, title: "Close the October books?" }];
+    const out = render({ approvals });
+    assert.ok(out.includes("Waiting on you"));
+    assert.ok(out.includes(">Review Close the October books?<"));
+    assert.ok(out.includes(">Agent ready 6<"));
+  });
+
+  test("chart: Billed and collected with the finding and the source line (the gap band draws on the client)", () => {
+    const out = render();
+    assert.ok(out.includes("Billed and collected · month to date"));
+    assert.ok(out.includes("Collected trails billed by $190K"));
+    assert.ok(out.includes("Billed $1.24M · Collected $1.05M · Gap $190K"));
+    assert.ok(out.includes("PR-2291 holds $412,800 of charges that would close the gap."));
   });
 
   test("Agent activity: the agents' steps", () => {
     const out = render();
     assert.ok(out.includes("Agent activity"));
+    assert.ok(out.includes("Since 06:00 · 4 today, 1 last night"));
     assert.ok(out.includes("Stopped PR-2291 after the processor timed out"));
   });
 
-  test("all clear: Empty in Needs attention and Waiting on you; New invoice is the primary", () => {
+  test("all clear: Empty in the queue, no filter; New invoice is the primary", () => {
     const out = render({ attention: [], approvals: [] });
     assert.ok(out.includes("All clear today"));
-    assert.ok(out.includes("Nothing waiting on you"));
+    assert.ok(!out.includes(">All 10<"));
     assert.equal(count(out, ">Review<"), 0);
     assert.equal(solidPrimaries(out), 1);
   });
 
-  test("approvals cleared: the rail shows Empty", () => {
+  test("approvals cleared: no proposals under rows and no filter; the queue stays", () => {
     const approvals = SAMPLE.SAMPLE_BILLING_OPS_APPROVALS.map((approval) => ({ ...approval, status: "approved" }));
     const out = render({ approvals });
-    assert.ok(out.includes("Nothing waiting on you"));
+    assert.ok(out.includes("10 items need a person"));
+    assert.ok(!out.includes("agents have a fix ready"));
+    assert.ok(!out.includes(">Agent ready"));
+    assert.ok(!out.includes("payments retry-run"));
     assert.equal(count(out, ">Review<"), 0);
   });
 

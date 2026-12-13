@@ -19,19 +19,19 @@ export const SAMPLE_BILLING_OPS_METRICS: Record<BillingOpsRange, BillingOpsMetri
     { id: "billed", label: "Billed", value: "$48.2K", delta: "+5.4%", trend: "up", goodWhen: "up", hint: "vs last Monday", sparkline: [4, 9, 15, 22, 31, 40, 48] },
     { id: "collected", label: "Collected", value: "$39.6K", delta: "−2.1%", trend: "down", goodWhen: "up", hint: "vs last Monday", sparkline: [3, 8, 12, 19, 25, 33, 40] },
     { id: "overdue", label: "Overdue", value: "$186K", delta: "+$12K", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [172, 174, 175, 179, 181, 184, 186] },
-    { id: "failed", label: "Failed payments", value: "3", delta: "+3", trend: "up", goodWhen: "down", hint: "runs since midnight", sparkline: [0, 0, 1, 1, 2, 3, 3] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+3", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 0, 1, 1, 2, 3, 3] },
   ],
   "7d": [
     { id: "billed", label: "Billed", value: "$296K", delta: "+6.8%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [38, 81, 126, 170, 218, 262, 296] },
     { id: "collected", label: "Collected", value: "$251K", delta: "+1.2%", trend: "up", goodWhen: "up", hint: "vs last week", sparkline: [31, 70, 104, 142, 181, 220, 251] },
     { id: "overdue", label: "Overdue", value: "$186K", delta: "+9.4%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [170, 172, 176, 178, 181, 183, 186] },
-    { id: "failed", label: "Failed payments", value: "3", delta: "+2", trend: "up", goodWhen: "down", hint: "runs this week", sparkline: [0, 0, 1, 1, 1, 1, 3] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+2", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 0, 1, 1, 1, 1, 3] },
   ],
   "30d": [
     { id: "billed", label: "Billed", value: "$1.24M", delta: "+8.2%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [120, 260, 390, 530, 660, 790, 930, 1060, 1170, 1240] },
     { id: "collected", label: "Collected", value: "$1.05M", delta: "+3.1%", trend: "up", goodWhen: "up", hint: "vs October", sparkline: [98, 220, 330, 450, 560, 670, 780, 890, 980, 1050] },
     { id: "overdue", label: "Overdue", value: "$186K", delta: "+12%", trend: "up", goodWhen: "down", hint: "42 invoices", sparkline: [150, 158, 161, 166, 170, 172, 176, 180, 183, 186] },
-    { id: "failed", label: "Failed payments", value: "3", delta: "+1", trend: "up", goodWhen: "down", hint: "runs this month", sparkline: [0, 1, 1, 1, 2, 2, 2, 2, 2, 3] },
+    { id: "failed", label: "Failed payments", value: "3 runs", delta: "+1", trend: "up", goodWhen: "down", hint: "$486,700 not charged", sparkline: [0, 1, 1, 1, 2, 2, 2, 2, 2, 3] },
   ],
 };
 
@@ -41,19 +41,19 @@ export const SAMPLE_BILLING_OPS_CHART: Record<BillingOpsRange, BillingOpsChart> 
     labels: ["12 AM", "2 AM", "4 AM", "6 AM", "8 AM"],
     billed: [4200, 15800, 29400, 40100, 48200],
     collected: [3100, 11900, 23000, 32800, 39600],
-    title: "Collected trails billed by $8.6K this morning",
+    title: "Collected trails billed by $8.6K",
   },
   "7d": {
     labels: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"],
     billed: [38000, 81000, 126000, 170000, 218000, 262000, 296000],
     collected: [31000, 70000, 104000, 142000, 181000, 220000, 251000],
-    title: "Collected trails billed by $45K this week",
+    title: "Collected trails billed by $45K",
   },
   "30d": {
     labels: ["Nov 3", "Nov 6", "Nov 9", "Nov 12", "Nov 15", "Nov 18", "Nov 21", "Nov 24", "Nov 27", "Nov 30"],
     billed: [120000, 260000, 390000, 530000, 660000, 790000, 930000, 1060000, 1170000, 1240000],
     collected: [98000, 220000, 330000, 450000, 560000, 670000, 780000, 890000, 980000, 1050000],
-    title: "Collected trails billed by $190K this month",
+    title: "Collected trails billed by $190K",
   },
 };
 
@@ -239,19 +239,22 @@ export const SAMPLE_BILLING_OPS_INCIDENT: BillingOpsIncident = {
 export const SAMPLE_BILLING_OPS_APPROVALS: BillingOpsApproval[] = [
   {
     id: "ap-retry-2291",
+    attentionId: "run-2291",
     agent: "Payments agent",
-    title: "Retry PR-2291 on the backup processor?",
-    description: "Sends the 1,204 charges that did not go out this morning through Adyen.",
+    title: "Retry PR-2291 on the backup processor",
+    description: "The card processor timed out at 6:14 AM. 1,204 charges ($412,800) were not sent; 776 went out. The backup processor is healthy.",
     risk: "high",
-    action: { kind: "command", command: "payments run retry PR-2291 --processor adyen --only-unsent", target: "northwind / production" },
-    facts: [
-      { label: "Will do", value: "Charge 1,204 cards, $412,800 in all" },
-      { label: "Why high", value: "Moves live money on a processor not used this month" },
-    ],
-    requestedAt: "8 min ago",
+    action: {
+      kind: "command",
+      command: "payments retry-run PR-2291 --processor backup --only-unsent",
+      target: "Stripe · backup",
+      note: "1,204 charges · $412,800 · the 776 already sent are skipped",
+    },
+    requestedAt: "08:02",
   },
   {
     id: "ap-writeoff-bluebird",
+    attentionId: "overdue-bluebird",
     agent: "Collections agent",
     title: "Write off $1,840 for Bluebird Cafe?",
     description: "INV-2154 is 96 days late and two cards on file have failed.",
@@ -265,6 +268,7 @@ export const SAMPLE_BILLING_OPS_APPROVALS: BillingOpsApproval[] = [
   },
   {
     id: "ap-pause-acme",
+    attentionId: "dispute-acme",
     agent: "Dunning agent",
     title: "Pause dunning for Acme Logistics while the dispute is open?",
     risk: "medium",
@@ -277,6 +281,7 @@ export const SAMPLE_BILLING_OPS_APPROVALS: BillingOpsApproval[] = [
   },
   {
     id: "ap-refund-harbor",
+    attentionId: "dispute-harbor",
     agent: "Refunds agent",
     title: "Refund $420 to Harbor Dental?",
     risk: "medium",
@@ -289,6 +294,7 @@ export const SAMPLE_BILLING_OPS_APPROVALS: BillingOpsApproval[] = [
   },
   {
     id: "ap-notice-kestrel",
+    attentionId: "overdue-kestrel",
     agent: "Collections agent",
     title: "Send a final notice to Kestrel Freight?",
     risk: "low",
