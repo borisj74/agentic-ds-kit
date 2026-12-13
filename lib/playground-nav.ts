@@ -447,6 +447,7 @@ export const PATTERN_ITEMS = [
   { slug: "integration-settings", label: "Integration settings" },
   { slug: "settings", label: "Settings" },
   { slug: "team-members", label: "Team members" },
+  { slug: "account-security", label: "Account security" },
   { slug: "onboarding", label: "Onboarding" },
   { slug: "insight-stack", label: "Insight stack" },
   { slug: "run-detail", label: "Run detail" },

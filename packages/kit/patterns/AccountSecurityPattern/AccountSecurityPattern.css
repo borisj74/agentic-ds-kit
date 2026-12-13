@@ -1,0 +1,208 @@
+/* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app) turns modules into
+   global CSS with no class map. The account-security-pattern__ prefix keeps names unique. The page also
+   takes the settings pattern's page class (settings-pattern) for its header inset. */
+
+/* One column: profile, checkup, protections, sessions (or the Security page's groups), split by Dividers. */
+.account-security-pattern__sheet,
+.account-security-pattern__stack,
+.account-security-pattern__fields {
+  display: grid;
+  gap: var(--space-gap-md);
+  align-content: start;
+  min-width: 0;
+}
+
+.account-security-pattern__sheet {
+  gap: var(--space-6);
+}
+
+.account-security-pattern__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-md);
+}
+
+/* Checkup: the heading and next step, the count at the end, then the Meter. No card. */
+.account-security-pattern__checkup {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.account-security-pattern__checkup-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-gap-md);
+}
+
+.account-security-pattern__checkup-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.account-security-pattern__heading {
+  margin: 0;
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-lg);
+  color: var(--text-fg);
+}
+
+.account-security-pattern__count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-subtle);
+}
+
+.account-security-pattern__caption {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.account-security-pattern__muted {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.account-security-pattern__strong {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.account-security-pattern__two-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.account-security-pattern__line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.account-security-pattern__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Narrow: buttons share the row and fill it. */
+.account-security-pattern__actions--fill > * {
+  flex: 1 1 auto;
+}
+
+/* An open row (ListView item detail): method, recovery codes, then the turn-off footer. */
+.account-security-pattern__detail {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-block-end: var(--space-4);
+}
+
+.account-security-pattern__codes {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.account-security-pattern__codes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Recovery codes: tabular mono codes side by side (two columns when they fit) on the muted surface, one code each. */
+.account-security-pattern__code-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  list-style: none;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-muted);
+}
+
+.account-security-pattern__code {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg);
+  white-space: nowrap;
+}
+
+/* What turning it off does, and the ghost danger action, under a rule. */
+.account-security-pattern__turn-off {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-gap-md);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.settings-pattern--narrow .account-security-pattern__turn-off {
+  display: grid;
+  justify-items: start;
+}
+
+/* Security: sign-in rules end in their own save row, under a rule. */
+.account-security-pattern__save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-md);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.account-security-pattern__save-row--narrow {
+  display: grid;
+}
+
+.account-security-pattern__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.account-security-pattern__danger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-md);
+}
+
+.account-security-pattern__danger--narrow {
+  display: grid;
+  justify-items: stretch;
+}
+
+/* Loading Skeletons at the ListView md row inset inside a flush Card. */
+.account-security-pattern__loading {
+  padding: var(--space-4) var(--space-6);
+}

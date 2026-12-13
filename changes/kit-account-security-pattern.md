@@ -1,0 +1,3 @@
+### Added
+
+- **New `account-security` pattern (`npx agentic-ds-kit add account-security`).** It renders the Account and Security pages inside the settings example. Account (under Profile) has your profile, with a SaveBar that says it saves the profile only. A checkup line with a Meter shows how many protections are on. Password and Two-factor sign-in are ListView rows that open in place: two-factor has the method, your recovery codes and Turn off, which asks for confirmation and lists what stops working. Your sessions follow, each with its own Sign out. Security shows who still needs two-step (with Remind), the sign-in rules with their own save row, and Delete workspace. The pattern also has a loading state. `add` also copies the settings example it renders into.
