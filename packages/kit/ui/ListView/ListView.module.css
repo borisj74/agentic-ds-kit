@@ -164,6 +164,11 @@ button.groupHeader:focus-visible {
   padding: var(--space-1) var(--space-2);
 }
 
+/* sm group labels start on the row text: the same space-2 inline padding as sm rows. */
+.sm:not(.flush) .groupHeader {
+  padding-inline: var(--space-2);
+}
+
 .md .row {
   padding: var(--space-2) var(--space-3);
 }
