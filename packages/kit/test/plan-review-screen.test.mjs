@@ -112,7 +112,8 @@ describe("PlanReviewScreen", () => {
         "Planner proposes 6 steps on northwind/billing for Alex Morgan · 14:02. Nothing runs until you approve.",
       ),
     );
-    assert.ok(out.includes(">Run this plan to fix INV-1842?</h2>"));
+    assert.match(out, /<h1[^>]*>Run this plan to fix INV-1842\?<\/h1>/);
+    assert.ok(!out.includes("<h2"), "the block drops its own heading");
   });
 
   test("steps are an ordered list with lanes and reorder buttons; Low and Medium risk Badges hide with lanes", () => {
@@ -123,10 +124,11 @@ describe("PlanReviewScreen", () => {
     assert.ok(out.includes('aria-label="Move step 2 up: Round once per invoice, not per line"'));
   });
 
-  test("side: changes with the estimated time and cost, and the autonomy dial", () => {
+  test("changes end with one estimate figure, and the autonomy dial", () => {
     const out = render();
     assert.ok(out.includes("Stripe invoices off by a cent"));
-    assert.ok(out.includes("Run time, estimated") && out.includes("Run cost, estimated"));
+    assert.ok(out.includes("Run, estimated ~4 min · ~$0.80."));
+    assert.ok(!out.includes("Run time, estimated") && !out.includes("Run cost, estimated"));
     assert.ok(out.includes('role="radiogroup"'));
   });
 
@@ -170,7 +172,8 @@ describe("PlanReviewScreen", () => {
     assert.equal((out.match(/>Approve plan</g) ?? []).length, 1);
     const source = readFileSync(new URL("../ui/PlanReviewScreen/PlanReviewScreen.tsx", import.meta.url), "utf8");
     assert.ok(!/appearance="solid"/.test(source));
-    assert.match(source, /stickyDecision\n/);
+    assert.match(source, /decisionPlacement="page"/);
+    assert.match(source, /showHeading=\{false\}/);
   });
 
   test("empty: No plan yet in place of the block", () => {

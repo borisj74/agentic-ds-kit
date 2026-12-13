@@ -108,11 +108,12 @@ function editSummary(saved: AgentPlanStep[], working: AgentPlanStep[]): string |
 
 /**
  * Screen: an agent's plan before it runs, as a whole page. An app SideNav (in a Drawer below
- * --grid-breakpoint-md), a PageHeader with the plan's status, size, estimate, agent and owner, and
- * the PlanReview block: the steps with risk, why, edit, remove and reorder, what the plan changes
- * with the estimate, the autonomy for this run, and Reject, Request changes and Approve plan pinned
- * at the bottom. An Alert above the block says when a step is High risk or the plan has unsaved
- * edits. Renders its own `<main>`; loading and empty are built in.
+ * --grid-breakpoint-md), a PageHeader that asks the question under a Runs breadcrumb with the proposal
+ * as its subtitle, and the PlanReview block as one run sheet (no heading of its own): the steps with
+ * lanes, why, edit, remove and reorder, what the plan changes with one estimate figure, the autonomy for
+ * this run, and Reject, Request changes and Approve plan in a bar pinned to the bottom of the panel. An
+ * Alert above the block says when a step is High risk or the plan has unsaved edits. Renders its own
+ * `<main>`; loading and empty are built in.
  */
 export function PlanReviewScreen({
   plan = SAMPLE_PLAN,
@@ -143,6 +144,7 @@ export function PlanReviewScreen({
   const pending = decision === "pending";
   const noPlan = empty || plan.steps.length === 0;
   const edits = pending ? editSummary(plan.steps, working) : null;
+  const question = plan.question ?? "Run this plan?";
   const highRisk = working.map((step, index) => ({ step, index })).filter(({ step }) => step.risk === "high");
 
   function go(destination: PlanReviewScreenDestination) {
@@ -179,24 +181,7 @@ export function PlanReviewScreen({
 
   const changes: ChangeItem[] = [
     ...(plan.changes ?? []),
-    {
-      id: "estimate-time",
-      label: "Run time, estimated",
-      before: "0 min",
-      after: plan.estimate.time,
-      delta: `+${plan.estimate.time.replace(/^~/, "")}`,
-      direction: "up",
-      sentiment: "neutral",
-    },
-    {
-      id: "estimate-cost",
-      label: "Run cost, estimated",
-      before: "$0.00",
-      after: plan.estimate.cost,
-      delta: `+${plan.estimate.cost.replace(/^~/, "")}`,
-      direction: "up",
-      sentiment: "neutral",
-    },
+    { id: "estimate", label: "Run, estimated", after: `${plan.estimate.time} · ${plan.estimate.cost}` },
   ];
 
   const subtitle = loading
@@ -276,7 +261,8 @@ export function PlanReviewScreen({
         ) : null}
         <PlanReview
           className={styles.review}
-          title={plan.question ?? "Run this plan?"}
+          title={question}
+          showHeading={false}
           planTitle={plan.planTitle}
           agent={plan.agent}
           target={plan.target}
@@ -288,7 +274,7 @@ export function PlanReviewScreen({
           defaultAutonomy={plan.autonomy ?? "risk"}
           autonomyOptions={plan.autonomyOptions}
           onAutonomyChange={onAutonomyChange}
-          stickyDecision
+          decisionPlacement="page"
           decision={decision}
           decisionNote={decisionNote}
           onApprove={(approval) => {
@@ -326,7 +312,7 @@ export function PlanReviewScreen({
         >
           <div className="layout-header">
             <PageHeader
-              title={plan.title}
+              title={question}
               breadcrumbs={[{ label: "Runs", onClick: () => go("runs") }, { label: plan.title }]}
               subtitle={subtitle}
               actions={
@@ -351,7 +337,7 @@ export function PlanReviewScreen({
               ]}
             />
           </div>
-          <div className={cx("layout-content", styles.body)}>{body}</div>
+          <div className={cx("layout-content", styles.body, !loading && !noPlan && styles.bodyPinned)}>{body}</div>
         </main>
       </div>
       {narrow ? (

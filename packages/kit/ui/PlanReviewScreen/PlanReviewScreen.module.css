@@ -14,14 +14,20 @@
   min-height: 0;
 }
 
-/* Alerts over the block. The block's decision row is pinned (stickyDecision), so the content
-   leaves no padding under it. */
+/* Alerts over the block. */
 .body {
   container: planreviewscreen / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-lg);
   min-width: 0;
+}
+
+/* With the plan showing, the block's decision bar (decisionPlacement="page") is the last thing on the
+   panel and meets its bottom edge, so the content drops its bottom padding (layout-canvas--sticky-header
+   sets it on layout-content at two classes, hence three here). */
+.page > .body.bodyPinned {
+  padding-block-end: 0;
 }
 
 .review {
