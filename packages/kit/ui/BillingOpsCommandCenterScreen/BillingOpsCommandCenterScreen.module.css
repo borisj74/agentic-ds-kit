@@ -31,8 +31,10 @@
   min-width: 0;
 }
 
-/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
-.header > .pageHeader {
+/* The screen's own slot around the PageHeader, so no class lands on the kit root. It is the flex
+   item now, so layout.css's `.layout-header > :where(header)` basis (a width for a row, a height in
+   this column) no longer applies; the slot sizes to its content and the column stretches it. */
+.header > .pageHeaderSlot {
   flex: 0 0 auto;
   min-width: 0;
 }
