@@ -224,7 +224,7 @@ function invoiceMenu(invoice: CustomerDetailInvoice): { id: CustomerDetailAction
  * --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar,
  * the plan and status Badges, Email, Run agent and a row menu (Pause billing, Export, Delete), four
  * Scorecards (MRR, Balance due, Lifetime value, Health score), then Overview, Invoices,
- * Subscriptions, Activity and Agents tabs beside a rail: one Account Card (owner, next renewal,
+ * Subscriptions, Activity and Agents tabs across the page, each panel beside a rail: one Account Card (owner, next renewal,
  * tags, quick actions), Contacts and Notes. Overview opens with the story of the oldest overdue
  * invoice (why it is late and what is in motion), then Recent activity and Billing details. A past-due
  * account gets a page warning Alert on every other tab. The rail moves under the tabs below
@@ -477,6 +477,7 @@ export function CustomerDetailScreen({
       <ListView
         label={`What happened on ${oldest.number} and what is next`}
         size="xs"
+        flush
         items={[
           ...storySteps.map((item) => ({
             id: item.id,
@@ -531,6 +532,7 @@ export function CustomerDetailScreen({
         <ListView
           label={`Recent activity for ${customer.name}`}
           size="sm"
+          flush
           items={recent.map((item) => ({
             id: item.id,
             primary: item.title,
@@ -546,6 +548,7 @@ export function CustomerDetailScreen({
         <ListView
           label={`Billing details for ${customer.name}`}
           size="xs"
+          flush
           items={(
             [
               ["address", "Bill to", customer.billing?.address],
@@ -849,23 +852,27 @@ export function CustomerDetailScreen({
       <>
         {pastDueAlert}
         {summary}
-        <div className={cx("layout-split--primary", styles.split)}>
-          <Tabs
-            className={styles.tabs}
-            ariaLabel={`${customer.name} sections`}
-            size="md"
-            overflow="scroll"
-            value={tab}
-            onChange={(id) => changeTab(id as CustomerDetailTab)}
-            items={TABS.map((item) => ({
-              id: item.id,
-              label: item.label,
-              count: item.id === "invoices" ? invoices.length : undefined,
-              content: panels[item.id],
-            }))}
-          />
-          {rail}
-        </div>
+        <Tabs
+          className={styles.tabs}
+          ariaLabel={`${customer.name} sections`}
+          size="md"
+          overflow="scroll"
+          value={tab}
+          onChange={(id) => changeTab(id as CustomerDetailTab)}
+          items={TABS.map((item) => ({
+            id: item.id,
+            label: item.label,
+            count: item.id === "invoices" ? invoices.length : undefined,
+            /* The tab list runs the full width; under it the panel sits beside the rail, which only the
+               open panel renders, so hidden panels never hold a second Account aside. */
+            content: (
+              <div className={cx("layout-split--primary", styles.split)}>
+                <div className={styles.panel}>{panels[item.id]}</div>
+                {item.id === tab ? rail : null}
+              </div>
+            ),
+          }))}
+        />
       </>
     );
   }

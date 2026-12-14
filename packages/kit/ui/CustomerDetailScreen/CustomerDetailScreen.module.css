@@ -46,6 +46,11 @@
   min-width: 0;
 }
 
+/* A tab's own content, beside the rail in the panel's split. */
+.panel {
+  min-width: 0;
+}
+
 /* A tab panel's cards in reading order. */
 .stack {
   display: flex;

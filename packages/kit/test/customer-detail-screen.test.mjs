@@ -105,6 +105,14 @@ describe("CustomerDetailScreen", () => {
     assert.ok(out.indexOf("Recent activity") < out.indexOf("Billing details"));
   });
 
+  test("the tab list runs above the rail; the open panel holds the one Account aside on every tab", () => {
+    for (const tab of ["overview", "invoices", "subscriptions", "activity", "agents"]) {
+      const out = render({ tab });
+      assert.equal(count(out, 'aria-label="Account"'), 1, tab);
+      assert.ok(out.indexOf('role="tablist"') < out.search(/<aside[^>]*aria-label="Account"/), tab);
+    }
+  });
+
   test("rail: one Account Card (owner, next renewal, tags, quick actions), then Contacts, then Notes", () => {
     const out = render();
     const rail = out.slice(out.search(/<aside[^>]*aria-label="Account"/));

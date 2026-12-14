@@ -5,7 +5,7 @@
   "summary": "One customer on one page: plan and status, MRR, balance, lifetime value and health, then contacts, invoices, subscriptions, activity and the agents that work on the account, beside an account rail.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar, the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). Four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then Tabs beside an account rail: Overview (the story of the oldest overdue invoice in a page warning Alert: why it is late and the steps already in motion, then Recent activity and Billing details), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail is one Account Card (owner, next renewal, tags, quick actions), then Contacts and Notes. A past-due account gets a page warning Alert on every tab but Overview. Pass the customer and callbacks; loading and not found are built in.",
+  "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar, the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). Four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then full-width Tabs, each panel beside an account rail: Overview (the story of the oldest overdue invoice in a page warning Alert: why it is late and the steps already in motion, then Recent activity and Billing details, all three as hairline lists), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail is one Account Card (owner, next renewal, tags, quick actions), then Contacts and Notes. A past-due account gets a page warning Alert on every tab but Overview. Pass the customer and callbacks; loading and not found are built in.",
   "import": "import { CustomerDetailScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "one customer's page in a billing app: how the account is doing, what it owes and who to talk to",
@@ -150,7 +150,7 @@
       "canceled (neutral, CircleSlash; Ends)"
     ],
     "layout": [
-      "tabs beside the account rail (--grid-breakpoint-md and wider)",
+      "tab list across the page, the panel beside the account rail (--grid-breakpoint-md and wider)",
       "the rail under the tabs and the nav in a left Drawer (below --grid-breakpoint-md)",
       "Invoices as a drill ListView of cards (below --grid-breakpoint-sm)"
     ]
@@ -173,7 +173,7 @@
     ]
   },
   "responsive": [
-    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the tabs beside the account rail (layout-split--primary)",
+    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the tab list across the page, the open panel beside the account rail under it (layout-split--primary)",
     "The Invoices Table freezes its first column when it scrolls sideways, as at a 1024 viewport beside the rail",
     "Below --grid-breakpoint-md: the nav moves into a left kit Drawer and the rail goes under the tabs",
     "Below --grid-breakpoint-sm: Invoices become a drill ListView of cards (number, due date, amount, status and a menu without View, since the card opens the invoice); the Overview story steps and Billing details put their source, time or value under the label so they wrap; PageHeader keeps the xl Avatar beside the title and shrinks the breadcrumb to a back step; Quick actions wrap; the Scorecards wrap two by two, then one by one, through layout-metrics",
