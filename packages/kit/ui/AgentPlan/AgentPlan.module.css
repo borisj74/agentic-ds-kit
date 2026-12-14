@@ -399,10 +399,11 @@
   border-top: 0;
 }
 
-/* Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+/* Notes on the footer's start take the room left beside the actions. Below three --space-16 of room
+   the note wraps onto its own row above the actions instead of shrinking into a narrow column. */
 .footer .note,
 .footer .approvalNote {
-  flex: 1 1 0;
+  flex: 1 1 calc(var(--space-16) * 3);
   min-width: 0;
 }
 
