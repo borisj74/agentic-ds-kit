@@ -71,7 +71,8 @@
   min-width: 0;
 }
 
-/* Affected: the status counts, a list per status, then how many more. */
+/* Affected: the status counts, a list per status, then how many more. The screen-owned rows sit
+   in line with the ListView rows, which are inset by space-2. */
 .affected {
   display: flex;
   flex-direction: column;
@@ -81,6 +82,7 @@
 
 /* The not-sent share, then every status count in words: the first one leads. */
 .statusSplit {
+  padding-inline: var(--space-2);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -112,6 +114,7 @@
 }
 
 .groupHead {
+  padding-inline: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,6 +131,7 @@
 }
 
 .affectedFoot {
+  padding-inline: var(--space-2);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
