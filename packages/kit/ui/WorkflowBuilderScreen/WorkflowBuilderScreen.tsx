@@ -1039,7 +1039,7 @@ export function WorkflowBuilderScreen({
   });
   const counts = loading
     ? "Loading"
-    : compact && needsSetup
+    : phone || (compact && needsSetup)
       ? plural(stepCount, "step")
       : `${plural(stepCount, "step")} · ${plural(pathCount, "path")}`;
 
