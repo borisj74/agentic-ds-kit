@@ -255,18 +255,9 @@
   padding: 0;
 }
 
+/* Loading keeps the size's inline padding, like every other state; only the cursor changes. */
 .loading {
   cursor: progress;
-}
-
-/* Loading with no leading icon: the spinner takes space the label did not have, so the inline
-   padding gives up half the spinner and its gap on each side and the button keeps its width. */
-.keepWidth {
-  padding-inline: calc(var(--button-pad) - (var(--button-icon) + var(--space-2)) / 2);
-}
-
-.ghost.keepWidth {
-  padding-inline: calc(var(--button-pad) + var(--border-control) - (var(--button-icon) + var(--space-2)) / 2);
 }
 
 .spinner {

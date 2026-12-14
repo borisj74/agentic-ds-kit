@@ -106,9 +106,9 @@ describe("Spinner", () => {
 });
 
 describe("Button loading width", () => {
-  test("a labelled button with no leading icon keeps its width", () => {
+  test("a labelled button with no leading icon keeps the size padding; the spinner adds its width", () => {
     const html = render(h(Button, { loading: true }, "Save"));
-    assert.match(html, /keepWidth/);
+    assert.doesNotMatch(html, /keepWidth/);
     assert.match(html, /aria-busy="true"/);
   });
 

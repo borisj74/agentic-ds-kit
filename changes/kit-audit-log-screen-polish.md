@@ -16,3 +16,4 @@
 ### Fixed
 
 - **AuditLogScreen action Badges no longer animate into the wrong look on a filter switch.** Each row's Badge now belongs to its event, so switching All, People, Agents or System shows every Badge at rest, as on first load.
+- **Button loading keeps its padding.** A loading Button with no leading icon used to give the spinner's width back out of its side padding (1px left at sm, 4px at md, 7px at lg), so the spinner and label touched the edges. It now keeps the same padding as at rest at every size, and grows by the spinner and its gap instead.
