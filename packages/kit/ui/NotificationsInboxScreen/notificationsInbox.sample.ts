@@ -52,6 +52,13 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
       },
       status: "pending",
     },
+    related: {
+      title: "Also about Acme Logistics",
+      items: [
+        { id: "n-dana-mention", title: "Dana Whit asked to hold the late fee until Priya replies", detail: "Mention on INV-1048 · 08:03 · Approving adds the fee she asked to hold" },
+        { id: "n-payment-failed", title: "Card declined on INV-1049, $4,600.00", detail: "Payment failed · 08:12 · Acme now owes $9,200.00 across 2 invoices" },
+      ],
+    },
   },
   {
     id: "n-intake-failed",

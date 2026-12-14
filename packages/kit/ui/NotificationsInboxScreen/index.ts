@@ -13,6 +13,8 @@ export type {
   NotificationsInboxPayment,
   NotificationsInboxPerson,
   NotificationsInboxPlan,
+  NotificationsInboxRelated,
+  NotificationsInboxRelatedItem,
   NotificationsInboxRun,
   NotificationsInboxScreenProps,
   NotificationsInboxUser,

@@ -43,8 +43,8 @@
     "notifications": {
       "type": "array",
       "required": false,
-      "shape": "{ id, kind: \"approval\" | \"failed-run\" | \"plan\" | \"mention\" | \"payment\" | \"system\", title, preview, day: \"today\" | \"yesterday\" | \"earlier\", time, read?, needsYou?, billing?, agent?: { id, name, icon? }, actor?: { id, name, src?, tone? }, body?, approval?: { title, description?, risk?, action, facts?, status? }, run?: { runId, step?, error }, plan?: { planId, summary, steps, risk? }, payment?: { customerId, customer, invoice, amount, reason }, thread?: { id, author, body, when, parentId? }[] }[]",
-      "note": "Newest first. day picks the group; time is shown as given. kind picks the icon, the kind Badge and the detail. needsYou counts in Needs you (an approval stops needing you once you decide); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard; thread renders a kit CommentThread with a reply box. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 12 unread, 3 need you) when omitted."
+      "shape": "{ id, kind: \"approval\" | \"failed-run\" | \"plan\" | \"mention\" | \"payment\" | \"system\", title, preview, day: \"today\" | \"yesterday\" | \"earlier\", time, read?, needsYou?, billing?, agent?: { id, name, icon? }, actor?: { id, name, src?, tone? }, body?, approval?: { title, description?, risk?, action, facts?, status? }, run?: { runId, step?, error }, plan?: { planId, summary, steps, risk? }, payment?: { customerId, customer, invoice, amount, reason }, thread?: { id, author, body, when, parentId? }[], related?: { title, items: { id, title, detail }[] } }[]",
+      "note": "Newest first. day picks the group; time is shown as given. kind picks the icon, the kind Badge and the detail. needsYou counts in Needs you (an approval stops needing you once you decide); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard; thread renders a kit CommentThread with a reply box. related lists other notifications about the same thing under the detail (title is the heading as shown, like \"Also about Acme Logistics\"; each item's id names a notification in this list, title and detail are its two lines): a drill kit ListView whose rows open that notification, with \"N in your inbox\"; items no longer in the inbox drop out. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 12 unread, 3 need you) when omitted."
     },
     "selectedId": {
       "type": "string",
@@ -58,7 +58,13 @@
     },
     "filter": {
       "type": "enum",
-      "values": ["all", "needs-you", "mentions", "agents", "billing"],
+      "values": [
+        "all",
+        "needs-you",
+        "mentions",
+        "agents",
+        "billing"
+      ],
       "required": false,
       "note": "The filter. Left out, the screen keeps it, starting on All."
     },

@@ -77,6 +77,8 @@ export type {
   NotificationsInboxPayment,
   NotificationsInboxPerson,
   NotificationsInboxPlan,
+  NotificationsInboxRelated,
+  NotificationsInboxRelatedItem,
   NotificationsInboxRun,
   NotificationsInboxScreenProps,
   NotificationsInboxUser,
@@ -594,6 +596,49 @@ export function NotificationsInboxScreen({
     ) : null;
   }
 
+  /** Other notifications about the same thing: a drill ListView whose rows open them. Rows gone from the inbox drop out. */
+  function relatedBlock(item: NotificationsInboxNotification) {
+    const related = item.related;
+    if (!related) return null;
+    const found = related.items.flatMap((entry) => {
+      const target = items.find((candidate) => candidate.id === entry.id);
+      return target ? [{ entry, target }] : [];
+    });
+    if (found.length === 0) return null;
+    const headingId = `${uid}-related`;
+    return (
+      <section className={styles.related} aria-labelledby={headingId}>
+        <div className={styles.relatedHead}>
+          <h3 id={headingId} className={styles.relatedTitle}>
+            {related.title}
+          </h3>
+          <span className={styles.relatedCount}>{`${found.length} in your inbox`}</span>
+        </div>
+        <div className={styles.relatedList}>
+          <ListView
+            label={related.title}
+            size="md"
+            flush
+            interaction="drill"
+            onOpen={(id) => select(id)}
+            items={found.map(({ entry, target }) => {
+              const kind = KIND[target.kind];
+              const person = target.kind === "mention" ? target.actor : undefined;
+              return {
+                id: entry.id,
+                primary: entry.title,
+                secondary: entry.detail,
+                ...(person
+                  ? { name: person.name, src: person.src, avatarTone: person.tone }
+                  : { icon: kind.icon, iconTone: kind.danger ? ("danger" as const) : undefined }),
+              };
+            })}
+          />
+        </div>
+      </section>
+    );
+  }
+
   /** The open notification's one verb, and the view's one solid primary (an approval has Approve in its card). */
   function primaryOf(item: NotificationsInboxNotification): { label: string; icon: KitIcon; onClick: () => void } | null {
     const run = item.run;
@@ -646,6 +691,7 @@ export function NotificationsInboxScreen({
         </header>
         {item.body ? <p className={styles.text}>{item.body}</p> : null}
         {detailBody(item)}
+        {relatedBlock(item)}
         {primary ? (
           <div className={styles.actions}>
             <Button appearance="solid" mode="primary" size="sm" iconStart={primary.icon} onClick={primary.onClick}>

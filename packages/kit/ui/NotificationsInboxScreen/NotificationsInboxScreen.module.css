@@ -146,3 +146,43 @@
   display: flex;
   align-items: center;
 }
+
+/* Also about: other notifications on the same thing, a drill list in a hairline frame. */
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+  padding-block-start: var(--space-2);
+}
+
+.relatedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.relatedTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-body-sm);
+}
+
+.relatedCount {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.relatedList {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+}
