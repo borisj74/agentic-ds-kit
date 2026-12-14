@@ -107,8 +107,13 @@ describe("EvalCompareScreen", () => {
     assert.ok(alert.indexOf("Review 1 regression before you promote") < alert.indexOf("A vs B on 50 sample invoices</h2>"), "the Alert leads too");
   });
 
-  test("ApprovalCard eyebrow: Needs you and the agent", () => {
-    assert.match(text(render()), /Needs you Collections agent/);
+  test("ApprovalCard eyebrow: Needs you, the agent and finishedAt as given", () => {
+    assert.ok(text(render()).includes("Needs you Collections agent · eval finished 10:41"));
+    const run = { ...SAMPLE.SAMPLE_EVAL_RUN };
+    delete run.finishedAt;
+    const out = text(render({ run }));
+    assert.ok(out.includes("Needs you Collections agent"));
+    assert.doesNotMatch(out, /eval finished/);
   });
 
   test("Re-run is page-level under the block, outline, disabled while running", () => {

@@ -193,6 +193,7 @@ export const SAMPLE_EVAL_RUN: EvalCompareRun = {
   cases: CASES.map((c) => (c.id === "INV-1042" ? { ...c, flagged: true } : c)),
   status: "done",
   live: "baseline",
+  finishedAt: "10:41",
 };
 
 /** The regression before anyone reviewed it. */

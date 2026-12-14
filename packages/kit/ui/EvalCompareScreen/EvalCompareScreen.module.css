@@ -35,6 +35,14 @@
   justify-content: flex-end;
 }
 
+/* ApprovalCard eyebrow text: one line beside the status mark. */
+.eyebrowText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Running status word: kit ShimmerText takes this spot's own colour and type. */
 .liveWord {
   color: inherit;

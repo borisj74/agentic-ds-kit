@@ -26,6 +26,8 @@ export interface EvalCompareRun {
   live?: "baseline" | "candidate";
   /** ISO currency for costs. Default "USD". */
   currency?: string;
+  /** When the eval finished, a label shown as given, e.g. "10:41". The ApprovalCard eyebrow reads "<agent> · eval finished <finishedAt>". */
+  finishedAt?: string;
 }
 
 export type EvalCompareDestination = "overview" | "customers" | "invoices" | "subscriptions" | "agents";

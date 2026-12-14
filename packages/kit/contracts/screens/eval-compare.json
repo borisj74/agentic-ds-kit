@@ -43,8 +43,8 @@
     "run": {
       "type": "object",
       "required": false,
-      "shape": "{ title, agent, dataset, baseline: { label, metrics: { passRate, avgCost, p50LatencyMs } }, candidate: same, cases: EvalCase[], status?: \"running\" | \"done\", progress?, live?: \"baseline\" | \"candidate\", currency? }",
-      "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. Sample Collections agent A vs B on 50 invoices when omitted."
+      "shape": "{ title, agent, dataset, baseline: { label, metrics: { passRate, avgCost, p50LatencyMs } }, candidate: same, cases: EvalCase[], status?: \"running\" | \"done\", progress?, live?: \"baseline\" | \"candidate\", currency?, finishedAt? }",
+      "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. finishedAt is when the eval finished, a label shown as given (\"10:41\"), in the ApprovalCard eyebrow: \"<agent> · eval finished <finishedAt>\". Sample Collections agent A vs B on 50 invoices when omitted."
     },
     "view": {
       "type": "enum",

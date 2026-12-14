@@ -252,7 +252,10 @@ export function EvalCompareScreen({
         eyebrow={
           <>
             <AgentStatusMark status="needs-you" />
-            <span>{run.agent}</span>
+            {/* Below sm the page already names the agent (breadcrumb, title), so the eyebrow keeps to when, on one line. */}
+            <span className={styles.eyebrowText}>
+              {run.finishedAt ? (phone ? `· eval finished ${run.finishedAt}` : `${run.agent} · eval finished ${run.finishedAt}`) : run.agent}
+            </span>
           </>
         }
         title={`Promote ${candidate.label} to live?`}
