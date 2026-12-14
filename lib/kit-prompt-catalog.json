@@ -16589,7 +16589,12 @@
         "onOpen": {
           "type": "function",
           "required": false,
-          "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set. variant=\"agent\": each step (not a marker) gets an sm ghost Open at the row end, after Undo or the Badge, named Open + the sentence."
+          "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set. variant=\"agent\": each step (not a marker) gets an sm ghost Open at the row end, after Undo or the Badge, named Open + the sentence. With expanded set (null or an object), Open is a chevron toggle instead and onOpen fires on each toggle."
+        },
+        "expanded": {
+          "type": "object",
+          "required": false,
+          "note": "variant=\"agent\" only: steps open in place, one at a time, and the page owns the state. undefined (left out) keeps today's sm ghost Open button on each step. null means in place with none open: each step's Open becomes an icon-only sm ghost chevron (ChevronDown, ChevronUp when open), still named Open + the sentence, with aria-expanded. { id, content }: the step with that id is open, and content renders in a full-width row under its copy, across the copy and end columns with the rail line beside it; the toggle's aria-controls points at that row. Each toggle calls onOpen(id); set expanded to null to close. Same shape as Table expanded, plus null. Ignored by the other variants."
         },
         "onReply": {
           "type": "function",
@@ -18865,7 +18870,7 @@
     {
       "id": "incident-timeline",
       "group": "screen",
-      "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line with the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the start time, the duration in mono (Open 44m, counting once a minute; Resolved in 3h 06m) and the owner's Avatar and name. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a Scoreboard: charges not sent, at risk, customers affected and recovered so far with a Meter. Then the timeline as the hero, beside the details rail (layout-split--primary): a Card with ActivityFeed variant agent, newest first, every system event, agent action, person's action and comment on one rail with a mono time column; the Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event has Open: a right Drawer with the reason, who, when and phase, the agent's ToolCallCard, the payload and a logs summary in CodeSnippets; the proposal event opens the kit ApprovalCard instead. The rail is a Card with Tabs: Affected (ListView of customers with charges, amount and a status Badge Not sent, Retrying, Recovered or Declined), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
+      "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line that says where the incident stands, in this order: the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the duration in mono with the start time (Open 44m · started 02:14, counting once a minute; Resolved in 3h 06m · started 02:14) and the owner's Avatar and name. The start time shows only there. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a divided Scoreboard in one row (two by two on a phone): charges not sent, at risk, customers affected and recovered so far with a Meter. A hint says what its number is and no longer repeats it (1,204 \"the whole run\", not \"of 1,204\"). Then the timeline as the hero, beside the details rail (layout-split--primary): a Card titled Timeline and described by its count (\"10 events, newest first\"), with an actor filter above the feed (kit SegmentedControl sm: All, Agent, People, System, each with its count; the phase markers always stay and are not counted), then ActivityFeed variant agent, newest first: every system event, agent action, person's action and comment on one rail with a mono time column. The Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event opens in place from its chevron (ActivityFeed expanded), one at a time: who, when with the time since the start (02:38 · +24m) and the phase in the status words, the agent's ToolCallCard, the logs in a CodeSnippet (\"Logs · 3 of 1,204\" with logsTotal, else \"Logs · 3 lines\") and the payload when there is one. The proposal row opens in place with an outline Review proposal that opens the kit ApprovalCard in a right Drawer. The rail is a Card with Tabs: Affected with the customer count (the status counts line, the largest customers in a ListView grouped by status with the status said once in the group header and \"Largest N of M\", each row the charges and the amount, then \"378 more · $237,650\" and a ghost Show all), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
       "useWhen": [
         "a live incident that costs money, like a failed payment run, where people and agents work it together",
         "the team needs one shared record of what happened, in order, with who did it",
@@ -18883,6 +18888,8 @@
         "Do not wrap it in an app shell or another main",
         "Do not add a second solid primary Button; the header has exactly one, the Drawer's ApprovalCard has its own, and Comment in Notes is soft",
         "Do not show severity, status or a phase by colour alone",
+        "Do not open an event in a Drawer; events open in place, and only the proposal uses the Drawer",
+        "Do not repeat a figure's own number in its hint",
         "Do not use raw hex"
       ],
       "props": {
@@ -18894,12 +18901,12 @@
         "metrics": {
           "type": "array",
           "required": false,
-          "note": "The impact strip, formatted by you: charges not sent, at risk, customers affected, recovered so far (with a meter of recovered against at risk). Sample figures when omitted."
+          "note": "The impact strip, formatted by you: charges not sent, at risk, customers affected, recovered so far (with a meter of recovered against at risk). Shown as one divided row. A hint says what the value is and does not repeat it: \"the whole run\", not \"of 1,204\" beside 1,204. Sample figures when omitted."
         },
         "events": {
           "type": "array",
           "required": false,
-          "note": "Everything that happened, any order; shown newest first. meta names the actor and its kind in words (\"Payments agent · Agent · Payment runs\"), since the rail Avatar is hidden from screen readers. A comment is a person's event (\"Commented: …\"). proposalId makes Open show the ApprovalCard. [] shows kit Empty \"No events yet\". Sample events when omitted."
+          "note": "Everything that happened, any order; shown newest first. meta names the actor and its kind in words (\"Payments agent · Agent · Payment runs\"), since the rail Avatar is hidden from screen readers. A comment is a person's event (\"Commented: …\"). Each event opens in place under its row: who, when (+ the time since the start), phase, the tool call, the logs (logsTotal titles them \"Logs · 3 of 1,204\", else \"Logs · 3 lines\") and the payload. proposalId makes the row open an outline Review proposal that shows the ApprovalCard in the Drawer. [] shows kit Empty \"No events yet\". Sample events when omitted."
         },
         "proposal": {
           "type": "object",
@@ -18909,12 +18916,17 @@
         "affected": {
           "type": "array",
           "required": false,
-          "note": "The Affected tab. amount is in US dollars. Sample rows when omitted; [] shows kit Empty."
+          "note": "The Affected tab: the largest customers, grouped by status (Not sent, Retrying, Recovered, Declined, in that order) with the status said once in the group header, each row the charges and the amount. amount is in US dollars. Sample rows when omitted; [] shows kit Empty."
         },
         "affectedTotal": {
           "type": "number",
           "required": false,
-          "note": "How many customers in all, for the group line \"Largest 8 of 386\"."
+          "note": "How many customers in all: the Affected tab's count, the group line \"Largest 8 of 386\", and \"378 more\" with Show all under the list."
+        },
+        "affectedTotals": {
+          "type": "object",
+          "required": false,
+          "note": "All affected customers, since affected holds only the largest rows; amount in US dollars. Adds the status counts line (\"386 not sent · 0 retrying · 0 recovered · 0 declined\"), each group's \"Largest N of M\", and the amount in \"378 more · $237,650\". Left out: no counts line, and the more line has no amount."
         },
         "tasks": {
           "type": "array",
@@ -18964,12 +18976,12 @@
         "onOpen": {
           "type": "function",
           "required": false,
-          "note": "(kind: \"event\" | \"proposal\", id) => void. An event or the proposal opened in the Drawer."
+          "note": "(kind: \"event\" | \"proposal\", id) => void. An event opened in place on the timeline, or the proposal opened in the Drawer. Closing an event doesn't call it."
         },
         "onAction": {
           "type": "function",
           "required": false,
-          "note": "(action, id?) => void. \"mark-mitigated\", \"resolve\" and \"share-postmortem\" from the header; \"complete-task\" and \"reopen-task\" with the task id."
+          "note": "(action, id?) => void. \"mark-mitigated\", \"resolve\" and \"share-postmortem\" from the header; \"complete-task\" and \"reopen-task\" with the task id; \"show-all-affected\" from Show all under the Affected list (open the full list yourself)."
         },
         "onComment": {
           "type": "function",
