@@ -46,7 +46,7 @@ export interface EvalCompareUser {
 export interface EvalCompareScreenProps {
   /** The eval run. Sample Collections agent A vs B on 50 invoices when omitted. */
   run?: EvalCompareRun;
-  /** Which cases the table shows. Uncontrolled when omitted: Regressions while one waits for review, else All. */
+  /** Which cases the block shows. Uncontrolled when omitted: Regressions while one waits for review, else Changed. */
   view?: EvalView;
   onViewChange?: (view: EvalView) => void;
   /** Run eval, the solid primary in the empty state. */

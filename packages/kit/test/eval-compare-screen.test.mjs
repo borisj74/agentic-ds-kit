@@ -107,6 +107,16 @@ describe("EvalCompareScreen", () => {
     assert.ok(alert.indexOf("Review 1 regression before you promote") < alert.indexOf("A vs B on 50 sample invoices</h2>"), "the Alert leads too");
   });
 
+  test("results open on Changed: the six cases by reason, regressions first, then one quiet line", () => {
+    const out = render();
+    assert.match(out, /Changed cases by reason/);
+    const t = text(out);
+    for (const s of ["Changed 6", "Regressions 1", "Improvements 5", "All 50", "Offers a third payment plan", "Pauses dunning on a dispute or a payment", "Hands large balances to the account manager", "Offers a plan on a first late invoice", "44 cases gave the same result with A and B", "Show all 50"]) {
+      assert.ok(t.includes(s), s);
+    }
+    assert.ok(t.indexOf("Got worse") < t.indexOf("Got better"));
+  });
+
   test("ApprovalCard eyebrow: Needs you, the agent and finishedAt as given", () => {
     assert.ok(text(render()).includes("Needs you Collections agent · eval finished 10:41"));
     const run = { ...SAMPLE.SAMPLE_EVAL_RUN };

@@ -139,7 +139,7 @@ export function EvalCompareScreen({
   const regressed = regressions(cases);
   const unreviewed = unreviewedRegressions(cases);
   const disagree = regressed.length + improvements(cases).length;
-  const view = viewProp ?? innerView ?? (!running && unreviewed.length > 0 ? "regressions" : "all");
+  const view = viewProp ?? innerView ?? (!running && unreviewed.length > 0 ? "regressions" : "changed");
   const isEmpty = empty || run.cases.length === 0;
   const blocked = loading || Boolean(error) || isEmpty;
 
