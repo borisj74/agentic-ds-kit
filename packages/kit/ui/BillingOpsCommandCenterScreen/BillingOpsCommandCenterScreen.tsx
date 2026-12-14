@@ -393,8 +393,7 @@ export function BillingOpsCommandCenterScreen({
       sparklineTone: "trend",
       sparklineMarker: true,
       size: phone ? "sm" : "md",
-      /* On a phone the card is too narrow for the icon, the label and a Badge; the incident Alert says it there. */
-      ...(incident && metric.id === "failed" && !phone ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
+      ...(incident && metric.id === "failed" ? { badge: "Run failed", badgeTone: "danger" as const } : {}),
     };
   };
 

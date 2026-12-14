@@ -117,4 +117,21 @@ describe("Scorecard frame", () => {
     assert.match(css, /\n\.value \{[^}]*--type-size-ui-xl/);
     assert.match(css, /\.lg \.value \{[^}]*--type-size-heading-4/);
   });
+
+  test("narrow header: the badge wraps to its own line instead of covering the label", () => {
+    const header = css.match(/\n\.header \{[^}]*\}/)[0];
+    assert.match(header, /flex-wrap: wrap/);
+    assert.match(header, /align-items: center/);
+    const label = css.match(/\n\.label \{[^}]*\}/)[0];
+    // Zero basis plus the automatic minimum (the longest word): the badge wraps only when that word can't fit.
+    assert.match(label, /flex: 1 1 0/);
+    assert.doesNotMatch(label, /min-width: 0/);
+    // break-word keeps the longest word as the minimum (anywhere would shrink it to one letter).
+    assert.match(label, /overflow-wrap: break-word/);
+    // A word wider than the card stays inside it.
+    assert.match(label, /max-width: 100%/);
+    const slot = css.match(/\n\.badgeSlot \{[^}]*\}/)[0];
+    assert.match(slot, /flex-shrink: 0/);
+    assert.match(slot, /margin-inline-start: auto/);
+  });
 });

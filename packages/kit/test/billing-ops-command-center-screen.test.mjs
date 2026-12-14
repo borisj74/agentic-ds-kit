@@ -8,6 +8,7 @@
  * react-dom/server.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import { before, describe, test } from "node:test";
 
@@ -196,5 +197,11 @@ describe("BillingOpsCommandCenterScreen", () => {
     assert.ok(out.includes("REQ-7F3A"));
     assert.ok(!out.includes("need a person"));
     assert.match(out, /<h1[^>]*>Billing operations<\/h1>/);
+  });
+
+  test("incident: the Run failed Badge is not dropped on phones (Scorecard wraps it)", () => {
+    const src = readFileSync(new URL("../ui/BillingOpsCommandCenterScreen/BillingOpsCommandCenterScreen.tsx", import.meta.url), "utf8");
+    assert.match(src, /incident && metric\.id === "failed" \? \{ badge: "Run failed"/);
+    assert.doesNotMatch(src, /metric\.id === "failed" && !phone/);
   });
 });

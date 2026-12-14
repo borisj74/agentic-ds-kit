@@ -131,8 +131,7 @@ export function AgentSpend(props: AgentSpendProps) {
       label: compact ? "Forecast" : `Forecast to ${endLabel}`,
       icon: "TrendingUp",
       value: money(forecast.amount),
-      // Compact cards are too narrow for label and badge; the Worse delta still says it.
-      badge: isOver && !compact ? "Over budget" : undefined,
+      badge: isOver ? "Over budget" : undefined,
       badgeTone: "danger",
       delta: isOver ? `+${money(over)}` : undefined,
       trend: isOver ? "up" : "neutral",

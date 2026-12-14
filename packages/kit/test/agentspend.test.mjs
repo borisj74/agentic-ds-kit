@@ -164,4 +164,10 @@ describe("AgentSpend render", () => {
     const css = readFileSync(new URL("../ui/AgentSpend/AgentSpend.module.css", import.meta.url), "utf8");
     assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
   });
+
+  test("the Over budget Badge is not dropped on compact cards (Scorecard wraps it)", () => {
+    const src = readFileSync(new URL("../ui/AgentSpend/AgentSpend.tsx", import.meta.url), "utf8");
+    assert.match(src, /badge: isOver \? "Over budget" : undefined/);
+    assert.doesNotMatch(src, /isOver && !compact/);
+  });
 });
