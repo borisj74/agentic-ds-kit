@@ -1198,16 +1198,17 @@ export function WorkflowBuilderScreen({
         {agent || !readOnly ? (
           <div className={cx(styles.inspectorFoot, !agent && styles.inspectorFootEnd)}>
             {agent ? (
-              <Button
-                appearance="ghost"
-                mode="primary"
-                size={controlSize}
-                iconEnd={ArrowUpRight}
-                className={styles.inlineLink}
-                onClick={() => go("agent-permissions", { agentId: step.kind })}
-              >
-                Agent permissions
-              </Button>
+              <span className={styles.inlineLink}>
+                <Button
+                  appearance="ghost"
+                  mode="primary"
+                  size={controlSize}
+                  iconEnd={ArrowUpRight}
+                  onClick={() => go("agent-permissions", { agentId: step.kind })}
+                >
+                  Agent permissions
+                </Button>
+              </span>
             ) : null}
             {readOnly ? null : (
               <Button appearance="outline" mode="danger" size={controlSize} iconStart={Trash2} onClick={() => setPendingDelete(step)}>
@@ -1266,16 +1267,11 @@ export function WorkflowBuilderScreen({
           onSelectStep={pickRunStep}
         />
         {testRun?.runId ? (
-          <Button
-            appearance="ghost"
-            mode="neutral"
-            size="sm"
-            iconEnd={ArrowUpRight}
-            className={styles.inlineLink}
-            onClick={() => go("run", { runId: testRun.runId })}
-          >
-            Open in Run / Handoffs
-          </Button>
+          <span className={styles.inlineLink}>
+            <Button appearance="ghost" mode="neutral" size="sm" iconEnd={ArrowUpRight} onClick={() => go("run", { runId: testRun.runId })}>
+              Open in Run / Handoffs
+            </Button>
+          </span>
         ) : null}
       </div>
     );

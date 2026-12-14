@@ -194,7 +194,7 @@ export function EvalCompareScreen({
       {subtitleParts.join(" · ")}
       {" · "}
       <BlurCrossfade contentKey={`${running ? "running" : "rest"}|${runWord}`}>
-        {running ? <ShimmerText className={styles.liveWord}>{runWord}</ShimmerText> : runWord}
+        {running ? <ShimmerText size="sm">{runWord}</ShimmerText> : runWord}
       </BlurCrossfade>
     </>
   );

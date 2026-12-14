@@ -788,8 +788,10 @@
   border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
-/* Link-style ghost Buttons sit flush with the column edge. */
+/* Link-style ghost Buttons sit flush with the column edge. The slot is the flex item; inline-flex,
+   so the Button inside adds no line box. */
 .inlineLink {
+  display: inline-flex;
   align-self: flex-start;
   margin-inline-start: calc(var(--space-inset-sm) * -1);
 }

@@ -32,8 +32,11 @@
   min-width: 0;
 }
 
+/* Screen-owned slots around kit pieces in the filter row: the slot takes the flex sizing, the kit
+   piece fills it. The status slot keeps the SegmentedControl's own max-width, so it still wraps. */
 .status {
   flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .search {
@@ -69,7 +72,8 @@
 }
 
 /* Table cells take --layout-metrics-min (12rem) as their least width; eight columns of that overflow
-   the page at 1440. Narrower here, so every column fits beside the nav; cells still grow to fit. */
+   the page at 1440. Narrower here, so every column fits beside the nav; cells still grow to fit.
+   Set on the screen's slot around Table; the custom property inherits into the cells. */
 .table {
   --layout-metrics-min: calc(var(--space-12) + var(--space-2));
   min-width: 0;
@@ -85,13 +89,17 @@
   min-width: 0;
 }
 
-/* The name leads its row: 14px label weight in full ink, not the muted ghost text. */
-.agentName {
+/* The name's slot: the ghost Button's text sits flush with the job under it. inline-flex, so the
+   Button adds no line box of its own. */
+.agentNameSlot {
+  display: inline-flex;
   margin-inline-start: calc(var(--space-inset-sm) * -1);
 }
 
-/* Beats the ghost neutral muted ink (two classes) without depending on stylesheet order. */
-.agent > .agentName:not(:disabled) {
+/* The name leads its row: 14px label weight in full ink, not the muted ghost text. Button has no
+   public prop for that; this is the one allowlisted className in test/screen-classname.test.mjs.
+   Beats the ghost neutral muted ink (two classes) without depending on stylesheet order. */
+.agentNameSlot > .agentName:not(:disabled) {
   color: var(--text-fg);
 }
 

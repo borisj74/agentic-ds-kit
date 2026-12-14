@@ -259,40 +259,41 @@ export function PlanReviewScreen({
             {`${edits}. Approve plan saves the plan with your changes.`}
           </Alert>
         ) : null}
-        <PlanReview
-          className={styles.review}
-          title={question}
-          showHeading={false}
-          planTitle={plan.planTitle}
-          agent={plan.agent}
-          target={plan.target}
-          steps={working}
-          onStepsChange={changeSteps}
-          reorderable
-          changes={changes}
-          changesPeriod={plan.changesPeriod ?? "Expected after the run"}
-          defaultAutonomy={plan.autonomy ?? "risk"}
-          autonomyOptions={plan.autonomyOptions}
-          onAutonomyChange={onAutonomyChange}
-          decisionPlacement="page"
-          decision={decision}
-          decisionNote={decisionNote}
-          onApprove={(approval) => {
-            setLocalDecision("approved");
-            setLocalNote(`by you · ${stamp()}`);
-            onApprove?.(approval);
-          }}
-          onRequestChanges={(note) => {
-            setLocalDecision("changes-requested");
-            setLocalNote(`Sent to ${plan.agent} · ${stamp()} · “${note}”`);
-            onRequestChanges?.(note);
-          }}
-          onReject={() => {
-            setLocalDecision("rejected");
-            setLocalNote(`by you · ${stamp()}`);
-            onReject?.();
-          }}
-        />
+        <div className={styles.review}>
+          <PlanReview
+            title={question}
+            showHeading={false}
+            planTitle={plan.planTitle}
+            agent={plan.agent}
+            target={plan.target}
+            steps={working}
+            onStepsChange={changeSteps}
+            reorderable
+            changes={changes}
+            changesPeriod={plan.changesPeriod ?? "Expected after the run"}
+            defaultAutonomy={plan.autonomy ?? "risk"}
+            autonomyOptions={plan.autonomyOptions}
+            onAutonomyChange={onAutonomyChange}
+            decisionPlacement="page"
+            decision={decision}
+            decisionNote={decisionNote}
+            onApprove={(approval) => {
+              setLocalDecision("approved");
+              setLocalNote(`by you · ${stamp()}`);
+              onApprove?.(approval);
+            }}
+            onRequestChanges={(note) => {
+              setLocalDecision("changes-requested");
+              setLocalNote(`Sent to ${plan.agent} · ${stamp()} · “${note}”`);
+              onRequestChanges?.(note);
+            }}
+            onReject={() => {
+              setLocalDecision("rejected");
+              setLocalNote(`by you · ${stamp()}`);
+              onReject?.();
+            }}
+          />
+        </div>
       </>
     );
   }

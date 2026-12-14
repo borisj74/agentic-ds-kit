@@ -637,7 +637,9 @@ export function CustomerDetailScreen({
         onAction={(id, actionId) => act(actionId as CustomerDetailAction, id)}
       />
     ) : (
-      <Table className={styles.table} columns={invoiceColumns} rows={invoiceRows} rowActions={invoiceActions} caption={invoiceCaption} />
+      <div className={styles.table}>
+        <Table columns={invoiceColumns} rows={invoiceRows} rowActions={invoiceActions} caption={invoiceCaption} />
+      </div>
     )
   ) : (
     <Empty kind="no-data" size="md" outlined title="No invoices yet" description="Invoices show here once you bill this customer." />
@@ -852,27 +854,28 @@ export function CustomerDetailScreen({
       <>
         {pastDueAlert}
         {summary}
-        <Tabs
-          className={styles.tabs}
-          ariaLabel={`${customer.name} sections`}
-          size="md"
-          overflow="scroll"
-          value={tab}
-          onChange={(id) => changeTab(id as CustomerDetailTab)}
-          items={TABS.map((item) => ({
-            id: item.id,
-            label: item.label,
-            count: item.id === "invoices" ? invoices.length : undefined,
-            /* The tab list runs the full width; under it the panel sits beside the rail, which only the
-               open panel renders, so hidden panels never hold a second Account aside. */
-            content: (
-              <div className={cx("layout-split--primary", styles.split)}>
-                <div className={styles.panel}>{panels[item.id]}</div>
-                {item.id === tab ? rail : null}
-              </div>
-            ),
-          }))}
-        />
+        <div className={styles.tabs}>
+          <Tabs
+            ariaLabel={`${customer.name} sections`}
+            size="md"
+            overflow="scroll"
+            value={tab}
+            onChange={(id) => changeTab(id as CustomerDetailTab)}
+            items={TABS.map((item) => ({
+              id: item.id,
+              label: item.label,
+              count: item.id === "invoices" ? invoices.length : undefined,
+              /* The tab list runs the full width; under it the panel sits beside the rail, which only the
+                 open panel renders, so hidden panels never hold a second Account aside. */
+              content: (
+                <div className={cx("layout-split--primary", styles.split)}>
+                  <div className={styles.panel}>{panels[item.id]}</div>
+                  {item.id === tab ? rail : null}
+                </div>
+              ),
+            }))}
+          />
+        </div>
       </>
     );
   }

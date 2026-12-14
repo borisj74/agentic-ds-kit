@@ -403,35 +403,36 @@ export function ReviewQueueScreen({
   /* ---------- Document ---------- */
 
   const preview = (entry: ReviewQueueItem) => (
-    <DocumentPreview
-      className={styles.preview}
-      title={`Document: ${entry.document.fileName}`}
-      fileName={entry.document.fileName}
-      pageCount={entry.document.pageCount}
-      src={entry.document.src}
-      alt={entry.document.alt}
-      onDownload={() => {
-        if (entry.document.src) window.open(entry.document.src, "_blank", "noopener");
-      }}
-      activeId={activeField}
-      onRegionSelect={pickRegion}
-      regions={entry.fields
-        .filter((field) => field.region)
-        .map((field) => {
-          // The field with the open issue is the warning; other unedited low ones a softer tint.
-          const issue = isBlocked(entry) && entry.issue?.fieldId === field.id;
-          const low = field.confidence < LOW && !isEdited(entry, field);
-          return {
-            id: field.id,
-            label: `Show ${field.label} in fields, ${issue ? `issue: ${entry.issue!.title}, ` : ""}${confidenceWord(field.confidence)}`,
-            box: field.region!,
-            page: field.region!.page,
-            tone: issue ? ("issue" as const) : low ? ("low" as const) : ("default" as const),
-          };
-        })}
-    >
-      {entry.document.src ? null : (entry.document.page ?? fallbackPage(entry))}
-    </DocumentPreview>
+    <div className={styles.previewSlot}>
+      <DocumentPreview
+        title={`Document: ${entry.document.fileName}`}
+        fileName={entry.document.fileName}
+        pageCount={entry.document.pageCount}
+        src={entry.document.src}
+        alt={entry.document.alt}
+        onDownload={() => {
+          if (entry.document.src) window.open(entry.document.src, "_blank", "noopener");
+        }}
+        activeId={activeField}
+        onRegionSelect={pickRegion}
+        regions={entry.fields
+          .filter((field) => field.region)
+          .map((field) => {
+            // The field with the open issue is the warning; other unedited low ones a softer tint.
+            const issue = isBlocked(entry) && entry.issue?.fieldId === field.id;
+            const low = field.confidence < LOW && !isEdited(entry, field);
+            return {
+              id: field.id,
+              label: `Show ${field.label} in fields, ${issue ? `issue: ${entry.issue!.title}, ` : ""}${confidenceWord(field.confidence)}`,
+              box: field.region!,
+              page: field.region!.page,
+              tone: issue ? ("issue" as const) : low ? ("low" as const) : ("default" as const),
+            };
+          })}
+      >
+        {entry.document.src ? null : (entry.document.page ?? fallbackPage(entry))}
+      </DocumentPreview>
+    </div>
   );
 
   /** No image and no page: draw each value at its region on a plain page. The fields carry the text. */
@@ -494,9 +495,11 @@ export function ReviewQueueScreen({
               <h2 id={`${uid}-${entry.id}-title`} className={styles.title}>
                 {entry.title}
               </h2>
-              <Badge size="sm" tone={DUE_TONE[entry.due]} icon={Clock} className={styles.due}>
-                {entry.timeLeft}
-              </Badge>
+              <span className={styles.due}>
+                <Badge size="sm" tone={DUE_TONE[entry.due]} icon={Clock}>
+                  {entry.timeLeft}
+                </Badge>
+              </span>
             </div>
             <span id={subjectId} className={styles.srOnly}>
               {entry.title}
@@ -588,9 +591,11 @@ export function ReviewQueueScreen({
                           />
                         </Field>
                         {flagged ? (
-                          <Badge size="sm" tone="warning" icon={TriangleAlert} className={styles.confidence} aria-hidden="true">
-                            Low confidence
-                          </Badge>
+                          <span className={styles.confidence}>
+                            <Badge size="sm" tone="warning" icon={TriangleAlert} aria-hidden="true">
+                              Low confidence
+                            </Badge>
+                          </span>
                         ) : null}
                       </div>
                     );
@@ -665,36 +670,37 @@ export function ReviewQueueScreen({
                 )
               }
             >
-              <Command
-                className={styles.picker}
-                label="Find a person"
-                placeholder="Search people"
-                empty="No one matches."
-                onSelect={reassign}
-                groups={[
-                  {
-                    items: [{ id: "auto", label: "Auto-assign", icon: Shuffle, description: "The least busy available person" }],
-                  },
-                  {
-                    heading: "Team",
-                    items: people.map((person) => ({
-                      id: person.id,
-                      label: person.name,
-                      icon: (
-                        <Avatar
-                          name={person.name}
-                          src={person.src}
-                          initials={person.initials}
-                          size="xs"
-                          presence={person.availability}
-                        />
-                      ),
-                      description: `${person.open} open · ${AVAILABILITY[person.availability]}`,
-                      keywords: [AVAILABILITY[person.availability]],
-                    })),
-                  },
-                ]}
-              />
+              <div className={styles.picker}>
+                <Command
+                  label="Find a person"
+                  placeholder="Search people"
+                  empty="No one matches."
+                  onSelect={reassign}
+                  groups={[
+                    {
+                      items: [{ id: "auto", label: "Auto-assign", icon: Shuffle, description: "The least busy available person" }],
+                    },
+                    {
+                      heading: "Team",
+                      items: people.map((person) => ({
+                        id: person.id,
+                        label: person.name,
+                        icon: (
+                          <Avatar
+                            name={person.name}
+                            src={person.src}
+                            initials={person.initials}
+                            size="xs"
+                            presence={person.availability}
+                          />
+                        ),
+                        description: `${person.open} open · ${AVAILABILITY[person.availability]}`,
+                        keywords: [AVAILABILITY[person.availability]],
+                      })),
+                    },
+                  ]}
+                />
+              </div>
             </Popover>
           </div>
           <div className={styles.footerEnd}>
@@ -787,16 +793,11 @@ export function ReviewQueueScreen({
               ) : null}
               {/* Key hints only where there is likely a keyboard: not on narrow or touch screens. */}
               {oneColumn ? null : (
-                <Button
-                  size="sm"
-                  appearance="outline"
-                  mode="neutral"
-                  iconStart={Keyboard}
-                  className={styles.keyHints}
-                  onClick={() => setShortcutsOpen(true)}
-                >
-                  Shortcuts
-                </Button>
+                <span className={styles.keyHints}>
+                  <Button size="sm" appearance="outline" mode="neutral" iconStart={Keyboard} onClick={() => setShortcutsOpen(true)}>
+                    Shortcuts
+                  </Button>
+                </span>
               )}
               {!loading && !clear && highConfidence.length > 0 ? (
                 <Button size="sm" appearance="outline" mode="neutral" iconStart={CheckCheck} onClick={() => setConfirm("bulk")}>
