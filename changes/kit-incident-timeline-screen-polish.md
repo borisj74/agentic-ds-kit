@@ -2,6 +2,9 @@
 
 - **IncidentTimelineScreen says where the incident stands.** The header line reads SEV-1, status, "Open 44m · started 02:14", owner, and the start time no longer repeats under the Timeline title. The impact strip is one divided row (two by two on a phone) whose hints no longer repeat their own number. The Timeline Card reads "10 events, newest first" and has an actor filter (All, Agent, People, System, with counts) above the feed; the phase markers always stay. The Affected tab shows its customer count, groups rows by status with the status said once in the group header, and ends with how many more customers there are. An event's detail shows Who, When with the time since the incident started (+24m), and Phase in the status words. The screen no longer passes className to kit components.
 - **IncidentTimelineScreen opens events in place.** An event's chevron opens who, when, phase, the tool call, logs and payload in a row under it on the timeline, one at a time, instead of a Drawer. The proposal row opens in place with an outline Review proposal that opens the ApprovalCard in the Drawer.
+- **IncidentTimelineScreen matches its Paper details.** The Timeline title is an 18px Section title with the actor filter at the right of its row. Each Affected status group starts with a header row: the status as a Badge, "Largest N of M", and an Amount label. Above the groups, a bar shows the not-sent share, then the status counts. A paused Recovered cell says "run paused" once. An opened event shows Who ("Payments agent, on its own"), When and Phase in columns.
+- **Tabs shows a tab's count in full.** A count of 386 reads 386, not 99+.
+- **Section actions may hold one SegmentedControl** that filters the section body, as well as kit Buttons.
 
 ### Added
 
