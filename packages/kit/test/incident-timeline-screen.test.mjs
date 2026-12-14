@@ -223,7 +223,7 @@ describe("IncidentTimelineScreen", () => {
       const region = document.getElementById(cause.getAttribute("aria-controls"));
       assert.ok(region, "aria-controls points at the open row");
       const detail = region.textContent;
-      for (const part of ["Who", "Payments agent", "When", "02:38 · +24m", "Phase", "Investigating", "match_errors_to_credentials", "Logs · 3 of 1,204"]) assert.ok(detail.includes(part), part);
+      for (const part of ["Who", "Payments agent", "When", "02:38 · +24m", "Phase", "Investigating", "match_errors_to_credentials", "Read 1,204 processor responses", "Logs · 3 of 1,204"]) assert.ok(detail.includes(part), part);
       assert.ok(!detail.includes("Payload"), "no payload on this event");
       assert.deepEqual(opened, ["event:e-cause"]);
 

@@ -503,6 +503,7 @@ export function IncidentTimelineScreen({
             result={detail.toolCall.result}
             error={detail.toolCall.error}
             attempt={detail.toolCall.attempt}
+            defaultExpanded
           />
         ) : null}
         {detail?.logs ? <CodeSnippet title={logsTitle(detail.logs, detail.logsTotal)} language="text" code={detail.logs} wrap /> : null}
