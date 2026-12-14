@@ -71,29 +71,11 @@
   min-width: 0;
 }
 
-/* Inside the Card: the actor filter, then the feed. */
-.timelineBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-md);
-  min-width: 0;
-}
-
-.filter {
-  display: flex;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.filterStart {
-  justify-content: flex-start;
-}
-
-/* Affected: the status counts, the list grouped by status, then how many more. */
+/* Affected: the status counts, a list per status, then how many more. */
 .affected {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
 }
 

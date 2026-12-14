@@ -39,6 +39,7 @@ import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
 import { Progress } from "../Progress";
 import { Scoreboard } from "../Scoreboard";
+import { Section } from "../Section";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { Tabs } from "../Tabs";
@@ -573,12 +574,16 @@ export function IncidentTimelineScreen({
     if (opened && next !== "all" && opened.actor.kind !== next) setOpenEventId(null);
   }
 
+  /* A titleless Card frames a Section: the section title (18/24) and the actor filter share the header row. */
   const timeline = (
     <div className={styles.timeline}>
-      <Card title="Timeline" headingLevel={2} description={`${plural(events.length, "event")}, newest first`} size={phone ? "sm" : "md"}>
-        {events.length ? (
-          <div className={styles.timelineBody}>
-            <div className={cx(styles.filter, phone && styles.filterStart)}>
+      <Card size={phone ? "sm" : "md"}>
+        <Section
+          title="Timeline"
+          headingLevel={2}
+          description={`${plural(events.length, "event")}, newest first`}
+          actions={
+            events.length ? (
               <SegmentedControl
                 ariaLabel="Show events from"
                 size="sm"
@@ -586,7 +591,10 @@ export function IncidentTimelineScreen({
                 onChange={pickActor}
                 items={ACTOR_FILTER.map((option) => ({ value: option.value, label: `${option.label} ${actorCount(option.value)}` }))}
               />
-            </div>
+            ) : undefined
+          }
+        >
+          {events.length ? (
             <ActivityFeed
               variant="agent"
               title="Incident timeline"
@@ -595,10 +603,10 @@ export function IncidentTimelineScreen({
               onOpen={toggleEvent}
               expanded={openEventItem ? { id: openEventItem.id, content: eventDetail(openEventItem) } : null}
             />
-          </div>
-        ) : (
-          <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
-        )}
+          ) : (
+            <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
+          )}
+        </Section>
       </Card>
     </div>
   );

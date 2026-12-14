@@ -106,6 +106,10 @@ describe("IncidentTimelineScreen", () => {
     assert.equal(opens, SAMPLE.SAMPLE_INCIDENT.events.length);
     assert.ok(plain.includes("10 events, newest first"), "card description counts the events");
     assert.ok(!plain.includes("events · newest first"), "no eyebrow");
+    const header = out.match(/<header[^>]*>((?:(?!<\/header>)[\s\S])*Timeline(?:(?!<\/header>)[\s\S])*)<\/header>/);
+    assert.ok(header, "the Timeline title sits in a Section header");
+    assert.match(header[1], /<h2[^>]*>Timeline<\/h2>/, "Section title, h2");
+    assert.ok(header[1].includes('aria-label="Show events from"'), "the actor filter is the Section's action, on the title row");
     assert.ok(plain.includes("The processor rejected the key ending 7Q2 on the first charge"), "first reason doesn't repeat the strip");
   });
 
