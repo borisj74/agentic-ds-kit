@@ -128,6 +128,17 @@ describe("Button loading", () => {
     }
   });
 
+  test("loading sets aria-busy and keeps the label as the accessible name at every size", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const html = render(h(Button, { size, loading: true }, "Load more"));
+      assert.match(html, /^<button[^>]*aria-busy="true"/, size);
+      // No aria-label: the name comes from the visible label; the spinner is hidden from assistive tech.
+      assert.doesNotMatch(html.match(/^<button[^>]*>/)[0], /aria-label=/, size);
+      assert.match(html, /<span>Load more<\/span>/, size);
+      assert.match(html, /<svg[^>]*lucide-loader-circle[^>]*aria-hidden="true"/, size);
+    }
+  });
+
   test("the spinner takes the leading icon's place", () => {
     const html = render(h(Button, { loading: true, iconStart: "Download" }, "Export"));
     assert.match(html, /lucide-loader-circle/);
