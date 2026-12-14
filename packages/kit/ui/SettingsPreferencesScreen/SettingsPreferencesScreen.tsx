@@ -3,17 +3,16 @@
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Bell, Brain, Menu, MessageCircle, CreditCard, Plug, Settings, Shield, SlidersHorizontal } from "lucide-react";
 import { Button } from "../Button";
-import { Card } from "../Card";
 import { Divider } from "../Divider";
 import { Drawer } from "../Drawer";
 import { Empty } from "../Empty";
 import { Field } from "../Field";
-import { FieldSet } from "../FieldSet";
 import { IconButton } from "../IconButton";
 import { MemoryPanel } from "../MemoryPanel";
 import { ModelPicker } from "../ModelPicker";
 import { PageHeader } from "../PageHeader";
 import { SaveBar } from "../SaveBar";
+import { Section } from "../Section";
 import { SegmentedControl } from "../SegmentedControl";
 import { Select } from "../Select";
 import { AppNav } from "../shared/appNav";
@@ -91,6 +90,8 @@ const LABELS = {
   style: "Response style",
 } as const;
 
+const MEMORY_TITLE = "What the assistant remembers";
+
 function savedOf(source: SettingsPreferencesScreenProps["preferences"]): SavedPreferences {
   const { model, language, appearance, tools, instructions } = source ?? SAMPLE_PREFERENCES;
   return { model, language, appearance, tools: [...tools], instructions: { ...instructions } };
@@ -125,15 +126,17 @@ function ControlSkeleton({ first = false, tall = false }: { first?: boolean; tal
 
 /**
  * Screen: one person's chat preferences as a whole page. A settings SideNav (in a Drawer below
- * --grid-breakpoint-md), a PageHeader, the FieldSets (default model with Auto, language,
- * appearance, chat tools, custom instructions), a Memory card, and a SaveBar. Renders its own
- * `<main>`; loading and empty are built in.
+ * --grid-breakpoint-md), then one centred column: a PageHeader and four Sections split by hairlines
+ * (Chats with default model, language and appearance; Chat tools; Custom instructions with its Switch
+ * in the heading; what the assistant remembers), and a SaveBar at the foot. Renders its own `<main>`;
+ * loading and empty are built in.
  */
 export function SettingsPreferencesScreen({
   preferences,
   onSave,
   onNavigate,
   onForgetMemory,
+  savedAt,
   workspace = SAMPLE_WORKSPACE,
   user = SAMPLE_USER,
   loading = false,
@@ -223,17 +226,18 @@ export function SettingsPreferencesScreen({
   const sizeAware = { size } as const;
 
   let general: ReactNode;
-  let appearance: ReactNode;
   let tools: ReactNode;
   let instructions: ReactNode;
   if (loading) {
     general = (
       <div className={styles.stack}>
-        <ControlSkeleton first />
+        <div className="layout-split">
+          <ControlSkeleton first />
+          <ControlSkeleton />
+        </div>
         <ControlSkeleton />
       </div>
     );
-    appearance = <ControlSkeleton />;
     tools = (
       <div className={styles.tiles}>
         {options.tools.map((tool) => (
@@ -243,7 +247,6 @@ export function SettingsPreferencesScreen({
     );
     instructions = (
       <div className={styles.stack}>
-        <ControlSkeleton />
         <ControlSkeleton tall />
         <ControlSkeleton tall />
       </div>
@@ -251,32 +254,37 @@ export function SettingsPreferencesScreen({
   } else {
     general = (
       <div className={styles.stack}>
-        <ModelPicker
-          label={LABELS.model}
-          size="md"
-          models={options.models}
-          value={draft.model}
-          onValueChange={(model) => update({ model })}
-        />
-        <Field label={LABELS.language} htmlFor={id("language")} changed={draft.language !== saved.language}>
-          <Select
-            id={id("language")}
-            {...sizeAware}
-            searchable
-            options={options.languages}
-            value={draft.language}
-            onChange={(value) => update({ language: String(value) })}
+        {/* Two equal columns; one column once the content is under 38rem (layout-split). */}
+        <div className="layout-split">
+          <ModelPicker
+            label={LABELS.model}
+            size="md"
+            models={options.models}
+            value={draft.model}
+            onValueChange={(model) => update({ model })}
+          />
+          <Field label={LABELS.language} htmlFor={id("language")} changed={draft.language !== saved.language}>
+            <Select
+              id={id("language")}
+              {...sizeAware}
+              searchable
+              options={options.languages}
+              value={draft.language}
+              onChange={(value) => update({ language: String(value) })}
+            />
+          </Field>
+        </div>
+        {/* The radiogroup is named by its own ariaLabel; the Field gives it the visible label. */}
+        <Field label={LABELS.appearance} htmlFor={id("appearance")}>
+          <SegmentedControl
+            id={id("appearance")}
+            ariaLabel={LABELS.appearance}
+            items={APPEARANCE_ITEMS}
+            value={draft.appearance}
+            onChange={(value) => update({ appearance: value as PreferencesAppearance })}
           />
         </Field>
       </div>
-    );
-    appearance = (
-      <SegmentedControl
-        ariaLabel={LABELS.appearance}
-        items={APPEARANCE_ITEMS}
-        value={draft.appearance}
-        onChange={(value) => update({ appearance: value as PreferencesAppearance })}
-      />
     );
     tools = (
       <TileGroup
@@ -289,15 +297,9 @@ export function SettingsPreferencesScreen({
     );
     instructions = (
       <div className={styles.stack}>
-        <Switch
-          label="Use custom instructions"
-          checked={draft.instructions.enabled}
-          onChange={(enabled) => setInstructions({ enabled })}
-        />
         <Field
           label={LABELS.aboutYou}
           htmlFor={id("about")}
-          hint="What the assistant should know about you"
           changed={draft.instructions.aboutYou !== saved.instructions.aboutYou}
         >
           <Textarea
@@ -312,7 +314,6 @@ export function SettingsPreferencesScreen({
         <Field
           label={LABELS.style}
           htmlFor={id("style")}
-          hint="How replies should read: length, tone, format"
           changed={draft.instructions.style !== saved.instructions.style}
         >
           <Textarea
@@ -328,87 +329,117 @@ export function SettingsPreferencesScreen({
     );
   }
 
-  const memory = (
-    <Card title="Memory" description="Facts the assistant saved from your chats. Forget any of them.">
-      {!loading && noMemories ? (
-        <Empty
-          kind="first-use"
-          icon={Brain}
-          title="No memories yet"
-          description="As you chat, the assistant saves useful facts about you here."
-          actions={
-            <Button size="sm" appearance="outline" mode="neutral" iconStart={MessageCircle} onClick={() => go("chat")}>
-              Start a chat
-            </Button>
-          }
-        />
-      ) : (
-        <MemoryPanel
-          label="Saved memories"
-          items={memories}
-          loading={loading}
-          onDelete={forget}
-          privacyNote="Only you can see these. Forgetting one removes it from future chats."
-        />
-      )}
-    </Card>
+  /* The Custom instructions Switch sits at the right of its Section heading, after its state word.
+     The word is aria-hidden: the switch itself says on or off. */
+  const instructionsToggle = loading ? undefined : (
+    <span className={styles.toggle}>
+      <span className={styles.toggleState} aria-hidden="true">
+        {draft.instructions.enabled ? "On" : "Off"}
+      </span>
+      <Switch
+        ariaLabel={LABELS.enabled}
+        checked={draft.instructions.enabled}
+        onChange={(enabled) => setInstructions({ enabled })}
+      />
+    </span>
+  );
+
+  const memory =
+    !loading && noMemories ? (
+      <Empty
+        kind="first-use"
+        icon={Brain}
+        title="No memories yet"
+        description="As you chat, the assistant saves useful facts about you here."
+        actions={
+          <Button size="sm" appearance="outline" mode="neutral" iconStart={MessageCircle} onClick={() => go("chat")}>
+            Start a chat
+          </Button>
+        }
+      />
+    ) : (
+      <MemoryPanel
+        variant="bare"
+        label="Saved memories"
+        items={memories}
+        loading={loading}
+        onDelete={forget}
+        privacyNote="Only you can see these; forgetting one takes it out of future chats."
+      />
+    );
+
+  /* A hairline between Sections: Section sm leaves 32 above it, this wrapper 32 below it. */
+  const rule = (
+    <div className={styles.rule}>
+      <Divider />
+    </div>
   );
 
   const page = (
     <main
-      className={cx("layout-canvas layout-canvas--sticky-header", styles.page)}
+      className={cx("layout-canvas layout-canvas--sticky-header", styles.page, small && styles.compact)}
       aria-label="Settings: Preferences"
       aria-busy={loading || undefined}
     >
-      <div className="layout-header">
-        <PageHeader
-          title="Preferences"
-          subtitle="Personal setting · only changes it for you"
-          actions={
-            narrow ? (
-              <IconButton
-                icon={Menu}
-                ariaLabel="Settings sections"
-                appearance="ghost"
-                mode="neutral"
-                aria-expanded={navOpen}
-                onClick={() => setNavOpen(true)}
-              />
-            ) : undefined
-          }
-        />
+      <div className={cx("layout-header", styles.header)}>
+        {/* The same 40rem column as the sheet, so the title lines up with the sections. */}
+        <div className={cx("layout-container-sm", styles.column)}>
+          <PageHeader
+            title="Preferences"
+            subtitle="Only changes things for you, in new chats."
+            actions={
+              narrow ? (
+                <IconButton
+                  icon={Menu}
+                  size="sm"
+                  ariaLabel="Settings sections"
+                  appearance="ghost"
+                  mode="neutral"
+                  aria-expanded={navOpen}
+                  onClick={() => setNavOpen(true)}
+                />
+              ) : undefined
+            }
+          />
+        </div>
       </div>
       <div className={cx("layout-content", styles.body)}>
-        {/* The inset shell already frames the page: the sections sit on it, with no Card around the form. */}
-        <form className={styles.form} onSubmit={submit} noValidate aria-label="Preferences">
-          <div className={styles.sections}>
-            <FieldSet legend="Chats" description="Your defaults for new chats. Auto picks a model for each message." layout="side">
+        {/* One calm column on the inset panel: Sections split by hairlines, no Cards. */}
+        <div className={cx("layout-container-sm", styles.sheet)}>
+          <form className={styles.form} onSubmit={submit} noValidate aria-label="Preferences">
+            <Section size="sm" title="Chats" description="Auto picks a model for each message. Pick one to always use it.">
               {general}
-            </FieldSet>
-            <Divider />
-            <FieldSet legend={LABELS.appearance} description="Light, dark, or follow your system." layout="side">
-              {appearance}
-            </FieldSet>
-            <Divider />
-            <FieldSet legend={LABELS.tools} description="Tools the assistant may use in new chats." layout="side">
+            </Section>
+            {rule}
+            <Section size="sm" title={LABELS.tools} description="What the assistant may use without asking.">
               {tools}
-            </FieldSet>
-            <Divider />
-            <FieldSet
-              legend={LABELS.enabled}
+            </Section>
+            {rule}
+            <Section
+              size="sm"
+              title={LABELS.enabled}
               description="Tell the assistant about you and how you like replies."
-              layout="side"
+              actions={instructionsToggle}
             >
               {instructions}
-            </FieldSet>
-          </div>
-        </form>
-        {memory}
+            </Section>
+          </form>
+          {rule}
+          <Section
+            size="sm"
+            title={MEMORY_TITLE}
+            count={loading || noMemories ? undefined : memories.length}
+            description="Saved from your chats."
+          >
+            {memory}
+          </Section>
+        </div>
       </div>
       {loading ? null : (
         <SaveBar
           state={failed ? "error" : changes.length ? "dirty" : "saved"}
           changes={changes}
+          savedAt={savedAt}
           message={failed ? "Not saved. Try again." : undefined}
           saving={saving}
           onDiscard={() => {

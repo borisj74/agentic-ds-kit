@@ -8583,9 +8583,9 @@
         "Do not give Section a fill, radius, border, shadow, or box padding — Card owns the framed surface; layout-content owns page inset",
         "Do not use Section as the page title — that is PageHeader",
         "Do not embed one-off metric flex rows — use Scoreboard",
-        "Actions must be kit Buttons or one kit SegmentedControl",
+        "Actions must be kit Buttons, one kit SegmentedControl, or one kit Switch with its state word",
         "Do not compose Accordion or Collapsible for page sections — Section owns collapse",
-        "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 14"
+        "Do not use more than one title size per level: page 24 (PageHeader), section 18 (16 at size sm), card 14"
       ],
       "props": {
         "eyebrow": {
@@ -8601,7 +8601,7 @@
         "title": {
           "type": "string",
           "required": false,
-          "note": "18/24 at heading weight: the middle of three title sizes (page 24, section 18, card 14)."
+          "note": "18/24 at heading weight (16/24 at size sm): the middle of three title sizes (page 24, section 18, card 14)."
         },
         "count": {
           "type": "number",
@@ -8630,7 +8630,7 @@
             "lg"
           ],
           "default": "md",
-          "note": "Controls gap under the heading and between stacked sections via space-section tokens. Does not add box padding."
+          "note": "Controls gap under the heading and between stacked sections via space-section tokens. Does not add box padding. sm: 16/24 title, 16 under the heading, 32 between sections (a sheet of settings groups, a drawer panel). md: 18/24 title, 16 under the heading, 48 between. lg: 18/24 title, wider gaps."
         },
         "divider": {
           "type": "boolean",
@@ -8645,7 +8645,7 @@
         "actions": {
           "type": "slot",
           "required": false,
-          "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows). One primary per view."
+          "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows), or one kit Switch that turns the whole section on or off, with its state word (\"On\" / \"Off\", muted text before it, aria-hidden since the switch says its state) and an ariaLabel that names the section. One primary per view."
         },
         "children": {
           "type": "slot",
@@ -13178,7 +13178,17 @@
         },
         "label": {
           "type": "string",
-          "default": "Memory"
+          "default": "Memory",
+          "note": "Names the panel. In variant \"bare\" it is the aria-label, not a visible heading."
+        },
+        "variant": {
+          "type": "enum",
+          "values": [
+            "panel",
+            "bare"
+          ],
+          "default": "panel",
+          "note": "panel: a framed card with its own heading, count and hover icon actions. bare: no frame, padding, heading, count or row icons, for a page whose Section owns the title and count (Section count); rows sit between border.faint hairlines with 12px block padding, Forget is a visible ghost neutral sm text Button, and the privacy note is a plain caption."
         },
         "query": {
           "type": "string",
@@ -19417,7 +19427,7 @@
     {
       "id": "settings-preferences",
       "group": "screen",
-      "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language, appearance, chat tools, custom instructions), a Memory card with Forget per row, and a SaveBar. Pass preferences and callbacks; loading and empty are built in.",
+      "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), then one centred column (layout-container-sm) with a PageHeader and four Section sm split by hairlines: Chats (default model with Auto and language side by side, then appearance), Chat tools, Custom instructions (its Switch and On/Off word in the Section heading) and what the assistant remembers (a bare MemoryPanel with a visible Forget per row, the count on the Section). A SaveBar sits at the foot of the panel. Pass preferences and callbacks; loading and empty are built in.",
       "useWhen": [
         "a person's own preferences page in a chat or assistant product",
         "you want the whole page done, with loading and empty states, and only need to pass data and callbacks",
@@ -19447,6 +19457,11 @@
           "required": false,
           "note": "(preferences: { model, language, appearance, tools, instructions }) => void | Promise<void>. From the SaveBar's Save changes or Enter in the form. A promise shows the saving state; a rejection shows Not saved and keeps the draft."
         },
+        "savedAt": {
+          "type": "string",
+          "required": false,
+          "note": "When the preferences were last saved, shown as given (e.g. \"10:42\" or \"Nov 14\"); passed to SaveBar, so the saved state reads \"Saved at 10:42\" and dirty and error add \"last saved 10:42\". Update it after each save. Omitted: \"All changes saved\"."
+        },
         "onNavigate": {
           "type": "function",
           "required": false,
@@ -19455,7 +19470,7 @@
         "onForgetMemory": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog; the screen drops the row at once. Not part of Save."
+          "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog (Forget is a visible text Button on each row); the screen drops the row at once. Not part of Save."
         },
         "workspace": {
           "type": "object",
@@ -19470,12 +19485,12 @@
         "loading": {
           "type": "boolean",
           "default": false,
-          "note": "Nav and PageHeader stay; each FieldSet keeps its legend with Skeleton shapes where its controls go; MemoryPanel shows its loading rows; no SaveBar."
+          "note": "Nav and PageHeader stay; each Section keeps its title and description with Skeleton shapes where its controls go (no Switch in the Custom instructions heading); MemoryPanel shows its loading rows; no SaveBar."
         },
         "empty": {
           "type": "boolean",
           "default": false,
-          "note": "No saved memories: the Memory card shows kit Empty (first-use) \"No memories yet\" with Start a chat. Also shown when memories is []."
+          "note": "No saved memories: the memories Section shows kit Empty (first-use) \"No memories yet\" with Start a chat, and no count. Also shown when memories is []."
         },
         "className": {
           "type": "string",

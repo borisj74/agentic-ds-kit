@@ -1765,7 +1765,7 @@
   },
   {
     "id": "settings-preferences",
-    "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language, appearance, chat tools, custom instructions), a Memory card with Forget per row, and a SaveBar. Pass preferences and callbacks; loading and empty are built in.",
+    "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), then one centred column (layout-container-sm) with a PageHeader and four Section sm split by hairlines: Chats (default model with Auto and language side by side, then appearance), Chat tools, Custom instructions (its Switch and On/Off word in the Section heading) and what the assistant remembers (a bare MemoryPanel with a visible Forget per row, the count on the Section). A SaveBar sits at the foot of the panel. Pass preferences and callbacks; loading and empty are built in.",
     "group": "screen",
     "kind": "screen",
     "path": "contracts/screens/settings-preferences.json",

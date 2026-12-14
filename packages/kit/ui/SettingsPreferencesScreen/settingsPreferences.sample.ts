@@ -40,13 +40,13 @@ export const SAMPLE_PREFERENCES: Preferences = {
   tools: ["web-search", "files"],
   instructions: {
     enabled: true,
-    aboutYou: "Product designer on a small team. I work mostly in Figma and React.",
+    aboutYou: "Product designer on a small team. I work mostly in Paper and React.",
     style: "Short answers first, then detail if I ask. Plain words, no emoji.",
   },
   memories: [
-    { id: "m1", content: "Prefers metric units", source: "From a chat · 12 Oct", age: "6w" },
-    { id: "m2", content: "Works in the Europe/Belgrade time zone", source: "From a chat · 3 Nov", age: "3w" },
-    { id: "m3", content: "Team design system is called Nistha", source: "From a chat · 21 Nov", age: "1w" },
+    { id: "m1", content: "Prefers metric units", source: "From a chat · 12 Oct" },
+    { id: "m2", content: "Works in the Europe/Belgrade time zone", source: "From a chat · 3 Nov" },
+    { id: "m3", content: "Team design system is called Nistha", source: "From a chat · 21 Nov" },
   ],
   options: SAMPLE_PREFERENCE_OPTIONS,
 };

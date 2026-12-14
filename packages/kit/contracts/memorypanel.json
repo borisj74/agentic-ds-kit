@@ -31,7 +31,17 @@
     },
     "label": {
       "type": "string",
-      "default": "Memory"
+      "default": "Memory",
+      "note": "Names the panel. In variant \"bare\" it is the aria-label, not a visible heading."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "panel",
+        "bare"
+      ],
+      "default": "panel",
+      "note": "panel: a framed card with its own heading, count and hover icon actions. bare: no frame, padding, heading, count or row icons, for a page whose Section owns the title and count (Section count); rows sit between border.faint hairlines with 12px block padding, Forget is a visible ghost neutral sm text Button, and the privacy note is a plain caption."
     },
     "query": {
       "type": "string",
@@ -115,10 +125,10 @@
   "a11y": {
     "element": "section",
     "requirements": [
-      "section aria-labelledby the h3 label",
+      "section aria-labelledby the h3 label; in variant bare, aria-label is the label",
       "search is a named Input",
-      "row actions are named icon Buttons; pin is a toggle with aria-pressed",
-      "actions show on hover and on keyboard focus",
+      "row actions are named Buttons (“Forget: <memory>”); pin is a toggle with aria-pressed",
+      "panel: actions show on hover and on keyboard focus; bare: they are always visible",
       "forget confirms in a kit AlertDialog",
       "edit and add forms: Enter saves, Escape cancels",
       "the privacy note is always visible"

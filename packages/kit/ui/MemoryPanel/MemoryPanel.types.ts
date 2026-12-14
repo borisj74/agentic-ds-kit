@@ -18,8 +18,14 @@ type MemoryPanelOwnedKeys = "children" | "title" | "aria-labelledby";
 /** `ref`, `className` and other native attributes land on the root `<section>`. */
 export interface MemoryPanelProps extends Omit<ComponentPropsWithoutRef<"section">, MemoryPanelOwnedKeys> {
   items: MemoryItem[];
-  /** Default "Memory". */
+  /** Default "Memory". Names the panel; in variant "bare" it is the aria-label, not a visible heading. */
   label?: string;
+  /**
+   * Default "panel": a framed card with its own heading and count, and icon row actions on hover.
+   * "bare": no frame, padding, heading, count or row icons, for a page whose Section owns the title
+   * and count. Rows sit between hairlines and Forget is a visible text Button.
+   */
+  variant?: "panel" | "bare";
   query?: string;
   onQueryChange?: (query: string) => void;
   onAdd?: (content: string) => void;

@@ -79,6 +79,7 @@ function MemoryForm({
 export function MemoryPanel({
   items,
   label = "Memory",
+  variant = "panel",
   query = "",
   onQueryChange,
   onAdd,
@@ -95,6 +96,7 @@ export function MemoryPanel({
   ...rest
 }: MemoryPanelProps) {
   const titleId = useId();
+  const bare = variant === "bare";
   const searchId = useId();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -125,7 +127,7 @@ export function MemoryPanel({
     }
     return (
       <li key={item.id} className={styles.item}>
-        <Brain size={16} strokeWidth={ICON_STROKE} className={styles.itemIcon} aria-hidden="true" />
+        {bare ? null : <Brain size={16} strokeWidth={ICON_STROKE} className={styles.itemIcon} aria-hidden="true" />}
         <div className={styles.itemBody}>
           <span className={styles.content}>{item.content}</span>
           <span className={styles.meta}>
@@ -146,7 +148,25 @@ export function MemoryPanel({
             <Button size="sm" appearance="ghost" mode="neutral" iconStart="Pencil" ariaLabel={`Edit: ${item.content}`} onClick={() => setEditingId(item.id)} />
           ) : null}
           {onDelete ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="Trash2" ariaLabel={`Forget: ${item.content}`} onClick={() => setConfirmId(item.id)} />
+            bare ? (
+              <>
+                {/* The visible word is Forget; the name adds the memory: "Forget: Prefers metric units". */}
+                <span id={`${titleId}-forget-${item.id}`} hidden>
+                  Forget: {item.content}
+                </span>
+                <Button
+                  size="sm"
+                  appearance="ghost"
+                  mode="neutral"
+                  aria-labelledby={`${titleId}-forget-${item.id}`}
+                  onClick={() => setConfirmId(item.id)}
+                >
+                  Forget
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" appearance="ghost" mode="neutral" iconStart="Trash2" ariaLabel={`Forget: ${item.content}`} onClick={() => setConfirmId(item.id)} />
+            )
           ) : null}
           {onPin ? (
             <Button
@@ -171,7 +191,7 @@ export function MemoryPanel({
       <div className={styles.loading}>
         {[0, 1, 2].map((key) => (
           <div key={key} className={styles.skeletonRow}>
-            <Skeleton shape="circle" width="var(--space-4)" />
+            {bare ? null : <Skeleton shape="circle" width="var(--space-4)" />}
             <div className={styles.skeletonText}>
               <Skeleton width="75%" size="sm" />
               <Skeleton width="40%" size="sm" />
@@ -227,19 +247,39 @@ export function MemoryPanel({
   }
 
   return (
-    <section {...rest} {...nisthaAttr("memorypanel", rest)} ref={ref} className={cx(styles.panel, className)} aria-labelledby={titleId} aria-busy={loading || undefined}>
-      <header className={styles.header}>
-        <Brain size={16} strokeWidth={ICON_STROKE} className={styles.titleIcon} aria-hidden="true" />
-        <h3 id={titleId} className={styles.title}>
-          {label}
-        </h3>
-        <span className={styles.count}>{count}</span>
-        {onAdd ? (
-          <Button size="sm" appearance="outline" mode="neutral" iconStart="Plus" className={styles.add} onClick={() => setAdding(true)}>
-            Add
-          </Button>
-        ) : null}
-      </header>
+    <section
+      {...rest}
+      {...nisthaAttr("memorypanel", rest)}
+      ref={ref}
+      className={cx(styles.panel, bare && styles.bare, className)}
+      data-variant={variant}
+      aria-labelledby={bare ? undefined : titleId}
+      aria-label={bare ? label : undefined}
+      aria-busy={loading || undefined}
+    >
+      {bare ? (
+        // The page's Section owns the title and count; only Add stays, at the end of its own row.
+        onAdd ? (
+          <div className={styles.header}>
+            <Button size="sm" appearance="outline" mode="neutral" iconStart="Plus" className={styles.add} onClick={() => setAdding(true)}>
+              Add
+            </Button>
+          </div>
+        ) : null
+      ) : (
+        <header className={styles.header}>
+          <Brain size={16} strokeWidth={ICON_STROKE} className={styles.titleIcon} aria-hidden="true" />
+          <h3 id={titleId} className={styles.title}>
+            {label}
+          </h3>
+          <span className={styles.count}>{count}</span>
+          {onAdd ? (
+            <Button size="sm" appearance="outline" mode="neutral" iconStart="Plus" className={styles.add} onClick={() => setAdding(true)}>
+              Add
+            </Button>
+          ) : null}
+        </header>
+      )}
       {onQueryChange ? (
         <Input id={searchId} iconStart="Search" ariaLabel="Search memories" placeholder="Search memories" value={query} onChange={onQueryChange} />
       ) : null}
@@ -248,7 +288,7 @@ export function MemoryPanel({
         className={styles.footer}
         start={
           <p className={styles.privacy}>
-            <Lock size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            {bare ? null : <Lock size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />}
             {privacyNote}
           </p>
         }
