@@ -84,5 +84,11 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
    * differs from the row above it, so rows read in groups like days. Rows keep their order.
    */
   groupBy?: (row: TableRow, index: number) => TableGroup;
+  /**
+   * One open row: content renders in a full-width row under the row whose `id` value equals id, and
+   * that row shares its tint. At most one row is open; the caller owns the state and the control that
+   * opens it (aria-expanded, aria-controls pointing at an id inside content).
+   */
+  expanded?: { id: string; content: ReactNode };
   ref?: Ref<HTMLDivElement>;
 }

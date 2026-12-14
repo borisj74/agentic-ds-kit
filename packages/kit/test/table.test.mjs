@@ -166,6 +166,18 @@ describe("Table markup", () => {
     assert.ok(!plain.includes("colgroup"), "no groupBy, no header rows");
   });
 
+  test("expanded renders one full-width row right under the row with that id; none without it", () => {
+    const rows = ROWS.map((row, index) => ({ ...row, id: `r${index}` }));
+    const content = h("p", { id: "detail-r1" }, "Hooli detail");
+    const html = render(h(kit.Table, { columns: COLUMNS, rows, rowActions: () => [], expanded: { id: "r1", content } }));
+    assert.equal((html.match(/<td colSpan="4"[^>]*>/g) ?? []).length, 1);
+    const hooli = html.indexOf(">Hooli<");
+    const detail = html.indexOf('id="detail-r1"');
+    assert.ok(hooli < detail && detail < html.indexOf(">Initech<"), "the detail row sits right under its row");
+    assert.ok(!render(h(kit.Table, { columns: COLUMNS, rows })).includes("colSpan"), "no expanded, no extra row");
+    assert.ok(!render(h(kit.Table, { columns: COLUMNS, rows, expanded: { id: "missing", content } })).includes("detail-r1"));
+  });
+
   test("rowDividers none adds one class on the region and keeps the table markup the same", () => {
     const base = render(h(kit.Table, { columns: COLUMNS, rows: ROWS }));
     const none = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowDividers: "none" }));

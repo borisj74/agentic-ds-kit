@@ -94,6 +94,7 @@ export function Table({
   rowDividers = "default",
   headerDivider = "default",
   groupBy,
+  expanded,
   className,
   ref,
   "aria-label": ariaLabel,
@@ -212,6 +213,7 @@ export function Table({
       const href = rowHref?.(row, index);
       const actions = hasActions ? rowActions(row, index) : [];
       const highlight = rowTone?.(row, index) === "highlight";
+      const open = expanded !== undefined && row.id === expanded.id;
       return (
         <Fragment key={index}>
           {startsGroup ? (
@@ -228,7 +230,7 @@ export function Table({
             </tr>
           ) : null}
           <tr
-            className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight)}
+            className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight, open && styles.open)}
             data-row-tone={highlight ? "highlight" : undefined}
           >
             {columns.map((column, columnIndex) => {
@@ -269,6 +271,13 @@ export function Table({
               </td>
             ) : null}
           </tr>
+          {open ? (
+            <tr className={classNames(styles.tr, styles.open, styles.expandedRow)}>
+              <td colSpan={colCount} className={classNames(styles.td, styles.expandedCell)}>
+                <div className={styles.expandedContent}>{expanded.content}</div>
+              </td>
+            </tr>
+          ) : null}
         </Fragment>
       );
     });

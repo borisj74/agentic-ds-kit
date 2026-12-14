@@ -161,6 +161,33 @@
   color: var(--text-muted);
 }
 
+/* expanded: the open row and the row under it share one quiet tint, with no line between them. The
+   content row wraps and never freezes a column. */
+.tbody .tr.open .td,
+.tbody .tr.open:hover .td {
+  background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+}
+
+.tbody .tr.open:not(.expandedRow) .td {
+  border-bottom-color: transparent;
+}
+
+.tbody .tr .td.expandedCell {
+  position: static;
+  height: auto;
+  padding-block: var(--space-2) var(--space-4);
+  white-space: normal;
+}
+
+.tbody .tr .td.expandedCell::after {
+  display: none;
+}
+
+/* The content takes the table's width and wraps inside it; it never makes the table wider. */
+.expandedContent {
+  contain: inline-size;
+}
+
 .tfoot {
   background-color: color-mix(in srgb, var(--surface-muted) 50%, transparent);
   font-weight: var(--type-weight-label);
