@@ -37,7 +37,7 @@
     "detail": {
       "type": "slot",
       "required": false,
-      "note": "page placement only. One block between the body and the actions, in an inset box (surface.card, border.faint, radius.surfaceSm) on the tinted fill, such as a kit ListView (size xs) of the steps behind the problem: what happened, who did it, when, and what is next. Ignored on inline, with a warning in development. Amounts and the headline go in title or children, not here."
+      "note": "page placement only. One block between the body and the actions, in an inset box (surface.card, border.faint, radius.surfaceSm, no inline padding) on the tinted fill, such as a flush kit ListView (size xs) of the steps behind the problem: what happened, who did it, when, and what is next. Ignored on inline, with a warning in development. Amounts and the headline go in title or children, not here."
     },
     "placement": {
       "type": "enum",
