@@ -69,7 +69,7 @@ describe("AgentChatWorkspaceScreen", () => {
   test("header: the subtitle says what waits; Copy chat link and one ⋯ menu, no second ⋯", () => {
     const waiting = render({ plan: PLAN });
     assert.match(waiting, /Collections agent · (<[^>]+>)*Plan waiting for your OK/);
-    const noApproval = render({ plan: { ...PLAN, steps: STEPS.map(({ needsApproval, ...step }) => step) } });
+    const noApproval = render({ plan: { ...PLAN, steps: STEPS.map((step) => ({ ...step, needsApproval: false })) } });
     assert.ok(noApproval.includes("Plan ready for review"));
     assert.ok(waiting.includes(">Copy chat link<"));
     assert.equal([...waiting.matchAll(/aria-label="More actions"/g)].length, 1);
@@ -210,8 +210,7 @@ describe("AgentChatWorkspaceScreen", () => {
   });
 
   test("case file parts are optional: no balance, no history, no lead figure or strip", () => {
-    const { balance, restAmount, paymentHistory, ...context } = SAMPLE.SAMPLE_CONTEXT;
-    const out = render({ context });
+    const out = render({ context: { ...SAMPLE.SAMPLE_CONTEXT, balance: undefined, restAmount: undefined, paymentHistory: undefined } });
     assert.ok(!out.includes("Balance overdue"));
     assert.ok(!out.includes("Payments, Jan to Dec"));
     assert.ok(out.includes("9 more, 3–36 days late"));
