@@ -206,6 +206,19 @@ describe("EvalSuite render", () => {
     assert.deepEqual(views, ["all"]);
   });
 
+  test("showSummary false hides the strip, the reviewed bar and the ready line; no buttons, no footer", () => {
+    const reviewed = cases.map((c) => (c.id === "c" || c.id === "d" ? { ...c, flagged: true } : c));
+    const on = render({ cases: reviewed });
+    assert.ok(on.includes("Pass rate") && on.includes("2 of 2") && on.includes("v13 is ready to replace v12"), "default shows all three");
+    const off = render({ cases: reviewed, showSummary: false });
+    for (const s of ["Pass rate", "2 of 2", "regressions reviewed", "is ready to replace"]) assert.ok(!off.includes(s), s);
+    assert.ok(!off.includes("<footer"), "no footer without buttons");
+    const withRerun = render({ cases: reviewed, showSummary: false, onRerun() {} });
+    assert.ok(withRerun.includes("Re-run") && !withRerun.includes("is ready to replace"));
+    const blocked = render({ showSummary: false, onPromote() {} });
+    assert.ok(blocked.includes("2 regressions left to review"), "a blocker still shows beside Promote");
+  });
+
   test("still exactly one solid primary with groups and the table", () => {
     assert.equal(solidPrimaries(render({ onPromote() {}, onRerun() {}, onFlag() {}, onAcceptExpected() {} })), 1);
     assert.equal(solidPrimaries(render({ view: "all", onPromote() {}, onRerun() {} })), 1);

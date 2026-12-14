@@ -82,5 +82,12 @@ export interface EvalSuiteProps extends Omit<ComponentPropsWithoutRef<"section">
   errorMessage?: string;
   /** ISO currency for costs. Default "USD". */
   currency?: string;
+  /**
+   * Default true. false hides the Scoreboard strip, the "n of m regressions reviewed" bar and the
+   * footer's "<candidate> is ready to replace <baseline>" line, for a page that already states the gain
+   * and cost (e.g. beside an ApprovalCard). The footer still shows a blocker beside Promote; with no
+   * buttons there is no footer.
+   */
+  showSummary?: boolean;
   ref?: Ref<HTMLElement>;
 }

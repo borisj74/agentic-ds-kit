@@ -340,6 +340,8 @@ export function EvalCompareScreen({
         status={running ? "running" : "done"}
         progress={run.progress ?? 0}
         currency={currency}
+        // The decision above states the gain and cost once the run is done; while it runs the strip shows the numbers so far.
+        showSummary={running}
       />
     );
     // Verdict first: the decision leads the page at every width and the full content width, then the

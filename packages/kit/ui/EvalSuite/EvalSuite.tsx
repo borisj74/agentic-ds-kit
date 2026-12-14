@@ -89,6 +89,7 @@ export function EvalSuite({
   progress = 0,
   errorMessage = "The run stopped before every case finished.",
   currency = "USD",
+  showSummary = true,
   className,
   ref,
   ...rest
@@ -231,7 +232,7 @@ export function EvalSuite({
             {`${baseline.label} baseline · ${candidate.label} candidate · ${plural(cases.length, "case")}`}
           </p>
         </div>
-        {regressed.length > 0 && !running ? (
+        {showSummary && regressed.length > 0 && !running ? (
           <div className={styles.reviewed}>
             <p className={styles.reviewedText}>
               <span className={styles.reviewedCount}>{`${reviewedCount} of ${regressed.length}`}</span>
@@ -257,7 +258,7 @@ export function EvalSuite({
       ) : null}
       {status === "error" ? <Alert variant="danger" title="Run failed">{errorMessage}</Alert> : null}
 
-      <Scoreboard items={metrics} aria-label={`${candidate.label} against ${baseline.label}`} />
+      {showSummary ? <Scoreboard items={metrics} aria-label={`${candidate.label} against ${baseline.label}`} /> : null}
 
       <div className={styles.controls}>
         <SegmentedControl size="sm" ariaLabel="Show cases" items={viewItems} value={view} onChange={(v) => setView(v as EvalView)} />
@@ -345,40 +346,43 @@ export function EvalSuite({
         </>
       )}
 
-      <CardFooter
-        className={styles.footer}
-        start={
-          <>
-            {blocker ? (
-              <span id={blockerId} className={styles.blocker}>
-                {blocker}
-              </span>
-            ) : (
-              <span className={styles.blocker}>{`${candidate.label} is ready to replace ${baseline.label}.`}</span>
-            )}
-          </>
-        }
-        end={
-          <>
-            {onRerun ? (
-              <Button appearance="outline" mode="neutral" iconStart="RotateCcw" disabled={running} onClick={onRerun}>
-                Re-run
-              </Button>
-            ) : null}
-            {onPromote ? (
-              <Button
-                appearance="solid"
-                mode="primary"
-                disabled={Boolean(blocker)}
-                aria-describedby={blocker ? blockerId : undefined}
-                onClick={onPromote}
-              >
-                {`Promote ${candidate.label}`}
-              </Button>
-            ) : null}
-          </>
-        }
-      />
+      {/* Without the summary the footer is only its buttons, and none at all when there are none. */}
+      {showSummary || onRerun || onPromote ? (
+        <CardFooter
+          className={styles.footer}
+          start={
+            showSummary || blocker ? (
+              blocker ? (
+                <span id={blockerId} className={styles.blocker}>
+                  {blocker}
+                </span>
+              ) : (
+                <span className={styles.blocker}>{`${candidate.label} is ready to replace ${baseline.label}.`}</span>
+              )
+            ) : undefined
+          }
+          end={
+            <>
+              {onRerun ? (
+                <Button appearance="outline" mode="neutral" iconStart="RotateCcw" disabled={running} onClick={onRerun}>
+                  Re-run
+                </Button>
+              ) : null}
+              {onPromote ? (
+                <Button
+                  appearance="solid"
+                  mode="primary"
+                  disabled={Boolean(blocker)}
+                  aria-describedby={blocker ? blockerId : undefined}
+                  onClick={onPromote}
+                >
+                  {`Promote ${candidate.label}`}
+                </Button>
+              ) : null}
+            </>
+          }
+        />
+      ) : null}
 
     </section>
   );

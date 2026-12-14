@@ -71,8 +71,8 @@ describe("EvalCompareScreen", () => {
     assert.ok(text(out).includes("50 sample invoices · A live now, B new · 6 cases disagree"));
   });
 
-  test("comparison strip: B's value, A in the hint, Better or Worse in words", () => {
-    const out = text(render());
+  test("comparison strip while running: B's value, A in the hint, Better or Worse in words", () => {
+    const out = text(render(stage("running")));
     assert.ok(out.includes("92%"));
     assert.ok(out.includes("vs A 84%"));
     assert.ok(out.includes("$0.031"));
@@ -95,6 +95,14 @@ describe("EvalCompareScreen", () => {
     assert.ok(text(out).includes("INV-1042 flagged for follow-up"));
     assert.ok(out.includes("agents/collections.yaml"));
     assert.ok(text(out).includes("A live"), "which version is live");
+  });
+
+  test("done: the card carries gain and cost, so the block hides its strip, reviewed bar and footer", () => {
+    const out = text(render());
+    assert.doesNotMatch(out, /vs A 84%/, "no strip");
+    assert.doesNotMatch(out, /regression reviewed/, "no reviewed bar");
+    assert.doesNotMatch(out, /B is ready to replace A/, "no footer line");
+    assert.ok(out.includes("+8 pts correct"), "the card says the gain");
   });
 
   test("verdict first: the decision leads the page, before the EvalSuite block", () => {

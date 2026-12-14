@@ -105,6 +105,11 @@
     "currency": {
       "type": "string",
       "default": "USD"
+    },
+    "showSummary": {
+      "type": "boolean",
+      "default": true,
+      "note": "false hides the Scoreboard strip, the \"n of m regressions reviewed\" bar and the footer's \"<candidate> is ready to replace <baseline>\" line, for a page that already states the gain and cost (EvalCompareScreen beside its ApprovalCard). A blocker still shows beside Promote; with no buttons there is no footer."
     }
   },
   "passthrough": {
