@@ -12,3 +12,7 @@
 - **AuditLogScreen rows are quieter.** Routine actions (Created, Updated, Approved, Denied, Ran, Signed in) use the neutral Badge tone; only Deleted, Sign-in failed and Permission changed stay loud, and a failed sign-in row is tinted. Actor shows the name only (agents keep "on behalf of"), Resource is the link only (— when there is none), and Details is never cut.
 - **AuditLogEvent `when` is the clock label**, shown as given, like "14:52". The exact time stays in the time element from `at`.
 - **AuditLogScreen sets no className on kit components.** Sizing lives on its own wrappers.
+
+### Fixed
+
+- **AuditLogScreen action Badges no longer animate into the wrong look on a filter switch.** Each row's Badge now belongs to its event, so switching All, People, Agents or System shows every Badge at rest, as on first load.

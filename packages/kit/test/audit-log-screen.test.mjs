@@ -112,6 +112,41 @@ describe("AuditLogScreen", () => {
     assert.deepEqual(contract.states.page, ["default", "loading", "empty", "detail-open", "agents-only", "filtered-empty"]);
   });
 
+  test("a filter switch mounts each row's action Badge at rest: no crossfade from another event's Badge", async (t) => {
+    let JSDOM;
+    try {
+      ({ JSDOM } = await import("jsdom"));
+    } catch {
+      t.skip("jsdom is not installed");
+      return;
+    }
+    const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
+    const { window } = dom;
+    for (const [k, v] of Object.entries({ window, document: window.document, navigator: window.navigator, HTMLElement: window.HTMLElement, Node: window.Node, getComputedStyle: window.getComputedStyle.bind(window) })) {
+      Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+    }
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const { createRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const show = (actorKind) => React.act(async () => root.render(React.createElement(AuditLogScreen, { filters: { ...ALL, actorKind } })));
+    /* Each body row's Action cell: the Badge's first child is its icon when at rest, a wrapper while it crossfades. */
+    const badges = () =>
+      [...container.querySelectorAll("tbody tr")]
+        .map((tr) => tr.querySelectorAll("td")[2]?.firstElementChild)
+        .filter(Boolean);
+    await show("all");
+    const first = badges().map((badge) => badge.outerHTML);
+    for (const kind of ["people", "agents", "system", "all", "agents", "all"]) {
+      await show(kind);
+      for (const badge of badges()) assert.equal(badge.firstElementChild?.tagName.toLowerCase(), "svg", `${kind}: ${badge.textContent} is at rest`);
+    }
+    assert.deepEqual(badges().map((badge) => badge.outerHTML), first, "back on All, every Badge matches first load");
+    await React.act(async () => root.unmount());
+  });
+
   test("Load more only with hasMore and onLoadMore", () => {
     assert.ok(!render().includes(">Load more<"));
     assert.ok(render({ hasMore: true, onLoadMore: () => undefined }).includes(">Load more<"));

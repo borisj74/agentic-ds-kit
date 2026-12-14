@@ -612,7 +612,9 @@ export function AuditLogScreen({
       />
     ),
     actor: <ActorCell actor={event.actor} />,
-    action: <ActionBadge event={event} />,
+    /* Keyed by event: Table keeps rows by position, so without the key a filter switch would hand this
+       Badge another event's action and it would crossfade as if the action had changed. */
+    action: <ActionBadge key={event.id} event={event} />,
     resource: <ResourceCell resource={event.resource} onOpen={() => openResource(event)} />,
     details: <span className={styles.details}>{event.summary}</span>,
     source: (
