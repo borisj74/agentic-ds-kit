@@ -15,6 +15,8 @@
   box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   animation: approval-in var(--motion-enter-duration) var(--motion-enter-easing);
+  /* The card measures itself, so a narrow card (a phone, a slim rail) gets the narrow footer. */
+  container: approval-card / inline-size;
 }
 
 /* Header: a bare 16px icon, the title and the risk Badge on the right; the description under them. */
@@ -338,6 +340,26 @@
   /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
   padding-block: 0 var(--card-spacing);
   border-top: 0;
+}
+
+/* Narrow card (below 30rem, as Card's stacked footer): no key hint (phones have no keyboard), and
+   Deny and Approve share one row, half the width each, in DOM order so focus order matches the eye.
+   Approve drops its leading Check icon there, so its label keeps one line in half the width. */
+@container approval-card (max-width: 30rem) {
+  .card > .footer > .keyHint {
+    display: none;
+  }
+
+  .card > .footer > :last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
+  .card > .footer > :last-child > :last-child > svg:first-child {
+    display: none;
+  }
 }
 
 /* Callout: the caution box inside a WorkBoard waiting card. caution-subtle ground, caution-line

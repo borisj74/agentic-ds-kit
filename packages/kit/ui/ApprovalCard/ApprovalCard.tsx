@@ -393,7 +393,7 @@ export function ApprovalCard({
 
       <CardFooter
         className={styles.footer}
-        start={<KeyHint>⌘⏎ approve · Esc deny</KeyHint>}
+        start={<KeyHint className={styles.keyHint}>⌘⏎ approve · Esc deny</KeyHint>}
         end={
           <>
             <Button appearance="outline" mode="neutral" aria-keyshortcuts="Escape" onClick={onDeny}>
