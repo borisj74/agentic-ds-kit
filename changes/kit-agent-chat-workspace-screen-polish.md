@@ -8,3 +8,7 @@
 - **AgentChatWorkspaceScreen says what waits for you.** The subtitle reads "Collections agent · Plan waiting for your OK" while a draft plan has a step that needs approval. Copy chat link stays a Button and All agents moves into one ⋯ menu. Chat rows show a neutral avatar, the time beside the title and the last line alone. The thread gets a removable context chip, and the case file panel is `--layout-rail` wide.
 - **AgentPlan without lanes reads "1 needs approval", and an approval step shows one badge.** A step with the Approval Badge names its risk in words on its tool line ("· Medium risk") instead of a second Badge. Other steps keep their risk Badge. Plans with lanes are unchanged.
 - **ShimmerText takes its colour and line height from its parent.** A running word now matches the line it sits in. `size` still sets the font size. In ThinkingAnimation, TerminalStream, KnowledgeSources, ContextWindow, ParallelAttempts and RunCost the running word was primary text on a 24px line; it now takes its line's secondary colour and height, like the idle word.
+
+### Fixed
+
+- **Chat `embedded` no longer cuts off the composer's focus ring.** The panel clips with a margin as wide as the ring, so the ring shows in the host's padding. Layout is unchanged.

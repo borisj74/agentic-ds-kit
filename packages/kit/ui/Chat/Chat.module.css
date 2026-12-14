@@ -30,6 +30,10 @@
   border-radius: var(--radius-0);
   box-shadow: none;
   background: transparent;
+  /* The composer meets the panel's edge, so clip with a margin the width of a focus ring (as Input
+     draws it): the composer's ring shows in the host's padding instead of being cut off. */
+  overflow: clip;
+  overflow-clip-margin: calc(var(--border-focus-width) + var(--space-inset-2xs));
 }
 
 .embedded .thread,
