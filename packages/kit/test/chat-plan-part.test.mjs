@@ -48,7 +48,28 @@ describe("AgentPlan long-plan props", () => {
     assert.ok(!out.includes(">Deny<"));
     assert.ok(!out.includes("<a "));
     assert.doesNotMatch(out, /_footerSticky_/);
-    assert.ok(out.includes("5 steps · 1 need approval"));
+    assert.ok(out.includes("5 steps · 1 needs approval"));
+  });
+
+  test("summary counts in agreement: 1 needs approval, 2 need approval", () => {
+    const two = STEPS.map((step) => (step.id === "p4" ? { ...step, needsApproval: true } : step));
+    assert.ok(h(AgentPlan, { title: "Plan", steps: STEPS }).includes("5 steps · 1 needs approval"));
+    assert.ok(h(AgentPlan, { title: "Plan", steps: two }).includes("5 steps · 2 need approval"));
+  });
+
+  test("without lanes, the Approval step says its risk in words on the tool line; others keep their risk Badge", () => {
+    const steps = [
+      { id: "r1", label: "Draft the reminders", tool: "email.draft", target: "ap@acme.example", risk: "low" },
+      { id: "r2", label: "Send 12 reminder emails", tool: "email.send", target: "ap@acme.example", risk: "medium", needsApproval: true },
+    ];
+    const items = rows(h(AgentPlan, { title: "Plan", steps }));
+    assert.match(items[0], />Low risk</, "Low risk Badge stays");
+    assert.ok(items[1].includes(">Approval<"));
+    assert.doesNotMatch(items[1], /<span[^>]*_approval_[^>]*>Medium risk</, "no second Badge");
+    assert.match(items[1], /<span>Medium risk<\/span><\/p>/, "risk as words at the end of the tool line");
+    const done = rows(h(AgentPlan, { title: "Plan", steps, status: "complete" }));
+    assert.match(done[1], />Medium risk</, "a done step keeps its risk Badge");
+    assert.ok(!done[1].includes(">Approval<"));
   });
 
   test("maxVisibleSteps folds to the first steps plus Show all N steps", () => {
@@ -75,7 +96,7 @@ describe("AgentPlan long-plan props", () => {
     const out = h(AgentPlan, { title: "Plan", steps: STEPS, onAccept: () => {}, editable: false, approvalLinks: true });
     const id = out.match(/<li id="([^"]+-step-p3)"/)?.[1];
     assert.ok(id, "step 3 has an id");
-    assert.match(out, new RegExp(`<a href="#${id}"[^>]*>1 need approval</a>`));
+    assert.match(out, new RegExp(`<a href="#${id}"[^>]*>1 needs approval</a>`));
     assert.ok(out.includes("1 step needs your approval"));
   });
 
@@ -103,7 +124,7 @@ describe("Chat plan part", () => {
     const out = h(Chat, { title: "Assistant", messages });
     assert.ok(out.includes("Collect 12 invoices"));
     assert.ok(out.includes("Show all 5 steps"));
-    assert.match(out, />1 need approval<\/a>/);
+    assert.match(out, />1 needs approval<\/a>/);
     assert.match(out, /_footerSticky_/);
     assert.ok(out.includes(">Approve plan<"));
   });
