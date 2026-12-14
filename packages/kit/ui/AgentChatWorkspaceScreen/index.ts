@@ -8,6 +8,8 @@ export type {
   AgentChatWorkspaceError,
   AgentChatWorkspaceInvoice,
   AgentChatWorkspacePageState,
+  AgentChatWorkspacePaymentHistory,
+  AgentChatWorkspacePaymentMonth,
   AgentChatWorkspacePlan,
   AgentChatWorkspaceScreenProps,
   AgentChatWorkspaceUser,

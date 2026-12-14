@@ -18,8 +18,11 @@ import { AgentTrail } from "../AgentTrail";
 import type { AgentTrailStep } from "../AgentTrail/AgentTrail.types";
 import { Alert } from "../Alert";
 import { ApprovalCard } from "../ApprovalCard";
+import { Avatar } from "../Avatar";
+import { Badge } from "../Badge";
 import type { ApprovalCardStatus } from "../ApprovalCard/ApprovalCard.types";
 import { Button } from "../Button";
+import { Card } from "../Card";
 import { Chat } from "../Chat";
 import type { ChatMessage, ChatPlan } from "../Chat/Chat.types";
 import { Drawer } from "../Drawer";
@@ -30,12 +33,14 @@ import { Input } from "../Input";
 import { ListView } from "../ListView";
 import type { ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
+import { Scorecard } from "../Scorecard";
 import { SegmentedControl } from "../SegmentedControl";
 import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
 import { Skeleton } from "../Skeleton";
+import { Table } from "../Table";
 import { Tabs } from "../Tabs";
 import { Toast } from "../Toast";
 import {
@@ -49,6 +54,7 @@ import type {
   AgentChatWorkspaceContextTab,
   AgentChatWorkspaceConversation,
   AgentChatWorkspaceDestination,
+  AgentChatWorkspacePaymentMonth,
   AgentChatWorkspacePlan,
   AgentChatWorkspaceScreenProps,
 } from "./AgentChatWorkspaceScreen.types";
@@ -64,6 +70,8 @@ export type {
   AgentChatWorkspaceDestination,
   AgentChatWorkspaceError,
   AgentChatWorkspaceInvoice,
+  AgentChatWorkspacePaymentHistory,
+  AgentChatWorkspacePaymentMonth,
   AgentChatWorkspacePlan,
   AgentChatWorkspaceScreenProps,
   AgentChatWorkspaceUser,
@@ -136,8 +144,8 @@ const STATUS_WORD: Partial<Record<AgentPlanStatus, string>> = {
  * Screen: chat with an agent that plans, acts and asks first. The shared app nav (in a Drawer below
  * --grid-breakpoint-md), a PageHeader with the chat, then three framed panels: the chat list
  * (search, filter, ListView, New chat), the thread (Chat embedded, with the plan as a plan part in
- * the latest answer, under a dock for the waiting OK and a failed step's Alert) and the context
- * (Customer, Invoices, Run log). Below --grid-breakpoint-md the waiting OK opens in a bottom Drawer.
+ * the latest answer, under a dock for the waiting OK and a failed step's Alert) and the case file
+ * (Case: balance, payment story, oldest invoices, facts; Run log). Below --grid-breakpoint-md the waiting OK opens in a bottom Drawer.
  * Below --grid-breakpoint-lg the chat list opens in a Drawer; below --grid-breakpoint-md the
  * context does too. Renders its own `<main>`; loading and empty are built in.
  */
@@ -434,53 +442,100 @@ export function AgentChatWorkspaceScreen({
 
   const runLog = context.runLog ?? (plan ? trailFromPlan(plan, planStatus ?? plan.status, currentStepId, approvalPending) : []);
 
+  /* The case file: the overdue invoices oldest first, the three oldest by number and the rest in one row. */
+  const overdue = context.invoices
+    .filter((invoice) => invoice.status === "overdue")
+    .sort((a, b) => (b.daysOverdue ?? 0) - (a.daysOverdue ?? 0));
+  const oldest = overdue.slice(0, 3);
+  const rest = overdue.slice(3);
+  const restDays = rest.flatMap((invoice) => (invoice.daysOverdue === undefined ? [] : [invoice.daysOverdue]));
+  const oldestDays = overdue[0]?.daysOverdue;
+  const restLabel =
+    rest.length && restDays.length
+      ? `${rest.length} more, ${Math.min(...restDays)}–${plural(Math.max(...restDays), "day")} late`
+      : `${rest.length} more`;
+  const caseFile = (
+    <div className={styles.caseFile}>
+      {context.balance ? (
+        <Scorecard
+          size="md"
+          appearance="plain"
+          label="Balance overdue"
+          value={context.balance}
+          hint={
+            overdue.length
+              ? [plural(overdue.length, "invoice"), oldestDays !== undefined ? `oldest ${plural(oldestDays, "day")}` : undefined]
+                  .filter(Boolean)
+                  .join(" · ")
+              : undefined
+          }
+        />
+      ) : null}
+      {context.paymentHistory ? (
+        <Card size="sm" headingLevel={3} title={context.paymentHistory.summary} source={context.paymentHistory.note}>
+          <PaymentStrip months={context.paymentHistory.months} />
+        </Card>
+      ) : null}
+      {overdue.length ? (
+        <section className={styles.caseSection} aria-labelledby={`${uid}-overdue`}>
+          <div className={styles.caseHead}>
+            <h3 id={`${uid}-overdue`} className={styles.caseTitle}>
+              Overdue invoices
+            </h3>
+            <Button size="sm" appearance="ghost" mode="primary" aria-label={`All ${overdue.length} overdue invoices`} onClick={() => go("invoices")}>
+              {`All ${overdue.length}`}
+            </Button>
+          </div>
+          <Table
+            size="sm"
+            columns={[
+              { key: "number", header: "Invoice", compact: true },
+              { key: "late", header: "Late", compact: true },
+              { key: "amount", header: "Amount", numeric: true },
+            ]}
+            rows={oldest.map((invoice) => ({
+              number: invoice.number,
+              late:
+                invoice.daysOverdue !== undefined ? (
+                  <Badge tone="warning" size="sm">
+                    {plural(invoice.daysOverdue, "day")}
+                  </Badge>
+                ) : (
+                  `Due ${invoice.due}`
+                ),
+              amount: invoice.amount,
+            }))}
+            footer={rest.length ? { label: restLabel, value: context.restAmount ?? "" } : undefined}
+          />
+        </section>
+      ) : null}
+      {context.customer.length ? (
+        <ListView
+          label={`${context.name} details`}
+          size="xs"
+          flush
+          truncate="both"
+          items={context.customer.map((row, index) => ({ id: `c${index}`, primary: row.label, value: row.value }))}
+        />
+      ) : null}
+    </div>
+  );
+
   const contextBody = loading ? (
     <Skeleton layout="list" lines={6} label="Loading context" />
   ) : noChats ? (
-    <Empty size="sm" kind="no-data" icon={PanelRight} title="Open a chat to see its customer, invoices and run." />
+    <Empty size="sm" kind="no-data" icon={PanelRight} title="Open a chat to see its case file and run." />
   ) : (
     <Tabs
       size="sm"
-      ariaLabel="Context"
+      ariaLabel="Case file"
       value={tab}
       onChange={(id) => changeTab(id as AgentChatWorkspaceContextTab)}
       items={[
         {
           id: "customer",
-          label: "Customer",
-          content: (
-            <ListView
-              label={`${context.name} details`}
-              size="sm"
-              flush
-              truncate="secondary"
-              items={context.customer.map((row, index) => ({ id: `c${index}`, primary: row.label, secondary: row.value }))}
-            />
-          ),
-        },
-        {
-          id: "invoices",
-          label: "Invoices",
-          count: context.invoices.length,
-          content: (
-            <ListView
-              label={`${context.name} invoices`}
-              size="sm"
-              flush
-              items={context.invoices.map((invoice) => ({
-                id: invoice.id,
-                primary: invoice.number,
-                secondary:
-                  invoice.status === "overdue" && invoice.daysOverdue !== undefined
-                    ? `${invoice.due} · ${plural(invoice.daysOverdue, "day")} late`
-                    : `Due ${invoice.due}`,
-                value: invoice.amount,
-                badge: INVOICE_BADGE[invoice.status].label,
-                badgeTone: INVOICE_BADGE[invoice.status].tone,
-              }))}
-              empty={{ title: "No open invoices" }}
-            />
-          ),
+          label: "Case",
+          content: caseFile,
         },
         {
           id: "run-log",
@@ -719,10 +774,10 @@ export function AgentChatWorkspaceScreen({
               <aside className={styles.frame} aria-labelledby={`${uid}-context`}>
                 <div className={styles.frameBar}>
                   <span className={styles.frameTitle}>
+                    {noChats || loading ? null : <Avatar name={context.name} size="sm" shape="square" />}
                     <h2 id={`${uid}-context`} className={styles.frameName}>
-                      {noChats || loading ? "Context" : context.name}
+                      {noChats || loading ? "Case file" : context.name}
                     </h2>
-                    {noChats || loading ? null : <span className={styles.frameMeta}>Context</span>}
                   </span>
                 </div>
                 <div className={styles.panelBody}>{contextBody}</div>
@@ -757,8 +812,8 @@ export function AgentChatWorkspaceScreen({
           side="right"
           size="md"
           fullScreenBelow="sm"
-          eyebrow="Context"
-          title={noChats || loading ? "Context" : context.name}
+          eyebrow="Case file"
+          title={noChats || loading ? "Case file" : context.name}
         >
           {contextBody}
         </Drawer>
@@ -814,8 +869,26 @@ const NAV: AppNavGroup[] = [
   },
 ];
 
-const INVOICE_BADGE = {
-  overdue: { label: "Overdue", tone: "danger" },
-  due: { label: "Due", tone: "neutral" },
-  paid: { label: "Paid", tone: "success" },
-} as const;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The year of payments: 12 cells, January first, each named by its month and status for screen readers. */
+function PaymentStrip({ months }: { months: AgentChatWorkspacePaymentMonth[] }) {
+  return (
+    <div className={styles.strip}>
+      <ol className={styles.stripCells} aria-label="Payments, Jan to Dec">
+        {MONTHS.map((month, index) => {
+          const status = months[index];
+          return (
+            <li key={month} className={cx(styles.stripCell, status && styles[status])}>
+              <span className={styles.srOnly}>{`${month}, ${status ?? "no data"}`}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className={styles.stripEnds} aria-hidden="true">
+        <span>{MONTHS[0]}</span>
+        <span>{MONTHS[11]}</span>
+      </div>
+    </div>
+  );
+}

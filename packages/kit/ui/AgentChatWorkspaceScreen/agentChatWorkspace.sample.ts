@@ -210,12 +210,8 @@ const INVOICE_ROWS: [string, string, string, number][] = [
 export const SAMPLE_CONTEXT: AgentChatWorkspaceContext = {
   name: "Acme Logistics",
   customer: [
-    { label: "Account owner", value: "Alex Morgan" },
-    { label: "Balance due", value: "$48,210.00" },
-    { label: "Oldest overdue", value: "47 days" },
-    { label: "Payment terms", value: "Net 30" },
     { label: "AP contact", value: "ap@acmelogistics.example" },
-    { label: "Last payment", value: "Aug 28 · $6,400.00" },
+    { label: "Terms · owner", value: "Net 30 · Alex Morgan" },
   ],
   invoices: INVOICE_ROWS.map(([number, due, amount, daysOverdue]) => ({
     id: number.toLowerCase(),
@@ -225,4 +221,12 @@ export const SAMPLE_CONTEXT: AgentChatWorkspaceContext = {
     status: "overdue",
     daysOverdue,
   })),
+  /* The 12 invoices sum to the balance: the oldest three $16,500.00, the other nine $31,710.00. */
+  balance: "$48,210.00",
+  restAmount: "$31,710.00",
+  paymentHistory: {
+    summary: "Paid on time until August",
+    note: "Last payment Aug 28 · no open disputes",
+    months: ["paid", "paid", "paid", "paid", "paid", "paid", "paid", "paid", "late", "late", "late", "upcoming"],
+  },
 };

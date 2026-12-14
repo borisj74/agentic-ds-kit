@@ -54,7 +54,7 @@
 .frameTitle {
   display: inline-flex;
   flex: 1 1 auto;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
@@ -69,15 +69,6 @@
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-body-sm);
-}
-
-.frameMeta {
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-body-xs);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .panelBody {
@@ -160,4 +151,87 @@
    (22rem) so its invoice rows and payment strip have room. --layout-sidebar would cut the context Tabs. */
 .workspace:global(.layout-workspace--start-rail) {
   grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-rail);
+}
+
+/* The case file: the lead figure, the story box, the oldest invoices and the facts, one column. */
+.caseFile {
+  display: grid;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.caseSection {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.caseHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.caseTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-xs);
+}
+
+/* The payment strip: 12 equal cells, a month each, with Jan and Dec under the ends. The status is
+   the cell's fill and its screen-reader name; the story box's title says it in words too. */
+.strip {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.stripCells {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripCell {
+  flex: 1 1 0;
+  min-width: 0;
+  block-size: var(--space-5);
+  border: var(--border-width-thin) dashed var(--border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.paid {
+  border-style: solid;
+  border-color: var(--status-success-border);
+  background-color: var(--status-success-border);
+}
+
+.late {
+  border-style: solid;
+  border-color: var(--status-warning-border);
+  background-color: var(--status-warning-border);
+}
+
+.stripEnds {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
