@@ -184,7 +184,7 @@
   },
   {
     "id": "shimmertext",
-    "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text stays at full opacity in its own colour; only the highlight animates.",
+    "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text takes its colour and line height from its parent (size sets the font size) and stays at full opacity; only the brand highlight animates.",
     "group": "component",
     "path": "contracts/shimmertext.json",
     "status": "stable",
