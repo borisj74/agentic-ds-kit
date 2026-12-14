@@ -8583,7 +8583,7 @@
         "Do not give Section a fill, radius, border, shadow, or box padding — Card owns the framed surface; layout-content owns page inset",
         "Do not use Section as the page title — that is PageHeader",
         "Do not embed one-off metric flex rows — use Scoreboard",
-        "Actions must be kit Buttons or one kit SegmentedControl",
+        "Actions must be kit Buttons, one kit SegmentedControl, or one kit Switch with its state word",
         "Do not compose Accordion or Collapsible for page sections — Section owns collapse",
         "Do not use more than one title size per level: page 24 (PageHeader), section 18 (16 at size sm), card 14"
       ],
@@ -8645,7 +8645,7 @@
         "actions": {
           "type": "slot",
           "required": false,
-          "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows). One primary per view."
+          "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows), or one kit Switch that turns the whole section on or off, with its state word (\"On\" / \"Off\", muted text before it, aria-hidden since the switch says its state) and an ariaLabel that names the section. One primary per view."
         },
         "children": {
           "type": "slot",
