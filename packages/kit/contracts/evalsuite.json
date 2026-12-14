@@ -5,7 +5,7 @@
   "summary": "Test a candidate agent version against the baseline on fixed cases before it ships: pass rate, cost and latency, regressions first.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
+  "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Changed n / Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. The Changed view groups the regressions and then the improvements by reason, a small Got worse or Got better line above each group title, and ends with one quiet row (\"44 cases gave the same result with A and B\") whose Show all switches to All. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
   "useWhen": [
     "a new prompt, model or tool change must not break cases that passed before",
     "a person decides whether to promote a candidate agent version",
@@ -46,17 +46,18 @@
     "cases": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
+      "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view and the changed cases in the Changed view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group, improvements without one in a last \"Other improvements\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
     },
     "view": {
       "type": "enum",
       "values": [
+        "changed",
         "regressions",
         "improvements",
         "all"
       ],
       "required": false,
-      "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
+      "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. changed shows the regressions, then the improvements, grouped by reason with Got worse or Got better above each group, and one quiet row for the cases that gave the same result, with Show all to switch to All. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
     },
     "onViewChange": {
       "type": "function",
@@ -104,6 +105,11 @@
     "currency": {
       "type": "string",
       "default": "USD"
+    },
+    "showSummary": {
+      "type": "boolean",
+      "default": true,
+      "note": "false hides the Scoreboard strip, the \"n of m regressions reviewed\" bar and the footer's \"<candidate> is ready to replace <baseline>\" line, for a page that already states the gain and cost (EvalCompareScreen beside its ApprovalCard). A blocker still shows beside Promote; with no buttons there is no footer."
     }
   },
   "passthrough": {

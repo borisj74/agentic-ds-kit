@@ -32,6 +32,7 @@ export function EvalCompareDemo({ state }: { state: ScreenState }) {
       user={DEMO_USER}
       {...(promoting ? frame("default") : frame(state))}
       onRetry={() => undefined}
+      onRerun={() => undefined}
       onRunEval={() => undefined}
       onNavigate={() => undefined}
     />

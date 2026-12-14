@@ -71,8 +71,8 @@ describe("EvalCompareScreen", () => {
     assert.ok(text(out).includes("50 sample invoices · A live now, B new · 6 cases disagree"));
   });
 
-  test("comparison strip: B's value, A in the hint, Better or Worse in words", () => {
-    const out = text(render());
+  test("comparison strip while running: B's value, A in the hint, Better or Worse in words", () => {
+    const out = text(render(stage("running")));
     assert.ok(out.includes("92%"));
     assert.ok(out.includes("vs A 84%"));
     assert.ok(out.includes("$0.031"));
@@ -95,6 +95,67 @@ describe("EvalCompareScreen", () => {
     assert.ok(text(out).includes("INV-1042 flagged for follow-up"));
     assert.ok(out.includes("agents/collections.yaml"));
     assert.ok(text(out).includes("A live"), "which version is live");
+  });
+
+  test("done: the card carries gain and cost, so the block hides its strip, reviewed bar and footer", () => {
+    const out = text(render());
+    assert.doesNotMatch(out, /vs A 84%/, "no strip");
+    assert.doesNotMatch(out, /regression reviewed/, "no reviewed bar");
+    assert.doesNotMatch(out, /B is ready to replace A/, "no footer line");
+    assert.ok(out.includes("+8 pts correct"), "the card says the gain");
+  });
+
+  test("verdict first: the decision leads the page, before the EvalSuite block", () => {
+    const out = render();
+    const decision = out.search(/<aside[^>]*aria-label="Decision"/);
+    const block = out.indexOf("A vs B on 50 sample invoices</h2>");
+    assert.ok(decision > 0 && block > 0, "both render");
+    assert.ok(decision < block, "the decision comes before the block");
+    const alert = render(stage("regression"));
+    assert.ok(alert.indexOf("Review 1 regression before you promote") < alert.indexOf("A vs B on 50 sample invoices</h2>"), "the Alert leads too");
+  });
+
+  test("results open on Changed: the six cases by reason, regressions first, then one quiet line", () => {
+    const out = render();
+    assert.match(out, /Changed cases by reason/);
+    const t = text(out);
+    for (const s of ["Changed 6", "Regressions 1", "Improvements 5", "All 50", "Offers a third payment plan", "Pauses dunning on a dispute or a payment", "Hands large balances to the account manager", "Offers a plan on a first late invoice", "44 cases gave the same result with A and B", "Show all 50"]) {
+      assert.ok(t.includes(s), s);
+    }
+    assert.ok(t.indexOf("Got worse") < t.indexOf("Got better"));
+  });
+
+  test("ApprovalCard eyebrow: Needs you, the agent and finishedAt as given", () => {
+    assert.ok(text(render()).includes("Needs you Collections agent · eval finished 10:41"));
+    const run = { ...SAMPLE.SAMPLE_EVAL_RUN };
+    delete run.finishedAt;
+    const out = text(render({ run }));
+    assert.ok(out.includes("Needs you Collections agent"));
+    assert.doesNotMatch(out, /eval finished/);
+  });
+
+  test("Re-run is page-level under the block, outline, disabled while running", () => {
+    const out = render({ onRerun: () => {} });
+    const block = out.indexOf("A vs B on 50 sample invoices</h2>");
+    const rerun = out.indexOf(">Re-run<");
+    assert.ok(rerun > block, "Re-run after the block opens");
+    assert.equal((out.match(/>Re-run</g) ?? []).length, 1, "one Re-run, not in the block footer too");
+    const running = render({ ...stage("running"), onRerun: () => {} });
+    assert.match(running, /<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Re-run/s);
+    assert.doesNotMatch(render(), />Re-run</, "no Re-run without onRerun");
+  });
+
+  test("sample: changed cases carry a reason, regressions and improvements alike", () => {
+    const changed = SAMPLE.SAMPLE_EVAL_RUN.cases.filter((c) => c.baseline.result !== c.candidate.result);
+    const labels = Object.fromEntries(changed.map((c) => [c.id, c.reason?.label]));
+    assert.deepEqual(labels, {
+      "INV-1042": "Offers a third payment plan",
+      "INV-1187": "Pauses dunning on a dispute or a payment",
+      "INV-1203": "Hands large balances to the account manager",
+      "INV-1219": "Offers a plan on a first late invoice",
+      "INV-1236": "Pauses dunning on a dispute or a payment",
+      "INV-1251": "Hands large balances to the account manager",
+    });
   });
 
   test("regression: a warning Alert takes the decision's place and the table opens on Regressions", () => {

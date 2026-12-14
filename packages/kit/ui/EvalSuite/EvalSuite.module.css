@@ -150,6 +150,34 @@
   color: var(--text-fg-subtle);
 }
 
+/* Changed view: which way the group went, a small line above its title. */
+.groupChange {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+/* Changed view's last row: the cases that gave the same result, one quiet line and Show all. */
+.same {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-subtle);
+  border-top: var(--border-width-thin) solid var(--border-divider);
+}
+
+.sameText {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
 .groupSummary {
   margin: 0;
   font-size: var(--type-size-body-sm);

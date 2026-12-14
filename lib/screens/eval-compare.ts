@@ -9,7 +9,7 @@ export const evalCompareDoc: ScreenDoc = {
   stateLabels: { default: "Results" },
   lead: "Decide whether a new agent version beats the current one before it rolls out.",
   details:
-    "Both versions run on the same cases, and the comparison strip says at a glance whether the new one is more often right, costs more per run and answers faster, each in words: Better or Worse. The case table shows a pass or fail for each version, with Regressions and Improvements one click away, and each case opens with both outputs side by side, the expected answer and why it passed or failed. Under it, the decision: promote the new version with the gain, the cost and the regression risk spelled out, or a warning while a regression still waits for review. Import it once and pass your run and callbacks.",
+    "The decision leads the page: promote the new version with the gain, the cost and the regression risk spelled out, or a warning while a regression still waits for review. Under it, both versions on the same cases: the cases that changed, grouped by what the grader said, with Regressions, Improvements and All one click away, and each case opens with both outputs side by side, the expected answer and why it passed or failed. Re-run sits under the cases. Import it once and pass your run and callbacks.",
   usage: `import { EvalCompareScreen } from "agentic-ds-kit";
 
 export default function EvalPage({ data, loading, error }) {

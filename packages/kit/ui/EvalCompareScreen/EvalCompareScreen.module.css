@@ -1,6 +1,6 @@
 /* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
-   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The EvalSuite block
-   takes the full width (its case table needs it) and the decision comes after it. */
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The decision leads,
+   then the EvalSuite block, then Re-run, all at the full content width. */
 .shell {
   min-width: 0;
 }
@@ -21,31 +21,26 @@
   min-width: 0;
 }
 
-.header:global(.layout-header) {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  min-width: 0;
-}
-
-/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
-.header > .pageHeader {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.suite {
-  min-width: 0;
-}
-
-/* The decision after the cases: as wide as the ApprovalCard reads well, never wider than the page. */
+/* The decision leads the page at the full content width. */
 .decision {
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-md);
-  width: 100%;
-  max-width: var(--layout-container-sm);
   min-width: 0;
+}
+
+/* Re-run for the whole page, under the block: right-aligned (the Button goes full width below sm). */
+.rerun {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ApprovalCard eyebrow text: one line beside the status mark. */
+.eyebrowText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Running status word: kit ShimmerText takes this spot's own colour and type. */

@@ -17150,7 +17150,7 @@
     {
       "id": "evalsuite",
       "group": "component",
-      "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
+      "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Changed n / Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. The Changed view groups the regressions and then the improvements by reason, a small Got worse or Got better line above each group title, and ends with one quiet row (\"44 cases gave the same result with A and B\") whose Show all switches to All. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
       "useWhen": [
         "a new prompt, model or tool change must not break cases that passed before",
         "a person decides whether to promote a candidate agent version",
@@ -17188,17 +17188,18 @@
         "cases": {
           "type": "array",
           "required": true,
-          "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
+          "note": "{ id, name, tags?, dataset?, input, baseline: { result: \"pass\" | \"fail\" | \"error\", output, score?, cost? }, candidate: same, graderNote?, reason?: { label, summary? }, accepted?, flagged? }[]. A regression passed in baseline and not in candidate; accepted or flagged counts it as reviewed. reason groups regressions in the Regressions view and the changed cases in the Changed view (same label, one group, in first-seen order; regressions without one go in a last \"Other regressions\" group, improvements without one in a last \"Other improvements\" group). Rows show Score change as \"−0.42 of 1\" (scores are 0–1), Cost change in currency and a review Badge (To review / Accepted / Flagged) for regressions. Tags filter and show in the open case, not as a column. input is not shown; keep it for your own records."
         },
         "view": {
           "type": "enum",
           "values": [
+            "changed",
             "regressions",
             "improvements",
             "all"
           ],
           "required": false,
-          "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
+          "note": "Uncontrolled (starts on regressions) when omitted. Each view label carries its count. changed shows the regressions, then the improvements, grouped by reason with Got worse or Got better above each group, and one quiet row for the cases that gave the same result, with Show all to switch to All. Regressions shows the cases grouped by reason; Improvements and All show a table that sorts regressions, errors, improvements, rest."
         },
         "onViewChange": {
           "type": "function",
@@ -17246,6 +17247,11 @@
         "currency": {
           "type": "string",
           "default": "USD"
+        },
+        "showSummary": {
+          "type": "boolean",
+          "default": true,
+          "note": "false hides the Scoreboard strip, the \"n of m regressions reviewed\" bar and the footer's \"<candidate> is ready to replace <baseline>\" line, for a page that already states the gain and cost (EvalCompareScreen beside its ApprovalCard). A blocker still shows beside Promote; with no buttons there is no footer."
         }
       }
     },
@@ -18736,7 +18742,7 @@
     {
       "id": "eval-compare",
       "group": "screen",
-      "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the EvalSuite block: the comparison strip (pass rate, average cost per case and p50 latency, each the candidate's value with the baseline in the hint and a delta that says Better or Worse by goodWhen), Regressions / Improvements / All with counts, the regressions grouped by reason with one Flag / Accept decision per group (Improvements and All keep the case table), a case that opens in place under its row with the grader note and both replies side by side, the changed phrase emphasised, and Re-run in the footer. Under the block, the decision (the case table needs the full width): the kit ApprovalCard Promote <candidate> to live? with Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the table opens on Regressions. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+      "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the decision first, at the full content width, in an aside named Decision: the kit ApprovalCard Promote <candidate> to live? with a Needs you eyebrow naming the agent and when the eval finished, Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the block opens on Regressions. Under it the EvalSuite block on Changed: only the cases that regressed or improved, grouped by reason (regressions first, Got worse or Got better above each group), one quiet row for the cases that gave the same result with Show all, and Regressions / Improvements / All with counts; a case opens in place under its row with the grader note and both replies side by side, the changed phrase emphasised. While the run runs the block shows its progress and the comparison strip of the numbers so far; once done the card carries the gain and cost, so the block hides its strip and summary. Re-run, outline, sits under the block for the whole page. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
       "useWhen": [
         "a new prompt, model or tool version ran on the same fixed cases as the live one and a person decides whether to roll it out",
         "the decision needs the gain, the cost and the regression risk side by side, with every case one click away",
@@ -18761,17 +18767,18 @@
         "run": {
           "type": "object",
           "required": false,
-          "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. Sample Collections agent A vs B on 50 invoices when omitted."
+          "note": "The eval run. title is the page h1, agent the breadcrumb, dataset (\"50 sample invoices\") the subtitle and the block title. cases is EvalSuite's case shape; put the expected answer and why in graderNote (\"Expected: Send final notice. Why it failed: …\"). status running shows the block's progress with progress (0–1) and holds the decision. live \"candidate\" is the promoted state. finishedAt is when the eval finished, a label shown as given (\"10:41\"), in the ApprovalCard eyebrow: \"<agent> · eval finished <finishedAt>\". Sample Collections agent A vs B on 50 invoices when omitted."
         },
         "view": {
           "type": "enum",
           "values": [
+            "changed",
             "regressions",
             "improvements",
             "all"
           ],
           "required": false,
-          "note": "Which cases the table shows. Uncontrolled when omitted: Regressions while a regression waits for review, else All."
+          "note": "Which cases the block shows. Uncontrolled when omitted: Regressions while a regression waits for review, else Changed."
         },
         "onViewChange": {
           "type": "function",
@@ -18786,7 +18793,7 @@
         "onRerun": {
           "type": "function",
           "required": false,
-          "note": "() => void. Re-run, outline, in the block footer."
+          "note": "() => void. Re-run, outline, under the block for the whole page (right-aligned; full width below --grid-breakpoint-sm), disabled while running. Hidden when omitted."
         },
         "onAcceptExpected": {
           "type": "function",

@@ -26,6 +26,8 @@ export interface EvalCompareRun {
   live?: "baseline" | "candidate";
   /** ISO currency for costs. Default "USD". */
   currency?: string;
+  /** When the eval finished, a label shown as given, e.g. "10:41". The ApprovalCard eyebrow reads "<agent> · eval finished <finishedAt>". */
+  finishedAt?: string;
 }
 
 export type EvalCompareDestination = "overview" | "customers" | "invoices" | "subscriptions" | "agents";
@@ -44,12 +46,12 @@ export interface EvalCompareUser {
 export interface EvalCompareScreenProps {
   /** The eval run. Sample Collections agent A vs B on 50 invoices when omitted. */
   run?: EvalCompareRun;
-  /** Which cases the table shows. Uncontrolled when omitted: Regressions while one waits for review, else All. */
+  /** Which cases the block shows. Uncontrolled when omitted: Regressions while one waits for review, else Changed. */
   view?: EvalView;
   onViewChange?: (view: EvalView) => void;
   /** Run eval, the solid primary in the empty state. */
   onRunEval?: () => void;
-  /** Re-run in the block footer (outline). */
+  /** Re-run, outline, under the block (full width below --grid-breakpoint-sm); disabled while running. Hidden when omitted. */
   onRerun?: () => void;
   /** Accept as new expected in the case Drawer. The screen also marks the case reviewed. */
   onAcceptExpected?: (id: string) => void;
