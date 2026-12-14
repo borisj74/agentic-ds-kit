@@ -345,19 +345,24 @@ export function DropdownMenu({
     }
   }, [open, coords]);
 
-  // A two-column panel is wide: if it would run past the right edge, shift it left so it stays
-  // on screen with the same 8px margin as the height cap (and never past the left edge).
+  // Keep the panel on screen, with the same 8px margin as the height cap: one that would run past
+  // the right edge (a two-column panel, or a start-aligned trigger near it) shifts left, and one
+  // that would run past the left edge (an end-aligned trigger near it, on a phone) shifts right.
+  // Never past the left edge.
   useLayoutEffect(() => {
-    if (!open || columns !== 2 || !coords || typeof coords.left !== "number") return;
+    if (!open || !coords) return;
     const panel = panelRef.current;
     if (!panel) return;
     const margin = 8;
-    const width = panel.getBoundingClientRect().width;
-    const maxLeft = Math.max(margin, window.innerWidth - margin - width);
-    if (coords.left > maxLeft) {
-      setCoords({ ...coords, left: maxLeft });
+    const rect = panel.getBoundingClientRect();
+    if (!rect.width) return; // not laid out yet
+    const maxLeft = Math.max(margin, window.innerWidth - margin - rect.width);
+    const left = Math.min(Math.max(rect.left, margin), maxLeft);
+    // Set once: a panel already placed by left (or one that fits) is left alone.
+    if (Math.abs(left - rect.left) > 0.5 && coords.left !== left) {
+      setCoords({ ...coords, left, right: "auto" });
     }
-  }, [open, columns, coords]);
+  }, [open, coords]);
 
   // Same for a submenu that would run past the viewport bottom: align its bottom to the item's.
   useLayoutEffect(() => {
