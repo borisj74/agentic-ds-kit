@@ -93,7 +93,7 @@ export interface NotificationsInboxComment {
   id: string;
   author: NotificationsInboxPerson;
   body: string;
-  /** Shown as given, like "8:03 AM". */
+  /** Shown as given, like "08:03". */
   when: string;
   /** The comment this one replies to. */
   parentId?: string;
@@ -107,10 +107,10 @@ export interface NotificationsInboxNotification {
   /** One line under the title in the list. */
   preview: string;
   day: NotificationsInboxDay;
-  /** Shown as given, like "9:42 AM" or "Nov 24". */
+  /** Shown as given, like "09:42" or "Nov 24". */
   time: string;
   read?: boolean;
-  /** Waits on you: counted in Needs you. An approval stops needing you once you decide. */
+  /** Waits on you (an approval, a failed run, a plan, a failed payment): grouped and counted in Needs you. An approval stops needing you once you decide. */
   needsYou?: boolean;
   /** About money or customers: counted in Billing. */
   billing?: boolean;
@@ -173,9 +173,9 @@ export type NotificationsInboxUser = SettingsPreferencesUser;
 export interface NotificationsInboxScreenProps {
   /** Newest first. Northwind's sample inbox when omitted. */
   notifications?: NotificationsInboxNotification[];
-  /** The open notification. Left out, the screen keeps it (none open first). null closes it. */
+  /** The open notification. Left out, the screen keeps it, and the first Needs you row (else the newest shown) opens on arrival. null closes it. */
   selectedId?: string | null;
-  /** (id) => void. A row, or null from Back. */
+  /** (id) => void. A row, a related row, or null when the open row closes. */
   onSelect?: (id: string | null) => void;
   /** The filter tab. Left out, the screen keeps it (All first). */
   filter?: NotificationsInboxFilter;

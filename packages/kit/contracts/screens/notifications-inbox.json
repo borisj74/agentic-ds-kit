@@ -2,10 +2,10 @@
   "id": "notifications-inbox",
   "kind": "screen",
   "category": "Agents",
-  "summary": "Every notification on one page: approvals, failed runs, plans, mentions, failed payments and system notes, grouped by day beside the open one, which you act on in place.",
+  "summary": "Every notification on one page: what needs you first, then approvals, failed runs, plans, mentions, failed payments and system notes by day, beside the open one, which you act on in place.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (12 unread · 3 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a search Input and an Unread only Switch) and a ListView grouped by day (Today, Yesterday, Earlier): an icon or the person's Avatar, the title, a one-line preview, the time, Unread and Needs you in words, a kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System) and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The open notification sits beside the list and acts by kind: an ApprovalCard with Approve and Deny, a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box. Below --grid-breakpoint-md a row opens it as the page with Back. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
+  "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (11 unread · 4 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a Select with the same options on phones, a search Input and an Unread only Switch) and a flush ListView in a Card, grouped Needs you first (with its live count), then by day (Today, Yesterday, Earlier): an unread dot and a heavier title, an icon or the person's Avatar, the title, a one-line preview led by Needs you in words, a neutral kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System), the time and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The first Needs you row opens on arrival, beside the list in equal halves, and acts by kind: an approval asks once in a kit ApprovalCard (Needs you, who asks and when as its eyebrow, the exact command, Approve and Deny), a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box; then the notifications related to it (Also about …). Below --grid-breakpoint-md the open row expands in place. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
   "import": "import { NotificationsInboxScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "one inbox for everything that needs a person: agent approvals, failed runs, plans to review, mentions and failed payments",
@@ -25,6 +25,7 @@
     "pageheader",
     "button",
     "segmentedcontrol",
+    "select",
     "input",
     "switch",
     "card",
@@ -44,17 +45,17 @@
       "type": "array",
       "required": false,
       "shape": "{ id, kind: \"approval\" | \"failed-run\" | \"plan\" | \"mention\" | \"payment\" | \"system\", title, preview, day: \"today\" | \"yesterday\" | \"earlier\", time, read?, needsYou?, billing?, agent?: { id, name, icon? }, actor?: { id, name, src?, tone? }, body?, approval?: { title, description?, risk?, action, facts?, status? }, run?: { runId, step?, error }, plan?: { planId, summary, steps, risk? }, payment?: { customerId, customer, invoice, amount, reason }, thread?: { id, author, body, when, parentId? }[], related?: { title, items: { id, title, detail }[] } }[]",
-      "note": "Newest first. day picks the group; time is shown as given. kind picks the icon, the kind Badge and the detail. needsYou counts in Needs you (an approval stops needing you once you decide); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard; thread renders a kit CommentThread with a reply box. related lists other notifications about the same thing under the detail (title is the heading as shown, like \"Also about Acme Logistics\"; each item's id names a notification in this list, title and detail are its two lines): a drill kit ListView whose rows open that notification, with \"N in your inbox\"; items no longer in the inbox drop out. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 12 unread, 3 need you) when omitted."
+      "note": "Newest first. day picks the group when it doesn't need you; time is shown as given, like \"09:42\". kind picks the icon, the kind Badge and the detail. needsYou puts the row in the Needs you group and counts it there: an approval, a failed run, a plan, a failed payment (an approval stops needing you once you decide and drops back to its day); billing counts in Billing; agent counts in Agents and adds Mute <agent> to the menu; actor is who mentioned you and puts their Avatar on the row. approval renders a kit ApprovalCard that asks once (its eyebrow says Needs you and who asks when; the detail shows no kind Badge, byline or body for it); thread renders a kit CommentThread with a reply box. related lists other notifications about the same thing under the detail (title is the heading as shown, like \"Also about Acme Logistics\"; each item's id names a notification in this list, title and detail are its two lines): a drill kit ListView whose rows open that notification, with \"N in your inbox\"; items no longer in the inbox drop out. amount is in US dollars. The screen keeps this visit's reads, archives, snoozes, mutes, decisions and replies on a working copy. Sample Northwind inbox (18 notifications, 11 unread, 4 need you) when omitted."
     },
     "selectedId": {
       "type": "string",
       "required": false,
-      "note": "The open notification. Left out, the screen keeps it, with none open first. null closes it."
+      "note": "The open notification. Left out, the screen keeps it, and the first Needs you row (else the newest shown) opens on arrival, at every width, without reading it or calling onSelect. null closes it."
     },
     "onSelect": {
       "type": "function",
       "required": false,
-      "note": "(id | null) => void. A row, Open the newest, or null from Back. Opening an unread notification also calls onAction(\"mark-read\", id)."
+      "note": "(id | null) => void. A row, a related row, Open the newest, or null when the open row closes. Opening an unread notification also calls onAction(\"mark-read\", id)."
     },
     "filter": {
       "type": "enum",
@@ -71,12 +72,12 @@
     "onFilterChange": {
       "type": "function",
       "required": false,
-      "note": "(filter) => void. The SegmentedControl, or Clear filters."
+      "note": "(filter) => void. The SegmentedControl (the Select on phones), or Clear filters."
     },
     "onAction": {
       "type": "function",
       "required": false,
-      "note": "(action, id?, value?) => void. action is \"mark-all-read\" from the header (no id); \"mark-read\" | \"mark-unread\" | \"snooze\" | \"mute-agent\" | \"archive\" from a row menu or the detail menu, with the notification id; \"approve\" | \"deny\" from the ApprovalCard; \"reply\" from a mention's thread, with the reply text as value. Archive and Snooze take the row out of the list; each action says what changed in a kit Toast."
+      "note": "(action, id?, value?) => void. action is \"mark-all-read\" from the header (no id); \"mark-read\" | \"mark-unread\" | \"snooze\" | \"mute-agent\" | \"archive\" from a row menu or the detail's More actions menu, with the notification id; \"approve\" | \"deny\" from the ApprovalCard; \"reply\" from a mention's thread, with the reply text as value. Archive and Snooze take the row out of the list; each action says what changed in a kit Toast."
     },
     "onNavigate": {
       "type": "function",
@@ -121,42 +122,43 @@
       "filtered-empty"
     ],
     "notification": [
-      "approval (Badge Approval, warning tone, ShieldQuestion; the detail is a kit ApprovalCard)",
-      "failed run (Badge Failed run, danger tone, CircleX; the detail has a danger Alert and Open run)",
-      "plan (Badge Plan, info tone, ListChecks; the detail has the steps and Review plan)",
-      "mention (Badge Mention, primary tone, the person's Avatar; the detail is a kit CommentThread with a reply box)",
-      "payment failed (Badge Payment failed, danger tone, CreditCard; the detail has a danger Alert and Open <customer>)",
-      "system (Badge System, neutral tone, Info or the agent's icon; the detail has Open <agent> when an agent sent it)",
-      "unread (Unread in words on the row)",
-      "needs you (Needs you in words on the row, warning tone, and a Needs you Badge in the detail)"
+      "approval (Badge Approval, ShieldQuestion; the detail is a kit ApprovalCard with Needs you and who asks when as its eyebrow, and no kind Badge, byline or body of its own)",
+      "failed run (Badge Failed run, CircleX in the danger tone; the detail has a byline, a danger Alert and Open run)",
+      "plan (Badge Plan, ListChecks; the detail has a byline, the steps and Review plan)",
+      "mention (Badge Mention, the person's Avatar; the detail has a byline and a kit CommentThread with a reply box)",
+      "payment failed (Badge Payment failed, CreditCard in the danger tone; the detail has a byline, a danger Alert and Open <customer>)",
+      "system (Badge System, Info or the agent's icon; the detail has a byline and Open <agent> when an agent sent it)",
+      "unread (a dot in its own lane, a heavier title, and Unread first in the row name)",
+      "needs you (in the Needs you group, Needs you leading the preview in words; an approval's card says it in its eyebrow)",
+      "related (Also about …: a drill list of other notifications on the same thing, under the detail; a row opens it)"
     ],
     "layout": [
-      "the list beside the open notification (--grid-breakpoint-md and wider, layout-split--secondary); with none open, kit Empty with Open the newest",
-      "the list on its own, rows that drill, and the open notification as the page under a Back bar (below --grid-breakpoint-md)"
+      "the list beside the open notification in equal halves (--grid-breakpoint-md and wider, layout-split); with none open, kit Empty with Open the newest",
+      "the list on its own and the open row expanded in place, one at a time (below --grid-breakpoint-md)"
     ]
   },
   "a11y": {
     "element": "div",
     "requirements": [
       "Renders its own main landmark named Inbox; the app SideNav is an aside named App. Don't wrap the screen in another main",
-      "PageHeader title is the page h1; the open notification's title is an h2 beside the list and the h1 when it is the page below --grid-breakpoint-md",
-      "The filters sit in a search landmark named Filter notifications; the SegmentedControl is a radiogroup named Show and each option says its count",
-      "The list is one kit ListView (a listbox at --grid-breakpoint-md and wider) named for the filter, with a group per day; Up and Down move between rows, Home and End jump",
-      "Unread and Needs you are words in each row's name, not a dot or a colour; the kind Badge says the kind in words beside an icon; never colour alone",
-      "Row menus are named Actions for the notification title; the detail menu is named More actions for the notification title and holds the same actions, so they work by keyboard",
+      "PageHeader title is the page h1; the open notification's title is an h2 beside the list (below --grid-breakpoint-md the open row's title names it)",
+      "The filters sit in a search landmark named Filter notifications; the SegmentedControl is a radiogroup named Show (a Select named Show on phones) and each option says its count",
+      "The list is one kit ListView (a listbox at --grid-breakpoint-md and wider) named for the filter, with a group for Needs you and one per day; Up and Down move between rows, Home and End jump",
+      "Unread starts each unread row's name (its dot is aria-hidden and its title heavier); Needs you leads the preview in words; the kind Badge says the kind in words beside an icon (on phones the kind leads the preview instead); never colour alone",
+      "Row menus are named Actions for the notification title; the detail menu is named More actions for the notification title and holds the same actions, so they work by keyboard (on phones the open row's detail holds it)",
       "The menus close on Escape and return focus to the control that opened them",
       "Mark read, Mark unread, Mark all read, Archive, Snooze, Mute, Approve, Deny and Reply sent are said in a kit Toast (role=status, polite)",
       "Archive and Snooze open the next notification when the archived one was open; from a row menu focus moves to the next row, or to the list when it was the last",
-      "Below --grid-breakpoint-md opening a row moves focus to the notification's title, and Back (a nav named Back) returns focus to that row",
+      "Below --grid-breakpoint-md a row opens in place under itself and focus stays on the row; opening it again closes it",
       "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
       "loading sets aria-busy on main",
       "No motion of its own"
     ]
   },
   "responsive": [
-    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the list beside the open notification (layout-split--secondary); the open notification stays in view while the list scrolls",
-    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer, the list fills the page, rows drill, and the open notification is the page under a Back bar",
-    "Below --grid-breakpoint-sm: the search goes on its own row; the SegmentedControl scrolls sideways when the counts don't fit",
+    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the list beside the open notification in equal halves (layout-split); the open notification stays in view while the list scrolls",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer, the list fills the page and the open row expands in place",
+    "Below --grid-breakpoint-sm: controls are 40px, Mark all read takes the header row beside the settings and Menu IconButtons, the filter is a Select beside Unread only, the search goes on its own row, and the kind leads each preview in place of the Badge",
     "Dark mode follows the root theme; semantic tokens only"
   ],
   "doNot": [

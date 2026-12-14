@@ -24,7 +24,7 @@ const ALEX: NotificationsInboxPerson = { id: "alex", name: "Alex Morgan", tone: 
 /** The person reading the inbox: the thread's own comments and replies are theirs. */
 export const SAMPLE_INBOX_ME = ALEX;
 
-/** Northwind's inbox, newest first: 18 notifications, 12 unread, 3 that need you. */
+/** Northwind's inbox, newest first: 18 notifications, 11 unread, 4 that need you. */
 export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
   {
     id: "n-final-notice",
@@ -32,23 +32,20 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Collections wants to send a final notice",
     preview: "Acme Logistics · INV-1048 is 6 days late, $4,600.00",
     day: "today",
-    time: "9:42 AM",
+    time: "09:42",
+    read: true,
     needsYou: true,
     billing: true,
     agent: COLLECTIONS,
-    body: "Two reminders went out with no reply. Collections asks before it sends a final notice, because the notice names a late fee.",
     approval: {
       title: "Send a final notice to Acme Logistics?",
-      description: "The email goes to Priya Shah, the billing contact, and adds a 1.5% late fee to INV-1048.",
+      description: "Two reminders went out with no reply. The email goes to Priya Shah, the billing contact, and adds a 1.5% late fee to INV-1048.",
       risk: "medium",
-      facts: [
-        { label: "Will do", value: "Email the final notice and add a $69.00 late fee" },
-        { label: "Why medium", value: "A late fee is money the customer sees; you can void it later" },
-      ],
       action: {
         kind: "command",
         command: "collections.send_notice --invoice INV-1048 --template final --late-fee 1.5%",
         target: "Acme Logistics",
+        note: "emails Priya Shah · adds a $69.00 late fee · you can void the fee later",
       },
       status: "pending",
     },
@@ -66,7 +63,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Invoice intake failed on 3 vendor bills",
     preview: "Stopped at Match vendor: no vendor named Brightline Freight",
     day: "today",
-    time: "9:15 AM",
+    time: "09:15",
     needsYou: true,
     agent: INTAKE,
     body: "The other 37 bills in this morning's batch were drafted. These 3 wait until the vendor exists or you map it by hand.",
@@ -78,7 +75,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Refunds has a plan ready for review",
     preview: "Refund 4 duplicate charges for Acme Logistics, $1,180.00 in all",
     day: "today",
-    time: "8:50 AM",
+    time: "08:50",
     needsYou: true,
     billing: true,
     agent: REFUNDS,
@@ -95,7 +92,8 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Payment failed for Acme Logistics",
     preview: "INV-1049 · $4,600.00 · Card declined",
     day: "today",
-    time: "8:12 AM",
+    time: "08:12",
+    needsYou: true,
     billing: true,
     agent: DUNNING,
     body: "Dunning retries on Dec 2 and emails the billing contact today.",
@@ -113,11 +111,11 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Dana Whit mentioned you on INV-1048",
     preview: "@Alex Morgan can we hold the late fee until Priya replies?",
     day: "today",
-    time: "8:03 AM",
+    time: "08:03",
     actor: DANA,
     thread: [
-      { id: "c-1", author: DANA, body: "Acme says the payment is on its way. Their AP team switched banks.", when: "7:58 AM" },
-      { id: "c-2", author: DANA, body: "@Alex Morgan can we hold the late fee until Priya replies?", when: "8:03 AM" },
+      { id: "c-1", author: DANA, body: "Acme says the payment is on its way. Their AP team switched banks.", when: "07:58" },
+      { id: "c-2", author: DANA, body: "@Alex Morgan can we hold the late fee until Priya replies?", when: "08:03" },
     ],
   },
   {
@@ -126,7 +124,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Dunning sent 14 reminders",
     preview: "All delivered; 2 customers paid within the hour",
     day: "today",
-    time: "7:30 AM",
+    time: "07:30",
     agent: DUNNING,
     body: "14 reminder emails went out for invoices 1 to 10 days late. 2 customers have paid since, $3,240.00 in all.",
   },
@@ -136,9 +134,9 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Lee Park mentioned you in the Q4 revenue report",
     preview: "@Alex Morgan does the forecast include the Acme renewal?",
     day: "yesterday",
-    time: "4:18 PM",
+    time: "16:18",
     actor: LEE,
-    thread: [{ id: "c-3", author: LEE, body: "@Alex Morgan does the forecast include the Acme renewal?", when: "4:18 PM" }],
+    thread: [{ id: "c-3", author: LEE, body: "@Alex Morgan does the forecast include the Acme renewal?", when: "16:18" }],
   },
   {
     id: "n-renewals",
@@ -146,7 +144,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Subscriptions renewed 6 plans",
     preview: "$18,400.00 in renewals, no failures",
     day: "yesterday",
-    time: "11:00 AM",
+    time: "11:00",
     agent: SUBSCRIPTIONS,
   },
   {
@@ -155,7 +153,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "November revenue report is ready",
     preview: "MRR up 4.2% on October",
     day: "yesterday",
-    time: "9:05 AM",
+    time: "09:05",
     agent: REPORTS,
   },
   {
@@ -164,7 +162,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Tax updated rates for 2 states",
     preview: "Colorado and Washington, from Jan 1",
     day: "yesterday",
-    time: "8:40 AM",
+    time: "08:40",
     agent: TAX,
   },
   {
@@ -173,7 +171,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "Support triage routed 9 tickets",
     preview: "3 to Billing, 6 to Support",
     day: "yesterday",
-    time: "8:15 AM",
+    time: "08:15",
     agent: TRIAGE,
   },
   {
@@ -182,7 +180,7 @@ export const SAMPLE_NOTIFICATIONS: NotificationsInboxNotification[] = [
     title: "You approved a reminder to Kestrel Health",
     preview: "Collections sent it at 7:55 AM",
     day: "yesterday",
-    time: "7:50 AM",
+    time: "07:50",
     read: true,
     billing: true,
     agent: COLLECTIONS,
