@@ -2284,7 +2284,7 @@
             "drill"
           ],
           "default": "none",
-          "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge."
+          "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge. A row gets the hover wash (and, unless flush, the press shrink) only when a click on it acts: drill, selection, or an item.detail to expand. Rows that do none of these stay still on hover and press; their action buttons, switch and keyboard focus ring work as before."
         },
         "onOpen": {
           "type": "function",
@@ -9709,7 +9709,9 @@
         "Do not use raw hex",
         "Do not use Alert for toast-style popups",
         "Do not pass actions as ReactNode slots — use action and secondaryAction",
-        "Do not use more than two actions in one Alert"
+        "Do not use more than two actions in one Alert",
+        "Do not pass detail on an inline Alert; it is page placement only and is ignored there",
+        "Do not put buttons or a second set of actions in detail; use action and secondaryAction"
       ],
       "props": {
         "variant": {
@@ -9730,6 +9732,11 @@
           "type": "string",
           "required": false,
           "note": "Optional: leave it out when the title says it all, like an error summary."
+        },
+        "detail": {
+          "type": "slot",
+          "required": false,
+          "note": "page placement only. One block between the body and the actions, in an inset box (surface.card, border.faint, radius.surfaceSm, no inline padding) on the tinted fill, such as a flush kit ListView (size xs) of the steps behind the problem: what happened, who did it, when, and what is next. Ignored on inline, with a warning in development. Amounts and the headline go in title or children, not here."
         },
         "placement": {
           "type": "enum",
@@ -18615,7 +18622,7 @@
     {
       "id": "customer-detail",
       "group": "screen",
-      "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a Breadcrumb (Customers / the customer), the customer's square Avatar beside a PageHeader with the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). A warning Alert when the account is past due, four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then Tabs beside an account rail: Overview (an overdue Alert, Contacts, Billing details, Notes), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail holds the account owner, tags, the next renewal and quick actions. Pass the customer and callbacks; loading and not found are built in.",
+      "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar, the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). Four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then full-width Tabs, each panel beside an account rail: Overview (the story of the oldest overdue invoice in a page warning Alert: why it is late and the steps already in motion, then Recent activity and Billing details, all three as hairline lists), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail is one Account Card (owner, next renewal, tags, quick actions), then Contacts and Notes. A past-due account gets a page warning Alert on every tab but Overview. Pass the customer and callbacks; loading and not found are built in.",
       "useWhen": [
         "one customer's page in a billing app: how the account is doing, what it owes and who to talk to",
         "the invoices, subscriptions and history of one customer in tabs, with the agents that act on the account",
@@ -18638,12 +18645,12 @@
         "customer": {
           "type": "object",
           "required": false,
-          "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, dates and when are shown as given. status past-due puts a warning Alert above the Scorecards that says how much is overdue, with View invoices and Email plus the billing contact's name (\"Email Priya Shah\"). The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
+          "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, tenure, dates and when are shown as given: tenure (\"4 years, 9 months\") makes the Lifetime value hint \"4 years, 9 months as a customer\" (Since and the since line without it). nextRenewal.daysLeft is a whole number of days shown as \"In 37 days\" (\"Today\" at 0) under the renewal in the Account Card. status past-due puts a page warning Alert above the Scorecards on every tab but Overview, where the story of the oldest overdue invoice tells it instead (so the two never show together); with no overdue invoice it shows on Overview too. It says how much is overdue, with View invoices and Email plus the billing contact's name (\"Email Priya Shah\"). The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
         },
         "invoices": {
           "type": "array",
           "required": false,
-          "note": "Newest first. at and dueAt (epoch ms) sort the Issued and Due columns; date, due and late are shown as given. Overdue invoices drive the Balance due badge and hint, the Overview Alert and the past-due Alert. The row menu has View and Download PDF, plus Send reminder on open and overdue invoices and Void on open, overdue and draft ones. Sample invoices when omitted."
+          "note": "Newest first. at and dueAt (epoch ms) sort the Issued and Due columns; date, due and late are shown as given. Overdue invoices drive the Balance due hint, the Invoices nav badge, the Overview story and the past-due Alert. The story is about the oldest overdue invoice: its title says the number, how late and the amount (\"INV-1048 is 6 days late · $4,600.00\"), cause is the one line under it, shown as given, and next is the last step (\"Next: retry 2 of 4 on the same card\", with when and actor). Its actions are Email and the billing contact's name, and View with the invoice number (View invoices when more than one is overdue). The row menu has View and Download PDF, plus Send reminder on open and overdue invoices and Void on open, overdue and draft ones. Sample invoices when omitted."
         },
         "subscriptions": {
           "type": "array",
@@ -18653,7 +18660,7 @@
         "activity": {
           "type": "array",
           "required": false,
-          "note": "Newest first. day is the group the row sits under (\"Today\", \"Nov 17\"), shown as given in the order the rows first use it. type picks the icon (CreditCard, CircleX in danger, Mail, Bot, FileText, StickyNote); the title says what happened. Sample activity when omitted."
+          "note": "Newest first. day is the group the row sits under (\"Today\", \"Nov 17\"), shown as given in the order the rows first use it. type picks the icon (CreditCard, CircleX in danger, Mail, Bot, FileText, StickyNote); the title says what happened. Story rows: the rows whose invoiceId is the oldest overdue invoice's id, oldest first, never notes; they show in the Overview story with the actor, day and time at the row end (under each title below --grid-breakpoint-sm) (\"Dunning · Nov 17 14:05\"). Recent activity on Overview is the first three other rows that are not notes, with All activity opening the Activity tab. Sample activity when omitted."
         },
         "agents": {
           "type": "array",
@@ -18675,12 +18682,12 @@
         "onTabChange": {
           "type": "function",
           "required": false,
-          "note": "(tab) => void. A tab, or View invoices in an Alert."
+          "note": "(tab) => void. A tab, View invoices in an Alert, or All activity on Overview."
         },
         "onAction": {
           "type": "function",
           "required": false,
-          "note": "(action, id?) => void. action is \"email\" | \"run-agent\" from the header; \"pause-billing\" | \"resume-billing\" | \"export\" | \"delete\" from its row menu (Delete asks first in a kit AlertDialog and fires on Delete customer); \"view-invoice\" | \"download-invoice\" | \"send-reminder\" | \"void-invoice\" with the invoice id; \"email-contact\" with the contact id; \"add-note\" from Notes; \"create-invoice\" | \"send-statement\" | \"log-call\" from Quick actions. Pause billing adds a Billing paused Badge until Resume billing."
+          "note": "(action, id?) => void. action is \"email\" | \"run-agent\" from the header; \"pause-billing\" | \"resume-billing\" | \"export\" | \"delete\" from its row menu (Delete asks first in a kit AlertDialog and fires on Delete customer); \"view-invoice\" | \"download-invoice\" | \"send-reminder\" | \"void-invoice\" with the invoice id (View with the invoice number in the Overview story is \"view-invoice\"); \"email-contact\" with the contact id (a contact row, or Email and the billing contact in an Alert); \"add-note\" from Notes; \"create-invoice\" | \"send-statement\" | \"log-call\" from Quick actions. Pause billing adds a Billing paused Badge until Resume billing."
         },
         "onNavigate": {
           "type": "function",
@@ -18700,7 +18707,7 @@
         "loading": {
           "type": "boolean",
           "default": false,
-          "note": "The breadcrumb and the title stay (Badges left out, actions disabled); the Scorecards, the tab and the rail are Skeletons; main is aria-busy."
+          "note": "The breadcrumb and the title stay (Avatar and Badges left out, actions disabled); the Scorecards, the tab and the rail are Skeletons; main is aria-busy."
         },
         "className": {
           "type": "string",

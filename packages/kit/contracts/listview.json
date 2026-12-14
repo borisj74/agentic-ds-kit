@@ -119,7 +119,7 @@
         "drill"
       ],
       "default": "none",
-      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge."
+      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge. A row gets the hover wash (and, unless flush, the press shrink) only when a click on it acts: drill, selection, or an item.detail to expand. Rows that do none of these stay still on hover and press; their action buttons, switch and keyboard focus ring work as before."
     },
     "onOpen": {
       "type": "function",

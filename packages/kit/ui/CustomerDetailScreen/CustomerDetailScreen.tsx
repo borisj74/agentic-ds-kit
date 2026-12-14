@@ -33,13 +33,12 @@ import {
 import type { AgentsListStatus } from "../AgentsListScreen/AgentsListScreen.types";
 import { Alert } from "../Alert";
 import { AlertDialog } from "../AlertDialog";
-import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import type { BadgeTone } from "../Badge/Badge.types";
-import { Breadcrumb } from "../Breadcrumb";
 import { Button } from "../Button";
 import type { KitIcon } from "../Button/lucideName";
 import { Card } from "../Card";
+import { Divider } from "../Divider";
 import { Drawer } from "../Drawer";
 import { DropdownMenu } from "../DropdownMenu";
 import { Empty } from "../Empty";
@@ -195,6 +194,13 @@ function healthWord(health: number) {
   return "At risk";
 }
 
+/** "In 37 days" from a day count; nothing for a date already past. */
+function daysLeftWords(days: number | undefined) {
+  if (days === undefined || days < 0) return undefined;
+  if (days === 0) return "Today";
+  return `In ${plural(days, "day")}`;
+}
+
 function StatusBadge({ look }: { look: Look }) {
   return (
     <Badge tone={look.tone} icon={look.icon} appearance={look.outline ? "outline" : "soft"} size="sm">
@@ -215,11 +221,13 @@ function invoiceMenu(invoice: CustomerDetailInvoice): { id: CustomerDetailAction
 
 /**
  * Screen: one customer on one page. An app SideNav (Customers active; in a Drawer below
- * --grid-breakpoint-md), the Customers breadcrumb, the customer's Avatar beside a PageHeader with
- * the plan and status Badges, Email, Run agent and a row menu (Pause billing, Export, Delete), a
- * warning Alert when the account is past due, four Scorecards (MRR, Balance due, Lifetime value,
- * Health score), then Overview, Invoices, Subscriptions, Activity and Agents tabs beside a rail with
- * the account owner, tags, next renewal and quick actions. The rail moves under the tabs below
+ * --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar,
+ * the plan and status Badges, Email, Run agent and a row menu (Pause billing, Export, Delete), four
+ * Scorecards (MRR, Balance due, Lifetime value, Health score), then Overview, Invoices,
+ * Subscriptions, Activity and Agents tabs across the page, each panel beside a rail: one Account Card (owner, next renewal,
+ * tags, quick actions), Contacts and Notes. Overview opens with the story of the oldest overdue
+ * invoice (why it is late and what is in motion), then Recent activity and Billing details. A past-due
+ * account gets a page warning Alert on every other tab. The rail moves under the tabs below
  * --grid-breakpoint-md; Invoices become cards below --grid-breakpoint-sm. Renders its own `<main>`;
  * loading and not found are built in.
  */
@@ -255,6 +263,13 @@ export function CustomerDetailScreen({
   const overdueTotal = overdue.reduce((sum, invoice) => sum + invoice.amount, 0);
   const oldest = [...overdue].sort((a, b) => a.dueAt - b.dueAt)[0];
   const billingContact = customer?.contacts?.find((contact) => contact.billing);
+
+  /* The story: the oldest overdue invoice's own rows (oldest first, never notes), then its next step. */
+  const storySteps = oldest
+    ? activity.filter((item) => item.invoiceId === oldest.id && item.type !== "note").reverse()
+    : [];
+  const storyIds = new Set(storySteps.map((item) => item.id));
+  const recent = activity.filter((item) => !storyIds.has(item.id) && item.type !== "note").slice(0, 3);
 
   function go(destination: CustomerDetailDestination, detail?: CustomerDetailNavigateDetail) {
     setNavOpen(false);
@@ -337,22 +352,14 @@ export function CustomerDetailScreen({
   const title = notFound ? "Customer not found" : (customer?.name ?? "Customer");
 
   const header = (
-    <div className={cx("layout-header", styles.header)}>
-      <Breadcrumb items={[{ label: "Customers", onClick: () => go("customers") }, { label: notFound ? "Not found" : title }]} />
-      <div className={styles.identity}>
-        {customer && !notFound ? (
-          <Avatar
-            className={styles.avatar}
-            name={customer.name}
-            initials={customer.initials}
-            src={customer.src}
-            tone={customer.tone}
-            shape="square"
-            size={cards ? "lg" : "xl"}
-          />
-        ) : null}
-        <PageHeader className={styles.pageHeader} title={title} subtitle={subtitle} actions={headerActions} />
-      </div>
+    <div className="layout-header">
+      <PageHeader
+        breadcrumbs={[{ label: "Customers", onClick: () => go("customers") }, { label: notFound ? "Not found" : title }]}
+        avatar={customer && !notFound ? { name: customer.name, initials: customer.initials, src: customer.src, shape: "square" } : undefined}
+        title={title}
+        subtitle={subtitle}
+        actions={headerActions}
+      />
     </div>
   );
 
@@ -373,11 +380,14 @@ export function CustomerDetailScreen({
         fill
         label="Balance due"
         value={money.format(customer.balanceDue)}
-        badge={overdue.length ? "Overdue" : undefined}
-        badgeTone="danger"
         hint={overdue.length ? `${money.format(overdueTotal)} overdue · ${plural(overdue.length, "invoice")}` : "Nothing overdue"}
       />
-      <Scorecard fill label="Lifetime value" value={wholeMoney.format(customer.lifetimeValue)} hint={`Since ${customer.since}`} />
+      <Scorecard
+        fill
+        label="Lifetime value"
+        value={wholeMoney.format(customer.lifetimeValue)}
+        hint={customer.tenure ? `${customer.tenure} as a customer` : `Since ${customer.since}`}
+      />
       <Scorecard
         fill
         label="Health score"
@@ -389,8 +399,10 @@ export function CustomerDetailScreen({
 
   /* ----- Tabs ----- */
 
+  /* The Overview story already tells a past-due account's oldest overdue invoice, so the page Alert
+     shows on the other tabs, or on Overview when there is no overdue invoice to tell. */
   const pastDueAlert =
-    customer?.status === "past-due" ? (
+    customer?.status === "past-due" && (tab !== "overview" || !oldest) ? (
       <Alert
         variant="warning"
         placement="page"
@@ -406,44 +418,137 @@ export function CustomerDetailScreen({
       </Alert>
     ) : null;
 
+  const contactsCard = customer ? (
+    <Card title="Contacts" headingLevel={2} size="sm">
+      {customer.contacts?.length ? (
+        <ListView
+          label={`Contacts at ${customer.name}`}
+          size="sm"
+          truncate="secondary"
+          items={customer.contacts.map((contact) => ({
+            id: contact.id,
+            primary: contact.name,
+            secondary: [contact.role, contact.email, contact.phone].filter(Boolean).join(" · "),
+            name: contact.name,
+            src: contact.src,
+            avatarTone: contact.tone,
+            badge: contact.billing ? "Billing" : undefined,
+            badgeTone: "neutral",
+            actions: contact.email ? [{ id: "email-contact", label: "Email", icon: Mail, actionLabel: `Email ${contact.name}` }] : undefined,
+          }))}
+          onAction={(id, actionId) => act(actionId as CustomerDetailAction, id)}
+        />
+      ) : (
+        <Empty kind="no-data" size="sm" title="No contacts yet." />
+      )}
+    </Card>
+  ) : null;
+
+  const notesCard = customer ? (
+    <Card
+      title="Notes"
+      headingLevel={2}
+      size="sm"
+      headerAction={{ label: "Add note", iconStart: Plus, appearance: "outline", mode: "neutral", onClick: () => act("add-note") }}
+    >
+      <ListView
+        label={`Notes on ${customer.name}`}
+        size="sm"
+        items={(customer.notes ?? []).map((note) => ({
+          id: note.id,
+          primary: note.author.name,
+          secondary: note.body,
+          name: note.author.name,
+          src: note.author.src,
+          avatarTone: note.author.tone,
+          meta: note.when,
+        }))}
+        empty={{ title: "No notes yet." }}
+      />
+    </Card>
+  ) : null;
+
+  /* Wide, a step's source and time sit at the row end; below --grid-breakpoint-sm the inset list is
+     narrow, so they go on the wrapping line under the title. */
+  const stepLine = (text: string) => (cards ? { secondary: text } : { meta: text });
+
+  const storyDetail =
+    oldest && (storySteps.length || oldest.next) ? (
+      <ListView
+        label={`What happened on ${oldest.number} and what is next`}
+        size="xs"
+        flush
+        items={[
+          ...storySteps.map((item) => ({
+            id: item.id,
+            primary: item.title,
+            icon: ACTIVITY_ICON[item.type],
+            iconTone: item.type === "payment-failed" ? ("danger" as const) : undefined,
+            ...stepLine([item.actor, `${item.day} ${item.when}`].filter(Boolean).join(" · ")),
+          })),
+          ...(oldest.next
+            ? [{
+                  id: "next",
+                  primary: `Next: ${oldest.next.title}`,
+                  icon: CircleDashed,
+                  ...stepLine([oldest.next.actor, oldest.next.when].filter(Boolean).join(" · ")),
+                }]
+            : []),
+        ]}
+      />
+    ) : undefined;
+
+  const story =
+    customer && oldest ? (
+      <Alert
+        variant="warning"
+        placement="page"
+        title={`${oldest.number} is ${oldest.late ?? "overdue"} · ${money.format(oldest.amount)}`}
+        detail={storyDetail}
+        action={
+          billingContact
+            ? { label: `Email ${billingContact.name}`, icon: Mail, appearance: "outline", onClick: () => act("email-contact", billingContact.id) }
+            : undefined
+        }
+        secondaryAction={
+          overdue.length > 1
+            ? { label: "View invoices", onClick: () => changeTab("invoices") }
+            : { label: `View ${oldest.number}`, onClick: () => act("view-invoice", oldest.id) }
+        }
+      >
+        {oldest.cause ?? (overdue.length > 1 ? `${money.format(overdueTotal)} is overdue across ${plural(overdue.length, "invoice")}.` : undefined)}
+      </Alert>
+    ) : null;
+
   const overview = customer ? (
     <div className={styles.stack}>
-      {overdue.length && customer.status !== "past-due" ? (
-        <Alert
-          variant="warning"
-          title={`${plural(overdue.length, "invoice")} overdue`}
-          action={{ label: "View invoices", appearance: "outline", onClick: () => changeTab("invoices") }}
-        >
-          {`${money.format(overdueTotal)}${oldest ? ` · ${oldest.number} is ${oldest.late ?? "late"}` : ""}.`}
-        </Alert>
-      ) : null}
-      <Card title="Contacts" headingLevel={2} size="sm">
-        {customer.contacts?.length ? (
-          <ListView
-            label={`Contacts at ${customer.name}`}
-            size="sm"
-            truncate="secondary"
-            items={customer.contacts.map((contact) => ({
-              id: contact.id,
-              primary: contact.name,
-              secondary: [contact.role, contact.email, contact.phone].filter(Boolean).join(" · "),
-              name: contact.name,
-              src: contact.src,
-              avatarTone: contact.tone,
-              badge: contact.billing ? "Billing" : undefined,
-              badgeTone: "neutral",
-              actions: contact.email ? [{ id: "email-contact", label: "Email", icon: Mail, actionLabel: `Email ${contact.name}` }] : undefined,
-            }))}
-            onAction={(id, actionId) => act(actionId as CustomerDetailAction, id)}
-          />
-        ) : (
-          <Empty kind="no-data" size="sm" title="No contacts yet." />
-        )}
+      {story}
+      <Card
+        title="Recent activity"
+        headingLevel={2}
+        size="sm"
+        headerAction={{ label: "All activity", appearance: "ghost", mode: "neutral", onClick: () => changeTab("activity") }}
+      >
+        <ListView
+          label={`Recent activity for ${customer.name}`}
+          size="sm"
+          flush
+          items={recent.map((item) => ({
+            id: item.id,
+            primary: item.title,
+            secondary: [item.detail, item.actor].filter(Boolean).join(" · ") || undefined,
+            icon: ACTIVITY_ICON[item.type],
+            iconTone: item.type === "payment-failed" ? "danger" : undefined,
+            meta: `${item.day} ${item.when}`,
+          }))}
+          empty={{ title: "No activity yet." }}
+        />
       </Card>
       <Card title="Billing details" headingLevel={2} size="sm">
         <ListView
           label={`Billing details for ${customer.name}`}
           size="xs"
+          flush
           items={(
             [
               ["address", "Bill to", customer.billing?.address],
@@ -454,29 +559,9 @@ export function CustomerDetailScreen({
             ] as const
           )
             .filter(([, , value]) => Boolean(value))
-            .map(([id, label, value]) => ({ id, primary: label, value: value as string }))}
+            /* Below --grid-breakpoint-sm the value goes under its label, so a long address wraps. */
+            .map(([id, label, value]) => (cards ? { id, primary: label, secondary: value as string } : { id, primary: label, value: value as string }))}
           empty={{ title: "No billing details yet." }}
-        />
-      </Card>
-      <Card
-        title="Notes"
-        headingLevel={2}
-        size="sm"
-        headerAction={{ label: "Add note", iconStart: Plus, appearance: "outline", mode: "neutral", onClick: () => act("add-note") }}
-      >
-        <ListView
-          label={`Notes on ${customer.name}`}
-          size="sm"
-          items={(customer.notes ?? []).map((note) => ({
-            id: note.id,
-            primary: note.author.name,
-            secondary: note.body,
-            name: note.author.name,
-            src: note.author.src,
-            avatarTone: note.author.tone,
-            meta: note.when,
-          }))}
-          empty={{ title: "No notes yet." }}
         />
       </Card>
     </div>
@@ -646,58 +731,87 @@ export function CustomerDetailScreen({
 
   /* ----- Rail ----- */
 
+  const renewalIn = daysLeftWords(customer?.nextRenewal?.daysLeft);
+
   const rail = customer ? (
     <aside className={styles.rail} aria-label="Account">
-      <Card title="Account owner" headingLevel={2} size="sm">
-        <ListView
-          label={`Account owner of ${customer.name}`}
-          size="xs"
-          truncate="secondary"
-          items={[
-            {
-              id: "owner",
-              primary: customer.owner.name,
-              secondary: customer.owner.email,
-              name: customer.owner.name,
-              src: customer.owner.src,
-              avatarTone: customer.owner.tone,
-            },
-          ]}
-        />
-      </Card>
-      {customer.tags?.length ? (
-        <Card title="Tags" headingLevel={2} size="sm">
-          <ul className={styles.tags} aria-label={`Tags on ${customer.name}`}>
-            {customer.tags.map((tag) => (
-              <li key={tag}>
-                <Tag size="sm">{tag}</Tag>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-      {customer.nextRenewal ? (
-        <Card title="Next renewal" headingLevel={2} size="sm">
+      <Card title="Account" headingLevel={2} size="sm">
+        <div className={styles.account}>
           <ListView
-            label="Next renewal"
+            label={`Account owner of ${customer.name}`}
             size="xs"
-            items={[{ id: "renewal", primary: customer.nextRenewal.date, secondary: customer.plan, value: money.format(customer.nextRenewal.amount) }]}
+            truncate="secondary"
+            items={[
+              {
+                id: "owner",
+                primary: customer.owner.name,
+                secondary: ["Account owner", customer.owner.email].filter(Boolean).join(" · "),
+                name: customer.owner.name,
+                src: customer.owner.src,
+                avatarTone: customer.owner.tone,
+              },
+            ]}
           />
-        </Card>
-      ) : null}
-      <Card title="Quick actions" headingLevel={2} size="sm">
-        <div className={styles.quick}>
-          <Button appearance="outline" mode="neutral" size="sm" iconStart={FileText} onClick={() => act("create-invoice")}>
-            Create invoice
-          </Button>
-          <Button appearance="outline" mode="neutral" size="sm" iconStart={Send} onClick={() => act("send-statement")}>
-            Send statement
-          </Button>
-          <Button appearance="outline" mode="neutral" size="sm" iconStart={Phone} onClick={() => act("log-call")}>
-            Log call
-          </Button>
+          {customer.nextRenewal ? (
+            <>
+              <Divider tone="faint" />
+              <div className={styles.part}>
+                <h3 className={styles.partLabel}>
+                  Next renewal
+                </h3>
+                <ListView
+                  label="Next renewal"
+                  size="xs"
+                  items={[
+                    {
+                      id: "renewal",
+                      primary: `${customer.nextRenewal.date} · ${customer.plan}`,
+                      secondary: renewalIn,
+                      value: money.format(customer.nextRenewal.amount),
+                    },
+                  ]}
+                />
+              </div>
+            </>
+          ) : null}
+          {customer.tags?.length ? (
+            <>
+              <Divider tone="faint" />
+              <div className={styles.part}>
+                <h3 className={styles.partLabel}>
+                  Tags
+                </h3>
+                <ul className={styles.tags} aria-label={`Tags on ${customer.name}`}>
+                  {customer.tags.map((tag) => (
+                    <li key={tag}>
+                      <Tag size="sm">{tag}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          ) : null}
+          <Divider tone="faint" />
+          <div className={styles.part}>
+            <h3 className={styles.partLabel}>
+              Quick actions
+            </h3>
+            <div className={styles.quick}>
+              <Button appearance="outline" mode="neutral" size="sm" iconStart={FileText} onClick={() => act("create-invoice")}>
+                Create invoice
+              </Button>
+              <Button appearance="outline" mode="neutral" size="sm" iconStart={Send} onClick={() => act("send-statement")}>
+                Send statement
+              </Button>
+              <Button appearance="outline" mode="neutral" size="sm" iconStart={Phone} onClick={() => act("log-call")}>
+                Log call
+              </Button>
+            </div>
+          </div>
         </div>
       </Card>
+      {contactsCard}
+      {notesCard}
     </aside>
   ) : null;
 
@@ -738,23 +852,27 @@ export function CustomerDetailScreen({
       <>
         {pastDueAlert}
         {summary}
-        <div className={cx("layout-split--primary", styles.split)}>
-          <Tabs
-            className={styles.tabs}
-            ariaLabel={`${customer.name} sections`}
-            size="md"
-            overflow="scroll"
-            value={tab}
-            onChange={(id) => changeTab(id as CustomerDetailTab)}
-            items={TABS.map((item) => ({
-              id: item.id,
-              label: item.label,
-              count: item.id === "invoices" ? invoices.length : undefined,
-              content: panels[item.id],
-            }))}
-          />
-          {rail}
-        </div>
+        <Tabs
+          className={styles.tabs}
+          ariaLabel={`${customer.name} sections`}
+          size="md"
+          overflow="scroll"
+          value={tab}
+          onChange={(id) => changeTab(id as CustomerDetailTab)}
+          items={TABS.map((item) => ({
+            id: item.id,
+            label: item.label,
+            count: item.id === "invoices" ? invoices.length : undefined,
+            /* The tab list runs the full width; under it the panel sits beside the rail, which only the
+               open panel renders, so hidden panels never hold a second Account aside. */
+            content: (
+              <div className={cx("layout-split--primary", styles.split)}>
+                <div className={styles.panel}>{panels[item.id]}</div>
+                {item.id === tab ? rail : null}
+              </div>
+            ),
+          }))}
+        />
       </>
     );
   }
