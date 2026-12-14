@@ -175,8 +175,8 @@ export function ButtonDoc() {
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   loading sets aria-busy and ignores clicks. The label stays and a spinner takes the leading icon
-                  slot. Every loading button keeps its width: with no leading icon, the padding makes room for
-                  the spinner. The button stays focusable; do not also disable it.
+                  slot, inside the same padding as at rest. With no leading icon, the button grows by the spinner and
+                  its gap. The button stays focusable; do not also disable it.
                 </p>
               </div>
               <CodeBlock

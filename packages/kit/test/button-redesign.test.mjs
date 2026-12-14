@@ -108,6 +108,37 @@ describe("Button loading", () => {
     assert.match(html, /<span>Save invoice<\/span>/);
   });
 
+  test("loading keeps the size's inline padding at sm, md and lg", () => {
+    // Every size sets its own --button-pad; the base rule pads with it, and no rule may change the
+    // inline padding while loading (it used to give the spinner's width back, down to 1px at sm).
+    const css = read("ui/Button/Button.module.css");
+    for (const [step, space] of [["sm", 3], ["md", 4], ["lg", 5]]) {
+      assert.match(css, new RegExp(`\\n\\.${step} \\{[^}]*--button-pad: var\\(--space-${space}\\);`), step);
+    }
+    assert.match(css, /^\.button \{[^}]*padding: 0 var\(--button-pad\);/);
+    const loading = css.match(/\n\.loading \{([^}]*)\}/)[1];
+    assert.doesNotMatch(loading, /padding/);
+    assert.doesNotMatch(css, /keepWidth/);
+    for (const size of ["sm", "md", "lg"]) {
+      const rest = render(h(Button, { size }, "Load more")).match(/class="([^"]*)"/)[1].split(" ");
+      const busy = render(h(Button, { size, loading: true }, "Loading…")).match(/class="([^"]*)"/)[1].split(" ");
+      const added = busy.filter((c) => !rest.includes(c));
+      assert.equal(added.length, 1, `${size}: loading adds one class`);
+      assert.match(added[0], /^_?loading(_|$)/, `${size}: the one class is loading`);
+    }
+  });
+
+  test("loading sets aria-busy and keeps the label as the accessible name at every size", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const html = render(h(Button, { size, loading: true }, "Load more"));
+      assert.match(html, /^<button[^>]*aria-busy="true"/, size);
+      // No aria-label: the name comes from the visible label; the spinner is hidden from assistive tech.
+      assert.doesNotMatch(html.match(/^<button[^>]*>/)[0], /aria-label=/, size);
+      assert.match(html, /<span>Load more<\/span>/, size);
+      assert.match(html, /<svg[^>]*lucide-loader-circle[^>]*aria-hidden="true"/, size);
+    }
+  });
+
   test("the spinner takes the leading icon's place", () => {
     const html = render(h(Button, { loading: true, iconStart: "Download" }, "Export"));
     assert.match(html, /lucide-loader-circle/);

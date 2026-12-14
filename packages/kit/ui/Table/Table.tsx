@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from "react";
+import { Fragment, isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from "react";
 import type { TableColumn, TableProps, TableRow } from "./Table.types";
 import { Cell } from "../Cell";
 import { Empty } from "../Empty";
@@ -19,6 +19,7 @@ export type {
   TableSize,
   TableAlign,
   TableFooter,
+  TableGroup,
   TableState,
   TableRow,
   TableRowAction,
@@ -92,6 +93,8 @@ export function Table({
   rowTone,
   rowDividers = "default",
   headerDivider = "default",
+  groupBy,
+  expanded,
   className,
   ref,
   "aria-label": ariaLabel,
@@ -202,54 +205,82 @@ export function Table({
         </tr>
       );
     }
+    let groupId: string | undefined;
     return sortedRows.map(({ row, index }) => {
+      const group = groupBy?.(row, index);
+      const startsGroup = group !== undefined && group.id !== groupId;
+      if (group) groupId = group.id;
       const href = rowHref?.(row, index);
       const actions = hasActions ? rowActions(row, index) : [];
-      const highlight = rowTone?.(row, index) === "highlight";
+      const tone = rowTone?.(row, index);
+      const highlight = tone === "highlight";
+      const danger = tone === "danger";
+      const open = expanded !== undefined && row.id === expanded.id;
       return (
-        <tr
-          key={index}
-          className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight)}
-          data-row-tone={highlight ? "highlight" : undefined}
-        >
-          {columns.map((column, columnIndex) => {
-            const content = cellValue(row[column.key]);
-            return (
-              <td
-                key={column.key}
-                className={classNames(
-                  styles.td,
-                  isNumeric(column) && styles.numeric,
-                  isCompact(column) && styles.compact,
-                  isEmphasis(column, columnIndex) && styles.emphasis,
-                  stack && columnIndex === 0 && styles.stackTitle,
-                  stack && column.key === valueKey && styles.stackValue,
-                  stack && columnIndex > 0 && column.key !== valueKey && styles.stackMeta,
-                )}
-              >
-                {columnIndex === 0 && href !== undefined ? (
-                  <a href={href} className={styles.rowLink}>
-                    {content}
-                  </a>
-                ) : (
-                  content
-                )}
-              </td>
-            );
-          })}
-          {hasActions ? (
-            <td className={classNames(styles.td, styles.actions)}>
-              {actions.length > 0 ? (
-                <Cell
-                  type={rowActionsAs === "icons" ? "actionIcons" : "actionMenu"}
-                  size="sm"
-                  label={`Actions for ${rowName(row, index)}`}
-                  actions={actions}
-                />
-              ) : null}
-            </td>
+        <Fragment key={index}>
+          {startsGroup ? (
+            <tr>
+              <th scope="colgroup" colSpan={colCount} className={styles.groupHeader}>
+                {group.label}
+                {group.meta ? (
+                  <span className={styles.groupMeta}>
+                    <span className={styles.srOnly}>, </span>
+                    {group.meta}
+                  </span>
+                ) : null}
+              </th>
+            </tr>
           ) : null}
-        </tr>
+          <tr
+            className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight, danger && styles.danger, open && styles.open)}
+            data-row-tone={highlight || danger ? tone : undefined}
+          >
+            {columns.map((column, columnIndex) => {
+              const content = cellValue(row[column.key]);
+              return (
+                <td
+                  key={column.key}
+                  className={classNames(
+                    styles.td,
+                    isNumeric(column) && styles.numeric,
+                    isCompact(column) && styles.compact,
+                    isEmphasis(column, columnIndex) && styles.emphasis,
+                    stack && columnIndex === 0 && styles.stackTitle,
+                    stack && column.key === valueKey && styles.stackValue,
+                    stack && columnIndex > 0 && column.key !== valueKey && styles.stackMeta,
+                  )}
+                >
+                  {columnIndex === 0 && href !== undefined ? (
+                    <a href={href} className={styles.rowLink}>
+                      {content}
+                    </a>
+                  ) : (
+                    content
+                  )}
+                </td>
+              );
+            })}
+            {hasActions ? (
+              <td className={classNames(styles.td, styles.actions)}>
+                {actions.length > 0 ? (
+                  <Cell
+                    type={rowActionsAs === "icons" ? "actionIcons" : "actionMenu"}
+                    size="sm"
+                    label={`Actions for ${rowName(row, index)}`}
+                    actions={actions}
+                  />
+                ) : null}
+              </td>
+            ) : null}
+          </tr>
+          {open ? (
+            <tr className={classNames(styles.tr, styles.open, styles.expandedRow)}>
+              <td colSpan={colCount} className={classNames(styles.td, styles.expandedCell)}>
+                <div className={styles.expandedContent}>{expanded.content}</div>
+              </td>
+            </tr>
+          ) : null}
+        </Fragment>
       );
     });
   }

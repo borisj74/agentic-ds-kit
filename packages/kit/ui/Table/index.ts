@@ -5,6 +5,7 @@ export type {
   TableSize,
   TableAlign,
   TableFooter,
+  TableGroup,
   TableState,
   TableRow,
   TableRowAction,

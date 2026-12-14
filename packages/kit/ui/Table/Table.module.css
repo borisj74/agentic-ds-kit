@@ -138,6 +138,63 @@
   border-bottom-color: transparent;
 }
 
+/* groupBy: a full-width header row before each group, on a quiet band, its meta at the end. */
+.groupHeader {
+  height: var(--control-height-sm);
+  padding-block: 0;
+  padding-inline: var(--table-inset);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+  background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+  color: var(--text-primary);
+  font-family: var(--type-family-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.groupMeta {
+  float: inline-end;
+  margin-inline-start: var(--space-4);
+  font-family: var(--font-mono);
+  font-weight: var(--type-weight-body);
+  color: var(--text-muted);
+}
+
+/* rowTone danger: a flat tint on each row with a problem its own words name. Row lines stay. Half the
+   danger tint over the card, so muted text keeps its contrast in dark mode too. */
+.tbody .tr.danger .td,
+.tbody .tr.danger:hover .td {
+  background-color: color-mix(in srgb, var(--status-danger-subtle) 50%, var(--surface-card));
+}
+
+/* expanded: the open row and the row under it share one quiet tint, with no line between them. The
+   content row wraps and never freezes a column. */
+.tbody .tr.open .td,
+.tbody .tr.open:hover .td {
+  background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+}
+
+.tbody .tr.open:not(.expandedRow) .td {
+  border-bottom-color: transparent;
+}
+
+.tbody .tr .td.expandedCell {
+  position: static;
+  height: auto;
+  padding-block: var(--space-2) var(--space-4);
+  white-space: normal;
+}
+
+.tbody .tr .td.expandedCell::after {
+  display: none;
+}
+
+/* The content takes the table's width and wraps inside it; it never makes the table wider. */
+.expandedContent {
+  contain: inline-size;
+}
+
 .tfoot {
   background-color: color-mix(in srgb, var(--surface-muted) 50%, transparent);
   font-weight: var(--type-weight-label);

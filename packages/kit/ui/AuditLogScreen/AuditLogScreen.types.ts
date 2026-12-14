@@ -56,7 +56,9 @@ export interface AuditLogEvent {
   id: string;
   /** When, as an ISO 8601 time. Sorts the Time column and fills <time datetime> and the exact time. */
   at: string;
-  /** The relative time, shown as given, like "12 min ago". Left out, the exact time shows. */
+  /** The day label, shown as given, like "Today · Friday 20 November". Events with the same day group together. Left out, the day comes from at (UTC), like "Friday 20 November". */
+  day?: string;
+  /** The clock label, shown as given, like "14:52". Left out, the exact time shows. */
   when?: string;
   actor: AuditLogActor;
   action: AuditLogActionType;

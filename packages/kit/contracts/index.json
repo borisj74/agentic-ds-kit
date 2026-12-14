@@ -720,7 +720,7 @@
   },
   {
     "id": "table",
-    "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, and one optional highlighted row. Search and filters belong on DataTable. One piece.",
+    "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and one row that opens in place. Search and filters belong on DataTable. One piece.",
     "group": "component",
     "path": "contracts/table.json",
     "status": "stable",
@@ -1666,7 +1666,7 @@
   },
   {
     "id": "audit-log",
-    "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and a Table of events with the first column frozen: Time (sortable; relative, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with tone, icon and word: Created, Updated, Deleted, Approved, Denied, Ran, Signed in, Sign-in failed, Permission changed), Resource (a link to Customer detail, Agents, Plan review or Settings), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A row opens the event Drawer: what changed as Field / Before / After, the request, the linked run (Run / Handoffs) and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
+    "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace · the number of loaded events) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and the events by day: a Table with a header row per day (the day and its count) and the first column frozen: Time (sortable; the clock label, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with icon and word: Created, Updated, Approved, Denied, Ran and Signed in in the neutral tone; Deleted and Sign-in failed in danger, Permission changed in warning), Resource (a link to Customer detail, Agents, Plan review or Settings; — when there is none), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A failed sign-in row is tinted danger. The Time button opens the event in place under its row: what changed as Field / Before / After, the request, the linked run (Run / Handoffs), Copy event ID and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
     "group": "screen",
     "kind": "screen",
     "path": "contracts/screens/audit-log.json",

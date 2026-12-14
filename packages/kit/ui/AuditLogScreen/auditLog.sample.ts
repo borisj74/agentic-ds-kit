@@ -23,12 +23,13 @@ const WEB = (ip: string) => ({ ip, client: "Web app" });
 const RUNTIME = { client: "Agent runtime" };
 const BROWSER = "Chrome 131 on macOS";
 
-/** The Northwind audit log for 14–20 November: 20 events, newest first. */
+/** The Northwind audit log for 14–20 November: 20 events, newest first, on three days. */
 export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2a01",
     at: "2026-11-20T14:52:10Z",
-    when: "8 min ago",
+    day: "Today · Friday 20 November",
+    when: "14:52",
     actor: DANA,
     action: "approved",
     resource: ACME,
@@ -40,7 +41,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f29c4",
     at: "2026-11-20T14:48:02Z",
-    when: "12 min ago",
+    day: "Today · Friday 20 November",
+    when: "14:48",
     actor: REFUNDS,
     action: "ran",
     resource: { type: "agent", id: "refunds", label: "Refunds" },
@@ -52,7 +54,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2871",
     at: "2026-11-20T14:31:45Z",
-    when: "28 min ago",
+    day: "Today · Friday 20 November",
+    when: "14:31",
     actor: ALEX,
     action: "permission-changed",
     resource: { type: "setting", id: "members", label: "Members and roles" },
@@ -67,7 +70,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2703",
     at: "2026-11-20T14:05:19Z",
-    when: "55 min ago",
+    day: "Today · Friday 20 November",
+    when: "14:05",
     actor: { ...INTAKE, onBehalfOf: { id: "priya", name: "Priya Shah" } },
     action: "deleted",
     resource: { type: "invoice", id: "INV-2041", label: "INV-2041", customerId: "acme-logistics" },
@@ -83,7 +87,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2650",
     at: "2026-11-20T13:40:33Z",
-    when: "1 hr ago",
+    day: "Today · Friday 20 November",
+    when: "13:40",
     actor: SAM,
     action: "signed-in",
     outcome: "failed",
@@ -94,7 +99,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2512",
     at: "2026-11-20T13:12:08Z",
-    when: "2 hr ago",
+    day: "Today · Friday 20 November",
+    when: "13:12",
     actor: LEE,
     action: "approved",
     resource: { type: "plan", id: "plan-dunning-nov", label: "Retry November failed payments", agentId: "dunning" },
@@ -106,7 +112,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f24a9",
     at: "2026-11-20T12:58:40Z",
-    when: "2 hr ago",
+    day: "Today · Friday 20 November",
+    when: "12:58",
     actor: { ...DUNNING, onBehalfOf: { id: "dana", name: "Dana Whit" } },
     action: "ran",
     resource: { type: "agent", id: "dunning", label: "Dunning" },
@@ -117,7 +124,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2388",
     at: "2026-11-20T12:20:14Z",
-    when: "3 hr ago",
+    day: "Today · Friday 20 November",
+    when: "12:20",
     actor: SAM,
     action: "denied",
     resource: ACME,
@@ -129,7 +137,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2217",
     at: "2026-11-20T11:47:51Z",
-    when: "3 hr ago",
+    day: "Today · Friday 20 November",
+    when: "11:47",
     actor: DANA,
     action: "updated",
     resource: ACME,
@@ -146,7 +155,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f2106",
     at: "2026-11-20T11:02:27Z",
-    when: "4 hr ago",
+    day: "Today · Friday 20 November",
+    when: "11:02",
     actor: ALEX,
     action: "updated",
     resource: { type: "setting", id: "approval-rules", label: "Approval rules" },
@@ -158,7 +168,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1fe0",
     at: "2026-11-20T10:30:00Z",
-    when: "4 hr ago",
+    day: "Today · Friday 20 November",
+    when: "10:30",
     actor: SYSTEM,
     action: "ran",
     summary: "Nightly invoice sync: 212 invoices, no errors",
@@ -167,7 +178,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1e9c",
     at: "2026-11-20T09:55:12Z",
-    when: "5 hr ago",
+    day: "Today · Friday 20 November",
+    when: "09:55",
     actor: COLLECTIONS,
     action: "created",
     resource: { type: "invoice", id: "INV-2038", label: "INV-2038", customerId: "acme-logistics" },
@@ -178,7 +190,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1d71",
     at: "2026-11-20T09:14:36Z",
-    when: "6 hr ago",
+    day: "Today · Friday 20 November",
+    when: "09:14",
     actor: PRIYA,
     action: "signed-in",
     summary: "Signed in with SSO",
@@ -188,7 +201,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1c40",
     at: "2026-11-20T08:40:09Z",
-    when: "6 hr ago",
+    day: "Today · Friday 20 November",
+    when: "08:40",
     actor: ALEX,
     action: "created",
     resource: { type: "agent", id: "tax", label: "Tax" },
@@ -199,7 +213,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1a11",
     at: "2026-11-19T17:20:44Z",
-    when: "Yesterday",
+    day: "Yesterday · Thursday 19 November",
+    when: "17:20",
     actor: RIO,
     action: "permission-changed",
     resource: { type: "agent", id: "refunds", label: "Refunds" },
@@ -211,7 +226,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f18f2",
     at: "2026-11-19T16:05:03Z",
-    when: "Yesterday",
+    day: "Yesterday · Thursday 19 November",
+    when: "16:05",
     actor: { ...INTAKE, onBehalfOf: { id: "priya", name: "Priya Shah" } },
     action: "created",
     resource: { type: "invoice", id: "INV-2041", label: "INV-2041", customerId: "acme-logistics" },
@@ -222,7 +238,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f17b5",
     at: "2026-11-19T15:10:58Z",
-    when: "Yesterday",
+    day: "Yesterday · Thursday 19 November",
+    when: "15:10",
     actor: REPORTS,
     action: "ran",
     resource: { type: "agent", id: "revenue-reports", label: "Revenue reports" },
@@ -233,7 +250,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1680",
     at: "2026-11-19T11:00:21Z",
-    when: "Yesterday",
+    day: "Yesterday · Thursday 19 November",
+    when: "11:00",
     actor: LEE,
     action: "deleted",
     resource: { type: "setting", id: "webhooks", label: "Webhooks" },
@@ -248,7 +266,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1422",
     at: "2026-11-18T22:00:00Z",
-    when: "Nov 18",
+    day: "Wednesday 18 November",
+    when: "22:00",
     actor: SYSTEM,
     action: "updated",
     resource: { type: "setting", id: "api-keys", label: "API keys" },
@@ -259,7 +278,8 @@ export const SAMPLE_AUDIT_EVENTS: AuditLogEvent[] = [
   {
     id: "evt_8f1309",
     at: "2026-11-18T10:42:17Z",
-    when: "Nov 18",
+    day: "Wednesday 18 November",
+    when: "10:42",
     actor: DANA,
     action: "approved",
     resource: ACME,

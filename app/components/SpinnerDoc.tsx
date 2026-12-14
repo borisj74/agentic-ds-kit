@@ -91,7 +91,7 @@ export function SpinnerDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  A kit Button has its own spinner: set loading. The button keeps its width. Keep Spinner for waits outside a button.
+                  A kit Button has its own spinner: set loading. Keep Spinner for waits outside a button.
                 </p>
               </div>
               <CodeBlock
