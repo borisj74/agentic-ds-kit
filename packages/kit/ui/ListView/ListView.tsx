@@ -173,9 +173,10 @@ export function ListView({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const glideRef = useRef<HTMLSpanElement>(null);
   const rootRefs = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
-  // The hover wash is one layer that glides between rows on hover and keyboard focus.
+  // The hover wash is one layer that glides between rows on hover and keyboard focus. It follows only
+  // rows a click acts on (data-acts): a row that opens, selects and expands nothing stays still.
   // An open detail panel is not part of its row's wash: hovering or focusing inside it leaves the layer alone.
-  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.item}`, paint: `.${styles.row}`, ignore: `.${styles.detail}` });
+  useGlide({ containerRef: rootRef, layerRef: glideRef, follow: `.${styles.item}[data-acts]`, paint: `.${styles.row}`, ignore: `.${styles.detail}` });
   const selectedControlled = selectedProp !== undefined;
   const [selectedUncontrolled, setSelectedUncontrolled] = useState<string[]>(defaultSelected ?? []);
   const selectedIds = selectedControlled ? selectedProp : selectedUncontrolled;
@@ -756,6 +757,9 @@ export function ListView({
                   const tabIndex = isFocusRow ? 0 : -1;
                   const detail = hasDetail(item);
                   const drillOpen = drillDetailOpen(item);
+                  // A click on the row itself opens, selects or expands it. Rows that do none of these get
+                  // no hover wash and no press: their buttons, switch and focus ring still work as before.
+                  const acts = !item.disabled && (drill || selectable || detail);
                   const isExpanded = (detail && expandedSet.has(item.id)) || drillOpen;
                   const detailId = `${itemId}-detail`;
                   return (
@@ -772,6 +776,7 @@ export function ListView({
                       aria-label={rowName(item)}
                       aria-selected={selectable ? isSelected : undefined}
                       aria-disabled={item.disabled || undefined}
+                      data-acts={acts || undefined}
                       onFocus={(event) => {
                         setFocusedKey(item.id);
                         if (item.metaHint && event.target === event.currentTarget) setFocusHint(item.id);
@@ -788,10 +793,10 @@ export function ListView({
                       }}
                       onClick={(event) => onRowClick(event, item)}
                     >
-                      {/* Press shrinks a row a touch; a flush row spans its pane or card, where 1% moves the edges
-                          several px, so it keeps still and its fill and edge show the press. */}
+                      {/* Press shrinks a row a click acts on a touch; a flush row spans its pane or card, where 1%
+                          moves the edges several px, so it keeps still and its fill and edge show the press. */}
                       <div
-                        className={cx(styles.row, motion.hoverTint, !item.disabled && !flush && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
+                        className={cx(styles.row, acts && motion.hoverTint, acts && !flush && motion.press, item.muted !== undefined && styles.mutable, item.muted && styles.muted)}
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
                         data-expanded={isExpanded || undefined}
