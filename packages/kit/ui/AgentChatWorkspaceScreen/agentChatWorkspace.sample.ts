@@ -15,7 +15,7 @@ export const SAMPLE_CHAT_USER: AgentChatWorkspaceUser = { name: "Alex Morgan", e
 
 const COLLECTIONS = { name: "Collections agent", initials: "CA" };
 
-/** Example chats: the Acme one first, one unread, the rest read. */
+/** Example chats: the Acme one first, waiting on your OK for its plan, one unread, the rest read. */
 export const SAMPLE_CONVERSATIONS: AgentChatWorkspaceConversation[] = [
   {
     id: "acme",
@@ -23,6 +23,7 @@ export const SAMPLE_CONVERSATIONS: AgentChatWorkspaceConversation[] = [
     agent: COLLECTIONS,
     preview: "Drafted a 5-step plan for 12 overdue invoices",
     lastActivity: "2m",
+    needsApproval: true,
   },
   {
     id: "brightline",
@@ -108,6 +109,7 @@ export const SAMPLE_PLAN: AgentChatWorkspacePlan = {
   title: "Collect Acme's 12 overdue invoices",
   steps: SAMPLE_PLAN_STEPS,
   status: "draft",
+  footerNote: "Step 3 emails Acme's AP team. You can't recall them.",
 };
 
 export const SAMPLE_APPROVAL: AgentChatWorkspaceApproval = {
@@ -138,18 +140,8 @@ export const SAMPLE_MESSAGES: ChatMessage[] = [
     id: "m2",
     role: "assistant",
     content:
-      "Acme owes $48,210 across 12 invoices. The oldest, INV-2041, is 47 days late. They paid on time until August and have no open disputes, so this looks like an AP backlog, not a disagreement.",
+      "Acme owes $48,210 across 12 invoices. The oldest, INV-2041, is 47 days late. They paid on time until August and have no open disputes, so this looks like an AP backlog, not a disagreement. The numbers are in the case file on the right.",
     timestamp: "09:13",
-    parts: [
-      {
-        type: "metrics",
-        items: [
-          { label: "Overdue", value: "$48,210" },
-          { label: "Invoices", value: "12" },
-          { label: "Oldest", value: "47 days" },
-        ],
-      },
-    ],
   },
   {
     id: "m3",

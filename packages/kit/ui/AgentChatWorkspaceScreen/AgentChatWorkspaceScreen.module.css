@@ -1,6 +1,6 @@
 /* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide.
    The page is the header over a layout-workspace of three framed panels: the chat list, the
-   thread, and the context, both side panels --layout-auto-min wide so the thread sits centred. Below --grid-breakpoint-lg the
+   thread, and the case file: the chat list --layout-auto-min wide, the case file --layout-rail. Below --grid-breakpoint-lg the
    chat list opens in a Drawer; below --grid-breakpoint-md the nav and the context do too, and the
    thread is alone. Each panel scrolls on its own; the page never does. */
 .shell {
@@ -107,7 +107,8 @@
   padding: var(--space-4);
 }
 
-.list {
+/* The screen's own scroll box around the kit ListView: the rows scroll, the tools stay. */
+.listScroll {
   min-height: 0;
   overflow-y: auto;
 }
@@ -128,7 +129,7 @@
   gap: var(--space-gap-md);
 }
 
-.threadFrame.withDock .chat {
+.threadFrame.withDock .threadBody {
   min-block-size: calc(var(--space-16) * 3);
 }
 
@@ -146,20 +147,17 @@
   flex: 0 0 auto;
 }
 
-.chat {
+/* The screen's own box around the kit Chat: it takes the thread's row and its minimum, and Chat
+   embedded fills it and scrolls its own thread. */
+.threadBody {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
   min-height: 0;
 }
 
-/* Both side panels take one width, so the thread is centred between them (start-rail's default is
-   --layout-sidebar then --layout-rail). --layout-auto-min (16rem): --layout-rail on both leaves the
-   thread too narrow for the plan at --grid-breakpoint-lg, and --layout-sidebar cuts the context Tabs. */
+/* The chat list at --layout-auto-min (16rem), the thread flexible, the case file at --layout-rail
+   (22rem) so its invoice rows and payment strip have room. --layout-sidebar would cut the context Tabs. */
 .workspace:global(.layout-workspace--start-rail) {
-  grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-auto-min);
-}
-
-/* Running status word: kit ShimmerText takes this spot's own colour and type. */
-.liveWord {
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
+  grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-rail);
 }

@@ -23,6 +23,7 @@ import { Button } from "../Button";
 import { Chat } from "../Chat";
 import type { ChatMessage, ChatPlan } from "../Chat/Chat.types";
 import { Drawer } from "../Drawer";
+import { DropdownMenu } from "../DropdownMenu";
 import { Empty } from "../Empty";
 import { IconButton } from "../IconButton";
 import { Input } from "../Input";
@@ -32,6 +33,7 @@ import { PageHeader } from "../PageHeader";
 import { SegmentedControl } from "../SegmentedControl";
 import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
+import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
 import { Skeleton } from "../Skeleton";
 import { Tabs } from "../Tabs";
@@ -171,6 +173,7 @@ export function AgentChatWorkspaceScreen({
   ref,
 }: AgentChatWorkspaceScreenProps) {
   const uid = useId();
+  const labels = useKitLabels();
   const narrow = useBelow("--grid-breakpoint-md", "64rem");
   const compact = useBelow("--grid-breakpoint-lg", "80rem");
   const [navOpen, setNavOpen] = useState(false);
@@ -181,11 +184,13 @@ export function AgentChatWorkspaceScreen({
   const [localSelected, setLocalSelected] = useState<string>();
   const [localTab, setLocalTab] = useState<AgentChatWorkspaceContextTab>("customer");
   const [approvalSheetOpen, setApprovalSheetOpen] = useState(false);
+  /* The thread's context chip: removed by its X until another chat opens. */
+  const [chipRemovedFor, setChipRemovedFor] = useState<string>();
   const [toastKey, setToastKey] = useState(0);
   const [toastOpen, setToastOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const frameRef = useRef<HTMLElement>(null);
-  const chatRef = useRef<HTMLElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const cardHeight = useRef(0);
@@ -394,8 +399,8 @@ export function AgentChatWorkspaceScreen({
       {loading ? (
         <Skeleton layout="list" lines={5} label="Loading chats" />
       ) : (
+        <div className={styles.listScroll}>
         <ListView
-          className={styles.list}
           label="Chats"
           size="sm"
           flush
@@ -408,10 +413,12 @@ export function AgentChatWorkspaceScreen({
           items={(noChats ? [] : shown).map((chat) => ({
             id: chat.id,
             primary: chat.title,
-            secondary: [chat.lastActivity, chat.preview ? `${chat.agent.name}: ${chat.preview}` : chat.agent.name].join(" · "),
+            value: chat.lastActivity,
+            secondary: chat.preview ?? chat.agent.name,
             name: chat.agent.name,
             initials: chat.agent.initials,
             src: chat.agent.src,
+            avatarTone: "neutral",
             ...rowBadge(chat),
           }))}
           empty={
@@ -420,6 +427,7 @@ export function AgentChatWorkspaceScreen({
               : { title: "No chat matches", description: "Try another word, or show all chats." }
           }
         />
+        </div>
       )}
     </div>
   );
@@ -537,6 +545,16 @@ export function AgentChatWorkspaceScreen({
   ) : null;
 
   const agentName = selected?.agent.name ?? "the agent";
+  const overdueCount = context.invoices.filter((invoice) => invoice.status === "overdue").length;
+  const chatContext =
+    selected && chipRemovedFor !== selected.id
+      ? {
+          label: overdueCount ? `${context.name} · ${plural(overdueCount, "overdue invoice")}` : context.name,
+          onRemove: () => setChipRemovedFor(selected.id),
+        }
+      : undefined;
+  /* A draft plan with a step that needs your OK says so; a draft without one is ready for review. */
+  const planWaits = planDraft && Boolean(plan?.steps.some((step) => step.needsApproval));
   const title = loading ? "Chats" : selected?.title ?? (noChats ? "Chats" : "New chat");
   const state = thinking
     ? "Thinking"
@@ -544,21 +562,23 @@ export function AgentChatWorkspaceScreen({
       ? "Needs your OK"
       : error
         ? "A step failed"
-        : planStatus
-          ? STATUS_WORD[planStatus]
-          : undefined;
+        : planWaits
+          ? "Plan waiting for your OK"
+          : planStatus
+            ? STATUS_WORD[planStatus]
+            : undefined;
   // The plan's running word shimmers (kit ShimmerText) and crossfades to plain text when the state moves on.
   const stateRunning = state !== undefined && !thinking && !approvalPending && !error && planStatus === "running";
   const subtitle = loading ? undefined : noChats ? (
     "No chats yet"
   ) : (
     <>
-      {[agentName, context.name].filter(Boolean).join(" · ")}
+      {agentName}
       {state ? (
         <>
           {" · "}
           <BlurCrossfade contentKey={`${stateRunning ? "running" : "rest"}|${state}`}>
-            {stateRunning ? <ShimmerText className={styles.liveWord}>{state}</ShimmerText> : state}
+            {stateRunning ? <ShimmerText size="sm">{state}</ShimmerText> : state}
           </BlurCrossfade>
         </>
       ) : null}
@@ -568,10 +588,10 @@ export function AgentChatWorkspaceScreen({
   const centre = (
     <section ref={frameRef} className={cx(styles.frame, styles.threadFrame, showDock && styles.withDock)} aria-label={`Chat: ${title}`}>
       {dock}
+      <div ref={chatRef} className={styles.threadBody}>
       <Chat
-        ref={chatRef}
-        className={styles.chat}
         embedded
+        context={chatContext}
         title={title}
         messages={loading || noChats ? [] : thread}
         loading={loading}
@@ -597,7 +617,67 @@ export function AgentChatWorkspaceScreen({
             : undefined
         }
       />
+      </div>
     </section>
+  );
+
+  /* Copy chat link stays a visible Button; All agents folds into one ⋯ menu beside it. Below
+     --grid-breakpoint-md the copy link joins it, after Chats, Case file and Menu. */
+  const moreMenu = selected ? (
+    <DropdownMenu
+      iconStart="Ellipsis"
+      ariaLabel={labels.moreActions}
+      appearance="outline"
+      mode="neutral"
+      align="end"
+      onSelect={(id) => {
+        if (id === "copy") void navigator.clipboard?.writeText(window.location.href);
+        if (id === "agents") go("agents");
+      }}
+      groups={[
+        {
+          items: [
+            ...(narrow ? [{ id: "copy", label: "Copy chat link", icon: LinkIcon }] : []),
+            { id: "agents", label: "All agents", icon: Bot },
+          ],
+        },
+      ]}
+    />
+  ) : null;
+  const headerActions = (
+    <>
+      {compact && !narrow ? (
+        <Button appearance="outline" mode="neutral" iconStart={MessagesSquare} aria-expanded={listOpen} onClick={() => setListOpen(true)}>
+          Chats
+        </Button>
+      ) : null}
+      {narrow ? (
+        <>
+          <IconButton
+            icon={MessagesSquare}
+            ariaLabel="Chats"
+            appearance="outline"
+            mode="neutral"
+            aria-expanded={listOpen}
+            onClick={() => setListOpen(true)}
+          />
+          <Button appearance="outline" mode="neutral" iconStart={PanelRight} aria-expanded={contextOpen} onClick={() => setContextOpen(true)}>
+            Case file
+          </Button>
+          <IconButton icon={Menu} ariaLabel="Menu" appearance="ghost" mode="neutral" aria-expanded={navOpen} onClick={() => setNavOpen(true)} />
+        </>
+      ) : selected ? (
+        <Button
+          appearance="outline"
+          mode="neutral"
+          iconStart={LinkIcon}
+          onClick={() => void navigator.clipboard?.writeText(window.location.href)}
+        >
+          Copy chat link
+        </Button>
+      ) : null}
+      {moreMenu}
+    </>
   );
 
   const workspaceClass = cx(
@@ -617,58 +697,7 @@ export function AgentChatWorkspaceScreen({
               title={title}
               subtitle={subtitle}
               breadcrumbs={selected ? [{ label: "Chats", onClick: () => go("chats") }, { label: selected.title }] : undefined}
-              actions={
-                compact || narrow ? (
-                  <>
-                    <Button
-                      size="sm"
-                      appearance="outline"
-                      mode="neutral"
-                      iconStart={MessagesSquare}
-                      aria-expanded={listOpen}
-                      onClick={() => setListOpen(true)}
-                    >
-                      Chats
-                    </Button>
-                    {narrow ? (
-                      <Button
-                        size="sm"
-                        appearance="outline"
-                        mode="neutral"
-                        iconStart={PanelRight}
-                        aria-expanded={contextOpen}
-                        onClick={() => setContextOpen(true)}
-                      >
-                        Context
-                      </Button>
-                    ) : null}
-                    {narrow ? (
-                      <IconButton
-                        icon={Menu}
-                        ariaLabel="Menu"
-                        appearance="ghost"
-                        mode="neutral"
-                        size="sm"
-                        aria-expanded={navOpen}
-                        onClick={() => setNavOpen(true)}
-                      />
-                    ) : null}
-                  </>
-                ) : undefined
-              }
-              overflowActions={
-                selected
-                  ? [
-                      {
-                        id: "copy",
-                        label: "Copy chat link",
-                        icon: LinkIcon,
-                        onSelect: () => void navigator.clipboard?.writeText(window.location.href),
-                      },
-                      { id: "agents", label: "All agents", icon: Bot, onSelect: () => go("agents") },
-                    ]
-                  : undefined
-              }
+              actions={headerActions}
             />
           </div>
           <div className={workspaceClass}>
