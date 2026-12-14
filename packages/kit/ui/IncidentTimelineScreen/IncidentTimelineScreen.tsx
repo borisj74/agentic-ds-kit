@@ -38,6 +38,7 @@ import { ListView } from "../ListView";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
 import { Scoreboard } from "../Scoreboard";
+import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { Tabs } from "../Tabs";
 import { Toast } from "../Toast";
@@ -130,12 +131,23 @@ const PHASE = {
   resolved: { label: "Resolved", tone: "success" },
 } as const;
 
-const AFFECTED: Record<IncidentAffectedStatus, { label: string; tone: BadgeTone }> = {
-  "not-sent": { label: "Not sent", tone: "danger" },
-  retrying: { label: "Retrying", tone: "info" },
-  recovered: { label: "Recovered", tone: "success" },
-  declined: { label: "Declined", tone: "warning" },
+/* The Affected tab groups its rows by status, in this order; the group label says the status once. */
+const AFFECTED: Record<IncidentAffectedStatus, string> = {
+  "not-sent": "Not sent",
+  retrying: "Retrying",
+  recovered: "Recovered",
+  declined: "Declined",
 };
+const AFFECTED_ORDER: IncidentAffectedStatus[] = ["not-sent", "retrying", "recovered", "declined"];
+
+/* The timeline's actor filter: a closed set, counted from event.actor.kind. */
+type ActorFilter = "all" | "agent" | "person" | "system";
+const ACTOR_FILTER: { value: ActorFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "agent", label: "Agent" },
+  { value: "person", label: "People" },
+  { value: "system", label: "System" },
+];
 
 const ACTOR_WORD = { agent: "Agent action", person: "Person", system: "System event" } as const;
 
@@ -214,6 +226,7 @@ export function IncidentTimelineScreen({
   const [added, setAdded] = useState<ThreadComment[]>([]);
   const [draft, setDraft] = useState("");
   const [tab, setTab] = useState("affected");
+  const [actor, setActor] = useState<ActorFilter>("all");
 
   /* The clock: `now` (or the sample's own time) at first render, then on by real time, once a minute. */
   const [mountedAt] = useState(() => Date.now());
@@ -336,16 +349,16 @@ export function IncidentTimelineScreen({
       <Badge size="sm" appearance={severity.appearance} tone={severity.tone} icon={Flame}>
         {severity.label}
       </Badge>
-      {/* The status flip (Investigating, Mitigated, Resolved) crossfades over the enter tokens. */}
-      <BlurCrossfade className={styles.flip} contentKey={status}>
+      {/* The status flip (Investigating, Mitigated, Resolved) crossfades instead of swapping. */}
+      <BlurCrossfade duration="normal" contentKey={status}>
         <Badge size="sm" tone={state.tone} icon={state.icon}>
           {state.label}
         </Badge>
       </BlurCrossfade>
       <span className={styles.metaText}>
-        Started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
-        <span aria-hidden="true"> · </span>
         <span className={styles.mono}>{elapsed}</span>
+        <span aria-hidden="true"> · </span>
+        started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
       </span>
       <span className={styles.owner}>
         <span className={styles.muted}>Owner</span>
@@ -356,9 +369,8 @@ export function IncidentTimelineScreen({
   );
 
   const header = (
-    <div className={cx("layout-header", styles.header)}>
+    <div className="layout-header">
       <PageHeader
-        className={styles.pageHeader}
         title={incident.title}
         subtitle={subtitle}
         breadcrumbs={[
@@ -424,6 +436,7 @@ export function IncidentTimelineScreen({
   const impact = (
     <Scoreboard
       aria-label="Impact"
+      appearance="divided"
       items={metrics.map((metric) => ({
         label: metric.label,
         value: metric.value,
@@ -445,7 +458,11 @@ export function IncidentTimelineScreen({
     ...(resolvedAt ? [{ id: "marker-resolved", kind: "marker" as const, at: resolvedAt, label: PHASE.resolved.label, tone: PHASE.resolved.tone }] : []),
   ];
 
-  const steps: ActivityAgentItem[] = events.map((event) => ({
+  const actorCount = (value: ActorFilter) => (value === "all" ? events.length : events.filter((event) => event.actor.kind === value).length);
+  /* The filter picks the steps; the phase markers always stay. */
+  const shownEvents = actor === "all" ? events : events.filter((event) => event.actor.kind === actor);
+
+  const steps: ActivityAgentItem[] = shownEvents.map((event) => ({
     id: event.id,
     at: event.at,
     actor: event.actor,
@@ -463,47 +480,70 @@ export function IncidentTimelineScreen({
     else openRow("event", id);
   }
 
-  const phases = [`Detected ${clockLabel(incident.startedAt)}`, mitigatedAt ? `mitigated ${clockLabel(mitigatedAt)}` : null, resolvedAt ? `resolved ${clockLabel(resolvedAt)}` : null]
-    .filter(Boolean)
-    .join(" · ");
+  function pickActor(value: string) {
+    const next = ACTOR_FILTER.find((option) => option.value === value)?.value;
+    if (next) setActor(next);
+  }
 
   const timeline = (
-    <Card
-      className={styles.timeline}
-      title="Timeline"
-      headingLevel={2}
-      icon={ListTodo}
-      eyebrow={`${plural(events.length, "event")} · newest first`}
-      description={phases}
-      size={phone ? "sm" : "md"}
-    >
-      {events.length ? (
-        <ActivityFeed variant="agent" title="Incident timeline" events={[...steps, ...markers]} now={base} onOpen={openEvent} />
-      ) : (
-        <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
-      )}
-    </Card>
+    <div className={styles.timeline}>
+      <Card title="Timeline" headingLevel={2} description={`${plural(events.length, "event")}, newest first`} size={phone ? "sm" : "md"}>
+        {events.length ? (
+          <div className={styles.timelineBody}>
+            <div className={cx(styles.filter, phone && styles.filterStart)}>
+              <SegmentedControl
+                ariaLabel="Show events from"
+                size="sm"
+                value={actor}
+                onChange={pickActor}
+                items={ACTOR_FILTER.map((option) => ({ value: option.value, label: `${option.label} ${actorCount(option.value)}` }))}
+              />
+            </div>
+            <ActivityFeed variant="agent" title="Incident timeline" events={[...steps, ...markers]} now={base} onOpen={openEvent} />
+          </div>
+        ) : (
+          <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
+        )}
+      </Card>
+    </div>
   );
 
   /* ----- Rail ----- */
 
+  /* Grouped by status: the status is said once, in the group header, not on every row. */
+  const customersTotal = affectedTotal ?? affected.length;
+  const affectedGroups = AFFECTED_ORDER.filter((key) => affected.some((row) => row.status === key));
+  const rowsIn = (key: IncidentAffectedStatus) => affected.filter((row) => row.status === key);
+  const moreCustomers = Math.max(0, customersTotal - affected.length);
+
   const affectedTab = (
-    <ListView
-      label="Affected customers"
-      size="sm"
-      truncate="secondary"
-      groups={affected.length ? [{ id: "largest", label: affectedTotal ? `Largest ${affected.length} of ${affectedTotal}` : "By amount" }] : undefined}
-      items={affected.map((row) => ({
-        id: row.id,
-        group: "largest",
-        primary: row.customer,
-        secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
-        value: money.format(row.amount),
-        badge: AFFECTED[row.status].label,
-        badgeTone: AFFECTED[row.status].tone,
-      }))}
-      empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
-    />
+    <div className={styles.affected}>
+      <ListView
+        label="Affected customers"
+        size="sm"
+        truncate="secondary"
+        groups={affectedGroups.map((key) => ({
+          id: key,
+          label: AFFECTED[key],
+          description: affectedGroups.length === 1 && affectedTotal ? `Largest ${affected.length} of ${affectedTotal}` : undefined,
+        }))}
+        items={affectedGroups.flatMap((key) =>
+          rowsIn(key).map((row) => ({
+            id: row.id,
+            group: key,
+            primary: row.customer,
+            secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
+            value: money.format(row.amount),
+          })),
+        )}
+        empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
+      />
+      {affected.length && moreCustomers ? (
+        <div className={styles.affectedFoot}>
+          <p className={styles.quiet}>{moreCustomers.toLocaleString("en-US")} more</p>
+        </div>
+      ) : null}
+    </div>
   );
 
   const actionsTab = (
@@ -557,7 +597,7 @@ export function IncidentTimelineScreen({
           value={tab}
           onChange={setTab}
           items={[
-            { id: "affected", label: "Affected", content: affectedTab },
+            { id: "affected", label: "Affected", count: customersTotal, content: affectedTab },
             { id: "actions", label: "Actions", count: openTasks, content: actionsTab },
             { id: "notes", label: "Notes", count: thread.length, content: notesTab },
           ]}
@@ -571,8 +611,9 @@ export function IncidentTimelineScreen({
   const openEventItem: IncidentEvent | undefined = open?.kind === "event" ? events.find((item) => item.id === open.id) : undefined;
   const openProposal = open?.kind === "proposal" && proposal && proposal.id === open.id ? proposal : undefined;
 
+  /* Where the incident stood when the event happened, in the status words. */
   const phaseAt = (time: number) =>
-    resolvedAt && time >= timeOf(resolvedAt) ? PHASE.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? PHASE.mitigated.label : PHASE.detected.label;
+    resolvedAt && time >= timeOf(resolvedAt) ? STATUS.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? STATUS.mitigated.label : STATUS.investigating.label;
 
   let drawerTitle = "";
   let drawerEyebrow: string | undefined;
@@ -594,7 +635,7 @@ export function IncidentTimelineScreen({
               value: openEventItem.actor.name,
               meta: ACTOR_WORD[openEventItem.actor.kind],
             },
-            { id: "when", primary: "When", value: clockLabel(openEventItem.at) },
+            { id: "when", primary: "When", value: `${clockLabel(openEventItem.at)} · +${duration(timeOf(openEventItem.at) - timeOf(incident.startedAt))}` },
             { id: "phase", primary: "Phase", value: phaseAt(timeOf(openEventItem.at)) },
             ...(detail?.facts ?? []).map((fact, index) => ({ id: `fact-${index}`, primary: fact.label, value: fact.value })),
           ]}
@@ -612,7 +653,7 @@ export function IncidentTimelineScreen({
           />
         ) : null}
         {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
-        {detail?.logs ? <CodeSnippet title="Logs summary" language="text" code={detail.logs} wrap /> : null}
+        {detail?.logs ? <CodeSnippet title={`Logs · ${plural(detail.logs.split("\n").length, "line")}`} language="text" code={detail.logs} wrap /> : null}
       </div>
     );
   } else if (openProposal) {

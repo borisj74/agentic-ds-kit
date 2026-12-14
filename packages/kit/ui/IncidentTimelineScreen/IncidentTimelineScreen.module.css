@@ -22,19 +22,6 @@
   min-width: 0;
 }
 
-.header:global(.layout-header) {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  min-width: 0;
-}
-
-/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
-.header > .pageHeader {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
 /* The subtitle line: severity and status Badges, start time and duration, the owner. It wraps. */
 .meta {
   display: inline-flex;
@@ -79,8 +66,51 @@
   }
 }
 
+/* The timeline Card's slot in the split: a grid item that may shrink below its content. */
 .timeline {
   min-width: 0;
+}
+
+/* Inside the Card: the actor filter, then the feed. */
+.timelineBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.filter {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.filterStart {
+  justify-content: flex-start;
+}
+
+/* Affected: the status counts, the list grouped by status, then how many more. */
+.affected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.affectedFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .rail {
@@ -111,10 +141,4 @@
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
-}
-
-/* Live: the status Badge flip crossfades over the enter tokens instead of swapping. */
-.shell .flip {
-  --blur-crossfade-duration: var(--motion-enter-duration);
-  --blur-crossfade-easing: var(--motion-enter-easing);
 }

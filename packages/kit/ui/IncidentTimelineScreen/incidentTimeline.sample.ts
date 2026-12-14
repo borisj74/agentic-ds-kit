@@ -49,7 +49,7 @@ const EVENTS: { stage: IncidentSampleStage; event: IncidentEvent }[] = [
       actor: SYSTEM,
       sentence: "Payment run PR-2291 failed: the processor answered 401 Unauthorized",
       meta: "Run scheduler · System · Payment runs",
-      reason: "1,204 charges not sent · $312,480 at risk",
+      reason: "The processor rejected the key ending 7Q2 on the first charge",
       detail: {
         facts: [
           { label: "Run", value: "PR-2291 · nightly card run" },
@@ -160,12 +160,17 @@ const EVENTS: { stage: IncidentSampleStage; event: IncidentEvent }[] = [
       meta: "Payments agent · Agent · Diagnosis",
       reason: "Key ending 7Q2 expired 30 Nov 00:00 UTC; every 401 since then names it",
       detail: {
-        facts: [
-          { label: "Key", value: "Ending 7Q2 · live" },
-          { label: "Expired", value: "30 Nov, 00:00 UTC" },
-          { label: "Failed calls since", value: "3" },
-        ],
-        logs: "00:00:00 key sk_live_…7Q2 expires_at reached\n02:14:02 401 invalid_api_key key=…7Q2\n02:16:11 401 invalid_api_key key=…7Q2\n02:21:40 401 invalid_api_key key=…7Q2",
+        toolCall: {
+          name: "match_errors_to_credentials",
+          status: "done",
+          duration: "1.2s",
+          result: "Read 1,204 processor responses. All 1,204 are 401 and all name the key ending 7Q2, which expired 30 Nov 00:00 UTC.",
+        },
+        logs: [
+          '02:14:03  POST /charges  401  key=…7Q2  "api key expired"',
+          '02:14:03  POST /charges  401  key=…7Q2  "api key expired"',
+          '02:16:11  POST /charges  401  key=…7Q2  "api key expired"',
+        ].join("\n"),
       },
     },
   },
@@ -302,31 +307,39 @@ const PROPOSAL: IncidentProposal = {
 };
 
 const METRICS: Record<IncidentSampleStage, [string, string, string, string, number]> = {
-  investigating: ["1,204", "$312K", "386", "$0", 0],
-  "awaiting-approval": ["1,204", "$312K", "386", "$0", 0],
+  investigating: ["1,204", "$312,480", "386", "$0", 0],
+  "awaiting-approval": ["1,204", "$312,480", "386", "$0", 0],
   mitigated: ["462", "$124K", "151", "$188K", 188],
   resolved: ["33", "$9K", "29", "$303K", 303],
 };
 
 function metrics(stage: IncidentSampleStage): IncidentMetric[] {
   const [notSent, atRisk, customers, recovered, value] = METRICS[stage];
+  const untouched = stage === "investigating" || stage === "awaiting-approval";
   return [
-    { id: "not-sent", label: "Charges not sent", value: notSent, hint: "of 1,204 in PR-2291" },
-    { id: "at-risk", label: "At risk", value: atRisk, hint: "of $312K in the run" },
-    { id: "customers", label: "Customers affected", value: customers, hint: "of 386 billed in the run" },
-    { id: "recovered", label: "Recovered so far", value: recovered, meter: { value, max: 312, label: "of $312K at risk" } },
+    /* Before any charge goes out, the hints say what the number is, not the number again. */
+    { id: "not-sent", label: "Charges not sent", value: notSent, hint: untouched ? "the whole run" : "of 1,204 in the run" },
+    { id: "at-risk", label: "At risk", value: atRisk, hint: untouched ? undefined : "of $312,480" },
+    { id: "customers", label: "Customers affected", value: customers, hint: untouched ? "all billed in the run" : "of 386 billed in the run" },
+    {
+      id: "recovered",
+      label: "Recovered so far",
+      value: recovered,
+      hint: untouched ? "run paused" : undefined,
+      meter: { value, max: 312, label: "of $312K at risk" },
+    },
   ];
 }
 
-const CUSTOMERS: [string, number, number, string][] = [
-  ["Kestrel Freight", 42, 18_400, "Card ending 4242"],
-  ["Harbor & Pine", 31, 12_960, "Card ending 1881"],
-  ["Lumen Health", 28, 11_240, "Card ending 0045"],
-  ["Orchid Labs", 22, 9_870, "Card ending 7719"],
-  ["Bluefin Studio", 18, 7_310, "Card ending 3306"],
-  ["Northgate Clinics", 15, 6_480, "Card ending 9120"],
-  ["Copperleaf Co", 12, 4_950, "Card ending 5574"],
-  ["Tidewater Supply", 9, 3_620, "Card ending 2268"],
+const CUSTOMERS: [string, number, number][] = [
+  ["Kestrel Freight", 42, 18_400],
+  ["Harbor & Pine", 31, 12_960],
+  ["Lumen Health", 28, 11_240],
+  ["Orchid Labs", 22, 9_870],
+  ["Bluefin Studio", 18, 7_310],
+  ["Northgate Clinics", 15, 6_480],
+  ["Copperleaf Co", 12, 4_950],
+  ["Tidewater Supply", 9, 3_620],
 ];
 
 const AFFECTED_STATUS: Record<IncidentSampleStage, IncidentAffectedStatus[]> = {
@@ -337,12 +350,11 @@ const AFFECTED_STATUS: Record<IncidentSampleStage, IncidentAffectedStatus[]> = {
 };
 
 function affected(stage: IncidentSampleStage): IncidentAffected[] {
-  return CUSTOMERS.map(([customer, charges, amount, meta], index) => ({
+  return CUSTOMERS.map(([customer, charges, amount], index) => ({
     id: `c-${index + 1}`,
     customer,
     charges,
     amount,
-    meta,
     status: AFFECTED_STATUS[stage][index],
   }));
 }

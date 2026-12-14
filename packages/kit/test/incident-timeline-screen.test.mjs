@@ -48,13 +48,18 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(out.includes("Billing operations"), "breadcrumb");
   });
 
-  test("header line: SEV-1, Investigating, start time, live duration from now, owner", () => {
+  test("header line in order: SEV-1, Investigating, duration and start, owner; the start time shows once", () => {
     const out = text(render());
-    assert.ok(out.includes("SEV-1"));
-    assert.ok(out.includes("Investigating"));
-    assert.ok(out.includes("Started 02:14"));
-    assert.ok(out.includes("Open 44m"), "02:14 to the sample's 02:58");
+    const order = ["SEV-1", "Investigating", "Open 44m · started 02:14", "Owner"].map((word) => out.indexOf(word));
+    assert.ok(order.every((at) => at >= 0), "all four parts");
+    assert.deepEqual([...order].sort((a, b) => a - b), order, "in Paper's order");
     assert.match(out, /Owner (PS )?Priya Shah/);
+    assert.ok(!out.includes("Detected 02:14 ·"), "no second start time under the Timeline title");
+  });
+
+  test("no className overrides on kit pieces: the header sits in a plain layout-header", () => {
+    const out = render();
+    assert.match(out, /<div class="layout-header"><header/);
   });
 
   test("one solid primary per status, and it moves the incident on", () => {
@@ -69,6 +74,13 @@ describe("IncidentTimelineScreen", () => {
       assert.equal(solidPrimaries(out), 1, name);
       assert.ok(out.includes(label), `${name}: ${label}`);
     }
+  });
+
+  test("impact strip before any charge goes out: hints say what the number is, not the number again", () => {
+    const out = text(render());
+    for (const part of ["1,204", "the whole run", "$312,480", "386", "all billed in the run", "$0", "run paused"]) assert.ok(out.includes(part), part);
+    assert.ok(!out.includes("of 1,204"));
+    assert.ok(!out.includes("of 386"));
   });
 
   test("impact strip: a Scoreboard named Impact with the four figures and a recovered meter", () => {
@@ -90,6 +102,16 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(plain.includes("Run scheduler · System"));
     const opens = [...out.matchAll(/<button[^>]*aria-labelledby="[^"]*-open [^"]*-sentence"[^>]*>/g)].length;
     assert.equal(opens, SAMPLE.SAMPLE_INCIDENT.events.length);
+    assert.ok(plain.includes("10 events, newest first"), "card description counts the events");
+    assert.ok(!plain.includes("events · newest first"), "no eyebrow");
+    assert.ok(plain.includes("The processor rejected the key ending 7Q2 on the first charge"), "first reason doesn't repeat the strip");
+  });
+
+  test("actor filter: a SegmentedControl with counts from actor.kind, markers not counted", () => {
+    const out = render();
+    assert.match(out, /role="radiogroup"[^>]*aria-label="Show events from"/);
+    const plain = text(out);
+    for (const label of ["All 10", "Agent 3", "People 4", "System 3"]) assert.ok(plain.includes(label), label);
   });
 
   test("mitigated and resolved add their markers; resolved fixes the duration and leads with the postmortem", () => {
@@ -110,13 +132,23 @@ describe("IncidentTimelineScreen", () => {
     assert.equal(solidPrimaries(out), 1, "the Alert's Review is outline");
   });
 
-  test("rail: Affected, Actions and Notes tabs with counts; Affected statuses in words", () => {
-    const out = stage("mitigated");
+  test("rail: Affected, Actions and Notes tabs with counts; Affected shows its customer count", () => {
+    const out = stage("investigating");
     const plain = text(out);
     assert.ok(out.includes('aria-label="Incident details"'));
-    for (const tab of ["Affected", "Actions", "Notes"]) assert.ok(plain.includes(tab), tab);
+    for (const tab of ["Affected 99+ 386", "Actions 5", "Notes 2"]) assert.ok(plain.includes(tab), tab);
+  });
+
+  test("affected: grouped by status, the status said once in the group, then how many more", () => {
+    const plain = text(stage("investigating"));
     assert.ok(plain.includes("Largest 8 of 386"));
-    for (const word of ["Recovered", "Retrying", "Not sent"]) assert.ok(plain.includes(word), word);
+    assert.equal(plain.split("Not sent").length - 1, 1, "Not sent once, not on every row");
+    assert.ok(plain.includes("42 charges"));
+    assert.ok(plain.includes("378 more"));
+    const mitigated = stage("mitigated");
+    const at = ["not-sent", "retrying", "recovered"].map((key) => mitigated.indexOf(`-${key}-label"`));
+    assert.ok(at.every((index) => index >= 0), "a group per status");
+    assert.deepEqual([...at].sort((x, y) => x - y), at, "groups in status order");
   });
 
   test("empty: no events shows Empty", () => {
