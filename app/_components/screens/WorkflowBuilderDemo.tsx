@@ -18,10 +18,10 @@ function start(state: ScreenState): Workflow {
   return SAMPLE_WORKFLOW;
 }
 
-/** The live Workflow builder with the Northwind Failed payment recovery sample, in one of its page states. Step selected opens the Approval step. */
+/** The live Workflow builder with the Northwind Failed payment recovery sample, in one of its page states. Needs setup shows the setup guide in the rail; Step selected opens the Dunning agent. */
 export function WorkflowBuilderDemo({ state }: { state: ScreenState }) {
   const [workflow, setWorkflow] = useState<Workflow>(() => start(state));
-  const [selected, setSelected] = useState<string | null>(state === "detail-open" ? "step_approval" : null);
+  const [selected, setSelected] = useState<string | null>(state === "detail-open" ? "step_dunning" : null);
   return (
     <WorkflowBuilderScreen
       user={DEMO_USER}

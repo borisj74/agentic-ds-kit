@@ -21,6 +21,7 @@ const PATTERNS = [
 const SHELL = [
   { name: "layout-sidebar", note: "14rem nav" },
   { name: "layout-rail", note: "22rem rail" },
+  { name: "layout-rail-lg", note: "25rem rail (a settings rail with a four-stop AutonomyDial)" },
   { name: "layout-metrics-min", note: "KPI min track" },
 ] as const;
 

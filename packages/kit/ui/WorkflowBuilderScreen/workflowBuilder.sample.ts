@@ -2,6 +2,7 @@ import type {
   Workflow,
   WorkflowBuilderUser,
   WorkflowBuilderWorkspace,
+  WorkflowStep,
   WorkflowTestRun,
   WorkflowValidationIssue,
 } from "./WorkflowBuilderScreen.types";
@@ -26,6 +27,7 @@ export const SAMPLE_WORKFLOW: Workflow = {
       type: "trigger",
       kind: "payment-failed",
       name: "Payment failed",
+      summary: "When a Stripe payment fails over $50",
       status: "configured",
       config: { source: "Stripe", minAmount: "50" },
     },
@@ -34,6 +36,7 @@ export const SAMPLE_WORKFLOW: Workflow = {
       type: "agent",
       kind: "dunning",
       name: "Dunning agent retries",
+      summary: "3 tries over 5 days, emails after each",
       status: "configured",
       permission: "risk",
       config: { instructions: "Retry the card up to 3 times over 5 days and email the billing contact after each try.", notify: true },
@@ -87,6 +90,7 @@ export const SAMPLE_WORKFLOW: Workflow = {
               type: "agent",
               kind: "collections",
               name: "Collections agent",
+              summary: "Opens a case and sends a final notice",
               status: "configured",
               permission: "ask",
               config: { instructions: "Open a collections case and send the final notice.", notify: true },
@@ -98,35 +102,35 @@ export const SAMPLE_WORKFLOW: Workflow = {
   ],
 };
 
-/** The same workflow with two steps that stop Publish: Approval has no approver, Collections is paused. */
+/** Apply patch to each step on any path, by id. */
+function patchSteps(steps: WorkflowStep[], patches: Record<string, Partial<WorkflowStep>>): WorkflowStep[] {
+  return steps.map((step) => ({
+    ...step,
+    ...patches[step.id],
+    ...(step.branches ? { branches: step.branches.map((branch) => ({ ...branch, steps: patchSteps(branch.steps, patches) })) } : {}),
+  }));
+}
+
+/** The same workflow with two steps that stop Publish: Send receipt has no template and Approval has no approver. */
 export const SAMPLE_WORKFLOW_NEEDS_SETUP: Workflow = {
   ...SAMPLE_WORKFLOW,
-  steps: SAMPLE_WORKFLOW.steps.map((step) =>
-    step.id !== "step_paid"
-      ? step
-      : {
-          ...step,
-          branches: step.branches?.map((branch) =>
-            branch.id !== "branch_unpaid"
-              ? branch
-              : {
-                  ...branch,
-                  steps: branch.steps.map((inner) =>
-                    inner.id === "step_approval"
-                      ? { ...inner, status: "needs-setup" as const, error: "Pick who approves.", config: { note: "" } }
-                      : inner.id === "step_collections"
-                        ? { ...inner, status: "error" as const, error: "The Collections agent is paused. Resume it or pick another agent." }
-                        : inner,
-                  ),
-                },
-          ),
-        },
-  ),
+  steps: patchSteps(SAMPLE_WORKFLOW.steps, {
+    step_receipt: { status: "needs-setup", error: "Pick an email template", config: { to: "Billing contact", template: "" } },
+    step_approval: { status: "needs-setup", error: "Pick who approves", config: { note: "" } },
+  }),
+};
+
+/** The same workflow with a step that can't run as set up: the Collections agent is paused. */
+export const SAMPLE_WORKFLOW_ERROR: Workflow = {
+  ...SAMPLE_WORKFLOW,
+  steps: patchSteps(SAMPLE_WORKFLOW.steps, {
+    step_collections: { status: "error", error: "The Collections agent is paused. Resume it or pick another agent." },
+  }),
 };
 
 export const SAMPLE_WORKFLOW_VALIDATION: WorkflowValidationIssue[] = [
+  { stepId: "step_receipt", message: "Send receipt: pick an email template." },
   { stepId: "step_approval", message: "Approval: pick who approves." },
-  { stepId: "step_collections", message: "Collections agent: the agent is paused." },
 ];
 
 /** A test run on the Unpaid path, waiting for Alex Morgan's approval. */

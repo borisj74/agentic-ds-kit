@@ -1,6 +1,6 @@
 {
   "$comment": "Written by npm run sync:paper-tokens: the tokens last written to the Paper design system file. CI checks it against tokens.css (npm run check:paper-tokens -- --offline).",
-  "count": 492,
+  "count": 493,
   "tokens": [
     {
       "name": "--text-fg",
@@ -1760,6 +1760,11 @@
       "name": "--layout-rail",
       "type": "container",
       "value": "352px"
+    },
+    {
+      "name": "--layout-rail-lg",
+      "type": "container",
+      "value": "400px"
     },
     {
       "name": "--layout-drawer-sm",

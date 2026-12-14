@@ -149,7 +149,7 @@ export function paperType(name, resolved) {
   if (/^--radius-/.test(name)) return "radius";
   if (/^--(space|control-height|grid-gutter|grid-margin|layout-gutter|layout-margin)-/.test(name)) return "spacing";
   if (/^--(grid-width|layout-container)-/.test(name)) return "container";
-  if (/^--layout-(sidebar|sidebar-compact|rail|drawer-[\w]+|metrics-min|auto-min)$/.test(name)) return "container";
+  if (/^--layout-(sidebar|sidebar-compact|rail|rail-lg|drawer-[\w]+|metrics-min|auto-min)$/.test(name)) return "container";
   if (/^--icon-size-/.test(name)) return "spacing";
   if (/^--opacity-/.test(name)) return "opacity";
   if (/^--grid-breakpoint-/.test(name)) return "breakpoint";

@@ -1,7 +1,8 @@
 /* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide.
-   The page is the header over a layout-workspace of three framed panels: the step library
-   (--layout-sidebar), the flow, and the inspector (--layout-rail). Below --grid-breakpoint-lg the library opens in a
-   Drawer; below --grid-breakpoint-md the nav and the inspector do too, and the flow is alone. */
+   The page is the header over a layout-workspace of two framed panels: the flow and the rail
+   (--layout-rail-lg), which shows the open step, the test run, or the setup guide. The step library
+   opens in a Drawer from Add step at every width. Below --grid-breakpoint-lg the rail shows only with
+   something open; below --grid-breakpoint-md the nav and the rail open in Drawers and the flow is alone. */
 .shell {
   min-width: 0;
 }
@@ -15,13 +16,17 @@
   min-height: 0;
 }
 
-/* Three framed panels (library, flow, inspector) with even gutters: ReviewQueue's
-   --grid-gutter-md between them and the page inset around them. Each scrolls on its own. */
+/* Two framed panels with even gutters (--grid-gutter-md between, the page inset around); each scrolls on
+   its own. The rail is --layout-rail-lg, wide enough for AutonomyDial's four stops in one row. */
 .workspace:global(.layout-workspace) {
   gap: var(--grid-gutter-md);
   min-height: 0;
   padding: 0 var(--layout-margin-md) var(--layout-margin-md);
   background: var(--surface-card);
+}
+
+.workspace:global(.layout-workspace):not(:global(.layout-workspace--flush)) {
+  grid-template-columns: minmax(0, 1fr) var(--layout-rail-lg);
 }
 
 .library {
@@ -41,7 +46,7 @@
   min-width: 0;
 }
 
-/* The flow column stacks the alerts and the frame; the frame takes the rest of the height and
+/* The flow column stacks the read-only Alert and the frame; the frame takes the rest of the height and
    scrolls inside, so its top bar stays in view. Two classes to beat layout-content's grid. */
 .flowColumn:global(.layout-content) {
   display: flex;
@@ -53,21 +58,14 @@
   flex: 0 0 auto;
 }
 
-.issues {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-sm);
-}
-
-/* The panel frame, for the library, the flow and the inspector alike: the border, radius and
-   header bar of ReviewQueue's panels and DocumentPreview (--line-default, --bg-subtle and
-   --bg-surface, here by their semantic names), with the body on the tinted canvas. */
 .flowColumn > .frame {
   flex: 1 1 auto;
   min-height: calc(var(--space-16) * 5);
 }
 
-/* Two classes so layout-workspace's flush first-child rule (display: block) never wins. */
+/* The panel frame, for the flow and the rail alike: a line-default border, a 12 radius and a 48 header bar
+   on the card surface, with the body on the page canvas. Two classes so layout-workspace's flush
+   first-child rule (display: block) never wins. */
 .frame,
 .workspace > .frame {
   display: grid;
@@ -77,7 +75,7 @@
   border: var(--border-width-thin) solid var(--border-faint);
   gap: 0;
   border-radius: var(--radius-surface-md);
-  background-color: var(--surface-muted);
+  background-color: var(--surface-page);
   overflow: hidden;
 }
 
@@ -87,14 +85,14 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
   min-width: 0;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-bottom: var(--border-width-thin) solid var(--border-faint);
   background-color: var(--surface-card);
 }
 
-/* One row, like ReviewQueue's header: the name gives up width (ellipsis) before the button wraps. */
+/* One row: the name gives up width (ellipsis) before the buttons wrap. */
 .frameTitle {
   display: inline-flex;
   flex: 1 1 auto;
@@ -127,11 +125,17 @@
 }
 
 .frameMeta {
+  flex-shrink: 0;
   color: var(--text-secondary);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.frameSlot {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .frameControls {
@@ -148,24 +152,25 @@
   overflow: auto;
 }
 
-/* The library lists on the card surface, like ListView drill rows everywhere else, so the rows'
-   rounded --surface-muted hover and the focus ring read against it (on the tinted canvas they vanished).
-   Descriptions wrap to at most two lines at the sidebar width: the sample copy is written to fit. */
-.libraryBody {
-  padding-inline: var(--space-2);
-  background-color: var(--surface-card);
+/* The guide brings its own frame: the rail column only scrolls it and lets it fill the height. */
+.railGuide {
+  display: grid;
+  grid-auto-rows: 1fr;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
 }
 
 /* The canvas is a size container: the Condition paths stack when it is too narrow for two of them. */
 .canvas {
   min-width: 0;
   min-height: 0;
-  padding: var(--space-6);
+  padding: var(--space-8) var(--space-6);
   overflow: auto;
   container: flow / inline-size;
 }
 
-/* The main path: one centred column, as wide as a readable card. */
+/* The main path: one centred column, --layout-container-sm (640) wide. */
 .canvas > .flow,
 .canvas > .flowLoading {
   max-width: var(--layout-container-sm);
@@ -193,52 +198,185 @@
   min-width: 0;
 }
 
-.card {
+/* ----- Step row: number, icon tile, name and summary, type word, Configure and the menu ----- */
+
+/* The row's own width decides its layout (one line or two), so it works on the main path and in a path. */
+.rowBox {
+  min-width: 0;
+  container: step / inline-size;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: calc(var(--space-12) + var(--space-2));
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background-color: var(--surface-card);
+}
+
+/* The open step: a brand border and a 1px brand ring, beside the soft Configure and aria-current. */
+.selected {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--border-brand);
+}
+
+.number {
+  flex-shrink: 0;
+  inline-size: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-ui-xs);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border-radius: var(--radius-control-sm);
+  background-color: var(--surface-page);
+  color: var(--icon-muted);
+}
+
+.selected .tile {
+  background-color: var(--surface-brand-subtle);
+  color: var(--icon-brand);
+}
+
+.copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
 }
 
-/* The open step: a brand ring beside the soft Configure button and aria-current. */
-.selected {
-  outline: var(--border-focus-width) solid var(--border-brand);
-  outline-offset: calc(var(--border-surface) * -1);
+/* Wide: the name, then the summary on the same line (8 apart, one line, ellipsis). */
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  align-self: stretch;
+  min-width: 0;
 }
 
-/* break-word, not anywhere: a word only breaks when it cannot fit a line on its own. */
-.summary,
-.issue {
+.stepName {
+  flex-shrink: 0;
+  max-width: 100%;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-body-sm);
-  color: var(--text-secondary);
-  overflow-wrap: break-word;
-}
-
-.issue {
   color: var(--text-primary);
 }
 
-/* position: relative keeps the hidden step name (srOnly) inside the scrolling flow column. */
-.cardActions {
+.summary {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+.status {
+  display: flex;
+}
+
+/* An error's reason in words, under its Badge. */
+.issue {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.type {
+  flex-shrink: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rowActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Narrow (in a path, or on a phone): two lines, the name then the summary at 12/16 wrapping to two lines,
+   then the badge. No type word. */
+@container step (width < 30rem) {
+  .row {
+    padding-block: var(--space-3);
+  }
+
+  .line {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .summary {
+    display: -webkit-box;
+    flex: 0 0 auto;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--type-size-caption);
+    line-height: var(--type-line-body-xs);
+  }
+
+  .type {
+    display: none;
+  }
+}
+
+/* Rows in a path: 8 above and below, 4 at the end. */
+.branch .row {
+  padding-block: var(--space-2);
+  padding-inline-end: var(--space-1);
+}
+
+/* ----- Connectors ----- */
+
+/* Between steps: 48 tall while it holds a + (8 of line, the 32 +, 8 of line; 4 / 40 / 4 on phones), 32
+   read-only. The + shows on hover or focus of the link or the rows next to it, and always on touch; it
+   never changes the link's height. Hidden, the line runs card edge to card edge; shown, the line stops at
+   the + (nothing sits behind it, so no backing box). Where a line meets a card, a hollow port sits centred
+   on the card's border. A "line" end runs to the edge to join another connector; a "none" end has no line
+   until the + shows. A link takes its path's colour, so the path a test run took is brand end to end. */
+.link {
+  --insert-size: var(--control-height-sm);
+
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-gap-sm);
-  margin-block-start: var(--space-2);
+  justify-content: center;
+  min-height: var(--space-12);
 }
 
-/* Connector between steps: from card edge to card edge, with the + insert point on it. The line is
-   two segments that stop a --space-1 short of the + (32px tall, so half is --space-4): nothing sits
-   behind the Button, so no backing box shows in either theme. Where a segment meets a card, a hollow
-   port sits centred on the card's border and the segment ends under it. A "line" end runs to the edge to
-   join another connector; a "none" end is left out. Read-only links have no +, so one unbroken line.
-   A link takes its path's colour, so the path a test run took is brand end to end. */
-.link {
-  position: relative;
-  display: flex;
-  justify-content: center;
+.linkPlain {
   min-height: var(--space-8);
-  padding-block: var(--space-4);
 }
 
 .linkActive {
@@ -250,33 +388,88 @@
   content: "";
   position: absolute;
   inset-inline-start: calc(50% - var(--border-200) / 2);
-  block-size: calc(50% - var(--space-4) - var(--space-1));
   border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
 }
 
 .link::before {
   inset-block-start: 0;
-}
-
-.link::after {
-  inset-block-end: 0;
-}
-
-.linkOpenStart::before,
-.linkOpenEnd::after {
-  content: none;
-}
-
-.linkPlain::before {
   block-size: 100%;
 }
 
-.linkPlain::after {
+.link::after {
+  content: none;
+  inset-block-end: 0;
+  block-size: calc(50% - var(--insert-size) / 2);
+}
+
+.linkOpenEnd::before,
+.linkOpenStart::before {
   content: none;
 }
 
-/* The hollow port: one size everywhere, canvas fill, ringed in the line's colour and weight, centred on
-   a card's border (the link's edge is the card's outer edge, so move by half the border). */
+.insert {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+/* Shown: on hover or focus of the link, the row above it, or the row below it; after the open step (new
+   steps go there); while its menu is open; in an empty path; and always on touch. */
+.link:hover > .insert,
+.link:focus-within > .insert,
+.link:has([aria-expanded="true"]) > .insert,
+.rowBox:hover + .link > .insert,
+.item:has(+ .item > .rowBox:hover) > .link > .insert,
+.item[aria-current="step"] > .rowBox + .link > .insert,
+.emptyPath .link > .insert {
+  opacity: 1;
+}
+
+.link:not(.linkPlain):hover::before,
+.link:not(.linkPlain):focus-within::before,
+.link:not(.linkPlain):has([aria-expanded="true"])::before,
+.rowBox:hover + .link:not(.linkPlain)::before,
+.item:has(+ .item > .rowBox:hover) > .link:not(.linkPlain)::before,
+.item[aria-current="step"] > .rowBox + .link:not(.linkPlain)::before,
+.emptyPath .link::before {
+  content: "";
+  block-size: calc(50% - var(--insert-size) / 2);
+}
+
+.link:not(.linkPlain, .linkOpenEnd):hover::after,
+.link:not(.linkPlain, .linkOpenEnd):focus-within::after,
+.link:not(.linkPlain, .linkOpenEnd):has([aria-expanded="true"])::after,
+.rowBox:hover + .link:not(.linkPlain, .linkOpenEnd)::after,
+.item:has(+ .item > .rowBox:hover) > .link:not(.linkPlain, .linkOpenEnd)::after,
+.item[aria-current="step"] > .rowBox + .link:not(.linkPlain, .linkOpenEnd)::after,
+.emptyPath .link::after {
+  content: "";
+}
+
+@media (hover: none) {
+  .insert {
+    opacity: 1;
+  }
+
+  .link:not(.linkPlain)::before {
+    content: "";
+    block-size: calc(50% - var(--insert-size) / 2);
+  }
+
+  .link:not(.linkPlain, .linkOpenEnd)::after {
+    content: "";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insert {
+    transition: none;
+  }
+}
+
+/* The hollow port: canvas fill, ringed in the line's colour and weight, centred on a row's border. */
 .port {
   position: absolute;
   z-index: 1;
@@ -286,18 +479,18 @@
   box-sizing: border-box;
   border: var(--border-200) solid var(--connector, var(--border-strong));
   border-radius: var(--radius-pill);
-  background-color: var(--surface-muted);
+  background-color: var(--surface-page);
 }
 
 .portStart {
-  inset-block-start: calc(var(--space-2) / -2 - var(--border-surface) / 2);
+  inset-block-start: calc(var(--space-2) / -2 - var(--border-width-thin) / 2);
 }
 
 .portEnd {
-  inset-block-end: calc(var(--space-2) / -2 - var(--border-surface) / 2);
+  inset-block-end: calc(var(--space-2) / -2 - var(--border-width-thin) / 2);
 }
 
-/* Under a Condition: the card's bottom port and a short stem down to the paths' bar. */
+/* Under a Condition: the row's bottom port and a 12 stem down to the paths' bar. */
 .split {
   position: relative;
   display: flex;
@@ -307,7 +500,7 @@
 
 .stem {
   width: var(--border-200);
-  height: var(--space-4);
+  height: var(--space-3);
   background-color: var(--connector, var(--border-strong));
 }
 
@@ -315,8 +508,8 @@
   --connector: var(--border-brand);
 }
 
-/* Junction ports where the stem meets the split bar and where the merge bar meets the line out, so
-   the T reads as a joint, not a seam. Each is centred on its bar (the bar is --border-200 thick). */
+/* Junction ports where the stem meets the split bar and where the merge bar meets the line out, so the T
+   reads as a joint, not a seam. Each is centred on its bar (the bar is --border-200 thick). */
 .junction {
   inset-block-end: calc((var(--space-2) / 2 + var(--border-200) / 2) * -1);
 }
@@ -325,11 +518,10 @@
   inset-block-end: calc(var(--border-200) / 2 - var(--space-2) / 2);
 }
 
-/* The paths side by side: equal columns, none narrower than --layout-sidebar, so cards keep their
-   content. Narrower than two of those, the paths stack (below). Columns stretch to the same height so
-   both paths rise back to the merge bar at the same line. */
-/* --rail: the Condition's own colour (brand once a test run took a path), for every connector in its
-   paths: drops, bars, links, ports, the stacked rail and the merge. */
+/* The paths side by side: equal columns (312 each in the 640 column), none narrower than --layout-sidebar,
+   --layout-gutter-md apart. Columns stretch to the same height so both paths rise back to the merge bar at
+   the same line. --rail is the Condition's colour (brand once a test run took a path) for every connector
+   in its paths. */
 .branches {
   --rail: var(--connector, var(--border-strong));
 
@@ -341,8 +533,6 @@
   min-width: 0;
 }
 
-/* Both paths take the Condition's colour (--rail): once a test run passes the Condition, the whole
-   split, both paths and the merge are brand, never part brand, part neutral. */
 .branch {
   --connector: var(--rail);
 
@@ -350,42 +540,15 @@
   display: flex;
   flex-direction: column;
   min-width: var(--layout-sidebar);
-}
-
-/* The label row: one line, the badge and the name inline, beside the drop (which runs down the column's
-   centre). The name gives up width (ellipsis) before the row wraps. */
-.branchHead {
-  display: flex;
-  min-height: var(--space-12);
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--space-gap-sm);
-  min-width: 0;
-  margin: 0;
-  padding-inline-start: calc(50% + var(--space-3));
-  font-size: var(--type-size-label);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.branchHead > :first-child {
-  flex-shrink: 0;
-}
-
-.branchName {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding-block-start: var(--space-5);
 }
 
 /* The split bar and drop, one per path: this path's half of the bar (from the middle of the gap to the
-   column's centre), a rounded elbow, and down past the label to the first card's top port. */
+   column's centre), an 8 elbow, and 20 down to the label row. */
 .drop {
   position: absolute;
   inset-block-start: 0;
-  block-size: var(--space-12);
+  block-size: var(--space-5);
   border-block-start: var(--border-200) solid var(--connector);
 }
 
@@ -403,12 +566,48 @@
   border-start-end-radius: var(--radius-surface-sm);
 }
 
-/* The first card's top port: the label row is --space-12 tall, so the card's border starts there. */
-.cardPort {
-  inset-block-start: calc(var(--space-12) + var(--border-surface) / 2 - var(--space-2) / 2);
+/* The label row: 24 tall, the Badge and the name centred on the column. */
+.branchHead {
+  display: flex;
+  min-height: var(--space-6);
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
-/* An empty path: the drop runs on to a +, with "No steps yet" beside the line under it. */
+.branchHead > :first-child {
+  flex-shrink: 0;
+}
+
+.branchName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 12 from the label to the path's first row, ending on its top port. */
+.headDrop {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  block-size: var(--space-3);
+}
+
+.headDrop::before {
+  content: "";
+  inline-size: var(--border-200);
+  background-color: var(--connector);
+}
+
+/* An empty path: the line runs on to a +, with "No steps yet" under it. */
 .emptyPath {
   display: flex;
   flex-direction: column;
@@ -432,8 +631,8 @@
   border-inline-start: var(--border-200) solid var(--connector);
 }
 
-/* The merge: the path's line runs on below its last + (tail), then a rounded elbow into its half of the
-   merge bar (rise). The halves meet in the middle, where the line into the next step starts. */
+/* The merge: the path's line runs on below its last + (tail), then an elbow into its half of the merge bar
+   (rise). The halves meet in the middle, where the line into the next step starts. */
 .tail {
   position: relative;
   flex: 1 1 auto;
@@ -469,215 +668,90 @@
   border-end-end-radius: var(--radius-surface-sm);
 }
 
-/* Stacked paths: below --grid-breakpoint-sm (media queries cannot read var()), and whenever the canvas is
-   narrower than two path columns (2 × --layout-sidebar + --layout-gutter-md = 29rem). The same rules sit
-   in both blocks. No split bar: the stem turns onto a rail down the paths' left side, each label row and
-   card sits right of it, and the rail turns back to the centre into the next step. */
+/* Side by side the merge is drawn, so the words are for screen readers only. */
+.rejoin {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Stacked paths, when the canvas is narrower than two path columns (2 × --layout-sidebar +
+   --layout-gutter-md = 29rem; container queries cannot read var()): one straight column. The stem drops
+   into the Yes path's label, each path is its label, a 12 drop and its rows, and the next path's label
+   follows. The merge is not drawn; when steps follow, a line of text says the paths join again. */
 @container flow (width < 29rem) {
   .branches {
     grid-auto-flow: row;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 0;
-    padding-block: var(--space-4);
-    padding-inline-start: var(--space-8);
+    gap: var(--space-6);
   }
 
   .branch {
     min-width: 0;
+    padding-block-start: 0;
   }
 
-  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
-  .branchStart .drop,
-  .branchEnd .drop {
-    inset-block: 0;
-    inset-inline: calc(var(--space-3) - var(--space-8)) auto;
-    block-size: auto;
-    border-block-start: 0;
-    border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--rail);
-    border-radius: 0;
-  }
-
-  .branchHead,
-  .emptyNote {
-    padding-inline-start: 0;
-  }
-
-  .cardPort,
+  .drop,
   .tail,
   .rise,
   .junction,
-  .mergePort {
+  .mergePort,
+  .branchesMerge .emptyNote::before {
     display: none;
   }
 
-  .branchesMerge .emptyNote::before,
-  .branch .linkLineStart::before,
-  .branch .linkLineEnd::after {
+  .emptyNote {
+    padding-inline-start: 0;
+    text-align: center;
+  }
+
+  /* A path's last link leads nowhere when stacked: no line until its + shows. */
+  .branch .linkLineEnd:not(:hover, :focus-within)::before {
     content: none;
   }
 
-  .emptyPath .link {
-    justify-content: flex-start;
-  }
-
-  /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
-  .stem {
-    align-self: flex-start;
-    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-surface-sm));
-    margin-inline-start: calc(var(--space-3) + var(--radius-surface-sm));
-    background: none;
-    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-end-radius: var(--radius-surface-sm);
-  }
-
-  .branches::before,
-  .branchesMerge::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: var(--space-3);
-    border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
-  }
-
-  .branches::before {
-    inset-block-start: calc(var(--border-200) * -1);
-    inline-size: var(--radius-surface-sm);
-    block-size: calc(var(--space-4) + var(--border-200));
-    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-start-radius: var(--radius-surface-sm);
-  }
-
-  /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
-  .branchesMerge::after {
-    inset-block-end: 0;
-    inset-inline-end: calc(50% + var(--radius-surface-sm));
-    block-size: var(--space-4);
-    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-start-radius: var(--radius-surface-sm);
-  }
-
-  .branchesMerge + .link::before {
-    inset-block-start: calc(var(--border-200) * -1);
-    inset-inline-start: calc(50% - var(--radius-surface-sm));
-    inline-size: calc(var(--radius-surface-sm) + var(--border-200) / 2);
-    block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
-    border-inline-start: 0;
-    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-end-radius: var(--radius-surface-sm);
-  }
-
-  .branchesMerge + .linkPlain::before {
-    block-size: calc(100% + var(--border-200));
+  .rejoin {
+    position: static;
+    width: auto;
+    height: auto;
+    padding-block-start: var(--space-4);
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    text-align: center;
+    font-size: var(--type-size-caption);
+    line-height: var(--type-line-body-xs);
+    color: var(--text-secondary);
   }
 }
 
-/* One panel at a time below --grid-breakpoint-sm, so the bar may wrap: the name keeps its words, Step library goes under it. */
+/* Phones (below --grid-breakpoint-sm; media queries cannot read var()): 40 controls, a tighter canvas and
+   a bar that may wrap. */
 @media (width < 40rem) {
+  .workspace:global(.layout-workspace) {
+    padding-inline: 0;
+  }
+
+  .link {
+    --insert-size: var(--control-height-lg);
+  }
+
+  .canvas {
+    padding: var(--space-3);
+  }
+
   .frameBar {
     flex-wrap: wrap;
   }
 
-  .branches {
-    grid-auto-flow: row;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 0;
-    padding-block: var(--space-4);
-    padding-inline-start: var(--space-8);
-  }
-
-  .branch {
-    min-width: 0;
-  }
-
-  /* The rail down the paths' left side, in the Condition's colour (--rail) end to end. */
-  .branchStart .drop,
-  .branchEnd .drop {
-    inset-block: 0;
-    inset-inline: calc(var(--space-3) - var(--space-8)) auto;
-    block-size: auto;
-    border-block-start: 0;
-    border-inline-end: 0;
-    border-inline-start: var(--border-200) solid var(--rail);
-    border-radius: 0;
-  }
-
-  .branchHead,
-  .emptyNote {
-    padding-inline-start: 0;
-  }
-
-  .cardPort,
-  .tail,
-  .rise,
-  .junction,
-  .mergePort {
-    display: none;
-  }
-
-  .branchesMerge .emptyNote::before,
-  .branch .linkLineStart::before,
-  .branch .linkLineEnd::after {
-    content: none;
-  }
-
-  .emptyPath .link {
-    justify-content: flex-start;
-  }
-
-  /* In: the stem turns from the centre toward the rail, then the rail's top elbow takes it down. */
-  .stem {
-    align-self: flex-start;
-    inline-size: calc(50% + var(--border-200) / 2 - var(--space-3) - var(--radius-surface-sm));
-    margin-inline-start: calc(var(--space-3) + var(--radius-surface-sm));
-    background: none;
-    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-end-radius: var(--radius-surface-sm);
-  }
-
-  .branches::before,
-  .branchesMerge::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: var(--space-3);
-    border-inline-start: var(--border-200) solid var(--connector, var(--border-strong));
-  }
-
-  .branches::before {
-    inset-block-start: calc(var(--border-200) * -1);
-    inline-size: var(--radius-surface-sm);
-    block-size: calc(var(--space-4) + var(--border-200));
-    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-start-radius: var(--radius-surface-sm);
-  }
-
-  /* Out: the rail's bottom elbow back toward the centre, where the next link's top turns down. */
-  .branchesMerge::after {
-    inset-block-end: 0;
-    inset-inline-end: calc(50% + var(--radius-surface-sm));
-    block-size: var(--space-4);
-    border-block-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-end-start-radius: var(--radius-surface-sm);
-  }
-
-  .branchesMerge + .link::before {
-    inset-block-start: calc(var(--border-200) * -1);
-    inset-inline-start: calc(50% - var(--radius-surface-sm));
-    inline-size: calc(var(--radius-surface-sm) + var(--border-200) / 2);
-    block-size: calc(50% - var(--space-4) - var(--space-1) + var(--border-200));
-    border-inline-start: 0;
-    border-block-start: var(--border-200) solid var(--connector, var(--border-strong));
-    border-inline-end: var(--border-200) solid var(--connector, var(--border-strong));
-    border-start-end-radius: var(--radius-surface-sm);
-  }
-
-  .branchesMerge + .linkPlain::before {
-    block-size: calc(100% + var(--border-200));
+  .frameControls {
+    margin-inline-start: auto;
   }
 }
-
 
 .triggers {
   display: flex;
@@ -686,35 +760,32 @@
   gap: var(--space-gap-sm);
 }
 
+/* ----- Rail: inspector and test run ----- */
+
 .inspector {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-md);
+  gap: var(--space-5);
   min-width: 0;
 }
 
-.inspectorMeta {
+/* The labelled Switch and its hint caption. */
+.switchRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-gap-sm);
+  flex-direction: column;
+  gap: var(--space-px);
 }
 
-.subtle {
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
+.caption {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
   color: var(--text-secondary);
 }
 
-.permission {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-gap-sm);
-}
-
-.permission > :first-child {
-  align-self: stretch;
+.autonomy {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Link-style ghost Buttons sit flush with the column edge. */
@@ -725,8 +796,15 @@
 
 .inspectorFoot {
   display: flex;
-  padding-block-start: var(--space-gap-md);
-  border-block-start: var(--border-divider) solid var(--border-faint);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.inspectorFootEnd {
+  justify-content: flex-end;
 }
 
 .srOnly {

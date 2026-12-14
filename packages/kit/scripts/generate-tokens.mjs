@@ -148,6 +148,7 @@ function gridVars() {
     `  --layout-sidebar: ${layout.sidebar};`,
     `  --layout-sidebar-compact: ${layout.sidebarCompact};`,
     `  --layout-rail: ${layout.rail};`,
+    `  --layout-rail-lg: ${layout.railLg};`,
     `  --layout-drawer-sm: ${layout.drawerSm};`,
     `  --layout-drawer-md: ${layout.drawerMd};`,
     `  --layout-drawer-lg: ${layout.drawerLg};`,
