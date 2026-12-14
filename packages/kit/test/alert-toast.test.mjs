@@ -117,6 +117,28 @@ describe("Alert", () => {
     const plain = renderToStaticMarkup(h(Alert, { variant: "danger", title: "Not saved", action: { label: "Retry", onClick: noop } }));
     assert.ok(!buttons(plain)[0].includes("<svg"), "no icon without action.icon");
   });
+
+  test("detail renders between the body and the actions on page; inline ignores it", () => {
+    const detail = h("ul", { "data-detail": "" }, h("li", null, "Retried the payment"));
+    const props = { variant: "warning", title: "INV-1048 is 6 days late", action: { label: "Email Priya Shah", onClick: noop, appearance: "outline" } };
+    const page = renderToStaticMarkup(h(Alert, props, "The card expired."));
+    const withDetail = renderToStaticMarkup(h(Alert, { ...props, detail }, "The card expired."));
+    assert.ok(!page.includes("data-detail"), "no detail by default");
+    const body = withDetail.indexOf("The card expired.");
+    const list = withDetail.indexOf("data-detail");
+    const button = withDetail.indexOf("<button");
+    assert.ok(body < list && list < button, "body, then detail, then actions");
+    const warn = console.warn;
+    const warned = [];
+    console.warn = (message) => warned.push(message);
+    try {
+      const inline = renderToStaticMarkup(h(Alert, { ...props, placement: "inline", detail }, "The card expired."));
+      assert.ok(!inline.includes("data-detail"), "inline ignores detail");
+    } finally {
+      console.warn = warn;
+    }
+    assert.ok(warned.some((message) => String(message).includes("detail")), "inline detail warns in development");
+  });
 });
 
 describe("Alert labels", () => {

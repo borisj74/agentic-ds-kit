@@ -152,6 +152,18 @@
   color: var(--text-secondary);
 }
 
+/* page only: an inset box between the body and the actions, for a short list such as the steps behind
+   the problem. The card surface keeps a kit ListView readable on the tinted fill in both themes. */
+.detail {
+  min-width: 0;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-100) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

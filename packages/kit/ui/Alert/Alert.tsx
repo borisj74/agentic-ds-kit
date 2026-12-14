@@ -25,6 +25,7 @@ export function Alert({
   timestamp,
   action,
   secondaryAction,
+  detail,
   onDismiss,
   className,
   ref,
@@ -35,6 +36,11 @@ export function Alert({
   const role = variant === "danger" ? "alert" : "status";
   const hasMeta = placement === "inline" || Boolean(eyebrow || timestamp || onDismiss);
   const hasActions = Boolean(action || secondaryAction);
+  // detail is page-only: inline is a quiet card note, not a place for a list.
+  const showDetail = placement === "page" && detail != null && detail !== false;
+  if (process.env.NODE_ENV !== "production" && placement === "inline" && detail != null && detail !== false) {
+    console.warn("Alert: detail renders with placement=\"page\" only; it is ignored on inline.");
+  }
   // Page placement makes the action the view's solid primary unless it asks for outline.
   const solidAction = placement === "page" && action?.appearance !== "outline";
 
@@ -67,6 +73,7 @@ export function Alert({
         ) : null}
         {title ? <p className={styles.title}>{title}</p> : null}
         {children ? <p className={styles.body}>{children}</p> : null}
+        {showDetail ? <div className={styles.detail}>{detail}</div> : null}
         {hasActions ? (
           <div className={styles.actions}>
             {action ? (

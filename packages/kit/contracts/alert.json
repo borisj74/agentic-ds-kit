@@ -34,6 +34,11 @@
       "required": false,
       "note": "Optional: leave it out when the title says it all, like an error summary."
     },
+    "detail": {
+      "type": "slot",
+      "required": false,
+      "note": "page placement only. One block between the body and the actions, in an inset box (surface.card, border.faint, radius.surfaceSm) on the tinted fill, such as a kit ListView (size xs) of the steps behind the problem: what happened, who did it, when, and what is next. Ignored on inline, with a warning in development. Amounts and the headline go in title or children, not here."
+    },
     "placement": {
       "type": "enum",
       "values": [
@@ -126,7 +131,10 @@
     "text.secondary",
     "space.2",
     "space.4",
-    "space.8"
+    "space.8",
+    "space.1",
+    "space.3",
+    "radius.surfaceSm"
   ],
   "a11y": {
     "element": "div",
@@ -145,7 +153,9 @@
     "Do not use raw hex",
     "Do not use Alert for toast-style popups",
     "Do not pass actions as ReactNode slots — use action and secondaryAction",
-    "Do not use more than two actions in one Alert"
+    "Do not use more than two actions in one Alert",
+    "Do not pass detail on an inline Alert; it is page placement only and is ignored there",
+    "Do not put buttons or a second set of actions in detail; use action and secondaryAction"
   ],
   "snippet": "<Alert variant=\"warning\" placement=\"inline\" eyebrow=\"Billing\" timestamp=\"Nov 20\" title=\"Card expires on Dec 12\" action={{ label: \"Update card\", onClick: openBilling }} onDismiss={hide}>\n  Update the card before then or the workspace pauses.\n</Alert>"
 }
