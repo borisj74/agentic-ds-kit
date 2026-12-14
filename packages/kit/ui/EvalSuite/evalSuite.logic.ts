@@ -16,6 +16,11 @@ export function isReviewed(c: EvalCase): boolean {
   return Boolean(c.accepted || c.flagged);
 }
 
+/** A case whose result changed between the versions: a regression or an improvement. */
+export function isChange(c: EvalCase): boolean {
+  return isRegression(c) || isImprovement(c);
+}
+
 export function improvements(cases: EvalCase[]): EvalCase[] {
   return cases.filter(isImprovement);
 }
@@ -52,7 +57,8 @@ export function sortCases(cases: EvalCase[]): EvalCase[] {
 export function viewCases(cases: EvalCase[], view: EvalView, filters: { tag?: string; dataset?: string } = {}): EvalCase[] {
   return sortCases(cases).filter(
     (c) =>
-      (view === "all" || (view === "regressions" ? isRegression(c) : isImprovement(c))) &&
+      (view === "all" ||
+        (view === "changed" ? isChange(c) : view === "regressions" ? isRegression(c) : isImprovement(c))) &&
       (!filters.tag || (c.tags ?? []).includes(filters.tag)) &&
       (!filters.dataset || c.dataset === filters.dataset),
   );
@@ -88,37 +94,52 @@ export function ms(value: number): string {
 }
 
 export interface ReasonGroup {
-  /** Stable key: the reason label, or "" for regressions without a reason. */
+  /** Stable key: the reason label, or "" for cases without a reason. */
   key: string;
   label: string;
   summary?: string;
+  /** worse: the group's cases regressed; better: they improved. */
+  change: "worse" | "better";
   cases: EvalCase[];
-  /** Cases in the group not yet accepted or flagged. */
+  /** Cases in the group not yet accepted or flagged (regressions only; improvements need no review). */
   unreviewed: EvalCase[];
 }
 
 export const OTHER_REASON = "Other regressions";
+export const OTHER_IMPROVEMENT = "Other improvements";
+
+function group(cases: EvalCase[], change: ReasonGroup["change"], other: string): ReasonGroup[] {
+  const groups = new Map<string, ReasonGroup>();
+  for (const c of cases) {
+    const key = c.reason?.label.trim() ?? "";
+    let g = groups.get(key);
+    if (!g) {
+      g = { key, label: key || other, summary: c.reason?.summary, change, cases: [], unreviewed: [] };
+      groups.set(key, g);
+    }
+    if (!g.summary && c.reason?.summary) g.summary = c.reason.summary;
+    g.cases.push(c);
+    if (change === "worse" && !isReviewed(c)) g.unreviewed.push(c);
+  }
+  const rest = groups.get("");
+  groups.delete("");
+  return rest ? [...groups.values(), rest] : [...groups.values()];
+}
 
 /**
  * Regressions grouped by reason label, in the order each label first appears in `cases`. Regressions
  * without a reason go in a last "Other regressions" group. The first summary seen wins for a label.
  */
 export function groupByReason(cases: EvalCase[]): ReasonGroup[] {
-  const groups = new Map<string, ReasonGroup>();
-  for (const c of regressions(cases)) {
-    const key = c.reason?.label.trim() ?? "";
-    let group = groups.get(key);
-    if (!group) {
-      group = { key, label: key || OTHER_REASON, summary: c.reason?.summary, cases: [], unreviewed: [] };
-      groups.set(key, group);
-    }
-    if (!group.summary && c.reason?.summary) group.summary = c.reason.summary;
-    group.cases.push(c);
-    if (!isReviewed(c)) group.unreviewed.push(c);
-  }
-  const other = groups.get("");
-  groups.delete("");
-  return other ? [...groups.values(), other] : [...groups.values()];
+  return group(regressions(cases), "worse", OTHER_REASON);
+}
+
+/**
+ * The Changed view: regression groups first, then improvement groups, each by reason label in
+ * first-seen order. Improvements without a reason go in a last "Other improvements" group.
+ */
+export function groupChanges(cases: EvalCase[]): ReasonGroup[] {
+  return [...groupByReason(cases), ...group(improvements(cases), "better", OTHER_IMPROVEMENT)];
 }
 
 /** Score change as "−0.62 of 1", or "No score" when either run has none. */

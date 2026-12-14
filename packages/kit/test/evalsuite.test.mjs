@@ -109,6 +109,20 @@ describe("EvalSuite logic", () => {
     assert.equal(logic.costChange(cases[3]), "—");
   });
 
+  test("changed view: regressions then improvements, by reason; no reason goes last per kind", () => {
+    const better = { ...cases[1], id: "g", name: "Better too", reason: { label: "Reads the dispute", summary: "v13 pauses." } };
+    const all = [...cases, better];
+    assert.deepEqual(logic.viewCases(all, "changed").map((c) => c.id), ["c", "d", "b", "g"]);
+    const groups = logic.groupChanges(all);
+    assert.deepEqual(groups.map((g) => [g.label, g.change]), [
+      ["Promises a date", "worse"],
+      ["Other regressions", "worse"],
+      ["Reads the dispute", "better"],
+      ["Other improvements", "better"],
+    ]);
+    assert.deepEqual(groups[2].unreviewed, [], "improvements need no review");
+  });
+
   test("changed phrase marks only the words that differ", () => {
     const { before, after } = logic.changedPhrase("It is on its way. Your bank will show it soon.", "It is on its way and will be back by Friday.");
     assert.deepEqual(before.filter((p) => p.changed).map((p) => p.text), ["Your bank will show it soon"]);
@@ -166,7 +180,7 @@ describe("EvalSuite render", () => {
     // Find the group buttons in the rendered tree and press them.
     const node = tree({ cases: twoBroke, onFlag: (id) => flagged.push(id), onAcceptExpected: (id) => accepted.push(id) });
     const groupList = findAll(node, "ul").find((u) => u.props["aria-label"] === "Regressions by reason");
-    const item = groupList.props.children[0];
+    const item = [groupList.props.children].flat(2)[0];
     renderToStaticMarkup(item);
     const out = item.type(item.props);
     const buttons = findAll(out, Button);
@@ -174,6 +188,22 @@ describe("EvalSuite render", () => {
     buttons.find((b) => b.props.children === "Accept 2 as expected").props.onClick();
     assert.deepEqual(flagged, ["c", "e"]);
     assert.deepEqual(accepted, ["c", "e"]);
+  });
+
+  test("changed view: counts in the tabs, Got worse / Got better, the quiet same row with Show all", () => {
+    const html = render({ view: "changed" });
+    for (const text of ["Changed 3", "Regressions 2", "Improvements 1", "All 4", "Changed cases by reason", "Got worse", "Got better", "1 case gave the same result with v12 and v13", "Show all 4"]) {
+      assert.ok(html.includes(text), text);
+    }
+    assert.ok(html.indexOf("Got worse") < html.indexOf("Got better"), "regressions first");
+    assert.ok(!render().includes("Got worse"), "Regressions view has no change line");
+    assert.ok(render().includes("Regressions by reason"), "the default view is still Regressions");
+    const views = [];
+    const node = tree({ view: "changed", onViewChange: (v) => views.push(v) });
+    const list = findAll(node, "ul").find((u) => u.props["aria-label"] === "Changed cases by reason");
+    const showAll = findAll(list, Button).find((b) => b.props.children === "Show all 4");
+    showAll.props.onClick();
+    assert.deepEqual(views, ["all"]);
   });
 
   test("still exactly one solid primary with groups and the table", () => {

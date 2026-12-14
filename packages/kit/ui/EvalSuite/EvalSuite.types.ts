@@ -1,7 +1,8 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 
 export type EvalResult = "pass" | "fail" | "error";
-export type EvalView = "regressions" | "improvements" | "all";
+/** changed: the cases that regressed or improved, grouped by reason, regressions first. */
+export type EvalView = "changed" | "regressions" | "improvements" | "all";
 export type EvalStatus = "running" | "done" | "error";
 
 /** Suite-level numbers for one agent version. */
@@ -47,7 +48,10 @@ export interface EvalCase {
   baseline: EvalCaseRun;
   candidate: EvalCaseRun;
   graderNote?: string;
-  /** Groups the case in the Regressions view. Regressions without one go in a last "Other regressions" group. */
+  /**
+   * Groups the case in the Regressions and Changed views. Regressions without one go in a last "Other
+   * regressions" group, improvements without one in a last "Other improvements" group (Changed only).
+   */
   reason?: EvalReason;
   /** Set after Accept as new expected. Counts the regression as reviewed. */
   accepted?: boolean;

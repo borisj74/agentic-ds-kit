@@ -4,4 +4,5 @@
 
 ### Added
 
+- **EvalSuite has a Changed view.** `view="changed"` shows the cases that regressed or improved, grouped by reason with regressions first and a small "Got worse" or "Got better" line above each group, then one quiet row for the cases that gave the same result, with "Show all" to switch to All. The tabs read Changed · Regressions · Improvements · All with counts. EvalSuite still opens on Regressions by default.
 - **EvalCompareRun takes an optional `finishedAt`.** A label shown as given (e.g. "10:41"); the ApprovalCard eyebrow reads "Collections agent · eval finished 10:41".

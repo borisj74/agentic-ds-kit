@@ -23,7 +23,9 @@ import {
   costChange,
   distinct,
   groupByReason,
+  groupChanges,
   improvements,
+  isChange,
   money,
   ms,
   percent,
@@ -53,6 +55,7 @@ export type {
 
 const RESULT_TONE: Record<EvalResult, "success" | "danger" | "warning"> = { pass: "success", fail: "danger", error: "warning" };
 const VIEWS: { value: EvalView; label: string }[] = [
+  { value: "changed", label: "Changed" },
   { value: "regressions", label: "Regressions" },
   { value: "improvements", label: "Improvements" },
   { value: "all", label: "All" },
@@ -102,9 +105,13 @@ export function EvalSuite({
   const regressed = regressions(cases);
   const unreviewed = unreviewedRegressions(cases);
   const reviewedCount = regressed.length - unreviewed.length;
-  const openTableCase = view !== "regressions" ? (shown.find((x) => x.id === openId) ?? null) : null;
-  // Groups for the Regressions view follow the filters; the footer counts every reason still open.
-  const groups = view === "regressions" ? groupByReason(shown) : [];
+  const grouped = view === "regressions" || view === "changed";
+  const openTableCase = !grouped ? (shown.find((x) => x.id === openId) ?? null) : null;
+  // Groups for the Regressions and Changed views follow the filters; the footer counts every reason still open.
+  const groups = view === "regressions" ? groupByReason(shown) : view === "changed" ? groupChanges(shown) : [];
+  // Changed ends on one quiet row for the cases that gave the same result with both versions.
+  const filtered = view === "changed" ? viewCases(cases, "all", filters).length : 0;
+  const same = filtered - shown.length;
   const openReasons = groupByReason(cases).filter((g) => g.unreviewed.length > 0).length;
   const running = status === "running";
   const done = Math.round(progress * cases.length);
@@ -151,7 +158,7 @@ export function EvalSuite({
     },
   ];
   // The view tabs carry the counts, so there is no separate Regressions tile.
-  const viewCount: Record<EvalView, number> = { regressions: regressed.length, improvements: improvements(cases).length, all: cases.length };
+  const viewCount: Record<EvalView, number> = { changed: cases.filter(isChange).length, regressions: regressed.length, improvements: improvements(cases).length, all: cases.length };
   const viewItems = VIEWS.map((v) => ({ value: v.value, label: `${v.label} ${viewCount[v.value]}` }));
 
   const filterOptions: Record<FilterKey, { label: string; values: string[] }> = {
@@ -198,7 +205,9 @@ export function EvalSuite({
         : "";
 
   const emptyMessage =
-    view === "regressions"
+    view === "changed"
+      ? `No cases changed: ${baseline.label} and ${candidate.label} gave the same result on every case.`
+      : view === "regressions"
       ? `No regressions: every case that passed in ${baseline.label} still passes.`
       : view === "improvements"
         ? "No improvements in this run."
@@ -281,11 +290,12 @@ export function EvalSuite({
         />
       </div>
       
-      {view === "regressions" && groups.length > 0 ? (
-        <ul className={styles.groups} aria-label="Regressions by reason">
+      {grouped && groups.length > 0 ? (
+        <ul className={styles.groups} aria-label={view === "changed" ? "Changed cases by reason" : "Regressions by reason"}>
           {groups.map((group, index) => (
             <ReasonGroupItem
-              key={group.key || "other"}
+              key={`${group.change}-${group.key || "other"}`}
+              showChange={view === "changed"}
               id={`${base}-group-${index}`}
               group={group}
               openId={openId}
@@ -297,6 +307,14 @@ export function EvalSuite({
               onFlag={onFlag}
             />
           ))}
+          {view === "changed" && same > 0 ? (
+            <li className={styles.same}>
+              <p className={styles.sameText}>{`${plural(same, "case")} gave the same result with ${baseline.label} and ${candidate.label}`}</p>
+              <Button size="sm" appearance="ghost" mode="neutral" iconEnd="ChevronDown" onClick={() => setView("all")}>
+                {`Show all ${filtered}`}
+              </Button>
+            </li>
+          ) : null}
         </ul>
       ) : (
         <>
@@ -373,15 +391,16 @@ interface CaseShared {
   onFlag?: (id: string) => void;
 }
 
-/** One reason: its label, summary and the group decision, then its cases, each opening in place. */
+/** One reason: its label, summary and the group decision, then its cases, each opening in place. In Changed, "Got worse" or "Got better" above the label. */
 function ReasonGroupItem({
   id,
   group,
   openId,
   onToggle,
   currency,
+  showChange = false,
   ...shared
-}: CaseShared & { id: string; group: ReasonGroup; openId: string | null; onToggle: (id: string) => void; currency: string }) {
+}: CaseShared & { id: string; group: ReasonGroup; openId: string | null; onToggle: (id: string) => void; currency: string; showChange?: boolean }) {
   const { onAcceptExpected, onFlag } = shared;
   const left = group.unreviewed.length;
   const titleId = `${id}-title`;
@@ -390,6 +409,7 @@ function ReasonGroupItem({
       <section aria-labelledby={titleId}>
         <div className={styles.groupHead}>
           <div className={styles.groupText}>
+            {showChange ? <p className={styles.groupChange}>{group.change === "worse" ? "Got worse" : "Got better"}</p> : null}
             <h3 id={titleId} className={styles.groupTitle}>
               {group.label}
               <span className={styles.groupCount}>{` · ${plural(group.cases.length, "case")}`}</span>
