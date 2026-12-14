@@ -2,10 +2,10 @@
   "id": "agent-chat-workspace",
   "kind": "screen",
   "category": "Agents",
-  "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer beside it.",
+  "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer's case file beside it.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent, the customer and where the run stands, Chats and Context Buttons when those panels are in Drawers, and a menu). Below it a layout-workspace--start-rail of three framed panels: the chat list (Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's Avatar, the chat, the last line, the last activity and an Approval or n new Badge), the thread (Chat embedded, with the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, and a Plan waiting for approval chip above the composer when it scrolls away; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the context (Tabs: Customer as ListView rows, Invoices as ListView rows with the amount and an Overdue Badge, Run log as an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer; below --grid-breakpoint-md the context opens in a right Drawer, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+  "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent and what waits, like \"Collections agent · Plan waiting for your OK\", Copy chat link as an outline Button and one ⋯ kit DropdownMenu with All agents). Below it a layout-workspace--start-rail of three framed panels: the chat list (--layout-auto-min: Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's neutral Avatar, the chat, the last activity beside it, the last line, and an Approval or n new Badge), the thread (Chat embedded with a removable context chip naming the customer and its overdue invoices, and the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, the footer note saying what the approval step does; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the case file (--layout-rail: a square Avatar and the customer, then Tabs Case and Run log. Case: the overdue balance as a plain Scorecard, a Card with the payment story and a 12-month payment strip, the three oldest overdue invoices in a Table with a days-late Badge and the rest in its footer row, All N to the invoices destination, then the fact rows as a ListView. Run log: an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer from Chats; below --grid-breakpoint-md Chats is an icon-only IconButton, the case file opens in a right Drawer from Case file, Copy chat link joins the ⋯ menu, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
   "import": "import { AgentChatWorkspaceScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "an operator works with agents by chat, and the agent proposes a plan, runs it and stops for an OK before a side effect",
@@ -37,14 +37,18 @@
     "agenttrail",
     "empty",
     "skeleton",
-    "toast"
+    "toast",
+    "dropdownmenu",
+    "scorecard",
+    "card",
+    "table"
   ],
   "props": {
     "conversations": {
       "type": "array",
       "required": false,
       "shape": "{ id, title, agent: { name, initials?, src? }, preview?, lastActivity, unread?, needsApproval? }[]",
-      "note": "The chat list. A row shows the agent's Avatar, the title, the agent and preview, lastActivity, and one Badge: Approval (warning) when needsApproval; the title truncates with an ellipsis and the Badge never wraps, else \"n new\" (brand) when unread. Sample Northwind chats when omitted."
+      "note": "The chat list. A row shows the agent's Avatar (neutral tone), the title with lastActivity beside it, the preview (the last line) under it, and one Badge: Approval (warning) when needsApproval, else \"n new\" (brand) when unread. The title truncates with an ellipsis and the Badge never wraps. Sample Northwind chats when omitted, the open Acme chat waiting for approval."
     },
     "selectedConversationId": {
       "type": "string",
@@ -65,7 +69,7 @@
       "type": "object",
       "required": false,
       "shape": "{ title, steps: AgentPlanStep[], status: \"draft\" | \"accepted\" | \"running\" | \"complete\" | \"failed\", currentStepId?, footerNote? }",
-      "note": "A Chat plan part (AgentPlan) added to the latest assistant message, unless a message already has a plan part. draft shows Approve plan (the view's one solid primary); Approve plan sets running on the first step locally. More than 4 steps fold to the first 3 and Show all; the count of steps needing approval links to the first one."
+      "note": "A Chat plan part (AgentPlan) added to the latest assistant message, unless a message already has a plan part. draft shows Approve plan (the view's one solid primary); Approve plan sets running on the first step locally. More than 4 steps fold to the first 3 and Show all; the count of steps needing approval links to the first one. footerNote is the mono note in the plan's footer, like what the approval step does and that it can't be undone. The header subtitle says \"Plan waiting for your OK\" while a draft plan has a step that needs approval, \"Plan ready for review\" for a draft without one."
     },
     "approval": {
       "type": "object",
@@ -76,18 +80,17 @@
     "context": {
       "type": "object",
       "required": false,
-      "shape": "{ name, customer: { label, value }[], invoices: { id, number, due, amount, status: \"overdue\" | \"due\" | \"paid\", daysOverdue? }[], runLog?: AgentTrailStep[] }",
-      "note": "The right panel, headed by name. runLog left out follows the plan: steps before the current one done, the current one running, waiting for approval or failed, the rest pending. Sample Acme Logistics context when omitted."
+      "shape": "{ name, customer: { label, value }[], invoices: { id, number, due, amount, status: \"overdue\" | \"due\" | \"paid\", daysOverdue? }[], balance?, restAmount?, paymentHistory?: { summary, note?, months: (\"paid\" | \"late\" | \"upcoming\")[] }, runLog?: AgentTrailStep[] }",
+      "note": "The case file, headed by a square Avatar and name. Case tab: balance as given is the lead figure (Balance overdue) with the overdue count and the oldest days late; paymentHistory is a Card titled by summary with a strip of exactly 12 months, January first (paid, late, upcoming; each cell named by its month and status for screen readers) and note under it; the overdue invoices oldest first, the three oldest by number with a days-late Badge and amount, the rest as one \"N more, a–b days late\" row with restAmount as given, and All N (onNavigate \"invoices\"); then customer as fact rows. Each of balance, restAmount and paymentHistory left out drops its part. The thread's context chip reads name · N overdue invoices. runLog left out follows the plan: steps before the current one done, the current one running, waiting for approval or failed, the rest pending. Sample Acme Logistics case file when omitted."
     },
     "contextTab": {
       "type": "enum",
       "values": [
         "customer",
-        "invoices",
         "run-log"
       ],
       "required": false,
-      "note": "Open context tab. Left out, the screen keeps it, starting on customer."
+      "note": "Open case file tab: customer is the Case tab. Left out, the screen keeps it, starting on Case. Breaking: \"invoices\" is gone; the Case tab lists the oldest invoices and All N goes to the invoices destination."
     },
     "onContextTabChange": {
       "type": "function",
@@ -175,17 +178,17 @@
     "onNavigate": {
       "type": "function",
       "required": false,
-      "note": "(destination) => void. destination is \"overview\" | \"chats\" | \"agents\" | \"runs\" | \"workflows\" | \"customers\" | \"invoices\" (app nav rows; \"chats\" also from the breadcrumb, \"agents\" from the menu)."
+      "note": "(destination) => void. destination is \"overview\" | \"chats\" | \"agents\" | \"runs\" | \"workflows\" | \"customers\" | \"invoices\" (app nav rows; \"chats\" also from the breadcrumb, \"agents\" from the ⋯ menu, \"invoices\" from All N in the case file)."
     },
     "loading": {
       "type": "boolean",
       "default": false,
-      "note": "Nav stays; Skeletons for the chat list (Loading chats) and the context (Loading context), Chat loading with its composer disabled, no dock; main is aria-busy."
+      "note": "Nav stays; Skeletons for the chat list (Loading chats) and the case file (Loading context), Chat loading with its composer disabled, no dock; main is aria-busy."
     },
     "empty": {
       "type": "boolean",
       "default": false,
-      "note": "No chats yet: the list's Empty, Chat's guided start with three suggestions, and the context's Empty. Also when conversations is []."
+      "note": "No chats yet: the list's Empty, Chat's guided start with three suggestions, and the case file's Empty. Also when conversations is []."
     },
     "className": {
       "type": "string",
@@ -215,30 +218,30 @@
       "none (no approval or error: Chat fills the panel)"
     ],
     "layout": [
-      "chat list, thread and context side by side (--grid-breakpoint-lg and wider)",
-      "thread and context; the chat list opens in a left Drawer from Chats (below --grid-breakpoint-lg)",
-      "the thread alone; the nav, the chat list and the context open in Drawers (below --grid-breakpoint-md); the chat list and context Drawers fill the screen below --grid-breakpoint-sm"
+      "chat list (--layout-auto-min), thread and case file (--layout-rail) side by side (--grid-breakpoint-lg and wider)",
+      "thread and case file; the chat list opens in a left Drawer from Chats (below --grid-breakpoint-lg)",
+      "the thread alone; the nav (Menu), the chat list (Chats, icon-only) and the case file (Case file) open in Drawers (below --grid-breakpoint-md); the chat list and case file Drawers fill the screen below --grid-breakpoint-sm"
     ]
   },
   "a11y": {
     "element": "div",
     "requirements": [
       "Renders its own <main> named Chats: <title>; the app nav is named App. Don't wrap the screen in another main",
-      "PageHeader title is the page h1; the chat list and context panels are asides with h2 headings; the thread panel is a section named Chat: <title>",
+      "PageHeader title is the page h1; the chat list and case file panels are asides with h2 headings; the thread panel is a section named Chat: <title>",
       "The search sits in a role=search region named Filter chats; the Input is named Search chats and \"/\" focuses it when the list is on screen (aria-keyshortcuts)",
       "Row badges say Approval or n new in words; never colour alone",
       "The dock is a section named Approvals, before the thread in reading order; it scrolls on its own, and the Chat thread (role=log) scrolls separately. The plan sits in the thread as part of the agent's answer",
-      "Risk, step status and invoice status are words (Badges, AgentTrail status words); the failed step is a danger Alert with a title",
-      "Chats, Context and Menu open kit Drawers and report aria-expanded",
+      "Risk, step status and days late are words (Badges, AgentTrail status words); the payment strip is an ordered list whose cells are named by month and status; the failed step is a danger Alert with a title",
+      "Chats, Case file and Menu open kit Drawers and report aria-expanded",
       "loading sets aria-busy on main; the Skeletons say Loading chats and Loading context",
       "No motion of its own"
     ]
   },
   "responsive": [
-    "1280 and wider: app nav, then the chat list, the thread, and the context; both side panels are --layout-auto-min wide, so the thread sits centred",
-    "Below --grid-breakpoint-lg: the chat list moves into a left kit Drawer opened by Chats in the header; the context stays",
-    "Below --grid-breakpoint-md: the nav (Menu) and the context (Context) move into Drawers too; the thread fills the page",
-    "Below --grid-breakpoint-sm: the chat list and context Drawers fill the screen",
+    "1280 and wider: app nav, then the chat list (--layout-auto-min), the thread, and the case file (--layout-rail)",
+    "Below --grid-breakpoint-lg: the chat list moves into a left kit Drawer opened by Chats in the header; the case file stays",
+    "Below --grid-breakpoint-md: the nav (Menu), the chat list (an icon-only Chats IconButton) and the case file (Case file) move into Drawers; Copy chat link joins the ⋯ menu; the thread fills the page",
+    "Below --grid-breakpoint-sm: the chat list and case file Drawers fill the screen",
     "The dock takes the panel down to a short thread minimum (three --space-16 rows) and then scrolls, so the card's Approve shows and the composer never leaves the screen",
     "Dark mode follows the root theme; semantic tokens only"
   ],
