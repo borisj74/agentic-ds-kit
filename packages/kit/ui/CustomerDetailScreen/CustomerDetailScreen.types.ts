@@ -57,6 +57,8 @@ export interface CustomerDetailCustomer {
   status: CustomerDetailStatus;
   /** Shown as given after "Customer since", like "Mar 2022". */
   since: string;
+  /** How long they have been a customer, shown as given in the Lifetime value hint, like "4 years, 9 months". */
+  tenure?: string;
   /** Monthly recurring revenue in US dollars. */
   mrr: number;
   /** Change in MRR against last month, in percent, like 4.2 or -3. */
@@ -69,8 +71,8 @@ export interface CustomerDetailCustomer {
   health: number;
   owner: CustomerDetailPerson;
   tags?: string[];
-  /** The next renewal: date shown as given, amount in US dollars. */
-  nextRenewal?: { date: string; amount: number };
+  /** The next renewal: date shown as given, amount in US dollars, daysLeft shown as "In 37 days". */
+  nextRenewal?: { date: string; amount: number; daysLeft?: number };
   contacts?: CustomerDetailContact[];
   /** Billing details, each shown as given. */
   billing?: { address?: string; paymentMethod?: string; terms?: string; currency?: string; taxId?: string };
@@ -94,6 +96,10 @@ export interface CustomerDetailInvoice {
   dueAt: number;
   /** How late an overdue invoice is, shown as given, like "21 days late". */
   late?: string;
+  /** Why it is late, one line shown as given in the Overview story, like "The Visa ending 4242 expired, so the Nov 17 charge failed." */
+  cause?: string;
+  /** What happens next on it, the last step in the Overview story. title follows "Next:", like "retry 2 of 4 on the same card". */
+  next?: { title: string; when: string; actor?: string };
 }
 
 export interface CustomerDetailSubscription {
@@ -122,6 +128,8 @@ export interface CustomerDetailActivity {
   day: string;
   /** Time of day or a relative time, shown as given. */
   when: string;
+  /** The invoice this row is about. Rows on the oldest overdue invoice tell its story on Overview. */
+  invoiceId?: string;
 }
 
 export interface CustomerDetailAgent {

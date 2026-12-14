@@ -22,46 +22,6 @@
   min-width: 0;
 }
 
-/* Breadcrumb over the identity row: the customer's Avatar beside the PageHeader. */
-.header:global(.layout-header) {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: var(--space-gap-sm);
-  min-width: 0;
-}
-
-.identity {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-gap-md);
-  min-width: 0;
-}
-
-/* Two classes: Avatar centres itself (align-self), and here it sits at the top of the row. */
-.identity > .avatar {
-  flex: 0 0 auto;
-  align-self: flex-start;
-}
-
-/* Below --grid-breakpoint-sm the Avatar sits over the title, so the title and actions get the width. */
-@media (width < 40rem) {
-  .identity {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-gap-sm);
-  }
-
-  .pageHeader {
-    align-self: stretch;
-  }
-}
-
-.pageHeader {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 /* Plan, status and billing Badges, then the since line, in the PageHeader subtitle. */
 .subtitle {
   display: inline-flex;
@@ -132,9 +92,34 @@
   list-style: none;
 }
 
-.quick {
+/* The Account Card: the owner, then Next renewal, Tags and Quick actions, each under a faint Divider. */
+.account {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  min-width: 0;
+}
+
+/* A small section label inside the Account Card, under the Card's h2. */
+.partLabel {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+}
+
+/* Quick actions in one row that wraps when the rail is narrow. */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-gap-sm);
 }
