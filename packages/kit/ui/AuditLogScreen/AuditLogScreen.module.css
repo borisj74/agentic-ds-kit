@@ -159,17 +159,57 @@
   justify-content: center;
 }
 
-/* Drawer body: the action, who and when, then the sections in reading order. */
+/* The open event: what changed and the request side by side when there is room, then the linked
+   run and the two actions. */
 .detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-lg);
+  gap: var(--space-gap-md);
   min-width: 0;
 }
 
-.lead {
+.summary {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.detailBody {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-gap-sm) var(--space-gap-md);
+  align-items: flex-start;
+  gap: var(--space-gap-md) var(--space-gap-xl);
+  min-width: 0;
+}
+
+/* Each part keeps its own width and wraps under the other when there is no room; a part wider than
+   the row stops at it, and its table scrolls. */
+.detailPart {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The kit Table sizes from its box (it is a size container), so What changed gets a width: at least an
+   auto column (--layout-auto-min), growing up to the small container width. */
+.changesPart {
+  flex: 1 1 var(--layout-auto-min);
+  max-width: var(--grid-width-sm);
+}
+
+/* Request: method and path, request id and source, then the exact time, in mono. */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  overflow-wrap: anywhere;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
 }

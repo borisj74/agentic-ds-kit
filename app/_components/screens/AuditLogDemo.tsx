@@ -14,9 +14,9 @@ const FILTERS: Partial<Record<ScreenState, AuditLogFilters>> = {
   "filtered-empty": { ...ALL_FILTERS, actorKind: "system", action: "deleted" },
 };
 
-/** The live Audit log with its sample events, in one of its page states. Drawer open shows an update with its changes. */
+/** The live Audit log with its sample events, in one of its page states. Detail open shows an update with its changes, open in place. */
 export function AuditLogDemo({ state }: { state: ScreenState }) {
-  const [selected, setSelected] = useState<string | null>(state === "drawer-open" ? "evt_8f2217" : null);
+  const [selected, setSelected] = useState<string | null>(state === "detail-open" ? "evt_8f2217" : null);
   const [filters, setFilters] = useState<AuditLogFilters>(FILTERS[state] ?? ALL_FILTERS);
   const [range, setRange] = useState<AuditLogRange>(SAMPLE_AUDIT_RANGE);
   return (

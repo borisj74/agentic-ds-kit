@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  ArrowRight,
   Ban,
   Bot,
   CircleCheck,
@@ -24,7 +25,6 @@ import {
   Server,
   Settings,
   ShieldX,
-  SquareArrowOutUpRight,
   Trash2,
   Users,
 } from "lucide-react";
@@ -218,13 +218,31 @@ function ActionBadge({ event }: { event: AuditLogEvent }) {
 }
 
 /**
- * The Time column: a ghost Button with the clock label that opens the event, inside a <time> with the
- * exact time as its title. Button takes text only and owns its font, so the label stays in the sans face. `label` names the row for Table (row menu: Actions for …).
+ * The Time column: a ghost Button with the clock label that opens and closes the event in place
+ * (aria-expanded, aria-controls on the open detail), inside a <time> with the exact time as its title. Button takes text only and owns its font, so the label stays in the sans face. `label` names the row for Table (row menu: Actions for …).
  */
-function TimeCell({ event, onOpen }: { event: AuditLogEvent; label: string; onOpen: () => void }) {
+function TimeCell({
+  event,
+  open,
+  controls,
+  onToggle,
+}: {
+  event: AuditLogEvent;
+  label: string;
+  open: boolean;
+  controls: string;
+  onToggle: () => void;
+}) {
   return (
     <time dateTime={event.at} title={exact(event.at)} className={styles.time}>
-      <Button appearance="ghost" mode="neutral" size="sm" onClick={onOpen}>
+      <Button
+        appearance="ghost"
+        mode="neutral"
+        size="sm"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={open ? controls : undefined}
+      >
         {event.when ?? exact(event.at)}
       </Button>
     </time>
@@ -281,10 +299,10 @@ interface Note {
  * Screen: the workspace audit log on one page. The shared Northwind app nav (Audit log under
  * Settings; in a Drawer below --grid-breakpoint-md), a PageHeader with a DateRangePicker and Export
  * CSV, the filters (All / People / Agents / System with counts, search, Actor, Action type and
- * Resource), then a Table of events (cards below --grid-breakpoint-sm) with time, actor, action,
- * resource, details, source and a row menu. A row opens the detail Drawer: what changed as Field /
- * Before / After, the request, the linked run and Open resource. Load more at the end. Renders its
- * own `<main>`; loading, empty and filtered empty are built in.
+ * Resource), then the events by day: a Table (cards below --grid-breakpoint-sm) with time, actor,
+ * action, resource, details, source and a row menu. An event opens in place under its row: what
+ * changed as Field / Before / After, the request, the linked run and Open resource. Load more at the
+ * end. Renders its own `<main>`; loading, empty and filtered empty are built in.
  */
 export function AuditLogScreen({
   events = SAMPLE_AUDIT_EVENTS,
@@ -449,6 +467,16 @@ export function AuditLogScreen({
     return `${event.actor.name}, ${actionView(event).label}, ${event.when ?? exact(event.at)}`;
   }
 
+  /** The open event's detail id, for aria-controls. */
+  function detailId(id: string) {
+    return `${uid}-event-${id}`;
+  }
+
+  /** The Time button, a card's chevron and View details open an event; the same control closes it. */
+  function toggle(id: string) {
+    select(selectedId === id ? null : id);
+  }
+
   /* ----- Header ----- */
 
   const headerActions = (
@@ -563,7 +591,7 @@ export function AuditLogScreen({
 
   /* ----- List ----- */
 
-  /* Below --grid-breakpoint-lg IP / source moves to the drawer; below --grid-breakpoint-md Details does too. */
+  /* Below --grid-breakpoint-lg IP / source moves into the open event; below --grid-breakpoint-md Details does too. */
   const columns: TableColumn[] = [
     { key: "time", header: "Time", compact: true, sortable: true, sortValue: (row) => row.__at as number },
     { key: "actor", header: "Actor" },
@@ -574,7 +602,15 @@ export function AuditLogScreen({
   ];
 
   const rows: TableRow[] = visible.map((event) => ({
-    time: <TimeCell event={event} label={rowLabel(event)} onOpen={() => select(event.id)} />,
+    time: (
+      <TimeCell
+        event={event}
+        label={rowLabel(event)}
+        open={event.id === selectedId}
+        controls={detailId(event.id)}
+        onToggle={() => toggle(event.id)}
+      />
+    ),
     actor: <ActorCell actor={event.actor} />,
     action: <ActionBadge event={event} />,
     resource: <ResourceCell resource={event.resource} onOpen={() => openResource(event)} />,
@@ -585,17 +621,31 @@ export function AuditLogScreen({
         {event.source.ip ? <span className={styles.subtle}>{event.source.ip}</span> : null}
       </span>
     ),
-    __id: event.id,
+    id: event.id,
+    __day: dayOf(event),
     __at: new Date(event.at).getTime() || 0,
   }));
 
   const rowActions = (row: TableRow): TableRowAction[] => {
-    const event = visible.find((item) => item.id === row.__id);
+    const event = visible.find((item) => item.id === row.id);
     if (!event) return [];
     return menu(event).map((item) => ({ label: item.label, icon: item.icon, onClick: () => act(event, item.id) }));
   };
 
   const days = byDay(visible);
+  const dayCount = new Map(days.map((day) => [day.id, day.count]));
+
+  /* One header row per day, with the count in words. */
+  const groupBy = (row: TableRow) => {
+    const day = row.__day as string;
+    return { id: day, label: day, meta: plural(dayCount.get(day) ?? 0, "event") };
+  };
+
+  /* A failed sign-in (or any failed action) is tinted; its Badge says it in words. */
+  const rowTone = (row: TableRow) => {
+    const event = visible.find((item) => item.id === row.id);
+    return event?.outcome === "failed" ? "danger" : "default";
+  };
 
   const cardItems: ListViewItem[] = visible.map((event) => {
     const view = actionView(event);
@@ -604,7 +654,8 @@ export function AuditLogScreen({
       id: event.id,
       group: dayOf(event),
       primary: event.summary,
-      secondary: `${event.actor.name}${by}${event.resource && event.resource.label !== event.actor.name ? ` · ${event.resource.label}` : ""}`,
+      /* Who, then the action word and time in the note; the resource is in the open event (Open resource). */
+      secondary: `${event.actor.name}${by}`,
       ...(event.actor.kind === "person"
         ? { name: event.actor.name, src: event.actor.src, avatarTone: event.actor.tone }
         : { icon: event.actor.kind === "agent" ? (event.actor.icon ?? Bot) : Server }),
@@ -612,6 +663,7 @@ export function AuditLogScreen({
       note: `${view.label} · ${event.when ?? exact(event.at)}`,
       noteTone: view.tone === "danger" ? "danger" : view.tone === "warning" ? "warning" : "neutral",
       actions: menu(event).map((item) => ({ id: item.id, label: item.label, icon: item.icon })),
+      detail: eventDetail(event),
     };
   });
 
@@ -630,7 +682,7 @@ export function AuditLogScreen({
       <Skeleton layout="list" lines={6} label="Loading events" />
     ) : (
       <div className={styles.tableSlot}>
-        <Table columns={columns} rows={[]} state="loading" caption="Audit log" />
+        <Table size="sm" columns={columns} rows={[]} state="loading" caption="Audit log" />
       </div>
     );
   } else if (visible.length === 0) {
@@ -655,8 +707,8 @@ export function AuditLogScreen({
         items={cardItems}
         groups={days.map((day) => ({ id: day.id, label: day.label, total: plural(day.count, "event") }))}
         size="lg"
-        interaction="drill"
-        onOpen={(id) => select(id)}
+        expanded={selected ? [selected.id] : []}
+        onExpandedChange={(ids) => select(ids.find((id) => id !== selectedId) ?? null)}
         onAction={(id, actionId) => {
           const event = visible.find((item) => item.id === id);
           if (event) act(event, actionId as AuditLogAction);
@@ -666,7 +718,17 @@ export function AuditLogScreen({
   } else {
     list = (
       <div className={styles.tableSlot}>
-        <Table columns={columns} rows={rows} rowActions={rowActions} caption={caption} />
+        {/* sm keeps 40px rows (32px controls plus padding) with tighter cell sides, so all six columns fit at 1440. */}
+        <Table
+          size="sm"
+          columns={columns}
+          rows={rows}
+          rowActions={rowActions}
+          caption={caption}
+          groupBy={groupBy}
+          rowTone={rowTone}
+          expanded={selected && visible.includes(selected) ? { id: selected.id, content: eventDetail(selected) } : undefined}
+        />
       </div>
     );
   }
@@ -680,84 +742,77 @@ export function AuditLogScreen({
       </div>
     ) : null;
 
-  /* ----- Drawer ----- */
+  /* ----- The open event ----- */
 
-  const drawerBody = selected ? (
-    <div className={styles.detail}>
-      <div className={styles.lead}>
-        <ActionBadge event={selected} />
-        <ActorCell actor={selected.actor} />
-        <time dateTime={selected.at} className={styles.subtle}>
-          {exact(selected.at)}
-        </time>
-      </div>
-      {selected.changes?.length ? (
-        <Section title="What changed" headingLevel={3} size="sm">
-          <div className={styles.changesSlot}>
-            {/* Three short values: every column fits its content, so the table fits a phone. */}
-            <Table
-              size="sm"
-              caption={`${plural(selected.changes.length, "field")} changed. Before is the old value, After the new one.`}
-              columns={[
-                { key: "field", header: "Field", compact: true },
-                { key: "before", header: "Before", compact: true },
-                { key: "after", header: "After", compact: true },
-              ]}
-              rows={selected.changes.map((change) => ({
-                field: change.field,
-                before: change.before ?? <span className={styles.subtle}>Not set</span>,
-                after: change.after ?? <span className={styles.subtle}>Removed</span>,
-              }))}
-            />
+  /**
+   * What changed, the request and the linked run, then Copy event ID and Open resource (the page's one
+   * solid primary, shown only while an event is open). Details and IP / source come in here where
+   * their columns are hidden.
+   */
+  function eventDetail(event: AuditLogEvent) {
+    const request = event.request;
+    return (
+      <div id={detailId(event.id)} className={styles.detail} role="group" aria-label={`Event ${event.id}`}>
+        {narrow && !cards ? <p className={styles.summary}>{event.summary}</p> : null}
+        <div className={styles.detailBody}>
+          {event.changes?.length ? (
+            <div className={cx(styles.detailPart, styles.changesPart)}>
+              <Section title="What changed" headingLevel={3} size="sm">
+                <div className={styles.changesSlot}>
+                  {/* Three short values: every column fits its content. On a phone the open card is narrow, so
+                      each change stacks: the field on top, before and after under it. */}
+                  <Table
+                    size="sm"
+                    stack={cards}
+                    caption={`${plural(event.changes.length, "field")} changed. Before is the old value, After the new one.`}
+                    columns={[
+                      { key: "field", header: "Field", compact: true },
+                      { key: "before", header: "Before", compact: true },
+                      { key: "after", header: "After", compact: true },
+                    ]}
+                    rows={event.changes.map((change) => ({
+                      field: change.field,
+                      before: change.before ?? <span className={styles.subtle}>Not set</span>,
+                      after: change.after ?? <span className={styles.subtle}>Removed</span>,
+                    }))}
+                  />
+                </div>
+              </Section>
+            </div>
+          ) : null}
+          <div className={styles.detailPart}>
+            <Section title="Request" headingLevel={3} size="sm">
+              <div className={styles.request}>
+                {request ? <span>{`${request.method} ${request.path}`}</span> : null}
+                <span>{[request?.requestId, event.source.client, compact ? event.source.ip : undefined].filter(Boolean).join(" · ")}</span>
+                {event.actor.onBehalfOf ? <span>{`On behalf of ${event.actor.onBehalfOf.name}`}</span> : null}
+                <time dateTime={event.at}>{exact(event.at)}</time>
+              </div>
+            </Section>
           </div>
-        </Section>
-      ) : null}
-      <Section title="Request" headingLevel={3} size="sm">
-        <ListView
-          label={`Request for event ${selected.id}`}
-          size="xs"
-          items={[
-            { id: "event", primary: "Event ID", value: selected.id },
-            ...(selected.request
-              ? [
-                  { id: "method", primary: "Request", value: `${selected.request.method} ${selected.request.path}` },
-                  { id: "request-id", primary: "Request ID", value: selected.request.requestId },
-                ]
-              : []),
-            { id: "source", primary: "Source", value: selected.source.client },
-            ...(selected.source.ip ? [{ id: "ip", primary: "IP address", value: selected.source.ip }] : []),
-            ...(selected.request?.userAgent ? [{ id: "agent", primary: "Browser", value: selected.request.userAgent }] : []),
-            ...(selected.actor.onBehalfOf ? [{ id: "behalf", primary: "On behalf of", value: selected.actor.onBehalfOf.name }] : []),
-          ]}
-        />
-      </Section>
-      {selected.run ? (
-        <Section title="Linked run" headingLevel={3} size="sm">
+        </div>
+        {event.run ? (
           <ListView
-            label={`Run linked to event ${selected.id}`}
+            label={`Run linked to event ${event.id}`}
             size="xs"
             interaction="drill"
-            onOpen={() => selected.run && go("run", { runId: selected.run.runId, agentId: selected.run.agentId })}
-            items={[{ id: selected.run.runId, primary: selected.run.runId, secondary: "Open in Run / Handoffs", icon: Play }]}
+            onOpen={() => event.run && go("run", { runId: event.run.runId, agentId: event.run.agentId })}
+            items={[{ id: event.run.runId, primary: `Linked run ${event.run.runId}`, secondary: "Open in Run / Handoffs", icon: Play }]}
           />
-        </Section>
-      ) : null}
-    </div>
-  ) : null;
-
-  const drawerFooter = selected ? (
-    <>
-      <Button appearance="outline" mode="neutral" size="sm" iconStart={Copy} onClick={() => act(selected, "copy-id")}>
-        Copy event ID
-      </Button>
-      {selected.resource ? (
-        /* The Drawer is its own view, so Open resource is its one solid primary. */
-        <Button appearance="solid" mode="primary" size="sm" iconStart={SquareArrowOutUpRight} onClick={() => act(selected, "open-resource")}>
-          Open resource
-        </Button>
-      ) : null}
-    </>
-  ) : null;
+        ) : null}
+        <div className={styles.detailActions}>
+          <Button appearance="outline" mode="neutral" size="sm" iconStart={Copy} onClick={() => act(event, "copy-id")}>
+            Copy event ID
+          </Button>
+          {event.resource ? (
+            <Button appearance="solid" mode="primary" size="sm" iconEnd={ArrowRight} onClick={() => act(event, "open-resource")}>
+              Open resource
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   /* ----- Page ----- */
 
@@ -818,19 +873,6 @@ export function AuditLogScreen({
           {nav(true)}
         </Drawer>
       ) : null}
-      <Drawer
-        open={selected !== null && !loading}
-        onClose={() => select(null)}
-        side="right"
-        size="lg"
-        fullScreenBelow="sm"
-        title={selected?.summary ?? "Event"}
-        eyebrow={selected?.resource ? `Audit log · ${RESOURCE[selected.resource.type].label} ${selected.resource.label}` : "Audit log"}
-        tone={selected && actionView(selected).tone === "danger" ? "danger" : selected?.action === "permission-changed" ? "warning" : "neutral"}
-        footer={drawerFooter}
-      >
-        {drawerBody}
-      </Drawer>
       <Toast key={note?.key} open={note !== null} onClose={() => setNote(null)} title={note?.title ?? ""} status="success" size="sm" />
     </div>
   );

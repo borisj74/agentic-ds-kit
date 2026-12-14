@@ -78,6 +78,40 @@ describe("AuditLogScreen", () => {
     assert.ok(out.includes(">—<") && out.includes(">No resource<"));
   });
 
+  test("events group by day: one colgroup header per day with its count", () => {
+    const out = render();
+    const heads = [...out.matchAll(/<th scope="colgroup"[^>]*>(.*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    assert.deepEqual(heads, ["Today · Friday 20 November, 14 events", "Yesterday · Thursday 19 November, 4 events", "Wednesday 18 November, 2 events"]);
+  });
+
+  test("a failed sign-in row is tinted danger and still says Sign-in failed", () => {
+    const out = render();
+    const rows = [...out.matchAll(/<tr[^>]*data-row-tone="danger"[^>]*>(.*?)<\/tr>/g)];
+    assert.ok(rows.length >= 1);
+    assert.ok(rows.every((m) => m[1].includes(">Sign-in failed<") || m[1].includes("failed<")));
+  });
+
+  test("an event opens in place: Time button expanded and pointing at the detail under its row, no dialog", () => {
+    const closed = render();
+    assert.ok(!closed.includes('aria-expanded="true"'));
+    assert.ok(!closed.includes(">Open resource<"));
+    const out = render({ selectedId: "evt_8f2217" });
+    const button = out.match(/<button[^>]*aria-expanded="true"[^>]*>/)?.[0];
+    assert.ok(button, "the Time button is expanded");
+    const id = button.match(/aria-controls="([^"]+)"/)?.[1];
+    assert.ok(id && out.includes(`id="${id}"`), "aria-controls points at the open detail");
+    assert.ok(out.indexOf(">11:47<") < out.indexOf(`id="${id}"`), "the detail sits under its row");
+    for (const text of [">What changed<", ">Request<", ">Copy event ID<", ">Open resource<", ">Field<", ">Before<", ">After<"]) assert.ok(out.includes(text), text);
+    assert.equal((out.match(/aria-expanded="true"/g) ?? []).length, 1, "one event open");
+    assert.ok(!out.includes('role="dialog"'), "no Drawer");
+  });
+
+  test("contract: detail-open page state, no drawer-open", async () => {
+    const { readFileSync } = await import("node:fs");
+    const contract = JSON.parse(readFileSync(new URL("../contracts/screens/audit-log.json", import.meta.url), "utf8"));
+    assert.deepEqual(contract.states.page, ["default", "loading", "empty", "detail-open", "agents-only", "filtered-empty"]);
+  });
+
   test("Load more only with hasMore and onLoadMore", () => {
     assert.ok(!render().includes(">Load more<"));
     assert.ok(render({ hasMore: true, onLoadMore: () => undefined }).includes(">Load more<"));
