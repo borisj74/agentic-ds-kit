@@ -52,6 +52,13 @@ describe("Tabs orientation", () => {
     assert.match(html, /<span[^>]*>Notifications<\/span>.*3/);
   });
 
+  test("a tab's count shows in full, with no 99+ cap", () => {
+    const html = h(Tabs, { items: [{ id: "affected", label: "Affected", count: 386, content: "Affected panel" }, ...items] });
+    const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    assert.ok(plain.includes("Affected 386"), plain);
+    assert.ok(!plain.includes("99+"));
+  });
+
   test("horizontal (default) is unchanged: no aria-orientation, no axis, plain label", () => {
     const html = h(Tabs, { items });
     assert.ok(!html.includes("aria-orientation"));

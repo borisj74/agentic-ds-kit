@@ -295,7 +295,7 @@ export function Tabs({
               {item.icon ? <LucideByName name={item.icon} size={16} className={styles.icon} /> : null}
               {isVertical ? <span className={styles.label}>{item.label}</span> : item.label}
               {typeof item.count === "number" ? (
-                <Count count={item.count} intent="neutral" subtle size={size === "lg" ? "md" : "sm"} disabled={item.disabled} />
+                <Count count={item.count} max={Number.POSITIVE_INFINITY} intent="neutral" subtle size={size === "lg" ? "md" : "sm"} disabled={item.disabled} />
               ) : null}
             </button>
           );

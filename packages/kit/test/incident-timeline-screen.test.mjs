@@ -150,7 +150,7 @@ describe("IncidentTimelineScreen", () => {
     const out = stage("investigating");
     const plain = text(out);
     assert.ok(out.includes('aria-label="Incident details"'));
-    for (const tab of ["Affected 99+ 386", "Actions 5", "Notes 2"]) assert.ok(plain.includes(tab), tab);
+    for (const tab of ["Affected 386", "Actions 5", "Notes 2"]) assert.ok(plain.includes(tab), tab);
   });
 
   test("affected: grouped by status, the status said once in the group, then how many more", () => {
