@@ -560,6 +560,7 @@
   --layout-sidebar: 14rem;
   --layout-sidebar-compact: calc((var(--border-100) * 2) + (var(--space-inset-sm) * 4) + var(--space-inset-lg));
   --layout-rail: 22rem;
+  --layout-rail-lg: 25rem;
   --layout-drawer-sm: 20rem;
   --layout-drawer-md: 24rem;
   --layout-drawer-lg: 36rem;
