@@ -430,7 +430,7 @@ export function ListViewDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  logo puts the app&apos;s own mark on a 36px tile in the leading slot. detail opens in place under the row from its chevron, the row, Enter or the arrow keys; the open row&apos;s head is tinted and the panel starts at the copy column. It is independent of selection, and ignored on drill rows.
+                  logo puts the app&apos;s own mark on a 36px tile in the leading slot. detail opens in place under the row from its chevron, the row, Enter or the arrow keys; the open row&apos;s head is tinted and the panel starts at the copy column. It is independent of selection, and ignored on drill rows. detailInset=&quot;row&quot; starts the panel at the row&apos;s own padding instead, for a wide panel on a phone.
                 </p>
               </div>
               <CodeBlock

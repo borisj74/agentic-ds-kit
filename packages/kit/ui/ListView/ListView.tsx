@@ -156,6 +156,7 @@ export function ListView({
   expanded: expandedProp,
   defaultExpanded,
   onExpandedChange,
+  detailInset = "copy",
   groups,
   collapsibleGroups = false,
   groupSelectAll = false,
@@ -902,6 +903,7 @@ export function ListView({
                           data-lead={leadOf(item)}
                           data-check={selection === "multiple" || undefined}
                           data-unread-lane={unreadLane || undefined}
+                          data-inset={detailInset === "row" ? "row" : undefined}
                           inert={!isExpanded}
                         >
                           <div className={motion.glideInner}>

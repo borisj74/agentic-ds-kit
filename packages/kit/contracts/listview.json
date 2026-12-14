@@ -152,6 +152,15 @@
       "required": false,
       "note": "(expanded: string[]) => void. A row's detail opened or closed."
     },
+    "detailInset": {
+      "type": "enum",
+      "values": [
+        "copy",
+        "row"
+      ],
+      "default": "copy",
+      "note": "Where an open detail panel starts. copy: at the copy column, past the check, the unread lane and the leading mark (unchanged). row: at the row's own inline padding, so a wide panel, like an approval card under a row on a phone, gets the row's full width. The end padding is the same in both."
+    },
     "groups": {
       "type": "array",
       "required": false,

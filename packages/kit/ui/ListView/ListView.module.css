@@ -934,6 +934,11 @@ button.body:focus {
   line-height: var(--type-line-body);
 }
 
+/* detailInset row: the panel starts at the row's own inline padding, not the copy column. */
+.detail[data-inset="row"] .detailBody {
+  padding-inline-start: var(--listview-pad-x);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .expandButton svg {
     transition: none;

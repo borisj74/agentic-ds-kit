@@ -1,5 +1,5 @@
 /**
- * ListView unread: the row name, the heavier title flag and the dot lane. SSR render through the CSS stub. Runs against
+ * ListView unread (the row name, the heavier title flag and the dot lane) and detailInset. SSR render through the CSS stub. Runs against
  * the built kit (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
@@ -49,5 +49,18 @@ describe("ListView unread", () => {
       { id: "b", primary: "Two" },
     ]);
     assert.equal(lanes(withLane) - lanes(without), 2);
+  });
+});
+
+describe("ListView detailInset", () => {
+  const open = (props) => {
+    const items = [{ id: "a", primary: "One", icon: "Mail", detail: React.createElement("p", null, "Panel") }];
+    return renderToStaticMarkup(React.createElement(ListView, { label: "List", items, expanded: ["a"], ...props }));
+  };
+
+  test("copy is the default and adds nothing; row marks the panel", () => {
+    assert.ok(!open({}).includes("data-inset="));
+    assert.ok(!open({ detailInset: "copy" }).includes("data-inset="));
+    assert.ok(open({ detailInset: "row" }).includes('data-inset="row"'));
   });
 });

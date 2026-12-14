@@ -186,6 +186,12 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   defaultExpanded?: string[];
   /** (expanded: string[]) => void. Called when a row's detail opens or closes. */
   onExpandedChange?: (expanded: string[]) => void;
+  /**
+   * Where an open detail panel starts. copy (default): at the copy column, past the check, the dot lane and
+   * the leading mark. row: at the row's own inline padding, so a wide panel (an approval card on a phone)
+   * gets the row's full width.
+   */
+  detailInset?: "copy" | "row";
   /** (itemId, checked) => void. Called when a row's toggle Switch changes. */
   onToggle?: (itemId: string, checked: boolean) => void;
   groups?: ListViewGroup[];
