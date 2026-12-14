@@ -59,6 +59,12 @@ export interface ListViewItem {
   /** Leading status dot when there is no avatar or icon. */
   dot?: ListViewDotTone;
   /**
+   * Unread. Draws an 8px dot in a lane before the leading mark, sets the primary line to the strong weight
+   * and starts the row's accessible name with "Unread". Once any row sets unread (true or false), every row
+   * keeps the lane, so titles line up whether a row is read or not.
+   */
+  unread?: boolean;
+  /**
    * high | medium | low. Shows a three-bar marker in the leading slot (when there is no avatar or icon)
    * and starts the secondary line with the word (High, Medium, Low), so the marker is never the only signal.
    */
@@ -180,6 +186,12 @@ export interface ListViewProps extends Omit<ComponentPropsWithoutRef<"div">, Lis
   defaultExpanded?: string[];
   /** (expanded: string[]) => void. Called when a row's detail opens or closes. */
   onExpandedChange?: (expanded: string[]) => void;
+  /**
+   * Where an open detail panel starts. copy (default): at the copy column, past the check, the dot lane and
+   * the leading mark. row: at the row's own inline padding, so a wide panel (an approval card on a phone)
+   * gets the row's full width.
+   */
+  detailInset?: "copy" | "row";
   /** (itemId, checked) => void. Called when a row's toggle Switch changes. */
   onToggle?: (itemId: string, checked: boolean) => void;
   groups?: ListViewGroup[];

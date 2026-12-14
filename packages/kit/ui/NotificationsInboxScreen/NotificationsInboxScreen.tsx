@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   Archive,
   AtSign,
-  Bell,
   BellOff,
   Bot,
-  ChevronLeft,
   CircleX,
   Clock,
   CreditCard,
   ExternalLink,
+  Hand,
   Info,
   Inbox,
   LayoutGrid,
@@ -26,9 +25,6 @@ import {
 } from "lucide-react";
 import { Alert } from "../Alert";
 import { ApprovalCard } from "../ApprovalCard";
-import { Avatar } from "../Avatar";
-import { Badge } from "../Badge";
-import type { BadgeTone } from "../Badge/Badge.types";
 import { Button } from "../Button";
 import type { KitIcon } from "../Button/lucideName";
 import { Card } from "../Card";
@@ -43,6 +39,7 @@ import { ListView } from "../ListView";
 import type { ListViewAction, ListViewItem } from "../ListView/ListView.types";
 import { PageHeader } from "../PageHeader";
 import { SegmentedControl } from "../SegmentedControl";
+import { Select } from "../Select";
 import { AppNav, withBadge, type AppNavGroup } from "../shared/appNav";
 import { Skeleton } from "../Skeleton";
 import { Switch } from "../Switch";
@@ -77,6 +74,8 @@ export type {
   NotificationsInboxPayment,
   NotificationsInboxPerson,
   NotificationsInboxPlan,
+  NotificationsInboxRelated,
+  NotificationsInboxRelatedItem,
   NotificationsInboxRun,
   NotificationsInboxScreenProps,
   NotificationsInboxUser,
@@ -114,14 +113,14 @@ const NAV: AppNavGroup[] = [
   ] },
 ];
 
-/** Kind in words with a tone and an icon: never colour alone. */
-const KIND: Record<NotificationsInboxKind, { label: string; tone: BadgeTone; icon: KitIcon; danger?: boolean }> = {
-  approval: { label: "Approval", tone: "warning", icon: ShieldQuestion },
-  "failed-run": { label: "Failed run", tone: "danger", icon: CircleX, danger: true },
-  plan: { label: "Plan", tone: "info", icon: ListChecks },
-  mention: { label: "Mention", tone: "primary", icon: AtSign },
-  payment: { label: "Payment failed", tone: "danger", icon: CreditCard, danger: true },
-  system: { label: "System", tone: "neutral", icon: Info },
+/** Kind in words and an icon: a neutral Badge on the row, never colour alone. danger tints the icon only. */
+const KIND: Record<NotificationsInboxKind, { label: string; icon: KitIcon; danger?: boolean }> = {
+  approval: { label: "Approval", icon: ShieldQuestion },
+  "failed-run": { label: "Failed run", icon: CircleX, danger: true },
+  plan: { label: "Plan", icon: ListChecks },
+  mention: { label: "Mention", icon: AtSign },
+  payment: { label: "Payment failed", icon: CreditCard, danger: true },
+  system: { label: "System", icon: Info },
 };
 
 const FILTER_LABEL: Record<NotificationsInboxFilter, string> = {
@@ -142,7 +141,7 @@ const RISK_WORD = { low: "Low", medium: "Medium", high: "High" } as const;
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
-/** An approval needs you until you decide; the rest need you while needsYou is set. */
+/** An approval needs you until you decide; the rest (a failed run, a plan, a failed payment) while needsYou is set. */
 function needsYou(item: NotificationsInboxNotification): boolean {
   if (!item.needsYou) return false;
   return !item.approval || (item.approval.status ?? "pending") === "pending";
@@ -158,6 +157,11 @@ function matchesFilter(item: NotificationsInboxNotification, filter: Notificatio
 
 function dayLabel(day: NotificationsInboxDay): string {
   return DAYS.find((entry) => entry.id === day)?.label ?? day;
+}
+
+/** "Today, 09:42"; an Earlier time is already a date, shown as given. */
+function when(item: NotificationsInboxNotification): string {
+  return item.day === "earlier" ? item.time : `${dayLabel(item.day)}, ${item.time}`;
 }
 
 function toThread(comments: NotificationsInboxComment[]): ThreadComment[] {
@@ -180,11 +184,12 @@ interface Note {
  * Screen: the notifications inbox on one page. An app SideNav (Inbox active with the unread count; in a
  * Drawer below --grid-breakpoint-md), a PageHeader with the unread and needs-you counts, Mark all read
  * and a settings IconButton, the filter (All, Needs you, Mentions, Agents, Billing, with counts), search
- * and an Unread only Switch, then a ListView grouped by day (Today, Yesterday, Earlier) beside the open
- * notification. The detail acts by kind: an ApprovalCard, a failed run with Open run, a plan with Review
- * plan, a failed payment with the customer, a mention's CommentThread with a reply box. Below
- * --grid-breakpoint-md rows drill to a full-page detail with Back. Renders its own `<main>`; loading,
- * all caught up and filtered empty are built in.
+ * and an Unread only Switch (a Select in place of the filter on phones), then a ListView grouped Needs you
+ * first, then by day (Today, Yesterday, Earlier), beside the open notification. The first Needs you row
+ * opens on arrival. The detail acts by kind: an ApprovalCard, a failed run with Open run, a plan with
+ * Review plan, a failed payment with the customer, a mention's CommentThread with a reply box, then the
+ * notifications related to it. Below --grid-breakpoint-md the open row expands in place. Renders its own
+ * `<main>`; loading, all caught up and filtered empty are built in.
  */
 export function NotificationsInboxScreen({
   notifications: notificationsProp = SAMPLE_NOTIFICATIONS,
@@ -202,8 +207,11 @@ export function NotificationsInboxScreen({
   ref,
 }: NotificationsInboxScreenProps) {
   const narrow = useBelow("--grid-breakpoint-md", "64rem");
+  /* Below --grid-breakpoint-sm (phones) controls are 40px and the filter is a Select. */
+  const phone = useBelow("--grid-breakpoint-sm", "40rem");
   const [navOpen, setNavOpen] = useState(false);
-  const [localSelected, setLocalSelected] = useState<string | null>(null);
+  /* undefined until something opens: the arrival row, a click, or null from closing. */
+  const [localSelected, setLocalSelected] = useState<string | null | undefined>(undefined);
   const [localFilter, setLocalFilter] = useState<NotificationsInboxFilter>("all");
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -216,11 +224,8 @@ export function NotificationsInboxScreen({
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<Note | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const detailHeading = useRef<HTMLHeadingElement>(null);
-  const returnTo = useRef<string | null>(null);
   const uid = useId();
 
-  const selectedId = selectedProp !== undefined ? selectedProp : localSelected;
   const filter = filterProp ?? localFilter;
 
   const items = useMemo(
@@ -252,20 +257,15 @@ export function NotificationsInboxScreen({
       (!needle ||
         [item.title, item.preview, item.agent?.name, item.actor?.name].filter(Boolean).join(" ").toLowerCase().includes(needle)),
   );
-  const selected = caughtUp || loading ? null : (items.find((item) => item.id === selectedId) ?? null);
 
-  /* Below md, a row opens the detail as the page: focus goes to its title. Back puts focus on the row. */
-  useEffect(() => {
-    if (!narrow) return;
-    if (selected) {
-      detailHeading.current?.focus();
-      return;
-    }
-    const id = returnTo.current;
-    if (!id) return;
-    returnTo.current = null;
-    listRef.current?.querySelector<HTMLElement>(`[id$="-${CSS.escape(id)}"]`)?.focus();
-  }, [narrow, selected]);
+  /* Open on arrival: left out, the first Needs you row (else the newest one shown) opens once, at every
+     width. State only: it does not read the row or call onSelect. */
+  const arrival = visible.find(needsYou)?.id ?? visible[0]?.id;
+  if (selectedProp === undefined && localSelected === undefined && !loading && !caughtUp && arrival) {
+    setLocalSelected(arrival);
+  }
+  const selectedId = selectedProp !== undefined ? selectedProp : (localSelected ?? arrival ?? null);
+  const selected = caughtUp || loading ? null : (items.find((item) => item.id === selectedId) ?? null);
 
   function announce(title: string) {
     setNote((current) => ({ key: (current?.key ?? 0) + 1, title }));
@@ -278,7 +278,6 @@ export function NotificationsInboxScreen({
 
   function select(id: string | null) {
     if (id) {
-      returnTo.current = id;
       const item = items.find((entry) => entry.id === id);
       /* Opening a notification reads it, quietly. */
       if (item && !item.read) {
@@ -309,7 +308,6 @@ export function NotificationsInboxScreen({
     setRemoved((current) => [...current, id]);
     if (selectedId === id) {
       if (narrow || !next) {
-        returnTo.current = null;
         setLocalSelected(null);
         onSelect?.(null);
       } else {
@@ -375,47 +373,86 @@ export function NotificationsInboxScreen({
 
   const subtitle = loading ? undefined : caughtUp ? "All caught up" : `${unread} unread · ${waiting} need${waiting === 1 ? "s" : ""} you`;
 
+  const controlSize = phone ? "lg" : "md";
   const headerActions = (
-    <>
-      {narrow ? (
-        <IconButton icon={Menu} ariaLabel="Menu" appearance="ghost" mode="neutral" aria-expanded={navOpen} onClick={() => setNavOpen(true)} />
-      ) : null}
+    <div className={styles.headerActions}>
       {caughtUp && !loading ? null : (
-        <Button appearance="outline" mode="neutral" iconStart={MailOpen} disabled={loading || unread === 0} onClick={() => act("mark-all-read")}>
-          Mark all read
-        </Button>
+        <span className={styles.markAll}>
+          <Button
+            appearance="outline"
+            mode="neutral"
+            size={controlSize}
+            block={phone}
+            iconStart={MailOpen}
+            disabled={loading || unread === 0}
+            onClick={() => act("mark-all-read")}
+          >
+            Mark all read
+          </Button>
+        </span>
       )}
       <IconButton
         icon={Settings}
         ariaLabel="Notification settings"
         appearance="ghost"
         mode="neutral"
+        size={controlSize}
         onClick={() => go("settings", { section: "notifications" })}
       />
-    </>
+      {narrow ? (
+        <IconButton
+          icon={Menu}
+          ariaLabel="Menu"
+          appearance="ghost"
+          mode="neutral"
+          size={controlSize}
+          aria-expanded={navOpen}
+          onClick={() => setNavOpen(true)}
+        />
+      ) : null}
+    </div>
   );
 
   /* ----- Filters ----- */
 
+  const filterKeys = Object.keys(FILTER_LABEL) as NotificationsInboxFilter[];
   const filters = (
     <div className={styles.filters} role="search" aria-label="Filter notifications">
-      <SegmentedControl
-        size="sm"
-        ariaLabel="Show"
-        className={styles.segments}
-        value={filter}
-        onChange={(value) => changeFilter(value as NotificationsInboxFilter)}
-        disabled={loading}
-        items={(Object.keys(FILTER_LABEL) as NotificationsInboxFilter[]).map((value) => ({
-          value,
-          label: loading ? FILTER_LABEL[value] : `${FILTER_LABEL[value]} ${counts[value]}`,
-        }))}
-      />
+      {phone ? (
+        <div className={styles.show}>
+          <Select
+            id={`${uid}-show`}
+            size="lg"
+            ariaLabel="Show"
+            value={filter}
+            onChange={(value) => changeFilter(value as NotificationsInboxFilter)}
+            disabled={loading}
+            options={filterKeys.map((value) => ({
+              value,
+              label: loading ? FILTER_LABEL[value] : `${FILTER_LABEL[value]} · ${counts[value]}`,
+            }))}
+          />
+        </div>
+      ) : (
+        <div className={styles.segments}>
+          <SegmentedControl
+            size="sm"
+            ariaLabel="Show"
+            value={filter}
+            onChange={(value) => changeFilter(value as NotificationsInboxFilter)}
+            disabled={loading}
+            items={filterKeys.map((value) => ({
+              value,
+              label: loading ? FILTER_LABEL[value] : `${FILTER_LABEL[value]} ${counts[value]}`,
+            }))}
+          />
+        </div>
+      )}
       <div className={styles.search}>
         <Input
           id={`${uid}-search`}
           type="search"
-          size="sm"
+          size={phone ? "lg" : "sm"}
           iconStart={Search}
           ariaLabel="Search notifications"
           placeholder="Search notifications"
@@ -435,24 +472,33 @@ export function NotificationsInboxScreen({
   const rows: ListViewItem[] = visible.map((item) => {
     const kind = KIND[item.kind];
     const waits = needsYou(item);
-    const mark = [item.read ? null : "Unread", waits ? "Needs you" : null].filter(Boolean).join(" · ");
     const person = item.kind === "mention" ? item.actor : undefined;
     return {
       id: item.id,
-      group: item.day,
+      group: waits ? "needs-you" : item.day,
       primary: item.title,
-      /* Unread and Needs you lead the preview line, so truncation never clips the words. */
-      secondary: mark ? `${mark} · ${item.preview}` : item.preview,
+      /* Needs you leads the preview line, so truncation never clips the words. On phones the kind leads it
+         too, in place of the Badge, so the title keeps its room. */
+      secondary: [phone ? kind.label : null, waits ? "Needs you" : null, item.preview].filter(Boolean).join(" · "),
+      /* The dot lane, the heavier title and "Unread" in the row name. */
+      unread: !item.read,
       ...(person
         ? { name: person.name, src: person.src, avatarTone: person.tone }
         : { icon: item.kind === "system" && item.agent ? (item.agent.icon ?? Bot) : kind.icon, iconTone: kind.danger ? ("danger" as const) : undefined }),
-      /* The time sits as the row's value so the kind Badge stacks under it: the copy keeps its width beside the detail. */
-      value: item.time,
-      badge: kind.label,
-      badgeTone: kind.tone,
-      actions: menu(item),
+      /* The time keeps one fixed lane (--listview-meta-width on the list wrapper) beside the kind Badge.
+         On phones the row ends at the time: the kind leads the preview and the menu sits in the open row. */
+      meta: item.time,
+      metaKey: "time",
+      ...(phone ? {} : { badge: kind.label, badgeTone: "neutral" as const, actions: menu(item) }),
+      /* Below md the open row expands in place. */
+      ...(narrow && selected?.id === item.id ? { detail: detailContent(item) } : {}),
     };
   });
+
+  const waitingShown = visible.filter(needsYou).length;
+  const groups = [{ id: "needs-you", label: `Needs you · ${waitingShown}` }, ...DAYS].filter((group) =>
+    rows.some((row) => row.group === group.id),
+  );
 
   const filteredEmpty = (
     <Empty
@@ -484,14 +530,20 @@ export function NotificationsInboxScreen({
     <div ref={listRef} className={styles.list}>
       <Card flush>
         <ListView
-          label={`Notifications, ${FILTER_LABEL[filter]}, newest first`}
-          size="sm"
+          label={`Notifications, ${FILTER_LABEL[filter]}, Needs you first`}
+          size="md"
           flush
           truncate="secondary"
-          groups={DAYS.filter((day) => visible.some((item) => item.day === day.id))}
+          groups={groups}
           items={rows}
           {...(narrow
-            ? { interaction: "drill" as const, onOpen: (id: string) => select(id) }
+            ? {
+                interaction: "drill" as const,
+                /* The open notification takes the row's full width, not the copy column. */
+                detailInset: "row" as const,
+                expanded: selected ? [selected.id] : [],
+                onOpen: (id: string) => select(selected?.id === id ? null : id),
+              }
             : {
                 selection: "single" as const,
                 selected: selected ? [selected.id] : [],
@@ -512,6 +564,17 @@ export function NotificationsInboxScreen({
     if (kind === "approval" && item.approval) {
       return (
         <ApprovalCard
+          eyebrow={
+            <span className={styles.eyebrow}>
+              {needsYou(item) ? (
+                <span className={styles.eyebrowNeeds}>
+                  <Hand size={16} aria-hidden />
+                  Needs you
+                </span>
+              ) : null}
+              <span className={styles.eyebrowMeta}>{`${item.agent?.name ?? workspace.name} · ${when(item)}`}</span>
+            </span>
+          }
           title={item.approval.title}
           description={item.approval.description}
           risk={item.approval.risk}
@@ -594,6 +657,49 @@ export function NotificationsInboxScreen({
     ) : null;
   }
 
+  /** Other notifications about the same thing: a drill ListView whose rows open them. Rows gone from the inbox drop out. */
+  function relatedBlock(item: NotificationsInboxNotification) {
+    const related = item.related;
+    if (!related) return null;
+    const found = related.items.flatMap((entry) => {
+      const target = items.find((candidate) => candidate.id === entry.id);
+      return target ? [{ entry, target }] : [];
+    });
+    if (found.length === 0) return null;
+    const headingId = `${uid}-related`;
+    return (
+      <section className={styles.related} aria-labelledby={headingId}>
+        <div className={styles.relatedHead}>
+          <h3 id={headingId} className={styles.relatedTitle}>
+            {related.title}
+          </h3>
+          <span className={styles.relatedCount}>{`${found.length} in your inbox`}</span>
+        </div>
+        <div className={styles.relatedList}>
+          <ListView
+            label={related.title}
+            size="md"
+            flush
+            interaction="drill"
+            onOpen={(id) => select(id)}
+            items={found.map(({ entry, target }) => {
+              const kind = KIND[target.kind];
+              const person = target.kind === "mention" ? target.actor : undefined;
+              return {
+                id: entry.id,
+                primary: entry.title,
+                secondary: entry.detail,
+                ...(person
+                  ? { name: person.name, src: person.src, avatarTone: person.tone }
+                  : { icon: kind.icon, iconTone: kind.danger ? ("danger" as const) : undefined }),
+              };
+            })}
+          />
+        </div>
+      </section>
+    );
+  }
+
   /** The open notification's one verb, and the view's one solid primary (an approval has Approve in its card). */
   function primaryOf(item: NotificationsInboxNotification): { label: string; icon: KitIcon; onClick: () => void } | null {
     const run = item.run;
@@ -606,53 +712,59 @@ export function NotificationsInboxScreen({
     return null;
   }
 
-  function detail(item: NotificationsInboxNotification, page: boolean) {
+  /** The open notification's content: the ApprovalCard for an approval (asks once), else a byline, the body and the kind's detail; then related notifications and the one verb. */
+  function detailContent(item: NotificationsInboxNotification) {
     const primary = primaryOf(item);
-    const kind = KIND[item.kind];
-    const Heading = page ? "h1" : "h2";
     const from = item.actor?.name ?? item.agent?.name ?? workspace.name;
+    const asks = item.kind === "approval" && item.approval;
+    return (
+      <div className={styles.detailBody}>
+        {asks ? null : <p className={styles.byline}>{`${from} · ${when(item)}`}</p>}
+        {!asks && item.body ? <p className={styles.text}>{item.body}</p> : null}
+        {detailBody(item)}
+        {relatedBlock(item)}
+        {primary || phone ? (
+          <div className={styles.actions}>
+            {primary ? (
+              <Button appearance="solid" mode="primary" size={phone ? "lg" : "sm"} iconStart={primary.icon} onClick={primary.onClick}>
+                {primary.label}
+              </Button>
+            ) : null}
+            {phone ? moreMenu(item, "lg", "start") : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  /** More actions for the open notification: the same actions as a row menu. It opens into the
+      free space: end from the detail head's right-hand corner, start from the phone actions row. */
+  function moreMenu(item: NotificationsInboxNotification, size: "sm" | "lg", align: "start" | "end" = "end") {
+    return (
+      <DropdownMenu
+        iconStart="Ellipsis"
+        ariaLabel={`More actions for ${item.title}`}
+        appearance="outline"
+        mode="neutral"
+        size={size}
+        align={align}
+        onSelect={(action) => act(action as NotificationsInboxAction, item.id)}
+        groups={[{ items: menu(item) }]}
+      />
+    );
+  }
+
+  /** At md and wider: the open notification beside the list, under its h2 and the More actions menu. */
+  function detail(item: NotificationsInboxNotification) {
     return (
       <section className={styles.detail} aria-labelledby={`${uid}-detail`}>
         <header className={styles.detailHead}>
-          {item.kind === "mention" && item.actor ? (
-            <Avatar name={item.actor.name} src={item.actor.src} tone={item.actor.tone} size="md" />
-          ) : null}
-          <div className={styles.detailTitle}>
-            <Heading id={`${uid}-detail`} ref={detailHeading} tabIndex={-1} className={cx(styles.title, page && styles.titlePage)}>
-              {item.title}
-            </Heading>
-            <p className={styles.meta}>
-              <Badge tone={kind.tone} icon={kind.icon} size="sm">
-                {kind.label}
-              </Badge>
-              {needsYou(item) ? (
-                <Badge tone="warning" appearance="outline" icon={Bell} size="sm">
-                  Needs you
-                </Badge>
-              ) : null}
-              <span>{`${from} · ${dayLabel(item.day)}, ${item.time}`}</span>
-            </p>
-          </div>
-          <DropdownMenu
-            iconStart="Ellipsis"
-            ariaLabel={`More actions for ${item.title}`}
-            appearance="outline"
-            mode="neutral"
-            size="sm"
-            align="end"
-            onSelect={(action) => act(action as NotificationsInboxAction, item.id)}
-            groups={[{ items: menu(item) }]}
-          />
+          <h2 id={`${uid}-detail`} className={styles.title}>
+            {item.title}
+          </h2>
+          {moreMenu(item, "sm")}
         </header>
-        {item.body ? <p className={styles.text}>{item.body}</p> : null}
-        {detailBody(item)}
-        {primary ? (
-          <div className={styles.actions}>
-            <Button appearance="solid" mode="primary" size="sm" iconStart={primary.icon} onClick={primary.onClick}>
-              {primary.label}
-            </Button>
-          </div>
-        ) : null}
+        {detailContent(item)}
       </section>
     );
   }
@@ -662,7 +774,7 @@ export function NotificationsInboxScreen({
       <Skeleton layout="card" lines={5} />
     </Card>
   ) : selected ? (
-    <Card>{detail(selected, false)}</Card>
+    <Card>{detail(selected)}</Card>
   ) : (
     <Card>
       <Empty
@@ -702,17 +814,6 @@ export function NotificationsInboxScreen({
         />
       </div>
     );
-  } else if (narrow && selected) {
-    content = (
-      <>
-        <nav className={cx("layout-header", styles.topbar)} aria-label="Back">
-          <Button appearance="ghost" mode="neutral" iconStart={ChevronLeft} onClick={() => select(null)}>
-            Inbox
-          </Button>
-        </nav>
-        <div className={cx("layout-content", styles.body)}>{detail(selected, true)}</div>
-      </>
-    );
   } else {
     content = (
       <div className={cx("layout-content", styles.body)}>
@@ -748,11 +849,9 @@ export function NotificationsInboxScreen({
       <div className={cx("layout-app", narrow && styles.appNarrow)}>
         {narrow ? null : nav(true)}
         <main className={cx("layout-canvas layout-canvas--sticky-header", styles.page)} aria-label="Inbox" aria-busy={loading || undefined}>
-          {narrow && selected ? null : (
-            <div className="layout-header">
-              <PageHeader title="Inbox" subtitle={subtitle} actions={headerActions} />
-            </div>
-          )}
+          <div className="layout-header">
+            <PageHeader title="Inbox" subtitle={subtitle} actions={headerActions} />
+          </div>
           {content}
         </main>
       </div>

@@ -344,8 +344,34 @@
 
 /* Narrow card (below 30rem, as Card's stacked footer): no key hint (phones have no keyboard), and
    Deny and Approve share one row, half the width each, in DOM order so focus order matches the eye.
-   Approve drops its leading Check icon there, so its label keeps one line in half the width. */
+   Approve drops its leading Check icon there, so its label keeps one line in half the width.
+   The title takes its row and the risk Badge goes on its own line under it, lined up with the title
+   text; the preview head wraps, so the label sits above the target. */
 @container approval-card (max-width: 30rem) {
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    flex-basis: calc(100% - var(--space-4) - var(--space-2));
+  }
+
+  .risk {
+    margin-inline-start: calc(var(--space-4) + var(--space-2));
+  }
+
+  .previewHead {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .previewTarget {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .card > .footer > .keyHint {
     display: none;
   }

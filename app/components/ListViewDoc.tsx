@@ -430,7 +430,7 @@ export function ListViewDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  logo puts the app&apos;s own mark on a 36px tile in the leading slot. detail opens in place under the row from its chevron, the row, Enter or the arrow keys; the open row&apos;s head is tinted and the panel starts at the copy column. It is independent of selection, and ignored on drill rows.
+                  logo puts the app&apos;s own mark on a 36px tile in the leading slot. detail opens in place under the row from its chevron, the row, Enter or the arrow keys; the open row&apos;s head is tinted and the panel starts at the copy column. It is independent of selection, and ignored on drill rows. detailInset=&quot;row&quot; starts the panel at the row&apos;s own padding instead, for a wide panel on a phone.
                 </p>
               </div>
               <CodeBlock
@@ -490,6 +490,34 @@ export function ListViewDoc() {
   items={[
     { id: "c1", primary: "Seats went up on three teams", secondary: "Mostly from the spring promotion", dot: "success", meta: "2h ago" },
     { id: "c2", primary: "Two cards are about to expire", secondary: "Both renew on the 1st", dot: "warning", meta: "Yesterday" },
+  ]}
+/>`}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Unread</h2>
+              <div className={styles.exampleCanvas}>
+                <ListView
+                  label="Inbox"
+                  items={[
+                    { id: "u1", primary: "Dana Whit mentioned you on INV-1048", secondary: "Can we hold the late fee until Priya replies?", icon: "Mail", meta: "08:03", unread: true },
+                    { id: "u2", primary: "Dunning sent 14 reminders", secondary: "All delivered; 2 customers paid within the hour", icon: "Bell", meta: "07:30", unread: true },
+                    { id: "u3", primary: "Sam Okafor joined Northwind", secondary: "Invited by Alex Morgan", icon: "User", meta: "Nov 26", unread: false },
+                  ]}
+                />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  unread puts a dot in its own lane before the leading mark, sets the title in the strong weight and starts the row name with Unread. Pass unread on every row, true or false, so read rows keep the lane and titles line up.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<ListView
+  label="Inbox"
+  items={[
+    { id: "u1", primary: "Dana Whit mentioned you on INV-1048", icon: "Mail", meta: "08:03", unread: true },
+    { id: "u3", primary: "Sam Okafor joined Northwind", icon: "User", meta: "Nov 26", unread: false },
   ]}
 />`}
               />

@@ -14,9 +14,10 @@ const FILTER: Partial<Record<ScreenState, NotificationsInboxFilter>> = {
   "filtered-empty": "mentions",
 };
 
-/** The live Notifications inbox with its sample notifications, in one of its page states. Empty is All caught up. */
+/** The live Notifications inbox with its sample notifications, in one of its page states. Empty is All caught up; Default opens the first Needs you row on arrival. */
 export function NotificationsInboxDemo({ state }: { state: ScreenState }) {
-  const [selected, setSelected] = useState<string | null>(state === "detail-open" ? "n-final-notice" : null);
+  /* Left out (undefined), the screen opens the first Needs you row on arrival. */
+  const [selected, setSelected] = useState<string | null | undefined>(state === "detail-open" ? "n-final-notice" : undefined);
   const [filter, setFilter] = useState<NotificationsInboxFilter>(FILTER[state] ?? "all");
   return (
     <NotificationsInboxScreen

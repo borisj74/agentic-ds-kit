@@ -1,7 +1,7 @@
 /* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
-   wide, with the list beside the open notification (layout-split--secondary). Below
-   --grid-breakpoint-md the nav moves into a kit Drawer, the list fills the page and a row opens the
-   notification as the page, under a Back bar. */
+   wide, with the list beside the open notification in equal halves (layout-split). Below
+   --grid-breakpoint-md the nav moves into a kit Drawer, the list fills the page and the open row
+   expands in place. */
 .shell {
   min-width: 0;
 }
@@ -22,7 +22,7 @@
   min-width: 0;
 }
 
-/* Filter, search and Unread only on one row that wraps. */
+/* Filter, search and Unread only on one row that wraps; Unread only sits at the far end. */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -31,6 +31,7 @@
   min-width: 0;
 }
 
+/* The SegmentedControl's own wrapper: it scrolls sideways when the counts don't fit. */
 .segments {
   flex: 0 1 auto;
   min-width: 0;
@@ -38,27 +39,63 @@
   overflow-x: auto;
 }
 
+/* Phones: the Select takes the room beside Unread only. */
+.show {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .search {
-  flex: 1 1 calc(var(--space-16) * 4);
+  flex: 0 1 calc(var(--space-16) * 5);
   min-width: 0;
 }
 
 .unread {
   flex: 0 0 auto;
+  margin-inline-start: auto;
 }
 
-/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row. */
+/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row, under the filter. */
 @media (width < 40rem) {
   .search {
     flex-basis: 100%;
+    order: 1;
   }
 }
 
+/* Header actions: Mark all read, settings and (below md) Menu. On phones Mark all read takes the row. */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.markAll {
+  display: flex;
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-sm (media queries cannot read var()). */
+@media (width < 40rem) {
+  .headerActions {
+    width: 100%;
+    gap: var(--space-gap-xs);
+  }
+
+  .markAll {
+    flex: 1 1 auto;
+  }
+}
+
+/* Half and half: the list beside the open notification (layout-split). */
 .split {
   min-width: 0;
 }
 
+/* Every row's time keeps one lane, so titles and badges line up. */
 .list {
+  --listview-meta-width: var(--space-16);
   min-width: 0;
 }
 
@@ -83,15 +120,16 @@
   min-width: 0;
 }
 
-.detailTitle {
+.detailBody {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-gap-xs);
+  gap: var(--space-gap-md);
   min-width: 0;
 }
 
 .title {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   color: var(--text-primary);
   overflow-wrap: anywhere;
@@ -102,26 +140,8 @@
   line-height: var(--type-line-ui-lg);
 }
 
-.title:focus {
-  outline: none;
-}
-
-.title:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-  border-radius: var(--radius-control-sm);
-}
-
-.titlePage {
-  font-size: var(--type-size-heading);
-  line-height: var(--type-line-heading);
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-gap-xs) var(--space-gap-sm);
+/* Who sent it and when, for every kind but an approval (its card says it). */
+.byline {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--type-size-body-sm);
@@ -131,8 +151,8 @@
 .text {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--type-size-body);
-  line-height: var(--type-line-body);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
 }
 
 .actions {
@@ -141,8 +161,68 @@
   gap: var(--space-gap-sm);
 }
 
-/* Below md with a notification open: the Back bar in place of the page header. */
-.topbar {
-  display: flex;
+/* The ApprovalCard eyebrow: a hand mark and Needs you, then who asks and when. */
+.eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-gap-xs);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.eyebrowNeeds {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-warning);
+}
+
+.eyebrowNeeds > svg {
+  flex-shrink: 0;
+  color: var(--icon-warning);
+}
+
+.eyebrowMeta {
+  color: var(--text-muted);
+}
+
+/* Also about: other notifications on the same thing, a drill list in a hairline frame. */
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+  padding-block-start: var(--space-2);
+}
+
+.relatedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.relatedTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-body-sm);
+}
+
+.relatedCount {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.relatedList {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
 }

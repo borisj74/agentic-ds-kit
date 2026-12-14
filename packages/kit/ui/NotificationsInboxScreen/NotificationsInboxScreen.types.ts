@@ -71,12 +71,29 @@ export interface NotificationsInboxPayment {
   reason: string;
 }
 
+/** One other notification about the same customer or thing, shown under the open one. */
+export interface NotificationsInboxRelatedItem {
+  /** The id of a notification in notifications; the row opens it. */
+  id: string;
+  /** One line, like "Dana Whit asked to hold the late fee until Priya replies". */
+  title: string;
+  /** One muted line under it, like "Mention on INV-1048 · 08:03 · Approving adds the fee she asked to hold". */
+  detail: string;
+}
+
+/** Other notifications about the same thing, under the open one. */
+export interface NotificationsInboxRelated {
+  /** The heading as shown, like "Also about Acme Logistics". */
+  title: string;
+  items: NotificationsInboxRelatedItem[];
+}
+
 /** One comment in a mention's thread. */
 export interface NotificationsInboxComment {
   id: string;
   author: NotificationsInboxPerson;
   body: string;
-  /** Shown as given, like "8:03 AM". */
+  /** Shown as given, like "08:03". */
   when: string;
   /** The comment this one replies to. */
   parentId?: string;
@@ -90,10 +107,10 @@ export interface NotificationsInboxNotification {
   /** One line under the title in the list. */
   preview: string;
   day: NotificationsInboxDay;
-  /** Shown as given, like "9:42 AM" or "Nov 24". */
+  /** Shown as given, like "09:42" or "Nov 24". */
   time: string;
   read?: boolean;
-  /** Waits on you: counted in Needs you. An approval stops needing you once you decide. */
+  /** Waits on you (an approval, a failed run, a plan, a failed payment): grouped and counted in Needs you. An approval stops needing you once you decide. */
   needsYou?: boolean;
   /** About money or customers: counted in Billing. */
   billing?: boolean;
@@ -109,6 +126,8 @@ export interface NotificationsInboxNotification {
   payment?: NotificationsInboxPayment;
   /** A mention's thread, oldest first. The detail shows it with a reply box. */
   thread?: NotificationsInboxComment[];
+  /** Other notifications about the same thing, listed under the detail; a row opens that notification. */
+  related?: NotificationsInboxRelated;
 }
 
 /** A row, detail or header action. id names the notification (none for mark-all-read); value is the reply text. */
@@ -154,9 +173,9 @@ export type NotificationsInboxUser = SettingsPreferencesUser;
 export interface NotificationsInboxScreenProps {
   /** Newest first. Northwind's sample inbox when omitted. */
   notifications?: NotificationsInboxNotification[];
-  /** The open notification. Left out, the screen keeps it (none open first). null closes it. */
+  /** The open notification. Left out, the screen keeps it, and the first Needs you row (else the newest shown) opens on arrival. null closes it. */
   selectedId?: string | null;
-  /** (id) => void. A row, or null from Back. */
+  /** (id) => void. A row, a related row, or null when the open row closes. */
   onSelect?: (id: string | null) => void;
   /** The filter tab. Left out, the screen keeps it (All first). */
   filter?: NotificationsInboxFilter;
