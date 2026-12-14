@@ -171,6 +171,7 @@ const EVENTS: { stage: IncidentSampleStage; event: IncidentEvent }[] = [
           '02:14:03  POST /charges  401  key=…7Q2  "api key expired"',
           '02:16:11  POST /charges  401  key=…7Q2  "api key expired"',
         ].join("\n"),
+        logsTotal: 1204,
       },
     },
   },

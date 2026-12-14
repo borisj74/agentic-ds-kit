@@ -178,6 +178,83 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(out.includes("Loading the timeline"));
   });
 
+  test("in the browser: an event opens in place with who, when, phase, tool call and logs; the filter and the proposal row", async (t) => {
+    let JSDOM;
+    try {
+      ({ JSDOM } = await import("jsdom"));
+    } catch {
+      t.skip("jsdom is not installed");
+      return;
+    }
+    const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
+    const { window } = dom;
+    for (const [k, v] of Object.entries({ window, document: window.document, navigator: window.navigator, HTMLElement: window.HTMLElement, Node: window.Node, getComputedStyle: window.getComputedStyle.bind(window) })) {
+      Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+    }
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const { createRoot } = await import("react-dom/client");
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const opened = [];
+    const actions = [];
+    const show = (name) =>
+      React.act(async () =>
+        root.render(React.createElement(IncidentTimelineScreen, { ...SAMPLE.incidentSample(name), key: name, onOpen: (kind, id) => opened.push(`${kind}:${id}`), onAction: (action) => actions.push(action) })),
+      );
+    const toggleFor = (sentence) =>
+      [...container.querySelectorAll("button[aria-expanded]")].find((button) => {
+        const ids = (button.getAttribute("aria-labelledby") ?? "").split(" ");
+        return ids.some((id) => document.getElementById(id)?.textContent.startsWith(sentence));
+      });
+    const click = (element) => React.act(async () => element.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+    try {
+      await show("investigating");
+      const cause = toggleFor("Matched the 401s");
+      assert.ok(cause, "the cause step has a toggle");
+      await click(cause);
+      assert.equal(cause.getAttribute("aria-expanded"), "true");
+      const region = document.getElementById(cause.getAttribute("aria-controls"));
+      assert.ok(region, "aria-controls points at the open row");
+      const detail = region.textContent;
+      for (const part of ["Who", "Payments agent", "When", "02:38 · +24m", "Phase", "Investigating", "match_errors_to_credentials", "Logs · 3 of 1,204"]) assert.ok(detail.includes(part), part);
+      assert.ok(!detail.includes("Payload"), "no payload on this event");
+      assert.deepEqual(opened, ["event:e-cause"]);
+
+      const failed = toggleFor("Payment run PR-2291 failed");
+      await click(failed);
+      assert.equal(cause.getAttribute("aria-expanded"), "false", "one open at a time");
+      const failedDetail = document.getElementById(failed.getAttribute("aria-controls")).textContent;
+      assert.ok(failedDetail.includes("Payload"), "payload when the event has one");
+      assert.ok(failedDetail.includes("Logs · 3 lines"), "no logsTotal: the line count");
+      await click(failed);
+      assert.equal(container.querySelectorAll('[role="region"]').length, 0, "its chevron closes it");
+
+      const people = [...container.querySelectorAll('[role="radio"]')].find((radio) => radio.textContent.includes("People 4"));
+      await click(people);
+      assert.equal(container.querySelectorAll('button[aria-expanded][aria-labelledby$="-sentence"]').length, 4, "only people's events");
+      assert.ok(container.textContent.includes("Detected"), "markers stay");
+
+      await click([...container.querySelectorAll("button")].find((button) => button.textContent.includes("Show all 386")));
+      assert.deepEqual(actions, ["show-all-affected"]);
+
+      await show("awaiting-approval");
+      await click(toggleFor("Proposed: retry"));
+      const review = [...container.querySelectorAll('[role="region"] button')].find((button) => button.textContent.includes("Review proposal"));
+      assert.ok(review, "the proposal row opens in place with Review proposal");
+      assert.doesNotMatch(review.className, /solid/, "outline, not a second solid primary");
+    } finally {
+      await React.act(async () => root.unmount());
+      window.close();
+    }
+  });
+
   test("error: LoadError with the reference, title stays", () => {
     const out = text(render({ error: { title: "We couldn't load this incident", reference: "REQ-1" }, onRetry: () => {} }));
     assert.ok(out.includes("load this incident"));

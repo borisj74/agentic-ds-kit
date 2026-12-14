@@ -172,6 +172,12 @@ function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/** "Logs · 3 of 1,204" when the total is known, else "Logs · 3 lines". */
+function logsTitle(logs: string, total?: number): string {
+  const lines = logs.split("\n").length;
+  return total ? `Logs · ${lines} of ${total.toLocaleString("en-US")}` : `Logs · ${plural(lines, "line")}`;
+}
+
 type Open = { kind: IncidentOpenKind; id: string } | null;
 type Note = { key: number; title: string; description?: string; status: "success" | "info" } | null;
 
@@ -499,7 +505,7 @@ export function IncidentTimelineScreen({
             attempt={detail.toolCall.attempt}
           />
         ) : null}
-        {detail?.logs ? <CodeSnippet title={`Logs · ${plural(detail.logs.split("\n").length, "line")}`} language="text" code={detail.logs} wrap /> : null}
+        {detail?.logs ? <CodeSnippet title={logsTitle(detail.logs, detail.logsTotal)} language="text" code={detail.logs} wrap /> : null}
         {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
       </div>
     );

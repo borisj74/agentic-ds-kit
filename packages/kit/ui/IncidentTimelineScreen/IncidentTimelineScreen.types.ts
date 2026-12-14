@@ -71,8 +71,10 @@ export interface IncidentEventDetail {
   toolCall?: IncidentToolCall;
   /** The raw payload, shown as JSON in a kit CodeSnippet. */
   payload?: string;
-  /** A short logs summary, a few lines, shown in a kit CodeSnippet. */
+  /** A short logs summary, a few lines, shown in a kit CodeSnippet titled "Logs · 3 lines". */
   logs?: string;
+  /** How many log lines there are in all, when logs shows only some: the title reads "Logs · 3 of 1,204". */
+  logsTotal?: number;
 }
 
 /** One thing that happened: a system event, an agent action, a person's action or a comment. */
