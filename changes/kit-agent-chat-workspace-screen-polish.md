@@ -12,4 +12,4 @@
 ### Fixed
 
 - **Chat `embedded` no longer cuts off the composer's focus ring.** The panel clips with a margin as wide as the ring, so the ring shows in the host's padding. Layout is unchanged.
-- **AgentPlan's footer note no longer squeezes into a narrow column beside the actions.** When the footer is too narrow for both, the note moves to its own row above Deny and Approve plan.
+- **AgentPlan's footer note no longer squeezes into a narrow column beside the actions.** When the footer is too narrow for both, the note moves to its own row below Deny and Approve plan.
