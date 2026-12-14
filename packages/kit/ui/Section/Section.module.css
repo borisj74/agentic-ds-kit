@@ -14,7 +14,7 @@
 
 .sm {
   --section-space: var(--space-section-sm);
-  --section-header-gap: var(--space-stack-sm);
+  --section-header-gap: var(--space-stack-md);
 }
 
 .md {
@@ -87,7 +87,7 @@
   min-width: 0;
 }
 
-/* Section is the middle of three title sizes: page 24, section 18, card 16. */
+/* Section is the middle of three title sizes: page 24, section 18 (16 at size sm), card 14. */
 .title {
   margin: 0;
   min-width: 0;
@@ -97,6 +97,12 @@
   letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-lg);
   color: var(--text-primary);
+}
+
+/* size sm: a compact 16/24 title for a sheet of stacked settings groups or a drawer panel. */
+.sm > .header .title {
+  font-size: var(--type-size-ui-md);
+  line-height: var(--type-line-ui-md);
 }
 
 .divider > .header {
