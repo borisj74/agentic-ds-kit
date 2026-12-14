@@ -19427,7 +19427,7 @@
     {
       "id": "settings-preferences",
       "group": "screen",
-      "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), a PageHeader, one Card of FieldSets (default model with Auto, language, appearance, chat tools, custom instructions), a Memory card with Forget per row, and a SaveBar. Pass preferences and callbacks; loading and empty are built in.",
+      "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), then one centred column (layout-container-sm) with a PageHeader and four Section sm split by hairlines: Chats (default model with Auto and language side by side, then appearance), Chat tools, Custom instructions (its Switch and On/Off word in the Section heading) and what the assistant remembers (a bare MemoryPanel with a visible Forget per row, the count on the Section). A SaveBar sits at the foot of the panel. Pass preferences and callbacks; loading and empty are built in.",
       "useWhen": [
         "a person's own preferences page in a chat or assistant product",
         "you want the whole page done, with loading and empty states, and only need to pass data and callbacks",
@@ -19470,7 +19470,7 @@
         "onForgetMemory": {
           "type": "function",
           "required": false,
-          "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog; the screen drops the row at once. Not part of Save."
+          "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog (Forget is a visible text Button on each row); the screen drops the row at once. Not part of Save."
         },
         "workspace": {
           "type": "object",
@@ -19485,12 +19485,12 @@
         "loading": {
           "type": "boolean",
           "default": false,
-          "note": "Nav and PageHeader stay; each FieldSet keeps its legend with Skeleton shapes where its controls go; MemoryPanel shows its loading rows; no SaveBar."
+          "note": "Nav and PageHeader stay; each Section keeps its title and description with Skeleton shapes where its controls go (no Switch in the Custom instructions heading); MemoryPanel shows its loading rows; no SaveBar."
         },
         "empty": {
           "type": "boolean",
           "default": false,
-          "note": "No saved memories: the Memory card shows kit Empty (first-use) \"No memories yet\" with Start a chat. Also shown when memories is []."
+          "note": "No saved memories: the memories Section shows kit Empty (first-use) \"No memories yet\" with Start a chat, and no count. Also shown when memories is []."
         },
         "className": {
           "type": "string",
