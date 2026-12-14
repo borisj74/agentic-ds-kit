@@ -494,6 +494,34 @@ export function ListViewDoc() {
 />`}
               />
             </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Unread</h2>
+              <div className={styles.exampleCanvas}>
+                <ListView
+                  label="Inbox"
+                  items={[
+                    { id: "u1", primary: "Dana Whit mentioned you on INV-1048", secondary: "Can we hold the late fee until Priya replies?", icon: "Mail", meta: "08:03", unread: true },
+                    { id: "u2", primary: "Dunning sent 14 reminders", secondary: "All delivered; 2 customers paid within the hour", icon: "Bell", meta: "07:30", unread: true },
+                    { id: "u3", primary: "Sam Okafor joined Northwind", secondary: "Invited by Alex Morgan", icon: "User", meta: "Nov 26", unread: false },
+                  ]}
+                />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  unread puts a dot in its own lane before the leading mark, sets the title in the strong weight and starts the row name with Unread. Pass unread on every row, true or false, so read rows keep the lane and titles line up.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<ListView
+  label="Inbox"
+  items={[
+    { id: "u1", primary: "Dana Whit mentioned you on INV-1048", icon: "Mail", meta: "08:03", unread: true },
+    { id: "u3", primary: "Sam Okafor joined Northwind", icon: "User", meta: "Nov 26", unread: false },
+  ]}
+/>`}
+              />
+            </section>
           </div>
         )}
       </section>

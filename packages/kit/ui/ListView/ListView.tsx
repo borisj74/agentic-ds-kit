@@ -133,9 +133,10 @@ const DOT_NAME: Record<NonNullable<ListViewItem["dot"]>, string> = {
  * A row's accessible name: primary, then secondary, then value, then meta, then the badge, so a status
  * shown only as a Badge is read too. A dot adds its tone after the badge (the dot is aria-hidden).
  * metaHint follows meta, so the exact text behind a short meta is read without a tab stop of its own.
+ * An unread row starts with "Unread" (its dot is aria-hidden).
  */
 function rowName(item: ListViewItem): string {
-  return [item.primary, secondaryOf(item), item.note, item.value, item.meta, item.metaHint, item.badge, item.dot ? DOT_NAME[item.dot] : undefined]
+  return [item.unread ? "Unread" : undefined, item.primary, secondaryOf(item), item.note, item.value, item.meta, item.metaHint, item.badge, item.dot ? DOT_NAME[item.dot] : undefined]
     .filter(Boolean)
     .join(", ");
 }
@@ -210,6 +211,8 @@ export function ListView({
   const itemRole = selectable ? "option" : "listitem";
   const compact = size === "sm" || size === "xs";
   const iconPx = compact ? 16 : 18;
+  // Once any row says read or unread, every row keeps the dot lane so titles line up.
+  const unreadLane = items.some((item) => item.unread !== undefined);
   const avatarSize = compact ? "sm" : "md";
   const checkSize = compact ? "sm" : "md";
   // item.detail opens in place under a row with its own chevron. A drill row opens elsewhere, so it has no
@@ -574,7 +577,16 @@ export function ListView({
   }
 
   function renderBody(item: ListViewItem): ReactNode {
-    const leading = renderLeading(item);
+    const leading = (
+      <>
+        {unreadLane ? (
+          <span className={styles.unreadLane} aria-hidden>
+            {item.unread ? <span className={styles.unreadDot} /> : null}
+          </span>
+        ) : null}
+        {renderLeading(item)}
+      </>
+    );
     if (drill) {
       return (
         <button
@@ -800,6 +812,7 @@ export function ListView({
                         data-selected={isSelected || undefined}
                         data-disabled={item.disabled || undefined}
                         data-expanded={isExpanded || undefined}
+                        data-unread={item.unread || undefined}
                       >
                         {selection === "multiple" ? (
                           <span
@@ -888,6 +901,7 @@ export function ListView({
                           className={cx(styles.detail, motion.glide, isExpanded && motion.glideOpen)}
                           data-lead={leadOf(item)}
                           data-check={selection === "multiple" || undefined}
+                          data-unread-lane={unreadLane || undefined}
                           inert={!isExpanded}
                         >
                           <div className={motion.glideInner}>
