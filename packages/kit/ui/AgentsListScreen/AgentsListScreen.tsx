@@ -179,9 +179,11 @@ function StatusBadge({ status }: { status: AgentsListStatus }) {
 function AgentCell({ label, job, icon, onOpen }: { label: string; job: string; icon?: KitIcon; onOpen: () => void }) {
   return (
     <span className={styles.agent}>
-      <Button appearance="ghost" mode="neutral" size="md" iconStart={icon ?? Bot} onClick={onOpen} className={styles.agentName}>
-        {label}
-      </Button>
+      <span className={styles.agentNameSlot}>
+        <Button appearance="ghost" mode="neutral" size="md" iconStart={icon ?? Bot} onClick={onOpen} className={styles.agentName}>
+          {label}
+        </Button>
+      </span>
       <span className={styles.job}>{job}</span>
     </span>
   );
@@ -191,15 +193,16 @@ function AgentCell({ label, job, icon, onOpen }: { label: string; job: string; i
 function SuccessCell({ agent }: { agent: AgentsListAgent }) {
   if (agent.successRate === undefined) return <NoValue label="No runs" />;
   return (
-    <Progress
-      size="sm"
-      value={agent.successRate}
-      showValue
-      valuePosition="end"
-      tone={agent.status === "needs-attention" ? "warning" : "neutral"}
-      ariaLabel={`${agent.name} success, 7 days`}
-      className={styles.successBar}
-    />
+    <div className={styles.successBar}>
+      <Progress
+        size="sm"
+        value={agent.successRate}
+        showValue
+        valuePosition="end"
+        tone={agent.status === "needs-attention" ? "warning" : "neutral"}
+        ariaLabel={`${agent.name} success, 7 days`}
+      />
+    </div>
   );
 }
 
@@ -524,18 +527,19 @@ export function AgentsListScreen({
 
   const filters = (
     <div className={styles.filters} role="search" aria-label="Filter agents">
-      <SegmentedControl
-        size="sm"
-        ariaLabel="Status"
-        className={styles.status}
-        value={filter}
-        onChange={(value) => changeFilter(value as AgentsListFilter)}
-        disabled={loading}
-        items={(Object.keys(FILTER_LABEL) as AgentsListFilter[]).map((value) => ({
-          value,
-          label: loading ? FILTER_LABEL[value] : `${FILTER_LABEL[value]} ${counts[value]}`,
-        }))}
-      />
+      <div className={styles.status}>
+        <SegmentedControl
+          size="sm"
+          ariaLabel="Status"
+          value={filter}
+          onChange={(value) => changeFilter(value as AgentsListFilter)}
+          disabled={loading}
+          items={(Object.keys(FILTER_LABEL) as AgentsListFilter[]).map((value) => ({
+            value,
+            label: loading ? FILTER_LABEL[value] : `${FILTER_LABEL[value]} ${counts[value]}`,
+          }))}
+        />
+      </div>
       <div className={styles.search}>
         <Input
           ref={searchRef}
@@ -551,27 +555,29 @@ export function AgentsListScreen({
           disabled={loading}
         />
       </div>
-      <Select
-        size="sm"
-        id={`${uid}-owner`}
-        ariaLabel="Owner"
-        className={styles.owner}
-        value={owner}
-        onChange={(value) => setOwner(value as string)}
-        disabled={loading}
-        options={[{ value: ANYONE, label: "Any owner" }, ...owners.map((name) => ({ value: name, label: name }))]}
-      />
-      {cards ? (
+      <div className={styles.owner}>
         <Select
           size="sm"
-          id={`${uid}-sort`}
-          ariaLabel="Sort agents"
-          className={styles.sort}
-          value={sort}
-          onChange={(value) => setSort(value as SortKey)}
+          id={`${uid}-owner`}
+          ariaLabel="Owner"
+          value={owner}
+          onChange={(value) => setOwner(value as string)}
           disabled={loading}
-          options={SORT_OPTIONS}
+          options={[{ value: ANYONE, label: "Any owner" }, ...owners.map((name) => ({ value: name, label: name }))]}
         />
+      </div>
+      {cards ? (
+        <div className={styles.sort}>
+          <Select
+            size="sm"
+            id={`${uid}-sort`}
+            ariaLabel="Sort agents"
+            value={sort}
+            onChange={(value) => setSort(value as SortKey)}
+            disabled={loading}
+            options={SORT_OPTIONS}
+          />
+        </div>
       ) : null}
     </div>
   );
@@ -707,7 +713,11 @@ export function AgentsListScreen({
       />
     );
   } else {
-    list = <Table className={styles.table} columns={columns} rows={rows} rowActions={rowActions} caption={caption} />;
+    list = (
+      <div className={styles.table}>
+        <Table columns={columns} rows={rows} rowActions={rowActions} caption={caption} />
+      </div>
+    );
   }
 
   /* ----- Drawer ----- */

@@ -304,7 +304,7 @@ export function RunHandoffsScreen({
               <>
                 {/* The run word shimmers while it runs (kit ShimmerText) and crossfades to plain text after. */}
                 <BlurCrossfade contentKey={`${run.status}|${runWord}`}>
-                  {run.status === "running" ? <ShimmerText className={styles.liveWord}>{runWord}</ShimmerText> : runWord}
+                  {run.status === "running" ? <ShimmerText size="sm">{runWord}</ShimmerText> : runWord}
                 </BlurCrossfade>
                 {waitsFor}
                 {noHandoffs ? " · Nothing handed on yet" : ` · ${doneSteps} of ${steps.length} steps done`}
