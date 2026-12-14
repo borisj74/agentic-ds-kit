@@ -82,7 +82,9 @@
 }
 
 /* Narrow (under 30rem, 480px): the status line on top, then Discard and Save in one row.
-   Save takes two thirds and Discard one third; Save alone takes the row. The buttons go to lg 40 in JS. */
+   Save takes two thirds and Discard one third; Save alone takes the row. The buttons go to lg 40 in JS.
+   A button never shrinks below its label, so in a bar too narrow for both (a loading Save is wider by
+   its spinner) Save wraps to its own full row instead of spilling out of the bar. */
 @container savebar (max-width: 30rem) {
   .bar {
     flex-direction: column;
@@ -96,6 +98,7 @@
   }
 
   .actions {
+    flex-wrap: wrap;
     width: 100%;
   }
 
