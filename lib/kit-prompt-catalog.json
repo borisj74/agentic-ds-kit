@@ -1273,7 +1273,8 @@
         "Showing two or more KPIs side by side at the top of a dashboard",
         "Replacing ad-hoc flex rows of metric boxes",
         "Picking which metric a chart shows — selectable",
-        "A quiet strip of three to five values with thin rules between them — appearance divided"
+        "A quiet strip of three to five values with thin rules between them — appearance divided",
+        "A framed divided strip (one border and radius around the cells) — wrap appearance divided in a titleless kit Card with flush; Scoreboard draws no frame itself"
       ],
       "doNotUseWhen": [
         "A single KPI — render Scorecard directly",
