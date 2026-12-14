@@ -37,7 +37,10 @@ import { IconButton } from "../IconButton";
 import { ListView } from "../ListView";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
+import { Progress } from "../Progress";
 import { Scoreboard } from "../Scoreboard";
+import { Section } from "../Section";
+import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
 import { Tabs } from "../Tabs";
 import { Toast } from "../Toast";
@@ -130,14 +133,30 @@ const PHASE = {
   resolved: { label: "Resolved", tone: "success" },
 } as const;
 
+/* The Affected tab groups its rows by status, in this order; the group label says the status once. */
 const AFFECTED: Record<IncidentAffectedStatus, { label: string; tone: BadgeTone }> = {
   "not-sent": { label: "Not sent", tone: "danger" },
-  retrying: { label: "Retrying", tone: "info" },
+  retrying: { label: "Retrying", tone: "warning" },
   recovered: { label: "Recovered", tone: "success" },
-  declined: { label: "Declined", tone: "warning" },
+  declined: { label: "Declined", tone: "neutral" },
 };
+const AFFECTED_ORDER: IncidentAffectedStatus[] = ["not-sent", "retrying", "recovered", "declined"];
 
-const ACTOR_WORD = { agent: "Agent action", person: "Person", system: "System event" } as const;
+/* The timeline's actor filter: a closed set, counted from event.actor.kind. */
+type ActorFilter = "all" | "agent" | "person" | "system";
+const ACTOR_FILTER: { value: ActorFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "agent", label: "Agent" },
+  { value: "person", label: "People" },
+  { value: "system", label: "System" },
+];
+
+/* Who, in the open event: an agent says whether a person approved the step, read from its meta line. */
+function whoLabel(event: IncidentEvent) {
+  if (event.actor.kind !== "agent") return event.actor.name;
+  const approved = event.meta.split(" · ").find((part) => part.startsWith("Approved by "));
+  return approved ? `${event.actor.name}, approved by ${approved.slice("Approved by ".length)}` : `${event.actor.name}, on its own`;
+}
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
@@ -160,6 +179,12 @@ function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/** "Logs · 3 of 1,204" when the total is known, else "Logs · 3 lines". */
+function logsTitle(logs: string, total?: number): string {
+  const lines = logs.split("\n").length;
+  return total ? `Logs · ${lines} of ${total.toLocaleString("en-US")}` : `Logs · ${plural(lines, "line")}`;
+}
+
 type Open = { kind: IncidentOpenKind; id: string } | null;
 type Note = { key: number; title: string; description?: string; status: "success" | "info" } | null;
 
@@ -169,10 +194,11 @@ type Note = { key: number; title: string; description?: string; status: "success
  * one solid primary that moves the incident on (Mark mitigated, Resolve incident, Share postmortem, or
  * Review proposal while an agent waits). Then the impact strip and the timeline as the hero: every
  * system event, agent action, person's action and comment on one rail, newest first, split by the
- * Detected, Mitigated and Resolved markers. Beside it a rail with Affected, Actions and Notes tabs. An
- * event opens a Drawer with who, when, the tool call, payload and logs; the proposal opens the kit
- * ApprovalCard. A resolved incident shows the postmortem on top. Renders its own `<main>`; loading and
- * error are built in.
+ * Detected, Mitigated and Resolved markers, with an actor filter above it. Beside it a rail with
+ * Affected, Actions and Notes tabs. An event opens in place on the timeline with who, when, phase, the
+ * tool call, logs and payload; the proposal row opens in place with Review proposal, which opens the
+ * kit ApprovalCard in a Drawer. A resolved incident shows the postmortem on top. Renders its own
+ * `<main>`; loading and error are built in.
  */
 export function IncidentTimelineScreen({
   incident: incidentProp,
@@ -181,6 +207,7 @@ export function IncidentTimelineScreen({
   proposal = SAMPLE_INCIDENT.proposal,
   affected = SAMPLE_INCIDENT.affected,
   affectedTotal,
+  affectedTotals,
   tasks = SAMPLE_INCIDENT.tasks,
   comments = SAMPLE_INCIDENT.comments,
   members = SAMPLE_INCIDENT.members,
@@ -214,6 +241,8 @@ export function IncidentTimelineScreen({
   const [added, setAdded] = useState<ThreadComment[]>([]);
   const [draft, setDraft] = useState("");
   const [tab, setTab] = useState("affected");
+  const [actor, setActor] = useState<ActorFilter>("all");
+  const [openEventId, setOpenEventId] = useState<string | null>(null);
 
   /* The clock: `now` (or the sample's own time) at first render, then on by real time, once a minute. */
   const [mountedAt] = useState(() => Date.now());
@@ -336,16 +365,16 @@ export function IncidentTimelineScreen({
       <Badge size="sm" appearance={severity.appearance} tone={severity.tone} icon={Flame}>
         {severity.label}
       </Badge>
-      {/* The status flip (Investigating, Mitigated, Resolved) crossfades over the enter tokens. */}
-      <BlurCrossfade className={styles.flip} contentKey={status}>
+      {/* The status flip (Investigating, Mitigated, Resolved) crossfades instead of swapping. */}
+      <BlurCrossfade duration="normal" contentKey={status}>
         <Badge size="sm" tone={state.tone} icon={state.icon}>
           {state.label}
         </Badge>
       </BlurCrossfade>
       <span className={styles.metaText}>
-        Started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
-        <span aria-hidden="true"> · </span>
         <span className={styles.mono}>{elapsed}</span>
+        <span aria-hidden="true"> · </span>
+        started <time dateTime={new Date(timeOf(incident.startedAt)).toISOString()}>{clockLabel(incident.startedAt)}</time>
       </span>
       <span className={styles.owner}>
         <span className={styles.muted}>Owner</span>
@@ -356,9 +385,8 @@ export function IncidentTimelineScreen({
   );
 
   const header = (
-    <div className={cx("layout-header", styles.header)}>
+    <div className="layout-header">
       <PageHeader
-        className={styles.pageHeader}
         title={incident.title}
         subtitle={subtitle}
         breadcrumbs={[
@@ -421,21 +449,88 @@ export function IncidentTimelineScreen({
       </Card>
     ) : null;
 
+  /* The divided strip sits in one frame: a titleless, flush Card (no body padding), as on the Paper board. */
   const impact = (
-    <Scoreboard
-      aria-label="Impact"
-      items={metrics.map((metric) => ({
-        label: metric.label,
-        value: metric.value,
-        hint: metric.hint,
-        delta: metric.delta,
-        trend: metric.trend,
-        goodWhen: metric.goodWhen,
-        meter: metric.meter,
-        size: phone ? "sm" : "md",
-      }))}
-    />
+    <Card flush>
+      <Scoreboard
+        aria-label="Impact"
+        appearance="divided"
+        items={metrics.map((metric) => ({
+          label: metric.label,
+          value: metric.value,
+          hint: metric.hint,
+          delta: metric.delta,
+          trend: metric.trend,
+          goodWhen: metric.goodWhen,
+          meter: metric.meter,
+          size: phone ? "sm" : "md",
+        }))}
+      />
+    </Card>
   );
+
+  /* ----- Event detail, opened in place on the timeline ----- */
+
+  /* Where the incident stood when the event happened, in the status words. */
+  const phaseAt = (time: number) =>
+    resolvedAt && time >= timeOf(resolvedAt) ? STATUS.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? STATUS.mitigated.label : STATUS.investigating.label;
+
+  function eventDetail(event: IncidentEvent) {
+    /* The proposal opens the ApprovalCard in the Drawer, where Approve is the one solid primary. */
+    if (event.proposalId && proposal && event.proposalId === proposal.id) {
+      return (
+        <div className={styles.eventDetail}>
+          {proposal.description ? <p className={styles.detail}>{proposal.description}</p> : null}
+          <div>
+            <Button size="sm" appearance="outline" mode="neutral" iconStart={phone ? undefined : ClipboardCheck} onClick={() => openRow("proposal", proposal.id)}>
+              Review proposal
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    const detail = event.detail;
+    const at = timeOf(event.at);
+    return (
+      <div className={styles.eventDetail}>
+        <dl className={styles.facts}>
+          <div className={styles.fact}>
+            <dt>Who</dt>
+            <dd>{whoLabel(event)}</dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>When</dt>
+            <dd className={styles.factMono}>{`${clockLabel(at)} · +${duration(at - timeOf(incident.startedAt))}`}</dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>Phase</dt>
+            <dd>{phaseAt(at)}</dd>
+          </div>
+          {(detail?.facts ?? []).map((fact, index) => (
+            <div key={`fact-${index}`} className={styles.fact}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {detail?.toolCall ? (
+          <ToolCallCard
+            name={detail.toolCall.name}
+            summary={detail.toolCall.summary}
+            status={detail.toolCall.status}
+            duration={detail.toolCall.duration}
+            args={detail.toolCall.args}
+            result={detail.toolCall.result}
+            error={detail.toolCall.error}
+            attempt={detail.toolCall.attempt}
+            defaultExpanded
+          />
+        ) : null}
+        {detail?.logs ? <CodeSnippet title={logsTitle(detail.logs, detail.logsTotal)} language="text" code={detail.logs} wrap /> : null}
+        {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
+      </div>
+    );
+  }
 
   /* ----- Timeline ----- */
 
@@ -445,7 +540,11 @@ export function IncidentTimelineScreen({
     ...(resolvedAt ? [{ id: "marker-resolved", kind: "marker" as const, at: resolvedAt, label: PHASE.resolved.label, tone: PHASE.resolved.tone }] : []),
   ];
 
-  const steps: ActivityAgentItem[] = events.map((event) => ({
+  const actorCount = (value: ActorFilter) => (value === "all" ? events.length : events.filter((event) => event.actor.kind === value).length);
+  /* The filter picks the steps; the phase markers always stay. */
+  const shownEvents = actor === "all" ? events : events.filter((event) => event.actor.kind === actor);
+
+  const steps: ActivityAgentItem[] = shownEvents.map((event) => ({
     id: event.id,
     at: event.at,
     actor: event.actor,
@@ -457,53 +556,147 @@ export function IncidentTimelineScreen({
         : event.reason,
   }));
 
-  function openEvent(id: string) {
-    const event = events.find((item) => item.id === id);
-    if (event?.proposalId && proposal && event.proposalId === proposal.id) openRow("proposal", proposal.id);
-    else openRow("event", id);
+  /* One event opens in place at a time; its chevron closes it again. */
+  function toggleEvent(id: string) {
+    if (openEventId === id) {
+      setOpenEventId(null);
+      return;
+    }
+    setOpenEventId(id);
+    onOpen?.("event", id);
   }
 
-  const phases = [`Detected ${clockLabel(incident.startedAt)}`, mitigatedAt ? `mitigated ${clockLabel(mitigatedAt)}` : null, resolvedAt ? `resolved ${clockLabel(resolvedAt)}` : null]
-    .filter(Boolean)
-    .join(" · ");
+  const openEventItem = openEventId ? shownEvents.find((item) => item.id === openEventId) : undefined;
 
+  function pickActor(value: string) {
+    const next = ACTOR_FILTER.find((option) => option.value === value)?.value;
+    if (!next) return;
+    setActor(next);
+    /* An open event the filter hides closes. */
+    const opened = events.find((item) => item.id === openEventId);
+    if (opened && next !== "all" && opened.actor.kind !== next) setOpenEventId(null);
+  }
+
+  /* A titleless Card frames a Section: the section title (18/24) and the actor filter share the header row. */
   const timeline = (
-    <Card
-      className={styles.timeline}
-      title="Timeline"
-      headingLevel={2}
-      icon={ListTodo}
-      eyebrow={`${plural(events.length, "event")} · newest first`}
-      description={phases}
-      size={phone ? "sm" : "md"}
-    >
-      {events.length ? (
-        <ActivityFeed variant="agent" title="Incident timeline" events={[...steps, ...markers]} now={base} onOpen={openEvent} />
-      ) : (
-        <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
-      )}
-    </Card>
+    <div className={styles.timeline}>
+      <Card size={phone ? "sm" : "md"}>
+        <Section
+          title="Timeline"
+          headingLevel={2}
+          description={`${plural(events.length, "event")}, newest first`}
+          actions={
+            events.length ? (
+              <SegmentedControl
+                ariaLabel="Show events from"
+                size="sm"
+                value={actor}
+                onChange={pickActor}
+                items={ACTOR_FILTER.map((option) => ({ value: option.value, label: `${option.label} ${actorCount(option.value)}` }))}
+              />
+            ) : undefined
+          }
+        >
+          {events.length ? (
+            <ActivityFeed
+              variant="agent"
+              title="Incident timeline"
+              events={[...steps, ...markers]}
+              now={base}
+              onOpen={toggleEvent}
+              expanded={openEventItem ? { id: openEventItem.id, content: eventDetail(openEventItem) } : null}
+            />
+          ) : (
+            <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
+          )}
+        </Section>
+      </Card>
+    </div>
   );
 
   /* ----- Rail ----- */
 
+  /* Grouped by status: the status is said once, in the group header, not on every row. */
+  const byStatus = affectedTotals?.byStatus;
+  const customersTotal = affectedTotal ?? (byStatus ? AFFECTED_ORDER.reduce((sum, key) => sum + byStatus[key], 0) : affected.length);
+  const affectedGroups = AFFECTED_ORDER.filter((key) => affected.some((row) => row.status === key));
+  const rowsIn = (key: IncidentAffectedStatus) => affected.filter((row) => row.status === key);
+  const moreCustomers = Math.max(0, customersTotal - affected.length);
+  const moreAmount = affectedTotals ? Math.max(0, affectedTotals.amount - affected.reduce((sum, row) => sum + row.amount, 0)) : null;
+  /* "Largest 8 of 386": per status with the totals, else only when one status covers every row. */
+  const groupLine = (key: IncidentAffectedStatus) =>
+    byStatus
+      ? `Largest ${rowsIn(key).length} of ${byStatus[key].toLocaleString("en-US")}`
+      : affectedGroups.length === 1 && affectedTotal
+        ? `Largest ${affected.length} of ${affectedTotal.toLocaleString("en-US")}`
+        : undefined;
+
+  const notSentTotal = byStatus ? byStatus["not-sent"] : null;
   const affectedTab = (
-    <ListView
-      label="Affected customers"
-      size="sm"
-      truncate="secondary"
-      groups={affected.length ? [{ id: "largest", label: affectedTotal ? `Largest ${affected.length} of ${affectedTotal}` : "By amount" }] : undefined}
-      items={affected.map((row) => ({
-        id: row.id,
-        group: "largest",
-        primary: row.customer,
-        secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
-        value: money.format(row.amount),
-        badge: AFFECTED[row.status].label,
-        badgeTone: AFFECTED[row.status].tone,
-      }))}
-      empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
-    />
+    <div className={styles.affected}>
+      {byStatus ? (
+        <div className={styles.statusSplit}>
+          {/* The not-sent share of everyone the run billed; the line under it says every status in words. */}
+          <Progress
+            size="sm"
+            tone="danger"
+            value={customersTotal ? ((notSentTotal ?? 0) / customersTotal) * 100 : 0}
+            ariaLabel={`Not sent: ${(notSentTotal ?? 0).toLocaleString("en-US")} of ${customersTotal.toLocaleString("en-US")}`}
+          />
+          <p className={styles.statusCounts}>
+            {AFFECTED_ORDER.map((key, index) => (
+              <span key={key} className={index === 0 ? styles.statusLead : undefined}>
+                {`${byStatus[key].toLocaleString("en-US")} ${AFFECTED[key].label.toLowerCase()}`}
+              </span>
+            ))}
+          </p>
+        </div>
+      ) : null}
+      {affectedGroups.length ? (
+        affectedGroups.map((key, index) => (
+          <div key={key} className={styles.statusGroup}>
+            {/* A screen-owned header above each status's list: the status as a Badge, how many it shows, and the column. */}
+            <div className={styles.groupHead}>
+              <div className={styles.groupLead}>
+                <Badge size="sm" tone={AFFECTED[key].tone}>
+                  {AFFECTED[key].label}
+                </Badge>
+                {groupLine(key) ? <span className={styles.quiet}>{groupLine(key)}</span> : null}
+              </div>
+              {index === 0 ? <span className={styles.quiet}>Amount</span> : null}
+            </div>
+            <ListView
+              label={`${AFFECTED[key].label} customers`}
+              size="sm"
+              truncate="secondary"
+              items={rowsIn(key).map((row) => ({
+                id: row.id,
+                primary: row.customer,
+                secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
+                value: money.format(row.amount),
+              }))}
+            />
+          </div>
+        ))
+      ) : (
+        <ListView
+          label="Affected customers"
+          size="sm"
+          items={[]}
+          empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
+        />
+      )}
+      {affected.length && moreCustomers ? (
+        <div className={styles.affectedFoot}>
+          <p className={styles.quiet}>
+            {moreCustomers.toLocaleString("en-US")} more{moreAmount !== null ? ` · ${money.format(moreAmount)}` : ""}
+          </p>
+          <Button size="sm" appearance="ghost" mode="neutral" onClick={() => onAction?.("show-all-affected")}>
+            {`Show all ${customersTotal.toLocaleString("en-US")}`}
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 
   const actionsTab = (
@@ -557,7 +750,7 @@ export function IncidentTimelineScreen({
           value={tab}
           onChange={setTab}
           items={[
-            { id: "affected", label: "Affected", content: affectedTab },
+            { id: "affected", label: "Affected", count: customersTotal, content: affectedTab },
             { id: "actions", label: "Actions", count: openTasks, content: actionsTab },
             { id: "notes", label: "Notes", count: thread.length, content: notesTab },
           ]}
@@ -566,73 +759,23 @@ export function IncidentTimelineScreen({
     </aside>
   );
 
-  /* ----- Drawer ----- */
+  /* ----- Drawer: the proposal only ----- */
 
-  const openEventItem: IncidentEvent | undefined = open?.kind === "event" ? events.find((item) => item.id === open.id) : undefined;
   const openProposal = open?.kind === "proposal" && proposal && proposal.id === open.id ? proposal : undefined;
-
-  const phaseAt = (time: number) =>
-    resolvedAt && time >= timeOf(resolvedAt) ? PHASE.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? PHASE.mitigated.label : PHASE.detected.label;
-
-  let drawerTitle = "";
-  let drawerEyebrow: string | undefined;
-  let drawerBody = null;
-  if (openEventItem) {
-    const detail = openEventItem.detail;
-    drawerTitle = openEventItem.sentence;
-    drawerEyebrow = ACTOR_WORD[openEventItem.actor.kind];
-    drawerBody = (
-      <div className={styles.drawerBody}>
-        {openEventItem.reason ? <p className={styles.detail}>{openEventItem.reason}</p> : null}
-        <ListView
-          label="Event details"
-          size="xs"
-          items={[
-            {
-              id: "who",
-              primary: "Who",
-              value: openEventItem.actor.name,
-              meta: ACTOR_WORD[openEventItem.actor.kind],
-            },
-            { id: "when", primary: "When", value: clockLabel(openEventItem.at) },
-            { id: "phase", primary: "Phase", value: phaseAt(timeOf(openEventItem.at)) },
-            ...(detail?.facts ?? []).map((fact, index) => ({ id: `fact-${index}`, primary: fact.label, value: fact.value })),
-          ]}
-        />
-        {detail?.toolCall ? (
-          <ToolCallCard
-            name={detail.toolCall.name}
-            summary={detail.toolCall.summary}
-            status={detail.toolCall.status}
-            duration={detail.toolCall.duration}
-            args={detail.toolCall.args}
-            result={detail.toolCall.result}
-            error={detail.toolCall.error}
-            attempt={detail.toolCall.attempt}
-          />
-        ) : null}
-        {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
-        {detail?.logs ? <CodeSnippet title="Logs summary" language="text" code={detail.logs} wrap /> : null}
-      </div>
-    );
-  } else if (openProposal) {
-    drawerTitle = openProposal.agent;
-    drawerEyebrow = proposalStatus === "pending" ? "Waiting on you" : "Proposal";
-    drawerBody = (
-      <ApprovalCard
-        title={openProposal.title}
-        description={openProposal.description}
-        risk={openProposal.risk}
-        action={openProposal.action}
-        facts={openProposal.facts}
-        status={proposalStatus}
-        resolvedBy={proposalStatus === "pending" ? undefined : decision ? "you" : incident.owner.name}
-        resolvedAt={proposalStatus === "pending" ? undefined : decision ? "just now" : undefined}
-        onApprove={() => decide("approved")}
-        onDeny={() => decide("denied")}
-      />
-    );
-  }
+  const drawerBody = openProposal ? (
+    <ApprovalCard
+      title={openProposal.title}
+      description={openProposal.description}
+      risk={openProposal.risk}
+      action={openProposal.action}
+      facts={openProposal.facts}
+      status={proposalStatus}
+      resolvedBy={proposalStatus === "pending" ? undefined : decision ? "you" : incident.owner.name}
+      resolvedAt={proposalStatus === "pending" ? undefined : decision ? "just now" : undefined}
+      onApprove={() => decide("approved")}
+      onDeny={() => decide("denied")}
+    />
+  ) : null;
 
   /* ----- Page ----- */
 
@@ -690,13 +833,13 @@ export function IncidentTimelineScreen({
         </Drawer>
       ) : null}
       <Drawer
-        open={Boolean(openEventItem || openProposal)}
+        open={Boolean(openProposal)}
         onClose={() => setOpen(null)}
         side="right"
         size="md"
         fullScreenBelow="sm"
-        title={drawerTitle || "Details"}
-        eyebrow={drawerEyebrow}
+        title={openProposal?.agent ?? "Proposal"}
+        eyebrow={proposalStatus === "pending" ? "Waiting on you" : "Proposal"}
       >
         {drawerBody ?? <span />}
       </Drawer>

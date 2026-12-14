@@ -168,6 +168,14 @@ export interface ActivityFeedAgentProps extends ActivityFeedBaseProps {
   events: ActivityAgentItem[];
   /** Each step gets an sm ghost Open at the row end, named Open + the sentence. Markers don't. */
   onOpen?: (eventId: string) => void;
+  /**
+   * Steps that open in place, one at a time; the page owns the state. Left out (undefined): each step
+   * keeps the sm ghost Open button. null: steps open in place and none is open; each step's Open is an
+   * icon-only chevron toggle, still named Open + the sentence, with aria-expanded. { id, content }:
+   * the step with that id is open, and content shows in a full-width row under its copy (the toggle's
+   * aria-controls points at it). Each toggle calls onOpen(id); the page sets the next value.
+   */
+  expanded?: { id: string; content: ReactNode } | null;
 }
 
 export type ActivityFeedProps = ActivityFeedEventProps | ActivityFeedAgentProps;

@@ -22,19 +22,6 @@
   min-width: 0;
 }
 
-.header:global(.layout-header) {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  min-width: 0;
-}
-
-/* PageHeader's flex basis is a width for a row; in this column it would be a height. */
-.header > .pageHeader {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
 /* The subtitle line: severity and status Badges, start time and duration, the owner. It wraps. */
 .meta {
   display: inline-flex;
@@ -79,8 +66,85 @@
   }
 }
 
+/* The timeline Card's slot in the split: a grid item that may shrink below its content. */
 .timeline {
   min-width: 0;
+}
+
+/* Affected: the status counts, a list per status, then how many more. The screen-owned rows sit
+   in line with the ListView rows, which are inset by space-2. */
+.affected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The not-sent share, then every status count in words: the first one leads. */
+.statusSplit {
+  padding-inline: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.statusCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusLead {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+/* One status: a screen-owned header row, then its ListView. */
+.statusGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupHead {
+  padding-inline: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.groupLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.affectedFoot {
+  padding-inline: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .rail {
@@ -98,12 +162,48 @@
   }
 }
 
-/* Drawer: the reason, the facts, then the tool call, payload and logs. */
-.drawerBody {
+/* An event opened in place: who, when and phase, then the tool call, logs and payload. */
+.eventDetail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-md);
+  align-items: stretch;
+  gap: var(--space-3);
   min-width: 0;
+}
+
+/* Who, when and phase in columns; any facts follow and wrap. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  min-width: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.fact .factMono {
+  font-family: var(--font-mono);
 }
 
 .detail {
@@ -111,10 +211,4 @@
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
-}
-
-/* Live: the status Badge flip crossfades over the enter tokens instead of swapping. */
-.shell .flip {
-  --blur-crossfade-duration: var(--motion-enter-duration);
-  --blur-crossfade-easing: var(--motion-enter-easing);
 }

@@ -29,7 +29,7 @@
       },
       "required": true,
       "minItems": 2,
-      "note": "icon sits before the label. count renders as a neutral kit Count after the label and is part of the tab's name; never show a count by colour alone."
+      "note": "icon sits before the label. count renders as a neutral kit Count after the label, in full (no 99+ cap), and is part of the tab's name; never show a count by colour alone."
     },
     "value": {
       "type": "string",

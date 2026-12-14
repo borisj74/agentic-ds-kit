@@ -71,8 +71,10 @@ export interface IncidentEventDetail {
   toolCall?: IncidentToolCall;
   /** The raw payload, shown as JSON in a kit CodeSnippet. */
   payload?: string;
-  /** A short logs summary, a few lines, shown in a kit CodeSnippet. */
+  /** A short logs summary, a few lines, shown in a kit CodeSnippet titled "Logs · 3 lines". */
   logs?: string;
+  /** How many log lines there are in all, when logs shows only some: the title reads "Logs · 3 of 1,204". */
+  logsTotal?: number;
 }
 
 /** One thing that happened: a system event, an agent action, a person's action or a comment. */
@@ -143,7 +145,7 @@ export interface IncidentPostmortem {
   fix: string;
 }
 
-export type IncidentAction = "mark-mitigated" | "resolve" | "share-postmortem" | "complete-task" | "reopen-task";
+export type IncidentAction = "mark-mitigated" | "resolve" | "share-postmortem" | "complete-task" | "reopen-task" | "show-all-affected";
 
 export type IncidentDestination = "overview" | "customers" | "invoices" | "subscriptions" | "agents" | "run" | "billing-ops";
 
@@ -173,6 +175,12 @@ export interface IncidentTimelineScreenProps {
   affected?: IncidentAffected[];
   /** How many customers in all, for the Affected list's group line ("Largest 8 of 386"). */
   affectedTotal?: number;
+  /**
+   * All affected customers, since `affected` holds only the largest rows. amount is in US dollars.
+   * Gives the status counts line ("386 not sent · 0 retrying · 0 recovered · 0 declined"), each status
+   * group's "Largest N of M", and the amount in the "378 more · $237,650" line.
+   */
+  affectedTotals?: { amount: number; byStatus: Record<IncidentAffectedStatus, number> };
   tasks?: IncidentTask[];
   comments?: ThreadComment[];
   members?: CommentMember[];
@@ -188,7 +196,10 @@ export interface IncidentTimelineScreenProps {
   onDeny?: (proposalId: string) => void;
   /** An event or the proposal was opened in the Drawer. */
   onOpen?: (kind: IncidentOpenKind, id: string) => void;
-  /** mark-mitigated, resolve and share-postmortem from the header; complete-task and reopen-task with the task id. */
+  /**
+   * mark-mitigated, resolve and share-postmortem from the header; complete-task and reopen-task with the
+   * task id; show-all-affected from Show all under the Affected list (open the full list yourself).
+   */
   onAction?: (action: IncidentAction, id?: string) => void;
   /** Comment in the Notes tab. The screen adds it to the thread. */
   onComment?: (body: string) => void;

@@ -28,6 +28,7 @@
     "checkbox",
     "empty",
     "filterbutton",
+    "iconbutton",
     "loaderror",
     "popover",
     "segmentedcontrol",
@@ -57,7 +58,13 @@
     "onOpen": {
       "type": "function",
       "required": false,
-      "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set. variant=\"agent\": each step (not a marker) gets an sm ghost Open at the row end, after Undo or the Badge, named Open + the sentence."
+      "note": "(eventId) => void. Each event gets an Open button (named Open + the object) when set. variant=\"agent\": each step (not a marker) gets an sm ghost Open at the row end, after Undo or the Badge, named Open + the sentence. With expanded set (null or an object), Open is a chevron toggle instead and onOpen fires on each toggle."
+    },
+    "expanded": {
+      "type": "object",
+      "required": false,
+      "shape": "{ id: string, content: ReactNode } | null",
+      "note": "variant=\"agent\" only: steps open in place, one at a time, and the page owns the state. undefined (left out) keeps today's sm ghost Open button on each step. null means in place with none open: each step's Open becomes an icon-only sm ghost chevron (ChevronDown, ChevronUp when open), still named Open + the sentence, with aria-expanded. { id, content }: the step with that id is open, and content renders in a full-width row under its copy, across the copy and end columns with the rail line beside it; the toggle's aria-controls points at that row. Each toggle calls onOpen(id); set expanded to null to close. Same shape as Table expanded, plus null. Ignored by the other variants."
     },
     "onReply": {
       "type": "function",
@@ -170,7 +177,7 @@
     "an event row is Avatar (agent info, person neutral), the copy (verb line ending in the status Badge with its tone icon; then the detail: a person's words behind a 2px border-strong rule, an agent's muted), a mono time at the row end so times form a column, then its actions; the type word is read out, not shown",
     "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width the actions move under the copy",
     "history: the block is one card (surface-card, border-faint, radius-surface-md). Each event is a time column (space-12, mono), the rail and the copy with the status word at the end; the rail line runs only to the next event of the same day. Below --grid-breakpoint-sm the time column goes and time and status join a meta line under the copy, and Load more fills the width",
-    "agent: no frame of its own (put it in a kit Card); the h2 and count line are screen-reader only. Days are split by a divider, each labelled by its h3 caption. A step is a time column (space-10, mono), the rail (Avatar sm, 1px line in --border-strong to the next step of the same day), the copy (sentence 14/20, meta and reason 12/16) and the end column (Undo over its deadline, or the Badge). Below --grid-breakpoint-sm the time column goes and the time leads the meta line, the end column moves under the copy (Undo beside its deadline), and an undone or final step with a note drops the line under the meta and shows the note beside its Badge. Load more reads Load earlier days and fills the width",
+    "agent: no frame of its own (put it in a kit Card); the h2 and count line are screen-reader only. Days are split by a divider, each labelled by its h3 caption. A step is a time column (space-10, mono), the rail (Avatar sm, 1px line in --border-strong to the next step of the same day), the copy (sentence 14/20, meta and reason 12/16) and the end column (Undo over its deadline, or the Badge). Below --grid-breakpoint-sm the time column goes and the time leads the meta line, the end column moves under the copy (Undo beside its deadline), and an undone or final step with a note drops the line under the meta and shows the note beside its Badge. Load more reads Load earlier days and fills the width. With expanded, the open step's content sits under its copy (space-3 above, space-5 below) across the copy and end columns, the rail line running beside it; a step whose only end control is the chevron keeps it beside the copy when narrow",
     "digest: the head as feed (the count line from since when set), then a Needs you section and an Everything else section, each an h3 with a quiet mono count over a card list. A Needs you row is Avatar md, the copy (sentence ending in the status Badge, then the reason) and the action at the end. A fold is one 48px line: Avatar sm, the summary clipped to one line, a one-event fold's Badge, the latest time and the chevron; open, its rows sit under it indented past the Avatar, each a 72px mono time margin, the copy, then Reply and Open. Below --grid-breakpoint-sm the action goes under the reason lined up with the text, and in an open fold the time sits above each line with Reply under it"
   ],
   "tokens": [
@@ -237,6 +244,7 @@
       "agent: Undo is a real button described by the step's sentence and its deadline; after the page marks the step undone, focus moves to that step",
       "agent: a marker row reads its label and time; its dot and rule are hidden, and the label is a word in a Badge, never colour alone",
       "agent: Open is a real button named Open plus the step's sentence",
+      "agent with expanded: the chevron toggle is named Open plus the step's sentence, has aria-expanded, and while open aria-controls points at the open row, a region named by the sentence; focus stays on the toggle",
       "agent: Undone and Final are words in a Badge, and the strike only backs up Undone, so state is never shown by colour or line alone",
       "digest: Needs you and Everything else are sections labelled by their h3 headings, whose names carry the count (\"Needs you, 2 events\")",
       "digest: each Needs you row reads its sentence and reason; its action is a real button named by its label plus the object (\"Review Refund for Acme Corp\")",
