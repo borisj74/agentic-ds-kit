@@ -627,6 +627,9 @@ export function IncidentTimelineScreen({
           <p className={styles.quiet}>
             {moreCustomers.toLocaleString("en-US")} more{moreAmount !== null ? ` · ${money.format(moreAmount)}` : ""}
           </p>
+          <Button size="sm" appearance="ghost" mode="neutral" onClick={() => onAction?.("show-all-affected")}>
+            {`Show all ${customersTotal.toLocaleString("en-US")}`}
+          </Button>
         </div>
       ) : null}
     </div>

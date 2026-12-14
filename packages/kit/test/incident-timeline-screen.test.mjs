@@ -153,6 +153,7 @@ describe("IncidentTimelineScreen", () => {
     assert.equal(plain.split("Not sent").length - 1, 1, "Not sent once, not on every row");
     assert.ok(plain.includes("42 charges"));
     assert.ok(plain.includes("378 more · $237,650"), "more customers and their amount, from affectedTotals");
+    assert.match(stage("investigating"), /<button[^>]*>(<[^>]+>)*Show all 386</, "Show all is a real button");
     assert.ok(plain.includes("386 not sent · 0 retrying · 0 recovered · 0 declined"), "status counts line");
     const without = text(stage("investigating", { affectedTotals: undefined }));
     assert.ok(without.includes("378 more") && !without.includes("378 more ·"), "no amount without totals");

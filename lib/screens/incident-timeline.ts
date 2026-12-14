@@ -31,7 +31,7 @@ export default function IncidentPage({ data, loading, error }) {
       onStatusChange={(status) => save({ status })}
       onApprove={(id) => approve(id)}
       onDeny={(id) => deny(id)}
-      onAction={(action, id) => handle(action, id)} // mark-mitigated | resolve | share-postmortem | complete-task | reopen-task
+      onAction={(action, id) => handle(action, id)} // mark-mitigated | resolve | share-postmortem | complete-task | reopen-task | show-all-affected
       onComment={(body) => addNote(body)}
       onNavigate={(to, detail) => (to === "run" ? router.push(\`/runs/\${detail.runId}\`) : router.push(\`/\${to}\`))}
       loading={loading}

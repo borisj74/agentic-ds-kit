@@ -143,7 +143,7 @@ export interface IncidentPostmortem {
   fix: string;
 }
 
-export type IncidentAction = "mark-mitigated" | "resolve" | "share-postmortem" | "complete-task" | "reopen-task";
+export type IncidentAction = "mark-mitigated" | "resolve" | "share-postmortem" | "complete-task" | "reopen-task" | "show-all-affected";
 
 export type IncidentDestination = "overview" | "customers" | "invoices" | "subscriptions" | "agents" | "run" | "billing-ops";
 
@@ -194,7 +194,10 @@ export interface IncidentTimelineScreenProps {
   onDeny?: (proposalId: string) => void;
   /** An event or the proposal was opened in the Drawer. */
   onOpen?: (kind: IncidentOpenKind, id: string) => void;
-  /** mark-mitigated, resolve and share-postmortem from the header; complete-task and reopen-task with the task id. */
+  /**
+   * mark-mitigated, resolve and share-postmortem from the header; complete-task and reopen-task with the
+   * task id; show-all-affected from Show all under the Affected list (open the full list yourself).
+   */
   onAction?: (action: IncidentAction, id?: string) => void;
   /** Comment in the Notes tab. The screen adds it to the thread. */
   onComment?: (body: string) => void;

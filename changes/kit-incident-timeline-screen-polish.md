@@ -5,5 +5,6 @@
 
 ### Added
 
+- **IncidentTimelineScreen Show all affected.** When there are more affected customers than rows, Show all under the Affected list calls `onAction("show-all-affected")`.
 - **IncidentTimelineScreen `affectedTotals`.** `{ amount, byStatus }` for all affected customers, since `affected` holds only the largest rows. It adds the status counts line ("386 not sent · 0 retrying · 0 recovered · 0 declined"), each status group's "Largest N of M", and the amount in "378 more · $237,650".
 - **ActivityFeed `expanded` for variant="agent".** `{ id, content } | null`: steps open in place, one at a time, with the page owning the state. Left out, each step keeps its Open button; `null` turns Open into a chevron toggle (named Open plus the sentence, with `aria-expanded` and `aria-controls`) with none open; `{ id, content }` shows content under that step's copy.
