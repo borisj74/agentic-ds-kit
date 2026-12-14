@@ -49,7 +49,7 @@ export interface EvalCompareScreenProps {
   onViewChange?: (view: EvalView) => void;
   /** Run eval, the solid primary in the empty state. */
   onRunEval?: () => void;
-  /** Re-run in the block footer (outline). */
+  /** Re-run, outline, under the block (full width below --grid-breakpoint-sm); disabled while running. Hidden when omitted. */
   onRerun?: () => void;
   /** Accept as new expected in the case Drawer. The screen also marks the case reviewed. */
   onAcceptExpected?: (id: string) => void;

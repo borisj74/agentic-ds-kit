@@ -69,7 +69,7 @@
     "onRerun": {
       "type": "function",
       "required": false,
-      "note": "() => void. Re-run, outline, in the block footer."
+      "note": "() => void. Re-run, outline, under the block for the whole page (right-aligned; full width below --grid-breakpoint-sm), disabled while running. Hidden when omitted."
     },
     "onAcceptExpected": {
       "type": "function",

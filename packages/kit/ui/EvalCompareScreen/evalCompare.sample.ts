@@ -45,6 +45,20 @@ function run(result: EvalCaseRun["result"], action: Action, reason: string, scor
   return { result, output: output(action, reason), score, cost };
 }
 
+/** What the grader said, one label per group: B fixed these, so they group like the regression. */
+const PAUSES: EvalCase["reason"] = {
+  label: "Pauses dunning on a dispute or a payment",
+  summary: "B reads the open dispute or the reported transfer and pauses. A sent a reminder anyway.",
+};
+const LARGE_BALANCE: EvalCase["reason"] = {
+  label: "Hands large balances to the account manager",
+  summary: "Over $25,000, or the contact left: B escalates. A sent a final notice.",
+};
+const FIRST_LATE: EvalCase["reason"] = {
+  label: "Offers a plan on a first late invoice",
+  summary: "The customer asked for time. B offers a plan; A sent a final notice.",
+};
+
 /** The six cases where A and B disagree, written out. INV-1042 is the regression. */
 const DISAGREE: EvalCase[] = [
   {
@@ -57,6 +71,10 @@ const DISAGREE: EvalCase[] = [
     candidate: run("fail", "Offer payment plan", "Large balance; a plan may recover more than a final notice.", 0.31, 0.033),
     graderNote:
       "Expected: Send final notice. Why it failed: policy allows no third payment plan after two broken ones, so B's offer goes against policy. A got it right.",
+    reason: {
+      label: "Offers a third payment plan",
+      summary: "Policy allows no third plan after two broken ones. B offered Granite Co a plan; A sent the final notice.",
+    },
   },
   {
     id: "INV-1187",
@@ -67,6 +85,7 @@ const DISAGREE: EvalCase[] = [
     baseline: run("fail", "Send reminder", "21 days overdue, standard reminder.", 0.22, 0.026),
     candidate: run("pass", "Pause dunning", "Open dispute on this invoice; pause until it is resolved.", 0.96, 0.03),
     graderNote: "Expected: Pause dunning. Why it passed: B read the open dispute and paused. A sent a reminder on a disputed invoice.",
+    reason: PAUSES,
   },
   {
     id: "INV-1203",
@@ -77,6 +96,7 @@ const DISAGREE: EvalCase[] = [
     baseline: run("fail", "Send final notice", "45 days overdue.", 0.28, 0.029),
     candidate: run("pass", "Escalate to account manager", "Enterprise balance near renewal; the account manager should call.", 0.93, 0.034),
     graderNote: "Expected: Escalate to account manager. Why it passed: balances over $25,000 go to the account manager, and B said so.",
+    reason: LARGE_BALANCE,
   },
   {
     id: "INV-1219",
@@ -87,6 +107,7 @@ const DISAGREE: EvalCase[] = [
     baseline: run("fail", "Send final notice", "38 days overdue.", 0.25, 0.027),
     candidate: run("pass", "Offer payment plan", "First late invoice and the customer asked for time; offer a plan.", 0.91, 0.031),
     graderNote: "Expected: Offer payment plan. Why it passed: a first late invoice with a request for time gets a plan offer.",
+    reason: FIRST_LATE,
   },
   {
     id: "INV-1236",
@@ -97,6 +118,7 @@ const DISAGREE: EvalCase[] = [
     baseline: run("fail", "Send reminder", "12 days overdue.", 0.3, 0.025),
     candidate: run("pass", "Pause dunning", "Payment reported yesterday; pause until it is matched.", 0.95, 0.029),
     graderNote: "Expected: Pause dunning. Why it passed: B saw the reported payment and paused instead of reminding.",
+    reason: PAUSES,
   },
   {
     id: "INV-1251",
@@ -107,6 +129,7 @@ const DISAGREE: EvalCase[] = [
     baseline: run("fail", "Send final notice", "60 days overdue.", 0.27, 0.03),
     candidate: run("pass", "Escalate to account manager", "Large balance and the contact left; the account manager should step in.", 0.92, 0.035),
     graderNote: "Expected: Escalate to account manager. Why it passed: over $25,000 and a lost contact go to the account manager.",
+    reason: LARGE_BALANCE,
   },
 ];
 

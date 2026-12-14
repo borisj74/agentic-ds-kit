@@ -19,6 +19,7 @@ import { Toast } from "../Toast";
 import { AppNav, type AppNavGroup } from "../shared/appNav";
 import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
+import { AgentStatusMark } from "../shared/agentStatus";
 import { SAMPLE_EVAL_RUN, SAMPLE_EVAL_USER, SAMPLE_EVAL_WORKSPACE } from "./evalCompare.sample";
 import type { EvalCompareDestination, EvalCompareScreenProps } from "./EvalCompareScreen.types";
 import styles from "./EvalCompareScreen.module.css";
@@ -74,11 +75,11 @@ type Note = { key: number; title: string; description?: string; status: "success
 /**
  * Screen: decide whether a new agent version is better before it rolls out. The shared Northwind app
  * nav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the run, the dataset,
- * which version is live and how many cases disagree. Then the EvalSuite block: the comparison strip
- * (pass rate, cost per run, p50 latency, each Better or Worse against the baseline), Regressions /
- * Improvements / All with counts, regressions grouped by reason, and a case that opens in place with both replies.
- * Under it the decision: the kit ApprovalCard to promote the candidate, the
- * page's one solid primary, or a warning Alert while a regression waits for review. Renders its own
+ * which version is live and how many cases disagree. Then the decision first: the kit ApprovalCard to
+ * promote the candidate, the page's one solid primary, or a warning Alert while a regression waits for
+ * review. Under it the EvalSuite block: the comparison strip (pass rate, cost per run, p50 latency,
+ * each Better or Worse against the baseline), the views with counts, cases grouped by reason, and a
+ * case that opens in place with both replies. Re-run for the page sits under the block. Renders its own
  * `<main>`; running, loading, empty and error are built in.
  */
 export function EvalCompareScreen({
@@ -103,6 +104,7 @@ export function EvalCompareScreen({
   ref,
 }: EvalCompareScreenProps) {
   const narrow = useBelow("--grid-breakpoint-md", "64rem");
+  const phone = useBelow("--grid-breakpoint-sm", "40rem");
   const [navOpen, setNavOpen] = useState(false);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
   const [innerView, setInnerView] = useState<EvalView | null>(null);
@@ -198,9 +200,8 @@ export function EvalCompareScreen({
   );
 
   const header = (
-    <div className={cx("layout-header", styles.header)}>
+    <div className="layout-header">
       <PageHeader
-        className={styles.pageHeader}
         title={run.title}
         subtitle={subtitle}
         breadcrumbs={[{ label: "Agents", onClick: () => go("agents") }, { label: run.agent }]}
@@ -248,6 +249,12 @@ export function EvalCompareScreen({
   } else if (!running) {
     decisionPanel = (
       <ApprovalCard
+        eyebrow={
+          <>
+            <AgentStatusMark status="needs-you" />
+            <span>{run.agent}</span>
+          </>
+        }
         title={`Promote ${candidate.label} to live?`}
         description={`${candidate.label} replaces ${baseline.label} for every ${run.agent} run. You can switch back from this page.`}
         risk={regressed.length > 0 ? "medium" : "low"}
@@ -319,14 +326,12 @@ export function EvalCompareScreen({
   } else {
     const suite = (
       <EvalSuite
-        className={styles.suite}
         title={`${baseline.label} vs ${candidate.label} on ${run.dataset}`}
         baseline={baseline}
         candidate={candidate}
         cases={cases}
         view={view}
         onViewChange={setView}
-        onRerun={() => onRerun?.()}
         onAcceptExpected={(id) => review(id, "accepted")}
         onFlag={(id) => review(id, "flagged")}
         status={running ? "running" : "done"}
@@ -334,15 +339,22 @@ export function EvalCompareScreen({
         currency={currency}
       />
     );
-    // The case table needs the full width (its seven columns don't fit beside a rail at 1440), so the
-    // decision comes after the evidence at every width.
+    // Verdict first: the decision leads the page at every width and the full content width, then the
+    // evidence, then Re-run for the whole page under it.
     body = (
       <>
-        {suite}
         {decisionPanel ? (
           <aside className={styles.decision} aria-label="Decision">
             {decisionPanel}
           </aside>
+        ) : null}
+        {suite}
+        {onRerun ? (
+          <div className={styles.rerun}>
+            <Button appearance="outline" mode="neutral" iconStart="RotateCcw" block={phone} disabled={running} onClick={onRerun}>
+              Re-run
+            </Button>
+          </div>
         ) : null}
       </>
     );
