@@ -10,7 +10,8 @@
     "Short, airy lists inside a Card where rows read by spacing, like a billing schedule (rowDividers none)",
     "Screens where the header should sit flat with the rows, like a run's handoffs under its lanes (headerDivider none)",
     "Rows that read in groups, like a log by day, with a header row before each group (groupBy)",
-    "One row opens in place to show its detail under it, like an audit event's changes, with the opening control in the row (expanded)"
+    "One row opens in place to show its detail under it, like an audit event's changes, with the opening control in the row (expanded)",
+    "Marking each row with a problem its own words name, like a failed sign-in in a log (rowTone danger)"
   ],
   "doNotUseWhen": [
     "Search, filters, selection, or column settings — use DataTable",
@@ -122,7 +123,7 @@
     "rowTone": {
       "type": "function",
       "required": false,
-      "note": "(row, index) => \"default\" | \"highlight\". highlight draws the row as a rounded shape (radius.surfaceSm) tinted with status.infoSubtle and edged all round with status.infoBorder, so it reads with or without row dividers. Use it for the one row the person should look at first, like the next charge. Without it, every row is default."
+      "note": "(row, index) => \"default\" | \"highlight\" | \"danger\". highlight draws the row as a rounded shape (radius.surfaceSm) tinted with status.infoSubtle and edged all round with status.infoBorder, so it reads with or without row dividers. Use it for the one row the person should look at first, like the next charge. Without it, every row is default. danger tints the row flat with status.dangerSubtle mixed half and half with surface.card (row lines stay, muted text keeps AA contrast in light and dark) for each row with a problem its own words already name, like a failed sign-in; the words say it, the tint only helps scanning."
     },
     "rowDividers": {
       "type": "enum",
@@ -183,7 +184,9 @@
     "radius.surfaceSm",
     "space.3",
     "font.mono",
-    "controlHeight.sm"
+    "controlHeight.sm",
+    "status.dangerSubtle",
+    "surface.card"
   ],
   "a11y": {
     "element": "table",
@@ -200,7 +203,8 @@
       "rowTone highlight is visual only: the row's own text says why it stands out (not colour alone). It adds no ARIA state and is not selection",
       "rowDividers is visual only: rows stay native tr in tbody and the header keeps its line, so the table reads the same to screen readers",
       "groupBy header rows are a th with scope=colgroup spanning every column; meta follows the label after a visually hidden comma",
-      "expanded content is a native row right after the row it belongs to; the opening control in that row carries aria-expanded and aria-controls (the caller's), so the open row is announced"
+      "expanded content is a native row right after the row it belongs to; the opening control in that row carries aria-expanded and aria-controls (the caller's), so the open row is announced",
+      "rowTone danger is visual only, like highlight: the row's own words say the problem (a Badge like Sign-in failed), and it adds no ARIA state"
     ]
   },
   "doNot": [
@@ -223,7 +227,8 @@
     "Do not use headerDivider to hide row dividers — use rowDividers for that",
     "Do not mark every column compact to squeeze a wide table into a small space — compact is for short values; long text keeps its minimum and the wrapper scrolls",
     "Do not build group header rows from a row with empty cells or a className — use groupBy",
-    "Do not open more than one row with expanded, or tie it to selection; the row's own control opens and closes it"
+    "Do not open more than one row with expanded, or tie it to selection; the row's own control opens and closes it",
+    "Do not use rowTone danger as the only sign of a problem, or for a row whose words don't name one"
   ],
   "snippet": "<Table caption=\"A list of your recent invoices.\" columns={[{ key: 'invoice', header: 'Invoice', emphasis: true, sortable: true }, { key: 'status', header: 'Status' }, { key: 'method', header: 'Method' }, { key: 'amount', header: 'Amount', numeric: true, align: 'end', sortable: true }]} rows={[{ invoice: 'INV001', status: 'Paid', method: 'Credit Card', amount: '$250.00' }]} footer={{ label: 'Total', value: '$2,500.00' }} emptyLabel=\"No results.\" />",
   "contains": [

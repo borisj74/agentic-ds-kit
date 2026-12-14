@@ -212,7 +212,9 @@ export function Table({
       if (group) groupId = group.id;
       const href = rowHref?.(row, index);
       const actions = hasActions ? rowActions(row, index) : [];
-      const highlight = rowTone?.(row, index) === "highlight";
+      const tone = rowTone?.(row, index);
+      const highlight = tone === "highlight";
+      const danger = tone === "danger";
       const open = expanded !== undefined && row.id === expanded.id;
       return (
         <Fragment key={index}>
@@ -230,8 +232,8 @@ export function Table({
             </tr>
           ) : null}
           <tr
-            className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight, open && styles.open)}
-            data-row-tone={highlight ? "highlight" : undefined}
+            className={classNames(styles.tr, href !== undefined && styles.linked, highlight && styles.highlight, danger && styles.danger, open && styles.open)}
+            data-row-tone={highlight || danger ? tone : undefined}
           >
             {columns.map((column, columnIndex) => {
               const content = cellValue(row[column.key]);

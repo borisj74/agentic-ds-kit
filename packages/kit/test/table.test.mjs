@@ -155,6 +155,14 @@ describe("Table markup", () => {
     assert.ok(!/aria-(selected|current)/.test(html));
   });
 
+  test("rowTone danger marks each row it names, with no ARIA state", () => {
+    const html = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowTone: (row) => (row.status === "Overdue" || row.status === "Failed" ? "danger" : "default") }));
+    const rows = [...html.matchAll(/<tr[^>]*>/g)].map((m) => m[0]).slice(1);
+    assert.equal(rows.filter((tr) => tr.includes('data-row-tone="danger"')).length, 2);
+    assert.ok(!html.includes('data-row-tone="highlight"'));
+    assert.ok(!/aria-(selected|current|invalid)/.test(html));
+  });
+
   test("groupBy puts one full-width colgroup header before each group, with meta after a hidden comma", () => {
     const groupBy = (row) => (row.customer === "Initech" ? { id: "b", label: "Yesterday" } : { id: "a", label: "Today", meta: "2 invoices" });
     const html = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowActions: () => [], groupBy }));

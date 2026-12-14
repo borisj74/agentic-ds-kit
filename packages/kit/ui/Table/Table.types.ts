@@ -8,8 +8,11 @@ export type TableState = "loading" | "empty" | "error";
 export type TableSortValue = SortValue;
 export type TableRow = Record<string, string | number | ReactNode>;
 export type TableRowAction = CellAction;
-/** highlight tints one row a person should look at first; default is every other row. */
-export type TableRowTone = "default" | "highlight";
+/**
+ * highlight tints one row a person should look at first; danger tints each row with a problem its own
+ * words already name, like a failed sign-in; default is every other row.
+ */
+export type TableRowTone = "default" | "highlight" | "danger";
 /** none: rows read by spacing, for short lists inside a Card. */
 export type TableRowDividers = "default" | "none";
 /** none: no line under the header row, so the header sits flat with the rows. Row lines are rowDividers. */
@@ -73,7 +76,10 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
   stack?: boolean;
   /** Each row links here from its first cell. With stack, the whole stacked row is the link target. */
   rowHref?: (row: TableRow, index: number) => string;
-  /** highlight tints the row (status info subtle) and edges it (status info border). Say why in the row's own text. */
+  /**
+   * highlight tints the row (status info subtle) and edges it (status info border). danger tints it
+   * (status danger subtle). Say why in the row's own text.
+   */
   rowTone?: (row: TableRow, index: number) => TableRowTone;
   /** none drops the lines between body rows (header and footer lines stay) and rounds the hover tint. */
   rowDividers?: TableRowDividers;
