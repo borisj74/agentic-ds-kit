@@ -32,6 +32,15 @@ export interface TableColumn {
   sortValue?: (row: TableRow) => TableSortValue;
 }
 
+/** A body group: rows with the same id sit under one full-width header row. */
+export interface TableGroup {
+  id: string;
+  /** The header's words, like "Today · Thursday 20 November". */
+  label: string;
+  /** Short text at the header's end, like "11 events". */
+  meta?: string;
+}
+
 export interface TableFooter {
   label: string;
   value: string | number;
@@ -70,5 +79,10 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
   rowDividers?: TableRowDividers;
   /** none drops the line under the header row; body row lines stay (rowDividers controls those). */
   headerDivider?: TableHeaderDivider;
+  /**
+   * (row, index) => { id, label, meta? }. A full-width header row goes in before a row whose group id
+   * differs from the row above it, so rows read in groups like days. Rows keep their order.
+   */
+  groupBy?: (row: TableRow, index: number) => TableGroup;
   ref?: Ref<HTMLDivElement>;
 }

@@ -138,6 +138,29 @@
   border-bottom-color: transparent;
 }
 
+/* groupBy: a full-width header row before each group, on a quiet band, its meta at the end. */
+.groupHeader {
+  height: var(--control-height-sm);
+  padding-block: 0;
+  padding-inline: var(--table-inset);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+  background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+  color: var(--text-primary);
+  font-family: var(--type-family-body);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.groupMeta {
+  float: inline-end;
+  margin-inline-start: var(--space-4);
+  font-family: var(--font-mono);
+  font-weight: var(--type-weight-body);
+  color: var(--text-muted);
+}
+
 .tfoot {
   background-color: color-mix(in srgb, var(--surface-muted) 50%, transparent);
   font-weight: var(--type-weight-label);

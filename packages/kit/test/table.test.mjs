@@ -155,6 +155,17 @@ describe("Table markup", () => {
     assert.ok(!/aria-(selected|current)/.test(html));
   });
 
+  test("groupBy puts one full-width colgroup header before each group, with meta after a hidden comma", () => {
+    const groupBy = (row) => (row.customer === "Initech" ? { id: "b", label: "Yesterday" } : { id: "a", label: "Today", meta: "2 invoices" });
+    const html = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowActions: () => [], groupBy }));
+    const heads = [...html.matchAll(/<th scope="colgroup" colSpan="4"[^>]*>(.*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    assert.deepEqual(heads, ["Today, 2 invoices", "Yesterday"]);
+    assert.ok(html.indexOf(">Today<") < html.indexOf(">Northwind Traders<"));
+    assert.ok(html.indexOf(">Hooli<") < html.indexOf(">Yesterday<") && html.indexOf(">Yesterday<") < html.indexOf(">Initech<"));
+    const plain = render(h(kit.Table, { columns: COLUMNS, rows: ROWS }));
+    assert.ok(!plain.includes("colgroup"), "no groupBy, no header rows");
+  });
+
   test("rowDividers none adds one class on the region and keeps the table markup the same", () => {
     const base = render(h(kit.Table, { columns: COLUMNS, rows: ROWS }));
     const none = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowDividers: "none" }));
