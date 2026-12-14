@@ -33,12 +33,12 @@
   min-width: 0;
 }
 
-.export {
+.exportSlot {
   flex: 0 0 auto;
 }
 
-.range {
-  flex: 0 1 calc(var(--space-16) * 5);
+.rangeSlot {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -51,57 +51,46 @@
   min-width: 0;
 }
 
-.kind {
+/* The kind control keeps its size; search takes the rest of the row; each Select is as wide as its words. */
+.kindSlot {
   flex: 0 0 auto;
   max-width: 100%;
 }
 
-.search {
-  display: flex;
-  flex: 1 1 calc(var(--space-16) * 3);
+.searchSlot {
+  flex: 1 1 0;
   min-width: 0;
 }
 
-.search > :first-child {
-  flex: 1 1 auto;
+.selectSlot {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
-.select {
-  flex: 0 0 calc(var(--space-16) * 2 + var(--space-12));
-  min-width: 0;
-}
-
-/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row, the Selects
-   share the rows under it. */
+/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row, two Selects
+   per row under it and the third across the full width. */
 @media (width < 40rem) {
-  .search {
+  .searchSlot {
     flex-basis: 100%;
   }
 
-  .select {
-    flex: 1 1 calc(var(--space-16) * 2);
+  .selectSlot {
+    flex: 1 1 40%;
   }
 }
 
-/* Table cells take --layout-metrics-min (12rem) as their least width; narrower here so six columns
-   fit beside the nav. Cells still grow to fit. */
-.table {
-  --layout-metrics-min: calc(var(--space-12) + var(--space-2));
+.tableSlot,
+.changesSlot {
   min-width: 0;
 }
 
-/* Time: the ghost Button sits flush with the column edge; the <time> title gives the exact time. */
+/* Time: the <time> title gives the exact time. */
 .time {
   display: inline-flex;
   white-space: nowrap;
 }
 
-.timeButton {
-  margin-inline-start: calc(var(--space-inset-sm) * -1);
-}
-
-/* Actor: Avatar or icon, then the name over Person, Agent (on behalf of …) or System. */
+/* Actor: Avatar or icon, then the name, with on behalf of … under an agent or System under Northwind. */
 .actor {
   display: flex;
   align-items: center;
@@ -141,30 +130,19 @@
   line-height: var(--type-line-body-xs);
 }
 
-.resource {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding-block: var(--space-inset-xs);
-  min-width: 0;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.resourceButton {
-  margin-inline-start: calc(var(--space-inset-sm) * -1);
-}
-
-.resource > .subtle {
-  padding-inline-start: var(--space-5);
-}
-
-/* Details: one line, cut with an ellipsis; the drawer title has the whole line. */
+/* Details: the whole sentence, never cut. */
 .details {
   display: block;
-  overflow: hidden;
-  max-width: calc(var(--space-16) * 5);
   color: var(--text-secondary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .source {
@@ -194,10 +172,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-gap-sm) var(--space-gap-md);
-}
-
-/* What changed: three short columns that fit the drawer without scrolling sideways. */
-.changes {
-  --layout-metrics-min: calc(var(--space-16) + var(--space-4));
-  min-width: 0;
 }

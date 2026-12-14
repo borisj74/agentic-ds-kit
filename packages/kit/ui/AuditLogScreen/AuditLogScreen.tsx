@@ -103,14 +103,17 @@ const NAV: AppNavGroup[] = [
   ] },
 ];
 
-/** Action in words with a tone and an icon: never colour alone. */
+/**
+ * Action in words with a tone and an icon: never colour alone. Routine actions stay neutral, so only
+ * Deleted, Sign-in failed (danger) and Permission changed (warning) stand out.
+ */
 const ACTION: Record<AuditLogActionType, { label: string; tone: BadgeTone; icon: KitIcon }> = {
-  created: { label: "Created", tone: "success", icon: Plus },
-  updated: { label: "Updated", tone: "info", icon: Pencil },
+  created: { label: "Created", tone: "neutral", icon: Plus },
+  updated: { label: "Updated", tone: "neutral", icon: Pencil },
   deleted: { label: "Deleted", tone: "danger", icon: Trash2 },
-  approved: { label: "Approved", tone: "success", icon: CircleCheck },
+  approved: { label: "Approved", tone: "neutral", icon: CircleCheck },
   denied: { label: "Denied", tone: "neutral", icon: Ban },
-  ran: { label: "Ran", tone: "primary", icon: Play },
+  ran: { label: "Ran", tone: "neutral", icon: Play },
   "signed-in": { label: "Signed in", tone: "neutral", icon: LogIn },
   "permission-changed": { label: "Permission changed", tone: "warning", icon: KeyRound },
 };
@@ -150,6 +153,24 @@ const exactFormat = new Intl.DateTimeFormat("en-US", {
 function exact(at: string): string {
   const date = new Date(at);
   return Number.isNaN(date.getTime()) ? at : `${exactFormat.format(date)} UTC`;
+}
+
+/* The day an event falls on in UTC, like "Thursday 20 November", when the event has no day label. */
+const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+function dayOf(event: AuditLogEvent): string {
+  const date = new Date(event.at);
+  return Number.isNaN(date.getTime()) ? event.at.slice(0, 10) : dayFormat.format(date);
+}
+
+/** Events in their order, one group per day, with the count in words. */
+function byDay(events: AuditLogEvent[]): { id: string; label: string; count: number }[] {
+  const days = new Map<string, number>();
+  for (const event of events) {
+    const day = dayOf(event);
+    days.set(day, (days.get(day) ?? 0) + 1);
+  }
+  return [...days].map(([day, count]) => ({ id: day, label: day, count }));
 }
 
 function plural(count: number, word: string) {
@@ -196,13 +217,13 @@ function ActionBadge({ event }: { event: AuditLogEvent }) {
 }
 
 /**
- * The Time column: a ghost Button that opens the drawer, inside a <time> with the exact time as its
- * title. `label` names the row for Table (row menu: Actions for …).
+ * The Time column: a ghost Button with the clock label that opens the event, inside a <time> with the
+ * exact time as its title. Button takes text only and owns its font, so the label stays in the sans face. `label` names the row for Table (row menu: Actions for …).
  */
 function TimeCell({ event, onOpen }: { event: AuditLogEvent; label: string; onOpen: () => void }) {
   return (
     <time dateTime={event.at} title={exact(event.at)} className={styles.time}>
-      <Button appearance="ghost" mode="neutral" size="sm" onClick={onOpen} className={styles.timeButton}>
+      <Button appearance="ghost" mode="neutral" size="sm" onClick={onOpen}>
         {event.when ?? exact(event.at)}
       </Button>
     </time>
@@ -222,31 +243,30 @@ function ActorCell({ actor }: { actor: AuditLogActor }) {
       )}
       <span className={styles.actorText}>
         <span className={styles.actorName}>{actor.name}</span>
-        <span className={styles.subtle}>
-          {actor.kind === "agent"
-            ? actor.onBehalfOf
-              ? `Agent, on behalf of ${actor.onBehalfOf.name}`
-              : "Agent"
-            : actor.kind === "system"
-              ? "System"
-              : "Person"}
-        </span>
+        {actor.kind === "agent" && actor.onBehalfOf ? (
+          <span className={styles.subtle}>Agent, on behalf of {actor.onBehalfOf.name}</span>
+        ) : actor.kind === "system" ? (
+          <span className={styles.subtle}>System</span>
+        ) : null}
       </span>
     </span>
   );
 }
 
-/** The resource: a link-style Button that calls onNavigate, with its type in words under it. */
+/** The resource: a link-style Button with the type's icon that calls onNavigate. No resource reads —. */
 function ResourceCell({ resource, onOpen }: { resource?: AuditLogResource; onOpen: () => void }) {
-  if (!resource) return <span className={styles.subtle}>None</span>;
-  const view = RESOURCE[resource.type];
+  if (!resource) {
+    return (
+      <span className={styles.subtle}>
+        <span aria-hidden="true">—</span>
+        <span className={styles.srOnly}>No resource</span>
+      </span>
+    );
+  }
   return (
-    <span className={styles.resource}>
-      <Button appearance="ghost" mode="neutral" size="sm" iconStart={view.icon} onClick={onOpen} className={styles.resourceButton}>
-        {resource.label}
-      </Button>
-      <span className={styles.subtle}>{view.label}</span>
-    </span>
+    <Button appearance="ghost" mode="neutral" size="sm" iconStart={RESOURCE[resource.type].icon} onClick={onOpen}>
+      {resource.label}
+    </Button>
   );
 }
 
@@ -437,7 +457,7 @@ export function AuditLogScreen({
       ) : null}
       {/* The range and Export CSV share one row: the range gives up width first, so Export never wraps under it. */}
       <div className={styles.tools}>
-        <div className={styles.range}>
+        <div className={styles.rangeSlot}>
           <DateRangePicker
             id={`${uid}-range`}
             size="sm"
@@ -448,9 +468,11 @@ export function AuditLogScreen({
           />
         </div>
         {noEvents && !loading ? null : (
-          <Button appearance="outline" mode="neutral" size="sm" iconStart={Download} onClick={() => onExport?.()} disabled={loading} className={styles.export}>
-            Export CSV
-          </Button>
+          <div className={styles.exportSlot}>
+            <Button appearance="outline" mode="neutral" size="sm" iconStart={Download} onClick={() => onExport?.()} disabled={loading}>
+              Export CSV
+            </Button>
+          </div>
         )}
       </div>
     </>
@@ -468,19 +490,20 @@ export function AuditLogScreen({
 
   const filterBar = (
     <div className={styles.filters} role="search" aria-label="Filter events">
-      <SegmentedControl
-        size="sm"
-        ariaLabel="Show"
-        className={styles.kind}
-        value={filters.actorKind}
-        onChange={(value) => changeFilters({ actorKind: value as AuditLogActorFilter })}
-        disabled={loading}
-        items={(Object.keys(KIND_LABEL) as AuditLogActorFilter[]).map((value) => ({
-          value,
-          label: loading ? KIND_LABEL[value] : `${KIND_LABEL[value]} ${counts[value]}`,
-        }))}
-      />
-      <div className={styles.search}>
+      <div className={styles.kindSlot}>
+        <SegmentedControl
+          size="sm"
+          ariaLabel="Show"
+          value={filters.actorKind}
+          onChange={(value) => changeFilters({ actorKind: value as AuditLogActorFilter })}
+          disabled={loading}
+          items={(Object.keys(KIND_LABEL) as AuditLogActorFilter[]).map((value) => ({
+            value,
+            label: loading ? KIND_LABEL[value] : `${KIND_LABEL[value]} ${counts[value]}`,
+          }))}
+        />
+      </div>
+      <div className={styles.searchSlot}>
         <Input
           ref={searchRef}
           id={`${uid}-search`}
@@ -495,42 +518,45 @@ export function AuditLogScreen({
           disabled={loading}
         />
       </div>
-      <Select
-        size="sm"
-        id={`${uid}-actor`}
-        ariaLabel="Actor"
-        className={styles.select}
-        value={filters.actorId}
-        onChange={(value) => changeFilters({ actorId: value as string })}
-        disabled={loading}
-        options={actorOptions}
-      />
-      <Select
-        size="sm"
-        id={`${uid}-action`}
-        ariaLabel="Action type"
-        className={styles.select}
-        value={filters.action}
-        onChange={(value) => changeFilters({ action: value as AuditLogFilters["action"] })}
-        disabled={loading}
-        options={[
-          { value: ALL, label: "All actions" },
-          ...(Object.keys(ACTION) as AuditLogActionType[]).map((value) => ({ value, label: ACTION[value].label })),
-        ]}
-      />
-      <Select
-        size="sm"
-        id={`${uid}-resource`}
-        ariaLabel="Resource"
-        className={styles.select}
-        value={filters.resource}
-        onChange={(value) => changeFilters({ resource: value as AuditLogFilters["resource"] })}
-        disabled={loading}
-        options={[
-          { value: ALL, label: "All resources" },
-          ...(Object.keys(RESOURCE) as AuditLogResourceType[]).map((value) => ({ value, label: RESOURCE[value].label })),
-        ]}
-      />
+      <div className={styles.selectSlot}>
+        <Select
+          size="sm"
+          id={`${uid}-actor`}
+          ariaLabel="Actor"
+          value={filters.actorId}
+          onChange={(value) => changeFilters({ actorId: value as string })}
+          disabled={loading}
+          options={actorOptions}
+        />
+      </div>
+      <div className={styles.selectSlot}>
+        <Select
+          size="sm"
+          id={`${uid}-action`}
+          ariaLabel="Action type"
+          value={filters.action}
+          onChange={(value) => changeFilters({ action: value as AuditLogFilters["action"] })}
+          disabled={loading}
+          options={[
+            { value: ALL, label: "All actions" },
+            ...(Object.keys(ACTION) as AuditLogActionType[]).map((value) => ({ value, label: ACTION[value].label })),
+          ]}
+        />
+      </div>
+      <div className={styles.selectSlot}>
+        <Select
+          size="sm"
+          id={`${uid}-resource`}
+          ariaLabel="Resource"
+          value={filters.resource}
+          onChange={(value) => changeFilters({ resource: value as AuditLogFilters["resource"] })}
+          disabled={loading}
+          options={[
+            { value: ALL, label: "All resources" },
+            ...(Object.keys(RESOURCE) as AuditLogResourceType[]).map((value) => ({ value, label: RESOURCE[value].label })),
+          ]}
+        />
+      </div>
     </div>
   );
 
@@ -538,12 +564,12 @@ export function AuditLogScreen({
 
   /* Below --grid-breakpoint-lg IP / source moves to the drawer; below --grid-breakpoint-md Details does too. */
   const columns: TableColumn[] = [
-    { key: "time", header: "Time", sortable: true, sortValue: (row) => row.__at as number },
+    { key: "time", header: "Time", compact: true, sortable: true, sortValue: (row) => row.__at as number },
     { key: "actor", header: "Actor" },
-    { key: "action", header: "Action" },
+    { key: "action", header: "Action", compact: true },
     { key: "resource", header: "Resource" },
     ...(narrow ? [] : [{ key: "details", header: "Details" }]),
-    ...(compact ? [] : [{ key: "source", header: "IP / source" }]),
+    ...(compact ? [] : [{ key: "source", header: "IP / source", compact: true }]),
   ];
 
   const rows: TableRow[] = visible.map((event) => ({
@@ -568,11 +594,14 @@ export function AuditLogScreen({
     return menu(event).map((item) => ({ label: item.label, icon: item.icon, onClick: () => act(event, item.id) }));
   };
 
+  const days = byDay(visible);
+
   const cardItems: ListViewItem[] = visible.map((event) => {
     const view = actionView(event);
     const by = event.actor.kind === "agent" && event.actor.onBehalfOf ? ` for ${event.actor.onBehalfOf.name}` : "";
     return {
       id: event.id,
+      group: dayOf(event),
       primary: event.summary,
       secondary: `${event.actor.name}${by}${event.resource && event.resource.label !== event.actor.name ? ` · ${event.resource.label}` : ""}`,
       ...(event.actor.kind === "person"
@@ -599,7 +628,9 @@ export function AuditLogScreen({
     list = cards ? (
       <Skeleton layout="list" lines={6} label="Loading events" />
     ) : (
-      <Table className={styles.table} columns={columns} rows={[]} state="loading" caption="Audit log" />
+      <div className={styles.tableSlot}>
+        <Table columns={columns} rows={[]} state="loading" caption="Audit log" />
+      </div>
     );
   } else if (visible.length === 0) {
     list = (
@@ -621,6 +652,7 @@ export function AuditLogScreen({
       <ListView
         label={caption}
         items={cardItems}
+        groups={days.map((day) => ({ id: day.id, label: day.label, total: plural(day.count, "event") }))}
         size="lg"
         interaction="drill"
         onOpen={(id) => select(id)}
@@ -631,7 +663,11 @@ export function AuditLogScreen({
       />
     );
   } else {
-    list = <Table className={styles.table} columns={columns} rows={rows} rowActions={rowActions} caption={caption} />;
+    list = (
+      <div className={styles.tableSlot}>
+        <Table columns={columns} rows={rows} rowActions={rowActions} caption={caption} />
+      </div>
+    );
   }
 
   const more =
@@ -656,21 +692,23 @@ export function AuditLogScreen({
       </div>
       {selected.changes?.length ? (
         <Section title="What changed" headingLevel={3} size="sm">
-          <Table
-            size="sm"
-            className={styles.changes}
-            caption={`${plural(selected.changes.length, "field")} changed. Before is the old value, After the new one.`}
-            columns={[
-              { key: "field", header: "Field" },
-              { key: "before", header: "Before" },
-              { key: "after", header: "After" },
-            ]}
-            rows={selected.changes.map((change) => ({
-              field: change.field,
-              before: change.before ?? <span className={styles.subtle}>Not set</span>,
-              after: change.after ?? <span className={styles.subtle}>Removed</span>,
-            }))}
-          />
+          <div className={styles.changesSlot}>
+            {/* Three short values: every column fits its content, so the table fits a phone. */}
+            <Table
+              size="sm"
+              caption={`${plural(selected.changes.length, "field")} changed. Before is the old value, After the new one.`}
+              columns={[
+                { key: "field", header: "Field", compact: true },
+                { key: "before", header: "Before", compact: true },
+                { key: "after", header: "After", compact: true },
+              ]}
+              rows={selected.changes.map((change) => ({
+                field: change.field,
+                before: change.before ?? <span className={styles.subtle}>Not set</span>,
+                after: change.after ?? <span className={styles.subtle}>Removed</span>,
+              }))}
+            />
+          </div>
         </Section>
       ) : null}
       <Section title="Request" headingLevel={3} size="sm">
@@ -769,7 +807,7 @@ export function AuditLogScreen({
           aria-busy={loading || undefined}
         >
           <div className="layout-header">
-            <PageHeader title="Audit log" subtitle={`Every action by people and agents in ${workspace.name}`} actions={headerActions} />
+            <PageHeader title="Audit log" subtitle={`Every action by people and agents in ${workspace.name} · ${plural(events.length, "event")}`} actions={headerActions} />
           </div>
           <div className={cx("layout-content", styles.body)}>{body}</div>
         </main>

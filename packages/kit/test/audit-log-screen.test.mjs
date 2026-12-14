@@ -38,7 +38,7 @@ describe("AuditLogScreen", () => {
     const out = render();
     assert.match(out, /<main[^>]*aria-label="Audit log"/);
     assert.match(out, /<h1[^>]*>Audit log<\/h1>/);
-    assert.ok(out.includes("Every action by people and agents in Northwind"));
+    assert.ok(out.includes("Every action by people and agents in Northwind · 20 events"));
     assert.ok(out.includes('aria-label="App"'));
     assert.ok(out.includes(">Preferences<"));
   });
@@ -65,8 +65,17 @@ describe("AuditLogScreen", () => {
       assert.ok(out.includes(`>${word}<`), word);
     }
     assert.ok(out.includes("Agent, on behalf of Priya Shah"));
-    assert.ok(out.includes("Actions for Dana Whit, Approved, 8 min ago"));
+    assert.ok(out.includes("Actions for Dana Whit, Approved, 14:52"));
+    assert.ok(out.includes(">14:52<"), "the clock label shows as given");
     for (const header of ["Time", "Actor", "Action", "Resource", "Details", "IP / source"]) assert.ok(out.includes(`>${header}<`), header);
+  });
+
+  test("actor and resource cells: name only, no type lines, — for no resource", () => {
+    const out = render();
+    assert.ok(!out.includes(">Person<"));
+    assert.ok(!out.includes(">Agent<"));
+    for (const type of ["Customer", "Invoice", "Plan", "Setting"]) assert.ok(!out.includes(`>${type}<`), type);
+    assert.ok(out.includes(">—<") && out.includes(">No resource<"));
   });
 
   test("Load more only with hasMore and onLoadMore", () => {
