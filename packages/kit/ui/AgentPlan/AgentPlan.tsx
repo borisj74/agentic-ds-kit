@@ -60,6 +60,11 @@ function rowState(status: AgentPlanStatus, index: number, currentIndex: number):
   return "numbered";
 }
 
+/** "1 needs approval", "2 need approval". */
+function approvalWord(count: number): string {
+  return `${count} ${count === 1 ? "needs" : "need"} approval`;
+}
+
 function defaultSummary(status: AgentPlanStatus, steps: AgentPlanStep[], currentIndex: number): string {
   if (status === "drafting") return "reading the task";
   const total = plural(steps.length, "step");
@@ -71,7 +76,7 @@ function defaultSummary(status: AgentPlanStatus, steps: AgentPlanStep[], current
     return `${total} · ${done} done · ${tail}`;
   }
   const approvals = steps.filter((step) => step.needsApproval).length;
-  return approvals ? `${total} · ${approvals} need approval` : total;
+  return approvals ? `${total} · ${approvalWord(approvals)}` : total;
 }
 
 /** One status set across the run components: Queued, Running, Needs you, Done, Failed. */
@@ -275,7 +280,7 @@ export function AgentPlan({
           jumpToStep(steps[firstApproval].id, firstApproval);
         }}
       >
-        {approvalCount} need approval
+        {approvalWord(approvalCount)}
       </a>
     </>
   ) : (
@@ -452,6 +457,8 @@ export function AgentPlan({
             }
             const state = rowState(status, index, currentIndex);
             const waiting = state === "current" && step.needsApproval;
+            const showsApproval = Boolean(step.needsApproval) && state !== "done" && !hasLanes;
+            const riskInDetail = showsApproval && step.risk ? RISK_BADGE[step.risk].label : undefined;
             const word = stepWord(state, step.needsApproval);
             const calls = step.calls ?? [];
             const took = elapsed(step.id);
@@ -525,13 +532,14 @@ export function AgentPlan({
                 <div className={styles.stepBody}>
                   <div className={styles.stepRow}>
                     <span className={styles.label}>{step.label}</span>
-                    {/* With lanes the lane carries the step; only High risk keeps its Badge. */}
-                    {step.risk && (!hasLanes || step.risk === "high") ? (
+                    {/* With lanes the lane carries the step; only High risk keeps its Badge. Without lanes, a
+                        step that shows the Approval Badge says its risk in words on the detail line instead. */}
+                    {step.risk && (hasLanes ? step.risk === "high" : !showsApproval) ? (
                       <Badge tone={RISK_BADGE[step.risk].tone} size="sm" className={styles.approval}>
                         {RISK_BADGE[step.risk].label}
                       </Badge>
                     ) : null}
-                    {step.needsApproval && state !== "done" && !hasLanes ? (
+                    {showsApproval ? (
                       <Badge tone="warning" size="sm" className={styles.approval}>
                         Approval
                       </Badge>
@@ -554,11 +562,13 @@ export function AgentPlan({
                     ) : null}
                     {canEdit && !hasLanes ? rowActions : null}
                   </div>
-                  {step.tool || step.target ? (
+                  {step.tool || step.target || riskInDetail ? (
                     <p className={styles.detail}>
                       {step.tool ? <span className={styles.tool}>{step.tool}</span> : null}
                       {step.tool && step.target ? <span aria-hidden="true">·</span> : null}
                       {step.target ? <span>{step.target}</span> : null}
+                      {riskInDetail && (step.tool || step.target) ? <span aria-hidden="true">·</span> : null}
+                      {riskInDetail ? <span>{riskInDetail}</span> : null}
                     </p>
                   ) : null}
                   {step.why ? <p className={styles.why}>{step.why}</p> : null}

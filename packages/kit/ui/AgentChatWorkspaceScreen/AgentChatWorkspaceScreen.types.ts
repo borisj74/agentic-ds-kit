@@ -53,7 +53,7 @@ export interface AgentChatWorkspaceApproval {
   resolvedAt?: string;
 }
 
-/** One invoice in the Invoices tab. */
+/** One invoice in the case file: the oldest overdue ones list by number, the rest sum into one row. */
 export interface AgentChatWorkspaceInvoice {
   id: string;
   /** Like "INV-2041". */
@@ -67,13 +67,33 @@ export interface AgentChatWorkspaceInvoice {
   daysOverdue?: number;
 }
 
-/** What the right panel shows about the open chat. */
+/** One month in the payment history strip. */
+export type AgentChatWorkspacePaymentMonth = "paid" | "late" | "upcoming";
+
+/** The customer's year of payments, in the case file's story box. */
+export interface AgentChatWorkspacePaymentHistory {
+  /** The story in one line, like "Paid on time until August". The box's title. */
+  summary: string;
+  /** One line under the strip, like "Last payment Aug 28 · no open disputes". */
+  note?: string;
+  /** Exactly 12, January first. Each cell says its month and status to screen readers. */
+  months: AgentChatWorkspacePaymentMonth[];
+}
+
+/** The right panel: the customer's case file. */
 export interface AgentChatWorkspaceContext {
   /** The customer, like "Acme Logistics". The panel heading. */
   name: string;
-  /** Customer tab rows, like { label: "Balance due", value: "$48,210.00" }. */
+  /** Fact rows at the foot of the Case tab, like { label: "AP contact", value: "ap@acmelogistics.example" }. */
   customer: { label: string; value: string }[];
+  /** Overdue ones show in the Case tab: count, oldest, the oldest three, then one row for the rest. */
   invoices: AgentChatWorkspaceInvoice[];
+  /** The lead figure, shown as given, like "$48,210.00". Left out, the Case tab has no lead figure. */
+  balance?: string;
+  /** The "N more" row's amount, shown as given, like "$31,710.00". Left out, the row shows no amount. */
+  restAmount?: string;
+  /** The story box with its 12-month strip. Left out, no story box. */
+  paymentHistory?: AgentChatWorkspacePaymentHistory;
   /** Run log tab. Left out, the log follows the plan's steps. */
   runLog?: AgentTrailStep[];
 }
@@ -92,7 +112,8 @@ export type AgentChatWorkspaceUser = SettingsPreferencesUser;
 
 export type AgentChatWorkspaceDestination = "overview" | "chats" | "agents" | "runs" | "workflows" | "customers" | "invoices";
 
-export type AgentChatWorkspaceContextTab = "customer" | "invoices" | "run-log";
+/** customer is the Case tab. Breaking: the Invoices tab is gone; the case file lists the oldest invoices. */
+export type AgentChatWorkspaceContextTab = "customer" | "run-log";
 
 /** The page states in the contract (states.page), the stills the docs preview switches between. */
 export type AgentChatWorkspacePageState = "default" | "loading" | "empty" | "thinking" | "awaiting-approval" | "approved" | "error";
@@ -112,7 +133,7 @@ export interface AgentChatWorkspaceScreenProps {
   approval?: AgentChatWorkspaceApproval;
   /** The right panel. Sample Acme Logistics context when omitted. */
   context?: AgentChatWorkspaceContext;
-  /** Open context tab. Left out, the screen keeps it, starting on Customer. */
+  /** Open case file tab. Left out, the screen keeps it, starting on Case. */
   contextTab?: AgentChatWorkspaceContextTab;
   /** (tab) => void */
   onContextTabChange?: (tab: AgentChatWorkspaceContextTab) => void;

@@ -38,7 +38,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset; with lanes only High risk shows. why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
+      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset; with lanes only High risk shows; without lanes, a step that shows the Approval Badge (needsApproval, not done) names its risk in words on the tool line instead, like \"email.send · ap@acme.example · Medium risk\". why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
     },
     "status": {
       "type": "enum",
@@ -61,7 +61,7 @@
     "summary": {
       "type": "string",
       "required": false,
-      "note": "Default derived: \"5 steps · 2 need approval\", \"5 steps · 2 done · 1 waiting\"."
+      "note": "Default derived: \"5 steps · 1 needs approval\", \"5 steps · 2 need approval\", \"5 steps · 2 done · 1 waiting\"."
     },
     "footerNote": {
       "type": "string",
@@ -144,7 +144,7 @@
     "approvalLinks": {
       "type": "boolean",
       "default": false,
-      "note": "Draft, with steps that need approval and no summary prop: the count in the summary (\"1 need approval\") is a link to the first such step; it opens the fold if needed, scrolls the step into view and focuses it. With no footerNote and not editable, the footer says \"1 step needs your approval\"."
+      "note": "Draft, with steps that need approval and no summary prop: the count in the summary (\"1 needs approval\") is a link to the first such step; it opens the fold if needed, scrolls the step into view and focuses it. With no footerNote and not editable, the footer says \"1 step needs your approval\"."
     },
     "onRun": {
       "type": "function",

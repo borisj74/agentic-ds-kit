@@ -2,7 +2,7 @@
   "id": "shimmertext",
   "status": "stable",
   "level": "atom",
-  "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text stays at full opacity in its own colour; only the highlight animates.",
+  "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text takes its colour and line height from its parent (size sets the font size) and stays at full opacity; only the brand highlight animates.",
   "useWhen": [
     "A status word or line while its step is running; render plain text for queued, waiting, done and failed",
     "Generating or loading message placeholders",
@@ -32,7 +32,7 @@
     "className": "root",
     "rest": "span"
   },
-  "tokens": ["text.primary", "text.muted"],
+  "tokens": ["text.brand"],
   "a11y": {
     "element": "span",
     "requirements": ["Visually hidden text carries the text; the animated characters are aria-hidden, so screen readers hear the label once. No aria-label on the span", "Respect prefers-reduced-motion: no highlight, plain text", "The text never dims: only the highlight layer animates, by opacity"]

@@ -1,10 +1,12 @@
+/* The text takes its colour and line height from where it sits (a status line, a subtitle), so a live
+   word reads as part of that line; size sets the font size. */
 .root {
   --shimmer-text-duration: calc(var(--motion-modal-duration) * var(--shimmer-duration-factor, 4));
   display: inline-block;
-  color: var(--text-primary);
+  color: inherit;
   font-family: var(--font-sans);
   font-size: var(--type-size-body);
-  line-height: var(--type-line-body);
+  line-height: inherit;
 }
 
 .content {

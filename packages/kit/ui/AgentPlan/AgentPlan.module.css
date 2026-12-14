@@ -397,12 +397,15 @@
   /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
   padding-block: 0 var(--card-spacing);
   border-top: 0;
+  /* When the note wraps to its own row it sits below the actions, so the buttons stay right under the steps. */
+  flex-wrap: wrap-reverse;
 }
 
-/* Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+/* Notes on the footer's start take the room left beside the actions. Below three --space-16 of room
+   the note wraps onto its own row below the actions instead of shrinking into a narrow column. */
 .footer .note,
 .footer .approvalNote {
-  flex: 1 1 0;
+  flex: 1 1 calc(var(--space-16) * 3);
   min-width: 0;
 }
 
