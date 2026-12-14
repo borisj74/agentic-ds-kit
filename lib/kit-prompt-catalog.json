@@ -19457,6 +19457,11 @@
           "required": false,
           "note": "(preferences: { model, language, appearance, tools, instructions }) => void | Promise<void>. From the SaveBar's Save changes or Enter in the form. A promise shows the saving state; a rejection shows Not saved and keeps the draft."
         },
+        "savedAt": {
+          "type": "string",
+          "required": false,
+          "note": "When the preferences were last saved, shown as given (e.g. \"10:42\" or \"Nov 14\"); passed to SaveBar, so the saved state reads \"Saved at 10:42\" and dirty and error add \"last saved 10:42\". Update it after each save. Omitted: \"All changes saved\"."
+        },
         "onNavigate": {
           "type": "function",
           "required": false,

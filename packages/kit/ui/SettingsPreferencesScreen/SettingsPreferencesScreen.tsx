@@ -134,6 +134,7 @@ export function SettingsPreferencesScreen({
   onSave,
   onNavigate,
   onForgetMemory,
+  savedAt,
   workspace = SAMPLE_WORKSPACE,
   user = SAMPLE_USER,
   loading = false,
@@ -409,6 +410,7 @@ export function SettingsPreferencesScreen({
         <SaveBar
           state={failed ? "error" : changes.length ? "dirty" : "saved"}
           changes={changes}
+          savedAt={savedAt}
           message={failed ? "Not saved. Try again." : undefined}
           saving={saving}
           onDiscard={() => {

@@ -6,3 +6,4 @@
 ### Added
 
 - **MemoryPanel `variant="bare"`.** No frame, heading, count or row icons, for a page whose Section owns the title and count. Rows sit between hairlines and Forget is a visible text Button named "Forget: <memory>", still confirmed in the AlertDialog. The default stays `"panel"`.
+- **SettingsPreferencesScreen `savedAt`.** Shown as given and passed to the SaveBar, so the saved state reads "Saved at 10:42" instead of "All changes saved".

@@ -85,6 +85,8 @@ export interface SettingsPreferencesScreenProps {
   onSave?: (preferences: SavedPreferences) => void | Promise<void>;
   /** A settings nav row, Back to app, or Start a chat on the empty memories state. */
   onNavigate?: (destination: SettingsPreferencesDestination) => void;
+  /** When the preferences were last saved, shown as given, e.g. "10:42": the SaveBar reads "Saved at 10:42". */
+  savedAt?: string;
   /** Called after the Forget confirm in the memory list. The screen drops the row at once. */
   onForgetMemory?: (id: string) => void;
   /** Settings nav brand. */
