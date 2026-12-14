@@ -232,3 +232,62 @@
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
 }
+
+/* variant="bare": no frame, for a page whose Section owns the title and count. The list sits between
+   hairlines (border.faint above the first row and under every row), rows have 12px block padding and no
+   inset, icon, radius or hover fill, and every row action stays visible: Forget is a text Button. */
+.bare {
+  gap: var(--space-4);
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.bare > .header {
+  justify-content: flex-end;
+}
+
+.bare .groups,
+.bare .list,
+.bare .loading {
+  gap: 0;
+}
+
+.bare .list,
+.bare .loading {
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.bare .item,
+.bare .skeletonRow {
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+  border-radius: 0;
+}
+
+.bare .item:hover,
+.bare .item:focus-within {
+  background-color: transparent;
+}
+
+.bare .actions {
+  gap: var(--space-1);
+  margin-block: 0;
+}
+
+.bare .actions > * {
+  opacity: 1;
+}
+
+.bare .groupHead {
+  padding: var(--space-2) 0;
+}
+
+/* The privacy note is a plain caption under the list. */
+.bare > .footer {
+  margin-block-start: 0;
+}

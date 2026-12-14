@@ -66,4 +66,29 @@ describe("MemoryPanel polish", () => {
     const out = html({ items: [], loading: true });
     assert.equal((out.match(/_circle_/g) ?? []).length, 3);
   });
+
+  test("variant bare: no heading, count or row icons; Forget is a visible text Button", () => {
+    const out = html({ items: ITEMS, variant: "bare", label: "What the assistant remembers", onDelete: noop, privacyNote: "Only you can see these." });
+    assert.match(out, /<section[^>]*data-variant="bare"/);
+    assert.match(out, /<section[^>]*aria-label="What the assistant remembers"/);
+    assert.doesNotMatch(out, /<h3/);
+    assert.doesNotMatch(out, /memories<\/span>/);
+    const rows = out.split("<li").slice(1);
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      assert.doesNotMatch(row.split("<button")[0], /<svg/, "no leading row icon");
+      // Visible "Forget"; aria-labelledby names it "Forget: <memory>".
+      const id = row.match(/<span id="([^"]+)" hidden="">Forget: [^<]+<\/span>/)?.[1];
+      assert.ok(id, "hidden name span");
+      assert.match(row, new RegExp(`<button[^>]*aria-labelledby="${id}"[^>]*>(?:<span>)?Forget<`));
+    }
+    assert.match(out, /Only you can see these\./);
+  });
+
+  test("variant panel stays the default", () => {
+    const out = html({ items: ITEMS, onDelete: noop });
+    assert.match(out, /data-variant="panel"/);
+    assert.match(out, /<h3/);
+  });
 });
+
