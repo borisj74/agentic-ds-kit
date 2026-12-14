@@ -317,27 +317,28 @@ export function BillingOpsCommandCenterScreen({
 
   const header = (
     <div className={cx("layout-header", styles.header)}>
-      <PageHeader
-        className={styles.pageHeader}
-        title="Billing operations"
-        subtitle={RANGES.find((item) => item.value === range)?.subtitle}
-        actions={
-          <>
-            {navButton}
-            {phone ? null : (
-              <SegmentedControl
-                ariaLabel="Date range"
-                size="sm"
-                items={RANGES.map(({ value, label }) => ({ value, label }))}
-                value={range}
-                disabled={blocked}
-                onChange={(value) => changeRange(value as BillingOpsRange)}
-              />
-            )}
-            {primary}
-          </>
-        }
-      />
+      <div className={styles.pageHeaderSlot}>
+        <PageHeader
+          title="Billing operations"
+          subtitle={RANGES.find((item) => item.value === range)?.subtitle}
+          actions={
+            <>
+              {navButton}
+              {phone ? null : (
+                <SegmentedControl
+                  ariaLabel="Date range"
+                  size="sm"
+                  items={RANGES.map(({ value, label }) => ({ value, label }))}
+                  value={range}
+                  disabled={blocked}
+                  onChange={(value) => changeRange(value as BillingOpsRange)}
+                />
+              )}
+              {primary}
+            </>
+          }
+        />
+      </div>
       {phone ? (
         <SegmentedControl
           ariaLabel="Date range"
