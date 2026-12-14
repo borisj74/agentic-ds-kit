@@ -7153,7 +7153,7 @@
         "items": {
           "type": "array",
           "required": true,
-          "note": "icon sits before the label. count renders as a neutral kit Count after the label and is part of the tab's name; never show a count by colour alone."
+          "note": "icon sits before the label. count renders as a neutral kit Count after the label, in full (no 99+ cap), and is part of the tab's name; never show a count by colour alone."
         },
         "value": {
           "type": "string",
@@ -8582,7 +8582,7 @@
         "Do not give Section a fill, radius, border, shadow, or box padding — Card owns the framed surface; layout-content owns page inset",
         "Do not use Section as the page title — that is PageHeader",
         "Do not embed one-off metric flex rows — use Scoreboard",
-        "Actions must be kit Buttons",
+        "Actions must be kit Buttons or one kit SegmentedControl",
         "Do not compose Accordion or Collapsible for page sections — Section owns collapse",
         "Do not use more than one title size per level: page 24 (PageHeader), section 18, card 14"
       ],
@@ -8644,7 +8644,7 @@
         "actions": {
           "type": "slot",
           "required": false,
-          "note": "kit Buttons only. One primary per view."
+          "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows). One primary per view."
         },
         "children": {
           "type": "slot",
@@ -18870,7 +18870,7 @@
     {
       "id": "incident-timeline",
       "group": "screen",
-      "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line that says where the incident stands, in this order: the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the duration in mono with the start time (Open 44m · started 02:14, counting once a minute; Resolved in 3h 06m · started 02:14) and the owner's Avatar and name. The start time shows only there. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a divided Scoreboard in one row (two by two on a phone): charges not sent, at risk, customers affected and recovered so far with a Meter. A hint says what its number is and no longer repeats it (1,204 \"the whole run\", not \"of 1,204\"). Then the timeline as the hero, beside the details rail (layout-split--primary): a Card titled Timeline and described by its count (\"10 events, newest first\"), with an actor filter above the feed (kit SegmentedControl sm: All, Agent, People, System, each with its count; the phase markers always stay and are not counted), then ActivityFeed variant agent, newest first: every system event, agent action, person's action and comment on one rail with a mono time column. The Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event opens in place from its chevron (ActivityFeed expanded), one at a time: who, when with the time since the start (02:38 · +24m) and the phase in the status words, the agent's ToolCallCard, the logs in a CodeSnippet (\"Logs · 3 of 1,204\" with logsTotal, else \"Logs · 3 lines\") and the payload when there is one. The proposal row opens in place with an outline Review proposal that opens the kit ApprovalCard in a right Drawer. The rail is a Card with Tabs: Affected with the customer count (the status counts line, the largest customers in a ListView grouped by status with the status said once in the group header and \"Largest N of M\", each row the charges and the amount, then \"378 more · $237,650\" and a ghost Show all), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
+      "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line that says where the incident stands, in this order: the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the duration in mono with the start time (Open 44m · started 02:14, counting once a minute; Resolved in 3h 06m · started 02:14) and the owner's Avatar and name. The start time shows only there. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a divided Scoreboard in one row (two by two on a phone): charges not sent, at risk, customers affected and recovered so far with a Meter. A hint says what its number is and no longer repeats it (1,204 \"the whole run\", not \"of 1,204\"). Then the timeline as the hero, beside the details rail (layout-split--primary): a titleless Card around a Section titled Timeline (18/24) and described by its count (\"10 events, newest first\"), with the actor filter as the Section action at the right of the title row (kit SegmentedControl sm: All, Agent, People, System, each with its count; the phase markers always stay and are not counted), then ActivityFeed variant agent, newest first: every system event, agent action, person's action and comment on one rail with a mono time column. The Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event opens in place from its chevron (ActivityFeed expanded), one at a time: who (an agent says \"on its own\" or \"approved by …\" from its meta), when with the time since the start (02:38 · +24m) and the phase in the status words, as a description list in columns with any facts after them, the agent's ToolCallCard, the logs in a CodeSnippet (\"Logs · 3 of 1,204\" with logsTotal, else \"Logs · 3 lines\") and the payload when there is one. The proposal row opens in place with an outline Review proposal that opens the kit ApprovalCard in a right Drawer. The rail is a Card with Tabs: Affected with the customer count (a kit Progress for the not-sent share and the status counts, then per status a header row with the status as a Badge, \"Largest N of M\" and the Amount column label, above that status's ListView, each row the charges and the amount, then \"378 more · $237,650\" and a ghost Show all), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
       "useWhen": [
         "a live incident that costs money, like a failed payment run, where people and agents work it together",
         "the team needs one shared record of what happened, in order, with who did it",
@@ -18901,7 +18901,7 @@
         "metrics": {
           "type": "array",
           "required": false,
-          "note": "The impact strip, formatted by you: charges not sent, at risk, customers affected, recovered so far (with a meter of recovered against at risk). Shown as one divided row. A hint says what the value is and does not repeat it: \"the whole run\", not \"of 1,204\" beside 1,204. Sample figures when omitted."
+          "note": "The impact strip, formatted by you: charges not sent, at risk, customers affected, recovered so far (with a meter of recovered against at risk). Shown as one divided row. A paused run says so once, as the meter label (\"run paused\"), with no hint. A hint says what the value is and does not repeat it: \"the whole run\", not \"of 1,204\" beside 1,204. Sample figures when omitted."
         },
         "events": {
           "type": "array",
@@ -18916,7 +18916,7 @@
         "affected": {
           "type": "array",
           "required": false,
-          "note": "The Affected tab: the largest customers, grouped by status (Not sent, Retrying, Recovered, Declined, in that order) with the status said once in the group header, each row the charges and the amount. amount is in US dollars. Sample rows when omitted; [] shows kit Empty."
+          "note": "The Affected tab: the largest customers, grouped by status (Not sent, Retrying, Recovered, Declined, in that order) with the status said once, as a Badge in a header row above that status's list, each row the charges and the amount. amount is in US dollars. Sample rows when omitted; [] shows kit Empty."
         },
         "affectedTotal": {
           "type": "number",
