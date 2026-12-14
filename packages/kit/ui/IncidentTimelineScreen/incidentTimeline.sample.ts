@@ -326,8 +326,8 @@ function metrics(stage: IncidentSampleStage): IncidentMetric[] {
       id: "recovered",
       label: "Recovered so far",
       value: recovered,
-      hint: untouched ? "run paused" : undefined,
-      meter: { value, max: 312, label: "of $312K at risk" },
+      /* Paused, the meter says so once: no separate hint. */
+      meter: { value, max: 312, label: untouched ? "run paused" : "of $312K at risk" },
     },
   ];
 }

@@ -97,6 +97,54 @@
   min-width: 0;
 }
 
+/* The not-sent share, then every status count in words: the first one leads. */
+.statusSplit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.statusCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusLead {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+/* One status: a screen-owned header row, then its ListView. */
+.statusGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.groupLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .affectedFoot {
   display: flex;
   flex-wrap: wrap;
@@ -135,6 +183,41 @@
   align-items: stretch;
   gap: var(--space-3);
   min-width: 0;
+}
+
+/* Who, when and phase in columns; any facts follow and wrap. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  min-width: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.fact .factMono {
+  font-family: var(--font-mono);
 }
 
 .detail {

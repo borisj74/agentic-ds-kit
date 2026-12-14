@@ -37,6 +37,7 @@ import { IconButton } from "../IconButton";
 import { ListView } from "../ListView";
 import { LoadError } from "../LoadError";
 import { PageHeader } from "../PageHeader";
+import { Progress } from "../Progress";
 import { Scoreboard } from "../Scoreboard";
 import { SegmentedControl } from "../SegmentedControl";
 import { Skeleton } from "../Skeleton";
@@ -132,11 +133,11 @@ const PHASE = {
 } as const;
 
 /* The Affected tab groups its rows by status, in this order; the group label says the status once. */
-const AFFECTED: Record<IncidentAffectedStatus, string> = {
-  "not-sent": "Not sent",
-  retrying: "Retrying",
-  recovered: "Recovered",
-  declined: "Declined",
+const AFFECTED: Record<IncidentAffectedStatus, { label: string; tone: BadgeTone }> = {
+  "not-sent": { label: "Not sent", tone: "danger" },
+  retrying: { label: "Retrying", tone: "warning" },
+  recovered: { label: "Recovered", tone: "success" },
+  declined: { label: "Declined", tone: "neutral" },
 };
 const AFFECTED_ORDER: IncidentAffectedStatus[] = ["not-sent", "retrying", "recovered", "declined"];
 
@@ -149,7 +150,12 @@ const ACTOR_FILTER: { value: ActorFilter; label: string }[] = [
   { value: "system", label: "System" },
 ];
 
-const ACTOR_WORD = { agent: "Agent action", person: "Person", system: "System event" } as const;
+/* Who, in the open event: an agent says whether a person approved the step, read from its meta line. */
+function whoLabel(event: IncidentEvent) {
+  if (event.actor.kind !== "agent") return event.actor.name;
+  const approved = event.meta.split(" · ").find((part) => part.startsWith("Approved by "));
+  return approved ? `${event.actor.name}, approved by ${approved.slice("Approved by ".length)}` : `${event.actor.name}, on its own`;
+}
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
@@ -483,16 +489,26 @@ export function IncidentTimelineScreen({
     const at = timeOf(event.at);
     return (
       <div className={styles.eventDetail}>
-        <ListView
-          label="Event details"
-          size="xs"
-          items={[
-            { id: "who", primary: "Who", value: event.actor.name, meta: ACTOR_WORD[event.actor.kind] },
-            { id: "when", primary: "When", value: `${clockLabel(at)} · +${duration(at - timeOf(incident.startedAt))}` },
-            { id: "phase", primary: "Phase", value: phaseAt(at) },
-            ...(detail?.facts ?? []).map((fact, index) => ({ id: `fact-${index}`, primary: fact.label, value: fact.value })),
-          ]}
-        />
+        <dl className={styles.facts}>
+          <div className={styles.fact}>
+            <dt>Who</dt>
+            <dd>{whoLabel(event)}</dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>When</dt>
+            <dd className={styles.factMono}>{`${clockLabel(at)} · +${duration(at - timeOf(incident.startedAt))}`}</dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>Phase</dt>
+            <dd>{phaseAt(at)}</dd>
+          </div>
+          {(detail?.facts ?? []).map((fact, index) => (
+            <div key={`fact-${index}`} className={styles.fact}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
         {detail?.toolCall ? (
           <ToolCallCard
             name={detail.toolCall.name}
@@ -604,31 +620,61 @@ export function IncidentTimelineScreen({
         ? `Largest ${affected.length} of ${affectedTotal.toLocaleString("en-US")}`
         : undefined;
 
+  const notSentTotal = byStatus ? byStatus["not-sent"] : null;
   const affectedTab = (
     <div className={styles.affected}>
       {byStatus ? (
-        <p className={styles.quiet}>{AFFECTED_ORDER.map((key) => `${byStatus[key].toLocaleString("en-US")} ${AFFECTED[key].toLowerCase()}`).join(" · ")}</p>
+        <div className={styles.statusSplit}>
+          {/* The not-sent share of everyone the run billed; the line under it says every status in words. */}
+          <Progress
+            size="sm"
+            tone="danger"
+            value={customersTotal ? ((notSentTotal ?? 0) / customersTotal) * 100 : 0}
+            ariaLabel={`Not sent: ${(notSentTotal ?? 0).toLocaleString("en-US")} of ${customersTotal.toLocaleString("en-US")}`}
+          />
+          <p className={styles.statusCounts}>
+            {AFFECTED_ORDER.map((key, index) => (
+              <span key={key} className={index === 0 ? styles.statusLead : undefined}>
+                {`${byStatus[key].toLocaleString("en-US")} ${AFFECTED[key].label.toLowerCase()}`}
+              </span>
+            ))}
+          </p>
+        </div>
       ) : null}
-      <ListView
-        label="Affected customers"
-        size="sm"
-        truncate="secondary"
-        groups={affectedGroups.map((key) => ({
-          id: key,
-          label: AFFECTED[key],
-          description: groupLine(key),
-        }))}
-        items={affectedGroups.flatMap((key) =>
-          rowsIn(key).map((row) => ({
-            id: row.id,
-            group: key,
-            primary: row.customer,
-            secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
-            value: money.format(row.amount),
-          })),
-        )}
-        empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
-      />
+      {affectedGroups.length ? (
+        affectedGroups.map((key, index) => (
+          <div key={key} className={styles.statusGroup}>
+            {/* A screen-owned header above each status's list: the status as a Badge, how many it shows, and the column. */}
+            <div className={styles.groupHead}>
+              <div className={styles.groupLead}>
+                <Badge size="sm" tone={AFFECTED[key].tone}>
+                  {AFFECTED[key].label}
+                </Badge>
+                {groupLine(key) ? <span className={styles.quiet}>{groupLine(key)}</span> : null}
+              </div>
+              {index === 0 ? <span className={styles.quiet}>Amount</span> : null}
+            </div>
+            <ListView
+              label={`${AFFECTED[key].label} customers`}
+              size="sm"
+              truncate="secondary"
+              items={rowsIn(key).map((row) => ({
+                id: row.id,
+                primary: row.customer,
+                secondary: [plural(row.charges, "charge"), row.meta].filter(Boolean).join(" · "),
+                value: money.format(row.amount),
+              }))}
+            />
+          </div>
+        ))
+      ) : (
+        <ListView
+          label="Affected customers"
+          size="sm"
+          items={[]}
+          empty={{ title: "No customers affected", description: "Customers whose charges the run missed show here.", icon: CircleCheck }}
+        />
+      )}
       {affected.length && moreCustomers ? (
         <div className={styles.affectedFoot}>
           <p className={styles.quiet}>

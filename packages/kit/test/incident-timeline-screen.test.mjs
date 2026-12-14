@@ -81,6 +81,8 @@ describe("IncidentTimelineScreen", () => {
     for (const part of ["1,204", "the whole run", "$312,480", "386", "all billed in the run", "$0", "run paused"]) assert.ok(out.includes(part), part);
     assert.ok(!out.includes("of 1,204"));
     assert.ok(!out.includes("of 386"));
+    assert.equal(out.split("run paused").length - 1, 1, "Recovered says run paused once, as its meter label");
+    assert.ok(!out.includes("of $312K at risk"), "no second line while paused");
   });
 
   test("impact strip: a Scoreboard named Impact with the four figures and a recovered meter", () => {
@@ -154,14 +156,19 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(plain.includes("42 charges"));
     assert.ok(plain.includes("378 more · $237,650"), "more customers and their amount, from affectedTotals");
     assert.match(stage("investigating"), /<button[^>]*>(<[^>]+>)*Show all 386</, "Show all is a real button");
-    assert.ok(plain.includes("386 not sent · 0 retrying · 0 recovered · 0 declined"), "status counts line");
+    assert.ok(plain.includes("386 not sent 0 retrying 0 recovered 0 declined"), "status counts line");
+    const investigating = stage("investigating");
+    assert.ok(investigating.includes('aria-label="Not sent: 386 of 386"'), "the not-sent share is a labelled Progress");
+    assert.equal(plain.split(" Amount ").length - 1, 1, "Amount labels the first group only");
+    assert.ok(investigating.includes('aria-label="Not sent customers"'), "each status has its own list");
     const without = text(stage("investigating", { affectedTotals: undefined }));
     assert.ok(without.includes("378 more") && !without.includes("378 more ·"), "no amount without totals");
     assert.ok(!without.includes("386 not sent"), "no counts line without totals");
+    assert.ok(text(stage("mitigated")).includes("Not sent: 98 of 386") || stage("mitigated").includes('aria-label="Not sent: 98 of 386"'));
     const groupsLines = text(stage("mitigated"));
     for (const line of ["Largest 2 of 98", "Largest 3 of 53", "Largest 3 of 235"]) assert.ok(groupsLines.includes(line), line);
     const mitigated = stage("mitigated");
-    const at = ["not-sent", "retrying", "recovered"].map((key) => mitigated.indexOf(`-${key}-label"`));
+    const at = ["Not sent", "Retrying", "Recovered"].map((label) => mitigated.indexOf(`aria-label="${label} customers"`));
     assert.ok(at.every((index) => index >= 0), "a group per status");
     assert.deepEqual([...at].sort((x, y) => x - y), at, "groups in status order");
   });
@@ -223,7 +230,8 @@ describe("IncidentTimelineScreen", () => {
       const region = document.getElementById(cause.getAttribute("aria-controls"));
       assert.ok(region, "aria-controls points at the open row");
       const detail = region.textContent;
-      for (const part of ["Who", "Payments agent", "When", "02:38 · +24m", "Phase", "Investigating", "match_errors_to_credentials", "Read 1,204 processor responses", "Logs · 3 of 1,204"]) assert.ok(detail.includes(part), part);
+      assert.ok(region.querySelector("dl"), "who, when and phase are a description list");
+      for (const part of ["Who", "Payments agent, on its own", "When", "02:38 · +24m", "Phase", "Investigating", "match_errors_to_credentials", "Read 1,204 processor responses", "Logs · 3 of 1,204"]) assert.ok(detail.includes(part), part);
       assert.ok(!detail.includes("Payload"), "no payload on this event");
       assert.deepEqual(opened, ["event:e-cause"]);
 
