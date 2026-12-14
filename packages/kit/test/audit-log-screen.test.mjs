@@ -115,5 +115,7 @@ describe("AuditLogScreen", () => {
     assert.ok(events.some((event) => event.action === "signed-in" && event.outcome === "failed"));
     assert.ok(events.some((event) => event.action === "approved" && event.resource?.type === "plan"));
     assert.ok(events.every((event) => !Number.isNaN(Date.parse(event.at))));
+    assert.deepEqual([...new Set(events.map((event) => event.day))], ["Today · Friday 20 November", "Yesterday · Thursday 19 November", "Wednesday 18 November"]);
+    assert.ok(events.every((event) => /^\d\d:\d\d$/.test(event.when)), "when is a clock label");
   });
 });

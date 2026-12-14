@@ -155,10 +155,11 @@ function exact(at: string): string {
   return Number.isNaN(date.getTime()) ? at : `${exactFormat.format(date)} UTC`;
 }
 
-/* The day an event falls on in UTC, like "Thursday 20 November", when the event has no day label. */
+/* The event's day label as given; left out, the day it falls on in UTC, like "Friday 20 November". */
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 function dayOf(event: AuditLogEvent): string {
+  if (event.day) return event.day;
   const date = new Date(event.at);
   return Number.isNaN(date.getTime()) ? event.at.slice(0, 10) : dayFormat.format(date);
 }
