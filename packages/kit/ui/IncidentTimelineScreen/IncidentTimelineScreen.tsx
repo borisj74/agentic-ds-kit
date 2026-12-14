@@ -194,6 +194,7 @@ export function IncidentTimelineScreen({
   proposal = SAMPLE_INCIDENT.proposal,
   affected = SAMPLE_INCIDENT.affected,
   affectedTotal,
+  affectedTotals,
   tasks = SAMPLE_INCIDENT.tasks,
   comments = SAMPLE_INCIDENT.comments,
   members = SAMPLE_INCIDENT.members,
@@ -582,13 +583,25 @@ export function IncidentTimelineScreen({
   /* ----- Rail ----- */
 
   /* Grouped by status: the status is said once, in the group header, not on every row. */
-  const customersTotal = affectedTotal ?? affected.length;
+  const byStatus = affectedTotals?.byStatus;
+  const customersTotal = affectedTotal ?? (byStatus ? AFFECTED_ORDER.reduce((sum, key) => sum + byStatus[key], 0) : affected.length);
   const affectedGroups = AFFECTED_ORDER.filter((key) => affected.some((row) => row.status === key));
   const rowsIn = (key: IncidentAffectedStatus) => affected.filter((row) => row.status === key);
   const moreCustomers = Math.max(0, customersTotal - affected.length);
+  const moreAmount = affectedTotals ? Math.max(0, affectedTotals.amount - affected.reduce((sum, row) => sum + row.amount, 0)) : null;
+  /* "Largest 8 of 386": per status with the totals, else only when one status covers every row. */
+  const groupLine = (key: IncidentAffectedStatus) =>
+    byStatus
+      ? `Largest ${rowsIn(key).length} of ${byStatus[key].toLocaleString("en-US")}`
+      : affectedGroups.length === 1 && affectedTotal
+        ? `Largest ${affected.length} of ${affectedTotal.toLocaleString("en-US")}`
+        : undefined;
 
   const affectedTab = (
     <div className={styles.affected}>
+      {byStatus ? (
+        <p className={styles.quiet}>{AFFECTED_ORDER.map((key) => `${byStatus[key].toLocaleString("en-US")} ${AFFECTED[key].toLowerCase()}`).join(" · ")}</p>
+      ) : null}
       <ListView
         label="Affected customers"
         size="sm"
@@ -596,7 +609,7 @@ export function IncidentTimelineScreen({
         groups={affectedGroups.map((key) => ({
           id: key,
           label: AFFECTED[key],
-          description: affectedGroups.length === 1 && affectedTotal ? `Largest ${affected.length} of ${affectedTotal}` : undefined,
+          description: groupLine(key),
         }))}
         items={affectedGroups.flatMap((key) =>
           rowsIn(key).map((row) => ({
@@ -611,7 +624,9 @@ export function IncidentTimelineScreen({
       />
       {affected.length && moreCustomers ? (
         <div className={styles.affectedFoot}>
-          <p className={styles.quiet}>{moreCustomers.toLocaleString("en-US")} more</p>
+          <p className={styles.quiet}>
+            {moreCustomers.toLocaleString("en-US")} more{moreAmount !== null ? ` · ${money.format(moreAmount)}` : ""}
+          </p>
         </div>
       ) : null}
     </div>

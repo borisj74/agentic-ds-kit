@@ -22,6 +22,7 @@ export default function IncidentPage({ data, loading, error }) {
       proposal={data.proposal}                 // an agent fix that waits for a person
       affected={data.affected}
       affectedTotal={data.customersAffected}
+      affectedTotals={data.affectedTotals}     // { amount, byStatus }: the counts line and "378 more · $237,650"
       tasks={data.followUps}
       comments={data.notes}
       members={data.people}

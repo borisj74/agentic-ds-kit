@@ -152,7 +152,13 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(plain.includes("Largest 8 of 386"));
     assert.equal(plain.split("Not sent").length - 1, 1, "Not sent once, not on every row");
     assert.ok(plain.includes("42 charges"));
-    assert.ok(plain.includes("378 more"));
+    assert.ok(plain.includes("378 more · $237,650"), "more customers and their amount, from affectedTotals");
+    assert.ok(plain.includes("386 not sent · 0 retrying · 0 recovered · 0 declined"), "status counts line");
+    const without = text(stage("investigating", { affectedTotals: undefined }));
+    assert.ok(without.includes("378 more") && !without.includes("378 more ·"), "no amount without totals");
+    assert.ok(!without.includes("386 not sent"), "no counts line without totals");
+    const groupsLines = text(stage("mitigated"));
+    for (const line of ["Largest 2 of 98", "Largest 3 of 53", "Largest 3 of 235"]) assert.ok(groupsLines.includes(line), line);
     const mitigated = stage("mitigated");
     const at = ["not-sent", "retrying", "recovered"].map((key) => mitigated.indexOf(`-${key}-label"`));
     assert.ok(at.every((index) => index >= 0), "a group per status");

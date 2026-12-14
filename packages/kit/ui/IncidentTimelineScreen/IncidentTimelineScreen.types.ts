@@ -173,6 +173,12 @@ export interface IncidentTimelineScreenProps {
   affected?: IncidentAffected[];
   /** How many customers in all, for the Affected list's group line ("Largest 8 of 386"). */
   affectedTotal?: number;
+  /**
+   * All affected customers, since `affected` holds only the largest rows. amount is in US dollars.
+   * Gives the status counts line ("386 not sent · 0 retrying · 0 recovered · 0 declined"), each status
+   * group's "Largest N of M", and the amount in the "378 more · $237,650" line.
+   */
+  affectedTotals?: { amount: number; byStatus: Record<IncidentAffectedStatus, number> };
   tasks?: IncidentTask[];
   comments?: ThreadComment[];
   members?: CommentMember[];

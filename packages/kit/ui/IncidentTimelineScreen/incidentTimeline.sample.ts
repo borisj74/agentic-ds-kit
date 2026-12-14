@@ -359,6 +359,14 @@ function affected(stage: IncidentSampleStage): IncidentAffected[] {
   }));
 }
 
+/* All 386 customers billed in the run, by status, and the $312,480 the run was due to charge. */
+const AFFECTED_TOTALS: Record<IncidentSampleStage, Record<IncidentAffectedStatus, number>> = {
+  investigating: { "not-sent": 386, retrying: 0, recovered: 0, declined: 0 },
+  "awaiting-approval": { "not-sent": 386, retrying: 0, recovered: 0, declined: 0 },
+  mitigated: { "not-sent": 98, retrying: 53, recovered: 235, declined: 0 },
+  resolved: { "not-sent": 0, retrying: 0, recovered: 357, declined: 29 },
+};
+
 function tasks(stage: IncidentSampleStage): IncidentTask[] {
   const resolved = stage === "resolved";
   return [
@@ -418,6 +426,7 @@ export function incidentSample(stage: IncidentSampleStage) {
       : null,
     affected: affected(stage),
     affectedTotal: 386,
+    affectedTotals: { amount: 312_480, byStatus: AFFECTED_TOTALS[stage] },
     tasks: tasks(stage),
     comments: COMMENTS.filter((entry) => reached(entry.stage, stage)).map((entry) => entry.comment),
     members: SAMPLE_INCIDENT_MEMBERS,
