@@ -356,8 +356,11 @@
   );
 }
 
+/* Wraps only when the icon, the label's longest word and the badge can't share a line: then the
+   badge moves to its own line (still at the end) instead of covering the label. */
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   /* The badge slot's auto margin pushes it to the end; the icon and label stay together at the start. */
   justify-content: flex-start;
@@ -391,8 +394,14 @@
   margin-inline-start: auto;
 }
 
+/* Grows into the free space. A zero basis with the automatic minimum (the longest word) makes the
+   header wrap the badge away only when that word can't fit beside it. break-word, not anywhere:
+   anywhere shrinks that minimum to one letter, so the badge would never wrap. max-width keeps a
+   word wider than the card inside it: the label takes its own line and the word breaks there. */
 .label {
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: var(--text-secondary);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-caption);
