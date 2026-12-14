@@ -190,3 +190,15 @@ describe("Field changed", () => {
     assert.match(html, /Bearbeitet/);
   });
 });
+
+describe("SaveBar narrow actions", () => {
+  test("in a narrow bar the actions wrap instead of overflowing, so a loading Save never spills out", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/SaveBar/SaveBar.module.css", import.meta.url), "utf8");
+    const narrow = css.slice(css.indexOf("@container savebar (max-width: 30rem)"));
+    assert.match(narrow, /\.actions \{[^}]*flex-wrap: wrap;/);
+    // Still one row with room: Discard a third, Save two thirds.
+    assert.match(narrow, /\.discard \{\s*flex: 1 1 0;/);
+    assert.match(narrow, /\.save \{\s*flex: 2 1 0;/);
+  });
+});
