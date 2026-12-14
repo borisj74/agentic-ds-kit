@@ -823,6 +823,31 @@
   color: var(--text-fg-muted);
 }
 
+/* In place: the open step's content runs under its copy, across the body and end columns, with the
+   rail line beside it. One step is open at a time. */
+.agentEvent[data-open] {
+  grid-template-areas:
+    "time rail body end"
+    ". rail panel panel";
+}
+
+.agentEvent[data-open] .agentBody {
+  padding-block-end: 0;
+}
+
+.agentPanel {
+  grid-area: panel;
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+.agentEvent:last-child .agentPanel {
+  padding-block-end: 0;
+}
+
 /* A marker row: the time, a dot in the marker's tone on the rail, then its Badge and a rule across
    the row. It splits the steps into phases, like Detected, Mitigated and Resolved. */
 .markerDot {
@@ -925,6 +950,42 @@
 
   .agent .more > * {
     flex: 1;
+  }
+
+  /* An open step with Undo or a Badge: its content follows the end line. */
+  .agentEvent[data-open]:not(.agentInPlace) {
+    grid-template-areas:
+      "rail body"
+      "rail end"
+      "rail panel";
+  }
+
+  .agentEvent[data-open]:not(.agentInPlace) .agentEnd {
+    padding-block-end: 0;
+  }
+
+  /* A step whose only end control is the chevron keeps it beside the copy. */
+  .agentInPlace {
+    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+    grid-template-areas: "rail body end";
+  }
+
+  .agentInPlace[data-open] {
+    grid-template-areas:
+      "rail body end"
+      "rail panel panel";
+  }
+
+  .agentInPlace:not([data-open]) .agentBody {
+    padding-block-end: var(--space-5);
+  }
+
+  .agentEvent.agentInPlace:last-child .agentBody {
+    padding-block-end: 0;
+  }
+
+  .agentInPlace .agentEnd {
+    padding-block: 0;
   }
 }
 

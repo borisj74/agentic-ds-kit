@@ -107,6 +107,14 @@ describe("IncidentTimelineScreen", () => {
     assert.ok(plain.includes("The processor rejected the key ending 7Q2 on the first charge"), "first reason doesn't repeat the strip");
   });
 
+  test("events open in place: each step has a chevron Open with aria-expanded, no Open text, no event Drawer", () => {
+    const out = render();
+    assert.ok(!text(out).includes(" Open 0"), "no visible Open text on the steps");
+    const toggles = [...out.matchAll(/<button[^>]*aria-labelledby="[^"]*-open [^"]*-sentence"[^>]*>/g)].map((match) => match[0]);
+    assert.equal(toggles.length, SAMPLE.SAMPLE_INCIDENT.events.length);
+    for (const toggle of toggles) assert.match(toggle, /aria-expanded="false"/);
+  });
+
   test("actor filter: a SegmentedControl with counts from actor.kind, markers not counted", () => {
     const out = render();
     assert.match(out, /role="radiogroup"[^>]*aria-label="Show events from"/);
@@ -193,6 +201,31 @@ describe("ActivityFeed variant agent: markers, actor kinds, Open", () => {
     const out = feed({ onOpen: () => {} });
     assert.equal([...out.matchAll(/>Open</g)].length, 2);
     assert.match(out, /aria-labelledby="[^"]*-open [^"]*-sentence"/);
+  });
+
+  test("expanded undefined keeps the Open button; null turns it into a chevron toggle with none open", () => {
+    assert.equal([...feed({ onOpen: () => {} }).matchAll(/>Open</g)].length, 2, "undefined: today's Open");
+    const out = feed({ onOpen: () => {}, expanded: null });
+    assert.ok(!out.includes(">Open<"), "no visible Open text");
+    const toggles = [...out.matchAll(/<button[^>]*aria-label="Open"[^>]*>/g)].map((match) => match[0]);
+    assert.equal(toggles.length, 2);
+    for (const toggle of toggles) {
+      assert.match(toggle, /aria-expanded="false"/);
+      assert.match(toggle, /aria-labelledby="[^"]*-open [^"]*-sentence"/);
+      assert.ok(!toggle.includes("aria-controls"), "nothing to control while closed");
+    }
+    assert.ok(!out.includes('role="region"'));
+  });
+
+  test("expanded { id, content } opens that step in place: a region named by its sentence, controlled by its toggle", () => {
+    const out = feed({ onOpen: () => {}, expanded: { id: "a", content: React.createElement("p", null, "Tool call and logs") } });
+    assert.ok(out.includes("Tool call and logs"));
+    const region = out.match(/<div id="([^"]+)"[^>]*role="region"[^>]*aria-labelledby="([^"]+)"/);
+    assert.ok(region, "a region");
+    assert.match(region[2], /-a-sentence$/);
+    assert.match(out, new RegExp(`aria-expanded="true" aria-controls="${region[1]}"`));
+    assert.equal([...out.matchAll(/aria-expanded="false"/g)].length, 1, "the other step stays closed");
+    assert.match(out, /data-open="true"/);
   });
 
   test("actor kind sets the Avatar: a system is square", () => {

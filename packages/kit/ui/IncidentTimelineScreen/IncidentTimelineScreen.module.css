@@ -128,11 +128,12 @@
   }
 }
 
-/* Drawer: the reason, the facts, then the tool call, payload and logs. */
-.drawerBody {
+/* An event opened in place: who, when and phase, then the tool call, logs and payload. */
+.eventDetail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-md);
+  align-items: stretch;
+  gap: var(--space-3);
   min-width: 0;
 }
 

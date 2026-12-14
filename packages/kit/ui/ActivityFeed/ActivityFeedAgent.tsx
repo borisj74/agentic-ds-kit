@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { Flag, Lock, Undo2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Flag, Lock, Undo2 } from "lucide-react";
 import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Empty } from "../Empty";
+import { IconButton } from "../IconButton";
 import { LoadError } from "../LoadError";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
@@ -41,7 +42,9 @@ const isMarker = (event: ActivityAgentItem): event is ActivityAgentMarker => eve
  * Avatar marker, the sentence, a meta line and a reason, with Undo and its deadline, or an Undone or
  * Final Badge, at the row end. Below 40rem of block width the time joins the meta line and the end
  * column moves under the copy. No built-in filters: the page puts a FilterBar above it. Marker rows
- * (kind "marker") split the steps with a Badge and a rule; onOpen adds Open to each step.
+ * (kind "marker") split the steps with a Badge and a rule; onOpen adds Open to each step. With
+ * expanded (null or { id, content }) steps open in place: Open becomes a chevron toggle and the open
+ * step's content runs under its copy, beside the rail.
  */
 export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
   const {
@@ -57,10 +60,13 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     error,
     onRetry,
     onOpen,
+    expanded,
     className,
     ref,
     ...others
   } = props;
+  // undefined keeps the Open button; null or { id, content } opens steps in place.
+  const inPlace = expanded !== undefined;
   // Feed-only props (filters, Open, Reply, status chips) have no effect here and stay off the section.
   const rest = Object.fromEntries(
     Object.entries(others).filter(([key]) => !FEED_ONLY.has(key)),
@@ -171,6 +177,10 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
     const undone = event.state === "undone";
     const final = event.state === "final";
     const line = event.reason ?? event.note;
+    const open = Boolean(expanded && expanded.id === event.id);
+    const panelId = `${id}-panel`;
+    // A step whose only end control is the toggle keeps it beside the copy when narrow.
+    const toggleOnly = inPlace && Boolean(onOpen) && !left && !undone && !final;
     return (
       <li
         key={event.id}
@@ -178,7 +188,8 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
           if (el) eventRefs.current.set(event.id, el);
           else eventRefs.current.delete(event.id);
         }}
-        className={cx(styles.agentEvent, event.state && event.note && styles.agentFolds)}
+        className={cx(styles.agentEvent, event.state && event.note && styles.agentFolds, toggleOnly && styles.agentInPlace)}
+        data-open={open || undefined}
         {...arrivalProps(arrived, event.id)}
         tabIndex={-1}
       >
@@ -230,7 +241,20 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
                 {event.note ? <span className={styles.agentNote}>{event.note}</span> : null}
               </>
             ) : null}
-            {onOpen ? (
+            {onOpen && inPlace ? (
+              <IconButton
+                id={`${id}-open`}
+                size="sm"
+                appearance="ghost"
+                mode="neutral"
+                icon={open ? ChevronUp : ChevronDown}
+                ariaLabel="Open"
+                aria-labelledby={`${id}-open ${id}-sentence`}
+                aria-expanded={open}
+                aria-controls={open ? panelId : undefined}
+                onClick={() => onOpen(event.id)}
+              />
+            ) : onOpen ? (
               <Button
                 id={`${id}-open`}
                 className={styles.agentOpen}
@@ -243,6 +267,11 @@ export function ActivityFeedAgent(props: ActivityFeedAgentProps) {
                 Open
               </Button>
             ) : null}
+          </div>
+        ) : null}
+        {open && expanded ? (
+          <div id={panelId} className={styles.agentPanel} role="region" aria-labelledby={`${id}-sentence`}>
+            {expanded.content}
           </div>
         ) : null}
       </li>

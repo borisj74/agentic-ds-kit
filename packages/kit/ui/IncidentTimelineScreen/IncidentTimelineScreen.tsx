@@ -181,10 +181,11 @@ type Note = { key: number; title: string; description?: string; status: "success
  * one solid primary that moves the incident on (Mark mitigated, Resolve incident, Share postmortem, or
  * Review proposal while an agent waits). Then the impact strip and the timeline as the hero: every
  * system event, agent action, person's action and comment on one rail, newest first, split by the
- * Detected, Mitigated and Resolved markers. Beside it a rail with Affected, Actions and Notes tabs. An
- * event opens a Drawer with who, when, the tool call, payload and logs; the proposal opens the kit
- * ApprovalCard. A resolved incident shows the postmortem on top. Renders its own `<main>`; loading and
- * error are built in.
+ * Detected, Mitigated and Resolved markers, with an actor filter above it. Beside it a rail with
+ * Affected, Actions and Notes tabs. An event opens in place on the timeline with who, when, phase, the
+ * tool call, logs and payload; the proposal row opens in place with Review proposal, which opens the
+ * kit ApprovalCard in a Drawer. A resolved incident shows the postmortem on top. Renders its own
+ * `<main>`; loading and error are built in.
  */
 export function IncidentTimelineScreen({
   incident: incidentProp,
@@ -227,6 +228,7 @@ export function IncidentTimelineScreen({
   const [draft, setDraft] = useState("");
   const [tab, setTab] = useState("affected");
   const [actor, setActor] = useState<ActorFilter>("all");
+  const [openEventId, setOpenEventId] = useState<string | null>(null);
 
   /* The clock: `now` (or the sample's own time) at first render, then on by real time, once a minute. */
   const [mountedAt] = useState(() => Date.now());
@@ -450,6 +452,58 @@ export function IncidentTimelineScreen({
     />
   );
 
+  /* ----- Event detail, opened in place on the timeline ----- */
+
+  /* Where the incident stood when the event happened, in the status words. */
+  const phaseAt = (time: number) =>
+    resolvedAt && time >= timeOf(resolvedAt) ? STATUS.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? STATUS.mitigated.label : STATUS.investigating.label;
+
+  function eventDetail(event: IncidentEvent) {
+    /* The proposal opens the ApprovalCard in the Drawer, where Approve is the one solid primary. */
+    if (event.proposalId && proposal && event.proposalId === proposal.id) {
+      return (
+        <div className={styles.eventDetail}>
+          {proposal.description ? <p className={styles.detail}>{proposal.description}</p> : null}
+          <div>
+            <Button size="sm" appearance="outline" mode="neutral" iconStart={phone ? undefined : ClipboardCheck} onClick={() => openRow("proposal", proposal.id)}>
+              Review proposal
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    const detail = event.detail;
+    const at = timeOf(event.at);
+    return (
+      <div className={styles.eventDetail}>
+        <ListView
+          label="Event details"
+          size="xs"
+          items={[
+            { id: "who", primary: "Who", value: event.actor.name, meta: ACTOR_WORD[event.actor.kind] },
+            { id: "when", primary: "When", value: `${clockLabel(at)} · +${duration(at - timeOf(incident.startedAt))}` },
+            { id: "phase", primary: "Phase", value: phaseAt(at) },
+            ...(detail?.facts ?? []).map((fact, index) => ({ id: `fact-${index}`, primary: fact.label, value: fact.value })),
+          ]}
+        />
+        {detail?.toolCall ? (
+          <ToolCallCard
+            name={detail.toolCall.name}
+            summary={detail.toolCall.summary}
+            status={detail.toolCall.status}
+            duration={detail.toolCall.duration}
+            args={detail.toolCall.args}
+            result={detail.toolCall.result}
+            error={detail.toolCall.error}
+            attempt={detail.toolCall.attempt}
+          />
+        ) : null}
+        {detail?.logs ? <CodeSnippet title={`Logs · ${plural(detail.logs.split("\n").length, "line")}`} language="text" code={detail.logs} wrap /> : null}
+        {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
+      </div>
+    );
+  }
+
   /* ----- Timeline ----- */
 
   const markers: ActivityAgentItem[] = [
@@ -474,15 +528,25 @@ export function IncidentTimelineScreen({
         : event.reason,
   }));
 
-  function openEvent(id: string) {
-    const event = events.find((item) => item.id === id);
-    if (event?.proposalId && proposal && event.proposalId === proposal.id) openRow("proposal", proposal.id);
-    else openRow("event", id);
+  /* One event opens in place at a time; its chevron closes it again. */
+  function toggleEvent(id: string) {
+    if (openEventId === id) {
+      setOpenEventId(null);
+      return;
+    }
+    setOpenEventId(id);
+    onOpen?.("event", id);
   }
+
+  const openEventItem = openEventId ? shownEvents.find((item) => item.id === openEventId) : undefined;
 
   function pickActor(value: string) {
     const next = ACTOR_FILTER.find((option) => option.value === value)?.value;
-    if (next) setActor(next);
+    if (!next) return;
+    setActor(next);
+    /* An open event the filter hides closes. */
+    const opened = events.find((item) => item.id === openEventId);
+    if (opened && next !== "all" && opened.actor.kind !== next) setOpenEventId(null);
   }
 
   const timeline = (
@@ -499,7 +563,14 @@ export function IncidentTimelineScreen({
                 items={ACTOR_FILTER.map((option) => ({ value: option.value, label: `${option.label} ${actorCount(option.value)}` }))}
               />
             </div>
-            <ActivityFeed variant="agent" title="Incident timeline" events={[...steps, ...markers]} now={base} onOpen={openEvent} />
+            <ActivityFeed
+              variant="agent"
+              title="Incident timeline"
+              events={[...steps, ...markers]}
+              now={base}
+              onOpen={toggleEvent}
+              expanded={openEventItem ? { id: openEventItem.id, content: eventDetail(openEventItem) } : null}
+            />
           </div>
         ) : (
           <Empty kind="no-data" size="sm" icon={ListTodo} title="No events yet" description="System events, agent actions, people's actions and comments show here as they happen." />
@@ -606,74 +677,23 @@ export function IncidentTimelineScreen({
     </aside>
   );
 
-  /* ----- Drawer ----- */
+  /* ----- Drawer: the proposal only ----- */
 
-  const openEventItem: IncidentEvent | undefined = open?.kind === "event" ? events.find((item) => item.id === open.id) : undefined;
   const openProposal = open?.kind === "proposal" && proposal && proposal.id === open.id ? proposal : undefined;
-
-  /* Where the incident stood when the event happened, in the status words. */
-  const phaseAt = (time: number) =>
-    resolvedAt && time >= timeOf(resolvedAt) ? STATUS.resolved.label : mitigatedAt && time >= timeOf(mitigatedAt) ? STATUS.mitigated.label : STATUS.investigating.label;
-
-  let drawerTitle = "";
-  let drawerEyebrow: string | undefined;
-  let drawerBody = null;
-  if (openEventItem) {
-    const detail = openEventItem.detail;
-    drawerTitle = openEventItem.sentence;
-    drawerEyebrow = ACTOR_WORD[openEventItem.actor.kind];
-    drawerBody = (
-      <div className={styles.drawerBody}>
-        {openEventItem.reason ? <p className={styles.detail}>{openEventItem.reason}</p> : null}
-        <ListView
-          label="Event details"
-          size="xs"
-          items={[
-            {
-              id: "who",
-              primary: "Who",
-              value: openEventItem.actor.name,
-              meta: ACTOR_WORD[openEventItem.actor.kind],
-            },
-            { id: "when", primary: "When", value: `${clockLabel(openEventItem.at)} · +${duration(timeOf(openEventItem.at) - timeOf(incident.startedAt))}` },
-            { id: "phase", primary: "Phase", value: phaseAt(timeOf(openEventItem.at)) },
-            ...(detail?.facts ?? []).map((fact, index) => ({ id: `fact-${index}`, primary: fact.label, value: fact.value })),
-          ]}
-        />
-        {detail?.toolCall ? (
-          <ToolCallCard
-            name={detail.toolCall.name}
-            summary={detail.toolCall.summary}
-            status={detail.toolCall.status}
-            duration={detail.toolCall.duration}
-            args={detail.toolCall.args}
-            result={detail.toolCall.result}
-            error={detail.toolCall.error}
-            attempt={detail.toolCall.attempt}
-          />
-        ) : null}
-        {detail?.payload ? <CodeSnippet title="Payload" language="json" code={detail.payload} wrap /> : null}
-        {detail?.logs ? <CodeSnippet title={`Logs · ${plural(detail.logs.split("\n").length, "line")}`} language="text" code={detail.logs} wrap /> : null}
-      </div>
-    );
-  } else if (openProposal) {
-    drawerTitle = openProposal.agent;
-    drawerEyebrow = proposalStatus === "pending" ? "Waiting on you" : "Proposal";
-    drawerBody = (
-      <ApprovalCard
-        title={openProposal.title}
-        description={openProposal.description}
-        risk={openProposal.risk}
-        action={openProposal.action}
-        facts={openProposal.facts}
-        status={proposalStatus}
-        resolvedBy={proposalStatus === "pending" ? undefined : decision ? "you" : incident.owner.name}
-        resolvedAt={proposalStatus === "pending" ? undefined : decision ? "just now" : undefined}
-        onApprove={() => decide("approved")}
-        onDeny={() => decide("denied")}
-      />
-    );
-  }
+  const drawerBody = openProposal ? (
+    <ApprovalCard
+      title={openProposal.title}
+      description={openProposal.description}
+      risk={openProposal.risk}
+      action={openProposal.action}
+      facts={openProposal.facts}
+      status={proposalStatus}
+      resolvedBy={proposalStatus === "pending" ? undefined : decision ? "you" : incident.owner.name}
+      resolvedAt={proposalStatus === "pending" ? undefined : decision ? "just now" : undefined}
+      onApprove={() => decide("approved")}
+      onDeny={() => decide("denied")}
+    />
+  ) : null;
 
   /* ----- Page ----- */
 
@@ -731,13 +751,13 @@ export function IncidentTimelineScreen({
         </Drawer>
       ) : null}
       <Drawer
-        open={Boolean(openEventItem || openProposal)}
+        open={Boolean(openProposal)}
         onClose={() => setOpen(null)}
         side="right"
         size="md"
         fullScreenBelow="sm"
-        title={drawerTitle || "Details"}
-        eyebrow={drawerEyebrow}
+        title={openProposal?.agent ?? "Proposal"}
+        eyebrow={proposalStatus === "pending" ? "Waiting on you" : "Proposal"}
       >
         {drawerBody ?? <span />}
       </Drawer>
