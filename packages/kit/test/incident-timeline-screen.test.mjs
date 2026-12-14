@@ -88,6 +88,7 @@ describe("IncidentTimelineScreen", () => {
   test("impact strip: a Scoreboard named Impact with the four figures and a recovered meter", () => {
     const out = stage("mitigated");
     assert.ok(out.includes('aria-label="Impact"'));
+    assert.match(out, /<article[^>]*>(?:(?!<\/article>)[\s\S])*?aria-label="Impact"/, "the divided strip sits in one Card frame");
     for (const label of ["Charges not sent", "At risk", "Customers affected", "Recovered so far"]) assert.ok(out.includes(label), label);
     assert.ok(out.includes("$188K"));
     assert.ok(out.includes("of $312K at risk"));

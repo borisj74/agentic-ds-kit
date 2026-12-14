@@ -449,21 +449,24 @@ export function IncidentTimelineScreen({
       </Card>
     ) : null;
 
+  /* The divided strip sits in one frame: a titleless, flush Card (no body padding), as on the Paper board. */
   const impact = (
-    <Scoreboard
-      aria-label="Impact"
-      appearance="divided"
-      items={metrics.map((metric) => ({
-        label: metric.label,
-        value: metric.value,
-        hint: metric.hint,
-        delta: metric.delta,
-        trend: metric.trend,
-        goodWhen: metric.goodWhen,
-        meter: metric.meter,
-        size: phone ? "sm" : "md",
-      }))}
-    />
+    <Card flush>
+      <Scoreboard
+        aria-label="Impact"
+        appearance="divided"
+        items={metrics.map((metric) => ({
+          label: metric.label,
+          value: metric.value,
+          hint: metric.hint,
+          delta: metric.delta,
+          trend: metric.trend,
+          goodWhen: metric.goodWhen,
+          meter: metric.meter,
+          size: phone ? "sm" : "md",
+        }))}
+      />
+    </Card>
   );
 
   /* ----- Event detail, opened in place on the timeline ----- */
