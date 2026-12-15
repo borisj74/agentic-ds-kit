@@ -1,27 +1,17 @@
-import { COMPONENT_GROUPS, componentLabel } from "@/lib/playground-nav";
+import { COMPONENT_GROUPS, componentCodeName } from "@/lib/playground-nav";
 
 export interface GuidanceSegment {
   text: string;
   href?: string;
 }
 
-const SKIP_LABELS = new Set(["Bar", "Combo", "Line", "Pie", "Scatter"]);
-
-const COMPONENT_LINKS = [
-  ...COMPONENT_GROUPS.flatMap((group) =>
-    group.ids.map((id) => ({
-      label: componentLabel(id),
-      href: `/components/${id}`,
-    })),
-  ),
-  { label: "BarChart", href: "/components/barchart" },
-  { label: "ComboChart", href: "/components/combochart" },
-  { label: "ScatterChart", href: "/components/scatterchart" },
-  { label: "LineChart", href: "/components/linechart" },
-  { label: "PieChart", href: "/components/piechart" },
-]
-  .filter((entry) => !SKIP_LABELS.has(entry.label))
-  .sort((a, b) => b.label.length - a.label.length);
+/** Contract text names components by code name ("use TreeView"), so links match code names. */
+const COMPONENT_LINKS = COMPONENT_GROUPS.flatMap((group) =>
+  group.ids.map((id) => ({
+    label: componentCodeName(id),
+    href: `/components/${id}`,
+  })),
+).sort((a, b) => b.label.length - a.label.length);
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

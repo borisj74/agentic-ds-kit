@@ -178,7 +178,8 @@ export const COMPONENT_ITEMS = [
  */
 export const DEPRECATED_COMPONENT_ITEMS = ["agentfleet", "agentlanes"] as const;
 
-export function componentLabel(id: string): string {
+/** The PascalCase name the package exports. Use it for code (imports, prompts, contract text), not for display. */
+export function componentCodeName(id: string): string {
   if (id === "agentfleet") return "AgentFleet";
   if (id === "agentplan") return "AgentPlan";
   if (id === "agenttrail") return "AgentTrail";
@@ -244,10 +245,10 @@ export function componentLabel(id: string): string {
   if (id === "alertdialog") return "AlertDialog";
   if (id === "avatar") return "Avatar";
   if (id === "avatargroup") return "AvatarGroup";
-  if (id === "barchart") return "Bar";
+  if (id === "barchart") return "BarChart";
   if (id === "barlist") return "BarList";
-  if (id === "combochart") return "Combo";
-  if (id === "scatterchart") return "Scatter";
+  if (id === "combochart") return "ComboChart";
+  if (id === "scatterchart") return "ScatterChart";
   if (id === "heatmap") return "Heatmap";
   if (id === "datagrid") return "DataGrid";
   if (id === "datatable") return "DataTable";
@@ -264,12 +265,12 @@ export function componentLabel(id: string): string {
   if (id === "kbd") return "Kbd";
   if (id === "segmentedcontrol") return "SegmentedControl";
   if (id === "tilegroup") return "TileGroup";
-  if (id === "linechart") return "Line";
+  if (id === "linechart") return "LineChart";
   if (id === "listview") return "ListView";
   if (id === "modalcard") return "ModalCard";
   if (id === "multiselect") return "MultiSelect";
   if (id === "navigationmenu") return "NavigationMenu";
-  if (id === "piechart") return "Pie";
+  if (id === "piechart") return "PieChart";
   if (id === "progresssteps") return "ProgressSteps";
   if (id === "loaderror") return "LoadError";
   if (id === "scorecard") return "Scorecard";
@@ -297,6 +298,16 @@ export function componentLabel(id: string): string {
   if (id === "taginput") return "TagInput";
   if (id === "timepicker") return "TimePicker";
   return id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+/**
+ * The name people read in the docs: the code name split into words ("TreeView" -> "Tree View",
+ * "InputOTP" -> "Input OTP", "BarChart" -> "Bar Chart"). Docs-only; code keeps componentCodeName.
+ */
+export function componentLabel(id: string): string {
+  return componentCodeName(id)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
 }
 
 /** Docs sidebar groups. Charts are their own group, not a nest under Cell. */

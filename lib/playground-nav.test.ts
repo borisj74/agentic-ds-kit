@@ -10,9 +10,13 @@ import {
   NAV_OPEN_STYLE_ID,
   SITE_NAV_GROUP_LABELS,
   buildSiteNavGroups,
+  componentCodeName,
   componentLabel,
   componentNavLinks,
+  filterPlaygroundNavGroups,
 } from "./playground-nav";
+import { filterGalleryItems } from "./component-gallery";
+import { guidanceSegments } from "./guidance-links";
 
 const groups = buildSiteNavGroups("/components/combobox");
 const group = (label: string) => {
@@ -166,6 +170,65 @@ describe("/blocks overview groups", () => {
     assert.deepEqual(
       BLOCK_GROUPS.map((entry) => entry.label),
       ["Watch", "Decide", "Debug", "Ship", "Business", "Productivity", "Marketing"],
+    );
+  });
+});
+
+describe("spaced display labels", () => {
+  test("PascalCase code names split into words", () => {
+    assert.equal(componentLabel("treeview"), "Tree View");
+    assert.equal(componentLabel("datetimepicker"), "Date Time Picker");
+    assert.equal(componentLabel("agentcheckpoints"), "Agent Checkpoints");
+    assert.equal(componentLabel("barlist"), "Bar List");
+  });
+
+  test("named cases", () => {
+    assert.equal(componentLabel("inputotp"), "Input OTP");
+    assert.equal(componentLabel("sidenav"), "Side Nav");
+    assert.equal(componentLabel("docsnav"), "Docs Nav");
+    assert.equal(componentLabel("anchornav"), "Anchor Nav");
+    assert.equal(componentLabel("fieldset"), "Field Set");
+  });
+
+  test("one-word names stay one word", () => {
+    for (const [id, label] of [["scorecard", "Scorecard"], ["scoreboard", "Scoreboard"], ["combobox", "Combobox"], ["heatmap", "Heatmap"], ["button", "Button"]]) {
+      assert.equal(componentLabel(id), label);
+    }
+  });
+
+  test("charts read as full names", () => {
+    assert.deepEqual(
+      ["barchart", "combochart", "scatterchart", "linechart", "piechart"].map(componentLabel),
+      ["Bar Chart", "Combo Chart", "Scatter Chart", "Line Chart", "Pie Chart"],
+    );
+  });
+
+  test("code names stay PascalCase", () => {
+    assert.equal(componentCodeName("treeview"), "TreeView");
+    assert.equal(componentCodeName("inputotp"), "InputOTP");
+    assert.equal(componentCodeName("combochart"), "ComboChart");
+  });
+
+  test("sidebar search finds both spellings", () => {
+    for (const query of ["treeview", "tree view"]) {
+      const hits = filterPlaygroundNavGroups(groups, query).flatMap((entry) =>
+        entry.items.flatMap((item) => (item.items ?? [item]).map((leaf) => leaf.label)),
+      );
+      assert.ok(hits.includes("Tree View"), `"${query}" finds Tree View`);
+    }
+  });
+
+  test("gallery search finds both spellings", () => {
+    for (const query of ["treeview", "tree view", "TreeView"]) {
+      assert.ok(filterGalleryItems("all", query).some((item) => item.id === "treeview"), `"${query}" finds treeview`);
+    }
+  });
+
+  test("guidance links still match code names in contract text", () => {
+    const segments = guidanceSegments("For nested rows, use TreeView or ComboChart.");
+    assert.deepEqual(
+      segments.filter((segment) => segment.href).map((segment) => [segment.text, segment.href]),
+      [["TreeView", "/components/treeview"], ["ComboChart", "/components/combochart"]],
     );
   });
 });
