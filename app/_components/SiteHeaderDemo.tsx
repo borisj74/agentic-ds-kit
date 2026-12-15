@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AppHeader, Button, DocsNav, Drawer, NavigationMenu } from "agentic-ds-kit";
 import type { DocsNavItem, NavigationMenuItem } from "agentic-ds-kit";
+import { AgentixLogo } from "../components/logos";
 import site from "./SiteHeaderDemo.module.css";
 
 /** Site links for the demo. Dropdowns are kit DropdownMenu groups; every entry has an href. */
@@ -65,8 +66,19 @@ export function toMenuItems(items: NavigationMenuItem[]): DocsNavItem[] {
   });
 }
 
+export const SITE_MENU_CODE = `// Below 38rem: last in AppHeader.Actions (no SideNav on the page)
+<Button appearance="ghost" mode="neutral" size="lg" iconStart="Menu" ariaLabel="Open menu"
+  className="narrowOnly" onClick={() => setOpen(true)} />
+
+<Drawer open={open} title="Menu" side="top" onClose={() => setOpen(false)}
+  footer={<><Button appearance="outline" mode="neutral">Log in</Button>
+          <Button appearance="solid" mode="primary">Sign up</Button></>}>
+  {/* Links stay links; a dropdown becomes a collapsing subgroup */}
+  <DocsNav aria-label="Site" items={menuItems} className="menuList" onClick={closeOnLink} />
+</Drawer>`;
+
 export const SITE_HEADER_CODE = `<AppHeader.Root ariaLabel="Acme" className="siteHeader">
-  <AppHeader.Brand mark="A">
+  <AppHeader.Brand logo={<AgentixLogo />}>
     <AppHeader.Title>Acme</AppHeader.Title>
     <NavigationMenu items={items} className="wideOnly" />
   </AppHeader.Brand>
@@ -116,7 +128,7 @@ export function SiteHeaderDemo({ className }: { className?: string }) {
   return (
     <>
       <AppHeader.Root ariaLabel="Acme" className={`${site.siteHeader}${className ? ` ${className}` : ""}`}>
-        <AppHeader.Brand mark="A">
+        <AppHeader.Brand logo={<AgentixLogo />}>
           <AppHeader.Title>Acme</AppHeader.Title>
           <NavigationMenu items={SITE_NAV} className={site.wideOnly} />
         </AppHeader.Brand>

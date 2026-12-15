@@ -13,7 +13,7 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./AppHeaderDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-import { SITE_HEADER_CODE, SiteHeaderDemo } from "../_components/SiteHeaderDemo";
+import { SITE_HEADER_CODE, SITE_MENU_CODE, SiteHeaderDemo } from "../_components/SiteHeaderDemo";
 
 const MASTER_CODE = `<AppHeader
   title="Acme"
@@ -148,6 +148,26 @@ export function AppHeaderDoc() {
                 </p>
               </div>
               <CodeBlock code={MASTER_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Site header on mobile</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.phone}>
+                  <SiteHeaderDemo />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Below 38rem the site nav, Log in and Sign up move into a kit Drawer from the top,
+                  behind a ghost Menu Button last in Actions. DocsNav lists the links: a dropdown
+                  becomes a collapsing subgroup, and a link click closes the Drawer. The Drawer traps
+                  focus, and Close, Escape or a scrim click returns focus to the Menu Button. Only
+                  when the page has no SideNav; with one, the Menu Button stays in the brand cell.
+                </p>
+              </div>
+              <CodeBlock code={SITE_MENU_CODE} />
             </section>
 
             <section className={styles.example}>
