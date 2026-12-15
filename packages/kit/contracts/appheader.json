@@ -238,7 +238,7 @@
     "copyIn": "npx agentic-ds-kit add app-header copies ShellHeader (the preset built from these compose parts) into components/chrome/app-header/."
   },
   "cssVars": {
-    "--appheader-height": "Minimum bar height (calc(space-10 + space-2 + space-2))",
+    "--appheader-height": "Brand-row height: the whole bar when wide (calc(space-16 + space-2)); below 38rem the brand row is space-16 and a stacked search or center part adds its own row under it",
     "--appheader-padding-inline": "Bar end padding and the stacked-search inset; the start stays 0 so the brand lines up with the SideNav rail (space-5 wide, space-4 in narrow containers)",
     "--appheader-gap": "Gap between the start, center and end columns (space-4)",
     "--appheader-background": "Bar background (surface-card)",
@@ -265,6 +265,7 @@
     "space.5",
     "space.8",
     "space.10",
+    "space.16",
     "layout.rail",
     "layout.sidebarCompact",
     "type.size.heading",
