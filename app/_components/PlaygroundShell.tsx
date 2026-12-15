@@ -2,7 +2,7 @@
 
 // The docs show icon props with any Lucide name, so the playground opts in to on-demand icons.
 import "agentic-ds-kit/icons-on-demand";
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { DocsNav, Button, Drawer, Input } from "agentic-ds-kit";
 import kitPackage from "agentic-ds-kit/package.json";
@@ -34,6 +34,18 @@ function subscribeRootTheme(onChange: () => void) {
 
 const readServerTheme = (): PlaygroundTheme => "light";
 
+type NavEdges = { top: boolean; bottom: boolean };
+
+/**
+ * Which edges of the scrolling nav list have items hidden past them. The top fades only once the list
+ * has scrolled; the bottom fades only while more items sit below.
+ */
+function readNavEdges(el: HTMLElement): NavEdges {
+  return { top: el.scrollTop > 0, bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 1 };
+}
+
+const sameEdges = (a: NavEdges, b: NavEdges) => a.top === b.top && a.bottom === b.bottom;
+
 function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuery: (value: string) => void; pathname: string; searchId: string }) {
   const hash = useLocationHash();
   const groups = buildSiteNavGroups(pathname, hash);
@@ -41,6 +53,31 @@ function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuer
   const searching = query.trim().length > 0;
   // Searching skips the accordion so every hit shows, flat.
   const visible = searching ? flattenPlaygroundNav(filterPlaygroundNavGroups(groups, query)) : [];
+  const navHost = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState<NavEdges>({ top: false, bottom: false });
+  const measure = useCallback(() => {
+    const el = navHost.current;
+    if (!el) return;
+    const next = readNavEdges(el);
+    setEdges((prev) => (sameEdges(prev, next) ? prev : next));
+  }, []);
+
+  // Re-measure when the list or its content changes size: groups opening, new search results.
+  useEffect(() => {
+    const el = navHost.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  // New search results start at the top, so the top fade goes too.
+  const handleQuery = (value: string) => {
+    if (navHost.current) navHost.current.scrollTop = 0;
+    measure();
+    onQuery(value);
+  };
 
   return (
     <>
@@ -55,21 +92,29 @@ function SiteNav({ query, onQuery, pathname, searchId }: { query: string; onQuer
           ariaLabel="Search parts"
           aria-keyshortcuts="Meta+K Control+K"
           value={query}
-          onChange={onQuery}
+          onChange={handleQuery}
         />
       </div>
-      <div className={styles.navHost}>
-        {searching && visible.length === 0 ? (
-          <p className={styles.navEmpty} role="status">
-            No matches
-          </p>
-        ) : (
-          <DocsNav
-            aria-label="Documentation"
-            footerLinks={NAV_FOOTER_LINKS}
-            {...(searching ? { items: visible } : { groups, openGroups, onOpenGroupsChange: setOpenGroups })}
-          />
-        )}
+      <div
+        ref={navHost}
+        className={styles.navHost}
+        onScroll={measure}
+        data-fade-top={edges.top || undefined}
+        data-fade-bottom={edges.bottom || undefined}
+      >
+        <div>
+          {searching && visible.length === 0 ? (
+            <p className={styles.navEmpty} role="status">
+              No matches
+            </p>
+          ) : (
+            <DocsNav
+              aria-label="Documentation"
+              footerLinks={NAV_FOOTER_LINKS}
+              {...(searching ? { items: visible } : { groups, openGroups, onOpenGroupsChange: setOpenGroups })}
+            />
+          )}
+        </div>
       </div>
     </>
   );

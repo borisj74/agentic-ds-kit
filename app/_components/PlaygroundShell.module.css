@@ -115,12 +115,45 @@
   flex-shrink: 0;
 }
 
+/*
+ * The list takes the --space-5 sidebar gap above it back as padding, so at rest the first item sits
+ * where it did. Items that scroll up then fade out in that space instead of stopping at a hard edge.
+ */
 .navHost {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  margin-inline: calc(var(--space-1) * -1);
-  padding: 0 var(--space-1) var(--space-6);
+  margin: calc(var(--space-5) * -1) calc(var(--space-1) * -1) 0;
+  padding: var(--space-5) var(--space-1) var(--space-6);
+}
+
+/* Edge fades: an alpha mask, so it works on the light surface and the dark canvas. :where keeps
+   these weaker than the Drawer rule below. */
+.navHost:where([data-fade-top]) {
+  mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
+}
+
+.navHost:where([data-fade-bottom]) {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+}
+
+.navHost:where([data-fade-top][data-fade-bottom]) {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--space-6),
+    black calc(100% - var(--space-6)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--space-6),
+    black calc(100% - var(--space-6)),
+    transparent
+  );
 }
 
 .navHost nav {
@@ -267,8 +300,13 @@
   min-height: 100%;
 }
 
+/* The Drawer scrolls as a whole: its list keeps the plain spacing and no fades. */
 .drawerNav .navHost {
   overflow: visible;
+  margin-top: 0;
+  padding-top: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 .drawerFooter {
