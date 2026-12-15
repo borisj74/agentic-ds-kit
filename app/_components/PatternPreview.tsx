@@ -95,11 +95,9 @@ export function ScaledFrame({
       setHostWidth(host.clientWidth);
       const phoneEl = phoneRef.current;
       if (phone && phoneEl) {
-        // offsetWidth ignores the transform: the phone's full size, outline and bezel included.
-        const padding = getComputedStyle(host);
-        const room = host.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+        // offsetWidth ignores the transform: the phone's full size, outline included.
         setPhoneSize({ width: phoneEl.offsetWidth, height: phoneEl.offsetHeight });
-        setScale(Math.min(1, room / phoneEl.offsetWidth));
+        setScale(Math.min(1, host.clientWidth / phoneEl.offsetWidth));
         return;
       }
       setScale(Math.min(1, host.clientWidth / size.width));
@@ -130,7 +128,7 @@ export function ScaledFrame({
 
   if (phone) {
     return (
-      <div ref={hostRef} className={[styles.frameHost, styles.frameHostPhone, className].filter(Boolean).join(" ")}>
+      <div ref={hostRef} className={[styles.frameHost, className].filter(Boolean).join(" ")}>
         <div
           className={styles.frameBox}
           style={{
