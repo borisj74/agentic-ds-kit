@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { variantChips, type VariantProp } from "./component-contract";
+import { exportName, importLine, variantChips, type VariantProp } from "./component-contract";
 
 const BUTTON: VariantProp[] = [
   { name: "size", values: ["lg", "md", "sm"], boolean: false },
@@ -27,5 +27,16 @@ describe("variant chips", () => {
 
   test("titles that name nothing get no chips", () => {
     assert.deepEqual(variantChips("In a sentence", BUTTON), []);
+  });
+});
+
+describe("export names", () => {
+  test("Copy and MCP use PascalCase code names, not spaced labels", () => {
+    assert.equal(exportName("treeview"), "TreeView");
+    assert.equal(exportName("inputotp"), "InputOTP");
+    assert.equal(exportName("combochart"), "ComboChart");
+    assert.equal(exportName("scatterchart"), "ScatterChart");
+    assert.equal(exportName("barchart"), "BarChart");
+    assert.equal(importLine("treeview"), 'import { TreeView } from "agentic-ds-kit";');
   });
 });

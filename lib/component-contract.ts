@@ -1,5 +1,5 @@
 import { contractFor } from "./component-guidance";
-import { COMPONENT_GROUPS, componentLabel } from "./playground-nav";
+import { COMPONENT_GROUPS, componentCodeName } from "./playground-nav";
 
 export type PromptTarget = "claude-code" | "cursor" | "mcp";
 
@@ -84,15 +84,9 @@ export function agentReads(id: string): AgentReads {
   };
 }
 
-const EXPORT_NAMES: Record<string, string> = {
-  barchart: "BarChart",
-  linechart: "LineChart",
-  piechart: "PieChart",
-};
-
-/** The name the package exports. Chart labels in the nav are short ("Bar"), exports are not. */
+/** The name the package exports. Nav labels are spaced ("Bar Chart"), exports are not. */
 export function exportName(id: string): string {
-  return EXPORT_NAMES[id] ?? componentLabel(id);
+  return componentCodeName(id);
 }
 
 export function importLine(id: string): string {
