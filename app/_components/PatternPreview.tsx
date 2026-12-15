@@ -58,14 +58,18 @@ export function ScaledFrame({
   size?: { width: number; height: number };
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const phoneRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [hostWidth, setHostWidth] = useState(0);
-  const [phoneSize, setPhoneSize] = useState({ width: 0, height: 0 });
   const [visible, setVisible] = useState(!deferUntilVisible);
   const size = sizeOverride ?? DEVICES[device];
-  // Mobile on a page preview: the screen sits in a plain outlined phone, scaled as one piece.
+  // Mobile on a page preview: the screen sits flush in a plain outlined phone.
   const phone = device === "mobile" && !crop;
+  // Ease between Desktop and Mobile only once the width switch is used, never on first paint.
+  const firstDevice = useRef(device);
+  const [switched, setSwitched] = useState(false);
+  useEffect(() => {
+    if (device !== firstDevice.current) setSwitched(true);
+  }, [device]);
 
   useEffect(() => {
     if (visible) return;
@@ -93,16 +97,13 @@ export function ScaledFrame({
     const fit = () => {
       if (host.clientWidth < 8) return;
       setHostWidth(host.clientWidth);
-      const phoneEl = phoneRef.current;
-      if (phone && phoneEl) {
-        // offsetWidth ignores the transform: the phone's full size, outline included.
-        setPhoneSize({ width: phoneEl.offsetWidth, height: phoneEl.offsetHeight });
-        setScale(Math.min(1, host.clientWidth / phoneEl.offsetWidth));
-        return;
-      }
-      setScale(Math.min(1, host.clientWidth / size.width));
+      // The canvas pads the phone (Mobile only); fit inside that padding.
+      const padding = getComputedStyle(host);
+      const room = host.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+      setScale(Math.min(1, room / size.width));
     };
     fit();
+    // The content box changes as the canvas padding eases in or out, so the fit follows it.
     const observer = new ResizeObserver(fit);
     observer.observe(host);
     return () => observer.disconnect();
@@ -126,41 +127,15 @@ export function ScaledFrame({
     );
   }
 
-  if (phone) {
-    return (
-      <div ref={hostRef} className={[styles.frameHost, className].filter(Boolean).join(" ")}>
-        <div
-          className={styles.frameBox}
-          style={{
-            width: phoneSize.width * scale,
-            height: phoneSize.height * scale,
-            visibility: scale ? "visible" : "hidden",
-          }}
-        >
-          <div ref={phoneRef} className={styles.phone} style={{ transform: `scale(${scale})` }}>
-            <div className={styles.phoneScreen} style={{ width: size.width, height: size.height }}>
-              {visible ? (
-                <iframe
-                  key={src}
-                  src={src}
-                  title={title}
-                  loading="lazy"
-                  tabIndex={interactive ? undefined : -1}
-                  className={styles.frame}
-                  style={{ width: size.width, height: size.height }}
-                />
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div ref={hostRef} className={[styles.frameHost, className].filter(Boolean).join(" ")}>
+    <div
+      ref={hostRef}
+      className={[styles.frameHost, phone && styles.frameHostPhone, switched && styles.frameSwitch, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div
-        className={styles.frameBox}
+        className={[styles.frameBox, phone && styles.framePhone].filter(Boolean).join(" ")}
         style={{ width: size.width * scale, height: size.height * scale, visibility: scale ? "visible" : "hidden" }}
       >
         {visible ? (
@@ -172,7 +147,10 @@ export function ScaledFrame({
             title={title}
             loading="lazy"
             tabIndex={interactive ? undefined : -1}
-            className={styles.frame}
+            // A different fade per width, so each switch replays it while the frame box eases.
+            className={[styles.frame, switched && (phone ? styles.frameInPhone : styles.frameInDesktop)]
+              .filter(Boolean)
+              .join(" ")}
             style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
           />
         ) : null}

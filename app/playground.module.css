@@ -354,19 +354,77 @@
 }
 
 /* Mobile on a page preview: the 390 screen flush inside a plain 1px phone outline with round
-   corners. The phone scales as one piece, so the outline and corners shrink with the screen. */
-.phone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border: var(--border-width-thin) solid var(--border-strong);
-  border-radius: var(--radius-3xl);
-  overflow: hidden;
-  transform-origin: top left;
+   corners, centred in the canvas with room above and below. The outline is drawn over the edge of
+   the screen, so the frame keeps the same size in both widths. */
+.frameHostPhone {
+  padding: var(--space-10);
 }
 
-.phoneScreen {
-  position: relative;
+.frameBox::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-thin) solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.framePhone {
+  border-radius: var(--radius-3xl);
+}
+
+.framePhone::after {
+  border-color: var(--border-strong);
+}
+
+/* Switching Desktop / Mobile: the canvas padding, the frame's size and corners ease, the outline
+   fades in or out, and the screen fades in at its new width. */
+.frameSwitch {
+  transition: padding var(--motion-expand-duration) var(--motion-ease-out);
+}
+
+.frameSwitch .frameBox {
+  transition:
+    width var(--motion-expand-duration) var(--motion-ease-out),
+    height var(--motion-expand-duration) var(--motion-ease-out),
+    border-radius var(--motion-expand-duration) var(--motion-ease-out);
+}
+
+.frameSwitch .frameBox::after {
+  transition: border-color var(--motion-expand-duration) var(--motion-ease-out);
+}
+
+.frameInPhone {
+  animation: frameInPhone var(--motion-normal) var(--motion-ease-out) var(--motion-fast) both;
+}
+
+.frameInDesktop {
+  animation: frameInDesktop var(--motion-normal) var(--motion-ease-out) var(--motion-fast) both;
+}
+
+@keyframes frameInPhone {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes frameInDesktop {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameSwitch,
+  .frameSwitch .frameBox,
+  .frameSwitch .frameBox::after {
+    transition: none;
+  }
+
+  .frameInPhone,
+  .frameInDesktop {
+    animation: none;
+  }
 }
 
 .frame {

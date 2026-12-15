@@ -28,11 +28,20 @@
   min-height: 0;
 }
 
-/* Phone width (the docs Mobile preview, 390 wide): no preview inset and no inset shell card, so
-   the screen runs edge to edge inside the phone outline. Desktop frames (1440) and block examples
-   (688 and up) never reach this width. */
+/* Phone width (the docs Mobile preview, 390 wide): a plain card background behind anything that
+   brings none, no preview inset and no inset shell card, so a screen runs edge to edge inside the
+   phone outline. A block keeps a small inset, since it has no padding of its own. Desktop frames
+   (1440) and block examples (688 and up) never reach this width. */
 @media (width < 40rem) /* --grid-breakpoint-sm */ {
   .frameMain,
+  .framePad {
+    background: var(--surface-card);
+  }
+
+  .frameMain {
+    padding: var(--space-4);
+  }
+
   .framePad {
     padding: 0;
   }
