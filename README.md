@@ -119,7 +119,6 @@ Persistent left sidebar via kit **DocsNav**. Top-level groups are Getting starte
 - `/mcp` — MCP server for agents
 - `/theming` — Semantic tokens, dark mode, brand color, fonts
 - `/theme` — Visual token playground: ramp, live preview, and token export
-- `/studio` — Live font, weight, primary, radius, shadow, and theme
 - `/foundations` — Token scales
 - `/components` — Component gallery and per-component docs
 - `/blocks` — Blocks gallery and per-block pages (`/blocks/[slug]`)

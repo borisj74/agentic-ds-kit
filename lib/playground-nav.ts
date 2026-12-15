@@ -12,7 +12,6 @@ import {
   type LucideIcon,
   Monitor,
   Palette,
-  Presentation,
   Sparkles,
   Table,
   TextCursorInput,
@@ -620,19 +619,16 @@ function componentLeaves(ids: readonly string[], pathname: string): DocsNavItem[
 }
 
 /**
- * Foundation sections in reading order, for the site nav under Design system, then Studio. They are
+ * Foundation sections in reading order, for the site nav under Design system. They are
  * hash sections of /foundations; `hash` is null until the client has read it, so none is active then.
  */
 function foundationLeaves(pathname: string, hash: string | null): DocsNavItem[] {
   const current = pathname === "/foundations" && hash !== null ? hash.toLowerCase() || "color" : null;
-  return [
-    ...FOUNDATION_ITEMS.map((item) => ({
-      href: `/foundations#${item.slug}`,
-      label: item.label,
-      active: current === item.slug,
-    })),
-    { href: "/studio", label: "Studio", active: pathname === "/studio" },
-  ];
+  return FOUNDATION_ITEMS.map((item) => ({
+    href: `/foundations#${item.slug}`,
+    label: item.label,
+    active: current === item.slug,
+  }));
 }
 
 /** Pattern pages A–Z, for the site nav under Patterns. */
@@ -645,9 +641,6 @@ function patternLeaves(pathname: string): DocsNavItem[] {
     })),
   );
 }
-
-/** Showcase pages: whole product flows built from kit pieces (docs pages, not kit screens). */
-const SHOWCASE_PAGES = [{ href: "/showcase/ship-the-billing-fix", label: "Ship the billing fix" }] as const;
 
 /** Docs pages in reading order, for the Docs group. */
 const DOC_PAGES = [
@@ -668,7 +661,6 @@ const SITE_NAV_GROUP_ICONS: Record<(typeof SITE_NAV_GROUP_LABELS)[number], Lucid
   Blocks: Blocks,
   Screens: Monitor,
   Patterns: LayoutTemplate,
-  Showcase: Presentation,
 };
 
 /** Decorative icon per component subgroup, keyed by COMPONENT_GROUPS label. */
@@ -685,8 +677,8 @@ export const COMPONENT_GROUP_ICONS: Record<(typeof COMPONENT_GROUPS)[number]["la
 };
 
 /**
- * The site nav as seven DocsNav groups: Docs, Design system, Components, Blocks, Screens, Patterns
- * and Showcase. Each opens and closes on its own (the shell passes openGroups; all start open).
+ * The site nav as six DocsNav groups: Docs, Design system, Components, Blocks, Screens and
+ * Patterns. Each opens and closes on its own (the shell passes openGroups; all start open).
  * Docs and Design system keep their reading order. Components is Overview, then one subgroup per
  * COMPONENT_GROUPS entry (registry order, A–Z inside, count from the registry); Blocks, Screens and
  * Patterns put Overview first, then A–Z. Every group and component subgroup has a decorative icon.
@@ -731,11 +723,6 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
       })),
     ),
   ];
-  const showcase: DocsNavItem[] = SHOWCASE_PAGES.map((page) => ({
-    href: page.href,
-    label: page.label,
-    active: pathname === page.href,
-  }));
   return [
     { label: "Docs", icon: SITE_NAV_GROUP_ICONS.Docs, items: docs },
     { label: "Design system", icon: SITE_NAV_GROUP_ICONS["Design system"], items: foundationLeaves(pathname, hash) },
@@ -743,7 +730,6 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     { label: "Blocks", icon: SITE_NAV_GROUP_ICONS.Blocks, items: blocks },
     { label: "Screens", icon: SITE_NAV_GROUP_ICONS.Screens, items: screens },
     { label: "Patterns", icon: SITE_NAV_GROUP_ICONS.Patterns, items: patterns },
-    { label: "Showcase", icon: SITE_NAV_GROUP_ICONS.Showcase, items: showcase },
   ];
 }
 
@@ -797,7 +783,7 @@ export const PLAYGROUND_DOCSNAV_DEMO_GROUPS: DocsNavGroup[] = [
 ];
 
 /** The site nav's group labels, in order: every one starts open. */
-export const SITE_NAV_GROUP_LABELS = ["Docs", "Design system", "Components", "Blocks", "Screens", "Patterns", "Showcase"] as const;
+export const SITE_NAV_GROUP_LABELS = ["Docs", "Design system", "Components", "Blocks", "Screens", "Patterns"] as const;
 
 /** sessionStorage key for the open docs nav groups (see app/_components/useNavOpenGroups). */
 export const NAV_OPEN_STORAGE_KEY = "nistha-docs-nav-open";
