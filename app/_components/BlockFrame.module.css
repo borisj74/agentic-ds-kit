@@ -27,3 +27,43 @@
 .framePad > :not(style) {
   min-height: 0;
 }
+
+/* Phone width (the docs Mobile preview, 390 wide): a plain card background behind anything that
+   brings none, no preview inset and no inset shell card, so a screen runs edge to edge inside the
+   phone outline. A block keeps a small inset, since it has no padding of its own. Desktop frames
+   (1440) and block examples (688 and up) never reach this width. */
+@media (width < 40rem) /* --grid-breakpoint-sm */ {
+  .frameMain,
+  .framePad {
+    background: var(--surface-card);
+  }
+
+  /* Shells and patterns that paint the page canvas (layout-shell, layout-workspace, Onboarding,
+     Settings form) show the card background too. Set on the children, so it also wins over a
+     preview theme's own canvas on the frame. */
+  .framePad > * {
+    --bg-canvas: var(--surface-card);
+  }
+
+  .frameMain {
+    padding: var(--space-4);
+  }
+
+  .framePad {
+    padding: 0;
+  }
+
+  .framePad :global(.layout-shell--inset) {
+    padding: 0;
+  }
+
+  .framePad :global(.layout-shell--inset > .layout-app) {
+    gap: 0;
+  }
+
+  .framePad :global(.layout-shell--inset > .layout-app > :last-child) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

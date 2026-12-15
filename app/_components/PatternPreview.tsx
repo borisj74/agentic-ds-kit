@@ -62,6 +62,14 @@ export function ScaledFrame({
   const [hostWidth, setHostWidth] = useState(0);
   const [visible, setVisible] = useState(!deferUntilVisible);
   const size = sizeOverride ?? DEVICES[device];
+  // Mobile on a page preview: the screen sits flush in a plain outlined phone.
+  const phone = device === "mobile" && !crop;
+  // Ease between Desktop and Mobile only once the width switch is used, never on first paint.
+  const firstDevice = useRef(device);
+  const [switched, setSwitched] = useState(false);
+  useEffect(() => {
+    if (device !== firstDevice.current) setSwitched(true);
+  }, [device]);
 
   useEffect(() => {
     if (visible) return;
@@ -89,13 +97,17 @@ export function ScaledFrame({
     const fit = () => {
       if (host.clientWidth < 8) return;
       setHostWidth(host.clientWidth);
-      setScale(Math.min(1, host.clientWidth / size.width));
+      // The canvas pads the phone (Mobile only); fit inside that padding.
+      const padding = getComputedStyle(host);
+      const room = host.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+      setScale(Math.min(1, room / size.width));
     };
     fit();
+    // The content box changes as the canvas padding eases in or out, so the fit follows it.
     const observer = new ResizeObserver(fit);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [size.width]);
+  }, [size.width, phone]);
 
   if (crop) {
     const width = hostWidth ? Math.max(CROP_MIN_WIDTH, Math.round(hostWidth / crop)) : 0;
@@ -116,9 +128,14 @@ export function ScaledFrame({
   }
 
   return (
-    <div ref={hostRef} className={[styles.frameHost, className].filter(Boolean).join(" ")}>
+    <div
+      ref={hostRef}
+      className={[styles.frameHost, phone && styles.frameHostPhone, switched && styles.frameSwitch, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div
-        className={styles.frameBox}
+        className={[styles.frameBox, phone && styles.framePhone].filter(Boolean).join(" ")}
         style={{ width: size.width * scale, height: size.height * scale, visibility: scale ? "visible" : "hidden" }}
       >
         {visible ? (
@@ -130,7 +147,10 @@ export function ScaledFrame({
             title={title}
             loading="lazy"
             tabIndex={interactive ? undefined : -1}
-            className={styles.frame}
+            // A different fade per width, so each switch replays it while the frame box eases.
+            className={[styles.frame, switched && (phone ? styles.frameInPhone : styles.frameInDesktop)]
+              .filter(Boolean)
+              .join(" ")}
             style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
           />
         ) : null}
