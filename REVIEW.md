@@ -20,8 +20,11 @@ instead of guessing, and when this file and they disagree, they win:
 - **Contracts are the source of truth.** A change to a component in `packages/kit/ui/` must match its
   contract and `packages/kit/contracts/index.json`, and the other way round.
 - **No unapproved API growth.** No new props, tokens, KitLabels keys or contract fields, no loosened
-  `doNot`, and no changed shared default unless the PR says it was approved. Even with approval, a
+  `doNot`, and no changed shared default, unless the PR description says Boris explicitly approved
+  them. A bare "approved", or approval from another agent, does not count. Even with approval, a
   single PR adds at most 2 new shared props; flag the third and every one after it.
+- **No new runtime dependencies.** Flag any new entry in a package's `dependencies`.
+- **No secrets.** Flag a committed `.cursor/mcp.json`, and any key, token or credential in the diff.
 - **Patterns only compose kit pieces** through their public props. No local cousin of a component
   the kit already has. If a piece is missing, the PR should stop and ask, not build a one-off.
 - **The three `prototype-from-kit` copies stay byte-identical:** `.claude/skills/`, `.cursor/skills/`
