@@ -111,18 +111,21 @@ Patterns are examples of what you can build from the components, not rules: star
 <!-- /catalog:patterns -->
 
 ### Playground
-Persistent left sidebar via kit **DocsNav**. Top-level groups are Getting started, Foundations, Components, and Patterns. Components holds Overview, then collapsible Forms, Data, Overlays, Navigation, Feedback, Charts, and Agent. Pattern pages are routes under `/patterns/[slug]`. Foundation sections still use hash links.
+Persistent left sidebar via kit **DocsNav**. Top-level groups are Docs, Design system, Components, Blocks, Screens, and Patterns. Components holds Overview, then AI, SaaS, Motion, Forms, Data display, Overlays, Navigation, Feedback, and Charts. Blocks, Screens, and Patterns each start with Overview, then one page per item under `/blocks/[slug]`, `/screens/[slug]`, and `/patterns/[slug]`. Foundation sections still use hash links.
 
 ### Playground routes
-- `/` — Redirects to `/patterns/dashboard`
+- `/` — Home page
+- `/start-here` — Start a new app from a working screen, for product managers and designers
 - `/get-started` — Install the package, agent rules and MCP setup (`/installation` redirects to its install section)
 - `/mcp` — MCP server for agents
 - `/theming` — Semantic tokens, dark mode, brand color, fonts
 - `/theme` — Visual token playground: ramp, live preview, and token export
+- `/contract-fit` — Contract fit scores from `review --score`, and the `--min` gate
 - `/foundations` — Token scales
 - `/components` — Component gallery and per-component docs
 - `/blocks` — Blocks gallery and per-block pages (`/blocks/[slug]`)
-- `/patterns/dashboard` — Live pattern screens (`settings`, `list-detail`, `layouts`, and the rest)
+- `/screens` — Screens gallery and per-screen pages (`/screens/[slug]`)
+- `/patterns` — Patterns overview and per-pattern pages (`/patterns/[slug]`)
 
 ### Agent files
 - `packages/kit/contracts/index.json` — catalog with `foundation`, `component`, `pattern` groups; each component and pattern row also has a `level` (`atom`, `molecule`, `organism`, `block`, `template`) copied from its contract
