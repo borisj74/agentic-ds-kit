@@ -29,9 +29,14 @@
   column-gap: var(--appheader-gap, var(--space-4));
   box-sizing: border-box;
   width: 100%;
+  /* Content width; background and border stay full-bleed on .header. */
+  max-width: var(--appheader-max-width, none);
+  margin-inline: auto;
   /* Wide: one row, the whole bar. --appheader-height is always the brand row's height. */
   min-height: var(--appheader-height, calc(var(--space-16) + var(--space-2)));
-  padding: var(--space-2) var(--appheader-padding-inline, var(--space-5)) var(--space-2) 0;
+  /* Start stays 0 by default so the mark lines up with the SideNav rail. */
+  padding: var(--space-2) var(--appheader-padding-inline, var(--space-5)) var(--space-2)
+    var(--appheader-padding-inline-start, 0rem);
 }
 
 .radiusMd {
@@ -48,6 +53,11 @@
   /* Stay inside the column so a long title ellipsizes instead of running under the search. */
   max-width: 100%;
   justify-self: start;
+}
+
+/* Site nav right after the brand: space-5 from the title or logo (the row gap is space-3). */
+.start > nav {
+  margin-inline-start: calc(var(--space-5) - var(--space-3));
 }
 
 /* Same column as the closed SideNav rail so the mark centers on the icons. */
@@ -123,6 +133,12 @@
   justify-self: end;
 }
 
+/* Text Buttons (Log in, Sign up) sit space-3 apart; icon buttons keep space-1. A kit Button
+   only carries aria-label when it has no visible label. */
+.end:has(> button:not([aria-label])) {
+  gap: var(--space-3);
+}
+
 .header[data-search="false"] .bar,
 .header:not(:has(> .bar > .center)) .bar {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -139,7 +155,8 @@
       "search search";
     row-gap: 0;
     min-height: 0;
-    padding: 0 var(--appheader-padding-inline, var(--space-4)) 0 0;
+    padding: 0 var(--appheader-padding-inline, var(--space-4)) 0
+      min(var(--appheader-padding-inline-start, 0rem), var(--space-4));
   }
 
   .header[data-search="false"] .bar,

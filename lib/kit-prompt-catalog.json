@@ -7932,7 +7932,7 @@
         "Path to the current page — use Breadcrumb",
         "In-page panels — use Tabs",
         "Actions from a button — use DropdownMenu",
-        "Product top bar with logo and search — use AppHeader"
+        "A top bar with a logo, search or actions — use AppHeader and put NavigationMenu in AppHeader.Brand, after the title (or after the logo when there is no title)"
       ],
       "doNot": [
         "Do not invent NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink, NavigationMenuViewport, or NavigationMenuIndicator",
@@ -8694,7 +8694,7 @@
         "Page title, subtitle, Breadcrumb, or in-page actions — use PageHeader",
         "Vertical sidebar catalog — use DocsNav",
         "Closeable product side nav — use SideNav",
-        "Horizontal site destinations and dropdowns — use NavigationMenu",
+        "Horizontal site destinations with no brand or actions — use NavigationMenu on its own (inside AppHeader it goes in AppHeader.Brand, after the title (or after the logo when there is no title))",
         "Command palette overlay — use Command; AppHeader search is a kit Input"
       ],
       "doNot": [
@@ -8702,7 +8702,7 @@
         "Do not use PageHeader for product chrome",
         "Do not leave a gap between AppHeader and SideNav — compose layout-shell over layout-app, both radius none",
         "Do not pad the mark independently of layout-sidebar-compact — it must stay centered on SideNav icons",
-        "Do not use DocsNav, SideNav, or NavigationMenu as a top bar with search",
+        "Do not use DocsNav, SideNav, or NavigationMenu as a top bar on their own; for site nav in a top bar, put NavigationMenu inside AppHeader.Brand, after AppHeader.Title (or after the logo when there is no title)",
         "Do not bake a product logo SVG into the kit — use logo or mark",
         "Do not add a Copilot, assistant, or sparkle CTA",
         "Do not restyle kit Input internals",
@@ -8810,7 +8810,7 @@
     {
       "id": "docsnav",
       "group": "component",
-      "intent": "Docs and catalog sidebar only: title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
+      "intent": "Docs and catalog sidebar, or the link list inside a site header's narrow-screen menu Drawer (no SideNav on the page): title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
       "useWhen": [
         "Docs, playground or catalog sites with a persistent left sidebar",
         "Grouped docs/catalog IA (foundations, components, patterns)",

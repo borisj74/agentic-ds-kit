@@ -11,6 +11,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: stretch;
+  gap: var(--space-3);
   min-width: 0;
   overflow: hidden;
   padding: var(--space-10) var(--space-6);
@@ -51,4 +52,22 @@
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-label);
   line-height: 1;
+}
+
+.frameLabel {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-xs);
+  font-weight: var(--type-weight-label);
+  color: var(--text-secondary);
+}
+
+/* Phone-width frame: narrow enough that the header's appheader container query applies. */
+.phone {
+  align-self: center;
+  width: 100%;
+  max-width: var(--layout-drawer-md);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-surface-lg);
 }

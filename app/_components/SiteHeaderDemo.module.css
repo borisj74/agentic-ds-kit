@@ -1,0 +1,37 @@
+/* Site header composition: AppHeader's existing cssVars only. Search and the bottom line are off;
+   content is centred at grid-width-lg with space-8 on both sides. */
+.siteHeader {
+  --appheader-max-width: var(--grid-width-lg);
+  --appheader-padding-inline-start: var(--space-8);
+  --appheader-padding-inline: var(--space-8);
+  --appheader-brand-width: var(--space-8);
+  --appheader-title-size: var(--type-size-ui-sm);
+  --appheader-border-color: transparent;
+}
+
+.siteHeader .narrowOnly {
+  display: none;
+}
+
+/* Narrow: end padding space-3 (the start is capped at space-4 by AppHeader); the nav and the
+   two buttons move into the menu Drawer behind the Menu Button. */
+@container appheader (max-width: 38rem) {
+  .siteHeader > * {
+    --appheader-padding-inline: var(--space-3);
+  }
+
+  .siteHeader .wideOnly {
+    display: none;
+  }
+
+  .siteHeader .narrowOnly {
+    display: inline-flex;
+  }
+}
+
+/* DocsNav fills the Drawer body: full width, no fill, a tight inset inside its hairline. */
+.menuList {
+  --docsnav-width: 100%;
+  --docsnav-padding: var(--space-2);
+  --docsnav-background: transparent;
+}

@@ -6,6 +6,7 @@ import type { SideNavItemData } from "agentic-ds-kit";
 import { CodeBlock } from "../components/CodeBlock";
 import styles from "../playground.module.css";
 import { PreviewScope } from "./ThemeScope";
+import { SiteHeaderDemo } from "./SiteHeaderDemo";
 import layout from "./LayoutsDemo.module.css";
 
 const NAV_ITEMS: SideNavItemData[] = [
@@ -19,7 +20,8 @@ const NAV_FOOTER: SideNavItemData[] = [{ id: "settings", label: "Settings", icon
 const ALL_ITEMS = [...NAV_ITEMS, ...NAV_FOOTER];
 
 const TOP_BAR_CODE = `<div className="layout-shell">
-  <AppHeader title="Acme" mark="A" radius="none" actions={…} />
+  {/* Site header: AppHeader blocks with NavigationMenu, Log in and Sign up; see the AppHeader page */}
+  <AppHeader.Root ariaLabel="Acme" className="siteHeader">…</AppHeader.Root>
   <main className="layout-canvas">
     <div className="layout-header"><PageHeader title="Overview" /></div>
     <div className="layout-content">…</div>
@@ -111,12 +113,7 @@ function TopBarOnly() {
   return (
     <Frame url="app.acme.dev/overview">
       <div className={`layout-shell ${layout.fill}`}>
-        <AppHeader
-          title="Acme"
-          mark="A"
-          radius="none"
-          actions={<Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />}
-        />
+        <SiteHeaderDemo />
         <div className="layout-canvas">
           <Content title="Top bar only" page="overview" />
           <Body page="overview" />

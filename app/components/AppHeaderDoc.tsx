@@ -13,6 +13,7 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./AppHeaderDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { SITE_HEADER_CODE, SiteHeaderDemo } from "../_components/SiteHeaderDemo";
 
 const MASTER_CODE = `<AppHeader
   title="Acme"
@@ -75,8 +76,8 @@ export function AppHeaderDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>AppHeader</h2>
         <p className={styles.lede}>
-          Product top chrome. Letter mark or a logo slot on the start, kit Input search in the
-          center, kit Buttons on the end. Not PageHeader. Not DocsNav.
+          Top chrome. Letter mark or a logo slot on the start, then site nav or kit Input search,
+          kit Buttons on the end. Not PageHeader. Not DocsNav.
         </p>
       </header>
 
@@ -86,7 +87,8 @@ export function AppHeaderDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Full-bleed bar. Default mark is a letter, same idea as SideNav. Search is kit Input.
+            Site header: brand, NavigationMenu right after it, Log in and Sign up on the end. No
+            search, no bottom line. On a phone the links move into a menu Drawer.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -95,6 +97,36 @@ export function AppHeaderDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={`${styles.layout} ${demo.stacked}`}>
               <div className={demo.canvas}>
+                <p className={demo.frameLabel}>Desktop</p>
+                <div className={demo.bar}>
+                  <SiteHeaderDemo />
+                </div>
+                <p className={demo.frameLabel}>Mobile</p>
+                <div className={demo.phone}>
+                  <SiteHeaderDemo />
+                </div>
+              </div>
+            </div>
+            <DocNotes>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Compose the blocks: NavigationMenu goes in Brand after the title (or after the
+                  logo when there is no title), text Buttons in Actions with one primary. Below
+                  38rem, hide them with @container appheader and show a ghost Menu Button last in
+                  Actions; it opens a Drawer from the top with DocsNav as the link list. Only when
+                  the page has no SideNav; with one, the Menu Button stays in the brand cell.
+                </p>
+              </div>
+              <CodeBlock code={SITE_HEADER_CODE} />
+            </DocNotes>
+            <CssVarsTable cssVars={contract.cssVars} selector={'.myHeader { --appheader-height: var(--space-12); }'} />
+          </div>
+        ) : (
+          <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Product bar</h2>
+              <div className={demo.exampleCanvas}>
                 <div className={demo.bar}>
                   <AppHeader
                     title="Acme"
@@ -107,22 +139,17 @@ export function AppHeaderDoc() {
                   />
                 </div>
               </div>
-            </div>
-            <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Use for the product shell top bar. Pass logo for a custom mark — do not bake a
-                  brand SVG into the kit. Page titles stay on PageHeader. Sidebars stay on SideNav
-                  or DocsNav.
+                  The preset: full-bleed product shell bar with search. Default mark is a letter,
+                  same idea as SideNav. Pass logo for a custom mark; do not bake a brand SVG into
+                  the kit. Page titles stay on PageHeader. Sidebars stay on SideNav or DocsNav.
                 </p>
               </div>
               <CodeBlock code={MASTER_CODE} />
-            </DocNotes>
-            <CssVarsTable cssVars={contract.cssVars} selector={'.myHeader { --appheader-height: var(--space-12); }'} />
-          </div>
-        ) : (
-          <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Logo slot</h2>
               <div className={demo.exampleCanvas}>
