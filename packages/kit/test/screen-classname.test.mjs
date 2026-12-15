@@ -34,23 +34,37 @@ const ALLOWED = [
   },
 ];
 
-/** Names a file imports from a sibling kit folder (../Button, ../Badge/Badge). Type-only imports don't count. */
+/**
+ * Names a file imports from a sibling kit folder (../Button, ../Badge/Badge), plus the components
+ * (capitalised names) it imports from ../shared (AppNav). Type-only imports don't count.
+ */
 function kitImports(sourceFile) {
   const names = new Set();
   for (const statement of sourceFile.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
     const from = statement.moduleSpecifier.text;
-    if (!/^\.\.\/[A-Z]/.test(from)) continue;
+    const shared = /^\.\.\/shared\//.test(from);
+    if (!shared && !/^\.\.\/[A-Z]/.test(from)) continue;
     const clause = statement.importClause;
     if (!clause || clause.isTypeOnly) continue;
-    if (clause.name) names.add(clause.name.text);
+    const add = (name) => {
+      if (!shared || /^[A-Z]/.test(name)) names.add(name);
+    };
+    if (clause.name) add(clause.name.text);
     if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
       for (const element of clause.namedBindings.elements) {
-        if (!element.isTypeOnly) names.add(element.name.text);
+        if (!element.isTypeOnly) add(element.name.text);
       }
     }
   }
   return names;
+}
+
+/** The tag's name for matching: Tabs for <Tabs>, and for <Tabs.Panel> too (the leftmost identifier). */
+function tagRoot(tagName) {
+  let node = tagName;
+  while (ts.isPropertyAccessExpression(node)) node = node.expression;
+  return ts.isIdentifier(node) ? node.text : null;
 }
 
 /** Every className on a kit-component JSX tag in `source`: [{ line, tag, value }]. */
@@ -61,8 +75,7 @@ export function findKitClassNames(source, fileName = "screen.tsx") {
   const visit = (node) => {
     if (
       (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-      ts.isIdentifier(node.tagName) &&
-      kit.has(node.tagName.text)
+      kit.has(tagRoot(node.tagName))
     ) {
       for (const attribute of node.attributes.properties) {
         if (!ts.isJsxAttribute(attribute) || attribute.name.getText(sourceFile) !== "className") continue;
@@ -74,7 +87,7 @@ export function findKitClassNames(source, fileName = "screen.tsx") {
             : init.getText(sourceFile);
         hits.push({
           line: sourceFile.getLineAndCharacterOfPosition(attribute.getStart(sourceFile)).line + 1,
-          tag: node.tagName.text,
+          tag: node.tagName.getText(sourceFile),
           value,
         });
       }
@@ -151,6 +164,25 @@ export function S() {
     assert.deepEqual(
       findKitClassNames(source).map((hit) => hit.tag),
       ["ShimmerText", "Button"],
+    );
+  });
+
+  test("flags ../shared components and member tags", () => {
+    const source = `import { AppNav } from "../shared/appNav";
+import { cx } from "../shared/cx";
+import { Tabs } from "../Tabs";
+export function S() {
+  return (
+    <>
+      <AppNav className={styles.nav} />
+      <Tabs.Panel className={styles.panel} />
+      <div className={cx(styles.a)} />
+    </>
+  );
+}`;
+    assert.deepEqual(
+      findKitClassNames(source).map((hit) => hit.tag),
+      ["AppNav", "Tabs.Panel"],
     );
   });
 
