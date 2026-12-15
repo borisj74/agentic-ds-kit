@@ -88,7 +88,7 @@ export function AppHeaderDoc() {
           </h2>
           <p className={styles.masterSummary}>
             Site header: brand, NavigationMenu right after it, Log in and Sign up on the end. No
-            search, no bottom line. On a phone the links move into a menu Drawer.
+            search, no bottom line. On a phone the links move into a menu Drawer (see Variants).
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -97,12 +97,7 @@ export function AppHeaderDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={`${styles.layout} ${demo.stacked}`}>
               <div className={demo.canvas}>
-                <p className={demo.frameLabel}>Desktop</p>
                 <div className={demo.bar}>
-                  <SiteHeaderDemo />
-                </div>
-                <p className={demo.frameLabel}>Mobile</p>
-                <div className={demo.phone}>
                   <SiteHeaderDemo />
                 </div>
               </div>
