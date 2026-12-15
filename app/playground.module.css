@@ -353,6 +353,37 @@
   overflow: hidden;
 }
 
+/* Mobile on a page preview: the 390 screen in a plain outlined phone (outline, bezel, inner ring).
+   The phone scales as one piece, so the bezel, corners and shadow shrink with the screen. The
+   canvas padding leaves room for the shadow. */
+.frameHostPhone {
+  padding: var(--space-6);
+}
+
+.frameHostPhone .frameBox {
+  overflow: visible;
+}
+
+.phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-2);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-3xl);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-raised-md);
+  transform-origin: top left;
+}
+
+.phoneScreen {
+  position: relative;
+  box-sizing: content-box;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+
 .frame {
   position: absolute;
   top: 0;

@@ -58,10 +58,14 @@ export function ScaledFrame({
   size?: { width: number; height: number };
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [hostWidth, setHostWidth] = useState(0);
+  const [phoneSize, setPhoneSize] = useState({ width: 0, height: 0 });
   const [visible, setVisible] = useState(!deferUntilVisible);
   const size = sizeOverride ?? DEVICES[device];
+  // Mobile on a page preview: the screen sits in a plain outlined phone, scaled as one piece.
+  const phone = device === "mobile" && !crop;
 
   useEffect(() => {
     if (visible) return;
@@ -89,13 +93,22 @@ export function ScaledFrame({
     const fit = () => {
       if (host.clientWidth < 8) return;
       setHostWidth(host.clientWidth);
+      const phoneEl = phoneRef.current;
+      if (phone && phoneEl) {
+        // offsetWidth ignores the transform: the phone's full size, outline and bezel included.
+        const padding = getComputedStyle(host);
+        const room = host.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+        setPhoneSize({ width: phoneEl.offsetWidth, height: phoneEl.offsetHeight });
+        setScale(Math.min(1, room / phoneEl.offsetWidth));
+        return;
+      }
       setScale(Math.min(1, host.clientWidth / size.width));
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [size.width]);
+  }, [size.width, phone]);
 
   if (crop) {
     const width = hostWidth ? Math.max(CROP_MIN_WIDTH, Math.round(hostWidth / crop)) : 0;
@@ -111,6 +124,37 @@ export function ScaledFrame({
             style={{ width, height: Math.ceil(width * CROP_RATIO), transform: `scale(${crop})` }}
           />
         ) : null}
+      </div>
+    );
+  }
+
+  if (phone) {
+    return (
+      <div ref={hostRef} className={[styles.frameHost, styles.frameHostPhone, className].filter(Boolean).join(" ")}>
+        <div
+          className={styles.frameBox}
+          style={{
+            width: phoneSize.width * scale,
+            height: phoneSize.height * scale,
+            visibility: scale ? "visible" : "hidden",
+          }}
+        >
+          <div ref={phoneRef} className={styles.phone} style={{ transform: `scale(${scale})` }}>
+            <div className={styles.phoneScreen} style={{ width: size.width, height: size.height }}>
+              {visible ? (
+                <iframe
+                  key={src}
+                  src={src}
+                  title={title}
+                  loading="lazy"
+                  tabIndex={interactive ? undefined : -1}
+                  className={styles.frame}
+                  style={{ width: size.width, height: size.height }}
+                />
+              ) : null}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
