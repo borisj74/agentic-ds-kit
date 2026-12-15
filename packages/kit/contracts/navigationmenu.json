@@ -13,7 +13,7 @@
     "Path to the current page — use Breadcrumb",
     "In-page panels — use Tabs",
     "Actions from a button — use DropdownMenu",
-    "Product top bar with logo and search — use AppHeader"
+    "A top bar with a logo, search or actions — use AppHeader and put NavigationMenu in AppHeader.Brand, after the title (or after the logo when there is no title)"
   ],
   "props": {
     "items": {

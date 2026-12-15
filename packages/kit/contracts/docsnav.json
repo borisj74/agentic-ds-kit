@@ -2,7 +2,7 @@
   "id": "docsnav",
   "status": "stable",
   "level": "organism",
-  "intent": "Docs and catalog sidebar only: title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
+  "intent": "Docs and catalog sidebar, or the link list inside a site header's narrow-screen menu Drawer (no SideNav on the page): title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
   "useWhen": [
     "Docs, playground or catalog sites with a persistent left sidebar",
     "Grouped docs/catalog IA (foundations, components, patterns)",

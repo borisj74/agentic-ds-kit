@@ -52,3 +52,13 @@
   font-weight: var(--type-weight-label);
   line-height: 1;
 }
+
+/* Phone-width frame: narrow enough that the header's appheader container query applies. */
+.phone {
+  align-self: center;
+  width: 100%;
+  max-width: var(--layout-drawer-md);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-surface-lg);
+}

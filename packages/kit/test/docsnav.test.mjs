@@ -276,7 +276,7 @@ describe("DocsNav contract", () => {
     const dir = new URL("../contracts/", import.meta.url);
     for (const name of readdirSync(dir).filter((file) => file.endsWith(".json") && file !== "docsnav.json")) {
       const raw = readFileSync(new URL(name, dir), "utf8");
-      const text = name === "index.json" ? raw.replace(/"intent": "Docs and catalog sidebar only[^"]*"/, "") : raw;
+      const text = name === "index.json" ? raw.replace(/"intent": "Docs and catalog sidebar[^"]*"/, "") : raw;
       assert.doesNotMatch(text, /AppNav/, name);
     }
   });
