@@ -347,8 +347,10 @@ npm run dev
 
 | Route | What you get |
 | --- | --- |
-| `/` | Redirects to Patterns |
-| `/patterns` | Live pattern screens (Dashboard, Activity, Inbox, …) |
+| `/` | Home page |
+| `/patterns` | Patterns overview and live pattern screens (`/patterns/[slug]`) |
+| `/screens` | Whole-page screens and per-screen pages (`/screens/[slug]`) |
+| `/blocks` | Blocks gallery and per-block pages (`/blocks/[slug]`) |
 | `/get-started` | Install, agent rules, MCP setup and installation details |
 | `/mcp` | MCP setup and the tool list |
 | `/foundations` | Token scales |
