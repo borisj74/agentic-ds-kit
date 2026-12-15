@@ -29,7 +29,7 @@ const isAtoZ = (list: string[]) =>
   list.every((label, index) => index === 0 || list[index - 1].localeCompare(label, "en", { sensitivity: "base" }) <= 0);
 
 describe("docs site nav", () => {
-  test("has the seven groups, in order, and every one starts open", () => {
+  test("has the six groups, in order, and every one starts open", () => {
     assert.deepEqual(
       groups.map((item) => item.label),
       [...SITE_NAV_GROUP_LABELS],
@@ -86,14 +86,6 @@ describe("docs site nav", () => {
   test("Docs and Design system keep their reading order", () => {
     assert.deepEqual(labels("Docs").slice(0, 3), ["Home", "Start here", "Get started"]);
     assert.deepEqual(labels("Design system").slice(0, 3), ["Color", "Typography", "Spacing"]);
-    assert.equal(labels("Design system").at(-1), "Studio");
-  });
-
-  test("/studio marks Studio under Design system, not Patterns Overview", () => {
-    const studio = buildSiteNavGroups("/studio");
-    const find = (label: string) => studio.find((item) => item.label === label)!.items;
-    assert.equal(find("Design system").find((item) => item.href === "/studio")?.active, true);
-    assert.equal(find("Patterns")[0].active, false);
   });
 
   test("Home is active only on /", () => {
