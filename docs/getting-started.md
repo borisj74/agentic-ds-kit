@@ -567,17 +567,19 @@ The playground page with this setup is `/mcp`.
 Kit components are strict on look and accessibility and open on everything else. Every component takes, on top of its own props:
 
 - **`ref`** — a plain prop (React 19, no `forwardRef`). On form controls it reaches the native element, so form libraries can register it; elsewhere it reaches the component's root.
-- **`className`** — merged after the kit's classes. Use it for layout (width, margin, grid placement), not to restyle the component.
+- **`className`** — merged after the kit's classes, for the rare hook a tool needs on the root. For layout (width, margin, grid placement), put the kit piece in a wrapper element you own and style that. Never use `className` to restyle the component.
 - **Any other HTML attribute** — `id`, `data-testid`, `aria-*` the kit does not manage, event handlers. These go to the same element as `ref`.
 
 ```tsx
 const emailRef = useRef<HTMLInputElement>(null);
 
-<Card className="signup-card" data-testid="signup">
-  <Field label="Email" htmlFor="email">
-    <Input id="email" ref={emailRef} className="signup-email" data-testid="email" autoComplete="email" />
-  </Field>
-</Card>
+<div className="signup-card">
+  <Card data-testid="signup">
+    <Field label="Email" htmlFor="email">
+      <Input id="email" ref={emailRef} data-testid="email" autoComplete="email" />
+    </Field>
+  </Card>
+</div>
 ```
 
 Where each one lands is in the contract's `passthrough` block, for example Input: `{ "root": "div", "ref": "input", "className": "root", "rest": "input" }`. The cases worth knowing:
