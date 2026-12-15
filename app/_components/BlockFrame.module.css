@@ -38,6 +38,13 @@
     background: var(--surface-card);
   }
 
+  /* Shells and patterns that paint the page canvas (layout-shell, layout-workspace, Onboarding,
+     Settings form) show the card background too. Set on the children, so it also wins over a
+     preview theme's own canvas on the frame. */
+  .framePad > * {
+    --bg-canvas: var(--surface-card);
+  }
+
   .frameMain {
     padding: var(--space-4);
   }
