@@ -68,6 +68,13 @@ function findAll(node, type, hits = []) {
   }
   if (node.type === type) hits.push(node);
   findAll(node.props?.children, type, hits);
+  // Slot props hold elements too (the footer's start and end).
+  findAll(node.props?.start, type, hits);
+  findAll(node.props?.end, type, hits);
+  // AgentPlan slots hold the dial, the changes strip and the decision.
+  findAll(node.props?.headerEnd, type, hits);
+  findAll(node.props?.band, type, hits);
+  findAll(node.props?.footer, type, hits);
   return hits;
 }
 
@@ -82,23 +89,73 @@ describe("PlanReview logic", () => {
     assert.equal(logic.pausesAt(steps, "run"), 0);
   });
 
-  test("lead and approve hint", () => {
+  test("lead and approve hint name the steps that wait", () => {
     assert.equal(logic.planLead(steps, "Backend agent", "acme/api"), "Backend agent proposes 4 steps on acme/api. Nothing runs until you approve.");
     assert.equal(logic.planLead([steps[0]]), "The agent proposes 1 step. Nothing runs until you approve.");
-    const stops = [{ id: "risk", label: "Ask on high risk", description: "" }];
-    assert.equal(logic.approveHint(steps, "risk", stops), "Runs 4 steps · Ask on high risk · 1 stop for your OK");
-    assert.equal(logic.approveHint(steps, "run", []), "Runs 4 steps · no stops for your OK");
+    assert.equal(logic.approveHint(steps, "risk"), "Runs 4 steps, stops once for your OK at step 3");
+    assert.equal(logic.approveHint(steps, "run"), "Runs 4 steps without stopping");
+    assert.equal(logic.approveHint(steps, "ask"), "Runs 4 steps, stops for your OK at every step");
+    const two = steps.map((step, i) => (i === 0 ? { ...step, needsApproval: true } : step));
+    assert.equal(logic.approveHint(two, "risk"), "Runs 4 steps, stops twice for your OK at steps 1 and 3");
+  });
+
+  test("lanes and summary follow the autonomy stop", () => {
+    assert.deepEqual(logic.stepLanes(steps, "risk"), { s1: "alone", s2: "alone", s3: "waits", s4: "alone" });
+    assert.deepEqual(Object.values(logic.stepLanes(steps, "ask")), ["waits", "waits", "waits", "waits"]);
+    assert.equal(logic.planSummary(steps, "risk"), "4 steps · 3 run alone · 1 waits for you");
+    assert.equal(logic.planSummary(steps, "run"), "4 steps · 4 run alone");
+    assert.equal(logic.planSummary(steps, "ask"), "4 steps · 4 wait for you");
   });
 });
 
 describe("PlanReview render", () => {
-  test("a labelled section with plan, changes, dial and decision", () => {
+  test("one plan card: dial in the header, changes strip, lanes and the decision in the footer", () => {
     const html = render(handlers);
     assert.match(html, /<section[^>]*aria-labelledby="[^"]+"[^>]*>.*<h2[^>]*>Plan review<\/h2>/s);
-    for (const text of ["Add rate limiting to the public API", "What the plan changes", "Rate-limited routes", "Autonomy", "Your decision", "Approve plan", "Request changes", "Reject"]) {
+    for (const text of ["Add rate limiting to the public API", "What the plan changes", "Rate-limited routes", "Autonomy", "Your decision", "Approve plan", "Request changes", "Reject", "Runs alone", "Waits for you"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.ok(html.includes("Runs 4 steps · Ask on high risk · 1 stop for your OK"));
+    assert.ok(html.includes("Runs 4 steps, stops once for your OK at step 3"));
+    assert.ok(html.includes("4 steps · 3 run alone · 1 waits for you"));
+    assert.ok(!html.includes(">Approval<"));
+    const node = tree(handlers);
+    const plan = findAll(node, AgentPlan)[0];
+    assert.equal(findAll(plan.props.headerEnd, AutonomyDial)[0].props.layout, "compact");
+    assert.equal(plan.props.band.props.layout, "strip");
+    assert.deepEqual(plan.props.lanes, { s1: "alone", s2: "alone", s3: "waits", s4: "alone" });
+    // Order in the card: header (dial), band (changes), steps, footer (decision).
+    assert.ok(html.indexOf("Ask on high risk") < html.indexOf("Rate-limited routes"));
+    assert.ok(html.indexOf("Rate-limited routes") < html.indexOf("Read the router"));
+    assert.ok(html.indexOf("Read the router") < html.indexOf("Approve plan"));
+  });
+
+  test("showHeading false drops the h2 and lead; the section is named by title", () => {
+    const html = render({ ...handlers, title: "Run this plan?", showHeading: false });
+    assert.ok(!html.includes("<h2"));
+    assert.ok(!html.includes("Nothing runs until you approve."));
+    assert.match(html, /<section[^>]*aria-label="Run this plan\?"/);
+    assert.ok(!html.slice(0, html.indexOf(">")).includes("aria-labelledby"), "root section has no aria-labelledby");
+    // Default keeps both.
+    const shown = render(handlers);
+    assert.ok(shown.includes(">Plan review</h2>") && shown.includes("Nothing runs until you approve."));
+  });
+
+  test("decisionPlacement page: the decision leaves the card for a bar after it", () => {
+    const node = tree({ ...handlers, decisionPlacement: "page", stickyDecision: true });
+    const plan = findAll(node, AgentPlan)[0];
+    assert.equal(plan.props.footer, undefined);
+    assert.equal(plan.props.stickyFooter, false);
+    const html = render({ ...handlers, decisionPlacement: "page" });
+    assert.ok(html.indexOf("Add step") < html.indexOf("Your decision"));
+    assert.ok(html.indexOf("Your decision") < html.indexOf("Approve plan"));
+    assert.equal(solidPrimaries(html), 1);
+    // Default stays in the card footer.
+    assert.notEqual(findAll(tree(handlers), AgentPlan)[0].props.footer, undefined);
+  });
+
+  test("stickyDecision pins the plan card's footer", () => {
+    const plan = findAll(tree({ ...handlers, stickyDecision: true }), AgentPlan)[0];
+    assert.equal(plan.props.stickyFooter, true);
   });
 
   test("Approve plan is the one solid primary; AgentPlan gets no Accept", () => {

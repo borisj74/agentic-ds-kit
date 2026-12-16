@@ -1,0 +1,161 @@
+/* InvoiceAdjustment block: kit InvoiceDocument, Card, ListView, Badge and Button on kit layout classes.
+   The block is its own container so it stacks wherever it is placed, not only at a viewport width. */
+.root {
+  container: invoiceadjustment / inline-size;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-heading-4);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-4);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-fg);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.side {
+  display: grid;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+}
+
+.effects {
+  display: grid;
+  gap: var(--space-stack-md);
+  min-width: 0;
+}
+
+.effectList {
+  display: grid;
+  gap: var(--space-stack-sm);
+  margin: 0;
+}
+
+.effectRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.effectLabel {
+  color: var(--text-fg-muted);
+}
+
+/* When the value wraps under its label it stays on the end, in the value lane. */
+.effectValue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.effectBefore {
+  color: var(--text-fg-subtle);
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.effectAfter {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* The decision row closes the card under a faint line, buttons on the end. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-block-start: var(--space-stack-md);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Below 64rem of block width (--grid-breakpoint-md; container queries cannot read var()) the invoice
+   and the side column stack: the invoice, then why, then what issuing it changes. */
+@container invoiceadjustment (max-width: 64rem) {
+  .root .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Narrow (below 30rem, as Card stackFooter): the badge sits above the title. */
+@container invoiceadjustment (max-width: 30rem) {
+  .titleRow {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .actions > * {
+    flex: 1 1 0;
+  }
+
+  .actions > .issue {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .title {
+    font-size: var(--type-size-ui-lg);
+    line-height: var(--type-line-ui-lg);
+  }
+}

@@ -13,10 +13,12 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-3);
+  --card-spacing: var(--space-4);
+  padding: var(--card-spacing);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -37,6 +39,7 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -74,7 +77,7 @@
 
 .span {
   padding: var(--space-1) var(--space-2);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
@@ -85,11 +88,11 @@
 /* Board: one grid column for agents, one for the time track. */
 /* The grid sits a step quieter than block edges and handoff lines, which draw over it. */
 .board {
-  --lanes-grid: color-mix(in srgb, var(--line-default) 55%, transparent);
+  --lanes-grid: color-mix(in srgb, var(--border-faint) 55%, transparent);
   position: relative;
   padding: var(--space-2) var(--space-3) var(--space-3);
   background-color: var(--bg-subtle);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   overflow: hidden;
 }
 
@@ -124,7 +127,7 @@
   inset-inline-end: 0;
   padding-inline: var(--space-1);
   background-color: var(--primary-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   color: var(--primary-fg);
 }
 
@@ -150,6 +153,8 @@
   min-width: 0;
 }
 
+/* Decorative agent mark: bare icon in the subtle text colour, no pill (as in AgentMonitor and AgentSteering).
+   The 24px box keeps the lane rows lined up. */
 .agentIcon {
   display: inline-flex;
   flex-shrink: 0;
@@ -157,7 +162,7 @@
   justify-content: center;
   width: var(--space-6);
   height: var(--space-6);
-  color: var(--text-fg);
+  color: var(--text-fg-subtle);
 }
 
 .agentText {
@@ -207,7 +212,7 @@
   padding-inline: var(--space-2);
   overflow: hidden;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   color: var(--text-fg);
   font: inherit;
@@ -304,8 +309,8 @@
   height: calc(var(--rows) * var(--lane-h) - var(--block-h) / 2);
   border-inline-start: var(--border-width-thin) solid currentColor;
   border-bottom: var(--border-width-thin) solid currentColor;
-  border-end-start-radius: var(--radius-md);
-  color: var(--line-strong);
+  border-end-start-radius: var(--radius-control-md);
+  color: var(--border-strong);
 }
 
 /* Dot just before the target block. */
@@ -327,7 +332,7 @@
   border-bottom: 0;
   border-top: var(--border-width-thin) solid currentColor;
   border-end-start-radius: 0;
-  border-start-start-radius: var(--radius-md);
+  border-start-start-radius: var(--radius-control-md);
 }
 
 .up::after {
@@ -362,7 +367,7 @@
 
 .decision {
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   color: var(--text-fg);
 }
 
@@ -374,6 +379,7 @@
   margin: 0;
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
 }
 
@@ -488,4 +494,11 @@
   .popover {
     animation: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

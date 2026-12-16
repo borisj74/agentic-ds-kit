@@ -31,6 +31,8 @@ export interface AgentMonitorPendingAction {
   description?: string;
   risk?: ApprovalCardRisk;
   action: ApprovalCardAction;
+  /** Seconds the agent has waited so far; shown as "waiting m:ss" in the approval row. */
+  waitingSec?: number;
 }
 
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
@@ -63,11 +65,22 @@ export interface AgentMonitorProps extends Omit<ComponentPropsWithoutRef<"sectio
   /** Failed: why, e.g. "3 tests failed in invoice.test.ts · exit code 1". */
   error?: string;
   collapsed?: boolean;
+  /**
+   * Header only: name over meta, the clock, "cost so far" and the status, with the run actions
+   * (Pause / Stop run, Cancel run / Resume) on a row below. No headline, strip, detail panel or
+   * pendingAction. Wins over collapsed. Default false. RunDetail calls="inline" uses it.
+   */
+  headerOnly?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   onStart?: () => void;
   onPause?: () => void;
   onResume?: () => void;
   onCancel?: () => void;
+  /**
+   * Running: Stop run (sm, outline, danger) beside Pause. A kit AlertDialog confirms it once;
+   * confirming calls onStop. A stopped run can't resume.
+   */
+  onStop?: () => void;
   onRetry?: () => void;
   onViewDiff?: () => void;
   onOpenTrail?: () => void;

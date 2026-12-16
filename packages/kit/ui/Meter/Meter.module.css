@@ -45,12 +45,13 @@
   flex: 1 1 0;
 }
 
+/* The fill spans the track and slides (transform only) to its value on the enter timing; the track clips the rest. */
 .fill {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 0;
+  inset-inline: 0;
   border-radius: var(--radius-control-sm);
-  transition: width var(--motion-expand-duration) var(--motion-expand-easing);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .slide {
@@ -121,6 +122,17 @@
   width: var(--space-1);
   height: var(--space-1);
   background: var(--icon-primary);
+}
+
+/* Target: one thin tick a space-px past the track on each side, in subtle ink, so it reads as a goal, not a value. */
+.target {
+  position: absolute;
+  top: calc(var(--space-px) * -1);
+  bottom: calc(var(--space-px) * -1);
+  width: var(--border-width-medium);
+  transform: translateX(-50%);
+  border-radius: var(--radius-xs);
+  background: var(--text-muted);
 }
 
 .tipRow {
@@ -218,7 +230,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-metric);
 }
 
 .ring.semi .value {

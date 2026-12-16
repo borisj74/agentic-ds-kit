@@ -1,0 +1,14 @@
+/* Light/dark logo variants from SVGL. The light-theme mark shows by default; inside a dark theme
+   (the site's html or a preview scope with data-theme="dark") the dark-theme mark shows instead.
+   [aria-hidden] lifts each rule above the kit tile's `.tile > svg { display: block }`. */
+.dark[aria-hidden] {
+  display: none;
+}
+
+:global([data-theme="dark"]) .light[aria-hidden] {
+  display: none;
+}
+
+:global([data-theme="dark"]) .dark[aria-hidden] {
+  display: block;
+}

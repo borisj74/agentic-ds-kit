@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ApprovalCard, Button, Switch } from "agentic-ds-kit";
-import type { ApprovalCardAction, ApprovalCardRisk, ApprovalCardStatus } from "agentic-ds-kit";
+import { ApprovalCard } from "agentic-ds-kit";
+import type { ApprovalCardAction, ApprovalCardStatus } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const RISKS: ApprovalCardRisk[] = ["low", "medium", "high"];
+import { DemoActions } from "./DemoActions";
 
 const COMMAND: ApprovalCardAction = {
   kind: "command",
@@ -51,7 +50,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   {
     title: "Pending — high risk, countdown",
     about:
-      "High risk shows a shield and a danger Badge. countdownSec runs an auto-deny timer; at 0 the card calls onExpire, else onDeny. Enter approves and Escape denies while focus is in the card.",
+      "High risk shows a danger Badge. countdownSec runs an auto-deny timer; at 0 the card calls onExpire, else onDeny. ⌘/Ctrl+Enter approves and Escape denies while focus is in the card; plain Enter never approves.",
     code: `<ApprovalCard
   title="Run database migration?"
   description="Agent wants to run a command on staging in acme-demo."
@@ -75,11 +74,40 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     ),
   },
   {
+    title: "Pending — facts in words",
+    about:
+      "facts say what will happen and why the risk is what it is, as a dl above the exact command. Use them when the command alone does not say who it reaches.",
+    code: `<ApprovalCard
+  title="Send a second reminder for INV-1842?"
+  description="Northwind owes $2,400.00, 18 days late. The first reminder went out on 4 Nov."
+  facts={[
+    { label: "Will do", value: "Email ap@northwind.com" },
+    { label: "Why medium", value: "Goes to the customer. Can't unsend." },
+  ]}
+  action={{ kind: "command", command: "dunning send --invoice INV-1842 --template overdue-2", target: "northwind / billing" }}
+  onApprove={approve}
+  onDeny={deny}
+/>`,
+    render: (
+      <ApprovalCard
+        title="Send a second reminder for INV-1842?"
+        description="Northwind owes $2,400.00, 18 days late. The first reminder went out on 4 Nov."
+        facts={[
+          { label: "Will do", value: "Email ap@northwind.com" },
+          { label: "Why medium", value: "Goes to the customer. Can't unsend." },
+        ]}
+        action={{ kind: "command", command: "dunning send --invoice INV-1842 --template overdue-2", target: "northwind / billing" }}
+        onApprove={() => {}}
+        onDeny={() => {}}
+      />
+    ),
+  },
+  {
     title: "Pending — diff preview",
     about: "A file edit shows the exact diff. Added and removed lines read as Added / Removed to screen readers.",
     code: `<ApprovalCard
   title="Edit invoice.ts?"
-  description="1 file · +2 −1 lines"
+  description="1 file · 2 added, 1 removed"
   risk="low"
   ${DIFF_CODE}
   onApprove={approve}
@@ -88,7 +116,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     render: (
       <ApprovalCard
         title="Edit invoice.ts?"
-        description="1 file · +2 −1 lines"
+        description="1 file · 2 added, 1 removed"
         risk="low"
         action={DIFF}
         onApprove={() => {}}
@@ -145,19 +173,18 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
 ];
 
-function masterCode(risk: ApprovalCardRisk, diff: boolean, countdown: boolean) {
-  const lines = ["<ApprovalCard", diff ? '  title="Edit invoice.ts?"' : '  title="Run database migration?"'];
-  lines.push(`  risk="${risk}"`, `  ${diff ? DIFF_CODE : COMMAND_CODE}`);
-  if (countdown) lines.push("  countdownSec={60}");
-  lines.push("  onApprove={approve}", "  onDeny={deny}", "/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ApprovalCard
+  title="Run database migration?"
+  description="Agent wants to run a command on staging in acme-demo."
+  risk="high"
+  ${COMMAND_CODE}
+  countdownSec={60}
+  onApprove={approve}
+  onDeny={deny}
+/>`;
 
 export function ApprovalCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [risk, setRisk] = useState<ApprovalCardRisk>("high");
-  const [diff, setDiff] = useState(false);
-  const [countdown, setCountdown] = useState(true);
   const [status, setStatus] = useState<ApprovalCardStatus>("pending");
   const [run, setRun] = useState(0);
 
@@ -174,8 +201,8 @@ export function ApprovalCardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle risk, the preview kind and the countdown. Approve (Enter) or Deny (Escape) resolves the card to one
-            line.
+            A high-risk command with a 60-second countdown. Approve (⌘/Ctrl+Enter) or Deny (Escape) resolves the card to
+            one line; Reset brings it back.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -184,58 +211,29 @@ export function ApprovalCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ApprovalCard
-                  key={run}
-                  title={diff ? "Edit invoice.ts?" : "Run database migration?"}
-                  description={diff ? "1 file · +2 −1 lines" : "Agent wants to run a command on staging in acme-demo."}
-                  risk={risk}
-                  action={diff ? DIFF : COMMAND}
-                  status={status}
-                  countdownSec={countdown ? 60 : undefined}
-                  onApprove={() => setStatus("approved")}
-                  onDeny={() => setStatus("denied")}
-                  onExpire={() => setStatus("expired")}
-                  resolvedBy="you"
-                  resolvedAt="just now"
-                />
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Risk</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Risk">
-                    {RISKS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${risk === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={risk === option}
-                        onClick={() => setRisk(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Content</span>
-                  <Switch size="sm" label="Diff preview" checked={diff} onChange={setDiff} />
-                  <Switch size="sm" label="Countdown" checked={countdown} onChange={setCountdown} />
-                </div>
-                <div className={styles.panelGroup}>
-                  <Button
-                    size="sm"
-                    appearance="outline"
-                    mode="neutral"
-                    iconStart="RotateCcw"
-                    onClick={() => {
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <ApprovalCard
+                    key={run}
+                    title="Run database migration?"
+                    description="Agent wants to run a command on staging in acme-demo."
+                    risk="high"
+                    action={COMMAND}
+                    status={status}
+                    countdownSec={60}
+                    onApprove={() => setStatus("approved")}
+                    onDeny={() => setStatus("denied")}
+                    onExpire={() => setStatus("expired")}
+                    resolvedBy="you"
+                    resolvedAt="just now"
+                  />
+                  <DemoActions
+                    onReset={() => {
                       setStatus("pending");
                       setRun((value) => value + 1);
                     }}
-                  >
-                    Reset
-                  </Button>
+                  />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -245,7 +243,7 @@ export function ApprovalCardDoc() {
                   view&apos;s one solid primary. AgentPlan accepts a whole plan; AlertDialog interrupts the page.
                 </p>
               </div>
-              <CodeBlock code={masterCode(risk, diff, countdown)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -253,7 +251,9 @@ export function ApprovalCardDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

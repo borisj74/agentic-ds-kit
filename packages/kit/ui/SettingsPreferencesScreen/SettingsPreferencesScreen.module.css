@@ -1,0 +1,95 @@
+/* The screen is a whole page: the settings SideNav on the canvas and the page on the inset panel
+   when wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. */
+.shell {
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-md the nav is in a Drawer, so the page is layout-app's only column. */
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Rows: header, body (grows so the SaveBar sits at the bottom of a short page), SaveBar.
+   The canvas scrolls, so it keeps a focused field clear of the 64px SaveBar plus a 16px breath. */
+.page {
+  grid-template-rows: max-content minmax(max-content, 1fr) max-content;
+  scroll-padding-block-end: calc(var(--space-16) + var(--space-4));
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Paper "One sheet": the column starts 40px down the panel, the sections start 32px under the
+   PageHeader, and the column ends 48px above the SaveBar (16 here plus the last Section's 32).
+   Below --grid-breakpoint-sm (compact, set in JS from the token): 24 on top, 32 at the end, and
+   --layout-margin-sm (16) at the sides. Three classes beat layout-canvas--sticky-header's
+   "> .layout-content" padding (two). */
+.page > .header {
+  padding-block: var(--space-10) 0;
+}
+
+.page > .body.body {
+  padding-block: var(--space-8) var(--space-4);
+}
+
+.page.compact > .header {
+  padding-block-start: var(--space-6);
+  padding-inline: var(--layout-margin-sm);
+}
+
+.page.compact > .body.body {
+  padding-block-end: 0;
+  padding-inline: var(--layout-margin-sm);
+}
+
+/* layout-container-sm centres a 40rem column in the header row (it does not grow, so its auto
+   margins centre it). */
+.column {
+  min-width: 0;
+}
+
+/* The sheet: Sections and hairlines straight down, spaced by Section sm (32 under each) and .rule. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.form {
+  display: contents;
+}
+
+/* 32 under the hairline, matching the 32 Section sm leaves above it. */
+.rule {
+  padding-block-end: var(--space-section-sm);
+}
+
+/* Controls in one Section, top to bottom. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* The Custom instructions Switch and its state word, centred on the 24px Section title line. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--type-line-ui-md);
+}
+
+.toggleState {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-secondary);
+}
+
+/* Loading tiles: the same auto-fit grid TileGroup uses, so the shapes sit where the tiles land. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-auto-min)), 1fr));
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}

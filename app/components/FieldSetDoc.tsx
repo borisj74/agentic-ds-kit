@@ -44,7 +44,7 @@ export function FieldSetDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <FieldSet legend="Billing address" description="Used on invoices and receipts.">
                     <Field label="Street" htmlFor="fieldset-street">
                       <Input id="fieldset-street" placeholder="123 Market St" />
@@ -69,9 +69,36 @@ export function FieldSetDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Side legend</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameMd}>
+                  <FieldSet
+                    legend="Billing address"
+                    description="Shown under the company name on invoices and receipts"
+                    layout="side"
+                  >
+                    <Field label="Street address" htmlFor="fieldset-side-street">
+                      <Input id="fieldset-side-street" defaultValue="18 Hatton Garden" />
+                    </Field>
+                    <Field label="City" htmlFor="fieldset-side-city">
+                      <Input id="fieldset-side-city" defaultValue="London" />
+                    </Field>
+                  </FieldSet>
+                </div>
+              </div>
+              <CodeBlock
+                code={`<FieldSet legend="Billing address" description="Shown under the company name on invoices and receipts" layout="side">
+  <Field label="Street address" htmlFor="street">
+    <Input id="street" />
+  </Field>
+</FieldSet>`}
+              />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Checkbox under a legend</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <FieldSet
                     legend="Billing address"
                     description="The billing address associated with your payment method"
@@ -90,7 +117,7 @@ export function FieldSetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Choice</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <FieldSet legend="Delivery">
                     <RadioGroup
                       name="fieldset-delivery"
@@ -115,7 +142,7 @@ export function FieldSetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Switch</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <FieldSet legend="Notifications">
                     <Field label="Email me" htmlFor="fieldset-email" labelPosition="start">
                       <Switch id="fieldset-email" ariaLabel="Email me" defaultChecked />

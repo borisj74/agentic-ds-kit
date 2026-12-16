@@ -1,16 +1,19 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --context-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--context-width));
+  width: 100%;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -29,7 +32,7 @@
   flex: 1 1 auto;
   margin: 0;
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -60,14 +63,17 @@
 .percent {
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
 
-/* Stacked bar: one flex child per segment; grows on transform-free flex, values update instantly. */
+/* Stacked bar: one flex child per segment; grows on transform-free flex, values update instantly.
+   A pill track with no edge: the empty part is a plain tray fill, so the full length still shows.
+   A surface-coloured hairline splits the segments. */
 .bar {
+  box-sizing: border-box;
   display: flex;
-  gap: var(--space-px);
   height: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-pill);
@@ -77,44 +83,52 @@
 .segment {
   flex-basis: 0;
   min-width: var(--space-1);
+  border-inline-end: var(--border-width-thin) solid var(--bg-surface);
+}
+
+/* The last segment has no split, so a full bar has no line at its end. */
+.segmentEnd {
+  border-inline-end: 0;
 }
 
 .rest {
   flex-basis: 0;
 }
 
-/* Categorical fills from existing roles: no new colours. */
+/* Categorical fills: grey, teal, blue, primary, light grey. No violet, and no status roles, so a fill
+   never reads as a state. */
 .seg0 {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .seg1 {
-  background-color: var(--status-success);
+  background-color: var(--chart-2);
 }
 
 .seg2 {
-  background-color: var(--highlight-base);
+  background-color: var(--chart-1);
 }
 
 .seg3 {
   background-color: var(--primary);
 }
 
-/* A solid mid grey (as Meter's neutral value), darker than seg0 and the empty track, so it reads as filled. */
 .seg4 {
-  background-color: color-mix(in srgb, var(--fill-strong) 45%, var(--surface-card));
+  background-color: var(--border-faint);
 }
 
+/* Limit unknown: the same muted track with no fill; the words say why. */
 .unknownBar {
+  box-sizing: border-box;
   height: var(--space-2);
-  border: var(--border-width-thin) dashed var(--line-strong);
   border-radius: var(--radius-pill);
+  background-color: var(--bg-tray);
 }
 
 .legend {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: calc(var(--space-1) + var(--space-px));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -125,7 +139,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
+  line-height: var(--type-line-ui-xs);
 }
 
 .dot {
@@ -142,6 +156,7 @@
 
 .legendValue {
   font-family: var(--font-mono);
+  font-weight: var(--type-weight-label);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg);
 }
@@ -152,11 +167,20 @@
   gap: var(--space-2);
   margin: 0;
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
 }
 
 .notice svg {
   flex-shrink: 0;
+}
+
+.noticeWarn svg {
+  color: var(--icon-warning);
+}
+
+.noticeFull svg {
+  color: var(--icon-danger);
 }
 
 .noticeWarn {
@@ -171,51 +195,17 @@
   margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
+  color: var(--text-fg-subtle);
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
-.retry {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  cursor: pointer;
-}
-
-.retry:hover {
-  text-decoration: underline;
-}
-
-.retry:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
+/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
+   card's 12 (space-3) gap plus the difference. */
+.card > .footer {
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 .loading {
@@ -224,39 +214,97 @@
   gap: var(--space-3);
 }
 
+.loadingLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 /* Compact: one line for a header bar. */
 .compact {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  height: var(--space-8);
+  padding: 0 var(--space-3);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   font-family: var(--font-sans);
 }
 
 .compactMeter {
-  width: calc(var(--space-16) * 2);
+  width: calc(var(--space-6) * 5);
+}
+
+.compact .icon {
+  color: var(--text-fg-muted);
 }
 
 .compactValue {
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg);
 }
 
+/* Compact Undo: the kit Button at a 24px square, centred in the 30px inner height of the pill, with a
+   full radius so its hover and press fill stay inside the rounded edge. Two classes, so it wins over
+   Button's own size rule whatever the stylesheet order. No overflow: hidden on the pill, so the
+   focus ring and the tooltip are never clipped. */
+.compact .compactUndo {
+  --button-height: var(--space-6);
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+}
+
+/* Near limit and Full are a word and an icon, not colour alone. */
+.compactState {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  white-space: nowrap;
+}
+
 .compact.warn .compactValue,
+.compact.warn .compactState,
 .compact.warn svg {
   color: var(--status-warning-text);
 }
 
+.compact.warn .compactState svg {
+  color: var(--icon-warning);
+}
+
 .compact.full .compactValue,
+.compact.full .compactState,
 .compact.full svg {
   color: var(--status-danger-text);
+}
+
+.compact.full .compactState svg {
+  color: var(--icon-danger);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Limit unknown: the words are prose, not figures. */
+.unknown .of {
+  font-family: var(--font-sans);
 }
 
 .spin {
@@ -275,4 +323,67 @@
   .spin {
     animation: none;
   }
+}
+
+/* Compaction. The fill glides only while a compaction runs and once after Undo; first load, Trim
+   and reduced motion stay instant. */
+.glide .segment,
+.glide .rest {
+  transition: flex-grow var(--motion-duration-300) var(--motion-expand-easing);
+}
+
+.compacting {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.compaction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.freed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.freedValue {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.beforeValue {
+  color: var(--text-fg-muted);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide .segment,
+  .glide .rest {
+    transition: none;
+  }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

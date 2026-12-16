@@ -1,8 +1,14 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { KitIcon } from "../Button/lucideName";
 
 export type PermissionAccess = "read" | "write" | "admin";
 export type PermissionRequestStatus = "pending" | "granting" | "error" | "granted" | "denied" | "expired";
+
+/** One cell of the summary strip: a short label over what it says, e.g. { label: "For", value: "30 days, until 22 Dec" }. */
+export interface PermissionSummaryItem {
+  label: string;
+  value: string;
+}
 
 export interface PermissionScope {
   id: string;
@@ -11,6 +17,8 @@ export interface PermissionScope {
   access: PermissionAccess;
   /** Why the agent needs it. */
   reason?: string;
+  /** How far the access goes, e.g. "$500 per refund" or "50 emails a day". */
+  limit?: string;
   /** e.g. "Expires in 7 days" or "No expiry". */
   expiry?: string;
   /** Lucide icon for the resource, e.g. "Folder", "Mail". Default by access. */
@@ -32,10 +40,25 @@ export interface PermissionRequestProps extends Omit<ComponentPropsWithoutRef<"s
   warning?: string;
   /** Error text for status error, e.g. "Couldn't save the grant. Request timed out after 10s." */
   errorMessage?: string;
-  /** Footer note, e.g. "requested 14:02". */
+  /** Header note, e.g. "requested 14:02". */
   requestedAt?: string;
+  /**
+   * A warning Badge (Hand icon) on a row above the title, e.g. "Needs you", for a request that waits on
+   * this person. requestedAt moves onto that row and the scope count is left out.
+   */
+  badge?: string;
+  /**
+   * A strip under the description that says the change in two to four short cells, e.g. Changes,
+   * For, Still asks. Columns when the card is wide; label and value rows under 40rem.
+   */
+  summary?: PermissionSummaryItem[];
   /** Resolved row detail, e.g. "until 17 Nov" or "14:03". */
   resolvedNote?: string;
+  /**
+   * One small control at the end of the resolved row, e.g. a ghost sm Button "Change level" that
+   * opens the same edit flow as the rest of the page. Shown only when granted, denied or expired.
+   */
+  resolvedAction?: ReactNode;
   /** Grant: the one solid primary; ⌘/Ctrl+Enter in the card. */
   onGrant?: () => void;
   /** Deny: Escape in the card. */

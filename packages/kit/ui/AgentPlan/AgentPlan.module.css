@@ -1,20 +1,19 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
-.plan,
-.collapsed {
-  --plan-width: 24rem;
-}
-
+/* Fills its container; the page or grid sets the width. */
 .plan {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--plan-width));
+  width: 100%;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -22,8 +21,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-px);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
 }
 
 .titleRow {
@@ -45,6 +42,7 @@
   overflow-wrap: anywhere;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -80,8 +78,8 @@
 }
 
 .expand:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
+  outline: none;
+  box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
 }
 
 .expandOpen {
@@ -107,21 +105,80 @@
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-surface-md);
-  animation: plan-row-in var(--motion-duration-200) var(--motion-ease-out);
+  /* Rows rise in when they mount (a drafted plan arriving, folded rows shown), 40ms apart, capped. */
+  animation: plan-row-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--plan-row, 0) * var(--motion-duration-100) / 3);
 }
 
 .current {
-  background-color: var(--primary-subtle);
+  background-color: var(--status-info-subtle);
+}
+
+/* After a failed step, the rest will not run: muted. */
+.afterFailed .label {
+  color: var(--text-fg-muted);
 }
 
 .failed {
+  position: relative;
+  isolation: isolate;
   background-color: var(--status-danger-subtle);
+}
+
+/* A step that just failed gets one danger wash that fades out over the highlight timing. */
+.failed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--status-danger-border);
+  opacity: 0;
+  pointer-events: none;
+  animation: plan-wash var(--motion-highlight-duration) var(--motion-highlight-easing);
 }
 
 .marker {
   display: inline-flex;
   flex-shrink: 0;
-  animation: plan-fade var(--motion-duration-200) var(--motion-ease-out);
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--type-line-ui-sm);
+  position: relative;
+}
+
+/* Kit BlurCrossfade swaps the marker on the tick timing: number → done check, or → failed mark. */
+.marker .markerFade {
+  --blur-crossfade-duration: var(--motion-tick-duration);
+  --blur-crossfade-easing: var(--motion-tick-easing);
+  --blur-crossfade-blur: var(--motion-enter-blur);
+}
+
+/* The running step breathes: a soft halo grows out of its marker and fades, every two seconds. */
+.pulsing .marker::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: calc(var(--space-5) / -2) 0 0 calc(var(--space-5) / -2);
+  border-radius: var(--radius-pill);
+  background-color: var(--status-info);
+  opacity: 0;
+  pointer-events: none;
+  animation: plan-pulse calc(var(--motion-highlight-duration) * 2) var(--motion-highlight-easing) infinite;
+}
+
+/* Live step time, then frozen on the row when the step stops. Tabular so ticking never jiggles. */
+.elapsed {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
 /* A plain step number in the same slot as the done and failed marks, so every row lines up. */
@@ -133,6 +190,8 @@
   justify-content: center;
   width: var(--space-5);
   height: var(--space-5);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
@@ -141,9 +200,11 @@
   color: var(--text-fg-muted);
 }
 
+/* The step that runs now: a filled info circle on the info tint. */
 .numberCurrent {
-  color: var(--primary-fg);
-  font-weight: var(--type-weight-heading);
+  background-color: var(--status-info);
+  border-color: transparent;
+  color: var(--action-on-primary);
 }
 
 .markDone {
@@ -171,6 +232,42 @@
   min-height: var(--type-line-ui-sm);
 }
 
+.stepStatus {
+  flex-shrink: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.word-current {
+  color: var(--text-fg);
+}
+
+.word-failed {
+  color: var(--status-danger-text);
+}
+
+.trace {
+  min-width: 0;
+  padding-top: var(--space-2);
+}
+
+/* Tool calls sit under the step that made them, full width of the step text. */
+.stepBody .calls {
+  --toolcall-width: 100%;
+  margin-top: var(--space-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .label {
   flex: 1 1 0;
   min-width: 0;
@@ -182,7 +279,8 @@
 }
 
 .pending .label,
-.pending .detail {
+.pending .detail,
+.pending .why {
   color: var(--text-fg-muted);
 }
 
@@ -225,20 +323,11 @@
   color: var(--status-warning-text);
 }
 
-.error {
-  margin: 0;
-  padding-top: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--status-danger-text);
-}
-
 /* Step form (draft editing) */
 .editing {
   padding: var(--space-3);
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   animation: plan-row-in var(--motion-duration-200) var(--motion-ease-out);
 }
@@ -297,42 +386,80 @@
   color: var(--text-fg-subtle);
 }
 
-/* Footer */
+/* Wraps the kit CardFooter, edge to edge, without its divider: agent cards have no dividers. 16 (space-4)
+   sits above it: the card's 12 (space-3) gap plus the difference. */
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+}
+
+.footer > footer {
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
+  /* When the note wraps to its own row it sits below the actions, so the buttons stay right under the steps. */
+  flex-wrap: wrap-reverse;
+}
+
+/* Notes on the footer's start take the room left beside the actions. Below three --space-16 of room
+   the note wraps onto its own row below the actions instead of shrinking into a narrow column. */
+.footer .note,
+.footer .approvalNote {
+  flex: 1 1 calc(var(--space-16) * 3);
+  min-width: 0;
 }
 
 .note {
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+/* Collapsed: one line — icon, title, "· summary", status, chevron — with no rule under it. */
+.collapsed {
+  padding: var(--space-3) var(--space-4);
+}
+
+.collapsed .header {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.collapsed .titleRow {
+  display: contents;
+}
+
+.collapsed .title {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.collapsed .summary {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collapsed .summary::before {
+  content: "· ";
   color: var(--text-fg-subtle);
 }
 
-.footerActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-inline-start: auto;
-}
-
-/* Collapsed: one line */
-/* Collapsed: the header alone, with no rule under it. */
-.collapsed .header {
-  padding-bottom: 0;
-  border-bottom: 0;
+.collapsed .titleRow > :not(.titleIcon):not(.title) {
+  order: 1;
 }
 
 @keyframes plan-row-in {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
   to {
@@ -341,23 +468,280 @@
   }
 }
 
-@keyframes plan-fade {
+@keyframes plan-pulse {
   from {
-    opacity: 0;
+    opacity: var(--opacity-400);
+    transform: scale(1);
   }
   to {
-    opacity: 1;
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes plan-wash {
+  from {
+    opacity: var(--opacity-500);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* reorderable adds two arrows to each row's actions. In a narrow card the label takes the first
+   line and the badges and actions share the second, so the label keeps its width. Only with
+   reorderable, so other plans keep their one-line rows. */
+.reorderable {
+  container: agentplan / inline-size;
+}
+
+@container agentplan (max-width: 30rem) {
+  .reorderable .stepRow {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .reorderable .label {
+    flex-basis: 100%;
+  }
+
+  .reorderable .rowActions {
+    margin-inline-start: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .step,
   .editing,
-  .marker {
+  .failed::after {
     animation: none;
+  }
+
+  /* No breathing: a still, faint ring marks the running step instead. */
+  .pulsing .marker::before {
+    animation: none;
+    opacity: var(--opacity-200);
+    transform: scale(1.3);
   }
 
   .expand {
     transition: none;
+  }
+}
+
+.why {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+/* maxVisibleSteps: the row that opens the rest of a folded plan, at the steps' inset. */
+.more {
+  display: flex;
+  padding-inline: var(--space-1);
+}
+
+/* stickyFooter: the footer stays at the bottom of the nearest scroll area while the card is in view,
+   on the card's own surface so steps don't show through. */
+.footerSticky {
+  position: sticky;
+  /* A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding. */
+  inset-block-end: var(--plan-sticky-offset, 0);
+  z-index: 1;
+  border-end-start-radius: var(--radius-surface-md);
+  border-end-end-radius: var(--radius-surface-md);
+  background-color: var(--surface-card);
+}
+
+/* approvalLinks: the count in the summary opens and focuses the first step needing approval. */
+.summaryLink {
+  color: var(--text-brand);
+  text-decoration: underline;
+  text-underline-offset: var(--space-px);
+  border-radius: var(--radius-control-sm);
+}
+
+.summaryLink:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: var(--space-px);
+}
+
+.approvalNote {
+  color: var(--text-secondary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.step:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: calc(var(--space-px) * -1);
+}
+
+/* ---- Opt-in slots: headerEnd, band, lanes, footer. Only with one of those props set, so every other
+   plan renders as before. The card is its own container so the slots stack by card width. */
+.slotted {
+  container: agentplan / inline-size;
+}
+
+/* headerEnd: title block on the left, the slot at the end, top-aligned. */
+.headerSplit {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* The status Badge stays beside the title, not pushed to the slot. */
+.headerSplit .title {
+  flex: 0 1 auto;
+}
+
+.headerMain {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.headerEnd {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* band: edge to edge between the header and the steps, on the subtle surface between two rules.
+   16 above it (the card gap plus 4) and 16 to the first step's text (the gap minus 4 plus the row's 8). */
+.band {
+  margin-block: var(--space-1) calc(var(--space-1) * -1);
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding: var(--space-3) var(--card-spacing);
+  border-block: var(--border-divider) solid var(--border-faint);
+  background-color: var(--bg-subtle);
+  min-width: 0;
+}
+
+/* lanes: number, step text, a fixed lane, then the actions, so lanes and actions line up across rows. */
+.laned .step {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(0, 1fr) calc(var(--space-16) * 2 + var(--space-8)) auto;
+  grid-template-areas: "marker body lane actions";
+  column-gap: var(--space-1);
+  align-items: start;
+}
+
+.laned .marker {
+  grid-area: marker;
+}
+
+.laned .stepBody {
+  grid-area: body;
+}
+
+.lane {
+  grid-area: lane;
+  display: flex;
+  padding-inline-start: var(--space-3);
+  align-items: center;
+  min-height: var(--type-line-ui-sm);
+  min-width: 0;
+}
+
+.laneActions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  min-height: var(--type-line-ui-sm);
+}
+
+.laneAlone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.laneAlone > svg {
+  flex-shrink: 0;
+}
+
+/* footer: a rule above, edge to edge; Add step, a short divider, then the host's content. 16 from the
+   last step's text to the rule (the row's 8 plus the card gap minus 4). */
+.slotFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block: calc(var(--space-1) * -1) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding: var(--card-spacing);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.slotAdd {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.slotDivider {
+  flex-shrink: 0;
+  align-self: center;
+  width: var(--border-divider);
+  height: var(--space-5);
+  background-color: var(--border-faint);
+}
+
+.slotContent {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Narrow card: the header slot moves under the title, the lane under the why line, and Add step under
+   the steps with the rule between it and the footer content. 40rem is --grid-breakpoint-sm (container
+   queries cannot read var()). */
+@container agentplan (max-width: 40rem) {
+  .headerSplit {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .headerEnd {
+    flex: 0 0 auto;
+  }
+
+  .laned .step {
+    grid-template-columns: var(--space-5) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "marker body actions"
+      ". lane .";
+    row-gap: var(--space-1);
+  }
+
+  .lane {
+    padding-inline-start: 0;
+  }
+
+  .slotFooter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .slotAdd {
+    padding-inline: var(--space-2);
+    padding-block-end: var(--space-3);
+  }
+
+  .slotDivider {
+    display: none;
+  }
+
+  .slotContent {
+    padding: var(--card-spacing);
+    border-top: var(--border-divider) solid var(--border-faint);
   }
 }

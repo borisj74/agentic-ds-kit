@@ -36,7 +36,8 @@
         "done",
         "error"
       ],
-      "default": "done"
+      "default": "done",
+      "note": "error shows the word \"Failed\" with the CircleX icon, the same status words as the other run components."
     },
     "duration": {
       "type": "string",
@@ -100,6 +101,15 @@
       "type": "function",
       "required": false,
       "note": "(expanded) => void"
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "panel"
+      ],
+      "default": "default",
+      "note": "panel (RunDetail calls=\"all\"): a 44 head with no status Badge (running reads \"Running\"), a grey body with white code boxes, Arguments and Result side by side (stacked below 40rem of card width), arrays of plain values on one line, the error box under Arguments, and Attempt left with Retry right (full width below 25rem). Ignored with calls."
     }
   },
   "passthrough": {
@@ -117,7 +127,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -129,7 +138,10 @@
     "icon.brand",
     "status.dangerSubtle",
     "status.dangerBorder",
-    "status.dangerText"
+    "status.dangerText",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "div",
@@ -138,7 +150,8 @@
       "status is named in text for screen readers; icons are aria-hidden",
       "the live timer does not announce (aria-live off)",
       "Retry is a kit Button",
-      "spinner and open motion use transform and opacity, off under prefers-reduced-motion"
+      "spinner and open motion use transform and opacity, plus a stroke draw when the card or a grouped call turns done or error live (a first load stays still), off under prefers-reduced-motion",
+      "The detail panel glides open (height and fade) on the enter motion timing; on close it folds, fades and blurs lightly on the exit timing, inert, then unmounts. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [

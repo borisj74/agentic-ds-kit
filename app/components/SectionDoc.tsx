@@ -8,14 +8,12 @@ import { Input } from "agentic-ds-kit";
 import { Scoreboard } from "agentic-ds-kit";
 import { Section } from "agentic-ds-kit";
 import type { SectionSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { Table } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: SectionSize[] = ["sm", "md", "lg"];
 const MASTER_TITLE = "Recent activity";
 const MASTER_DESCRIPTION = "Last 30 days";
 const COLUMNS = [
@@ -47,33 +45,17 @@ const METRICS = [
   },
 ];
 
-function masterCode(
-  size: SectionSize,
-  showDescription: boolean,
-  showActions: boolean,
-  collapsible: boolean,
-) {
-  const buttonSize = size === "lg" ? "md" : "sm";
-  const lines = ["<Section", `  title="${MASTER_TITLE}"`];
-  if (showDescription) lines.push(`  description="${MASTER_DESCRIPTION}"`);
-  lines.push(`  size="${size}"`);
-  if (collapsible) lines.push("  collapsible");
-  if (showActions) {
-    lines.push(`  actions={<Button appearance="outline" mode="neutral" size="${buttonSize}">View all</Button>}`);
-  }
-  lines.push(">");
-  lines.push("  <Table columns={columns} rows={rows} />");
-  lines.push("</Section>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Section
+  title="Recent activity"
+  description="Last 30 days"
+  size="md"
+  actions={<Button appearance="outline" mode="neutral" size="sm">View all</Button>}
+>
+  <Table columns={columns} rows={rows} />
+</Section>`;
 
 export function SectionDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SectionSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showActions, setShowActions] = useState(true);
-  const [collapsible, setCollapsible] = useState(false);
-  const buttonSize = size === "lg" ? "md" : "sm";
 
   return (
     <div>
@@ -92,7 +74,7 @@ export function SectionDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, collapse, description, and actions. Body is kit Table.
+            Medium size with a description and one action. Body is kit Table. Variants shows collapsible and other sizes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -103,59 +85,17 @@ export function SectionDoc() {
               <div className={styles.canvas}>
                 <Section
                   title={MASTER_TITLE}
-                  description={showDescription ? MASTER_DESCRIPTION : undefined}
-                  size={size}
-                  collapsible={collapsible}
+                  description={MASTER_DESCRIPTION}
+                  size="md"
                   actions={
-                    showActions ? (
-                      <Button appearance="outline" mode="neutral" size={buttonSize}>
-                        View all
-                      </Button>
-                    ) : undefined
+                    <Button appearance="outline" mode="neutral" size="sm">
+                      View all
+                    </Button>
                   }
                 >
                   <Table columns={COLUMNS} rows={ROWS} />
                 </Section>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Structure</span>
-                  <Switch
-                    size="sm"
-                    label="Collapsible"
-                    checked={collapsible}
-                    onChange={setCollapsible}
-                  />
-                  <Switch
-                    size="sm"
-                    label="Description"
-                    checked={showDescription}
-                    onChange={setShowDescription}
-                  />
-                  <Switch
-                    size="sm"
-                    label="Actions"
-                    checked={showActions}
-                    onChange={setShowActions}
-                  />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -169,7 +109,7 @@ export function SectionDoc() {
                   Accordion. Actions must be kit Buttons.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showActions, collapsible)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -215,6 +155,46 @@ export function SectionDoc() {
 <Section title="Recent activity"><Table columns={columns} rows={rows} /></Section>
 <Section title="Notices"><Alert variant="warning" title="Seats running low">Three seats left on the Studio plan.</Alert></Section>
 <Section title="Account"><Field label="Display name" htmlFor="name"><Input id="name" /></Field></Section>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Eyebrow, count and divider</h2>
+              <div className={styles.exampleCanvas}>
+                <Section
+                  eyebrow="Billing"
+                  title="Overdue"
+                  count={3}
+                  description="Invoices past their due date."
+                  divider
+                  actions={
+                    <Button appearance="outline" mode="neutral" size="sm" iconStart="Send">
+                      Send reminders
+                    </Button>
+                  }
+                >
+                  <Table columns={COLUMNS} rows={ROWS} />
+                </Section>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  The title is 18px, between the page (24) and a card (16). The eyebrow is sentence case.
+                  The count is a neutral kit Count. Use headingLevel 3 or 4 when the Section sits under
+                  another heading, and sticky to keep the header in view while a long body scrolls.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Section
+  eyebrow="Billing"
+  title="Overdue"
+  count={3}
+  description="Invoices past their due date."
+  divider
+  actions={<Button appearance="outline" mode="neutral" size="sm" iconStart="Send">Send reminders</Button>}
+>
+  <Table columns={columns} rows={rows} />
+</Section>`}
               />
             </section>
 

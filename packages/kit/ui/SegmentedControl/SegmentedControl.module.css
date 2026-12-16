@@ -28,10 +28,28 @@
   /* UI line height so the track is as tall as a Button of the same size (md 40, sm 32). */
   line-height: var(--type-line-ui-sm);
   cursor: pointer;
-  transition:
-    background-color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    color var(--motion-interaction-duration) var(--motion-interaction-easing),
-    box-shadow var(--motion-interaction-duration) var(--motion-interaction-easing);
+  position: relative;
+  isolation: isolate;
+  transition: color var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+/* Each segment carries its own thumb; the old one fades out while the new one fades in, in place. */
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-easing);
+}
+
+.item[data-state="checked"]::before {
+  opacity: 1;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
 .item:hover:not(:disabled):not([data-state="checked"]) {
@@ -39,20 +57,29 @@
 }
 
 .item[data-state="checked"] {
-  background: var(--bg-control);
   color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
 }
 
+/* Segments sit 2px apart inside the track, so the focus ring stays inside the focused segment instead of
+   bleeding over its neighbours and the track edge. */
 .item:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
+  position: relative;
+  z-index: 1;
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: calc(var(--border-focus-width) * -1);
 }
 
 .item:disabled {
   color: var(--text-disabled);
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
+}
+
+/* A disabled group still shows what is set: the checked segment keeps a solid thumb and darker text than the
+   faded segments around it, but muted text, not primary, so the track still reads as off. */
+.item:disabled[data-state="checked"] {
+  color: var(--text-secondary);
+  opacity: 1;
 }
 
 .icon {
@@ -68,7 +95,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item {
+  .item,
+  .item::before,
+  .item[data-state="checked"]::before {
     transition: none;
   }
+}
+
+/* fullWidth: the track fills its container and the segments share it equally. A segment never gets narrower
+   than its label; when they can't all fit, the track wraps like the default one. */
+.root.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.fullWidth .item,
+.fullWidth .tip {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+/* A segment with a tooltip sits in the Tooltip's wrapper; in fullWidth the segment fills it. */
+.fullWidth .tip > .item {
+  flex: 1 1 auto;
 }

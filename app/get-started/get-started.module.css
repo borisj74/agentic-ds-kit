@@ -3,7 +3,6 @@
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  padding: var(--space-6) var(--space-16) var(--space-16);
 }
 
 .header {
@@ -17,7 +16,7 @@
   font-family: var(--font-heading);
   font-size: var(--type-size-heading-4);
   font-weight: var(--type-weight-title);
-  letter-spacing: var(--type-tracking-title);
+  letter-spacing: var(--type-tracking-heading-4);
   line-height: var(--type-line-heading-4);
 }
 
@@ -26,6 +25,7 @@
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
+  max-width: var(--grid-width-sm);
 }
 
 .code {
@@ -167,6 +167,24 @@
   color: var(--primary-fg);
 }
 
+/* Installation details: lines up with the step bodies, below a divider. */
+.details {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-3);
+  padding: var(--space-8) 0 0 calc(var(--space-8) + var(--space-5));
+  border-top: var(--border-width-thin) solid var(--line-default);
+}
+
+.topicTitle {
+  margin: 0;
+  color: var(--text-fg);
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-md);
+}
+
 .srOnly {
   position: absolute;
   width: 1px;
@@ -189,5 +207,9 @@
 
   .step::before {
     display: none;
+  }
+
+  .details {
+    padding-left: 0;
   }
 }

@@ -49,17 +49,37 @@ export function stateWord(file: ChangeReviewFile): string {
   return file.reviewed ? "Reviewed" : "Not reviewed";
 }
 
+/** A file is done once it was read or has a verdict; until then it waits under "To review". */
+export function isDone(file: ChangeReviewFile): boolean {
+  return Boolean(file.reviewed) || file.verdict === "accepted" || file.verdict === "rejected";
+}
+
+/** ListView group ids, in the order the list shows them. */
+export const REVIEW_GROUPS = { toReview: "to-review", done: "done" } as const;
+
+/** The files in the order the list shows them: To review first, then Done, each in the given order. */
+export function reviewOrder(files: ChangeReviewFile[]): ChangeReviewFile[] {
+  return [...files.filter((file) => !isDone(file)), ...files.filter(isDone)];
+}
+
+/** ListView groups with their counts; an empty group is left out by ListView. */
+export function fileGroups(files: ChangeReviewFile[]): { id: string; label: string; total: string }[] {
+  const done = files.filter(isDone).length;
+  return [
+    { id: REVIEW_GROUPS.toReview, label: "To review", total: String(files.length - done) },
+    { id: REVIEW_GROUPS.done, label: "Done", total: String(done) },
+  ];
+}
+
 /**
- * ListView rows, one per file. The secondary line carries the folder, the counts and the state,
- * so the row's accessible name says all of it (ListView names rows from primary + secondary).
+ * ListView rows, one per file. The secondary line carries the kind, the folder and the counts. The
+ * group (To review or Done) and a Badge (Reviewed, Accepted, Rejected) say the state, and ListView puts
+ * both in the row's name, so the line never repeats it.
  */
 export function fileItems(files: ChangeReviewFile[]): ListViewItem[] {
   return files.map((file) => {
     const { additions, deletions } = lineCounts(file);
     const kind = file.kind ?? "modified";
-    const secondary = [KIND_WORD[kind], folderOf(file.path) || "root", `+${additions} −${deletions}`, stateWord(file)]
-      .filter(Boolean)
-      .join(" · ");
     const badge =
       file.verdict === "accepted"
         ? { badge: "Accepted", badgeTone: "success" as const }
@@ -68,11 +88,20 @@ export function fileItems(files: ChangeReviewFile[]): ListViewItem[] {
           : file.reviewed
             ? { badge: "Reviewed", badgeTone: "neutral" as const }
             : {};
-    return { id: file.id, primary: fileName(file.path), secondary, icon: KIND_ICON[kind], ...badge };
+    const secondary = [KIND_WORD[kind], folderOf(file.path) || "root", `+${additions} −${deletions}`].filter(Boolean).join(" · ");
+    const group = isDone(file) ? REVIEW_GROUPS.done : REVIEW_GROUPS.toReview;
+    return { id: file.id, primary: fileName(file.path), secondary, icon: KIND_ICON[kind], group, ...badge };
   });
 }
 
-/** The lead line: files, totals and how far the review has got. */
+/** The progress beside the title: files done, accepted, and still to go. */
+export function reviewProgress(files: ChangeReviewFile[]): { done: number; accepted: number; left: number; percent: number } {
+  const done = files.filter(isDone).length;
+  const accepted = files.filter((file) => file.verdict === "accepted").length;
+  return { done, accepted, left: files.length - done, percent: files.length ? (done / files.length) * 100 : 0 };
+}
+
+/** The lead line: who changed how many files, and the line totals. Progress sits beside the title. */
 export function reviewSummary(files: ChangeReviewFile[], agent?: string): string {
   let additions = 0;
   let deletions = 0;
@@ -81,9 +110,8 @@ export function reviewSummary(files: ChangeReviewFile[], agent?: string): string
     additions += counts.additions;
     deletions += counts.deletions;
   }
-  const reviewed = files.filter((file) => file.reviewed).length;
   const who = agent ? `${agent} changed ` : "";
-  return `${who}${plural(files.length, "file")} · +${additions} −${deletions} · ${reviewed} of ${files.length} reviewed`;
+  return `${who}${plural(files.length, "file")} · +${additions} −${deletions}`;
 }
 
 /** Files still waiting for a verdict: what Accept all accepts. */
@@ -91,10 +119,11 @@ export function undecided(files: ChangeReviewFile[]): ChangeReviewFile[] {
   return files.filter((file) => (file.verdict ?? "pending") === "pending");
 }
 
-/** The file before (-1) or after (+1) the given one; null at either end. */
+/** The file before (-1) or after (+1) the given one in the list's order (To review, then Done); null at either end. */
 export function neighbour(files: ChangeReviewFile[], fileId: string | undefined, step: 1 | -1): string | null {
-  const index = files.findIndex((file) => file.id === fileId);
-  const next = files[index + step];
+  const order = reviewOrder(files);
+  const index = order.findIndex((file) => file.id === fileId);
+  const next = order[index + step];
   return index === -1 || !next ? null : next.id;
 }
 

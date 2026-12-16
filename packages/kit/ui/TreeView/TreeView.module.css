@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -44,9 +45,21 @@
   color: inherit;
   cursor: pointer;
   text-align: left;
+  /* Positioned so the row paints above the gliding hover layer. */
+  position: relative;
 }
 
 .row:hover:not([data-disabled]) {
+  background-color: var(--surface-muted);
+}
+
+/* With the gliding layer live (shared/glide), it paints the hover fill and glides between rows on
+   hover and keyboard focus; rows stay clear. Without script the row fill above still shows. */
+.root[data-glide] .row:hover:not([data-selected]):not([data-drop]) {
+  background-color: transparent;
+}
+
+.glide {
   background-color: var(--surface-muted);
 }
 
@@ -76,8 +89,8 @@
 .md .row {
   min-height: var(--space-8);
   padding: 0 var(--space-2);
-  font-size: var(--type-size-body);
-  line-height: var(--type-line-body);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
 }
 
 .twist {
@@ -132,10 +145,14 @@
   color: var(--icon-secondary);
 }
 
+/* One line with an ellipsis. Deep rows in a narrow tree otherwise break mid-word, letter by letter.
+   The full label stays in the row's accessible name and the hover title. */
 .labelText {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: var(--type-weight-body);
 }
 
@@ -143,6 +160,24 @@
   display: inline-flex;
   flex-shrink: 0;
   margin-inline-start: auto;
+  opacity: 0;
+  transition: opacity var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+/* The grip shows on the row in use (hover, keyboard focus, open Move menu), not on every row. */
+.row:hover .handle,
+.row:focus-within .handle,
+.item:focus-visible > .row .handle,
+.handle:has([aria-expanded="true"]),
+.item[data-dragging] > .row .handle {
+  opacity: 1;
+}
+
+/* No hover on touch screens: keep every grip visible. */
+@media (hover: none) {
+  .handle {
+    opacity: 1;
+  }
 }
 
 .handle button {
@@ -170,7 +205,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .twistIcon {
+  .twistIcon,
+  .handle {
     transition: none;
   }
+}
+
+/* Internal (FileExplorer): a trailing cell at the row's end, in a fixed column. */
+.end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-4);
+  margin-inline-start: auto;
 }

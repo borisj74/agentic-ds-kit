@@ -1,14 +1,9 @@
-/* Preview: the header on the stage itself (no inner frame), the Structure controls below it. */
+/* Preview: the header on the stage itself (no inner frame). */
 .stacked {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-height: 0;
-}
-
-.stacked > aside {
-  grid-area: auto;
-  align-self: flex-end;
 }
 
 .canvas {
@@ -56,4 +51,14 @@
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-label);
   line-height: 1;
+}
+
+/* Phone-width frame: narrow enough that the header's appheader container query applies. */
+.phone {
+  align-self: center;
+  width: 100%;
+  max-width: var(--layout-drawer-md);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-surface-lg);
 }

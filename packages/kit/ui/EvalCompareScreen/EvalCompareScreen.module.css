@@ -1,0 +1,44 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The decision leads,
+   then the EvalSuite block, then Re-run, all at the full content width. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* The decision leads the page at the full content width. */
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* Re-run for the whole page, under the block: right-aligned (the Button goes full width below sm). */
+.rerun {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ApprovalCard eyebrow text: one line beside the status mark. */
+.eyebrowText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

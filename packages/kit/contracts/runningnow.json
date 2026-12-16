@@ -6,7 +6,8 @@
   "useWhen": [
     "an at-a-glance list of running agents in app chrome",
     "show which agent waits for the person or failed",
-    "link from a compact strip to each agent"
+    "link from a compact strip to each agent",
+    "idleText: nothing runs now and you know when the last run was, e.g. \"Idle · last run 2h ago\""
   ],
   "doNotUseWhen": [
     "one agent in detail — AgentMonitor",
@@ -14,7 +15,11 @@
     "a notification feed — Toast"
   ],
   "contains": [
-    "skeleton"
+    "skeleton",
+    "button",
+    "badge",
+    "tooltip",
+    "iconbutton"
   ],
   "props": {
     "items": {
@@ -28,12 +33,13 @@
         "row",
         "stack"
       ],
-      "default": "row"
+      "default": "row",
+      "note": "Both sort waiting, then failed, then running (caller order inside each group). Needs you and Failed lead as chips with a kit Badge; running agents fold into one quiet line of name and clock. row: one line per chip, the activity under the name below a 30rem container. stack: always the narrow look, for a sidebar."
     },
     "maxVisible": {
       "type": "number",
       "required": false,
-      "note": "Default 3 (row) or 4 (stack); the rest is said as \"N more\" (row: on the label line) or \"+N more running\" (stack), with \"View all\" when onShowAll is set."
+      "note": "Default 3 (row) or 4 (stack), counted after the sort, so exceptions show first; the rest is said as \"N more\" at the end of the quiet line."
     },
     "label": {
       "type": "string",
@@ -47,7 +53,12 @@
     "onShowAll": {
       "type": "function",
       "required": false,
-      "note": "The overflow control."
+      "note": "\"View all\" on the label line, named with how many more when some are hidden."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Waiting chips get an icon-only Stop beside the chip, never inside its button; running agents get an icon-only Stop after their clock in the quiet line. Each is named \"Stop <name>\"."
     },
     "loading": {
       "type": "boolean",
@@ -56,6 +67,11 @@
     "emptyText": {
       "type": "string",
       "default": "Nothing running right now"
+    },
+    "idleText": {
+      "type": "string",
+      "required": false,
+      "note": "Idle state when items is empty, e.g. \"Idle · last run 2h ago\": the label drops its count and the small kit Empty drops its clock icon. Takes the place of emptyText; ignored while items run or load."
     }
   },
   "passthrough": {
@@ -80,7 +96,6 @@
     "type.weight.label",
     "type.family.mono",
     "motion.fast",
-    "icon.brand",
     "status.warningText",
     "status.dangerText",
     "link.default",
@@ -90,17 +105,21 @@
     "element": "section",
     "requirements": [
       "section named by its heading (label plus count)",
-      "items are a list; each names its status in text",
+      "items are a list; waiting and failed items say their status as visible text in a kit Badge (Needs you, Failed), running agents are named Running for screen readers",
+      "a running agent's activity is in its screen-reader text; the kit Tooltip shows it on hover, and on focus when onSelect makes the name a button",
       "with onSelect each item is a button",
+      "with onStop, Stop is a separate kit Button or IconButton named \"Stop <name>\"",
       "the overflow says how many more in words",
       "aria-busy while loading",
-      "spinner and entry motion use transform and opacity, off under prefers-reduced-motion"
+      "one spinner for the quiet line and entry motion only for rows that arrive live use transform and opacity, plus a stroke draw when a run turns failed live (a first load stays still), off under prefers-reduced-motion"
     ]
   },
   "doNot": [
     "Do not invent a local RunningList, AgentStrip, or ActivityBar",
     "Do not nest an AgentMonitor in the strip",
-    "Do not use raw hex for status colors"
+    "Do not use raw hex for status colors",
+    "Do not pass idleText to say something is running or loading; it only shows when items is empty, and emptyText is the plain empty line",
+    "Do not swap idleText and emptyText: idleText is for an agent that has run before (\"Idle · last run 2h ago\"); emptyText is for one that has never run"
   ],
   "snippet": "<RunningNow items={[{ id: \"billing\", name: \"Billing refactor\", activity: \"editing invoice.ts\", status: \"running\", elapsed: \"02:14\" }]} onSelect={openAgent} />"
 }

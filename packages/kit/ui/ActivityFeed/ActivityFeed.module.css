@@ -30,10 +30,10 @@
 .title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--type-size-ui-xl);
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-ui-xl);
-  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-lg);
+  letter-spacing: var(--type-tracking-heading-5);
   color: var(--text-fg);
 }
 
@@ -80,34 +80,45 @@
   min-width: 0;
 }
 
-/* Same look as a ListView group header. */
+/* The day label in ink with its count quiet beside it, like a ListView group header. */
 .dayTitle {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
-  line-height: var(--type-line-body);
-  color: var(--text-secondary);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
 }
 
+.dayCount {
+  font-family: var(--font-mono);
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rows share one actions column (subgrid), so the time margin lines up down the day. */
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width-thin) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background: var(--surface-card);
   overflow: hidden;
 }
 
 .event {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: start;
   gap: var(--space-3);
   padding: var(--space-3);
-  border-block-start: var(--border-width-thin) solid var(--border-divider);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .event:first-child {
@@ -127,9 +138,15 @@
   min-width: 0;
 }
 
+/* Avatar centres itself by default; in an event it sits on the first line with the text and actions. */
+.avatar {
+  align-self: start;
+}
+
 .copy {
   display: grid;
-  gap: var(--space-1);
+  flex: 1;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -147,24 +164,43 @@
   color: var(--text-fg);
 }
 
+/* The outcome joins the sentence at the end of the verb line. */
+.status {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+/* An agent's detail (a run summary, an amount) is quiet; a person's words sit behind a rule. */
 .detail {
   margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width-medium) solid var(--border-strong);
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body-sm);
   color: var(--text-fg);
   overflow-wrap: anywhere;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
+/* The time margin: mono at the row end, so the times form a column you can scan. */
+.time {
+  flex: none;
+  min-width: var(--space-10);
+  padding-block-start: var(--space-px);
+  text-align: end;
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-body-xs);
-  color: var(--text-fg-muted);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-subtle);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .actions {
@@ -180,8 +216,9 @@
   margin: 0;
   padding: var(--space-3);
   list-style: none;
-  border: var(--border-width-thin) solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background: var(--surface-card);
 }
 
@@ -194,6 +231,178 @@
 .skeletonCopy {
   flex: 1;
   min-width: 0;
+}
+
+/* digest: a handover. The Needs you card leads, then one fold per person or agent. */
+.needList,
+.foldList {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.need,
+.fold {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.need:first-child,
+.fold:first-child {
+  border-block-start: 0;
+}
+
+.need:focus,
+.foldRow:focus {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+/* Avatar md, the sentence with its Badge and the reason, then the one action at the end. */
+.need {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.needBody {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.need .copy {
+  gap: var(--space-1);
+  /* The 20px first line sits centred on the 32px Avatar. */
+  padding-block-start: calc((var(--space-8) - var(--type-line-body-sm)) / 2);
+}
+
+.needAction {
+  display: flex;
+  padding-block-start: var(--space-1);
+}
+
+/* A fold: Avatar, the one-line summary, a one-event fold's Badge, the latest time and the chevron. */
+.foldHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding-inline: var(--space-3) var(--space-2);
+}
+
+.foldLine {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foldStatus {
+  display: flex;
+  flex: none;
+}
+
+.foldHead .time {
+  padding-block-start: 0;
+}
+
+/* The open fold: the rows indented past the Avatar, each with its time in a mono margin. */
+.foldRows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-12) + var(--space-1));
+  list-style: none;
+}
+
+.foldRows[hidden] {
+  display: none;
+}
+
+.foldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.foldRowBody {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.foldTime {
+  flex: none;
+  width: calc(var(--space-16) + var(--space-2));
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fold[data-arrived],
+.need[data-arrived],
+.foldRow[data-arrived] {
+  animation:
+    feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
+    feed-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold[data-arrived],
+  .need[data-arrived],
+  .foldRow[data-arrived] {
+    animation: none;
+  }
+}
+
+/* digest, narrow: the action goes under the reason, lined up with the text; in an open fold the
+   time sits above each line and Reply goes under it. 40rem is --grid-breakpoint-sm; at exactly 640
+   (board C) the row stays wide. */
+@container activityfeed (width < 40rem) {
+  .need {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+
+  .needAction {
+    padding-block-start: 0;
+    padding-inline-start: calc(var(--space-8) + var(--space-3));
+  }
+
+  .foldRow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+
+  .foldRowBody {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .foldRow .actions {
+    justify-content: start;
+    margin-inline-start: calc(-1 * var(--button-pad));
+  }
+}
+
+/* The error that replaces the feed sits in the feed's card. */
+.loadError {
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  background: var(--surface-card);
 }
 
 .more {
@@ -210,16 +419,603 @@
   white-space: nowrap;
 }
 
-/* Narrow: the actions move under the copy, lined up with the text past the Avatar.
+/* Status chips (kit SegmentedControl) sit on their own row under the title. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* history: one record's events on a card. The rail matches Timeline and AgentTrail:
+   16px rail, 12px dot, 1px line in --border-strong. */
+.history {
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  background: var(--surface-card);
+}
+
+.history .head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.history .title {
+  font-size: var(--type-size-ui-lg);
+  line-height: var(--type-line-ui-lg);
+  letter-spacing: var(--type-tracking-heading);
+}
+
+.historyDays {
+  gap: 0;
+}
+
+.history .day {
+  gap: 0;
+}
+
+.history .dayTitle {
+  padding-inline: 0;
+}
+
+.historyList {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card);
+  overflow: visible;
+}
+
+.historyEvent {
+  display: block;
+  padding: 0;
+  border-block-start: 0;
+}
+
+.historyRow {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.historyTime {
+  flex: none;
+  width: var(--space-12);
+  padding-block-start: var(--space-px);
+  text-align: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  width: var(--space-4);
+}
+
+.dot {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  /* Centred on the sentence's first line. */
+  margin-block-start: calc((var(--type-line-body-sm) - var(--space-3)) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--fill-brand);
+}
+
+/* Brand by default, as on Timeline; a failed or waiting event takes its status tone. */
+.dotDanger {
+  background: var(--fill-danger);
+}
+
+.dotWarning {
+  background: var(--fill-warning);
+}
+
+/* numbered: a step number in a ring in place of the dot; the rail widens to hold it. */
+.rail:has(> .step) {
+  width: var(--space-5);
+}
+
+.step {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  /* Centred on the sentence's first line. */
+  margin-block-start: calc((var(--type-line-body-sm) - var(--space-5)) / 2);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-fg);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+  /* The ring is the line box, so the digit centres in it. */
+  line-height: 1;
+}
+
+.stepDanger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.stepWarning {
+  border-color: var(--status-warning-border);
+  background: var(--status-warning-subtle);
+  color: var(--status-warning-text);
+}
+
+/* The latest event: where things stand now, filled brand. */
+.stepLatest {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.railLine {
+  flex: 1;
+  width: var(--border-width-thin);
+  min-height: var(--space-3);
+  background: var(--border-strong);
+}
+
+.historyBody {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-block-end: var(--space-4);
+}
+
+.historyBodyLast {
+  padding-block-end: 0;
+}
+
+.history .copy {
+  gap: var(--space-px);
+}
+
+.historyDetail {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.historyStatus {
+  flex: none;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+/* The word carries the status; tone only adds colour. */
+.tone-success {
+  color: var(--success-fg);
+}
+
+.tone-danger {
+  color: var(--danger-fg);
+}
+
+/* Time and status sit in their own columns when wide; this line takes over when narrow. */
+.historyMeta {
+  display: none;
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrow: labelled actions move under the copy, with the first label lined up with the text past the
+   Avatar (Avatar sm + gap, less the sm Button's inline padding).
    40rem is --grid-breakpoint-sm (container queries cannot read var()). */
 @container activityfeed (max-width: 40rem) {
-  .event {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+  /* A lone icon-only Open stays at the row end; only rows with Reply move their actions down. */
+  .event:not(:has(.open:only-of-type)) {
+    row-gap: var(--space-2);
   }
 
-  .actions {
+  .event:not(:has(.open:only-of-type)) .actions {
+    grid-column: 1 / -1;
     justify-content: start;
-    padding-inline-start: calc(var(--space-8) + var(--space-3));
+    padding-inline-start: var(--space-8);
+  }
+}
+
+/* history, narrow: no time column; time and status join the meta line, detail turns fg, Load more
+   fills the width. 40rem is --grid-breakpoint-sm. */
+@container activityfeed (max-width: 40rem) {
+  .historyTime,
+  .historyStatus {
+    display: none;
+  }
+
+  .historyMeta {
+    display: block;
+  }
+
+  .history .copy {
+    gap: var(--space-1);
+  }
+
+  .history .historyDetail {
+    color: var(--text-fg);
+  }
+
+  .history .more > * {
+    flex: 1;
+  }
+}
+
+/* The card padding steps down on a phone. The container cannot query itself, so this reads the
+   viewport. 40rem is --grid-breakpoint-sm. */
+@media (max-width: 40rem) {
+  .history {
+    padding: var(--space-4);
+  }
+}
+
+/* agent: an agent's steps on the shared rail (as history), with an Avatar marker in place of the dot.
+   No frame of its own: it sits in the page's Card. Days are split by a divider. */
+.agent {
+  gap: var(--space-4);
+}
+
+.agentDays {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.agentDay {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.agentDay + .agentDay {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.agentDayTitle {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-secondary);
+}
+
+.agentList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Time column, rail, copy, end column. */
+.agentEvent {
+  display: grid;
+  align-items: start;
+  grid-template-columns: var(--space-10) var(--space-6) minmax(0, 1fr) auto;
+  grid-template-areas: "time rail body end";
+  gap: 0 var(--space-3);
+}
+
+/* Focus lands on a step only from code (after Undo or Load earlier days); a pointer click shows no ring. */
+.agentEvent:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-px);
+}
+
+.agentTime {
+  grid-area: time;
+  /* The 20px lines sit centred on the 24px Avatar. */
+  padding-block-start: var(--space-px);
+  text-align: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.agentRail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-1);
+}
+
+.agentBody {
+  grid-area: body;
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+  padding-block: var(--space-px) var(--space-5);
+}
+
+.agentEvent:last-child .agentBody {
+  padding-block-end: 0;
+}
+
+.agentSentence {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+  overflow-wrap: anywhere;
+}
+
+/* The Undone Badge says it in words; the strike and the muted ink only back it up. */
+.agentStruck {
+  text-decoration: line-through;
+  color: var(--text-fg-muted);
+}
+
+.agentMeta,
+.agentReason {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.agentReason {
+  color: var(--text-secondary);
+}
+
+/* The time has its own column when wide; it joins the meta line when narrow. */
+.agentMetaTime {
+  display: none;
+}
+
+.agentMetaTime time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.agentEnd {
+  grid-area: end;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.agentDeadline {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The note sits beside the Badge only when narrow; wide, it is the copy's last line. */
+.agentNote {
+  display: none;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+}
+
+/* In place: the open step's content runs under its copy, across the body and end columns, with the
+   rail line beside it. One step is open at a time. */
+.agentEvent[data-open] {
+  grid-template-areas:
+    "time rail body end"
+    ". rail panel panel";
+}
+
+.agentEvent[data-open] .agentBody {
+  padding-block-end: 0;
+}
+
+.agentPanel {
+  grid-area: panel;
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+.agentEvent:last-child .agentPanel {
+  padding-block-end: 0;
+}
+
+/* A marker row: the time, a dot in the marker's tone on the rail, then its Badge and a rule across
+   the row. It splits the steps into phases, like Detected, Mitigated and Resolved. */
+.markerDot {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  /* Centred on the 24px row, like the Avatar markers. */
+  margin-block: calc((var(--space-6) - var(--space-3)) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+.markerBody {
+  grid-area: body / body / body / end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--space-6);
+  padding-block-end: var(--space-5);
+}
+
+.agentEvent:last-child .markerBody {
+  padding-block-end: 0;
+}
+
+.markerRule {
+  flex: 1;
+  min-width: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-strong);
+}
+
+.agentMarker[data-tone="danger"] .markerDot {
+  background: var(--fill-danger);
+}
+
+.agentMarker[data-tone="warning"] .markerDot {
+  background: var(--fill-warning);
+}
+
+.agentMarker[data-tone="success"] .markerDot {
+  background: var(--fill-success);
+}
+
+.agentMarker[data-tone="info"] .markerDot {
+  background: var(--fill-info);
+}
+
+.agentMarker .agentTime {
+  padding-block-start: calc((var(--space-6) - var(--type-line-body-sm)) / 2);
+}
+
+/* Narrow: no time column; time leads the meta line; Undo with its deadline, or the Badge with its
+   note, moves under the copy. 40rem is --grid-breakpoint-sm. */
+@container activityfeed (max-width: 40rem) {
+  .agentEvent {
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    grid-template-areas:
+      "rail body"
+      "rail end";
+  }
+
+  .agentTime {
+    display: none;
+  }
+
+  .agentMetaTime {
+    display: inline;
+  }
+
+  .agentEvent:has(.agentEnd) .agentBody {
+    padding-block-end: 0;
+  }
+
+  .agentEnd {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-2) var(--space-5);
+  }
+
+  .agentEvent:last-child .agentEnd {
+    padding-block-end: 0;
+  }
+
+  /* A ghost Open that leads the row lines its label up with the copy: pull it back by its own inline padding. */
+  .agentOpen:first-child {
+    margin-inline-start: calc(-1 * var(--button-pad));
+  }
+
+  /* An undone or final step with a note folds it into the Badge line. */
+  .agentFolds .agentReason {
+    display: none;
+  }
+
+  .agentFolds .agentNote {
+    display: inline;
+  }
+
+  .agent .more > * {
+    flex: 1;
+  }
+
+  /* An open step with Undo or a Badge: its content follows the end line. */
+  .agentEvent[data-open]:not(.agentInPlace) {
+    grid-template-areas:
+      "rail body"
+      "rail end"
+      "rail panel";
+  }
+
+  .agentEvent[data-open]:not(.agentInPlace) .agentEnd {
+    padding-block-end: 0;
+  }
+
+  /* A step whose only end control is the chevron keeps it beside the copy. */
+  .agentInPlace {
+    grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+    grid-template-areas: "rail body end";
+  }
+
+  .agentInPlace[data-open] {
+    grid-template-areas:
+      "rail body end"
+      "rail panel panel";
+  }
+
+  .agentInPlace:not([data-open]) .agentBody {
+    padding-block-end: var(--space-5);
+  }
+
+  .agentEvent.agentInPlace:last-child .agentBody {
+    padding-block-end: 0;
+  }
+
+  .agentInPlace .agentEnd {
+    padding-block: 0;
+  }
+}
+
+/* Live: a row that shows up after the first render opens, its content rises in, then a brand wash fades once. Opacity and transform only (no blur on whole rows). Reduced motion zeroes both durations. */
+.event[data-arrived],
+.agentEvent[data-arrived] {
+  animation:
+    feed-arrive var(--motion-enter-duration) var(--motion-enter-easing) both,
+    feed-highlight var(--motion-highlight-duration) var(--motion-highlight-easing) both;
+  /* The row's height opens first (useArrivalGlide); its content fades and lifts about 120ms later (--motion-duration-100).
+     Rows that arrive together come in one after another, --motion-duration-200 (180ms) apart. */
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
+}
+
+@keyframes feed-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+@keyframes feed-highlight {
+  from {
+    background-color: var(--surface-brand-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event[data-arrived],
+  .agentEvent[data-arrived] {
+    animation: none;
   }
 }

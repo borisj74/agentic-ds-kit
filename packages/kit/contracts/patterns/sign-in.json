@@ -8,15 +8,15 @@
   "add": "npx agentic-ds-kit add sign-in",
   "import": "import { SignInPattern } from \"@/components/patterns/sign-in\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/sign-in/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "Sign-in / sign-up page example: centred Card with Field-wrapped email and password, one primary submit, optional 'or' Divider and SSO buttons. Presentational: the app passes callbacks.",
+  "intent": "Sign-in / sign-up page example: centred Card (title is the page h1) with the remembered account (Continue as …) or SSO on top, a Divider, Field-wrapped email and password, one primary action, and a one-time code step on InputOTP. Presentational: the app passes callbacks and moves the step.",
   "contains": [
     "card",
     "field",
     "input",
-    "checkbox",
+    "inputotp",
     "button",
     "divider",
-    "alert"
+    "avatar"
   ],
   "props": {
     "mode": {
@@ -26,74 +26,116 @@
         "sign-up"
       ],
       "default": "sign-in",
-      "note": "sign-up adds a Name field, drops Remember me and Forgot password, and swaps the copy."
+      "note": "sign-up adds a Name field, drops Forgot password and the remembered account, and swaps the copy."
+    },
+    "step": {
+      "type": "enum",
+      "values": [
+        "credentials",
+        "code"
+      ],
+      "default": "credentials",
+      "note": "credentials: the remembered account, SSO, email and password. code: a 6-digit one-time code on InputOTP (lg; md below --grid-breakpoint-sm, groups [3, 3], autoComplete one-time-code) with Verify. The description names the email (typed, else lastAccount). The app sets it after onSubmit when the account needs a code."
     },
     "productName": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "Shown beside the logo, and names the h1: \"Sign in to {productName}\" in sign-in mode."
     },
     "logo": {
       "type": "slot",
       "required": false,
-      "note": "App mark above the card."
+      "note": "App mark beside the product name, above the card."
+    },
+    "description": {
+      "type": "string",
+      "required": false,
+      "note": "Card description on the credentials step. Stays visible when an error shows. Left out: the remembered email and provider (mila@northwind.dev · Google), else \"Use your work account.\""
+    },
+    "lastAccount": {
+      "type": "object",
+      "required": false,
+      "note": "{ name, email, provider, initials? } — the account this device last signed in with. Shows a solid primary lg block Button \"Continue as {first name}\" (Avatar sm iconStart, ChevronRight iconEnd) first, then Divider \"or use another account\", the providers and the form; Sign in drops to outline neutral. Continue calls onProvider(provider). Sign-in mode only."
     },
     "providers": {
       "type": "array",
       "required": false,
-      "note": "{ id, label, icon? } — secondary block Buttons under Divider label=\"or\". icon is any Lucide name or a Lucide component (same as Button iconStart). Omit for email only."
+      "note": "{ id, label, icon?, logo? } — above the email form, over Divider label=\"or use email\" (under \"or use another account\" with lastAccount). Without logo: outline neutral block Buttons with label and icon (any Lucide name or component, same as Button iconStart). With logo (the app's own brand mark, decorative): icon-only outline neutral Buttons sharing one row, label as the aria-label (\"Continue with Google\"). Omit for email only."
     },
     "onSubmit": {
       "type": "function",
       "required": false,
-      "note": "(values: { email, password, name?, remember? }) => void. Called only after required and email-format checks pass."
+      "note": "(values: { email, password, name? }) => void. Called only after required and email-format checks pass."
+    },
+    "onVerifyCode": {
+      "type": "function",
+      "required": false,
+      "note": "(code: string) => void. Called from the code step only after all 6 digits are entered."
+    },
+    "onBack": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Code step: shows a ghost sm \"Back\" button with ChevronLeft, at the start of the row under Verify. Set step back to \"credentials\" in it; focus returns to Password."
+    },
+    "onBackupCode": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Code step: shows a ghost sm \"Use a backup code\" button at the end of the row under Verify."
     },
     "onProvider": {
       "type": "function",
       "required": false,
-      "note": "(id: string) => void"
+      "note": "(id: string) => void. Also called with lastAccount.provider by Continue as …."
     },
     "onForgotPassword": {
       "type": "function",
       "required": false,
-      "note": "Shows 'Forgot password?' (tertiary sm) in sign-in mode."
+      "note": "Shows \"Forgot password?\" (ghost neutral sm; ghost primary while an error shows) in sign-in mode: at the end of the Password label row, below --grid-breakpoint-sm centred under Sign in."
     },
     "onSwitchMode": {
       "type": "function",
       "required": false,
-      "note": "(next: mode) => void. Shows the footer switch link."
+      "note": "(next: mode) => void. Shows the switch button at the bottom of the card. Left out, sign-in shows an invite line (\"No account? Ask your admin for an invite.\") there instead of Sign up."
     },
     "error": {
-      "type": "string",
+      "type": "string | object",
       "required": false,
-      "note": "Server failure. Danger Alert above the form."
+      "note": "Server failure: { title, detail? } (what happened, what to do next) or a plain string. Credentials step: the Password Field error (title and detail joined; danger border, hint kept), the card description stays, the password clears and focus moves to it, email stays. Code step: the code Field's error, the slots clear and focus moves to them."
     },
     "loading": {
       "type": "boolean",
       "default": false,
-      "note": "Primary disabled with a busy label; SSO disabled; form aria-busy."
+      "note": "Primary disabled with a busy label (Signing in…, Verifying…); Continue, SSO and code slots disabled; form aria-busy."
     }
   },
   "a11y": {
     "requirements": [
-      "Tab order: (name) → email → password → remember → forgot → primary → SSO → switch link",
+      "Card headingLevel 1: the card title is the page's one h1 (\"Sign in to {productName}\", or \"Sign in\" without one; then \"Enter your code\")",
+      "Tab order: Continue as … (lastAccount) → SSO → (name) → email → password → forgot → primary → footer button; below --grid-breakpoint-sm Forgot sits after the primary; code step: code → Verify → Back → Use a backup code",
+      "Icon-only logo providers name themselves with ariaLabel (label); the logo and the Continue Avatar are aria-hidden",
       "Enter in any input submits (form with a type=submit primary)",
+      "Autocomplete: email username, password current-password (new-password on sign-up), code one-time-code with inputmode numeric",
       "Validation errors go through Field error; focus moves to the first invalid input",
+      "A server error clears the password and moves focus to it (email kept); on the code step it clears the code and focuses it. Moving to the code step focuses the code; moving back focuses Password",
       "The form is noValidate so browser bubbles never replace Field errors"
     ]
   },
   "must": [
     "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, dialogs, rows, rules, charts)",
     "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
-    "At most one appearance=\"solid\" mode=\"primary\" Button per view (submit); SSO buttons are outline-neutral, forgot and switch are ghost-neutral",
+    "One appearance=\"solid\" mode=\"primary\" Button per step (Continue as … with lastAccount, else Sign in; then Verify); SSO buttons and Sign in under Continue are outline-neutral, forgot and switch are ghost",
     "Do not restyle kit components; change them through their props, slots, and tokens",
     "Wrap every labeled input in Field (label, hint, and error wiring)",
     "Render inside a main landmark (wrap the pattern, or your page content, in <main>); header and nav chrome, if any, use AppHeader / SideNav (or other header / nav landmarks) and nav stays reachable on small screens",
-    "Submit is a type=submit Button inside the form (Enter submits), not a Card footer action"
+    "Submit is a type=submit Button inside the form (Enter submits), not a Card footer action",
+    "Providers render above the email form, separated by Divider label=\"or use email\"; with lastAccount the order is Continue as …, Divider label=\"or use another account\", providers, then the form",
+    "A server error on the credentials step goes on the Password Field error, not an Alert, and the card description stays"
   ],
   "defaults": [
     "A full page on surface.page with no app chrome (no AppHeader or SideNav); put it in your own layout if you prefer",
-    "Presentational: pass callbacks (onSubmit, onProvider, …); wire your own auth, never store credentials in the component",
-    "Centred Card with Field-wrapped email and password, optional Divider label=\"or\" and SSO buttons"
+    "Presentational: pass callbacks (onSubmit, onVerifyCode, onProvider, …); wire your own auth, never store credentials in the component",
+    "A 400 wide card, vertically centred; size sm below --grid-breakpoint-sm, top-aligned, with Forgot password moved under Sign in and the code slots at md",
+    "No remember-me Checkbox, and an invite line inside the card instead of a Sign up footer"
   ],
-  "snippet": "<SignInPattern productName=\"Agentix\" providers={[{ id: \"google\", label: \"Continue with Google\" }]} onSubmit={(values) => signIn(values)} onProvider={(id) => sso(id)} onForgotPassword={() => {}} onSwitchMode={setMode} />"
+  "snippet": "<SignInPattern productName=\"Agentix\" logo={<AgentixLogo />} step={step} lastAccount={{ name: \"Mila Novak\", email: \"mila@northwind.dev\", provider: \"Google\" }} providers={[{ id: \"google\", label: \"Continue with Google\", logo: <GoogleLogo /> }]} onSubmit={(values) => signIn(values)} onVerifyCode={(code) => verify(code)} onProvider={(id) => sso(id)} onForgotPassword={() => {}} error={error} />"
 }

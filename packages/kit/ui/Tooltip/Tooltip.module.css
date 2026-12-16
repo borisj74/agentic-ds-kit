@@ -1,12 +1,15 @@
 .wrapper {
-  position: relative;
   display: inline-flex;
 }
 
+/* Portaled to document.body; top and left come from the shared placement helper. */
 .bubble {
-  --tooltip-offset: calc(100% + 0.5rem);
-  position: absolute;
+  /* Arrow depth, including the --space-px it tucks under the bubble; the base is twice that. */
+  --tooltip-arrow-size: var(--space-2);
+  --tooltip-arrow-base: var(--space-4);
+  position: fixed;
   z-index: var(--z-tooltip);
+  box-sizing: border-box;
   width: max-content;
   max-width: 16rem;
   padding: var(--space-1) var(--space-2);
@@ -19,15 +22,11 @@
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-body);
   text-align: center;
-  pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity var(--motion-overlay-exit-duration) var(--motion-overlay-exit-easing),
-    transform var(--motion-overlay-exit-duration) var(--motion-overlay-exit-easing),
-    visibility 0s linear var(--motion-overlay-exit-duration);
 }
 
+/* Shown once placed, so it never flashes at the corner of the page. */
 .open {
   opacity: 1;
   visibility: visible;
@@ -36,76 +35,55 @@
     transform var(--motion-overlay-duration) var(--motion-overlay-easing);
 }
 
+/*
+ * One triangle, no transform: a clip-path shape on whole CSS pixels, so it snaps to the device
+ * grid like the bubble at any zoom. Its base sits --space-px inside the bubble, so the two shapes
+ * never meet on an anti-aliased edge and no seam shows. It shows --space-1 + --space-px past
+ * the bubble, which leaves room before the trigger's focus ring.
+ */
 .arrow {
   position: absolute;
-  width: 0.5rem;
-  height: 0.5rem;
   background: var(--surface-inverse);
-  transform: rotate(45deg);
 }
 
-.top {
-  bottom: var(--tooltip-offset);
-  left: 50%;
-  transform: translate(-50%, 0.25rem) scale(0.96);
+[data-placement="top"] > .arrow,
+[data-placement="bottom"] > .arrow {
+  left: var(--floating-arrow);
+  width: var(--tooltip-arrow-base);
+  height: var(--tooltip-arrow-size);
+  margin-left: calc(var(--tooltip-arrow-size) * -1);
 }
 
-.top.open {
-  transform: translate(-50%, 0) scale(1);
+[data-placement="left"] > .arrow,
+[data-placement="right"] > .arrow {
+  top: var(--floating-arrow);
+  width: var(--tooltip-arrow-size);
+  height: var(--tooltip-arrow-base);
+  margin-top: calc(var(--tooltip-arrow-size) * -1);
 }
 
-.top .arrow {
-  bottom: -0.2rem;
-  left: calc(50% - 0.25rem);
+[data-placement="top"] > .arrow {
+  top: calc(100% - var(--space-px));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-.bottom {
-  top: var(--tooltip-offset);
-  left: 50%;
-  transform: translate(-50%, -0.25rem) scale(0.96);
+[data-placement="bottom"] > .arrow {
+  bottom: calc(100% - var(--space-px));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
-.bottom.open {
-  transform: translate(-50%, 0) scale(1);
+[data-placement="left"] > .arrow {
+  left: calc(100% - var(--space-px));
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.bottom .arrow {
-  top: -0.2rem;
-  left: calc(50% - 0.25rem);
-}
-
-.left {
-  right: var(--tooltip-offset);
-  top: 50%;
-  transform: translate(0.25rem, -50%) scale(0.96);
-}
-
-.left.open {
-  transform: translate(0, -50%) scale(1);
-}
-
-.left .arrow {
-  right: -0.2rem;
-  top: calc(50% - 0.25rem);
-}
-
-.right {
-  left: var(--tooltip-offset);
-  top: 50%;
-  transform: translate(-0.25rem, -50%) scale(0.96);
-}
-
-.right.open {
-  transform: translate(0, -50%) scale(1);
-}
-
-.right .arrow {
-  left: -0.2rem;
-  top: calc(50% - 0.25rem);
+[data-placement="right"] > .arrow {
+  right: calc(100% - var(--space-px));
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
+  .open {
     transition: none;
   }
 }

@@ -49,13 +49,16 @@
   flex-direction: column;
   min-width: 0;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
 .card {
-  gap: var(--space-5);
-  padding: var(--space-6);
+  /* Card sm's frame: 16 padding, 12 gap. */
+  --card-spacing: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--card-spacing);
 }
 
 .compact {
@@ -64,13 +67,14 @@
 }
 
 .expanded {
-  gap: var(--space-5);
-  padding: var(--space-6);
+  --card-spacing: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--card-spacing);
   animation: fleet-open var(--motion-duration-300) var(--motion-ease-out);
 }
 
 .interactive:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
 }
 
 .interactive:has(.open:focus-visible) {
@@ -90,17 +94,23 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--space-6);
-  height: var(--space-6);
+  box-sizing: border-box;
+  width: calc(var(--space-6) + var(--space-1));
+  height: calc(var(--space-6) + var(--space-1));
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-pill);
   color: var(--text-fg);
 }
 
+.leadSmall {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
 .leadLarge {
-  width: var(--space-8);
-  height: var(--space-8);
+  width: calc(var(--space-8) + var(--space-1));
+  height: calc(var(--space-8) + var(--space-1));
 }
 
 .name {
@@ -116,7 +126,6 @@
 
 .nameSmall {
   font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
 }
 
 .nameLarge {
@@ -177,8 +186,8 @@
   height: var(--space-8);
   margin: 0;
   padding: 0;
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
   background: transparent;
   color: var(--text-fg-muted);
   cursor: pointer;
@@ -199,7 +208,7 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-2);
+  gap: calc(var(--space-1) + var(--space-px));
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
@@ -209,10 +218,10 @@
 .dot {
   display: inline-block;
   flex-shrink: 0;
-  width: var(--space-2);
-  height: var(--space-2);
+  width: calc(var(--space-1) + var(--space-px));
+  height: calc(var(--space-1) + var(--space-px));
   border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .status-running .dot,
@@ -241,7 +250,7 @@
 
 .status-idle .dot,
 .dot-agent-idle {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 /* Count */
@@ -288,9 +297,9 @@
 
 .segment {
   flex: 1 1 0;
-  height: var(--space-2);
+  height: calc(var(--space-1) + var(--space-px));
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control-sm);
   background-color: var(--bg-tray);
 }
 
@@ -320,7 +329,7 @@
 }
 
 .fill-queued {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .fill-idle {
@@ -330,7 +339,7 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: calc(var(--space-1) + var(--space-px)) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -339,7 +348,7 @@
 .legendItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: calc(var(--space-1) + var(--space-px));
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
@@ -347,7 +356,7 @@
 }
 
 .dot-queued {
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 /* Attention */
@@ -357,7 +366,7 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   background-color: var(--status-warning-subtle);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
 }
 
 .attentionIcon {
@@ -372,7 +381,7 @@
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg);
+  color: var(--status-warning-text);
   text-wrap: balance;
 }
 
@@ -397,11 +406,20 @@
 
 .cardFooter {
   padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-default);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .compactFooter {
   font-family: var(--font-sans);
+  color: var(--text-fg-muted);
+}
+
+.compact .segments {
+  gap: var(--space-px);
+}
+
+.compact .segment {
+  height: var(--space-1);
 }
 
 .cost {
@@ -420,9 +438,9 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   margin: 0;
-  padding-block: var(--space-3);
+  padding-block: var(--space-4);
   background-color: var(--bg-subtle);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-sm);
 }
 
 .stat {
@@ -434,7 +452,7 @@
 }
 
 .stat + .stat {
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .statLabel {
@@ -451,6 +469,7 @@
   line-height: var(--type-line-ui-lg);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg);
+  white-space: nowrap;
 }
 
 /* Sub-agent tree */
@@ -466,7 +485,7 @@
   justify-content: space-between;
   min-height: var(--space-6);
   padding-bottom: var(--space-1);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
@@ -489,7 +508,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--space-10);
+  min-height: calc(var(--space-10) + var(--space-1));
   padding-inline-start: var(--space-6);
   animation: fleet-row-in var(--motion-duration-200) var(--motion-ease-out) backwards;
 }
@@ -500,7 +519,7 @@
   inset-block: 0;
   inset-inline-start: var(--space-2);
   width: var(--space-3);
-  border-inline-start: var(--border-width-thin) solid var(--line-strong);
+  border-inline-start: var(--border-width-thin) solid var(--border-strong);
 }
 
 .branch::after {
@@ -509,7 +528,7 @@
   inset-block-start: 50%;
   inset-inline-start: 0;
   width: 100%;
-  border-top: var(--border-width-thin) solid var(--line-strong);
+  border-top: var(--border-width-thin) solid var(--border-strong);
 }
 
 .treeRow:last-child .branch {
@@ -526,7 +545,7 @@
 }
 
 .sub-running .subIcon {
-  color: var(--icon-brand);
+  color: var(--status-info);
   animation: fleet-spin 1s linear infinite;
 }
 
@@ -563,12 +582,19 @@
   width: calc(var(--space-16) + var(--space-6));
 }
 
+/* min-width, not width: the columns line up for usual values, and a long elapsed time or a large
+   cost widens its own cell instead of spilling into the next. */
 .subElapsed,
 .subCost {
-  width: var(--space-12);
+  min-width: var(--space-12);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: end;
+  white-space: nowrap;
+}
+
+.subElapsed {
+  min-width: calc(var(--space-12) + var(--space-2));
 }
 
 .subCost {
@@ -580,13 +606,73 @@
   color: var(--status-danger-text);
 }
 
-/* Totals line */
+/* Narrow fleet. The four stats go two by two. In a sub-agent row the status, elapsed and cost
+   cells don't fit beside the name, so the row wraps: the icon and name keep line 1; Review, status, elapsed and cost move to line 2, under the name,
+   with the cost at the end and always whole. Container queries cannot read var(): 40rem is
+   --grid-breakpoint-sm. */
+@container agentfleet (max-width: 40rem) {
+  /* Four stats don't fit across: two rows of two, the divider only between a pair. */
+  .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+
+  .stat:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .treeList {
+    padding-inline-start: 0;
+  }
+
+  .treeRow {
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    row-gap: 0;
+    padding-block: var(--space-1);
+  }
+
+  .subName {
+    flex-basis: calc(100% - var(--space-4) - var(--space-2));
+  }
+
+  .subName + * {
+    margin-inline-start: calc(var(--space-4) + var(--space-2));
+  }
+
+  .subStatus {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .subElapsed {
+    min-width: 0;
+  }
+}
+
+/* Totals: a chip under the cards, sized to its line. */
 .totals {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
   margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+}
+
+.totalsIcon {
+  flex-shrink: 0;
 }
 
 .skeletonCard {
@@ -641,4 +727,18 @@
   .fill {
     transition: none;
   }
+}
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

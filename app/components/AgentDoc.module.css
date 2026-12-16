@@ -1,4 +1,4 @@
-/* Shared demo layout for the agent pattern docs (ApprovalCard, AgentTrail, AgentPlan, AgentFleet). */
+/* Shared demo layout for the agent pattern docs. Widths come from ComponentDoc's frameSm / frameMd / frameFull. */
 .stack {
   display: flex;
   flex-direction: column;
@@ -16,10 +16,10 @@
   width: 100%;
 }
 
-.trail {
-  width: min(100%, var(--layout-container-sm));
-}
-
-.full {
+/* The width of a component's picked Paper board when it is a drawer-wide card (576). Docs only: the
+   kit component still fills its parent. */
+.frameDrawerLg {
   width: 100%;
+  min-width: 0;
+  max-width: min(var(--layout-drawer-lg), 100%);
 }

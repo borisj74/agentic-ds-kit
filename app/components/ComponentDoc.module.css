@@ -18,6 +18,7 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-heading-3);
   font-weight: var(--type-weight-title);
+  letter-spacing: var(--type-tracking-heading-3);
   line-height: var(--type-line-heading-3);
   color: var(--text-fg);
 }
@@ -57,6 +58,7 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-heading);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading-5);
   color: var(--text-primary);
 }
 
@@ -121,6 +123,7 @@
 .layout {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(var(--space-16) * 5 + var(--space-10));
   padding: var(--space-6);
   border: var(--border-width-thin) solid var(--border-faint);
@@ -128,16 +131,18 @@
   background: var(--bg-canvas);
 }
 
-.layout:not(:has(.panel)) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .canvas {
-  grid-area: 1 / 1;
+  grid-column: 1;
+  grid-row: 1;
   display: grid;
+  min-width: 0;
   place-items: center;
   min-height: calc(var(--space-16) * 5);
-  padding: var(--space-6);
+  /* An even width, so full-width previews centre their own content on whole pixels; a centred
+     preview's offset is snapped by CanvasPixelSnap. (round() falls back to the full width.) */
+  width: round(down, 100%, calc(var(--space-1) / 2));
+  /* The framed .layout around it holds the one preview inset (--space-6). */
+  padding: 0;
 }
 
 /* Open menus (DropdownMenu): trigger at the top, room below for the whole panel. */
@@ -146,25 +151,35 @@
   min-height: calc(var(--space-16) * 9);
 }
 
-.layout:has(.panel) .canvas {
-  padding-right: calc(var(--layout-sidebar) + var(--space-6));
-}
-
-.previewFill {
+/* The component with its demo actions (DemoActions) under it, centered in the canvas. Wide
+   components still fill the width. */
+.canvasStack {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
   width: 100%;
-  max-width: min(36rem, 100%);
   min-width: 0;
 }
 
+.demoActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
 /* A sidebar-wide column, for examples about narrow space (truncation). */
-.previewNarrow {
-  width: min(100%, var(--layout-sidebar));
+/* Page-wide examples such as PageHeader, which changes layout under 40rem. */
+.previewPage {
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
   min-width: 0;
 }
 
 .previewSurface {
   width: 100%;
-  max-width: 25rem;
+  max-width: min(var(--docs-frame-md), 100%);
   min-width: 0;
   padding: var(--space-4);
   border-radius: var(--radius-surface-sm);
@@ -175,7 +190,7 @@
   display: grid;
   gap: var(--space-3);
   width: 100%;
-  max-width: 36rem;
+  max-width: min(var(--docs-frame-md), 100%);
 }
 
 .previewRow {
@@ -186,84 +201,40 @@
   gap: var(--space-4);
 }
 
-.panel {
-  grid-area: 1 / 1;
-  justify-self: end;
-  align-self: start;
-  z-index: 1;
-  display: grid;
-  gap: var(--space-4);
-  width: var(--layout-sidebar);
-  margin: 0;
-  padding: var(--space-4);
-  border: var(--border-width-thin) solid color-mix(in srgb, var(--border-faint) 55%, transparent);
-  border-radius: var(--radius-surface-md);
-  background: var(--bg-surface);
+/* Docs preview frames: the one width system for every demo. sm is a phone (390), md a card (480),
+   full the whole canvas. Values live in globals.css as --docs-frame-*, not kit tokens. */
+.frameSm,
+.frameMd,
+.frameFull {
+  width: 100%;
+  min-width: 0;
 }
 
-.panelGroup {
-  display: grid;
-  gap: var(--space-2);
+.frameSm {
+  max-width: min(var(--docs-frame-sm), 100%);
 }
 
-.panelLabel {
-  font-family: var(--font-sans);
-  font-size: var(--type-size-overline);
-  font-weight: var(--type-weight-overline);
-  letter-spacing: var(--type-tracking-overline);
-  color: var(--text-secondary);
+.frameMd {
+  max-width: min(var(--docs-frame-md), 100%);
 }
 
-.sizeGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
+/* A panel at the Drawer's md width (384), for demos of what opens in an md Drawer (CommentsPanel). */
+.frameDrawerMd {
+  width: 100%;
+  min-width: 0;
+  max-width: min(var(--layout-drawer-md), 100%);
 }
 
-.sizeTab {
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  color: var(--text-secondary);
-  cursor: pointer;
+/* Full frame: the canvas less --docs-frame-full-inset each side. max-width, not padding, since
+   frameFull often sits on the component itself. On a canvas no wider than the 390 frame (a phone)
+   the inset gives way, so wide demos keep the room they need. Inside a 390 or 480 frame it fills
+   that frame. */
+.frameFull {
+  max-width: max(calc(100% - 2 * var(--docs-frame-full-inset)), min(var(--docs-frame-sm), 100%));
 }
 
-.sizeTabActive {
-  background: var(--surface-muted);
-  color: var(--text-primary);
-}
-
-.sizeTab:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.radioList {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.radio {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-sans);
-  font-size: var(--type-size-body-sm);
-  color: var(--text-primary);
-  text-transform: capitalize;
-  cursor: pointer;
-}
-
-.radio input {
-  accent-color: var(--action-primary);
+:where(.frameSm, .frameMd) .frameFull {
+  max-width: 100%;
 }
 
 .docs {
@@ -342,6 +313,7 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-body);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-body);
   color: var(--text-primary);
 }
@@ -378,6 +350,7 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-heading);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading-5);
   color: var(--text-primary);
 }
 
@@ -486,7 +459,7 @@
 .pagerLabel {
   font-family: var(--font-sans);
   font-size: var(--type-size-body);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   color: var(--action-primary);
 }
 
@@ -500,15 +473,6 @@
   border-radius: var(--radius-control-sm);
 }
 
-/* Wraps the master render in the Stage Preview tab. The toggle only shows on small screens. */
-.controlsHost {
-  position: relative;
-}
-
-.controlsToggle {
-  display: none;
-}
-
 @media (max-width: 860px) {
   .layout {
     display: flex;
@@ -520,46 +484,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .layout:has(.panel) .canvas {
-    padding-right: var(--space-6);
-  }
-
   .canvas {
-    grid-area: auto;
     min-height: calc(var(--space-16) * 3);
-    padding-inline-end: var(--space-6);
   }
 
-  /* .layout is a flex column here, so the panel stretches with align-self (justify-self does nothing). */
-  .panel {
-    grid-area: auto;
-    align-self: stretch;
-    justify-self: stretch;
-    width: auto;
-    margin: var(--space-3);
-  }
-
-  /* In the Stage Preview tab the panel folds behind a toggle in the canvas corner; open, it sits
-     full width under the canvas. */
-  .controlsToggle {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    z-index: 3;
-    display: inline-flex;
-    inline-size: calc(var(--space-10) + var(--space-1));
-    block-size: calc(var(--space-10) + var(--space-1));
-    padding: 0;
-    justify-content: center;
-  }
-
-  .controlsHost .panel {
-    display: none;
-  }
-
-  .controlsHost[data-controls-open] .panel {
-    display: grid;
-  }
 }
 
 
@@ -640,7 +568,7 @@
   order: 4;
 }
 
-/* Stage Preview tab: only the doc's master render (canvas, and its controls panel if any). */
+/* Stage Preview tab: only the doc's master render (the centered canvas). */
 .previewHost .masterHeader,
 .previewHost .docs,
 .previewHost .variants,
@@ -669,4 +597,9 @@
   border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
   background: var(--surface-card);
+}
+
+/* Open contained overlay (Modal): the scrim fills the rounded preview. */
+.layout:has([aria-modal="true"]) {
+  overflow: clip;
 }

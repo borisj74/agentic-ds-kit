@@ -6,6 +6,8 @@
   background-color: var(--surface-card);
   border: var(--border-surface) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  /* Resting card shadow, decorative only; the border carries the edge. Inside a Card it is none. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   container-type: inline-size;
   container-name: datatable;
   /* Edge cell inline inset. A flush Card sets --kit-frame-inset to line up with its header. */
@@ -34,7 +36,6 @@
   flex: 1 1 12rem;
   box-sizing: border-box;
   min-width: 0;
-  max-width: 18rem;
   padding: var(--space-2) var(--space-3);
   border: var(--border-control) solid var(--border-faint);
   border-radius: var(--radius-control-md);
@@ -126,7 +127,6 @@
 
   .toolbar:has(.filter) .search {
     flex: 1 0 100%;
-    max-width: none;
   }
 
   .toolbar:has(.filter) .controls {
@@ -139,8 +139,10 @@
     width: 100%;
   }
 
+  /* Content width first, then grow: a filter that does not fit takes its own row
+     instead of breaking its label onto two lines. */
   .toolbar:has(.filter) .filter {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
@@ -152,6 +154,7 @@
 
   .toolbar:has(.filter) .filter :global(button) {
     width: 100%;
+    white-space: nowrap;
   }
 
   .toolbar:has(.filter) .columns {
@@ -241,7 +244,8 @@
   border-bottom: var(--border-divider) solid var(--border-faint);
   background-color: var(--surface-card);
   font-family: var(--font-sans);
-  font-size: var(--type-size-heading);
+  /* 16px, the size a chart title renders at, so a table beside a chart reads as its peer. */
+  font-size: var(--type-size-ui-md);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-heading);
@@ -320,6 +324,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The kit Cell inside is a full-width flex row, so text-align alone leaves the number at the start. */
+.td.numeric > * {
+  justify-content: flex-end;
+}
+
 .actionCell {
   width: 1%;
   white-space: nowrap;
@@ -380,4 +389,13 @@
 .tr:hover .emptyCell,
 .emptyCell:hover {
   background-color: var(--surface-card);
+}
+
+/* Column hideBelow="sm": gone below 30rem of table width, half of --grid-breakpoint-md (32rem) less a
+   gutter, so a table in one half of a two-up split stays whole and a phone-width table drops the
+   column (container queries cannot read var()). Header and cells go together, so columns stay aligned. */
+@container datatable (max-width: 30rem) {
+  .hideSm {
+    display: none;
+  }
 }

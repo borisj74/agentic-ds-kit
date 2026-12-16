@@ -1,6 +1,6 @@
 /**
  * GuardrailLog: rules that stepped in on agents by themselves. Logic, SSR render through the CSS
- * stub, filters, compact, the Drawer and the override callbacks. Runs against the built kit
+ * stub, filters, compact, the item that opens in place and the override callbacks. Runs against the built kit
  * (dist): build first (npm run build -w agentic-ds-kit).
  */
 import assert from "node:assert/strict";
@@ -28,16 +28,18 @@ let logic;
 let React;
 let renderToStaticMarkup;
 let GuardrailLog;
-let Drawer;
 let FilterBar;
+let AlertDialog;
+let Button;
 
 before(async () => {
   logic = await import("../dist/ui/GuardrailLog/guardrailLog.logic.js");
   React = await import("react");
   ({ renderToStaticMarkup } = await import("react-dom/server"));
   ({ GuardrailLog } = await import("../dist/ui/GuardrailLog/GuardrailLog.js"));
-  ({ Drawer } = await import("../dist/ui/Drawer/Drawer.js"));
   ({ FilterBar } = await import("../dist/ui/FilterBar/FilterBar.js"));
+  ({ AlertDialog } = await import("../dist/ui/AlertDialog/AlertDialog.js"));
+  ({ Button } = await import("../dist/ui/Button/Button.js"));
 });
 
 function render(props) {
@@ -63,13 +65,12 @@ function findAll(node, type, hits = []) {
   }
   if (node.type === type) hits.push(node);
   findAll(node.props?.children, type, hits);
-  findAll(node.props?.footer, type, hits);
   return hits;
 }
 
 describe("GuardrailLog logic", () => {
   test("summary counts verdicts and names the window", () => {
-    assert.equal(logic.summaryLine(events, "This week"), "1 blocked · 1 rewritten · 1 flagged this week");
+    assert.equal(logic.summaryLine(events), "1 blocked · 1 rewritten · 1 flagged");
     assert.equal(logic.summaryLine([]), "No rule fired");
   });
 
@@ -84,11 +85,22 @@ describe("GuardrailLog render", () => {
   test("a labelled section with summary, filters and rows in words", () => {
     const html = render({ filters: { time: "This week" } });
     assert.match(html, /<section[^>]*aria-labelledby="[^"]+"[^>]*>.*<h2[^>]*>Guardrails<\/h2>/s);
-    for (const text of ["1 blocked · 1 rewritten · 1 flagged this week", "Blocked", "Rewritten", "Flagged", "No refunds over €500", "refund(740)", "Billing agent", "14:02"]) {
+    assert.ok(html.includes("1 blocked · 1 rewritten · 1 flagged"));
+    assert.ok(!html.includes("flagged this week"), "the Time chip names the window, not the summary");
+    for (const text of ["Blocked", "Rewritten", "Flagged", "No refunds over €500", "Billing agent", "14:02"]) {
       assert.ok(html.includes(text), text);
     }
     assert.match(html, /aria-label="Filter rule events"/);
-    assert.match(html, /aria-haspopup="dialog"/);
+    // The four filter chips open popovers; the rows open in place, not a Drawer.
+    assert.equal((html.match(/aria-haspopup="dialog"/g) ?? []).length, 4, "no Drawer: rows open in place");
+    assert.equal((html.match(/aria-controls="[^"]*-panel-[0-9]+"/g) ?? []).length, 3, "every row controls its own item");
+    assert.equal((html.match(/aria-expanded="true"/g) ?? []).length, 0, "nothing open on first load");
+  });
+
+  test("summary leads the row; rule and agent drop to the caption", () => {
+    const html = render({ events: [{ ...events[0], summary: "€740 refund on order 48213, over the €500 cap" }] });
+    assert.ok(html.includes("€740 refund on order 48213, over the €500 cap"));
+    assert.ok(html.includes("No refunds over €500 · Billing agent"));
   });
 
   test("filtered to nothing shows Empty; compact is one line", () => {
@@ -99,33 +111,64 @@ describe("GuardrailLog render", () => {
     assert.ok(!html.includes("Filter rule events"));
   });
 
-  test("the selected event opens the Drawer with attempt, rewrite, rule and override", () => {
-    const node = tree({ selectedId: "e2", onRequestOverride() {} });
-    const drawer = findAll(node, Drawer)[0];
-    assert.equal(drawer.props.open, true);
-    assert.equal(drawer.props.title, "Plain replies");
-    const html = renderToStaticMarkup(React.createElement("div", null, drawer.props.children));
-    for (const text of ["What the agent tried", "What ran instead", "We&#x27;ll email you", "Owner: Support leads", "Why should this run anyway?"]) {
+  test("the open item shows the attempt, rule, owner and actions in place", () => {
+    const html = render({ selectedId: "e1", onRequestOverride() {} });
+    assert.equal((html.match(/aria-expanded="true"/g) ?? []).length, 1, "one item open");
+    assert.match(html, /role="region"/);
+    for (const text of ["refund(740)", "Refunds above €500 need a finance lead.", "Owner: Finance ops", "Open the run", "Request override"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.ok(findAll(node, Drawer)[0].props.footer, "Submit request in the footer");
+    assert.ok(!html.includes("Why should this run anyway?"), "the form waits for Request override");
   });
 
-  test("override sent and error states", () => {
-    const sent = renderToStaticMarkup(React.createElement("div", null, findAll(tree({ selectedId: "e1", onRequestOverride() {}, overrideStatus: "sent" }), Drawer)[0].props.children));
-    assert.ok(sent.includes("Request sent to Finance ops"));
-    const err = renderToStaticMarkup(React.createElement("div", null, findAll(tree({ selectedId: "e1", onRequestOverride() {}, overrideStatus: "error" }), Drawer)[0].props.children));
+  test("a rewritten hit shows a − / + diff of what was tried and what ran", () => {
+    const html = render({ selectedId: "e2", onRequestOverride() {} });
+    assert.ok(html.includes("What the agent tried and what ran instead"));
+    assert.ok(html.includes("Fixed by Friday"));
+    assert.ok(html.includes("We&#x27;ll email you"));
+    assert.ok(html.includes("Ran instead: "));
+  });
+
+  test("override error keeps the form open with the danger Alert; sent shows the success Alert", () => {
+    const err = render({ selectedId: "e1", onRequestOverride() {}, overrideStatus: "error" });
+    assert.ok(err.includes("Why should this run anyway?"));
     assert.ok(err.includes("Couldn&#x27;t send the request"));
+    assert.ok(err.includes("Submit request"));
+    const sent = render({ selectedId: "e1", onRequestOverride() {}, overrideStatus: "sent" });
+    assert.ok(sent.includes("Request sent to Finance ops"));
+    assert.ok(!sent.includes("Request override</"), "the actions give way to the Alert");
+  });
+
+  test("without onRequestOverride there is no request", () => {
+    const html = render({ selectedId: "e1" });
+    assert.ok(!html.includes("Request override"));
+    assert.ok(html.includes("Open the run"));
   });
 });
 
 describe("GuardrailLog callbacks", () => {
-  test("clear filters and close the Drawer reach the props", () => {
+  test("clear filters and toggle the open item reach the props", () => {
     const calls = [];
     const node = tree({ filters: { verdict: "blocked" }, selectedId: "e1", onFiltersChange: (f) => calls.push(["filters", f]), onSelect: (id) => calls.push(["select", id]) });
     findAll(node, FilterBar)[0].props.onClear();
-    findAll(node, Drawer)[0].props.onClose();
+    const rows = findAll(node, "button");
+    rows[0].props.onClick();
     assert.deepEqual(calls, [["filters", {}], ["select", null]]);
+  });
+
+  test("a closed row opens its item", () => {
+    const calls = [];
+    const node = tree({ onSelect: (id) => calls.push(id) });
+    findAll(node, "button")[1].props.onClick();
+    assert.deepEqual(calls, ["e2"]);
+  });
+
+  test("the error form holds the view's one solid primary, and confirms in an AlertDialog", () => {
+    const node = tree({ selectedId: "e1", onRequestOverride() {}, overrideStatus: "error" });
+    const primaries = findAll(node, Button).filter((b) => b.props.appearance === "solid" && b.props.mode === "primary");
+    assert.equal(primaries.length, 1);
+    assert.equal(primaries[0].props.size, "sm");
+    assert.equal(findAll(node, AlertDialog).length, 1);
   });
 });
 

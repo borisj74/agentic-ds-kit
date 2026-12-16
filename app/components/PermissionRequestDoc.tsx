@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, PermissionRequest } from "agentic-ds-kit";
+import { PermissionRequest } from "agentic-ds-kit";
 import type { PermissionRequestStatus, PermissionScope } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
 
 const SCOPES: PermissionScope[] = [
   {
@@ -24,6 +25,7 @@ const SCOPES: PermissionScope[] = [
     access: "write",
     icon: "Mail",
     reason: "Post the digest to the #ops mailing list.",
+    limit: "50 emails a day",
     expiry: "No expiry",
   },
 ];
@@ -45,14 +47,14 @@ const BASE = {
 
 const SCOPES_CODE = `scopes={[
     { id: "docs", resource: "~/acme/ledger/docs", access: "read", icon: "Folder", reason: "Summarise weekly doc changes for the Monday digest.", expiry: "Expires in 7 days" },
-    { id: "mail", resource: "Send email as ops@acme.dev", access: "write", icon: "Mail", reason: "Post the digest to the #ops mailing list.", expiry: "No expiry" },
+    { id: "mail", resource: "Send email as ops@acme.dev", access: "write", icon: "Mail", reason: "Post the digest to the #ops mailing list.", limit: "50 emails a day", expiry: "No expiry" },
   ]}`;
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
     title: "Pending — two scopes, risk note",
     about:
-      "Each scope shows the resource, its access level, why and when it expires. warning is a kit Alert for standing write access. Grant is ⌘/Ctrl+Enter, Deny is Escape.",
+      "Each scope shows the resource, its access level (Read, Write or Admin), why, its limit and when it expires. warning is a kit Alert for standing write access. Grant is ⌘/Ctrl+Enter, Deny is Escape.",
     code: `<PermissionRequest
   description="Research agent wants standing access, not a single action."
   ${SCOPES_CODE}
@@ -120,23 +122,19 @@ export function PermissionRequestDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <PermissionRequest
-                    {...BASE}
-                    status={status}
-                    onGrant={grant}
-                    onDeny={() => setStatus("denied")}
-                    resolvedNote={status === "granted" ? "until 17 Nov" : "just now"}
-                  />
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <div className={styles.frameMd}>
+                    <PermissionRequest
+                      {...BASE}
+                      status={status}
+                      onGrant={grant}
+                      onDeny={() => setStatus("denied")}
+                      resolvedNote={status === "granted" ? "until 17 Nov" : "just now"}
+                    />
+                  </div>
+                  <DemoActions onReset={() => setStatus("pending")} />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={() => setStatus("pending")}>
-                    Reset
-                  </Button>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -164,7 +162,7 @@ export function PermissionRequestDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

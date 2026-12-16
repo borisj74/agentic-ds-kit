@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Accordion } from "../Accordion";
 import { PricingPlans } from "../PricingPlans";
 import { cx } from "../shared/cx";
@@ -11,7 +11,13 @@ import { nisthaAttr } from "../shared/inspect";
 
 export type { PlansProps, PlansPlan, PlansInterval, PlansFaq } from "./Plans.types";
 
+/** The deprecation warning prints once per page load, not once per mount. */
+let warnedDeprecated = false;
+
 /**
+ * @deprecated Use PricingPlans, with your own heading and a kit Accordion for questions. Plans
+ * will be removed in the next minor release.
+ *
  * Block: a pricing section. Heading and lead, PricingPlans with its Monthly / Yearly switch and
  * an FAQ Accordion. The recommended plan's CTA is the one solid primary.
  */
@@ -25,12 +31,15 @@ export function Plans(props: PlansProps) {
     faqs,
     title = "Pricing",
     description,
-    plansTitle = "Choose a plan",
+    // Deprecated: taken out so it never reaches the DOM, but not rendered. Plans has one block title, its h2.
+    plansTitle,
     faqTitle = "Questions",
     savingsLabel,
     footnote,
     currency,
     unitLabel,
+    layout,
+    recommendedLabel,
     className,
     ref,
     ...rest
@@ -49,6 +58,21 @@ export function Plans(props: PlansProps) {
 
   const questions = faqItems(faqs);
 
+  useEffect(() => {
+    if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
+      warnedDeprecated = true;
+      console.warn(
+        "[agentic-ds-kit] Plans is deprecated and will be removed in the next minor release. Use PricingPlans, with your own heading and an Accordion for questions.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (plansTitle !== undefined && process.env.NODE_ENV !== "production") {
+      console.warn("[agentic-ds-kit] Plans plansTitle is deprecated and not rendered: Plans shows one block title, its h2 (title).");
+    }
+  }, [plansTitle]);
+
   return (
     <section {...rest} {...nisthaAttr("plans", rest)} ref={ref} className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.heading}>
@@ -63,11 +87,12 @@ export function Plans(props: PlansProps) {
         interval={interval}
         onIntervalChange={handlers.changeInterval}
         onSelect={handlers.choose}
-        title={plansTitle}
         savingsLabel={savingsLabel}
         footnote={footnote}
         currency={currency}
         unitLabel={unitLabel}
+        layout={layout}
+        recommendedLabel={recommendedLabel}
       />
 
       {questions.length ? (

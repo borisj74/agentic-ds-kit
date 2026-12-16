@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { BarList } from "agentic-ds-kit";
+import { Button } from "agentic-ds-kit";
 import { Card } from "agentic-ds-kit";
+import { Divider } from "agentic-ds-kit";
 import type { CardSize } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
@@ -18,8 +21,6 @@ import {
   TableCardExample,
 } from "./TableCardExample";
 
-const SIZES: CardSize[] = ["sm", "md"];
-
 const SAMPLE_SRC =
   "data:image/svg+xml," +
   encodeURIComponent(
@@ -31,37 +32,90 @@ const SAMPLE_SRC =
     </svg>`,
   );
 
-function masterCode(size: CardSize): string {
-  return [
-    "<Card",
-    '  title="Login to your account"',
-    '  description="Enter your email below to login to your account."',
-    `  size="${size}"`,
-    '  headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}',
-    "  actions={[",
-    '    { label: "Login", appearance: "solid", mode: "primary" },',
-    '    { label: "Login with Google", appearance: "outline", mode: "neutral" },',
-    "  ]}",
-    ">",
-    '  <Field label="Name" htmlFor="card-login-name">',
-    '    <Input id="card-login-name" type="text" placeholder="Boris Jovanovic" />',
-    "  </Field>",
-    '  <Field label="Email" htmlFor="card-login-email">',
-    '    <Input id="card-login-email" type="email" />',
-    "  </Field>",
-    '  <Field label="Password" htmlFor="card-login-password" hint="Forgot your password?">',
-    '    <Input id="card-login-password" type="password" />',
-    "  </Field>",
-    '  <Field label="Workspace" htmlFor="card-login-workspace">',
-    '    <Input id="card-login-workspace" type="text" placeholder="Studio" />',
-    "  </Field>",
-    "</Card>",
-  ].join("\n");
+const MASTER_CODE = [
+  "<Card",
+  '  title="Login to your account"',
+  '  description="Enter your email below to login to your account."',
+  '  size="md"',
+  '  headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}',
+  ">",
+  '  <Field label="Name" htmlFor="card-login-name">',
+  '    <Input id="card-login-name" type="text" placeholder="Boris Jovanovic" />',
+  "  </Field>",
+  '  <Field label="Email" htmlFor="card-login-email">',
+  '    <Input id="card-login-email" type="email" />',
+  "  </Field>",
+  '  <Field label="Password" htmlFor="card-login-password" hint="Forgot your password?">',
+  '    <Input id="card-login-password" type="password" />',
+  "  </Field>",
+  '  <Field label="Workspace" htmlFor="card-login-workspace">',
+  '    <Input id="card-login-workspace" type="text" placeholder="Studio" />',
+  "  </Field>",
+  '  <Button appearance="solid" mode="primary" block>',
+  "    Login",
+  "  </Button>",
+  '  <Divider label="Or continue with" />',
+  '  <div className="layout-split">',
+  '    <Button appearance="outline" mode="neutral" block>',
+  "      Google",
+  "    </Button>",
+  '    <Button appearance="outline" mode="neutral" block>',
+  "      Apple",
+  "    </Button>",
+  "  </div>",
+  "</Card>",
+].join("\n");
+
+function LoginCard({ idPrefix, size }: { idPrefix: string; size?: CardSize }) {
+  return (
+    <Card
+      title="Login to your account"
+      description="Enter your email below to login to your account."
+      size={size}
+      headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}
+    >
+      <Field label="Name" htmlFor={`${idPrefix}-name`}>
+        <Input id={`${idPrefix}-name`} type="text" placeholder="Boris Jovanovic" />
+      </Field>
+      <Field label="Email" htmlFor={`${idPrefix}-email`}>
+        <Input id={`${idPrefix}-email`} type="email" />
+      </Field>
+      <Field label="Password" htmlFor={`${idPrefix}-password`} hint="Forgot your password?">
+        <Input id={`${idPrefix}-password`} type="password" />
+      </Field>
+      <Field label="Workspace" htmlFor={`${idPrefix}-workspace`}>
+        <Input id={`${idPrefix}-workspace`} type="text" placeholder="Studio" />
+      </Field>
+      <Button appearance="solid" mode="primary" block>
+        Login
+      </Button>
+      <Divider label="Or continue with" />
+      <div className="layout-split">
+        <Button appearance="outline" mode="neutral" block>
+          Google
+        </Button>
+        <Button appearance="outline" mode="neutral" block>
+          Apple
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+const PLAN_MIX = [
+  { label: "Growth", value: 41 },
+  { label: "Starter", value: 32 },
+  { label: "Scale", value: 27 },
+];
+
+const percent = (value: number) => `${value}%`;
+
+function PlanRows() {
+  return <BarList label="Revenue by plan" scale="total" valueFormatter={percent} data={PLAN_MIX} />;
 }
 
 export function CardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CardSize>("md");
 
   return (
     <div>
@@ -76,7 +130,7 @@ export function CardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            A login-style Card composing kit Field, Input, and footer Buttons.
+            A login-style Card composing kit Buttons, Divider, Field and Input.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -85,50 +139,10 @@ export function CardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
-                  <Card
-                    title="Login to your account"
-                    description="Enter your email below to login to your account."
-                    size={size}
-                    headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}
-                    actions={[
-                      { label: "Login", appearance: "solid", mode: "primary" },
-                      { label: "Login with Google", appearance: "outline", mode: "neutral" },
-                    ]}
-                  >
-                    <Field label="Name" htmlFor="card-login-name">
-                      <Input id="card-login-name" type="text" placeholder="Boris Jovanovic" />
-                    </Field>
-                    <Field label="Email" htmlFor="card-login-email">
-                      <Input id="card-login-email" type="email" />
-                    </Field>
-                    <Field label="Password" htmlFor="card-login-password" hint="Forgot your password?">
-                      <Input id="card-login-password" type="password" />
-                    </Field>
-                    <Field label="Workspace" htmlFor="card-login-workspace">
-                      <Input id="card-login-workspace" type="text" placeholder="Studio" />
-                    </Field>
-                  </Card>
+                <div className={styles.frameMd}>
+                  <LoginCard idPrefix="card-login" size="md" />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -138,7 +152,7 @@ export function CardDoc() {
                   metric.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -146,7 +160,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Basic</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card title="Workspace" description="Defaults for the current team.">
                     <p>Notification preferences and shared project settings live here.</p>
                   </Card>
@@ -166,36 +180,18 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Login</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
-                  <Card
-                    title="Login to your account"
-                    description="Enter your email below to login to your account."
-                    headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}
-                    actions={[
-                      { label: "Login", appearance: "solid", mode: "primary" },
-                      { label: "Login with Google", appearance: "outline", mode: "neutral" },
-                    ]}
-                  >
-                    <Field label="Name" htmlFor="card-variant-login-name">
-                      <Input id="card-variant-login-name" type="text" placeholder="Boris Jovanovic" />
-                    </Field>
-                    <Field label="Email" htmlFor="card-variant-login-email">
-                      <Input id="card-variant-login-email" type="email" />
-                    </Field>
-                    <Field label="Password" htmlFor="card-variant-login-password" hint="Forgot your password?">
-                      <Input id="card-variant-login-password" type="password" />
-                    </Field>
-                    <Field label="Workspace" htmlFor="card-variant-login-workspace">
-                      <Input id="card-variant-login-workspace" type="text" placeholder="Studio" />
-                    </Field>
-                  </Card>
+                <div className={styles.frameMd}>
+                  <LoginCard idPrefix="card-variant-login" />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Footer actions are kit Buttons stacked full-width. Login is the one primary. Sign
-                  Up in the header is tertiary.
+                  Login is the one primary, a block Button after the fields. Google and Apple sit
+                  side by side in a layout-split under a Divider. Sign Up in the header is tertiary.
+                  When the card title is the page heading, as on a sign-in page, set headingLevel to 1
+                  so it renders as the h1. Use 3 or 4 under a page or Section heading. Default is 2,
+                  and the title looks the same at every level.
                 </p>
               </div>
               <CodeBlock
@@ -203,7 +199,6 @@ export function CardDoc() {
   title="Login to your account"
   description="Enter your email below to login to your account."
   headerAction={{ label: "Sign Up", appearance: "ghost", mode: "neutral" }}
-  actions={[{ label: "Login", appearance: "solid", mode: "primary" }, { label: "Login with Google", appearance: "outline", mode: "neutral" }]}
 >
   <Field label="Name" htmlFor="name">
     <Input id="name" type="text" placeholder="Boris Jovanovic" />
@@ -217,6 +212,18 @@ export function CardDoc() {
   <Field label="Workspace" htmlFor="workspace">
     <Input id="workspace" type="text" placeholder="Studio" />
   </Field>
+  <Button appearance="solid" mode="primary" block>
+    Login
+  </Button>
+  <Divider label="Or continue with" />
+  <div className="layout-split">
+    <Button appearance="outline" mode="neutral" block>
+      Google
+    </Button>
+    <Button appearance="outline" mode="neutral" block>
+      Apple
+    </Button>
+  </div>
 </Card>`}
               />
             </section>
@@ -224,7 +231,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With a date field</h2>
               <div className={styles.exampleCanvas} style={{ overflow: "visible" }}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card title="Request time off" description="Pick the days you will be away.">
                     <Field label="Dates" htmlFor="card-variant-time-off-dates">
                       <DatePicker id="card-variant-time-off-dates" mode="range" />
@@ -257,7 +264,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With image</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card
                     title="Feature"
                     description="A framed summary with a full-bleed image."
@@ -283,7 +290,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Flush (table card)</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "100%" }}>
+                <div className={styles.frameFull}>
                   <TableCardExample />
                 </div>
               </div>
@@ -292,7 +299,7 @@ export function CardDoc() {
                 <p className={styles.usageBody}>
                   flush runs the body edge to edge for a DataTable, which drops its own frame. Its
                   first and last columns take the card&apos;s inline padding at any size, whatever the
-                  table&apos;s cellSize. A headerAction with href is a text link, like View all.
+                  table&apos;s cellSize. headerAction href still works here but is deprecated; prefer View all as a footer action.
                 </p>
               </div>
               <CodeBlock code={TABLE_CARD_CODE} />
@@ -301,7 +308,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Card
                     title="Compact tile"
                     description="sm tightens padding and the title."
@@ -325,7 +332,7 @@ export function CardDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Small flush (table card)</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <SmallTableCardExample />
                 </div>
               </div>
@@ -338,6 +345,124 @@ export function CardDoc() {
                 </p>
               </div>
               <CodeBlock code={SMALL_TABLE_CARD_CODE} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Header row, source and Ask</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameMd}>
+                  <Card
+                    title="Revenue by plan"
+                    icon="ChartBar"
+                    eyebrow="Analytics"
+                    meta="12:04"
+                    onDismiss={() => {}}
+                    source="Stripe · last 30 days"
+                    askLabel="Ask"
+                    onAsk={() => {}}
+                    actions={[
+                      { label: "Export" },
+                      { label: "Open report", appearance: "solid", mode: "primary" },
+                    ]}
+                  >
+                    <PlanRows />
+                  </Card>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  icon, eyebrow, meta and onDismiss add a header row above the title: an icon tile
+                  and a grey label on the left, the time and an X on the right. source is a grey line
+                  under the body that names where the data comes from. The footer sits under a
+                  divider: Ask on the left, then the actions, with one primary at most.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Card
+  title="Revenue by plan"
+  icon="ChartBar"
+  eyebrow="Analytics"
+  meta="12:04"
+  onDismiss={hide}
+  source="Stripe · last 30 days"
+  askLabel="Ask"
+  onAsk={openChat}
+  actions={[
+    { label: "Export", onClick: exportCsv },
+    { label: "Open report", appearance: "solid", mode: "primary", onClick: openReport },
+  ]}
+>
+  …
+</Card>`}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Header row, small</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Card
+                    size="sm"
+                    title="Revenue by plan"
+                    icon="ChartBar"
+                    eyebrow="Analytics"
+                    meta="12:04"
+                    onDismiss={() => {}}
+                    source="Stripe · last 30 days"
+                    askLabel="Ask"
+                    onAsk={() => {}}
+                    actions={[{ label: "Open report", appearance: "solid", mode: "primary" }]}
+                  >
+                    <PlanRows />
+                  </Card>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  sm uses space-4 padding. On a narrow screen keep Ask and the one primary in the footer.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Card size="sm" title="Revenue by plan" icon="ChartBar" eyebrow="Analytics" meta="12:04" onDismiss={hide} source="Stripe · last 30 days" askLabel="Ask" onAsk={openChat} actions={[{ label: "Open report", appearance: "solid", mode: "primary" }]}>
+  …
+</Card>`}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Two header actions</h2>
+              <div className={styles.exampleCanvas}>
+                <Card
+                  title="Open invoices"
+                  description="Which invoices are past their due date?"
+                  headerAction={[
+                    { label: "Ask about Open invoices", iconStart: "MessageCircle", iconOnly: true },
+                    { label: "View all", href: "#" },
+                  ]}
+                >
+                  <p className={styles.usageBody}>12 invoices, 3 past due.</p>
+                </Card>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  headerAction takes up to two actions; more are ignored, with a warning in
+                  development. iconOnly with iconStart makes an icon-only Button named by its label.
+                  href still renders a real link with the sm Button look, but it is deprecated: for new
+                  cards, use the footer for View all and Ask.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Card
+  title="Open invoices"
+  description="Which invoices are past their due date?"
+  headerAction={[
+    { label: "Ask about Open invoices", iconStart: "MessageCircle", iconOnly: true },
+    { label: "View all", href: "/invoices" },
+  ]}
+>
+  …
+</Card>`}
+              />
             </section>
           </div>
         )}

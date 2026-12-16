@@ -11,17 +11,33 @@
   overflow: visible;
 }
 
-/* Quiet guides: they sit behind the data, not over it. */
+/* Quiet guides: they sit behind the data, not over it. The zero line keeps full strength. */
 .grid {
   stroke: var(--border-faint);
-  stroke-width: 1;
+  stroke-opacity: var(--opacity-muted);
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
 
+.gridBaseline {
+  stroke-opacity: 1;
+}
+
+/* Without a grid only the baseline stays, as a hairline. No value-axis rule. */
 .axis {
-  stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke: var(--border-faint);
+  stroke-width: var(--border-width-thin);
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+/* Opt-in reference line (a pace or budget): dashed, over the bars, never a hit target. text.muted
+   like LineChart's guide, so it stays visible on dark cards. */
+.reference {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: var(--space-1) var(--space-1);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
@@ -46,6 +62,7 @@
   fill: var(--text-muted);
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }

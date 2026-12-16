@@ -1,55 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
 import Link from "next/link";
 import { Breadcrumb } from "agentic-ds-kit";
 import { LayoutsDemo } from "../_components/LayoutsDemo";
-import { PatternPreview, ScaledFrame, frameUrl } from "../_components/PatternPreview";
-import { ScreenCard } from "../_components/ScreenCard";
-import { usePatternTheme } from "../_components/ThemeScope";
+import { PatternPreview } from "../_components/PatternPreview";
+import { RelatedCards } from "../_components/Related";
+import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
 import { PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
 import { patternPrompt } from "@/lib/pattern-prompt";
 import { PATTERN_ITEMS, type PatternSlug } from "@/lib/playground-nav";
-import appShell from "../../packages/kit/contracts/patterns/app-shell.json";
-import billingSchedule from "../../packages/kit/contracts/patterns/billing-schedule.json";
-import dashboard from "../../packages/kit/contracts/patterns/dashboard.json";
-import emptyFirstRun from "../../packages/kit/contracts/patterns/empty-first-run.json";
-import integrationSettings from "../../packages/kit/contracts/patterns/integration-settings.json";
-import listDetail from "../../packages/kit/contracts/patterns/list-detail.json";
-import onboarding from "../../packages/kit/contracts/patterns/onboarding.json";
-import settings from "../../packages/kit/contracts/patterns/settings.json";
-import settingsForm from "../../packages/kit/contracts/patterns/settings-form.json";
-import signIn from "../../packages/kit/contracts/patterns/sign-in.json";
+import { PATTERN_CONTRACTS } from "@/lib/pattern-contracts";
+import { relatedFor } from "@/lib/related";
 import styles from "./patterns.module.css";
 import playground from "../playground.module.css";
-
-interface PatternContract {
-  id: string;
-  add: string;
-  import?: string;
-  intent?: string;
-  copyNote?: string;
-  requires?: string[];
-  contains?: string[];
-  must?: string[];
-  defaults?: string[];
-  snippet?: string;
-}
-
-/** Docs slug → pattern contract. Slugs are the pattern ids. */
-const CONTRACTS: Record<Exclude<PatternSlug, "layouts">, PatternContract> = {
-  dashboard,
-  "settings-form": settingsForm,
-  "list-detail": listDetail,
-  "empty-first-run": emptyFirstRun,
-  "sign-in": signIn,
-  "app-shell": appShell,
-  "billing-schedule": billingSchedule,
-  "integration-settings": integrationSettings,
-  settings,
-  onboarding,
-};
+import { DocPage } from "../_components/DocPage";
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -69,7 +34,7 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
   if (!isScreenSlug(slug)) {
     // Layouts is not a pattern: kit components composed in place, no add command.
     return (
-      <div className={playground.page}>
+      <DocPage>
         <div className={styles.article}>
           <Breadcrumb items={crumbs} />
           <h1 className={playground.pageTitle}>{title}</h1>
@@ -79,7 +44,7 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
           <CodeBlock code={`import { AppHeader, Button, Drawer, PageHeader, SideNav } from "agentic-ds-kit";`} />
           <LayoutsDemo titleClassName={styles.sectionTitle} />
         </div>
-      </div>
+      </DocPage>
     );
   }
 
@@ -87,8 +52,8 @@ export function PatternsView({ slug, view }: { slug: PatternSlug; view?: string 
 }
 
 /**
- * A screen pattern's page: header, the preview of the chosen screen, its screens (each state as
- * a thumbnail you pick), then install, usage and the contract's lines.
+ * A screen pattern's page, one per pattern: header, the preview with its state tabs, then
+ * install, usage and the contract's lines.
  */
 function ScreenPatternView({
   slug,
@@ -102,29 +67,24 @@ function ScreenPatternView({
   initialView?: string;
 }) {
   const views = PATTERN_VIEWS[slug];
-  const [view, setView] = useState(views.some((item) => item.id === initialView) ? initialView! : views[0].id);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const theme = usePatternTheme();
+  // ?state=<id> keeps the link shareable; back and forward step through the states picked.
+  const [view, pick] = usePreviewState(
+    views.map((item) => item.id),
+    initialView,
+  );
 
-  function pick(id: string) {
-    setView(id);
-    // Keep the link shareable (?view=) without a navigation, and bring the preview into view.
-    const url = id === views[0].id ? window.location.pathname : `${window.location.pathname}?view=${encodeURIComponent(id)}`;
-    window.history.replaceState(null, "", url);
-    previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  const contract = CONTRACTS[slug];
+  const contract = PATTERN_CONTRACTS[slug];
+  const related = relatedFor("pattern", slug);
   const usage = [contract.import, "", contract.snippet].filter((line) => line !== undefined).join("\n");
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={crumbs} />
         <h1 className={playground.pageTitle}>{title}</h1>
         <p className={playground.pageLead}>{PATTERN_BLURBS[slug]}</p>
 
-        <div ref={previewRef} className={styles.previewAnchor}>
+        <div className={styles.previewAnchor}>
           <PatternPreview
             slug={slug}
             title={title}
@@ -134,36 +94,9 @@ function ScreenPatternView({
             usage={usage}
             contract={JSON.stringify(contract, null, 2)}
             view={view}
+            onViewChange={pick}
           />
         </div>
-
-        {views.length > 1 ? (
-          <section className={styles.section} aria-labelledby={`${slug}-screens`}>
-            <h2 id={`${slug}-screens`} className={styles.sectionTitle}>
-              Screens <span className={styles.countBadge}>{views.length}</span>
-            </h2>
-            <div className={playground.screenList}>
-              <div className={`${playground.screenGrid} ${playground.screenGridSmall}`}>
-                {views.map((item) => (
-                  <ScreenCard
-                    key={item.id}
-                    headingLevel={3}
-                    title={item.label}
-                    selected={item.id === view}
-                    onSelect={() => pick(item.id)}
-                    thumb={
-                      <ScaledFrame
-                        src={frameUrl(slug, item.id, theme?.mode ?? "light")}
-                        title={`${title}: ${item.label}`}
-                        interactive={false}
-                      />
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
 
         <section className={styles.section} aria-labelledby={`${slug}-install`}>
           <h2 id={`${slug}-install`} className={styles.sectionTitle}>
@@ -223,7 +156,16 @@ function ScreenPatternView({
             </ul>
           </section>
         ) : null}
+
+        {related.length > 0 ? (
+          <section className={styles.section} aria-labelledby={`${slug}-related`}>
+            <h2 id={`${slug}-related`} className={styles.sectionTitle}>
+              Related
+            </h2>
+            <RelatedCards links={related} />
+          </section>
+        ) : null}
       </article>
-    </div>
+    </DocPage>
   );
 }

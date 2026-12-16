@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { Circle, CircleCheck, CirclePause, CircleX, LoaderCircle, Minimize2, Network } from "lucide-react";
+import { Circle, CircleCheck, CirclePause, CircleX, Layers, LoaderCircle, Minimize2, Network } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { Empty } from "../Empty";
@@ -16,7 +16,11 @@ import type {
   AgentFleetSubAgentStatus,
 } from "./AgentFleet.types";
 import styles from "./AgentFleet.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type {
   AgentFleetProps,
@@ -87,7 +91,9 @@ function StatusDot({ status }: { status: AgentFleetStatus }) {
   return (
     <span className={cx(styles.status, styles[`status-${status}`])}>
       <span className={styles.dot} aria-hidden="true" />
-      {AGENT_LABEL[status]}
+      <BlurCrossfade contentKey={`${status}|${AGENT_LABEL[status]}`}>
+        {status === "running" ? <ShimmerText className={styles.liveWord}>{AGENT_LABEL[status]}</ShimmerText> : AGENT_LABEL[status]}
+      </BlurCrossfade>
     </span>
   );
 }
@@ -119,10 +125,10 @@ function Legend({ agent }: { agent: AgentFleetAgent }) {
   );
 }
 
-function Lead({ large }: { large?: boolean }) {
+function Lead({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return (
-    <span className={cx(styles.lead, large && styles.leadLarge)} aria-hidden="true">
-      <Network size={16} strokeWidth={ICON_STROKE} />
+    <span className={cx(styles.lead, size === "sm" && styles.leadSmall, size === "lg" && styles.leadLarge)} aria-hidden="true">
+      <Network size={size === "sm" ? 14 : 16} strokeWidth={ICON_STROKE} />
     </span>
   );
 }
@@ -141,6 +147,7 @@ function OverviewCard({
   return (
     <article className={cx(styles.card, onOpen && styles.interactive)} aria-labelledby={nameId}>
       <header className={styles.cardHeader}>
+        <Lead />
         <h3 id={nameId} className={styles.name}>
           {onOpen ? (
             <button type="button" className={styles.open} aria-expanded="false" data-fleet-open={agent.id} onClick={onOpen}>
@@ -164,7 +171,7 @@ function OverviewCard({
       </div>
       {waitingSub ? (
         <div className={styles.attention}>
-          <CirclePause size={16} strokeWidth={ICON_STROKE} className={styles.attentionIcon} aria-hidden="true" />
+          <CirclePause size={12} strokeWidth={ICON_STROKE} className={cx(styles.attentionIcon, styles.metaIcon)} aria-hidden="true" />
           <span className={styles.attentionText}>
             <span className={styles.attentionName}>{waitingSub.name}</span> waits for your OK
           </span>
@@ -195,6 +202,7 @@ function CompactCard({ agent, onOpen }: { agent: AgentFleetAgent; onOpen?: () =>
   return (
     <article className={cx(styles.compact, onOpen && styles.interactive)} aria-labelledby={nameId}>
       <header className={styles.cardHeader}>
+        <Lead size="sm" />
         <h3 id={nameId} className={cx(styles.name, styles.nameSmall)}>
           {onOpen ? (
             <button type="button" className={styles.open} aria-expanded="false" data-fleet-open={agent.id} onClick={onOpen}>
@@ -229,6 +237,8 @@ function ExpandedCard({
 }) {
   const nameId = useId();
   const tally = counts(agent.subAgents);
+  // A sub-agent that turns done or failed live draws its check or cross in once; a first load stays still.
+  const changed = useStatusChanges(agent.subAgents.map((sub) => [sub.id, sub.status] as const));
   const stats = [
     { label: "Cost", value: agent.cost },
     { label: "Time", value: agent.elapsed ?? "—" },
@@ -238,7 +248,7 @@ function ExpandedCard({
   return (
     <article className={styles.expanded} aria-labelledby={nameId}>
       <header className={styles.cardHeader}>
-        <Lead large />
+        <Lead size="lg" />
         <div className={styles.expandedHeading}>
           <h3 id={nameId} className={cx(styles.name, styles.nameLarge)}>
             {agent.name}
@@ -255,7 +265,7 @@ function ExpandedCard({
             aria-label={`Collapse ${agent.name}`}
             onClick={onClose}
           >
-            <Minimize2 size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <Minimize2 size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
           </button>
         ) : null}
       </header>
@@ -286,14 +296,27 @@ function ExpandedCard({
                 style={{ animationDelay: `calc(${index} * var(--fleet-stagger))` }}
               >
                 <span className={styles.branch} aria-hidden="true" />
-                <Icon size={16} strokeWidth={ICON_STROKE} className={styles.subIcon} aria-hidden="true" />
+                <Icon
+                  size={16}
+                  strokeWidth={ICON_STROKE}
+                  className={cx(styles.subIcon, changed.has(sub.id) && (sub.status === "done" || sub.status === "failed") && motion.strokeDraw)}
+                  aria-hidden="true"
+                />
                 <span className={styles.subName}>{sub.name}</span>
                 {sub.status === "waiting" && onReview ? (
                   <Button size="sm" appearance="outline" mode="neutral" onClick={() => onReview(sub.id)} aria-label={`Review ${sub.name}`}>
                     Review
                   </Button>
                 ) : null}
-                <span className={styles.subStatus}>{SUB_LABEL[sub.status]}</span>
+                <span className={styles.subStatus}>
+                  <BlurCrossfade contentKey={`${sub.status}|${SUB_LABEL[sub.status]}`}>
+                    {sub.status === "running" ? (
+                      <ShimmerText className={styles.liveWord}>{SUB_LABEL[sub.status]}</ShimmerText>
+                    ) : (
+                      SUB_LABEL[sub.status]
+                    )}
+                  </BlurCrossfade>
+                </span>
                 <span className={styles.subElapsed}>{sub.elapsed ?? ""}</span>
                 <span className={styles.subCost}>{sub.cost ?? ""}</span>
               </li>
@@ -305,7 +328,10 @@ function ExpandedCard({
   );
 }
 
-/** Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree. */
+/**
+ * Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree.
+ * @deprecated Use AgentOverview: its All agents list carries status, now, cost and subAgents per agent.
+ */
 export function AgentFleet({
   agents,
   expandedId,
@@ -346,8 +372,9 @@ export function AgentFleet({
               <Skeleton shape="circle" size="md" />
               <Skeleton width="55%" />
             </div>
-            <Skeleton shape="rect" width="30%" height="var(--space-6)" />
-            <Skeleton width="100%" size="sm" />
+            <Skeleton shape="rect" width="30%" height="calc(var(--space-6) + var(--space-1))" />
+            <Skeleton shape="rect" width="100%" height="calc(var(--space-1) + var(--space-px))" />
+            <Skeleton width="70%" size="sm" />
           </div>
         ))}
         <span className={styles.srOnly} role="status">
@@ -412,7 +439,10 @@ export function AgentFleet({
     <section {...rest} {...nisthaAttr("agentfleet", rest)} ref={mergeRefs(rootRef, ref)} className={cx(styles.fleet, className)} aria-label={ariaLabel}>
       {body}
       {line && !loading && agents.length > 0 ? (
-        <p className={styles.totals}>{line}</p>
+        <p className={styles.totals}>
+          <Layers size={12} strokeWidth={ICON_STROKE} className={cx(styles.totalsIcon, styles.metaIcon)} aria-hidden="true" />
+          {line}
+        </p>
       ) : null}
     </section>
   );

@@ -1,0 +1,190 @@
+{
+  "id": "customer-detail",
+  "kind": "screen",
+  "category": "Billing",
+  "summary": "One customer on one page: plan and status, MRR, balance, lifetime value and health, then contacts, invoices, subscriptions, activity and the agents that work on the account, beside an account rail.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar, the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). Four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then full-width Tabs, each panel beside an account rail: Overview (the story of the oldest overdue invoice in a page warning Alert: why it is late and the steps already in motion, then Recent activity and Billing details, all three as hairline lists), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail is one Account Card (owner, next renewal, tags, quick actions), then Contacts and Notes. A past-due account gets a page warning Alert on every tab but Overview. Pass the customer and callbacks; loading and not found are built in.",
+  "import": "import { CustomerDetailScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "one customer's page in a billing app: how the account is doing, what it owes and who to talk to",
+    "the invoices, subscriptions and history of one customer in tabs, with the agents that act on the account",
+    "you want the whole page done, with past-due, loading and not-found states, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "a list of customers to pick from — start from the list-detail pattern",
+    "one invoice as a document — InvoiceDocument",
+    "a customer's billing schedule on its own — BillingSchedule",
+    "the plan and usage page a customer sees about themselves — UsageBilling"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "breadcrumb",
+    "avatar",
+    "pageheader",
+    "badge",
+    "button",
+    "dropdownmenu",
+    "alertdialog",
+    "alert",
+    "scorecard",
+    "tabs",
+    "card",
+    "divider",
+    "listview",
+    "table",
+    "tag",
+    "empty",
+    "skeleton"
+  ],
+  "props": {
+    "customer": {
+      "type": "object",
+      "required": false,
+      "shape": "{ id, name, initials?, src?, tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"accent\", plan, status: \"active\" | \"past-due\" | \"churn-risk\", since, tenure?, mrr, mrrChange?, balanceDue, lifetimeValue, health, owner: { name, email?, src?, tone? }, tags?: string[], nextRenewal?: { date, amount, daysLeft? }, contacts?: { id, name, role, email?, phone?, src?, tone?, billing? }[], billing?: { address?, paymentMethod?, terms?, currency?, taxId? }, notes?: { id, author: { name, email?, src?, tone? }, body, when }[] } | null",
+      "note": "The customer. Money (mrr, balanceDue, lifetimeValue, nextRenewal.amount) is in US dollars; mrrChange is the percent against last month; health is 0 to 100 (70 and up Good, 40 to 69 Fair, under 40 At risk, said in words beside the Meter). since, tenure, dates and when are shown as given: tenure (\"4 years, 9 months\") makes the Lifetime value hint \"4 years, 9 months as a customer\" (Since and the since line without it). nextRenewal.daysLeft is a whole number of days shown as \"In 37 days\" (\"Today\" at 0) under the renewal in the Account Card. status past-due puts a page warning Alert above the Scorecards on every tab but Overview, where the story of the oldest overdue invoice tells it instead (so the two never show together); with no overdue invoice it shows on Overview too. It says how much is overdue, with View invoices and Email plus the billing contact's name (\"Email Priya Shah\"). The billing contact is marked Billing in Contacts. Sample Northwind customer Acme Logistics when omitted; null shows Not found."
+    },
+    "invoices": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, number, date, at, amount, status: \"paid\" | \"open\" | \"overdue\" | \"draft\" | \"void\", due, dueAt, late?, cause?, next?: { title, when, actor? } }[]",
+      "note": "Newest first. at and dueAt (epoch ms) sort the Issued and Due columns; date, due and late are shown as given. Overdue invoices drive the Balance due hint, the Invoices nav badge, the Overview story and the past-due Alert. The story is about the oldest overdue invoice: its title says the number, how late and the amount (\"INV-1048 is 6 days late · $4,600.00\"), cause is the one line under it, shown as given, and next is the last step (\"Next: retry 2 of 4 on the same card\", with when and actor). Its actions are Email and the billing contact's name, and View with the invoice number (View invoices when more than one is overdue). The row menu has View and Download PDF, plus Send reminder on open and overdue invoices and Void on open, overdue and draft ones. Sample invoices when omitted."
+    },
+    "subscriptions": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, plan, seats, price, interval: \"month\" | \"year\", renews, status: \"active\" | \"trialing\" | \"past-due\" | \"canceled\" }[]",
+      "note": "One Card each with seats, price per interval and the renewal date (Trial ends for trialing, Ends for canceled). Sample subscriptions when omitted."
+    },
+    "activity": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, type: \"payment\" | \"payment-failed\" | \"email\" | \"agent\" | \"invoice\" | \"note\", title, detail?, actor?, day, when, invoiceId? }[]",
+      "note": "Newest first. day is the group the row sits under (\"Today\", \"Nov 17\"), shown as given in the order the rows first use it. type picks the icon (CreditCard, CircleX in danger, Mail, Bot, FileText, StickyNote); the title says what happened. Story rows: the rows whose invoiceId is the oldest overdue invoice's id, oldest first, never notes; they show in the Overview story with the actor, day and time at the row end (under each title below --grid-breakpoint-sm) (\"Dunning · Nov 17 14:05\"). Recent activity on Overview is the first three other rows that are not notes, with All activity opening the Activity tab. Sample activity when omitted."
+    },
+    "agents": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, name, icon?, status: \"active\" | \"paused\" | \"needs-attention\" | \"draft\", lastAction?: { text, when, runId? } }[]",
+      "note": "The agents that work on this customer, with the Agents list status words. View run (with runId) and Open agent go through onNavigate. Sample Dunning, Collections and Refunds when omitted."
+    },
+    "tab": {
+      "type": "enum",
+      "values": [
+        "overview",
+        "invoices",
+        "subscriptions",
+        "activity",
+        "agents"
+      ],
+      "required": false,
+      "note": "The open tab. Left out, the screen keeps it, starting on Overview."
+    },
+    "onTabChange": {
+      "type": "function",
+      "required": false,
+      "note": "(tab) => void. A tab, View invoices in an Alert, or All activity on Overview."
+    },
+    "onAction": {
+      "type": "function",
+      "required": false,
+      "note": "(action, id?) => void. action is \"email\" | \"run-agent\" from the header; \"pause-billing\" | \"resume-billing\" | \"export\" | \"delete\" from its row menu (Delete asks first in a kit AlertDialog and fires on Delete customer); \"view-invoice\" | \"download-invoice\" | \"send-reminder\" | \"void-invoice\" with the invoice id (View with the invoice number in the Overview story is \"view-invoice\"); \"email-contact\" with the contact id (a contact row, or Email and the billing contact in an Alert); \"add-note\" from Notes; \"create-invoice\" | \"send-statement\" | \"log-call\" from Quick actions. Pause billing adds a Billing paused Badge until Resume billing."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination, detail?) => void. destination is an app nav row (\"overview\" | \"customers\" | \"invoices\" | \"subscriptions\" | \"agents\"), \"customers\" from the breadcrumb and Back to customers, or from the Agents tab \"run\" ({ agentId, runId }: Run / Handoffs) and \"agent\" ({ agentId })."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "App nav brand. Same shape as SettingsPreferencesScreen. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer, both with src as the photo and an online presence mark; the menu holds View profile, Account settings, Documentation, Switch account with a sample second account, Add account and Sign out, all samples that only close the menu except Account settings, which goes to a Settings row when the screen has one). Same shape as SettingsPreferencesScreen. Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "The breadcrumb and the title stay (Avatar and Badges left out, actions disabled); the Scorecards, the tab and the rail are Skeletons; main is aria-busy."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "past-due",
+      "invoices-tab",
+      "activity-tab"
+    ],
+    "customer": [
+      "active (Badge Active, success tone, CircleCheck)",
+      "past due (Badge Past due, warning tone, Clock; a page warning Alert above the Scorecards on every tab but Overview, where the story tells the oldest overdue invoice; on Overview too when nothing is overdue)",
+      "churn risk (Badge Churn risk, warning tone, TrendingDown)",
+      "not found (customer null: kit Empty \"We can't find this customer\" with Back to customers; shown for the empty page state)"
+    ],
+    "invoice": [
+      "paid (success, CircleCheck)",
+      "open (info, Clock)",
+      "overdue (danger, CircleX; Due shows how late in words)",
+      "draft (neutral outline, CircleDashed)",
+      "void (neutral, Ban)"
+    ],
+    "subscription": [
+      "active (success, CircleCheck)",
+      "trialing (info, Hourglass; Trial ends)",
+      "past due (warning, Clock)",
+      "canceled (neutral, CircleSlash; Ends)"
+    ],
+    "layout": [
+      "tab list across the page, the panel beside the account rail (--grid-breakpoint-md and wider)",
+      "the rail under the tabs and the nav in a left Drawer (below --grid-breakpoint-md)",
+      "Invoices as a drill ListView of cards (below --grid-breakpoint-sm)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own main landmark, named with the customer's name; the app SideNav is an aside named App. Don't wrap the screen in another main",
+      "The PageHeader Breadcrumb is a nav named Breadcrumb; Customers is a button that calls onNavigate(\"customers\")",
+      "PageHeader title is the page h1; tab panel and rail Cards are h2; the Account Card's Next renewal, Tags and Quick actions labels are h3",
+      "Tabs is a kit tablist named with the customer's name and sections (\"Acme Logistics sections\") with its own tabpanel; arrow keys move between tabs and the Invoices tab says its count",
+      "The account rail is an aside named Account",
+      "Status is a Badge with the word and an icon everywhere (customer, invoice, subscription, agent); an overdue invoice says how late in words; the health Meter has Good, Fair or At risk beside it; never colour alone",
+      "The header row menu is named More actions for and the customer's name (\"More actions for Acme Logistics\"); invoice row menus are named Actions for and the invoice number (\"Actions for INV-1048\"); Email, View run and Open agent buttons name the contact or agent",
+      "The row menus work by keyboard, close on Escape and return focus to the control that opened them",
+      "Delete asks first in a kit AlertDialog with Delete customer as the danger action",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Menu into a kit Drawer",
+      "loading sets aria-busy on main",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "Wide (--grid-breakpoint-md and wider): SideNav on the canvas, the page on the inset panel, the tab list across the page, the open panel beside the account rail under it (layout-split--primary)",
+    "The Invoices Table freezes its first column when it scrolls sideways, as at a 1024 viewport beside the rail",
+    "Below --grid-breakpoint-md: the nav moves into a left kit Drawer and the rail goes under the tabs",
+    "Below --grid-breakpoint-sm: Invoices become a drill ListView of cards (number, due date, amount, status and a menu without View, since the card opens the invoice); the Overview story steps and Billing details put their source, time or value under the label so they wrap; PageHeader keeps the xl Avatar beside the title and shrinks the breadcrumb to a back step; Quick actions wrap; the Scorecards wrap two by two, then one by one, through layout-metrics",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose the kit pieces yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Run agent is the only one",
+    "Do not show status, an overdue invoice or health by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<CustomerDetailScreen customer={customer} invoices={invoices} subscriptions={subscriptions} activity={activity} agents={agents} onTabChange={setTab} onAction={(action, id) => handle(action, id)} onNavigate={(to, detail) => go(to, detail)} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

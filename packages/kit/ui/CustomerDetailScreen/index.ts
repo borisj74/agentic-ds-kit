@@ -1,0 +1,22 @@
+export { CustomerDetailScreen } from "./CustomerDetailScreen";
+export type {
+  CustomerDetailAction,
+  CustomerDetailActivity,
+  CustomerDetailActivityType,
+  CustomerDetailAgent,
+  CustomerDetailContact,
+  CustomerDetailCustomer,
+  CustomerDetailDestination,
+  CustomerDetailInvoice,
+  CustomerDetailInvoiceStatus,
+  CustomerDetailNavigateDetail,
+  CustomerDetailNote,
+  CustomerDetailPerson,
+  CustomerDetailScreenProps,
+  CustomerDetailStatus,
+  CustomerDetailSubscription,
+  CustomerDetailSubscriptionStatus,
+  CustomerDetailTab,
+  CustomerDetailUser,
+  CustomerDetailWorkspace,
+} from "./CustomerDetailScreen.types";

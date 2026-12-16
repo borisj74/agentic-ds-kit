@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
+import { PreviewStateSwitch } from "./PreviewStateSwitch";
 import { PATTERN_VIEWS, type ScreenSlug } from "@/lib/pattern-screens";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { usePatternTheme } from "./ThemeScope";
@@ -35,6 +36,7 @@ export function ScaledFrame({
   deferUntilVisible = false,
   crop,
   className,
+  size: sizeOverride,
 }: {
   src: string;
   title: string;
@@ -52,12 +54,22 @@ export function ScaledFrame({
    */
   crop?: number;
   className?: string;
+  /** The size the page renders at, in place of the device's (a block shown at its board width). */
+  size?: { width: number; height: number };
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [hostWidth, setHostWidth] = useState(0);
   const [visible, setVisible] = useState(!deferUntilVisible);
-  const size = DEVICES[device];
+  const size = sizeOverride ?? DEVICES[device];
+  // Mobile on a page preview: the screen sits flush in a plain outlined phone.
+  const phone = device === "mobile" && !crop;
+  // Ease between Desktop and Mobile only once the width switch is used, never on first paint.
+  const firstDevice = useRef(device);
+  const [switched, setSwitched] = useState(false);
+  useEffect(() => {
+    if (device !== firstDevice.current) setSwitched(true);
+  }, [device]);
 
   useEffect(() => {
     if (visible) return;
@@ -85,13 +97,17 @@ export function ScaledFrame({
     const fit = () => {
       if (host.clientWidth < 8) return;
       setHostWidth(host.clientWidth);
-      setScale(Math.min(1, host.clientWidth / size.width));
+      // The canvas pads the phone (Mobile only); fit inside that padding.
+      const padding = getComputedStyle(host);
+      const room = host.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+      setScale(Math.min(1, room / size.width));
     };
     fit();
+    // The content box changes as the canvas padding eases in or out, so the fit follows it.
     const observer = new ResizeObserver(fit);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [size.width]);
+  }, [size.width, phone]);
 
   if (crop) {
     const width = hostWidth ? Math.max(CROP_MIN_WIDTH, Math.round(hostWidth / crop)) : 0;
@@ -112,18 +128,29 @@ export function ScaledFrame({
   }
 
   return (
-    <div ref={hostRef} className={[styles.frameHost, className].filter(Boolean).join(" ")}>
+    <div
+      ref={hostRef}
+      className={[styles.frameHost, phone && styles.frameHostPhone, switched && styles.frameSwitch, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div
-        className={styles.frameBox}
+        className={[styles.frameBox, phone && styles.framePhone].filter(Boolean).join(" ")}
         style={{ width: size.width * scale, height: size.height * scale, visibility: scale ? "visible" : "hidden" }}
       >
         {visible ? (
+          // Keyed by src: a new frame per state or mode, so a src change adds no history entry
+          // and back / forward step through the page's ?state= instead of the frame's loads.
           <iframe
+            key={src}
             src={src}
             title={title}
             loading="lazy"
             tabIndex={interactive ? undefined : -1}
-            className={styles.frame}
+            // A different fade per width, so each switch replays it while the frame box eases.
+            className={[styles.frame, switched && (phone ? styles.frameInPhone : styles.frameInDesktop)]
+              .filter(Boolean)
+              .join(" ")}
             style={{ width: size.width, height: size.height, transform: `scale(${scale})` }}
           />
         ) : null}
@@ -133,9 +160,9 @@ export function ScaledFrame({
 }
 
 /**
- * Preview / Code for one pattern, like a screens catalogue: a toolbar (light or dark, desktop
- * or mobile, open full screen, copy the prompt or open it in an AI tool) over the screen in a scaled iframe, or
- * the install, usage and contract code. The page's screens list picks the screen shown.
+ * Preview / Code for one pattern, like a screens catalogue: a toolbar (the state switch, light or dark,
+ * desktop or mobile, open full screen, copy the prompt or open it in an AI tool) over the screen in a
+ * scaled iframe, or the install, usage and contract code.
  */
 export function PatternPreview({
   slug,
@@ -146,6 +173,7 @@ export function PatternPreview({
   usage,
   contract,
   view,
+  onViewChange,
 }: {
   slug: ScreenSlug;
   title: string;
@@ -156,13 +184,15 @@ export function PatternPreview({
   cursorPrompt: string;
   usage: string;
   contract: string;
-  /** The screen (state) shown; pick it from the screens list under the preview. */
+  /** The state shown; the toolbar's state switch picks it. */
   view: string;
+  onViewChange: (view: string) => void;
 }) {
   const views = PATTERN_VIEWS[slug];
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
   const [mode, setMode] = useState<Mode | null>(null);
+  // Width is its own switch and holds across states: any state can be seen at 390.
   const [device, setDevice] = useState<Device>("desktop");
   const pathname = usePathname();
   const customize = useCustomizeOpen(pathname);
@@ -172,8 +202,9 @@ export function PatternPreview({
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -183,9 +214,7 @@ export function PatternPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
-          {tab === "preview" && views.length > 1 ? (
-            <span className={styles.previewLabel}>{views.find((item) => item.id === view)?.label ?? view}</span>
-          ) : null}
+          {tab === "preview" ? <PreviewStateSwitch states={views} value={view} onChange={onViewChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (

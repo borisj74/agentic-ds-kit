@@ -70,9 +70,10 @@
         "sortValue": "(row) => string | number | Date?",
         "width": "string?",
         "minWidth": "string?",
-        "wrap": "boolean?"
+        "wrap": "boolean?",
+        "hideBelow": "\"sm\"?"
       },
-      "note": "type number right-aligns cell and header. sortable adds HeaderCell sort (asc, desc, then off). Local state only. sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware): use it for currency strings and formatted dates; without it, sort is unchanged. sortValue is a function, so build the columns in a client component (\"use client\"), not a Server Component. Keep the raw value on the row under a key that is not a column (rows render only column keys). width / minWidth are CSS lengths on th and td. Text columns without either keep the default minimum (layout.metricsMin). width alone drops that minimum: the column takes the width but never gets narrower than its content (header label + sort icon, or the widest cell). minWidth replaces the minimum explicitly. wrap lets that column's cells and header label wrap (the sort icon stays with the last word) and makes the table fit its container; it still scrolls when the columns cannot fit. To fit a narrow container, give the short columns (ids, dates, badges) a width and set wrap on a text column; minWidth is not needed."
+      "note": "type number right-aligns cell and header. sortable adds HeaderCell sort (asc, desc, then off). Local state only. sortValue returns what to sort by (numbers and Dates compare numerically, strings locale-aware): use it for currency strings and formatted dates; without it, sort is unchanged. sortValue is a function, so build the columns in a client component (\"use client\"), not a Server Component. Keep the raw value on the row under a key that is not a column (rows render only column keys). width / minWidth are CSS lengths on th and td. Text columns without either keep the default minimum (layout.metricsMin). width alone drops that minimum: the column takes the width but never gets narrower than its content (header label + sort icon, or the widest cell). minWidth replaces the minimum explicitly. wrap lets that column's cells and header label wrap (the sort icon stays with the last word) and makes the table fit its container; it still scrolls when the columns cannot fit. To fit a narrow container, give the short columns (ids, dates, badges) a width and set wrap on a text column; minWidth is not needed. hideBelow \"sm\" hides that column's header and cells below 30rem of the table's own width (half of --grid-breakpoint-md, less a gutter), so a narrow table keeps its name column and the one figure that matters; the column stays in the data and in a wide layout."
     },
     "rows": {
       "type": "array",
@@ -83,6 +84,26 @@
     "emptyMessage": {
       "type": "string",
       "default": "No results."
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "required": false,
+      "note": "Same as Table. loading: header stays, rows are Skeleton bars, table aria-busy. empty: a small Empty with emptyMessage. error: LoadError with errorMessage and onRetry. Without state, rows render (and no rows is empty)."
+    },
+    "errorMessage": {
+      "type": "string",
+      "default": "Couldn’t load this table.",
+      "note": "state error: what failed, named, like Couldn’t load invoices."
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. state error: shows the Try again Button."
     },
     "onSelectionChange": {
       "type": "function",
@@ -110,6 +131,7 @@
     "rest": "div"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "surface.elevated",
     "surface.muted",
@@ -153,7 +175,7 @@
     "Do not use TanStack Table, cmdk, Storybook, Figma, or extra dependencies",
     "Do not use raw hex",
     "Do not put a checkbox on every Cell \u2014 row selection stays on DataTable",
-    "Do not add pagination, loading, row actions, expandable rows, sticky header, density, or infinite scroll",
+    "Do not add pagination (Pagination sits below the table), loading or row actions here \u2014 Table has state and rowActions; no expandable rows, sticky header, density, or infinite scroll",
     "Do not invent FilterChip, a Tag-based filter summary, or a second filter summary — the dropdown trigger is the selected value; Reset filters and selection actions are kit Button",
     "Do not put a primary Button in bulkActions",
     "Do not invent a SortButton or use TanStack Table for sort",

@@ -5,11 +5,19 @@
   "intent": "Change and progress over ordered samples as a line or area chart.",
   "useWhen": [
     "Following a trajectory across time or sequence",
-    "Multi-series trends with shared labels"
+    "Multi-series trends with shared labels",
+    "Parts of a total over time, like usage by plan by month — variant area with stack stacked",
+    "Each part's share of the total over time — variant area with stack percent",
+    "This period against the last — a second series with dashed true",
+    "Showing a target or average — referenceLine, with highlight to mark points past it",
+    "A headline value with how it moved each day — highlightLast with a changeStrip",
+    "This period against the last on demand — a Compare Button in actions that adds a dashed series",
+    "A running total against a budget — a solid series that stops at today (missing gap), a dashed forecast from today, referenceLine overTone danger, an xBand for the days past it and endTag chips",
+    "Calling out a few points, like spikes — annotations"
   ],
   "doNotUseWhen": [
     "Comparing unrelated magnitudes at one moment — use BarChart",
-    "Part-to-whole share — use PieChart"
+    "Part-to-whole share at one moment — use PieChart"
   ],
   "props": {
     "data": {
@@ -22,11 +30,129 @@
     },
     "series": {
       "type": "array",
-      "required": false
+      "required": false,
+      "note": "{ label, data: number[], color?, dashed? }[]. dashed draws the series as a dashed line with no area fill and a dashed legend swatch, for a comparison such as the previous period; it still counts toward the value axis. endTag (true or a string) puts a chip and a dot on the series' last value: true writes \"<label> · <value>\", a string is the chip text. A solid series gets a strong inverse chip (where things stand now), a dashed one an outlined chip; past a referenceLine with overTone the chip reads danger. Decorative (aria-hidden); the value stays in the table and the point's name. endLabel (true) writes plain text at the line's right end, outside the plot: the series label in the series colour over its last value; the plot narrows to make room and neighbouring labels move apart. Decorative (aria-hidden). Off by default."
+    },
+    "referenceLine": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "value": "number",
+        "label": "string",
+        "highlight": "\"above\" | \"below\"?",
+        "overTone": "\"danger\"?"
+      },
+      "note": "One dashed horizontal guide (text.muted) at value, with its label at the line's right end. The value axis widens to include it. highlight marks points of solid series above (or below) it with an accent dot (fill.brand); not with stack (the edges are running totals). The table gets a caption with the label and value, and each point's name says when it is past the line. Ignored with stack percent. overTone danger draws every line in danger where it runs above the value, with a ring where it crosses, like a forecast past a budget; not with stack."
+    },
+    "highlightLast": {
+      "type": "boolean",
+      "default": false,
+      "note": "A dot and a value chip on the latest point of the first solid series, like today's MRR. Ignored with stack."
+    },
+    "changeStrip": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "label": "string",
+        "data": "number[]",
+        "format": "(value: number) => string?"
+      },
+      "note": "A short bar strip under the plot on the same labels, like net change per day. Bars go up from zero for gains and down for losses, square, in the first solid series' colour, on their own scale with two axis labels. It shares the crosshair and tooltip, adds a legend item and a table column, and joins each point's accessible name. format defaults to a signed compact number with a real minus sign (+1,200, −1,600)."
+    },
+    "missing": {
+      "type": "enum",
+      "values": [
+        "zero",
+        "gap"
+      ],
+      "default": "zero",
+      "note": "What a missing (non-finite) value in a series does. zero plots it as 0. gap breaks the line and its area there, so a series can stop at today (spent so far) or start there (a forecast); no dot or hover point at a gap, and the table and point names say no value. Ignored with stack."
+    },
+    "xBand": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "from": "number",
+        "to": "number",
+        "label": "string?",
+        "tone": "\"neutral\" | \"danger\"?"
+      },
+      "note": "A shaded stretch of label indexes (from to to, inclusive) behind the lines, like the days past a budget. label sits at its top left and joins the table caption and the names of the points inside it. tone danger tints the band and its label and colours the axis label at from; default neutral (bg.tray)."
+    },
+    "xBands": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "from": "number",
+        "to": "number",
+        "label": "string?",
+        "tone": "\"neutral\" | \"danger\"?"
+      },
+      "note": "More shaded stretches drawn with xBand, like each weekend on a day axis. Same shape and reading as xBand: each label joins the table caption and the names of its points."
+    },
+    "fillBetween": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "upper": "number",
+        "lower": "number",
+        "label": "string",
+        "tone": "\"series\" | \"caution\"?",
+        "callout": "{ value?, text, detail?, narrowText? }?"
+      },
+      "note": "Fills between two series (positions in series) only where upper runs above lower, like the gain on a dashed prior period, in a flat tint of upper's colour. label adds a static legend entry, a table caption note and the gain in each point's name. Not with stack; ignored when upper equals lower. tone caution tints the band in the warning tone (status.warningSubtle) for a gap that needs attention; default series. callout sets text inside the band, centred on the stretch where it shows: value large, then text, then a quieter detail line; below 40rem of chart width narrowText replaces text and detail hides. Decorative (aria-hidden); the label and gap stay in the table and point names."
+    },
+    "annotations": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "index": "number",
+        "label": "string",
+        "value": "string?",
+        "tone": "\"neutral\" | \"danger\"?",
+        "series": "number?"
+      },
+      "note": "Pins on single points, like spikes: a ring on the point, a thin stem and a chip with label and value (value in the tone colour). They sit on the first solid series unless series names one; chips stack up so neighbours never overlap. Decorative (aria-hidden); each pin's text joins its point's accessible name. Not with stack."
+    },
+    "annotationLayout": {
+      "type": "\"pins\" | \"auto\"",
+      "default": "pins",
+      "note": "auto: below 40rem of chart width (--grid-breakpoint-sm) the pins keep their rings and list under the plot as date · label · value, in axis order, instead of stems and chips."
+    },
+    "markers": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "index": "number",
+        "steps": "{ n: number | string, tone?: \"neutral\" | \"danger\" | \"brand\" }[]",
+        "label": "string?"
+      },
+      "note": "Numbered key moments, like \"1 2 3 · Key rotated 22:54\": a dotted vertical guide at each label index and, in a band above the plot (the plot gives up that band's height), its step numbers as small rings (danger tinted, brand filled for where things stand now) and the label. Near the plot's end the label goes before the numbers. Below 40rem of chart width the labels hide and the numbers stay. Decorative (aria-hidden); each marker's numbers and label join its point's accessible name and the table caption. Not with stack. Off by default."
+    },
+    "legend": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "none",
+        "narrow"
+      ],
+      "default": "auto",
+      "note": "auto: the legend shows with two or more series (or a strip or fillBetween), as before. none: no legend, for charts whose lines carry endLabel. narrow: the legend shows only below 40rem of chart width, under the plot."
+    },
+    "gridValues": {
+      "type": "number[]",
+      "required": false,
+      "note": "Draw gridlines and value labels only at these values, like [1000, 2000], for a quieter plot. The value axis range is unchanged; values outside it are skipped and the plot floor keeps a rule. Off by default (every nice tick)."
     },
     "title": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "Chart heading. A title, legend, actions or the Table toggle draw the chart's own frame; directly in a Card body the frame is dropped and the Card is the frame."
+    },
+    "finding": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "The chart's point in one line, set large between title and description, like \"Up $5.3k on the prior 30 days\"; a node can tint part of it with a kit text colour. The figure is described by finding then description. With it the legend sits beside the Table toggle, and on its own row below 40rem of chart width (--grid-breakpoint-sm)."
     },
     "description": {
       "type": "string",
@@ -39,6 +165,16 @@
         "area"
       ],
       "default": "area"
+    },
+    "stack": {
+      "type": "enum",
+      "values": [
+        "none",
+        "stacked",
+        "percent"
+      ],
+      "default": "none",
+      "note": "Only with variant area. stacked piles the series as bands from the bottom up, so the top edge is the total; percent scales each column to 100% so the bands show each series' share. Missing or negative values count as 0. Ignored with variant line, with a warning in development"
     },
     "curve": {
       "type": "enum",
@@ -73,6 +209,16 @@
       "type": "boolean",
       "default": false
     },
+    "error": {
+      "type": "string",
+      "required": false,
+      "note": "When set, the plot is replaced by the kit's \"Couldn't load\" row (role=alert) with this message. Say what failed and that data is safe, like \"Stripe didn't answer in time.\""
+    },
+    "onRetry": {
+      "type": "function",
+      "required": false,
+      "note": "Shows an outline Retry Button on the error row."
+    },
     "tickInterval": {
       "type": "number",
       "required": false,
@@ -83,10 +229,20 @@
       "required": false,
       "note": "(label, index) => string for the painted axis label; return '' to hide one (turns off automatic thinning). Table and accessible names keep the raw label"
     },
+    "tooltipNote": {
+      "type": "function",
+      "required": false,
+      "note": "(index) => string | undefined. One sentence under the tooltip rows for that sample, like \"The largest drop in 30 days.\" Read with the tooltip; keep it short and plain."
+    },
     "animate": {
       "type": "boolean",
       "default": false,
-      "note": "Lines draw in left to right and area fills fade in after when the chart first appears. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
+      "note": "Lines, dashed ones included, areas and the fillBetween band sweep in left to right by a growing clip (680ms, in-out ease) when the chart first appears (stacked bands still draw in); pins, callouts and end tags fade in over the last fifth of the sweep. Runs when the chart mounts; changing data on a mounted chart does not replay it. To replay (e.g. one chart per Tabs panel, or a range switcher), give the chart a key that changes with the data. Off under prefers-reduced-motion"
+    },
+    "actions": {
+      "type": "slot",
+      "required": false,
+      "note": "Kit Buttons in the chart header, before the Table toggle, like an icon-only Ask. ghost sm reads quietest. Setting it draws the frame even with no title."
     }
   },
   "passthrough": {
@@ -96,25 +252,88 @@
     "rest": "figure"
   },
   "tokens": [
+    "shadow.xs",
     "surface.card",
     "text.primary",
     "text.muted",
     "border.faint",
-    "fill.brand"
+    "border.strong",
+    "text.secondary",
+    "surface.elevated",
+    "chart.1",
+    "chart.2",
+    "chart.3",
+    "chart.4",
+    "chart.5",
+    "chart.6",
+    "fill.brand",
+    "type.weight.label",
+    "space.1",
+    "space.2",
+    "radius.controlSm",
+    "type.size.caption",
+    "type.weight.caption",
+    "status.danger",
+    "status.dangerSubtle",
+    "status.dangerText",
+    "status.dangerBorder",
+    "bg.tray",
+    "surface.inverse",
+    "text.inverse",
+    "font.mono",
+    "space.3",
+    "status.warning",
+    "status.warningSubtle",
+    "status.warningText",
+    "action.primary",
+    "action.onPrimary",
+    "border.width.thin",
+    "radius.full",
+    "space.5",
+    "type.size.uiXl",
+    "type.size.bodySm",
+    "type.weight.heading",
+    "type.weight.strong"
   ],
   "a11y": {
     "element": "figure",
     "requirements": [
-      "Title on figure when provided", "The plot svg is role=group named by the title when it holds focusable points (role=img only when empty)",
+      "Title on figure when provided",
+      "The plot svg is role=group named by the title when it holds focusable points (role=img only when empty)",
       "Hover reads the sample",
       "Legend highlight emphasises one series",
       "Table view keeps values readable",
-      "animate is decorative only: no motion under prefers-reduced-motion, and hover, focus, legend and table work during the entrance"
+      "animate is decorative only: no motion under prefers-reduced-motion, and hover, focus, legend and table work during the entrance",
+      "referenceLine: the table caption names the label and value; a highlighted point's accessible name adds \"(above <label>)\" or \"(below <label>)\"",
+      "dashed series are told apart by their legend label, not by the dash alone",
+      "changeStrip values are in the tooltip, the table and each point's accessible name; up and down are told by the sign, not by colour",
+      "The highlightLast chip is decorative (aria-hidden); the value stays in the table and the point's name",
+      "error replaces the plot with a role=alert row; Retry is a real Button",
+      "tooltipNote is read with the tooltip (role=status)",
+      "finding is a <p> in the figcaption and joins aria-describedby before description",
+      "fillBetween is decorative; its label is in the legend, the table caption and the gain in each point's name",
+      "annotationLayout auto lists the pins as an <ol> named \"<title>: marked points\""
     ]
   },
   "doNot": [
     "Do not invent chart container cousins",
-    "Do not use raw hex"
+    "Do not draw bars and a line on one chart from two charts — use ComboChart",
+    "Do not plot two numeric measures per item (x against y) — use ScatterChart",
+    "Do not stack series that can go negative; a stacked band starts where the one below ends, so a negative value has nowhere to go",
+    "Do not stack values that do not add up to a real total, like rates, averages or overlapping counts; use stack none",
+    "Do not set stack with variant line; stacking needs filled bands",
+    "Do not use raw hex",
+    "Do not draw a reference line or threshold with a second flat series — use referenceLine",
+    "Do not overlay a second chart to show the previous period — use a dashed series",
+    "Do not use status colours for highlighted points; the accent dot means past the line, the label says which way",
+    "Do not wrap a chart in a Card only to get a header button — pass actions",
+    "Do not draw a change strip as a second chart under the first — use changeStrip so labels, crosshair and tooltip stay shared",
+    "Do not colour strip bars green and red; a loss is a negative bar and its sign says so",
+    "Do not keep the comparison series on by default when it is only context — put a Compare Button in actions",
+    "Do not round line ends; the kit draws square ends and joins",
+    "Do not draw a band, pin or end chip with extra series, overlays or absolutely placed text — use xBand, annotations and endTag",
+    "Do not pass a gap as 0 to stop a line — use missing gap",
+    "Do not shade weekends or fill a gain with extra series or overlays — use xBands and fillBetween"
   ],
-  "snippet": "<LineChart title=\"Weekly active users\" variant=\"area\" data={[{ label: 'Mon', value: 1240 }]} />"
+  "snippet": "<LineChart title=\"Weekly active users\" variant=\"area\" data={[{ label: 'Mon', value: 1240 }]} />\n\n<LineChart\n  title=\"Usage by plan\"\n  variant=\"area\"\n  stack=\"stacked\"\n  labels={['Jan', 'Feb', 'Mar']}\n  series={[\n    { label: 'Free', data: [1200, 1350, 1410] },\n    { label: 'Pro', data: [640, 720, 810] },\n  ]}\n/>\n\n<LineChart\n  title=\"Signups\"\n  variant=\"line\"\n  labels={[\"W1\", \"W2\", \"W3\", \"W4\"]}\n  series={[\n    { label: \"This period\", data: [310, 352, 298, 401] },\n    { label: \"Previous period\", data: [280, 300, 315, 330], dashed: true },\n  ]}\n  referenceLine={{ value: 350, label: \"Goal\", highlight: \"above\" }}\n/>\n\n<LineChart\n  title=\"MRR\"\n  labels={days}\n  series={[{ label: \"MRR\", data: mrr }]}\n  referenceLine={{ value: 405000, label: \"Target\" }}\n  highlightLast\n  changeStrip={{ label: \"Net change per day\", data: netChange }}\n  tooltipNote={(index) => (index === worstDay ? \"The largest drop in 30 days.\" : undefined)}\n/>\n\n<LineChart\n  title=\"Spend so far\"\n  variant=\"area\"\n  missing=\"gap\"\n  labels={days}\n  series={[\n    { label: \"Spent\", data: spent, endTag: \"9 Dec · $1,620\" },\n    { label: \"Forecast\", data: forecast, dashed: true, endTag: \"31 Dec · $5,180\" },\n  ]}\n  referenceLine={{ value: 4000, label: \"Budget $4,000\", overTone: \"danger\" }}\n  xBand={{ from: 23, to: 30, label: \"Over budget · 8 days\", tone: \"danger\" }}\n  annotations={[{ index: 3, label: \"Collections agent\", value: \"+$203\", tone: \"danger\" }]}\n/>"
 }

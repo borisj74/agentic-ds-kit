@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import { Field, MultiSelect } from "agentic-ds-kit";
-import type { MultiSelectSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: MultiSelectSize[] = ["sm", "md"];
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 const TEAMS = [
   { value: "design", label: "Design" },
   { value: "engineering", label: "Engineering" },
@@ -21,8 +18,8 @@ const TEAMS = [
 
 export function MultiSelectDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<MultiSelectSize>("md");
   const [teams, setTeams] = useState<string[]>(["design", "product"]);
+  const [glideTeams, setGlideTeams] = useState<string[]>([]);
   const [many, setMany] = useState<string[]>(["design", "engineering", "marketing", "product"]);
 
   return (
@@ -46,11 +43,11 @@ export function MultiSelectDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="multi-teams">
                     <MultiSelect
                       id="multi-teams"
-                      size={size}
+                      size="md"
                       placeholder="Select teams"
                       options={TEAMS}
                       value={teams}
@@ -59,30 +56,12 @@ export function MultiSelectDoc() {
                   </Field>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Wrap with Field. Tags are kit Tag. Overflow is kit Badge. Tags the person types,
+                  Wrap with Field. Tags are kit Tag. Overflow +N is kit Count. Tags the person types,
                   rather than picks, are TagInput.
                 </p>
               </div>
@@ -92,9 +71,26 @@ export function MultiSelectDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Teams" htmlFor="multi-glide">
+                    <MultiSelect id="multi-glide" placeholder="Select teams" options={TEAMS} value={glideTeams} onChange={setGlideTeams} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Open the list, then hover the options or move with the arrow keys: one fill glides from option to option instead of jumping. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overflow</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="multi-overflow">
                     <MultiSelect
                       id="multi-overflow"
@@ -110,11 +106,37 @@ export function MultiSelectDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  maxVisible keeps the first tags and a Badge with the rest. The hidden values stay
+                  maxVisible keeps the first tags and a kit Count (+N) for the rest. The hidden values stay
                   selected and can be cleared from the list.
                 </p>
               </div>
               <CodeBlock code={'<MultiSelect id="teams" maxVisible={2} options={teams} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
+                  <Field label="Teams (small)" htmlFor="multi-sm">
+                    <MultiSelect id="multi-sm" size="sm" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                  <Field label="Teams (medium)" htmlFor="multi-md">
+                    <MultiSelect id="multi-md" size="md" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                  <Field label="Teams (large)" htmlFor="multi-lg">
+                    <MultiSelect id="multi-lg" size="lg" placeholder="Select teams" options={TEAMS} defaultValue={["design"]} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm in filter bars and dense forms, and lg beside other large
+                  controls. Wrapped tags grow every size.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Teams (small)" htmlFor="multi-sm"><MultiSelect id="multi-sm" size="sm" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>\n<Field label="Teams (medium)" htmlFor="multi-md"><MultiSelect id="multi-md" size="md" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>\n<Field label="Teams (large)" htmlFor="multi-lg"><MultiSelect id="multi-lg" size="lg" placeholder="Select teams" options={teams} defaultValue={["design"]} /></Field>'}
+              />
             </section>
           </div>
         )}

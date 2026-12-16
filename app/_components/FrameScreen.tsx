@@ -5,6 +5,7 @@ import { DEFAULT_THEME, readStoredTheme, type ThemeState } from "@/lib/theme-pla
 import type { ScreenSlug } from "@/lib/pattern-screens";
 import { PatternScreen } from "./PatternScreens";
 import { ThemeScope } from "./ThemeScope";
+import frame from "./BlockFrame.module.css";
 import styles from "../playground.module.css";
 
 /**
@@ -32,7 +33,7 @@ export function FrameScreen({ slug, view, mode }: { slug: ScreenSlug; view?: str
   }, [theme.mode]);
 
   return (
-    <ThemeScope theme={theme} className={styles.frameScreen}>
+    <ThemeScope theme={theme} className={`${styles.frameScreen} ${frame.framePad}`}>
       <PatternScreen slug={slug} view={view} />
     </ThemeScope>
   );

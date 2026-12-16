@@ -47,8 +47,8 @@ export function HeaderCell({
   const sortIcon = (
     <LucideByName
       name={icon}
-      size={14}
-      className={sort ? styles.sortIconActive : styles.sortIcon}
+      size={12}
+      className={cx(sort ? styles.sortIconActive : styles.sortIcon, styles.metaIcon)}
     />
   );
   // When wrapping, the last word and the sort icon share a line so the icon never sits alone.

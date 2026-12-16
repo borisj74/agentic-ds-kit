@@ -1,0 +1,381 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The three
+   columns (queue, document, item) sit on the 12-column grid and each scrolls on its own. The
+   screen switches columns from JS (useBelow reads the --grid-breakpoint-* tokens), so there are
+   no raw widths in media queries here. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* layout-content fills the canvas row; the columns scroll, not the page. No padding: the columns
+   run edge to edge under the header rule, with rules between them instead of boxes. */
+.body:global(.layout-content) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  padding: 0;
+  border-top: var(--border-width-thin) solid var(--border-faint);
+  overflow: hidden;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  min-width: 0;
+  min-height: 0;
+}
+
+.three > * + *,
+.two > * + * {
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* Wide: queue 3, document 5, item 4 of the 12 columns. */
+.three > :nth-child(1) {
+  grid-column: span 3;
+}
+
+.three > :nth-child(2) {
+  grid-column: span 5;
+}
+
+.three > :nth-child(3) {
+  grid-column: span 4;
+}
+
+/* Below --grid-breakpoint-lg: queue 5, item 7; the document is a toggle in the item. */
+.two > :nth-child(1) {
+  grid-column: span 5;
+}
+
+.two > :nth-child(2) {
+  grid-column: span 7;
+}
+
+/* Below --grid-breakpoint-sm: one column at a time, queue then item. */
+.one > * {
+  grid-column: 1 / -1;
+}
+
+.clear {
+  display: grid;
+  padding: var(--layout-margin-md);
+  place-items: center;
+  min-height: 0;
+}
+
+/* ---------- Queue ---------- */
+
+.queue {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The filter sits inset; the grouped list below it runs to the column's edges. */
+.queueFilter {
+  padding: var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+}
+
+.queueList {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------- Document ---------- */
+
+/* The document column: DocumentPreview keeps its own frame, inset from the column rules. */
+.previewColumn {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+}
+
+/* The screen's slot around DocumentPreview: a grid, so the preview stretches to fill it. */
+.previewSlot {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* In the item (the Fields / Document toggle), the page gets a fixed height instead of the column's. */
+.itemScroll > .previewSlot {
+  flex: none;
+  height: calc(var(--space-16) * 8);
+}
+
+/* The drawn page when there is no image: values at their regions, labels just above. */
+.paper {
+  position: absolute;
+  inset: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.paperValue {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-1);
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.paperLabel {
+  position: absolute;
+  bottom: 100%;
+  left: var(--space-1);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+/* ---------- Item ---------- */
+
+.item {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Pinned at the top of the item: back (narrow), title, badges, meta and the Fields / Document toggle. */
+.itemHead {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+}
+
+.itemScroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* Phone: Queue back on the start side, the item's place in the list on the end. */
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.counter {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Title with the time-left Badge on its end; priority moves to the meta line. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-fg);
+  font-family: var(--font-heading);
+  font-size: var(--type-size-heading-5);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-5);
+  letter-spacing: var(--type-tracking-heading-5);
+}
+
+.due {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Fields sit on the item, no Card: a heading row, then the fields to check first. */
+.fieldGroup {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fieldsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fieldsTitle {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-body-sm);
+}
+
+.fieldsCount {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* A field: the Low confidence Badge sits on its label line. The field linked to the active
+   highlight is marked by its Input's focus ring, no edge of its own. */
+.field {
+  position: relative;
+}
+
+/* Low confidence: a warning Badge on the label line. The hint says the same in words. */
+.confidence {
+  display: inline-flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* One row: Reject and Reassign on the start side, Approve & post on the end with its hint above it. */
+.footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width-thin) solid var(--border-faint);
+  background-color: var(--bg-surface);
+}
+
+/* Phone width: the hint on its own line above the row, then Reject, Reassign (icon only) and
+   Approve & post filling the rest. */
+.footerCompact {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.footerCompact .blocked {
+  flex-basis: 100%;
+  text-align: start;
+  white-space: normal;
+}
+
+.footerCompact .footerEnd {
+  flex: 1;
+  align-items: stretch;
+}
+
+.footerStart {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footerEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.blocked {
+  color: var(--text-warning);
+  text-align: end;
+  white-space: nowrap;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.picker {
+  min-width: min(100%, var(--layout-drawer-sm));
+}
+
+/* ---------- Shortcuts ---------- */
+
+.shortcuts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.keys {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.what {
+  margin: 0;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+/* The screen's slot around the Shortcuts Button; the media query below hides the slot. */
+.keyHints {
+  display: inline-flex;
+}
+
+/* No key hints where there is likely no keyboard: touch screens and narrow screens (the kit's rule
+   for key hints). 40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .keyHints {
+    display: none;
+  }
+}

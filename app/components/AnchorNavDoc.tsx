@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import { AnchorNav } from "agentic-ds-kit";
-import type { AnchorNavVariant } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import demo from "./AnchorNavDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const VARIANTS: AnchorNavVariant[] = ["rail", "menu"];
 
 const RAIL = [
   { id: "anchor-demo-details", label: "Details" },
@@ -47,7 +44,6 @@ function Sections({ ids }: { ids: readonly { id: string; label: string }[] }) {
 
 export function AnchorNavDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [variant, setVariant] = useState<AnchorNavVariant>("rail");
 
   return (
     <div>
@@ -65,8 +61,8 @@ export function AnchorNavDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Scroll the page beside the rail, or open the menu. The current row keeps the caret and
-            the strong line.
+            The rail beside a scrolling page. The current row keeps the caret and the strong line.
+            Variants shows the menu.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -75,43 +71,18 @@ export function AnchorNavDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {variant === "menu" ? (
-                  <div className={demo.stageMenu}>
-                    <AnchorNav variant="menu" items={[...MENU]} offset={8} />
-                    <Sections ids={MENU} />
-                  </div>
-                ) : (
-                  <div className={demo.stage}>
-                    <AnchorNav items={[...RAIL]} offset={8} />
-                    <Sections ids={RAIL} />
-                  </div>
-                )}
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Variant</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Variant">
-                    {VARIANTS.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${variant === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={variant === step}
-                        onClick={() => setVariant(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
+                <div className={demo.stage}>
+                  <AnchorNav items={[...RAIL]} offset={8} />
+                  <Sections ids={RAIL} />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   Pass items whose ids match sections on the page. spy follows scroll. offset keeps
-                  the jump clear of a sticky header. Use the menu variant on a narrow screen. AppNav
+                  the jump clear of a sticky header. Use the menu variant on a narrow screen. DocsNav
                   is for the product, Tabs switch views, and ProgressSteps is a flow.
                 </p>
               </div>
@@ -120,6 +91,22 @@ export function AnchorNavDoc() {
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={demo.stage}>
+                  <AnchorNav items={[...RAIL]} offset={8} ariaLabel="Glide demo" />
+                  <Sections ids={RAIL} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the links or tab through them: the hover fill glides from link to link instead of jumping. The current section keeps its bar. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Menu</h2>
               <div className={styles.exampleCanvas}>

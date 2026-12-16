@@ -67,3 +67,23 @@ export function removeCriterion(criteria: string[], index: number): string[] {
   const next = criteria.filter((_, i) => i !== index);
   return next.length > 0 ? next : [""];
 }
+
+/** A cap as the currency writes it, with its usual decimals: "$5.00", "¥500". */
+export function formatCap(amount: number, currency = "USD", locale = "en"): string {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount);
+  } catch {
+    return `${amount} ${currency}`;
+  }
+}
+
+/** The folded "Limits and access" read-back: "$5.00 · 30 min · 40 steps · 2 tools", or "No limits". */
+export function accessSummary(value: TaskBriefValue, currency = "USD", locale = "en"): string {
+  const parts: string[] = [];
+  if (value.spendCap != null) parts.push(formatCap(value.spendCap, currency, locale));
+  if (value.minutes != null) parts.push(`${value.minutes} min`);
+  if (value.maxSteps != null) parts.push(plural(value.maxSteps, "step"));
+  const tools = value.tools?.length ?? 0;
+  if (tools > 0) parts.push(plural(tools, "tool"));
+  return parts.length > 0 ? parts.join(" · ") : "No limits";
+}

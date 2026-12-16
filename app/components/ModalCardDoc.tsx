@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "agentic-ds-kit";
-import { ButtonGroup } from "agentic-ds-kit";
 import { ModalCard } from "agentic-ds-kit";
 import type { ModalCardSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
@@ -14,44 +12,44 @@ import { DocNotes } from "./DocNotes";
 const SIZES: ModalCardSize[] = ["sm", "md", "lg"];
 const BODY = "Update the name and email on this profile. Changes apply on save.";
 
-function masterCode(size: ModalCardSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<ModalCard",
-    '  title="Edit profile"',
-  ];
-  if (showDescription) {
-    lines.push('  description="Make changes to your profile here."');
-  }
-  lines.push(`  size="${size}"`);
-  if (showClose) lines.push("  onClose={close}");
-  lines.push(
-    "  footer={",
-    '    <ButtonGroup ariaLabel="Modal actions">',
-    '      <Button appearance="outline" mode="neutral">Cancel</Button>',
-    '      <Button appearance="solid" mode="primary">Save</Button>',
-    "    </ButtonGroup>",
-    "  }",
-    ">",
-    "  Update the name and email on this profile. Changes apply on save.",
-    "</ModalCard>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = [
+  "<ModalCard",
+  '  eyebrow="Settings · Profile"',
+  '  title="Edit profile"',
+  '  description="Make changes to your profile here."',
+  '  size="md"',
+  "  onClose={close}",
+  '  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">Ask about this</Button>}',
+  "  footer={",
+  "    <>",
+  '      <Button appearance="outline" mode="neutral" size="sm">Cancel</Button>',
+  '      <Button appearance="solid" mode="primary" size="sm">Save</Button>',
+  "    </>",
+  "  }",
+  ">",
+  "  Update the name and email on this profile. Changes apply on save.",
+  "</ModalCard>",
+].join("\n");
 
 function Footer() {
   return (
-    <ButtonGroup ariaLabel="Modal actions">
-      <Button appearance="outline" mode="neutral">Cancel</Button>
-      <Button appearance="solid" mode="primary">Save</Button>
-    </ButtonGroup>
+    <>
+      <Button appearance="outline" mode="neutral" size="sm">Cancel</Button>
+      <Button appearance="solid" mode="primary" size="sm">Save</Button>
+    </>
+  );
+}
+
+function Ask() {
+  return (
+    <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">
+      Ask about this
+    </Button>
   );
 }
 
 export function ModalCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ModalCardSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(true);
 
   return (
     <div>
@@ -68,7 +66,7 @@ export function ModalCardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            The panel on the canvas. Switch size, description, and close. No overlay.
+            The panel on the canvas: medium, with a description and close. No overlay.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -78,38 +76,17 @@ export function ModalCardDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <ModalCard
+                  eyebrow="Settings · Profile"
                   title="Edit profile"
-                  description={showDescription ? "Make changes to your profile here." : undefined}
-                  size={size}
-                  onClose={showClose ? () => {} : undefined}
+                  description="Make changes to your profile here."
+                  size="md"
+                  onClose={() => {}}
+                  footerStart={<Ask />}
                   footer={<Footer />}
                 >
                   {BODY}
                 </ModalCard>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch size="sm" label="Description" checked={showDescription} onChange={setShowDescription} />
-                  <Switch size="sm" label="Close" checked={showClose} onChange={setShowClose} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -119,7 +96,7 @@ export function ModalCardDoc() {
                   surface needs the same chrome without an overlay. Use Card for a page tile.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -187,10 +164,10 @@ export function ModalCardDoc() {
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
-                <p className={styles.usageBody}>Footer is kit Buttons in a ButtonGroup. No divider.</p>
+                <p className={styles.usageBody}>Footer is kit Buttons, cancel then the primary action. No divider.</p>
               </div>
               <CodeBlock
-                code={`<ModalCard\n  title="Edit profile"\n  footer={\n    <ButtonGroup ariaLabel="Modal actions">\n      <Button appearance="outline" mode="neutral">Cancel</Button>\n      <Button appearance="solid" mode="primary">Save</Button>\n    </ButtonGroup>\n  }\n>\n  ...\n</ModalCard>`}
+                code={`<ModalCard\n  title="Edit profile"\n  footer={\n    <>\n      <Button appearance="outline" mode="neutral">Cancel</Button>\n      <Button appearance="solid" mode="primary">Save</Button>\n    </>\n  }\n>\n  ...\n</ModalCard>`}
               />
             </section>
 

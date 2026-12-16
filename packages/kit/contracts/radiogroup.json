@@ -5,9 +5,11 @@
   "intent": "Choose exactly one option from a small visible set. Custom circle, not a native radio. One piece.",
   "useWhen": [
     "Two to six mutually exclusive options that should stay visible",
-    "Settings where users compare options side by side"
+    "Settings where users compare options side by side",
+    "A card picker for assignees, payment methods or notification options with a leading avatar, brand mark or icon (layout=card)"
   ],
   "doNotUseWhen": [
+    "A plan or option that needs a price slot \u2014 use TileGroup",
     "Long option lists \u2014 use Select",
     "Independent booleans \u2014 use Checkbox",
     "Instant on/off \u2014 use Switch",
@@ -51,6 +53,8 @@
         "value": "string",
         "label": "string",
         "description": "string?",
+        "icon": "KitIcon? layout=card only. Decorative leading icon; the label names the option",
+        "avatar": "{ src?, initials?, shape? }? layout=card only. Decorative leading kit Avatar named by label: sm (24) at sm and md, md (32) at lg. shape=square with src for a payment or brand mark. Wins over icon",
         "badge": "string?",
         "badgeTone": "BadgeTone?",
         "disabled": "boolean?"
@@ -97,7 +101,7 @@
         "card"
       ],
       "default": "list",
-      "note": "card is bordered rows with the radio on the right. Compose Badge via option.badge."
+      "note": "card is bordered rows with the radio on the right, an optional leading avatar or icon, and a kit focus ring on the whole card. Compose Badge via option.badge. Need a price? Use TileGroup."
     }
   },
   "passthrough": {
@@ -123,7 +127,14 @@
     "radius.pill",
     "surface.card",
     "surface.muted",
-    "radius.surfaceMd"
+    "radius.surfaceMd",
+    "text.secondary",
+    "bg.canvas",
+    "focus.ring",
+    "border.widthThin",
+    "border.focusWidth",
+    "space.6",
+    "space.8"
   ],
   "a11y": {
     "element": "fieldset",
@@ -131,7 +142,10 @@
       "The fieldset has role=radiogroup and is named by its legend (aria-labelledby)",
       "Each radio is a native input type=radio with a visible label",
       "error sets aria-invalid on the radiogroup, not on each radio; the error or hint is the group's aria-describedby",
-      "Disabled options stay in the a11y tree but cannot be selected"
+      "Disabled options stay in the a11y tree but cannot be selected",
+      "In layout=card each radio is named by its label only (aria-labelledby); the badge and description join its aria-describedby",
+      "Leading avatar and icon are aria-hidden; put any meaning they carry (card type, last digits) in the label",
+      "Arrow keys and the native radio behaviour are unchanged; focus-visible draws the kit ring on the whole card"
     ]
   },
   "doNot": [
@@ -139,10 +153,14 @@
     "Do not use a native unstyled radio with accent-color",
     "Do not use raw hex",
     "Do not use for tabbed content \u2014 use Tabs",
-    "Do not use for multi-select \u2014 use Checkbox"
+    "Do not use for multi-select \u2014 use Checkbox",
+    "Do not set both avatar and icon on one option; avatar wins",
+    "Do not put a price in description or badge \u2014 use TileGroup",
+    "Do not let a brand mark or avatar carry meaning the label does not say"
   ],
-  "snippet": "<RadioGroup name=\"plan\" legend=\"Plan\" size=\"lg\" defaultValue=\"pro\" options={[\n  { value: 'starter', label: 'Starter' },\n  { value: 'pro', label: 'Studio Pro' },\n]} />",
+  "snippet": "<RadioGroup name=\"plan\" legend=\"Plan\" size=\"lg\" defaultValue=\"pro\" options={[\n  { value: 'starter', label: 'Starter' },\n  { value: 'pro', label: 'Studio Pro' },\n]} />\n<RadioGroup name=\"assignee\" legend=\"Assignee\" layout=\"card\" defaultValue=\"maya\" options={[\n  { value: 'maya', label: 'Maya Chen', description: 'maya@northwind.dev', avatar: { src: '/faces/maya-chen.jpg' } },\n  { value: 'card', label: 'Business card ending 4242', description: 'Expires 06/28', avatar: { src: cardMark, shape: 'square' } },\n  { value: 'mentions', label: 'Mentions only', icon: 'MessageCircle' },\n]} />",
   "contains": [
-    "badge"
+    "badge",
+    "avatar"
   ]
 }

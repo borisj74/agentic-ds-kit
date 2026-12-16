@@ -26,10 +26,10 @@
 .title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--type-size-ui-xl);
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-ui-xl);
-  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-lg);
+  letter-spacing: var(--type-tracking-heading-5);
   color: var(--text-fg);
 }
 
@@ -40,16 +40,22 @@
   color: var(--text-fg-muted);
 }
 
-.columns {
-  min-width: 0;
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-/* Each column stacks its parts with the block's own gap, so the lanes start right under the
-   summary cards and the inbox right under the activity chart. */
+.columns {
+  min-width: 0;
+  align-items: start;
+}
+
 .column {
   display: grid;
   align-content: start;
-  gap: var(--layout-gutter-md);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -57,13 +63,109 @@
   min-width: 0;
 }
 
-.summary {
+/* Needs you: the open request (its mark in the card's eyebrow) and how many more wait. */
+.needs {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.subtitle {
+/* The request leads: a caution edge in light, dark and narrow alike. */
+.needs .needsCard {
+  border-color: var(--caution-line);
+}
+
+.needsMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+.more {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+/* Triage: failures first, a divider, then one quiet line for the rest. */
+.triage {
+  min-width: 0;
+}
+
+.triageBody {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.failed {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-fg);
+}
+
+.groupCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--danger-fg);
+}
+
+.failedList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A failed agent: icon, what stopped and why, then Review and Retry at the end (under it when narrow). */
+.failedRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon text actions";
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--danger-subtle);
+  border: var(--border-width-thin) solid var(--danger-line);
+  border-radius: var(--radius-surface-sm);
+}
+
+.failedIcon {
+  grid-area: icon;
+  align-self: start;
+  /* Centred on the title's first line. */
+  margin-block-start: calc((var(--type-line-ui-sm) - var(--space-4)) / 2);
+}
+
+.failedText {
+  grid-area: text;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.failedTitle {
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
@@ -71,33 +173,128 @@
   color: var(--text-fg);
 }
 
-.activity {
+.failedDetail {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.failedActions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: var(--border-width-thin) solid var(--line-default);
+}
+
+/* The quiet line: the latest settled agent, how many run, and every agent one click away. */
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
 }
 
-/* Below the stack point everything is one column. 64rem is --grid-breakpoint-md
-   (container queries cannot read var()). No breakpoint token sits nearer the ~860px the
-   brief asked for; below md the inbox column is under the width its cards need. */
+.quietText {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+.quietName {
+  font-weight: var(--type-weight-heading);
+  color: var(--text-fg);
+}
+
+.quietEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.quietCount {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.all {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Since rail: a finished event's dot reads as done (success), not as an action (brand). */
+.since [data-tone="success"] {
+  background: var(--fill-success);
+}
+
+.list,
+.lanes {
+  min-width: 0;
+}
+
+/* With Timeline picked the lanes replace the list; the list stays for narrow blocks. */
+.listUnderTimeline {
+  display: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One column below md. 64rem is --grid-breakpoint-md (container queries cannot read var()). */
 @container agentoverview (max-width: 64rem) {
-  /* One column in reading order: the columns step aside and their parts join the root grid. */
-  .root .columns,
-  .root .column {
-    display: contents;
+  .root .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Timeline is desktop only: below 40rem (--grid-breakpoint-sm) the List view is the only one. */
+@container agentoverview (max-width: 40rem) {
+  /* The quiet line: icon and text on one row, the count and All agents under the text. */
+  .quiet {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .areaSummary {
-    order: 1;
+  .quietEnd {
+    grid-column: 2;
   }
 
-  .areaActivity {
-    order: 2;
+  .failedRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon text"
+      ". actions";
   }
 
-  .areaLanes {
-    order: 3;
+  .viewToggle,
+  .lanes {
+    display: none;
   }
 
-  .areaInbox {
-    order: 4;
+  .listUnderTimeline {
+    display: block;
   }
 }

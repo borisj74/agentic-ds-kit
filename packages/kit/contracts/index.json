@@ -23,6 +23,22 @@
     "level": "molecule"
   },
   {
+    "id": "iconbutton",
+    "intent": "Icon-only kit Button: a square action with an icon and a required accessible name.",
+    "group": "component",
+    "path": "contracts/iconbutton.json",
+    "status": "stable",
+    "level": "atom"
+  },
+  {
+    "id": "splitbutton",
+    "intent": "A main action joined to a chevron that opens a menu of related actions.",
+    "group": "component",
+    "path": "contracts/splitbutton.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
     "id": "scorecard",
     "intent": "one KPI with label, value, optional delta/trend/hint/badge",
     "group": "component",
@@ -32,7 +48,7 @@
   },
   {
     "id": "scoreboard",
-    "intent": "Metrics strip of kit Scorecards. Two to four fill the row; four stay in one row until the strip narrows. More than four compose Conveyor.",
+    "intent": "Metrics strip of kit Scorecards: two to six figures, and the only metric picker. Up to six sit in one row; more wrap, and four or more go two by two when the strip is narrow. Framed cards or a divided strip; selectable turns it into a radiogroup that picks what a chart shows.",
     "group": "component",
     "path": "contracts/scoreboard.json",
     "status": "stable",
@@ -40,7 +56,7 @@
   },
   {
     "id": "input",
-    "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field.",
+    "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field; a kit Button or Select can join its edge.",
     "group": "component",
     "path": "contracts/input.json",
     "status": "stable",
@@ -88,7 +104,7 @@
   },
   {
     "id": "link",
-    "intent": "Text that navigates to another page or place: inline inside a sentence, or standalone on its own line, with an external variant that opens a new tab.",
+    "intent": "Text that navigates to another page or place: inline inside a sentence, standalone on its own line, or an announcement chip, with an external variant that opens a new tab.",
     "group": "component",
     "path": "contracts/link.json",
     "status": "stable",
@@ -104,7 +120,7 @@
   },
   {
     "id": "listview",
-    "intent": "A list of records, one row each: primary and optional secondary line, leading avatar or icon, trailing badge, actions, or chevron.",
+    "intent": "A list of records, one row each: primary and optional secondary line, leading avatar or icon, trailing value, badge, actions, or chevron.",
     "group": "component",
     "path": "contracts/listview.json",
     "status": "stable",
@@ -168,7 +184,7 @@
   },
   {
     "id": "shimmertext",
-    "intent": "Animated text for short indeterminate processing copy.",
+    "intent": "Short live status copy (a running step, a loading line) with a highlight that sweeps over the text while the work runs. The text takes its colour and line height from its parent (size sets the font size) and stays at full opacity; only the brand highlight animates.",
     "group": "component",
     "path": "contracts/shimmertext.json",
     "status": "stable",
@@ -184,7 +200,7 @@
   },
   {
     "id": "spinner",
-    "intent": "Spinning circular loader for indeterminate waits. One piece. Distinct from LoadingAnimation dot-grid.",
+    "intent": "Spinning circular loader for short indeterminate waits. One piece. Sizes 12, 16, 20. inverse for a primary fill. Distinct from LoadingAnimation dot-grid.",
     "group": "component",
     "path": "contracts/spinner.json",
     "status": "stable",
@@ -208,7 +224,7 @@
   },
   {
     "id": "collapsible",
-    "intent": "Single show/hide panel with a title and a toggle.",
+    "intent": "Single show/hide panel. The whole header row is the toggle.",
     "group": "component",
     "path": "contracts/collapsible.json",
     "status": "stable",
@@ -240,7 +256,7 @@
   },
   {
     "id": "datagrid",
-    "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings.",
+    "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings. It validates cells, can total the valid rows, and stacks below 30rem.",
     "group": "component",
     "path": "contracts/datagrid.json",
     "status": "stable",
@@ -256,7 +272,7 @@
   },
   {
     "id": "datepicker",
-    "intent": "Form field that opens a month grid to pick one date or a date range.",
+    "intent": "Form field that opens a month grid to pick one date.",
     "group": "component",
     "path": "contracts/datepicker.json",
     "status": "stable",
@@ -264,7 +280,7 @@
   },
   {
     "id": "daterangepicker",
-    "intent": "Pick a date range from named presets such as This month or Last 30 days, or from two months side by side, then Apply.",
+    "intent": "Pick a date range from named presets such as This month or Last 30 days, from two months side by side, or by typing the start and end, then Apply.",
     "group": "component",
     "path": "contracts/daterangepicker.json",
     "status": "stable",
@@ -327,6 +343,14 @@
     "level": "molecule"
   },
   {
+    "id": "hovercard",
+    "intent": "A read-only preview card on hover or focus of one trigger, like the passage behind a citation. Fades and rises in.",
+    "group": "component",
+    "path": "contracts/hovercard.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
     "id": "popover",
     "intent": "A panel anchored to a trigger. Click opens it. Escape and a click outside close it.",
     "group": "component",
@@ -367,10 +391,26 @@
     "level": "atom"
   },
   {
+    "id": "delta",
+    "intent": "How a value moved: an arrow and the signed change in success, danger or neutral text, with no fill.",
+    "group": "component",
+    "path": "contracts/delta.json",
+    "status": "stable",
+    "level": "atom"
+  },
+  {
     "id": "chat",
-    "intent": "Assistant panel with a header, a thread, and a composer. One piece.",
+    "intent": "Assistant panel with a header, a thread, and a composer. Answers can carry figures, a table, a chart, sources and follow-ups. One piece.",
     "group": "component",
     "path": "contracts/chat.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "chatcomposer",
+    "intent": "The prompt box on one sheet: tray chips for context, files and / @ tokens, a bare Textarea, and an sm toolbar inside (Attach, Mode menu, model, mic, Send). While working, Send becomes Stop and the sheet keeps its shape.",
+    "group": "component",
+    "path": "contracts/chatcomposer.json",
     "status": "stable",
     "level": "organism"
   },
@@ -392,7 +432,7 @@
   },
   {
     "id": "field",
-    "intent": "One labeled control with optional hint and error. Label on top or start (left).",
+    "intent": "One labeled control with optional hint and an error or success message. Label on top or start (left).",
     "group": "component",
     "path": "contracts/field.json",
     "status": "stable",
@@ -400,7 +440,7 @@
   },
   {
     "id": "fileupload",
-    "intent": "Drop zone plus a list of file rows with progress, done, and error states. Presentational: the app does the upload; FileUpload reports picked files and renders the state it is given.",
+    "intent": "Choose files Button in a dashed drop zone (or a compact Button-only row) plus a list of file rows with progress, done, and error states. Presentational: the app does the upload; FileUpload reports picked files and renders the state it is given.",
     "group": "component",
     "path": "contracts/fileupload.json",
     "status": "stable",
@@ -411,6 +451,14 @@
     "intent": "Semantic group of fields with a legend and optional description. This is the form group.",
     "group": "component",
     "path": "contracts/fieldset.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
+    "id": "savebar",
+    "intent": "A save bar that sticks to the bottom of main on a form page. It says what is unsaved (\"2 unsaved changes\" and the field names), when it was last saved, or what stopped the save, and holds Discard and Save changes. Save is the page's one solid primary.",
+    "group": "component",
+    "path": "contracts/savebar.json",
     "status": "stable",
     "level": "molecule"
   },
@@ -440,7 +488,7 @@
   },
   {
     "id": "taginput",
-    "intent": "Tags the person types. Enter or a delimiter adds one. Optional suggestions.",
+    "intent": "Tags the person types. Enter or a delimiter adds one. Optional suggestions and an optional maximum with a visible count.",
     "group": "component",
     "path": "contracts/taginput.json",
     "status": "stable",
@@ -463,6 +511,30 @@
     "level": "organism"
   },
   {
+    "id": "barlist",
+    "intent": "A ranked list: each row shows a label and its value, with a quiet horizontal bar behind the label sized against the largest value or the total. Rows can add an icon, a meta line and the change from last period. Top rows first, with Show all for the rest.",
+    "group": "component",
+    "path": "contracts/barlist.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
+    "id": "combochart",
+    "intent": "Bars and a line on one chart over the same categories, like revenue as bars with growth rate as a line. One shared value axis, or a second axis on the right for the line.",
+    "group": "component",
+    "path": "contracts/combochart.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "heatmap",
+    "intent": "A grid of cells, rows by columns, like weekday by hour, where each cell's shade shows its value. One hue from light to dark, a low-to-high legend, a tooltip per cell and a table view.",
+    "group": "component",
+    "path": "contracts/heatmap.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "breadcrumb",
     "intent": "Path to the current page as a hierarchy of links.",
     "group": "component",
@@ -480,7 +552,7 @@
   },
   {
     "id": "tabs",
-    "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm.",
+    "intent": "Switch between related views in place. Line by default, or segmented, in lg, md, and sm; horizontal above the panel or vertical side tabs beside it. Tabs can carry an icon and a count, and scroll or fold into a More menu when they don't fit.",
     "group": "component",
     "path": "contracts/tabs.json",
     "status": "stable",
@@ -496,7 +568,7 @@
   },
   {
     "id": "modalcard",
-    "intent": "The panel chrome for a modal (title, body, footer). Use inside Modal, or standalone in docs. Not a page Card.",
+    "intent": "The panel chrome for a modal: one shared header (tone icon + eyebrow, Close, h2 title, description) and footer (footerStart left, actions right). Modal, AlertDialog and the AppShell work panel render it; Drawer uses the same header and footer. Not a page Card.",
     "group": "component",
     "path": "contracts/modalcard.json",
     "status": "stable",
@@ -527,8 +599,16 @@
     "level": "molecule"
   },
   {
+    "id": "loaderror",
+    "intent": "What a list, card, chart or page shows when its data failed to load: an icon, what failed, a reference and Try again.",
+    "group": "component",
+    "path": "contracts/loaderror.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
     "id": "navigationmenu",
-    "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not AppNav.",
+    "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not DocsNav.",
     "group": "component",
     "path": "contracts/navigationmenu.json",
     "status": "stable",
@@ -544,7 +624,7 @@
   },
   {
     "id": "pageheader",
-    "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, and actions.",
+    "intent": "Top-of-page title with optional Breadcrumb trail, subtitle, actions, page Tabs, a profile Avatar and a decorative cover.",
     "group": "component",
     "path": "contracts/pageheader.json",
     "status": "stable",
@@ -552,7 +632,7 @@
   },
   {
     "id": "pagination",
-    "intent": "Page navigation with previous, next, page numbers, and ellipsis. Not ButtonGroup. Not Tabs.",
+    "intent": "Page navigation with previous, next, page numbers, and ellipsis, plus optional first/last, a rows-per-page Select and a page or results status for table footers. Not ButtonGroup. Not Tabs.",
     "group": "component",
     "path": "contracts/pagination.json",
     "status": "stable",
@@ -567,8 +647,16 @@
     "level": "organism"
   },
   {
+    "id": "scatterchart",
+    "intent": "One dot per item, placed by two numeric measures, like accounts by monthly revenue and support tickets. Optional groups by colour and dot size by a third value.",
+    "group": "component",
+    "path": "contracts/scatterchart.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "progress",
-    "intent": "Task completion as a bar or circle from 0 to 100. One piece. Optional name label. Percent overlay, end, or in the ring hole. Tones brand, warning, danger, muted, neutral. Sizes sm, md, lg. Fill grows once on load.",
+    "intent": "Task completion as a bar or circle from 0 to 100, or an indeterminate bar when the percent is not known. One piece. Optional name label. Percent overlay or end in Geist Mono; in the ring hole or half-ring bowl in the UI font (font.sans). Bar track and fill share radius.controlSm, the same subtle corners as every kit meter. Tones brand, success, warning, danger, muted, neutral. Sizes sm, md, lg. Fill grows once on load.",
     "group": "component",
     "path": "contracts/progress.json",
     "status": "stable",
@@ -576,7 +664,7 @@
   },
   {
     "id": "progresssteps",
-    "intent": "Ordered wizard steps as numbered circles with a connecting line. Complete, current, upcoming, and optional error. Horizontal or vertical. One piece.",
+    "intent": "Ordered wizard steps as numbered circles with a connecting line and a status word under each label: Done, Current, Upcoming, Error, or Optional. Completed steps can be buttons. Horizontal switches to a compact Step n of m with a Progress bar in a narrow container. Vertical for side columns. One piece.",
     "group": "component",
     "path": "contracts/progresssteps.json",
     "status": "stable",
@@ -599,10 +687,10 @@
     "level": "organism"
   },
   {
-    "id": "appnav",
-    "intent": "Vertical sidebar navigation with title, optional grouped catalog, and active item state.",
+    "id": "docsnav",
+    "intent": "Docs and catalog sidebar, or the link list inside a site header's narrow-screen menu Drawer (no SideNav on the page): title, grouped text-only links, optional decorative icons and muted counts on group and subgroup headers only, an active page pill and optional footer links. Not product chrome, which is SideNav; AppNav is its deprecated alias.",
     "group": "component",
-    "path": "contracts/appnav.json",
+    "path": "contracts/docsnav.json",
     "status": "stable",
     "level": "organism"
   },
@@ -616,7 +704,7 @@
   },
   {
     "id": "sidenav",
-    "intent": "Product side nav: brand header, icon items, optional badges, closeable; preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item compose parts. Not AppNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
+    "intent": "Product side nav: brand header, icon items, optional badges, closeable; variant single (one column that closes to an icon rail) or rail-subnav (a fixed icon rail plus a SideNav.SubNav column with the picked parent's rows). Preset props or compose your own from SideNav.Root/Header/Brand/Toggle/Nav/Section/Item/SubNav compose parts. Not DocsNav. Not an overlay itself: on small screens put it inside kit Drawer (the app-shell example shows one way).",
     "group": "component",
     "path": "contracts/sidenav.json",
     "status": "stable",
@@ -624,7 +712,7 @@
   },
   {
     "id": "skeleton",
-    "intent": "Gray placeholder shapes in the layout of content that is still loading, like lines of text, an avatar, or an image, so the page keeps its shape until the data arrives.",
+    "intent": "Gray placeholder shapes in the layout of content that is still loading, like lines of text, an avatar, or an image, or a whole table, card, or list layout, so the page keeps its shape until the data arrives.",
     "group": "component",
     "path": "contracts/skeleton.json",
     "status": "stable",
@@ -632,7 +720,7 @@
   },
   {
     "id": "table",
-    "intent": "Simple semantic table for invoices, lists, and text rows. Search and filters belong on DataTable. One piece.",
+    "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and one row that opens in place. Search and filters belong on DataTable. One piece.",
     "group": "component",
     "path": "contracts/table.json",
     "status": "stable",
@@ -664,7 +752,7 @@
   },
   {
     "id": "accordion",
-    "intent": "One-open disclosure list for short related sections.",
+    "intent": "Disclosure list for short related sections: one open at a time, or several with type multiple.",
     "group": "component",
     "path": "contracts/accordion.json",
     "status": "stable",
@@ -696,7 +784,7 @@
   },
   {
     "id": "alertdialog",
-    "intent": "Must-choose overlay that interrupts until the user cancels or confirms.",
+    "intent": "Must-choose overlay that interrupts until the user cancels or confirms. Composes ModalCard (same header and footer as Modal), with no Close.",
     "group": "component",
     "path": "contracts/alertdialog.json",
     "status": "stable",
@@ -704,7 +792,7 @@
   },
   {
     "id": "avatar",
-    "intent": "Face or initials for a person. Not a status chip and not a button.",
+    "intent": "Face or initials for a person (circle) or an organisation (square), or a Bot icon for an AI agent (kind=\"agent\"). Not a status chip and not a button.",
     "group": "component",
     "path": "contracts/avatar.json",
     "status": "stable",
@@ -744,7 +832,7 @@
   },
   {
     "id": "approvalcard",
-    "intent": "The agent asks before it acts: risk, an exact preview of the command or diff, and keyboard-first Approve / Deny with an optional auto-deny countdown.",
+    "intent": "The agent asks before it acts: risk, what will happen in words, an exact preview of the command or diff, and Approve (⌘/Ctrl+Enter) / Deny (Escape) with an optional auto-deny countdown.",
     "group": "component",
     "path": "contracts/approvalcard.json",
     "status": "stable",
@@ -767,6 +855,14 @@
     "level": "organism"
   },
   {
+    "id": "agentcheckpoints",
+    "intent": "A run timeline of checkpoints: rewind to one and start a new attempt; the replaced attempt stays faded under it.",
+    "group": "component",
+    "path": "contracts/agentcheckpoints.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "agentplan",
     "intent": "What an agent intends to do, before or during a run. People edit, accept, run, skip, stop, or retry steps.",
     "group": "component",
@@ -776,10 +872,10 @@
   },
   {
     "id": "agentfleet",
-    "intent": "Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree while the others shrink to a compact column.",
+    "intent": "Deprecated: use AgentOverview. Its All agents list carries status, now, cost and subAgents per agent. Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree while the others shrink to a compact column.",
     "group": "component",
     "path": "contracts/agentfleet.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "organism"
   },
   {
@@ -815,6 +911,46 @@
     "level": "organism"
   },
   {
+    "id": "scheduledruns",
+    "intent": "Recurring agent runs in a kit Card: title, count and New schedule on top, then one row per run with the schedule in plain words, next run (exact time on hover or focus), last result and an on/off Switch, the row's only control. Paused rows say Paused instead of a next run.",
+    "group": "component",
+    "path": "contracts/scheduledruns.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "terminalstream",
+    "intent": "Shell commands an agent runs, one row each: prompt, command, status, duration and the exit code on failure. Output streams in below, folds after N lines, and can be stopped or copied.",
+    "group": "component",
+    "path": "contracts/terminalstream.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "knowledgesources",
+    "intent": "The files, websites and folders an agent knows, each with its index progress and status. Upload files, add a website or connect a folder from one Add source menu, retry a failed source, remove one.",
+    "group": "component",
+    "path": "contracts/knowledgesources.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "fileexplorer",
+    "intent": "A project file tree where every file the agent touched carries M, A or D (modified, added, deleted) in a fixed right column, with a filter box and an Only changed toggle, so people find the agent's work without opening every folder.",
+    "group": "component",
+    "path": "contracts/fileexplorer.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "toolconnections",
+    "intent": "An agent's tools in one flat settings list, one row per tool: a logo slot, the name with a status dot, a muted detail line and an Off / Ask / Allow switch. A broken connection shows its error in danger text and Reconnect in place of the switch; a connection with several tools gets a quiet label above its rows.",
+    "group": "component",
+    "path": "contracts/toolconnections.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "agentmonitor",
     "intent": "One agent at work: a live clock and running cost lead; finished steps sit in a time strip you can open. Waiting shows the exact action as an ApprovalCard.",
     "group": "component",
@@ -832,10 +968,10 @@
   },
   {
     "id": "agentlanes",
-    "intent": "Where every agent is right now: one lane per agent over a time window, blocks growing into now, handoffs drawn between lanes, and decisions on the block.",
+    "intent": "Deprecated: use AgentOverview with view=\"timeline\", which renders these lanes on wide screens. Where every agent is right now: one lane per agent over a time window, blocks growing into now, handoffs drawn between lanes, and decisions on the block.",
     "group": "component",
     "path": "contracts/agentlanes.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "organism"
   },
   {
@@ -848,7 +984,7 @@
   },
   {
     "id": "guardraillog",
-    "intent": "Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged, what the agent tried, newest first. A row opens a Drawer with the exact attempt, the rule and its owner, and a confirmed override request.",
+    "intent": "Every time a policy rule stepped in on an agent by itself: blocked, rewritten or flagged, what the agent tried, newest first. A row opens in place with what the agent tried (a − / + diff for rewritten hits), the rule and its owner, and an override request in the same item, confirmed first.",
     "group": "component",
     "path": "contracts/guardraillog.json",
     "status": "stable",
@@ -896,15 +1032,31 @@
   },
   {
     "id": "contextwindow",
-    "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit and Trim oldest. Compact form for a header.",
+    "intent": "How full the prompt context is and what uses the space, by segment, with a warning near the limit, Trim oldest and compaction with Undo. Compact form for a header.",
     "group": "component",
     "path": "contracts/contextwindow.json",
     "status": "stable",
     "level": "organism"
   },
   {
+    "id": "runcost",
+    "intent": "What one agent run has spent against its cap, live: a credit bar with a tick where the run pauses, and Raise cap near it.",
+    "group": "component",
+    "path": "contracts/runcost.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "parallelattempts",
+    "intent": "The same task run by several models or approaches, one row each: watch them race, use the best one, and the others fade and fold in place into one line you can open to pick again.",
+    "group": "component",
+    "path": "contracts/parallelattempts.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "citedanswer",
-    "intent": "An assistant reply with inline citation marks and a source list. Marks are real links; a missing source shows as a broken cite.",
+    "intent": "An assistant reply with inline citation marks that preview their passage in a hover card, and sources folded into one pill with site icons. A missing source shows as a broken cite.",
     "group": "component",
     "path": "contracts/citedanswer.json",
     "status": "stable",
@@ -920,7 +1072,7 @@
   },
   {
     "id": "inlinediff",
-    "intent": "Proposed text or code edits you accept or reject in place: unified, split or inline phrase diff, always with + / − marks, then one line.",
+    "intent": "Proposed text or code edits you accept or reject in place: unified, split or inline phrase diff, always with + / − marks and counts (\"+2 −2\", read as \"2 added, 2 removed\"), then one line.",
     "group": "component",
     "path": "contracts/inlinediff.json",
     "status": "stable",
@@ -943,8 +1095,24 @@
     "level": "organism"
   },
   {
+    "id": "runlanes",
+    "intent": "One multi-agent run as swimlanes: one lane per agent or person, task cards in step columns (done, running, failed, waiting, planned), elbow connectors for every handoff (plain lines with an arrowhead, no end dot), an approval gate, start and end marks, and a kit Popover per card with badges, duration, agent, description and From / To. The board sits in its own frame (muted surface, faint border, surface radius, space-3 padding), so don't wrap it in a Card. Scrolls sideways when the run is wider than the space, with the lane column pinned on the start side; a faint end border shows on that column once the board has left the start (inline-start, so RTL pins on the right).",
+    "group": "component",
+    "path": "contracts/runlanes.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
+    "id": "documentpreview",
+    "intent": "One page of a document with the values an agent read from it highlighted: a toolbar (file name, page of pages, zoom, download) over a scrollable page, and a button per highlighted value. The active highlight, linked to the field being edited beside it, gets a focus ring and aria-pressed. Not a PDF engine: pass an image of the page or draw the page yourself.",
+    "group": "component",
+    "path": "contracts/documentpreview.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "usagemeter",
-    "intent": "Plan usage or AI credits against a limit: total, usage by category, a daily line with the cap, and a warning near the limit. Composes kit Meter, UsageList, LineChart and Alert.",
+    "intent": "Plan usage or AI credits against a limit: total, usage by category, daily bars toned against the cap, and a warning near the limit. Composes kit Meter, UsageList, BarChart and Alert.",
     "group": "component",
     "path": "contracts/usagemeter.json",
     "status": "stable",
@@ -952,7 +1120,7 @@
   },
   {
     "id": "setupguide",
-    "intent": "A first-run checklist with overall progress, each task's status in words (Done, Skipped) and one action per task. Built on kit Progress, Badge, Button and Empty. Not a wizard stepper and not a bare Progress bar.",
+    "intent": "A first-run checklist with overall progress, each task's status as an icon and a word (Done, Current, To do, Blocked, Skipped) and at most one action per task. The current task's action, or its suggested provider's Connect, is the one solid primary. Built on kit Progress, Badge, Button and Empty, with IntegrationPicker's compact tile. Not a wizard stepper and not a bare Progress bar.",
     "group": "component",
     "path": "contracts/setupguide.json",
     "status": "stable",
@@ -960,7 +1128,7 @@
   },
   {
     "id": "notificationstack",
-    "intent": "The durable in-app inbox of product notifications: a bell with the unread count opens a kit Popover with the list, Mark all read and View all. Toasts stay for instant feedback; agent approvals live in AgentInbox.",
+    "intent": "The durable in-app inbox of product notifications: an sm bell with the unread count opens a 24rem kit Popover (a full-height Drawer below --grid-breakpoint-sm) with the list, Mark all read and View all. Toasts stay for instant feedback; agent approvals live in AgentInbox.",
     "group": "component",
     "path": "contracts/notificationstack.json",
     "status": "stable",
@@ -968,7 +1136,7 @@
   },
   {
     "id": "changesummary",
-    "intent": "A compact \"what moved\" card for a period: each metric shows before → after and a delta. Good and bad are set per metric (churn down is good), and direction and sentiment are always spelled out.",
+    "intent": "A compact \"what moved\" card for a period: each metric shows before → after and a delta. Good and bad are set per metric (churn down is good), and direction and sentiment are always spelled out. An optional summary sentence leads, rows can be grouped into Better and Worse, and each row can carry a one-line why.",
     "group": "component",
     "path": "contracts/changesummary.json",
     "status": "stable",
@@ -976,7 +1144,7 @@
   },
   {
     "id": "experimentcard",
-    "intent": "A compact A/B or A/B/n experiment: status in words, the traffic split and metric per variant, a confidence note and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
+    "intent": "A compact A/B or A/B/n experiment drawn as a race: each variant is a row with its letter, value, lift against the control (\"+12.2% vs control · 50%\") and a bar sized against the best value, then a confidence bar and one decision (Ship winner, Stop, Extend, Start). Ship and Stop confirm with a kit AlertDialog.",
     "group": "component",
     "path": "contracts/experimentcard.json",
     "status": "stable",
@@ -984,7 +1152,7 @@
   },
   {
     "id": "commentthread",
-    "intent": "One conversation on a document, invoice or task: comments, one level of replies, in-place edit and delete for your own comments, and a composer. Not the assistant Chat. Built on kit Avatar, Textarea, Button and AlertDialog.",
+    "intent": "One conversation on a document, invoice or task: comments, one level of replies, @mentions shown as names at label weight, in-place edit and delete for your own comments (in a More menu), and a composer. Not the assistant Chat. Replies hang from the comment on one thread line. Built on kit Avatar, Textarea, Button, IconButton, Tooltip, DropdownMenu, Kbd and AlertDialog.",
     "group": "component",
     "path": "contracts/commentthread.json",
     "status": "stable",
@@ -992,7 +1160,7 @@
   },
   {
     "id": "commentspanel",
-    "intent": "A side panel hosting the comment threads for a page: an Open / Resolved / All filter, thread previews, and the selected thread (pass a kit CommentThread as children) with Resolve. Built on kit Drawer and SegmentedControl; inline renders it in place.",
+    "intent": "A side panel hosting the comment threads for a page: an Open / Resolved / All filter, thread previews, and the selected thread (pass a kit CommentThread as children) with Resolve. Built on kit Drawer and SegmentedControl; inline renders it in place, and inline=\"auto\" docks it beside the page from --grid-breakpoint-lg.",
     "group": "component",
     "path": "contracts/commentspanel.json",
     "status": "stable",
@@ -1000,7 +1168,7 @@
   },
   {
     "id": "integrationpicker",
-    "intent": "A filterable catalogue of integrations: search, a category filter and one tile per provider with one action (Connect, Manage, or a disabled Connect with a Coming soon badge). Built on kit Input, SegmentedControl, Button, Badge and Empty.",
+    "intent": "A filterable catalogue of integrations: search, a category filter with an optional Connected segment, and one tile per provider that ends in a status word (Not connected, Connected, Needs attention, Paused, Connecting…, Coming soon) and at most one action (Connect, Manage, or a sync Switch), with an optional overflow menu in the tile head. connectFlow \"detail\" opens a Drawer with what it can access and Connect or Disconnect. Opt-in: flush (no card of its own), headerLayout \"inline\" (title, search and categories on one row), narrowLayout \"list\" (under 40rem of picker width, one divided list, a category Select and narrowLimit rows before Show n more) and item.logo (the app's own mark on the tile). Built on kit Input, SegmentedControl, Select, Button, Switch, DropdownMenu, Badge, Drawer and Empty.",
     "group": "component",
     "path": "contracts/integrationpicker.json",
     "status": "stable",
@@ -1008,7 +1176,7 @@
   },
   {
     "id": "pricingplans",
-    "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, features and one CTA. Recommended and current are words; the recommended plan's CTA is the one solid primary. Built on kit SegmentedControl, Badge, Button and NumberTransition.",
+    "intent": "An in-product plan comparison for upgrades, not a marketing page: a Monthly / Yearly switch, one card per plan with price, limits, features and one CTA. Stacked (one card per plan) or wide (one plan per row, features in two columns). Only the recommended plan is highlighted; the recommended label and Current plan are words. Plans can list limits with values in one right column, the apps they connect to as logos, and what they do not include; long feature lists fold behind an 'All N features' Button. Below 30rem the cards become a kit TileGroup with one button. Built on kit SegmentedControl, Badge, Button, NumberTransition and TileGroup.",
     "group": "component",
     "path": "contracts/pricingplans.json",
     "status": "stable",
@@ -1023,6 +1191,14 @@
     "level": "organism"
   },
   {
+    "id": "billingschedule",
+    "intent": "A customer's billing schedule in a kit Card, one closed view: full (all charges in one Table), nextOnly (the next charge and its card), failed (the open failed payment) or summary (the first few charges, View all). Each view has its own empty, loading and error.",
+    "group": "component",
+    "path": "contracts/billingschedule.json",
+    "status": "stable",
+    "level": "organism"
+  },
+  {
     "id": "taskboard",
     "intent": "A Kanban board of columns and task cards, not a full project product. Counts are text. Cards move by drag or by keyboard: Space picks a card up, arrows move it, Space drops and Escape cancels. Built on kit Badge, Avatar, Button and Empty.",
     "group": "component",
@@ -1032,7 +1208,7 @@
   },
   {
     "id": "taskbrief",
-    "intent": "The brief a person hands an agent before it plans: a goal, one-line \"done when\" checks, optional spend, time and step limits, allowed tools, model and check-in level. Start, then one line.",
+    "intent": "The brief a person hands an agent before it plans: a goal and one-line \"done when\" checks up top; spend, time and step limits, allowed tools, model and check-in level folded into one Collapsible that reads the limits back. Start, then one line.",
     "group": "component",
     "path": "contracts/taskbrief.json",
     "status": "stable",
@@ -1081,13 +1257,46 @@
   {
     "id": "agentoverview",
     "kind": "block",
-    "intent": "Block: the home screen for a group of agents. What happened since you last looked (done, needs you, failed, an activity bar), every agent on one time axis, and an inbox of what waits on you, under one filter.",
+    "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard with a caution edge and the Needs you mark inside, the rest counted), a Triage card (failed agents first, each with its reason, Review and an optional labelled Retry, then one quiet line for the rest and every agent one click away under one filter) and a Since rail of the latest events after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
     "group": "component",
     "path": "contracts/agentoverview.json",
     "status": "stable",
     "level": "block",
     "category": "Agents",
-    "summary": "See what your agents did since you last looked, what is running, and what needs you."
+    "summary": "The agent home: what needs you, what failed and its next step, and what happened since you last looked."
+  },
+  {
+    "id": "agentaccess",
+    "kind": "block",
+    "intent": "Block: what one agent may reach and do, as a plain ledger. A head with the agent (Avatar, name, success Badge), one plain sentence as the h2, a meta line, a ghost danger Revoke all access and an outline Add connection; a Systems and data Card with a search Input and one row per system (initials tile, name with a status dot, mono account, scope, plain words) that opens in place to a Read / Draft / Act SegmentedControl, its rules as a sentence of sm CurrencyInput and Select fields with a primary changed dot, a sm Meter and a ghost danger Revoke; a This week Card and an Access history ListView on the right; and a bordered save Card at the foot while there are unsaved changes, with Save changes as the one solid primary.",
+    "group": "component",
+    "path": "contracts/agentaccess.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "What one agent can reach and do in each system, in plain words, with its limits editable in place."
+  },
+  {
+    "id": "agentspend",
+    "kind": "block",
+    "intent": "Block: what running agents cost this period against its budget. A header with the range SegmentedControl; a page warning Alert while the forecast passes the budget, with Adjust budget (the view's one solid primary) and Open <day> spike; a Scoreboard of Spent so far (meter), Forecast (Over budget Badge, Worse delta), Left to spend and Daily average (sparkline); a Card with the running total as a LineChart: Spent stops at today, a dashed Forecast runs on from it and turns danger past the budget referenceLine, the over-budget days shaded with xBand, spikes pinned with annotations and both ends tagged; then Where it went (BarList with scale total and goodWhen lower, Agent / Project / Model SegmentedControl) beside Spikes worth a look (flush ListView with a status Badge, amount and usual, Mark expected on open rows, and a footer line).",
+    "group": "component",
+    "path": "contracts/agentspend.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "What running agents cost this period against the budget: forecast, where it went and the spikes worth a look."
+  },
+  {
+    "id": "agentsetup",
+    "kind": "block",
+    "intent": "Block: set up one new agent and turn it on only after a dry run. What it does as one sentence with sm kit fields (Select, TimePicker, TagInput, CurrencyInput, NumberInput), the limits as a second sentence, a closed More settings Collapsible with a mono summary and a flush AutonomyDial; what it would have done last month (Tabs by kind, a Select below 40rem), grouped by day, a row opening in place to the email it would send; and a SetupGuide whose Turn on agent is the one solid primary.",
+    "group": "component",
+    "path": "contracts/agentsetup.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "Set up a new agent in plain words and see what it would have done last month before you turn it on."
   },
   {
     "id": "logostrip",
@@ -1103,51 +1312,29 @@
   {
     "id": "plans",
     "kind": "block",
-    "intent": "Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
+    "intent": "Deprecated: use PricingPlans, with your own heading and an Accordion for questions if you need them. Plans will be removed in the next minor release. Block: a whole pricing section. A heading and lead, PricingPlans (its Monthly / Yearly switch drives every price) and an FAQ Accordion. The recommended plan's CTA is the one solid primary.",
     "group": "component",
     "path": "contracts/plans.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "block",
     "category": "Pricing",
     "summary": "A pricing section: plans with a monthly / yearly switch and the questions people ask before they buy."
   },
   {
-    "id": "livesession",
-    "kind": "block",
-    "intent": "Block: a live session with running agents. The conversation (Chat) beside who is working (RunningNow), the oldest open approval (ApprovalCard) and steering for one agent (AgentSteering).",
-    "group": "component",
-    "path": "contracts/livesession.json",
-    "status": "stable",
-    "level": "block",
-    "category": "Agents",
-    "summary": "Work alongside agents while they run: talk, see who is working, steer one, and approve what they ask."
-  },
-  {
     "id": "rundetail",
     "kind": "block",
-    "intent": "Block: one agent run in detail. AgentMonitor (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom) and AgentTrail (the step log). One selected step drives all four.",
+    "intent": "Block: one agent run in detail. By default (calls=\"inline\") the run reads as a log: a standalone compact ApprovalCard on top while the run waits, the AgentMonitor header row (clock, cost so far, status), then AgentTrail \"Steps\" where the selected step opens its ToolCallCard in place and a failed step whose retry passed folds into one recovered row; AgentTree (who started whom) and an Ask panel (kit Chat) sit beside it. One selected step drives the tree and trail. calls=\"selected\" keeps the full AgentMonitor (step strip, pending approval) over the selected step's ToolCallCard; calls=\"all\" is the one-row bar with every started step's ToolCallCard. trace renders TraceWaterfall compact.",
     "group": "component",
     "path": "contracts/rundetail.json",
     "status": "stable",
     "level": "block",
     "category": "Agents",
-    "summary": "One agent run on one screen: clock and cost, every step, who started whom, and the selected step's tool call."
-  },
-  {
-    "id": "appdirectory",
-    "kind": "block",
-    "intent": "Block: an app directory. A Connected filter chip over the IntegrationPicker catalogue (search, categories, one tile per app); a tile's Connect or Manage opens a Drawer with the app's detail, what it can access, and Connect or Disconnect.",
-    "group": "component",
-    "path": "contracts/appdirectory.json",
-    "status": "stable",
-    "level": "block",
-    "category": "Integrations",
-    "summary": "Browse, search and connect the apps your workspace works with."
+    "summary": "One agent run on one screen: the decision on top, clock and cost, every step with its tool call in place, who started whom, and Ask."
   },
   {
     "id": "workboard",
     "kind": "block",
-    "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread.",
+    "intent": "Block: a task board with detail. TaskBoard columns (drag or keyboard moves); a card opens a Drawer with the task, Status and Assignee Fields (Select, Avatar) and its CommentThread. Tasks an agent works are live cards: a status line, its step with a Progress bar, a failure with Retry, an ApprovalCard callout while it waits on you, a handoff, or its result.",
     "group": "component",
     "path": "contracts/workboard.json",
     "status": "stable",
@@ -1158,7 +1345,7 @@
   {
     "id": "kpiboard",
     "kind": "block",
-    "intent": "Block: the top of a dashboard. A Scoreboard of three to six KPIs that is also the picker, a LineChart of the picked KPI, a DataTable of the top rows behind it, and one range control (SegmentedControl) that changes all of them.",
+    "intent": "Block: the top of a dashboard. A selectable Scoreboard of three to six KPIs that is also the only picker, a LineChart of the picked KPI (led by its finding, against a dashed prior period, when given), a DataTable of the top rows behind it with an optional breakdown BarList beside it, and one range control (SegmentedControl) that changes all of them. It composes; it does not re-pick.",
     "group": "component",
     "path": "contracts/kpiboard.json",
     "status": "stable",
@@ -1169,7 +1356,7 @@
   {
     "id": "usagebilling",
     "kind": "block",
-    "intent": "Block: plan usage and what it costs. The main allowance (UsageMeter) beside the plan card with Upgrade as the one solid primary and Manage payment, then the other limits (UsageList) beside recent invoices (ListView, a Download action per row).",
+    "intent": "Block: what the account will pay and why, bill first. The next invoice as an estimate (total, a breakdown with a kit Progress bar per line, the forecast) beside the main allowance (a Card with a kit Meter, the categories in one line and daily bars in a kit BarChart with the pace as a dashed reference line), then the other limits (UsageList) beside the invoices (kit Table with a status Badge and a Download icon per row), then the plan as a slim strip with Manage payment and Upgrade. Upgrade is the solid primary only once the allowance reaches its warnAt.",
     "group": "component",
     "path": "contracts/usagebilling.json",
     "status": "stable",
@@ -1178,9 +1365,20 @@
     "summary": "The main allowance, other limits, recent invoices and the plan with Upgrade."
   },
   {
+    "id": "invoiceadjustment",
+    "kind": "block",
+    "intent": "Block: one issued invoice marked up in place with the agent's proposed credit note. A header asks the decision as a question with a warning Needs you Badge and says who marked up which invoice, how many lines changed and when. The invoice (InvoiceDocument) shows removed lines struck through on a danger-subtle row, added lines on a success-subtle row and the totals before → after. Beside it, why the agent proposes it (a Card with the reason and numbered evidence in a flush ListView, an open icon per row) and what issuing it changes (a Card with a description list, before → value where it moves, a note on how long it can be voided) with Reject, Edit and Issue credit note, the one solid primary.",
+    "group": "component",
+    "path": "contracts/invoiceadjustment.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Billing",
+    "summary": "Approve an agent's credit note: the invoice marked up in place, why, and what issuing it changes."
+  },
+  {
     "id": "activityfeed",
     "kind": "block",
-    "intent": "Block: what happened across a workspace. Events from people and agents, newest first and grouped by day (Today, Yesterday, then dates), each with an Avatar, a verb line, its object, a time and Badges; Type and Person filters; Open and Reply on each event; Load more at the end.",
+    "intent": "Block: what happened across a workspace. Events from people and agents, newest first and grouped by day (Today, Yesterday, then dates), each with an Avatar, a verb line, its object, a time and Badges; Type and Person filters; Open and Reply on each event; Load more at the end. A history variant shows one record's events (an invoice, say) on the shared rail with a time column and a status word. An agent variant shows an agent's steps on the same rail with Avatar markers: a sentence, a meta line and a reason per step, Undo with its deadline, Undone and Final steps, and no built-in filters (the page puts a FilterBar above it).",
     "group": "component",
     "path": "contracts/activityfeed.json",
     "status": "stable",
@@ -1202,7 +1400,7 @@
   {
     "id": "changereview",
     "kind": "block",
-    "intent": "Block: review an agent's change set. ChangeSummary on top; the changed files (ListView with +/− counts and a reviewed state) beside the selected file's InlineDiff, a Reviewed checkbox, Accept / Reject file and the file's comments (CommentThread, on the file or one changed line). Accept all is the one solid primary.",
+    "intent": "Block: review an agent's change set. The title with a Progress of files done (\"2 of 5 reviewed\", \"1 accepted · 3 to go\"), then ChangeSummary (compact); the changed files (a flush ListView in a Card, grouped To review and Done, with +/− counts) beside the selected file's InlineDiff, then its decision row (Reviewed checkbox with its R key, Reject / Accept file) and the file's comments (CommentThread, on the file or one changed line, with the Comment on Select inside it). Accept all, under everything beside the keys line, is the one solid primary.",
     "group": "component",
     "path": "contracts/changereview.json",
     "status": "stable",
@@ -1211,9 +1409,31 @@
     "summary": "Review what an agent changed: file by file, with the diff, comments, and accept or reject."
   },
   {
+    "id": "anomalydetail",
+    "kind": "block",
+    "intent": "Block: one flagged metric anomaly, read as a case file before acting. A header with the anomaly in words, its status (and severity) Badges, the lead and one plain caution deadline; then a Card \"What happened\" with a LineChart (numbered key moments, the gap shaded) and up to four plain impact Scorecards; under it a Card \"What <agent> considered\" holding the likely cause as a warning InsightCard (confidence in words, the evidence it rests on by number, Review fix / Not the cause) above the causes ruled out or not checked yet (ListView with a verdict Badge and Check now); beside them the evidence, oldest first and numbered (ActivityFeed history). Review fix (outline neutral) and Not the cause (ghost neutral) are md Buttons in the cause footer; the page keeps its own one primary. Review fix hands off to PlanReview or ApprovalCard.",
+    "group": "component",
+    "path": "contracts/anomalydetail.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Agents",
+    "summary": "A flagged metric anomaly: what happened, likely cause and evidence."
+  },
+  {
+    "id": "askdata",
+    "kind": "block",
+    "intent": "Block: one question about business data, answered in a Chat thread. The user's question, the collapsed steps row, a lead sentence, and an answer Card inside the assistant message (Chat card part): eyebrow, title and time; the figure with its note; a BarList of the reasons with a check row that they add up to the total; How this was worked out (a sentence with inline code, the filters as Tags and the query in a CodeSnippet with Copy); the source; and Ask a follow-up with up to two footer actions, one of them the view's solid primary. Chat Send is soft, and Chat runs with a brand header strip, the agent mark beside the answer and a centered 47.5rem reading column. Below 30rem of card width the footer stacks full width.",
+    "group": "component",
+    "path": "contracts/askdata.json",
+    "status": "stable",
+    "level": "block",
+    "category": "Analytics",
+    "summary": "Ask a question about business data and get one checked answer: the figure, the reasons, and how it was worked out."
+  },
+  {
     "id": "evalsuite",
     "kind": "block",
-    "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A Scoreboard of pass rate, average cost, p50 latency and regressions; a SegmentedControl (Regressions / Improvements / All) and FilterBar (tag, dataset) over a DataTable of cases; a case opens a Drawer with the input, both outputs as a split InlineDiff and the grader's note. Promote candidate is the one solid primary, disabled with a reason while regressions are unreviewed.",
+    "intent": "Block: offline regression testing of a candidate agent version against the baseline on a fixed set of cases. A header with the versions line and a Progress counting reviewed regressions (\"1 of 7 regressions reviewed\"); a Scoreboard of pass rate, average cost per case and p50 latency, each delta in words (Better / Worse via Scorecard goodWhen); a SegmentedControl with counts (Changed n / Regressions n / Improvements n / All n) and FilterBar (tag, dataset). The Regressions view groups cases by reason (what the grader said): each group shows its label, case count and summary, and one decision for its unreviewed cases (Flag n / Accept n as expected); each case row (name, baseline result, candidate Badge, score change, cost change, review Badge) opens in place under its row with the grader's note, both replies side by side with the changed phrase emphasised, where the case comes from, and Flag case / Accept as new expected. The Changed view groups the regressions and then the improvements by reason, a small Got worse or Got better line above each group title, and ends with one quiet row (\"44 cases gave the same result with A and B\") whose Show all switches to All. Improvements and All keep a DataTable of cases; an opened case shows under the table. Promote candidate is the one solid primary, disabled while regressions are unreviewed, with the count left to review in the footer beside it.",
     "group": "component",
     "path": "contracts/evalsuite.json",
     "status": "stable",
@@ -1224,7 +1444,7 @@
   {
     "id": "failureclusters",
     "kind": "block",
-    "intent": "Block: failed agent runs grouped by likely cause. A FilterBar (time, agent, status) over a listbox of clusters, largest first, each with its cause, count, status Badge (New / Known / Fixed / Regressed), affected agents and the trend in words; beside it the selected cluster's first and last seen, a LineChart over time, a sample failing call in a ToolCallCard opened to its error and a Table of recent runs. Open issue is the one solid primary.",
+    "intent": "Block: failed agent runs grouped by likely cause and triaged by what needs a person. A FilterBar (time, agent, status) over one listbox in groups, each with a 32px header naming it and its run total in mono: Needs a look (Regressed first, then New, each largest first), Known, Fixed. Each row has its cause and count, the error's first line in mono, a status Badge (New / Known / Fixed / Regressed) and the trend as counts in muted text (\"4 more than the previous period\"); a regressed row says \"Fixed Thu, back this period\" (fixedAt) instead, and a known cause adds its issue key. Beside it the selected cluster reads like a ticket: an 18px h3 with its status, the cause in a sentence (sample.summary), a facts row (failed runs, agents, first and last seen), the sample failing call in a ToolCallCard opened to its error, then a LineChart over time with the previous period dashed (previousTrend), the average as a reference line and the last value marked. Mute, Mark known and Open issue close the detail, after the evidence; Open issue is the main action, outline neutral, with no solid primary in the block. Recent runs for the selected cluster are a flush Card with a Table under both columns.",
     "group": "component",
     "path": "contracts/failureclusters.json",
     "status": "stable",
@@ -1234,7 +1454,7 @@
   },
   {
     "id": "dashboard",
-    "intent": "Overview dashboard: page title, KPI strip, and chart plus task table in Sections.",
+    "intent": "A billing home for a subscription business inside the app-shell example (inset): a title with Export and one solid New invoice, and two Tabs. Overview: four selectable KPIs (MRR, Collected, Overdue, Failed payments) that pick the revenue chart's metric, the revenue LineChart with a labelled reference line and a title that states the finding, a Needs attention rail, and the oldest overdue invoices. Revenue: the period / granularity / compare controls, a dismissible one-sentence summary, MRR movements, revenue by plan, retention by signup month and top plans. Every Overview card has a labelled Ask in its footer that opens the work panel's Ask tab (kit Chat with a context chip); the panel's other tab is What changed.",
     "group": "pattern",
     "path": "contracts/patterns/dashboard.json",
     "status": "stable",
@@ -1244,7 +1464,7 @@
   },
   {
     "id": "settings-form",
-    "intent": "Settings page example: header, grouped fields, and save/cancel actions.",
+    "intent": "Settings form example: a PageHeader with a scope line over grouped fields (legend-top FieldSets in one column split by Dividers, no Card) beside a sticky On your next invoice preview that reprints what the form changes, a sticky SaveBar that names unsaved changes, an error summary Alert, and an AlertDialog before changes are lost. The demo is company billing details. header={false} drops the PageHeader so the form can be the body of a page with its own header; headerActions puts page actions such as Ask on the title row.",
     "group": "pattern",
     "path": "contracts/patterns/settings-form.json",
     "status": "stable",
@@ -1254,7 +1474,7 @@
   },
   {
     "id": "list-detail",
-    "intent": "List-detail page: in-page AppNav, table list, and detail Section.",
+    "intent": "List-detail page: a ListView of records beside the open one, with Empty when none is open; below 640 the list drills to a full-page detail.",
     "group": "pattern",
     "path": "contracts/patterns/list-detail.json",
     "status": "stable",
@@ -1264,7 +1484,7 @@
   },
   {
     "id": "empty-first-run",
-    "intent": "First-run page: PageHeader, outlined Empty, and one primary that opens a create Modal.",
+    "intent": "First run of a billing workspace inside the app-shell example (inset): PageHeader Invoices with no action, and one Card at layout-container-sm holding Empty (first-use, lg) with Create invoice (the one solid primary) and Try sample data (outline), then one setup line under a Divider: a count, what's left and Open setup (ghost) to the page with SetupGuide. Create invoice opens a Modal (md) that adds a new customer inline (Combobox allowCustomValue), with Plan (Select) and Due date (DatePicker); Create draft hands the draft to onCreate and shows a Toast. Try sample data swaps Empty for an info Alert (Sample data, Clear sample data) over the invoices Table, and Create invoice moves to PageHeader.",
     "group": "pattern",
     "path": "contracts/patterns/empty-first-run.json",
     "status": "stable",
@@ -1274,7 +1494,7 @@
   },
   {
     "id": "app-shell",
-    "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app, radius none, no gap); narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader. header is optional: without it the shell is side nav only when wide (SideNav shows its brand header) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
+    "intent": "One layout option, as a copy-in example: AppHeader over SideNav + content when wide (>= --grid-breakpoint-md, 64rem; layout-shell / layout-app), in an inset (default: the rail and page panel space-inset-md in from every edge and apart) or flat (radius none, no gap) look. The wide rail collapses to icons (labels in tooltips, remembered for the browser session); a props nav can carry a workspace switcher (or a brand with a subtitle; a rail-subnav nav shows the brand mark on the rail and the switcher only in the Drawer), a quick actions field that opens the kit command menu (⌘K), Notifications as its first row with a panel at the sidebar's edge, a Projects group and an account menu at the bottom; an optional right work panel holds Tabs. Narrow, the SideNav moves into a left Drawer opened by a Menu Button at the start of AppHeader, and the work panel opens in a right Drawer (a bottom sheet below 30rem). header is optional: without it the shell is side nav only when wide (SideNav shows its brand header and toggle) and a minimal top bar (narrowHeader) holds the Menu Button only when narrow. Top bar only, side nav only, or neither are equally fine: compose AppHeader, SideNav, and Drawer yourself.",
     "group": "pattern",
     "path": "contracts/patterns/app-shell.json",
     "status": "stable",
@@ -1284,7 +1504,7 @@
   },
   {
     "id": "sign-in",
-    "intent": "Sign-in / sign-up page example: centred Card with Field-wrapped email and password, one primary submit, optional 'or' Divider and SSO buttons. Presentational: the app passes callbacks.",
+    "intent": "Sign-in / sign-up page example: centred Card (title is the page h1) with the remembered account (Continue as …) or SSO on top, a Divider, Field-wrapped email and password, one primary action, and a one-time code step on InputOTP. Presentational: the app passes callbacks and moves the step.",
     "group": "pattern",
     "path": "contracts/patterns/sign-in.json",
     "status": "stable",
@@ -1294,17 +1514,27 @@
   },
   {
     "id": "billing-schedule",
-    "intent": "Billing schedule block for a Billing settings page: next charge, a failed-payment notice, and every charge in a kit Table with its status as a word.",
+    "intent": "Deprecated: use the kit BillingSchedule component (view full, nextOnly, failed or summary) with your own edit Drawer; the billing-schedule pattern will be removed in the next minor release. Billing schedule for one customer, built on the kit BillingSchedule component (view full, or nextOnly): the Card's header with the plan, one kit Table of upcoming and billed charges with the next charge marked in words and status as a word in a kit Badge, a failure Alert while a payment is still open, and a next-charge panel. Scheduled charges can open a kit Drawer to move the date, change the amount or skip the month.",
     "group": "pattern",
     "path": "contracts/patterns/billing-schedule.json",
-    "status": "stable",
+    "status": "deprecated",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add billing-schedule"
   },
   {
+    "id": "integrations",
+    "intent": "An integrations page, connected apps first: a PageHeader (subtitle, API keys, Request integration) over a Connected Section (count and how many need you) holding a flush Card with one drill ListView row per connected app (logo, what it does and the account it reaches, a Connected or Reconnect needed Badge, the last sync, and Reconnect on an app that needs it). Opening a row opens the Configure Drawer: Mapping, Sync rules and Activity tabs, Disconnect behind a danger AlertDialog, Cancel and Save mapping. Then Add an app: a flush kit IntegrationPicker of the apps not yet connected, its search and category filter on the heading line, three columns of tiles with Connect (a divided list with a category Select and Show more on a narrow page). Connect opens a Modal (about the app, the account it works with, what it can do as Checkboxes with the required ones locked) before handing off to the provider. Request integration (and the empty search) opens a Request Modal (provider, optional reason) that turns into a sent state naming the email the reply goes to; it fills the screen below --grid-breakpoint-md.",
+    "group": "pattern",
+    "path": "contracts/patterns/integrations.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add integrations"
+  },
+  {
     "id": "integration-settings",
-    "intent": "Settings block for one connected integration: status, sync settings in a FieldSet, granted scopes, Save, and Disconnect behind a danger AlertDialog.",
+    "intent": "Settings for one connected integration: a Section head (provider, account, Ask) over a Connection Card (status Badge, last sync with numbers, the sync error with Retry inside it) and a Sync settings Card (the form, Save), in layout-container-sm. Disconnect sits in its own Section below, behind a danger AlertDialog.",
     "group": "pattern",
     "path": "contracts/patterns/integration-settings.json",
     "status": "stable",
@@ -1313,8 +1543,48 @@
     "add": "npx agentic-ds-kit add integration-settings"
   },
   {
+    "id": "assistant-start",
+    "intent": "An assistant's start page inside the app-shell example (flat): SideNav when wide, the nav in a kit Drawer from a top bar below --grid-breakpoint-md. In main, one centred column at --grid-width-sm: kit Chat embedded in its guided empty state with a greeting, an intro, the key figures as three labelled values (figures), a heads-up Alert about a source that needs a sign-in (notice) above the labelled composer (composerLabel) with the one solid Send, and suggestions as a 2x2 grid of outline Buttons that send (suggestionLayout grid, stacked when narrow). Under it, 32 apart, a Connected apps Card (Ask in the header) with a ListView of the sources answers use, each status a Badge word in one lane and no row actions. Loading uses Chat loading and Skeleton rows; a failed reconnect turns the Alert danger and says what answers skip. After the first send the thread fills the page.",
+    "group": "pattern",
+    "path": "contracts/patterns/assistant-start.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add assistant-start"
+  },
+  {
+    "id": "run-detail",
+    "intent": "Deprecated: use the RunDetail block, which will replace the run-detail pattern in the next minor release. One agent run as a page: AppHeader, a PageHeader with a Runs breadcrumb, the run's meta line and Ask, then the kit RunDetail block with calls=\"all\" and the run trace. The monitor is a one-row bar (status, agent, headline, elapsed, cost; Pause and Stop run while running), the step trail and compact trace sit beside every started step's ToolCallCard, the failed one open with its error, attempt and Retry. Below 640 a back bar (Runs, Ask) replaces AppHeader and the page is one column.",
+    "group": "pattern",
+    "path": "contracts/patterns/run-detail.json",
+    "status": "deprecated",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add run-detail"
+  },
+  {
+    "id": "agent-activity",
+    "intent": "Deprecated: use the ActivityFeed block with variant=\"agent\", which will replace the agent-activity pattern in the next minor release. What your agents did, as a page: AppHeader, a PageHeader with an undo count and Ask, a FilterBar (Agent, Allowed by, App, Clear all) with the step count at the row end, then one Card holding the kit ActivityFeed with variant=\"agent\": day groups on the rail with Avatar markers, a sentence, meta and reason per step, Undo with its deadline, Undone and Final steps, and Load earlier days. Undo strikes the step and a kit Toast confirms it. Empty (filtered) and load-error states. Below 640 a Menu IconButton in AppHeader opens the app's nav in a Drawer, the FilterBar shows two chips and +1, and the feed folds its time and end columns into the copy.",
+    "group": "pattern",
+    "path": "contracts/patterns/agent-activity.json",
+    "status": "deprecated",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add agent-activity"
+  },
+  {
+    "id": "agent-permissions",
+    "intent": "What each agent may do on its own, as a page: AppHeader, a PageHeader with a count of waiting requests and Ask, the pending kit PermissionRequest first (Grant / Deny, then one line), a Table of actions with each level as an icon plus a word and a ghost Edit, a Card with a Switch that makes every action ask first, and an AutonomyDial for the default level of new actions. Edit opens a kit Drawer with a card RadioGroup and, for an amount, a CurrencyInput under the group. Below 640 the nav opens in a Drawer from a Menu button, the Table becomes a drill ListView, Edit opens from the bottom and the dial is left out.",
+    "group": "pattern",
+    "path": "contracts/patterns/agent-permissions.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add agent-permissions"
+  },
+  {
     "id": "settings",
-    "intent": "Settings pages in the Stage look: Profile, Billing, Team, Notifications and Security, each under a Settings › section breadcrumb on the inset panel of a layout-shell--inset app shell whose SideNav lists the sections; with Billing overdue / loading / error, Team empty and invite Drawer, and Security 2FA off.",
+    "intent": "Settings shell example for one workspace (Northwind Studio). Wide: a settings SideNav on the canvas (Back to app, then Workspace: General, Billing, Team, Integrations, Security; You: Profile, Notifications, Sign-in) and the section on the inset panel, named by its PageHeader with a scope line that says who a change reaches. Below --grid-breakpoint-md: an index page of two kit LinkLists with a description per row, and Back to Settings on each section. General, Profile and Notifications end in one SaveBar; Security's sign-in rules (SSO, Require SSO, two-step for members) end in their own save row, then your sessions and a Danger zone with Delete workspace; Billing (plan, payment method, AI credits UsageMeter, invoices Table, billing schedule) and Team (seats Meter, role filter, members Table) act per card; Integrations lists connected apps in one kit ListView, each with its own logo (integrationLogos), Stripe's sync settings open in place under its row with their own save row, Slack needing a reconnect, then Add an app; Sign-in holds your password and two-factor. Billing overdue / loading / error, Team empty and invite Drawer, Sign-in 2FA off.",
     "group": "pattern",
     "path": "contracts/patterns/settings.json",
     "status": "stable",
@@ -1323,13 +1593,196 @@
     "add": "npx agentic-ds-kit add settings"
   },
   {
+    "id": "team-members",
+    "intent": "Team page example for one workspace (Northwind Studio, example), inside the settings pattern's shell with Team marked current. A PageHeader (Team, a scope line that says who can change it, Ask and Invite people), then seats left with no card: the count and the extra seat price, a kit Meter of seats used with a text legend (members, pending invites, free) and Add seats. Then one flush Card: search and By role / A–Z, and everyone in a kit ListView grouped by role (Owner, Admins, Billing, Members), each group header saying how many people and invites it holds and what the role can do. Invites sit in their role with a Mail icon, who sent them and when they run out. Status is a Badge (Active, Invited, Inactive, Expired). Row menus: Copy email, Change role, Remove (an AlertDialog) for members; Resend, Copy link, Revoke for invites. Show n more names the hidden people. Wide: rows and whole groups select for Move to role and Remove in the toolbar. Below --grid-breakpoint-md: Back to Settings, Invite people under the seats beside Add seats, a full-width search, By role / A–Z with the count, and rows without checkboxes. Just you: an outlined first-use Empty with Copy invite link and Invite people, then the three roles at a glance as Cards. Invite people opens a right Drawer; loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/team-members.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add team-members"
+  },
+  {
+    "id": "account-security",
+    "intent": "Account and Security pages for one workspace (Northwind Studio, example), inside the settings pattern's shell. Account (Profile marked current, personal): a PageHeader (Account, a scope line, Ask), a Profile FieldSet (Avatar and Change photo, Name with Edited, Email with a hint), a checkup line (3 of 4 protections on, the next step, the count and a kit Meter), then Password and Two-factor sign-in in one kit ListView in a flush Card. Rows open in place (item detail): Password with current and new password Fields; Two-factor with a Method RadioGroup, recovery codes (how many are left, Download, Make new codes, the codes in two mono columns) and Turn off two-factor, which goes through a danger AlertDialog that lists what stops working. Then Your sessions (Sign out other sessions and a ListView of devices with This device, Unused n days and Sign out) and a SaveBar that saves the profile only. Security (workspace): who has two-step (a checkup line and a ListView with Remind), sign-in rules in a FieldSet (the SSO connection, Require SSO and Two-step as Switches, their own save row) and a Danger zone with Delete workspace (type the name to confirm). Below --grid-breakpoint-md: Back to Settings, stacked fields and full-width buttons. Loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/account-security.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add account-security"
+  },
+  {
+    "id": "notification-settings",
+    "intent": "Notifications page for one person (Northwind Studio, example), inside the settings pattern's shell with Notifications marked current. A PageHeader (Notifications, a personal scope line, Ask), a warning Alert when Slack is paused (what happened, that choices are kept, Reconnect), then two Sections of kinds: Needs you (sent right away, never bundled) and Updates (wait for the email digest). Each is a kit Table with a Kind column (icon, the kind and a real example) and In app, Email and Slack lanes of kit Switches; while Slack is paused every Slack Switch is disabled and keeps its value. Then the Email digest (a Select with when the next one goes and how big it is) and Quiet hours (a Switch, From and To TimePickers in 24-hour time, Days with the time zone, and a Checkbox to let Needs you through). One SaveBar saves it all and names what changed. Below --grid-breakpoint-md: Back to Settings, the Table stays a four-column grid with compact channel lanes (no stack, no sideways scroll), From and To side by side, and a stacked SaveBar. Loading shows Skeletons.",
+    "group": "pattern",
+    "path": "contracts/patterns/notification-settings.json",
+    "status": "stable",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add notification-settings"
+  },
+  {
     "id": "onboarding",
-    "intent": "Guided setup after sign-in: Welcome, Workspace (validation error, submitting), Connect or choose with the SetupGuide, Done. Not sign-in and not empty-first-run.",
+    "intent": "Guided account setup after sign-in: Business, Plan (TileGroup), Billing, then Review and Confirm. Not sign-in and not empty-first-run.",
     "group": "pattern",
     "path": "contracts/patterns/onboarding.json",
     "status": "stable",
     "level": "template",
     "delivery": "copy-in",
     "add": "npx agentic-ds-kit add onboarding"
+  },
+  {
+    "id": "insight-stack",
+    "intent": "Deprecated: stack kit InsightCards in an ordered list; the insight-stack pattern will be removed in the next minor release. A ranked AI summary in one card: an icon, eyebrow and time with an X, a title and source, then the findings as an ordered list. Each finding has a rank Count, a title with its change (kit Delta, or a tone-coloured amount), a one-line detail and a Why? toggle that opens a confidence Meter and the evidence. Loading shows Skeleton rows; no findings is a compact all-clear card. Footer: See all and Ask in Chat, outline sm.",
+    "group": "pattern",
+    "path": "contracts/patterns/insight-stack.json",
+    "status": "deprecated",
+    "level": "template",
+    "delivery": "copy-in",
+    "add": "npx agentic-ds-kit add insight-stack"
+  },
+  {
+    "id": "agent-chat-workspace",
+    "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent and what waits, like \"Collections agent · Plan waiting for your OK\", Copy chat link as an outline Button and one ⋯ kit DropdownMenu with All agents). Below it a layout-workspace--start-rail of three framed panels: the chat list (--layout-auto-min: Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's neutral Avatar, the chat, the last activity beside it, the last line, and an Approval or n new Badge), the thread (Chat embedded with a removable context chip naming the customer and its overdue invoices, and the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, the footer note saying what the approval step does; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the case file (--layout-rail: a square Avatar and the customer, then Tabs Case and Run log. Case: the overdue balance as a plain Scorecard, a Card with the payment story and a 12-month payment strip, the three oldest overdue invoices in a Table with a days-late Badge and the rest in its footer row, All N to the invoices destination, then the fact rows as a ListView. Run log: an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer from Chats; below --grid-breakpoint-md Chats is an icon-only IconButton, the case file opens in a right Drawer from Case file, Copy chat link joins the ⋯ menu, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/agent-chat-workspace.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer beside it."
+  },
+  {
+    "id": "agents-list",
+    "intent": "Screen: a full Agents list page you import once. An app SideNav (Agents active; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (8 agents · 6 active · 1 needs attention), Templates and New agent (both open a Start a new agent Modal of starters; a pick opens a New agent setup Drawer on a Draft), a warning Alert when an agent is failing, then the filters (an All / Active / Paused / Needs attention SegmentedControl with counts, a search Input (the / key focuses it), an owner Select) and a Table of agents: the name with its icon and one-line job, a status Badge (Active, Paused, Needs attention, Draft), the owner, the last run with its result, success over 7 days, cost this month, an on/off Switch and a row menu (Open, View runs, Edit permissions, Pause or Resume, Duplicate, Delete). A row opens a detail Drawer: summary, stats, recent runs (to Run / Handoffs), a pending plan (to Plan review), the permissions summary (to Agent permissions) and the owner. Pass the agents and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/agents-list.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Every agent in the workspace on one page: status, owner, last run, success and cost, an on/off switch and a row menu, with a detail drawer that links to runs, plans and permissions."
+  },
+  {
+    "id": "audit-log",
+    "intent": "Screen: a full audit log you import once. The shared app nav (Audit log under Settings; in a Drawer below --grid-breakpoint-md), a PageHeader (Audit log, Every action by people and agents in the workspace · the number of loaded events) with a DateRangePicker and Export CSV, then the filters (an All / People / Agents / System SegmentedControl with counts, a search Input, and Actor, Action type and Resource Selects) and the events by day: a Table with a header row per day (the day and its count) and the first column frozen: Time (sortable; the clock label, with the exact time as the title of a time element), Actor (a person's Avatar, an agent's icon with on behalf of a person, or System), Action (a Badge with icon and word: Created, Updated, Approved, Denied, Ran and Signed in in the neutral tone; Deleted and Sign-in failed in danger, Permission changed in warning), Resource (a link to Customer detail, Agents, Plan review or Settings; — when there is none), Details, IP / source and a row menu (View details, Copy event ID, Filter by the actor). A failed sign-in row is tinted danger. The Time button opens the event in place under its row: what changed as Field / Before / After, the request, the linked run (Run / Handoffs), Copy event ID and Open resource. Load more at the end. A kit Toast says what changed. Pass the events and callbacks; loading, empty and filtered empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/audit-log.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Settings",
+    "summary": "Every action by people and agents: who did what, to which record, and when."
+  },
+  {
+    "id": "billing-ops-command-center",
+    "intent": "Screen: a billing operations home you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md), a PageHeader Billing operations with the range as subtitle, a Today / 7d / 30d SegmentedControl (full width under the title below --grid-breakpoint-sm) and the one solid primary: Retry failed runs (n) while any run failed, New invoice otherwise. A danger Alert with View run when a payment run failed. Four equal Scorecards in one Scoreboard (Overdue, Billed, Collected, Failed payments), each with a tinted icon, the delta as a badge and a trend-toned area sparkline with its last point marked; two by two without hints on a phone. Then one queue (a flush Card \"n items need a person\" with the money at risk and how many have an agent fix ready): an All / Agent ready SegmentedControl as the Card's first row, and a drill ListView grouped Failed runs, Disputes and Overdue accounts with mono group totals (an icon, the reason, the amount, a severity Badge Critical, High or Medium and a meta line). Each pending agent proposal sits under its row (approvals[].attentionId): a failed run's opens in place as an ApprovalCard (Needs you, the agent and time, the exact command, outline Approve so the header keeps the one solid primary); the others are one-line strips (agent initials, the ask, the time, a risk Badge and Review, which opens the ApprovalCard in the Drawer). Beside the queue, a rail with the Billed against Collected LineChart (its finding, a caution band on the gap and a source line with Billed, Collected and Gap) and Agent activity (ActivityFeed variant agent in a Card, with a since line). A row opens a right Drawer: a failed run with its facts, an AgentTrail of its steps, Open run and Retry run; a dispute or overdue account with its facts, Open customer and Respond or Send reminder; an approval as an ApprovalCard. A kit Toast confirms each action. Pass the data and callbacks; loading, all clear and error are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/billing-ops-command-center.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Billing",
+    "summary": "The morning page of a billing ops lead: what is at risk today, what the agents are doing about it, and what needs a human decision."
+  },
+  {
+    "id": "customer-detail",
+    "intent": "Screen: a full customer detail page you import once. An app SideNav (Customers active; in a Drawer below --grid-breakpoint-md), a PageHeader with the Customers breadcrumb, the customer's square Avatar, the plan Badge, a status Badge (Active, Past due, Churn risk) and the since line, Email, Run agent (the page's one solid primary) and a row menu (Pause or Resume billing, Export, Delete customer, which asks first in an AlertDialog). Four Scorecards (MRR, Balance due, Lifetime value, Health score with a Meter), then full-width Tabs, each panel beside an account rail: Overview (the story of the oldest overdue invoice in a page warning Alert: why it is late and the steps already in motion, then Recent activity and Billing details, all three as hairline lists), Invoices (a Table with a frozen first column and a row menu; cards below --grid-breakpoint-sm), Subscriptions (a Card per plan), Activity (a ListView by day with an icon per kind) and Agents (status, last action, View run and Open agent). The rail is one Account Card (owner, next renewal, tags, quick actions), then Contacts and Notes. A past-due account gets a page warning Alert on every tab but Overview. Pass the customer and callbacks; loading and not found are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/customer-detail.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Billing",
+    "summary": "One customer on one page: plan and status, MRR, balance, lifetime value and health, then contacts, invoices, subscriptions, activity and the agents that work on the account, beside an account rail."
+  },
+  {
+    "id": "eval-compare",
+    "intent": "Screen: decide whether a new agent version is better before it rolls out, as a whole page you import once. The shared Northwind app nav (Agents active; in a Drawer below --grid-breakpoint-md). A PageHeader with an Agents breadcrumb, the run title, a subtitle line with the dataset, which version is live and which is new, and how many cases disagree, and a Badge that says which version is live (neutral, success once the candidate is promoted). Then the decision first, at the full content width, in an aside named Decision: the kit ApprovalCard Promote <candidate> to live? with a Needs you eyebrow naming the agent and when the eval finished, Gain, Cost and Regression risk in words and the exact config change as a diff; Promote is the page's one solid primary and Keep <baseline> is outline. While a regression waits for review a warning Alert takes the card's place and the block opens on Regressions. Under it the EvalSuite block on Changed: only the cases that regressed or improved, grouped by reason (regressions first, Got worse or Got better above each group), one quiet row for the cases that gave the same result with Show all, and Regressions / Improvements / All with counts; a case opens in place under its row with the grader note and both replies side by side, the changed phrase emphasised. While the run runs the block shows its progress and the comparison strip of the numbers so far; once done the card carries the gain and cost, so the block hides its strip and summary. Re-run, outline, sits under the block for the whole page. A kit Toast confirms Promote with Undo. Pass the run and callbacks; running, loading, empty and error are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/eval-compare.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Decide whether a new agent version is better before it rolls out: both versions on the same cases, the difference at a glance, each case side by side, and Promote."
+  },
+  {
+    "id": "incident-timeline",
+    "intent": "Screen: the war room for a live billing incident, as a whole page you import once. The shared Northwind app nav (Overview active; in a Drawer below --grid-breakpoint-md). A PageHeader with a Billing operations breadcrumb, the incident title, and a subtitle line that says where the incident stands, in this order: the severity Badge (SEV-1 solid danger, SEV-2 warning, SEV-3 neutral), the status Badge (Investigating warning, Mitigated info, Resolved success), the duration in mono with the start time (Open 44m · started 02:14, counting once a minute; Resolved in 3h 06m · started 02:14) and the owner's Avatar and name. The start time shows only there. The one solid primary moves the incident on: Review proposal while an agent waits, Mark mitigated, Resolve incident, then Share postmortem; Open run is an overflow action. A warning Alert with an outline Review while the agent's proposal waits. A resolved incident shows the Postmortem Card (summary, cause, impact, fix, follow-ups) on top. The impact strip is a divided Scoreboard in one titleless flush Card, so the cells share one frame (one row; two by two on a phone, inside the same frame): charges not sent, at risk, customers affected and recovered so far with a Meter. A hint says what its number is and no longer repeats it (1,204 \"the whole run\", not \"of 1,204\"). Then the timeline as the hero, beside the details rail (layout-split--primary): a titleless Card around a Section titled Timeline (18/24) and described by its count (\"10 events, newest first\"), with the actor filter as the Section action at the right of the title row (kit SegmentedControl sm: All, Agent, People, System, each with its count; the phase markers always stay and are not counted), then ActivityFeed variant agent, newest first: every system event, agent action, person's action and comment on one rail with a mono time column. The Avatar marker says who (agent an info circle, person a neutral circle, system a neutral square) and the meta line says it in words; Detected, Mitigated and Resolved marker rows split the phases. Each event opens in place from its chevron (ActivityFeed expanded), one at a time: who (an agent says \"on its own\" or \"approved by …\" from its meta), when with the time since the start (02:38 · +24m) and the phase in the status words, as a description list in columns with any facts after them, the agent's ToolCallCard, the logs in a CodeSnippet (\"Logs · 3 of 1,204\" with logsTotal, else \"Logs · 3 lines\") and the payload when there is one. The proposal row opens in place with an outline Review proposal that opens the kit ApprovalCard in a right Drawer. The rail is a Card with Tabs: Affected with the customer count (a kit Progress for the not-sent share and the status counts, then per status a header row with the status as a Badge, \"Largest N of M\" and the Amount column label, above that status's ListView, each row the charges and the amount, then \"378 more · $237,650\" and a ghost Show all), Actions (follow-up tasks with an owner Avatar, a To do or Done Badge and an outline Done or Reopen) and Notes (CommentThread with a soft Comment). A kit Toast confirms each action. Pass the data and callbacks; loading, empty and error are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/incident-timeline.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Billing",
+    "summary": "The war room for a live billing incident: what broke, who did what and when, what it costs, and what happens next."
+  },
+  {
+    "id": "notifications-inbox",
+    "intent": "Screen: a full notifications inbox you import once. An app SideNav (Inbox active with the unread count; in a Drawer below --grid-breakpoint-md), a PageHeader with the count line (11 unread · 4 need you), Mark all read and a Notification settings IconButton, then the filters (an All / Needs you / Mentions / Agents / Billing SegmentedControl with counts, a Select with the same options on phones, a search Input and an Unread only Switch) and a flush ListView in a Card, grouped Needs you first (with its live count), then by day (Today, Yesterday, Earlier): an unread dot and a heavier title, an icon or the person's Avatar, the title, a one-line preview led by Needs you in words, a neutral kind Badge (Approval, Failed run, Plan, Mention, Payment failed, System), the time and a row menu (Mark read or unread, Snooze until tomorrow, Mute the agent, Archive). The first Needs you row opens on arrival, beside the list in equal halves, and acts by kind: an approval asks once in a kit ApprovalCard (Needs you, who asks and when as its eyebrow, the exact command, Approve and Deny), a failed run with Open run (Run / Handoffs), a plan with Review plan (Plan review), a failed payment with the customer (Customer detail), a mention's CommentThread with a reply box; then the notifications related to it (Also about …). Below --grid-breakpoint-md the open row expands in place. A kit Toast says what changed. Pass the notifications and callbacks; loading, all caught up and filtered empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/notifications-inbox.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Every notification on one page: approvals, failed runs, plans, mentions, failed payments and system notes, grouped by day beside the open one, which you act on in place."
+  },
+  {
+    "id": "plan-review",
+    "intent": "Screen: a full Plan review page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader whose title asks the question (Run this plan to fix INV-1842?) under a Runs breadcrumb, with the proposal as its subtitle (Planner proposes 6 steps on northwind/billing for Alex Morgan · 14:02. Nothing runs until you approve.), an Alert when a step is High risk or the plan has unsaved edits, then the PlanReview block as one run sheet with no heading of its own: the steps as an ordered list with tool, target, a short why, a lane (Runs alone or Waits for you), a High risk Badge where one applies, and Edit, Remove, Move up and Move down; What the plan changes (systems and records with counts, then one Run, estimated figure); the AutonomyDial for this run; and a decision bar pinned to the bottom of the panel, full width, with the stopping steps, Reject, Request changes (a note) and Approve plan. Pass the plan and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/plan-review.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Approve an agent's plan before it runs, as a whole page: the steps with their risk and why, what the plan changes with its cost and time, the autonomy for the run, and Approve plan."
+  },
+  {
+    "id": "review-queue",
+    "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/review-queue.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Check what an agent read from a document before it posts: the queue, the page with every value highlighted, and the fields with their confidence, the issue and its fix, and Approve & post."
+  },
+  {
+    "id": "run-handoffs",
+    "intent": "Screen: a full Run / Handoffs page you import once. An app SideNav (Runs active; in a Drawer below --grid-breakpoint-md), a PageHeader with Runs breadcrumbs, the run title, a status line, Copy run link and Stop run, a compact ApprovalCard for the handoff that needs you (Reject and Approve), RunLanes (one lane per agent, task cards linked by elbow connectors, an approval gate, a popover per card) and a Table of handoffs (From, To, What changed hands, State, At, a chevron to the lanes) with the needs-you row highlighted. Pass the run and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/run-handoffs.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "One multi-agent run as a whole page: a lane per agent with task cards and an approval gate, and every handoff in a table with Approve on the one that needs you."
+  },
+  {
+    "id": "settings-preferences",
+    "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), then one centred column (layout-container-sm) with a PageHeader and four Section sm split by hairlines: Chats (default model with Auto and language side by side, then appearance), Chat tools, Custom instructions (its Switch and On/Off word in the Section heading) and what the assistant remembers (a bare MemoryPanel with a visible Forget per row, the count on the Section). A SaveBar sits at the foot of the panel. Pass preferences and callbacks; loading and empty are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/settings-preferences.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Settings",
+    "summary": "One person's chat preferences as a whole page: default model with Auto, language, appearance, chat tools, custom instructions and saved memories."
+  },
+  {
+    "id": "workflow-builder",
+    "intent": "Screen: one workflow's builder you import once. The shared app nav (Workflows under Agents; in a Drawer below --grid-breakpoint-md), a PageHeader with the breadcrumb (Workflows / the workflow), a status Badge (Draft, Live, Paused) and Last saved, Test run, Publish (the one solid primary) and a menu (Duplicate, Version history, Delete workflow, which asks first in an AlertDialog). Below it a layout-workspace of two framed panels (border, radius and a 48 header bar, bodies on the page canvas, --grid-gutter-md apart): the flow, with a top bar (the workflow name, the step and path counts, and Add step, which opens the step library, a searchable ListView grouped by Triggers, Agents, Actions and Logic, in a left Drawer at every width), then a compact numbered list of step rows (the step's number, icon, name and one-line summary, its type, a Configure IconButton and a step menu; a Needs setup or Error Badge with the reason in words under the summary), a + insert point between steps, and a Condition's Yes and No paths side by side under an org-chart connector; and the rail (--layout-rail-lg): the open step's settings (Name and the step's fields as Field with Select, Input, NumberInput, Switch and Textarea, an agent step's AutonomyDial, then Agent permissions and Delete step), or, with no step open and steps that need setup, a kit SetupGuide (Before it goes live) listing every step, with Set up on each that stops Publish. Test run swaps the rail for an AgentTrail of step-by-step results. Pass the workflow and callbacks; loading, empty (pick a trigger) and read-only (Live) are built in.",
+    "group": "screen",
+    "kind": "screen",
+    "path": "contracts/screens/workflow-builder.json",
+    "status": "stable",
+    "level": "template",
+    "category": "Agents",
+    "summary": "Build a workflow step by step, with Yes and No paths and a test run."
   }
 ]

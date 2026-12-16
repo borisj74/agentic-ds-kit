@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Minus } from "lucide-react";
-import { ICON_STROKE_STRONG } from "../../lib/icon";
+import { ICON_STROKE } from "../../lib/icon";
 import type { CheckboxProps } from "./Checkbox.types";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -11,7 +11,7 @@ import { nisthaAttr } from "../shared/inspect";
 
 export type { CheckboxProps, CheckboxSize } from "./Checkbox.types";
 
-const ICON_SIZE = { sm: 12, md: 14, lg: 16 } as const;
+const ICON_SIZE = { sm: 12, md: 12, lg: 16 } as const;
 
 export function Checkbox({
   id,
@@ -70,12 +70,15 @@ export function Checkbox({
       />
       <span className={styles.box} aria-hidden>
         {indeterminate ? (
-          <Minus className={`${styles.icon} kit-icon-strong`} size={iconPx} strokeWidth={ICON_STROKE_STRONG} color="currentColor" />
+          <Minus className={styles.icon} size={iconPx} strokeWidth={ICON_STROKE} color="currentColor" />
         ) : isChecked ? (
-          <Check className={`${styles.icon} kit-icon-strong`} size={iconPx} strokeWidth={ICON_STROKE_STRONG} color="currentColor" />
+          <Check className={styles.icon} size={iconPx} strokeWidth={ICON_STROKE} color="currentColor" />
         ) : null}
       </span>
       {label ? <span className={styles.text}>{label}</span> : null}
     </label>
   );
 }
+
+/** Field passes aria-required here when it is `required`: the named element takes it. */
+Checkbox.fieldRequired = true;

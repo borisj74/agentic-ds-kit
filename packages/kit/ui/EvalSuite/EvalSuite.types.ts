@@ -1,7 +1,8 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 
 export type EvalResult = "pass" | "fail" | "error";
-export type EvalView = "regressions" | "improvements" | "all";
+/** changed: the cases that regressed or improved, grouped by reason, regressions first. */
+export type EvalView = "changed" | "regressions" | "improvements" | "all";
 export type EvalStatus = "running" | "done" | "error";
 
 /** Suite-level numbers for one agent version. */
@@ -30,6 +31,14 @@ export interface EvalCaseRun {
   cost?: number;
 }
 
+/** What the grader said, as a short label, for grouping regressions. */
+export interface EvalReason {
+  /** e.g. "Promises a date the support policy forbids". Cases with the same label form one group. */
+  label: string;
+  /** One line under the group label, e.g. what changed between the versions. */
+  summary?: string;
+}
+
 export interface EvalCase {
   id: string;
   name: string;
@@ -39,6 +48,11 @@ export interface EvalCase {
   baseline: EvalCaseRun;
   candidate: EvalCaseRun;
   graderNote?: string;
+  /**
+   * Groups the case in the Regressions and Changed views. Regressions without one go in a last "Other
+   * regressions" group, improvements without one in a last "Other improvements" group (Changed only).
+   */
+  reason?: EvalReason;
   /** Set after Accept as new expected. Counts the regression as reviewed. */
   accepted?: boolean;
   /** Set after Flag case. Counts the regression as reviewed. */
@@ -68,5 +82,12 @@ export interface EvalSuiteProps extends Omit<ComponentPropsWithoutRef<"section">
   errorMessage?: string;
   /** ISO currency for costs. Default "USD". */
   currency?: string;
+  /**
+   * Default true. false hides the Scoreboard strip, the "n of m regressions reviewed" bar and the
+   * footer's "<candidate> is ready to replace <baseline>" line, for a page that already states the gain
+   * and cost (e.g. beside an ApprovalCard). The footer still shows a blocker beside Promote; with no
+   * buttons there is no footer.
+   */
+  showSummary?: boolean;
   ref?: Ref<HTMLElement>;
 }

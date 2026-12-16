@@ -1,0 +1,143 @@
+{
+  "id": "settings-preferences",
+  "kind": "screen",
+  "category": "Settings",
+  "summary": "One person's chat preferences as a whole page: default model with Auto, language, appearance, chat tools, custom instructions and saved memories.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: a full Preferences page you import once. A settings SideNav (in a Drawer below --grid-breakpoint-md), then one centred column (layout-container-sm) with a PageHeader and four Section sm split by hairlines: Chats (default model with Auto and language side by side, then appearance), Chat tools, Custom instructions (its Switch and On/Off word in the Section heading) and what the assistant remembers (a bare MemoryPanel with a visible Forget per row, the count on the Section). A SaveBar sits at the foot of the panel. Pass preferences and callbacks; loading and empty are built in.",
+  "import": "import { SettingsPreferencesScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "a person's own preferences page in a chat or assistant product",
+    "you want the whole page done, with loading and empty states, and only need to pass data and callbacks",
+    "a settings area where Preferences is one section of a settings nav"
+  ],
+  "doNotUseWhen": [
+    "workspace settings with billing, team and security — start from the settings pattern",
+    "a company or billing details form you will change — start from the settings-form pattern",
+    "only the memory list inside another page — MemoryPanel",
+    "only a model choice in a composer — ModelPicker"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "iconbutton",
+    "pageheader",
+    "section",
+    "divider",
+    "field",
+    "modelpicker",
+    "select",
+    "segmentedcontrol",
+    "tilegroup",
+    "switch",
+    "textarea",
+    "memorypanel",
+    "empty",
+    "button",
+    "skeleton",
+    "savebar"
+  ],
+  "props": {
+    "preferences": {
+      "type": "object",
+      "required": false,
+      "shape": "{ model: string, language: string, appearance: \"light\" | \"dark\" | \"system\", tools: string[], instructions: { enabled: boolean, aboutYou: string, style: string }, memories: { id, content, source?, age? }[], options?: { models: PickerModel[], languages: { value, label }[], tools: { value, title, description?, disabled? }[] } }",
+      "note": "The saved preferences. Sample data (and sample options) when omitted. A new object replaces the draft. Put { id: \"auto\", name: \"Auto\" } first in options.models to offer Auto."
+    },
+    "onSave": {
+      "type": "function",
+      "required": false,
+      "note": "(preferences: { model, language, appearance, tools, instructions }) => void | Promise<void>. From the SaveBar's Save changes or Enter in the form. A promise shows the saving state; a rejection shows Not saved and keeps the draft."
+    },
+    "savedAt": {
+      "type": "string",
+      "required": false,
+      "note": "When the preferences were last saved, shown as given (e.g. \"10:42\" or \"Nov 14\"); passed to SaveBar, so the saved state reads \"Saved at 10:42\" and dirty and error add \"last saved 10:42\". Update it after each save. Omitted: \"All changes saved\"."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination) => void. destination is \"general\" | \"preferences\" | \"notifications\" | \"privacy\" | \"billing\" | \"connectors\" (settings nav rows), \"app\" (Back to app) or \"chat\" (Start a chat on the empty memories state)."
+    },
+    "onForgetMemory": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Called after the Forget confirm in MemoryPanel's AlertDialog (Forget is a visible text Button on each row); the screen drops the row at once. Not part of Save."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, icon?: KitIcon }",
+      "note": "Settings nav brand. Example workspace when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name: string, email?: string, src?: string }",
+      "note": "Account menu at the foot of the settings nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer, both with src as the photo and an online presence mark; the menu holds View profile, Account settings, Documentation, Switch account with a sample second account, Add account and Sign out, all samples that only close the menu except Account settings, which goes to a Settings row when the screen has one). Example person when omitted."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Nav and PageHeader stay; each Section keeps its title and description with Skeleton shapes where its controls go (no Switch in the Custom instructions heading); MemoryPanel shows its loading rows; no SaveBar."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "No saved memories: the memories Section shows kit Empty (first-use) \"No memories yet\" with Start a chat, and no count. Also shown when memories is []."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty"
+    ],
+    "save": [
+      "saved",
+      "dirty (SaveBar lists the changed fields)",
+      "saving",
+      "error (Not saved. Try again.)"
+    ],
+    "nav": [
+      "SideNav (wide)",
+      "Drawer (below --grid-breakpoint-md)"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own <main> (named Settings: Preferences); the settings SideNav is an aside named Settings. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; each Section title is an h2 that names its region (Chats, Chat tools, Custom instructions, What the assistant remembers)",
+      "Chat tools are a TileGroup selection=multiple: a group of role=checkbox buttons with aria-checked",
+      "Appearance is a SegmentedControl: role=radiogroup named Appearance, role=radio per option, arrow keys move",
+      "The Custom instructions Switch is named Custom instructions; its On/Off word is aria-hidden because the switch says its state",
+      "Each visible Forget button is named by its memory (\"Forget: Prefers metric units\") and confirms in a kit AlertDialog",
+      "Below --grid-breakpoint-md the nav opens from an IconButton named Settings sections into a kit Drawer (titled with the workspace, one Close); picking a row closes it",
+      "loading sets aria-busy on main and the Skeletons say Loading preferences once",
+      "SaveBar comes after the form in tab order and its status is a polite live region",
+      "No motion of its own; kit pieces (Drawer, AlertDialog, Skeleton, TileGroup) honour prefers-reduced-motion"
+    ]
+  },
+  "responsive": [
+    "Wide: SideNav on the canvas, the page on the inset panel (layout-shell--inset); the header and the sheet share one centred 40rem column (layout-container-sm)",
+    "Below --grid-breakpoint-md: the page alone; the settings nav moves into a left kit Drawer, opened from the Menu IconButton on the right of the title row",
+    "Default model and language sit side by side, one column once the content is under 38rem (layout-split)",
+    "Below --grid-breakpoint-sm, Select and Textareas switch to lg, the column has 16px sides (--layout-margin-sm), and chat tool tiles stack one per row (TileGroup auto-fit)",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or start from the settings pattern",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; Save changes is the only one",
+    "Do not forget a memory without the AlertDialog",
+    "Do not use raw hex"
+  ],
+  "snippet": "<SettingsPreferencesScreen preferences={preferences} onSave={save} onNavigate={go} onForgetMemory={forget} workspace={{ name: \"Northwind\" }} user={{ name: \"Maya Chen\", email: \"maya@northwind.example\" }} />"
+}

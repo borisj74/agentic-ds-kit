@@ -1,49 +1,66 @@
-/* Paper frames are 400px; same custom-width pattern as InsightCard (--insight-width). */
-.card,
-.resolved {
-  --approval-width: 25rem;
-}
-
 .card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  width: min(100%, var(--approval-width));
-  min-width: 0;
-  padding: var(--space-5);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
-  font-family: var(--font-sans);
-  animation: approval-in var(--motion-duration-200) var(--motion-ease-out);
-}
-
-.card:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
   gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  font-family: var(--font-sans);
+  animation: approval-in var(--motion-enter-duration) var(--motion-enter-easing);
+  /* The card measures itself, so a narrow card (a phone, a slim rail) gets the narrow footer. */
+  container: approval-card / inline-size;
 }
 
+/* Header: a bare 16px icon, the title and the risk Badge on the right; the description under them. */
 .heading {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
-  gap: var(--space-px);
+  gap: var(--space-1);
   min-width: 0;
+}
+
+/* Optional line above the title: who asks and when. The gap under it is the card's own row gap. */
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-block-end: calc(var(--space-3) - var(--space-1));
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.titleIcon {
+  flex-shrink: 0;
+  color: var(--text-fg);
 }
 
 .title {
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: var(--type-size-ui-md);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-ui-md);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
 
@@ -59,13 +76,47 @@
   flex-shrink: 0;
 }
 
+/* Facts: what will happen and why, in words. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-surface-sm);
+}
+
+/* Two facts side by side on a wide card, stacked on a narrow one. */
+.fact {
+  flex: 1 1 calc(var(--grid-width-sm) / 4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.factLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.factValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
 /* Preview: the exact command or diff. */
 .preview {
   margin: 0;
   overflow: hidden;
   background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-md);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
 }
 
 .previewHead {
@@ -73,7 +124,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
 }
 
 .previewIcon {
@@ -165,12 +216,6 @@
   white-space: nowrap;
 }
 
-.countdown {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .countdownText {
   display: flex;
   align-items: center;
@@ -192,89 +237,25 @@
   color: var(--text-fg);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
+/* Resolved while on screen: the card fades, blurs lightly and drops a little on the exit timing,
+   then the resolved row takes its place. It takes no more clicks while it leaves. */
+.card.exiting {
+  pointer-events: none;
+  animation: approval-out var(--motion-exit-duration) var(--motion-exit-easing) both;
 }
 
-/* Resolved: one line. */
-.resolved {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: min(100%, var(--approval-width));
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
-  font-family: var(--font-sans);
-  animation: approval-in var(--motion-duration-200) var(--motion-ease-out);
-}
-
-.resolvedIcon {
-  flex-shrink: 0;
-}
-
-.approved .resolvedIcon {
-  color: var(--icon-success);
-}
-
-.denied .resolvedIcon {
-  color: var(--icon-danger);
-}
-
-.expired {
-  background-color: transparent;
-  border-style: dashed;
-  border-color: var(--line-strong);
-}
-
-.expired .resolvedIcon {
-  color: var(--text-fg-subtle);
-}
-
-.resolvedLabel {
-  flex-shrink: 0;
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-}
-
-.expired .resolvedLabel {
-  color: var(--text-fg-muted);
-}
-
-.resolvedSummary {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.expired .resolvedSummary {
-  color: var(--text-fg-subtle);
-}
-
-.resolvedMeta {
-  flex-shrink: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
+@keyframes approval-out {
+  to {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+    transform: translateY(var(--space-1));
+  }
 }
 
 @keyframes approval-in {
   from {
     opacity: 0;
+    filter: blur(var(--motion-enter-blur));
     transform: translateY(var(--space-1));
   }
   to {
@@ -285,12 +266,179 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .resolved {
+  .card.exiting,
+  .callout.exiting {
     animation: none;
   }
 }
 
-.resolved:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
+/* Compact: the waiting row inside AgentMonitor, which gives it the subtle panel surface. The card
+   keeps its rhythm; the command sits on the surface colour inside the panel. */
+.compact {
+  gap: var(--space-3);
+}
+
+.compactHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.compactIcon {
+  flex-shrink: 0;
+  color: var(--status-warning);
+}
+
+.compactTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.compactTimer {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg-subtle);
+}
+
+/* One line with an ellipsis; the full text stays in the DOM, so screen readers read all of it. */
+.compactDescription {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.compact .preview {
+  background-color: var(--bg-surface);
+}
+
+.compactActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Kit CardFooter without its divider: agent cards have no dividers. 16 (space-4) sits above it: the
+   card's 12 (space-3) gap plus the difference. Review buttons stay md. */
+.card > .footer {
+  margin-block: calc(var(--space-4) - var(--space-3)) calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
+}
+
+/* Narrow card (below 30rem, as Card's stacked footer): no key hint (phones have no keyboard), and
+   Deny and Approve share one row, half the width each, in DOM order so focus order matches the eye.
+   Approve drops its leading Check icon there, so its label keeps one line in half the width.
+   The title takes its row and the risk Badge goes on its own line under it, lined up with the title
+   text; the preview head wraps, so the label sits above the target. */
+@container approval-card (max-width: 30rem) {
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    flex-basis: calc(100% - var(--space-4) - var(--space-2));
+  }
+
+  .risk {
+    margin-inline-start: calc(var(--space-4) + var(--space-2));
+  }
+
+  .previewHead {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .previewTarget {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .card > .footer > .keyHint {
+    display: none;
+  }
+
+  .card > .footer > :last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
+  .card > .footer > :last-child > :last-child > svg:first-child {
+    display: none;
+  }
+}
+
+/* Callout: the caution box inside a WorkBoard waiting card. caution-subtle ground, caution-line
+   edge, the command on the surface in mono with no prompt, small buttons at the end. */
+.callout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  background-color: var(--caution-subtle);
+  border: var(--border-width-thin) solid var(--caution-line);
+  border-radius: var(--radius-surface-sm);
+  font-family: var(--font-sans);
+}
+
+.callout.exiting {
+  pointer-events: none;
+  animation: approval-out var(--motion-exit-duration) var(--motion-exit-easing) both;
+}
+
+.calloutTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+.calloutDescription {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.calloutCode {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+}
+
+.callout .preview {
+  background-color: var(--bg-surface);
 }

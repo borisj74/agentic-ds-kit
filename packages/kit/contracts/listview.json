@@ -2,10 +2,14 @@
   "id": "listview",
   "status": "stable",
   "level": "organism",
-  "intent": "A list of records, one row each: primary and optional secondary line, leading avatar or icon, trailing badge, actions, or chevron.",
+  "intent": "A list of records, one row each: primary and optional secondary line, leading avatar or icon, trailing value, badge, actions, or chevron.",
   "useWhen": [
+    "Which mark: the row dot is the leading 8px mark in a ListView row; the row text still says the status. Do not add a separate Dot.",
     "People, files, or other records shown one per row",
-    "Pick one, check several, or open a row without comparing columns"
+    "Pick one, check several, or open a row without comparing columns",
+    "valueIcon: a value column people scan by kind, like a level icon next to \"On its own\" or \"Up to $250\"",
+    "note with noteTone warning: one part of the secondary line waits on someone, like \"Collections · $500 asked\"",
+    "logo with detail: connected apps, each row with the app's own mark and its settings opening in place under it"
   ],
   "doNotUseWhen": [
     "Values compared across columns — use Table or DataTable",
@@ -13,7 +17,7 @@
     "A list plus a detail pane beside it — use the list-detail pattern",
     "Ordered activity, not a record list — use Timeline",
     "Picking or comparing tiles — use Card",
-    "App navigation — use SideNav or AppNav",
+    "App navigation — use SideNav (product) or DocsNav (docs/catalog)",
     "Only the no-rows state — use Empty",
     "Usage against a plan limit — use UsageList",
     "Quick links in a rail — use LinkList"
@@ -24,7 +28,11 @@
     "checkbox",
     "button",
     "empty",
-    "dropdownmenu"
+    "dropdownmenu",
+    "tooltip",
+    "shimmertext",
+    "switch",
+    "blurcrossfade"
   ],
   "props": {
     "items": {
@@ -36,15 +44,33 @@
         "name": "string?",
         "src": "string?",
         "initials": "string?",
+        "avatarTone": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"accent\"?",
         "icon": "KitIcon?",
         "badge": "string?",
         "badgeTone": "neutral | brand | success | warning | danger | info?",
         "disabled": "boolean?",
         "group": "string?",
-        "actions": "{ id, label, icon?, danger?, disabled? }[]?"
+        "actions": "{ id, label, actionLabel?, icon?, danger?, disabled? }[]?",
+        "dot": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"?",
+        "unread": "boolean?",
+        "value": "string?",
+        "valueIcon": "KitIcon?",
+        "meta": "string?",
+        "metaTone": "\"neutral\" | \"warning\" | \"danger\"?",
+        "metaHint": "string?",
+        "note": "string?",
+        "noteTone": "\"neutral\" | \"warning\" | \"danger\"?",
+        "live": "boolean?",
+        "iconTone": "\"neutral\" | \"warning\" | \"danger\"?",
+        "priority": "\"high\" | \"medium\" | \"low\"?",
+        "primaryAction": "{ id, label, actionLabel?, icon?, danger?, disabled? }?",
+        "toggle": "{ checked, label, disabled? }?",
+        "muted": "boolean?",
+        "logo": "ReactNode?",
+        "detail": "ReactNode?"
       },
       "required": true,
-      "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element."
+      "note": "Leading media is Avatar when name, src, or initials is set; otherwise Lucide icon; otherwise none. One leading slot. item.group matches groups[].id. At most two trailing actions render as kit Buttons; more go in kit DropdownMenu. Icons: A curated Lucide name (PascalCase or kebab-case) renders instantly; any other Lucide name needs import \"agentic-ds-kit/icons-on-demand\" once (otherwise it is skipped with a dev warning). Or pass the Lucide component (Plus) or an element. dot is a small status dot as the leading mark when there is no avatar or icon; it is aria-hidden and its tone is added to the row name (Note, Good, Warning, Problem, Info). The primary or secondary text must still say the status. meta is short muted text at the row end, like a relative time, read after the secondary line. priority shows a three-bar marker in the leading slot when there is no avatar or icon (it wins over dot), is aria-hidden, and starts the secondary line with High, Medium or Low, so the word is always visible and in the row name. primaryAction is the row's one verb: an outline kit Button in a fixed 96 lane at the row end; once any row has one, rows without one keep the empty lane, so badges, values and verbs line up across rows. When primaryAction is set, every entry in actions goes in the kit DropdownMenu. At size lg below --grid-breakpoint-sm the primaryAction drops to a full-width line under its row, and below --grid-breakpoint-sm the empty lane on rows without one is hidden at every size. actionLabel on an action is the button's accessible name when the visible label is not enough on its own: visible \"Review\", accessible name \"Review Tax checker\". Start it with the visible label. Leave it out and the button keeps its visible text. value is the row's amount or figure, like \"$2,418.00\", on the right of the primary line in tabular figures; meta and badge stack under it, right-aligned. Format it yourself (currency, units). metaTone danger colours meta, like \"17 days late\"; iconTone danger colours the leading Lucide icon, like a declined payment. warning is for something waiting on someone. valueIcon is a quiet aria-hidden Lucide icon before value, like a level icon next to \"Up to $250\". note ends the secondary line after \" · \", like \"$500 asked\", and noteTone colours only that part. Tones default to neutral, and the words must still say it. avatarTone is passed to the leading Avatar as tone (its fallback tint); left out, the tint is picked from the name. metaHint is the full text behind a short meta, like the exact time behind \"in 4 min\": it shows in a kit Tooltip while the row is hovered or has focus, with no tab stop of its own, and is read in the row name after meta. live shows note in kit ShimmerText for live status copy like \"Running\" (plain text under prefers-reduced-motion). metaKey names which kind of meta this is (\"next\", \"paused\", \"running\"): the meta keeps a one-line slot even while empty, clips with an ellipsis, and crossfades (kit BlurCrossfade) only when the key changes, so a ticking countdown never fades and the row never moves; set --listview-meta-width on the list to give every keyed meta one fixed width, so the name column never changes with the state; with metaKey, live shimmers meta instead of note. All three are off by default and change nothing when left out. toggle puts a kit Switch (sm) at the row end, after the actions, named by toggle.label; onToggle gets (itemId, checked). While a row with a toggle is the focused row, Tab reaches its Switch and actions and then leaves the list; other rows keep their controls out of the tab order, and arrow keys still move between rows. Pressing the Switch does not press the row, so the row never sinks under it. muted fades the row text to muted (a paused schedule); the words must still say it. logo is the app's own mark (an inline SVG, image or element) on a 36px neutral tile framed like an outline neutral Button (32 at xs), in its own colours; it wins over avatar, icon, priority and dot, is aria-hidden, and primary stays the row's name. At md and lg the copy starts 16 after the tile. detail is content that opens in place under its row: the row gets a trailing chevron (a ghost sm kit Button, last in the trail, named \"{primary} details\", with aria-expanded and aria-controls) that turns up while open; the open row's head is tinted surface.muted with a rule under it, and the panel (role=region, inert while closed) starts at the copy column inside the row's item. Clicking the row head toggles it when selection is none; with selection the row still selects and only the chevron or the keyboard opens it. With interaction drill a row keeps its drill chevron and the row still opens with onOpen; its detail shows under it, open and with no expand chevron, only while its id is in expanded or defaultExpanded (like an agent proposal under a queue row). Drill rows without an expanded id render as before. The hover wash stays on the row head: hovering or focusing inside an open panel does not move it. unread marks a row not yet read: an 8px dot (icon.brand) in its own lane before the leading mark, the primary line in the strong weight, and \"Unread\" first in the row name. Once any row sets unread (true or false), every row keeps the lane, so titles line up; an open detail panel starts past it. Leave it out on every row and nothing changes."
     },
     "label": {
       "type": "string",
@@ -53,12 +79,22 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md"],
-      "default": "md"
+      "values": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "note": "xs is a compact 40px row for dense cards, like a dashboard Needs attention list. lg is a touch-size row with 16/24 primary and value and 14/20 secondary and meta, like a phone record list."
     },
     "selection": {
       "type": "enum",
-      "values": ["none", "single", "multiple"],
+      "values": [
+        "none",
+        "single",
+        "multiple"
+      ],
       "default": "none",
       "note": "multiple composes kit Checkbox"
     },
@@ -79,9 +115,12 @@
     },
     "interaction": {
       "type": "enum",
-      "values": ["none", "drill"],
+      "values": [
+        "none",
+        "drill"
+      ],
       "default": "none",
-      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button."
+      "note": "drill shows a trailing chevron and calls onOpen(id). The row body is a button. Drill rows (unless flush) get a rounded hover and focus fill (radius.control.md) and the list insets them 4 (space.1) from its edges, so the corners never meet the container edge. A row gets the hover wash (and, unless flush, the press shrink) only when a click on it acts: drill, selection, or an item.detail to expand. Rows that do none of these stay still on hover and press; their action buttons, switch and keyboard focus ring work as before."
     },
     "onOpen": {
       "type": "function",
@@ -93,25 +132,79 @@
       "required": false,
       "note": "(itemId: string, actionId: string) => void"
     },
+    "onToggle": {
+      "type": "function",
+      "required": false,
+      "note": "(itemId, checked) => void. A row's toggle Switch changed."
+    },
+    "expanded": {
+      "type": "string[]",
+      "required": false,
+      "note": "Controlled ids of rows whose detail is open. With interaction drill, the ids whose detail shows under the row."
+    },
+    "defaultExpanded": {
+      "type": "string[]",
+      "required": false,
+      "note": "Uncontrolled ids of rows whose detail starts open."
+    },
+    "onExpandedChange": {
+      "type": "function",
+      "required": false,
+      "note": "(expanded: string[]) => void. A row's detail opened or closed."
+    },
+    "detailInset": {
+      "type": "enum",
+      "values": [
+        "copy",
+        "row"
+      ],
+      "default": "copy",
+      "note": "Where an open detail panel starts. copy: at the copy column, past the check, the unread lane and the leading mark (unchanged). row: at the row's own inline padding, so a wide panel, like an approval card under a row on a phone, gets the row's full width. The end padding is the same in both."
+    },
     "groups": {
       "type": "array",
       "required": false,
       "itemShape": {
         "id": "string",
-        "label": "string"
+        "label": "string",
+        "total": "string?",
+        "description": "string?"
       },
-      "note": "Optional section headers. item.group selects the section."
+      "note": "Optional section headers. item.group selects the section. total is the group's sum, like a month's amount, on the right of the header in tabular figures and part of the group's name. description (opt-in) is one plain line after the label, like what a role can do; it wraps under the label when the header is narrow and is part of the group's name."
     },
     "collapsibleGroups": {
       "type": "boolean",
       "default": false,
       "note": "When true, group headers toggle their rows. Expanded by default."
     },
+    "groupSelectAll": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in, with selection multiple and groups: a select-all kit Checkbox in each group header, checked when every enabled row is selected and indeterminate when some are. A group with no enabled rows keeps the empty slot. Ignored with collapsibleGroups."
+    },
     "truncate": {
       "type": "enum",
-      "values": ["none", "secondary", "both"],
+      "values": [
+        "none",
+        "secondary",
+        "both"
+      ],
       "default": "none",
       "note": "Clip lines to one line with an ellipsis instead of wrapping (e.g. long emails in a narrow rail wrap mid-word otherwise). secondary clips the secondary line; both also the primary. The full text stays in the row's accessible name and the hover title."
+    },
+    "flush": {
+      "type": "boolean",
+      "default": false,
+      "note": "Rows meet the list's edges: square rows with a 1px rule between rows, text inset 16 at xs, sm and lg and 24 at md (where the second line tightens to 12/16), and a plain icon at its own size. A selected row fills edge to edge with a 2px brand edge on its start side. Use it in a list pane or a flush Card; the Card head or your own rules close the ends. In a flush Card, the first and last rows take the card's inner corners where the list meets its edge, so the hover wash and an open row's tint stay inside them. Flush rows don't shrink on press (non-flush rows do), so wide rows never shift at their edges."
+    },
+    "sort": {
+      "type": "enum",
+      "values": [
+        "none",
+        "priority"
+      ],
+      "default": "none",
+      "note": "priority orders rows high, medium, low, then rows without priority, within each group. Input order is kept within a level."
     },
     "empty": {
       "type": "object",
@@ -142,7 +235,24 @@
     "border.faint",
     "border.focus",
     "opacity.disabled",
-    "radius.control.sm"
+    "radius.control.sm",
+    "status.success",
+    "status.warning",
+    "status.danger",
+    "status.info",
+    "text.muted",
+    "radius.pill",
+    "bg.track",
+    "border.brand",
+    "border.width.thin",
+    "border.width.medium",
+    "status.danger.text",
+    "bg.control",
+    "shadow.xs",
+    "radius.control.md",
+    "border.control",
+    "icon.brand",
+    "type.weight.strong"
   ],
   "a11y": {
     "element": "div[role=list|listbox]",
@@ -153,29 +263,51 @@
       "Selected rows set aria-selected; disabled rows set aria-disabled and are not selectable or opened",
       "interaction=drill makes the row body a button and exposes a trailing chevron; Enter opens, Space selects when selection is on",
       "Grouped rows sit in role=group labelled by the header; collapsible headers are buttons with aria-expanded",
+      "groupSelectAll puts a named kit Checkbox (Select all in {label}) in the header, outside the group's name; it is a tab stop, unlike the row checkboxes",
       "When items is empty, kit Empty is rendered (title required) and the list keeps its accessible name",
-      "Keyboard: Up/Down move among visible rows and collapsible headers; Home/End; Space/Enter activate; trailing actions and checkboxes are not in the tab order",
-      "truncate clips visually only: the row's accessible name and the title attribute keep the full primary and secondary text"
+      "Keyboard: Up/Down move among visible rows and collapsible headers; Home/End; Space/Enter activate; trailing actions and checkboxes are not in the tab order, except in a row with a toggle: while it is the focused row, Tab moves to its Switch and actions, then out of the list",
+      "truncate clips visually only: the row's accessible name and the title attribute keep the full primary and secondary text",
+      "dot is aria-hidden and its tone (Note, Good, Warning, Problem, Info) joins the row name; meta is part of the row name",
+      "unread: the dot is aria-hidden; \"Unread\" starts the row name and the primary line is heavier, so the state never rests on the dot alone",
+      "priority bars are aria-hidden; the priority word is visible at the start of the secondary line and in the row name",
+      "A row action with actionLabel is named by it (aria-labelledby a hidden span); without it the button's name is its visible label. actionLabel starts with the visible label so speech input still matches",
+      "value is part of the row name, after the secondary line; a group total is part of the group's name",
+      "A selected row shows the fill and a heavier name (flush adds a 2px brand edge), and still sets aria-selected; focus keeps the outline ring",
+      "metaTone and iconTone danger are colour only; meta text and the row text must say the problem",
+      "valueIcon is aria-hidden; note is part of the row name, after the secondary line, and noteTone is colour only",
+      "Hover wash: the fill is one decorative layer (aria-hidden) that glides to the row under the pointer or with keyboard focus on hover and arrow keys (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-selected and focus order are unchanged and the focus ring stays on the row. Rows sink a little on press (transform only). No motion under prefers-reduced-motion",
+      "logo is aria-hidden; primary names the row",
+      "A row with detail has a chevron Button with aria-expanded and aria-controls naming its panel (role=region, named \"{primary} details\", inert while closed). While it is the focused row, Tab reaches the chevron and actions, then the open panel's content. On the row, Enter toggles the detail, Space too when selection is none, ArrowRight opens and ArrowLeft closes. Keys and clicks inside the panel never move between, select or toggle rows. The panel opens with the shared height glide (--motion-expand-*) and the chevron turns on transform only; neither moves under prefers-reduced-motion"
     ]
   },
   "doNot": [
     "Do not use Table or DataTable for a record list without comparable columns",
     "Do not use TreeView — that is a nested hierarchy, more than one level",
     "Do not use the list-detail pattern for the list itself; put detail beside the list",
-    "Do not add an in-list detail slot under the selected row",
-    "Do not add nested children, path, step-in, or expand-under-row",
+    "Do not tie item.detail to selection; it opens only from its chevron or row",
+    "Do not add nested children, path or step-in; under-row content is item.detail only",
     "Do not add drag, reorder, or onItemsChange",
     "Do not add Density or Material Symbols",
     "Do not use LinkList for record rows — LinkList is quick links",
     "Do not invent a local blank slate — empty items render kit Empty",
     "Do not assemble rows from local Cards + Avatars + Buttons; this is the piece",
-    "Do not use SideNav or AppNav for a record list",
+    "Do not use SideNav or DocsNav for a record list",
     "Do not use Timeline for a record list",
     "Do not use Card for picking records in a list",
     "Do not use ListView for usage against a plan limit — use UsageList",
     "Do not use more than two inline row actions — overflow is kit DropdownMenu",
     "Do not place appearance=solid mode=primary Button on a row",
-    "Do not use raw hex or primitive --color-* ramps"
+    "Do not use raw hex or primitive --color-* ramps",
+    "Do not use dot as the only sign of a status; say it in primary or secondary",
+    "Do not write the priority word in secondary; the kit adds High, Medium or Low",
+    "Do not put an amount in meta or badge; use value",
+    "Do not use metaTone or iconTone danger as the only sign of a problem; the words must say it",
+    "Do not use valueIcon without value, or as the only way to tell values apart; the value words must say it",
+    "Do not use note for a time or a count at the row end (that is meta), or noteTone as the only sign; the note words must say it",
+    "Do not use metaHint for text the row does not already sum up in meta, or live for anything but a status that is happening now",
+    "Do not use toggle for anything but an instant on/off of that row; it is a kit Switch, not a selection",
+    "Do not change metaKey on every tick; key the kind of meta, not its text",
+    "Do not use unread for anything but not-yet-read; do not mark it with dot or by colour alone"
   ],
-  "snippet": "<ListView label=\"People\" items={[{ id: 'maya', primary: 'Maya Chen', secondary: 'maya@acme.com', name: 'Maya Chen', badge: 'Admin', badgeTone: 'info' }]} />"
+  "snippet": "<ListView label=\"Agents\" items={[{ id: 'tax', primary: 'Tax checker', secondary: 'Failed · 3 of 44 timed out', primaryAction: { id: 'review', label: 'Review', actionLabel: 'Review Tax checker' } }]} onAction={(id, action) => open(id, action)} />"
 }

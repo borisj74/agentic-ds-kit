@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -48,6 +49,55 @@ button.groupHeader:focus-visible {
   outline-offset: calc(-1 * var(--border-focus-width));
 }
 
+.groupLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* group.description (opt-in): a quiet line after the label; it moves under the label when the header is narrow. */
+.groupLabelDescribed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.groupDescription {
+  flex: 1 1 0;
+  min-width: min(100%, var(--layout-sidebar));
+  color: var(--text-muted);
+  font-weight: var(--type-weight-body);
+}
+
+/* groupSelectAll (opt-in): the select-all Checkbox sits in the rows' check lane; the text takes the rest. */
+.groupText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.checkSpacer {
+  display: inline-block;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.checkSpacerSm {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+/* group.total: the group's sum on the right of the header, quiet and in tabular figures. */
+.groupTotal {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-weight: var(--type-weight-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .groupTwist {
   display: inline-flex;
   flex-shrink: 0;
@@ -82,12 +132,48 @@ button.groupHeader:focus-visible {
   color: inherit;
 }
 
-.row:hover:not([data-disabled]) {
+/* Drill rows are buttons: a rounded hover and focus fill, inset from the list's edges so the
+   rounded corners never meet the edge of the Card, Modal or Drawer around it. Flush lists keep square rows. */
+.root.drill {
+  padding-inline: var(--space-1);
+}
+
+.drill .row {
+  border-radius: var(--radius-control-md);
+}
+
+/* Hover is the shared motion.hoverTint wash (it fades in); a disabled row gets none. */
+.row[data-disabled]:hover::before {
+  opacity: 0;
+}
+
+/* With the gliding layer live (shared/glide), it paints the hover wash and glides between rows on
+   hover and keyboard focus; the rows' own wash stays off. Without script the wash above shows. */
+.root[data-glide] .row::before {
+  opacity: 0;
+}
+
+.glide {
   background-color: var(--surface-muted);
 }
 
+/* Selected: the fill plus a heavier name, so the state never rests on colour alone. Focus keeps its outline ring. */
 .row[data-selected] {
   background-color: var(--action-selected);
+}
+
+.row[data-selected] .primary {
+  font-weight: var(--type-weight-strong);
+}
+
+.row[data-selected] .value {
+  font-weight: var(--type-weight-label);
+}
+
+/* The focused item draws the kit ring on its inner row, which follows the row's radius. The item itself
+   shows no outline, so the browser's square default never stacks a second ring on top. */
+.item:focus-visible {
+  outline: none;
 }
 
 .item:focus-visible > .row {
@@ -95,18 +181,40 @@ button.groupHeader:focus-visible {
   outline-offset: calc(-1 * var(--border-focus-width));
 }
 
+/* One fade for the whole row (text, Avatar, Badge). Text keeps its primary and
+   secondary roles under it, so a disabled row stays readable. */
 .row[data-disabled] {
   color: var(--text-disabled);
   cursor: default;
   opacity: var(--opacity-disabled);
 }
 
+/* xs: compact rows for dense cards. 40px tall with one line each of primary and secondary. */
+.xs .row {
+  min-height: var(--space-10);
+  padding: var(--space-1) var(--space-2);
+}
+
 .sm .row {
   padding: var(--space-1) var(--space-2);
 }
 
+/* sm group labels start on the row text: the same space-2 inline padding as sm rows. */
+.sm:not(.flush) .groupHeader {
+  padding-inline: var(--space-2);
+}
+
 .md .row {
   padding: var(--space-2) var(--space-3);
+}
+
+/* lg: touch-size rows for a phone record list; the lines step up to 16/24 and 14/20 with 4 between them. */
+.lg .row {
+  padding: var(--space-3) var(--space-4);
+}
+
+.lg .copy {
+  gap: var(--space-1);
 }
 
 .check {
@@ -123,12 +231,18 @@ button.groupHeader:focus-visible {
   color: var(--icon-secondary);
 }
 
+.xs .leading {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
 .sm .leading {
   width: var(--space-8);
   height: var(--space-8);
 }
 
-.md .leading {
+.md .leading,
+.lg .leading {
   width: var(--space-10);
   height: var(--space-10);
 }
@@ -170,6 +284,15 @@ button.body:focus {
   color: var(--text-primary);
 }
 
+.xs .primary {
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
+}
+
+.xs .secondary {
+  line-height: var(--type-line-ui-xs);
+}
+
 .sm .primary {
   font-size: var(--type-size-caption);
   line-height: var(--type-line-body);
@@ -198,11 +321,6 @@ button.body:focus {
   white-space: nowrap;
 }
 
-.row[data-disabled] .primary,
-.row[data-disabled] .secondary {
-  color: var(--text-disabled);
-}
-
 .trail {
   display: inline-flex;
   flex-shrink: 0;
@@ -226,6 +344,603 @@ button.body:focus {
 
 @media (prefers-reduced-motion: reduce) {
   .groupTwistIcon {
+    transition: none;
+  }
+}
+
+/* Leading status dot (item.dot): the leading slot keeps its width so rows line up; the dot sits at the first line. */
+.leading.dotSlot {
+  align-self: flex-start;
+  width: var(--space-2);
+  height: calc(var(--type-size-body-sm) * var(--type-line-body));
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.dot-neutral {
+  background-color: var(--text-secondary);
+}
+
+.dot-success {
+  background-color: var(--status-success);
+}
+
+.dot-warning {
+  background-color: var(--status-warning);
+}
+
+.dot-danger {
+  background-color: var(--status-danger);
+}
+
+.dot-info {
+  background-color: var(--status-info);
+}
+
+/* item.unread: an 8px dot in its own lane before the leading mark, on the first line. A read row keeps the
+   empty lane, so titles line up. The heavier name says it too; the row name starts with Unread. */
+.unreadLane {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-2);
+  height: calc(var(--type-size-body-sm) * var(--type-line-body));
+}
+
+.unreadDot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--icon-brand);
+}
+
+.row[data-unread] .primary {
+  font-weight: var(--type-weight-strong);
+}
+
+/* item.meta: a relative time or count at the row's end, quiet and in tabular figures. */
+.meta {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* item.metaKey: one line, always there, clipped with an ellipsis; the old and new text share one cell and sit
+   at the end of it, so the swap fades in place and nothing beside it moves. --listview-meta-width (set on the
+   list, e.g. in ch from the longest label) gives every keyed meta one fixed width, so the name column never
+   changes with the state. */
+.metaSlot {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: var(--listview-meta-width, auto);
+  min-width: 0;
+  max-width: 100%;
+  height: calc(var(--type-size-caption) * var(--type-line-body));
+  overflow: hidden;
+}
+
+.metaFade {
+  justify-items: end;
+  min-width: 0;
+}
+
+.metaFade > * {
+  justify-content: flex-end;
+}
+
+.metaText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Running… in the meta slot takes meta's own caption size and line, so the slot never grows. */
+.metaText .live {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* item.metaHint: the Tooltip wrapper around meta keeps meta's place in the trail. */
+.metaHint {
+  flex-shrink: 0;
+}
+
+/* item.toggle: the Switch sits last in the trail, always shown. */
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Pressing the Switch is not a press on the row: the row stays put (no press scale), so nothing in it moves. */
+.row:has(.toggle:active) {
+  transform: none;
+}
+
+/* item.muted: the row's words fade to muted, e.g. a paused schedule; the words still say why. */
+.mutable .primary,
+.mutable .secondary,
+.mutable .leading {
+  transition: color var(--motion-duration-200) var(--motion-interaction-easing);
+}
+
+.muted .primary,
+.muted .secondary,
+.muted .leading {
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mutable .primary,
+  .mutable .secondary,
+  .mutable .leading {
+    transition: none;
+  }
+}
+
+/* item.live: ShimmerText takes the note's own size, line and colour. */
+.note .live {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* item.value: the row's amount on the primary line, with meta and badge under it, right-aligned. */
+.valueStack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-px);
+  flex-shrink: 0;
+}
+
+.value {
+  color: var(--text-primary);
+  font-weight: var(--type-weight-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xs .value {
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
+}
+
+.sm .value {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.md .value {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+}
+
+/* item.priority: three square bars in the leading slot; the word is in the secondary line. */
+.leading.prioritySlot {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-px);
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.bar {
+  flex: 1;
+  border-radius: 0;
+  background-color: var(--bg-track);
+}
+
+.bar:nth-child(1) {
+  height: 40%;
+}
+
+.bar:nth-child(2) {
+  height: 70%;
+}
+
+.bar:nth-child(3) {
+  height: 100%;
+}
+
+.priority-high .bar[data-on] {
+  background-color: var(--status-danger);
+}
+
+.priority-medium .bar[data-on] {
+  background-color: var(--status-warning);
+}
+
+.priority-low .bar[data-on] {
+  background-color: var(--icon-secondary);
+}
+
+/* item.primaryAction: one fixed-width slot so the verbs line up as a column across rows. */
+/* primaryAction: one fixed lane (96) at the row end, kept empty on rows without one, so badges,
+   values and verbs line up down the list. */
+.primaryActionSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-width: calc(var(--space-16) + var(--space-8));
+}
+
+.primaryActionSlot > * {
+  flex: 1;
+}
+
+/* actionLabel: the accessible name of a row action, read through aria-labelledby. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* metaTone / iconTone danger: the words already say the problem ("17 days late"); the tone adds weight, never meaning. */
+.meta.danger,
+.note.danger,
+.leading.danger {
+  color: var(--status-danger-text);
+}
+
+/* metaTone / noteTone / iconTone warning: something waits on someone ("$500 asked"); the words say it. */
+.meta.warning,
+.note.warning,
+.leading.warning {
+  color: var(--status-warning-text);
+}
+
+/* item.valueIcon: a quiet icon before the value, e.g. a level icon next to "Up to $250". */
+.valueWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.valueIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* flush: rows meet the list's edges, square, with a 1px rule between rows. The text keeps its inset
+   (16 at xs, sm and lg, 24 at md). A selected row fills edge to edge and gets a 2px brand edge on its start side,
+   so the state shows as fill, edge and a heavier name. */
+.root.flush {
+  padding: 0;
+}
+
+.flush .row {
+  border-radius: 0;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+}
+
+/* Rules sit between rows only, so a flush Card's head rule or the parent's own rule closes the ends. */
+.flush .item + .item > .row,
+.flush .group + .group {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* A flush list in a flush Card takes the card's inner radius at the edges it meets (Card sets it on
+   [data-kit-frame]); the first and last rows inherit it, so the hover wash, the glide and an open row's
+   tint stay inside the card's corners. An open last row keeps its square foot. */
+.root.flush > .group:first-of-type,
+.root.flush > .group:first-of-type > .item:first-child,
+.root.flush > .group:first-of-type > .item:first-child > .row {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.root.flush > .group:last-of-type,
+.root.flush > .group:last-of-type > .item:last-child,
+.root.flush > .group:last-of-type > .item:last-child > .row:not([data-expanded]) {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+/* A plain icon in a flush row sits at its own size, so a one-line row stays 44 high. */
+.flush .leading:has(> svg) {
+  width: auto;
+  height: auto;
+}
+
+.flush.md .row {
+  padding-inline: var(--space-6);
+}
+
+.flush .row[data-selected] {
+  box-shadow: inset var(--border-width-medium) 0 0 0 var(--border-brand);
+}
+
+.flush .groupHeader {
+  border-radius: 0;
+  padding-inline: var(--space-4);
+}
+
+.flush.md .groupHeader {
+  padding-inline: var(--space-6);
+}
+
+.flush .row[data-selected]:dir(rtl) {
+  box-shadow: inset calc(-1 * var(--border-width-medium)) 0 0 0 var(--border-brand);
+}
+
+.lg .primary,
+.lg .value {
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+}
+
+.lg .secondary,
+.lg .meta {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+/* flush md: 14/20 first line, 12/16 second line with 2 above it, so a two-line row is 62 like the list pane on the board. */
+.flush.md .copy {
+  gap: var(--space-px);
+}
+
+.flush.md .primary,
+.flush.md .value {
+  line-height: var(--type-line-body-sm);
+}
+
+.flush.md .secondary,
+.flush.md .meta {
+  line-height: var(--type-line-body-xs);
+}
+
+/* lg below --grid-breakpoint-sm (media queries cannot read var()): a row's primaryAction drops to a
+   full-width line under the row, so the name, second line and badge keep their room. Rows without
+   one drop the empty lane. */
+@media (width < 40rem) {
+  .lg .row:has(.primaryActionSlot) {
+    flex-wrap: wrap;
+  }
+
+  .lg .row:has(.primaryActionSlot) > .trail {
+    display: contents;
+  }
+
+  .lg .row:has(.primaryActionSlot > button) > .trail > .actions {
+    flex: 1 0 100%;
+  }
+
+  /* Narrow screens drop the empty lane at every size so rows keep their width. */
+  .primaryActionSlot:empty {
+    display: none;
+  }
+
+  .actions:has(> .primaryActionSlot:empty:only-child) {
+    display: none;
+  }
+
+  .lg .row .actions > .primaryActionSlot:has(> button) {
+    flex: 1 1 auto;
+  }
+}
+
+/* item.logo: the app's own mark on a 36px neutral tile (32 at xs), framed like an outline neutral Button, in its
+   own colours. At md and lg the copy starts 16 after the tile. */
+.leading.logoSlot,
+.flush .leading.logoSlot {
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+}
+
+.xs .leading.logoSlot {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+}
+
+.md .leading.logoSlot,
+.lg .leading.logoSlot {
+  margin-inline-end: var(--space-2);
+}
+
+.logoTile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--border-control) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  background: var(--bg-control);
+  box-shadow: var(--shadow-xs);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.logoTile > svg,
+.logoTile > img {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-5);
+  object-fit: contain;
+}
+
+.xs .logoTile > svg,
+.xs .logoTile > img {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+/* item.detail: the chevron is the row's last control; it turns up while the detail is open. */
+.expandToggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.expandButton svg {
+  transition: transform var(--motion-expand-duration) var(--motion-expand-easing);
+}
+
+.expandButtonOpen svg {
+  transform: rotate(180deg);
+}
+
+/* An open row's head is tinted and squared at the foot, with a rule under it; the panel below stays on the surface. */
+.row[data-expanded] {
+  background-color: var(--surface-muted);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: inset 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
+}
+
+.row[data-expanded][data-selected] {
+  background-color: var(--action-selected);
+}
+
+.flush .row[data-expanded][data-selected] {
+  box-shadow:
+    inset var(--border-width-medium) 0 0 0 var(--border-brand),
+    inset 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
+}
+
+/* Pressing the chevron is not a press on the row. */
+.row:has(.expandToggle:active) {
+  transform: none;
+}
+
+/* The panel starts at the copy column: the row's inline padding, the checkbox when there is one, then the
+   leading mark and its gap. */
+.root {
+  --listview-pad-x: var(--space-2);
+}
+
+.md {
+  --listview-pad-x: var(--space-3);
+}
+
+.lg,
+.flush {
+  --listview-pad-x: var(--space-4);
+}
+
+.flush.md {
+  --listview-pad-x: var(--space-6);
+}
+
+.detail {
+  --listview-check: 0px;
+  --listview-lead: 0px;
+  --listview-lead-gap: 0px;
+}
+
+.detail[data-unread-lane] {
+  --listview-unread: calc(var(--space-2) + var(--space-2));
+}
+
+.detail[data-check] {
+  --listview-check: calc(var(--space-4) + var(--space-2));
+}
+
+.detail[data-lead="media"],
+.detail[data-lead="icon"] {
+  --listview-lead: var(--space-10);
+  --listview-lead-gap: var(--space-2);
+}
+
+.sm .detail[data-lead="media"],
+.sm .detail[data-lead="icon"] {
+  --listview-lead: var(--space-8);
+}
+
+.xs .detail[data-lead="media"],
+.xs .detail[data-lead="icon"],
+.detail[data-lead="priority"] {
+  --listview-lead: var(--space-4);
+  --listview-lead-gap: var(--space-2);
+}
+
+/* A flush list in a flush Card takes the card's inner radius at the edges it meets (Card sets it on
+   [data-kit-frame]); the first and last rows inherit it, so the hover wash, the glide and an open row's
+   tint stay inside the card's corners. An open last row keeps its square foot. */
+.root.flush > .group:first-of-type,
+.root.flush > .group:first-of-type > .item:first-child,
+.root.flush > .group:first-of-type > .item:first-child > .row {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.root.flush > .group:last-of-type,
+.root.flush > .group:last-of-type > .item:last-child,
+.root.flush > .group:last-of-type > .item:last-child > .row:not([data-expanded]) {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+/* A plain icon in a flush row sits at its own size (16 compact, 18 otherwise). */
+.flush .detail[data-lead="icon"] {
+  --listview-lead: calc(var(--space-4) + var(--space-px));
+}
+
+.flush.xs .detail[data-lead="icon"],
+.flush.sm .detail[data-lead="icon"] {
+  --listview-lead: var(--space-4);
+}
+
+.detail[data-lead="dot"] {
+  --listview-lead: var(--space-2);
+  --listview-lead-gap: var(--space-2);
+}
+
+.detail[data-lead="logo"] {
+  --listview-lead: var(--control-height-md);
+  --listview-lead-gap: var(--space-2);
+}
+
+.xs .detail[data-lead="logo"] {
+  --listview-lead: var(--control-height-sm);
+}
+
+.md .detail[data-lead="logo"],
+.lg .detail[data-lead="logo"] {
+  --listview-lead-gap: var(--space-4);
+}
+
+.detailBody {
+  box-sizing: border-box;
+  padding-block: var(--space-4);
+  padding-inline-start: calc(var(--listview-pad-x) + var(--listview-check) + var(--listview-unread, 0px) + var(--listview-lead) + var(--listview-lead-gap));
+  padding-inline-end: var(--listview-pad-x);
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+}
+
+/* detailInset row: the panel starts at the row's own inline padding, not the copy column. */
+.detail[data-inset="row"] .detailBody {
+  padding-inline-start: var(--listview-pad-x);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expandButton svg {
     transition: none;
   }
 }

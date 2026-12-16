@@ -145,7 +145,6 @@ const CELL_TYPES_CODE = `<DataTable
   rows={rows}
 />`;
 
-const PREVIEW_FILL = { maxWidth: "100%" } as const;
 const MASTER_LAYOUT = { gridTemplateColumns: "minmax(0, 1fr)" } as const;
 
 export function DataTableDoc() {
@@ -208,7 +207,7 @@ export function DataTableDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout} style={MASTER_LAYOUT}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   {toolbarTable}
                 </div>
               </div>
@@ -228,7 +227,7 @@ export function DataTableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Toolbar</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   {toolbarTable}
                 </div>
               </div>
@@ -244,7 +243,7 @@ export function DataTableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Cell types</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <DataTable
                     caption="Cell types"
                     columns={CELL_TYPE_COLUMNS}
@@ -265,7 +264,7 @@ export function DataTableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Table card</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <TableCardExample />
                 </div>
               </div>
@@ -284,7 +283,7 @@ export function DataTableDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameFull}>
                   <DataTable columns={COLUMNS} rows={[]} emptyMessage="No team members yet." />
                 </div>
               </div>

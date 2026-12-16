@@ -2,18 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Badge, Breadcrumb, Card, Empty, Input, Link as KitLink, Select, Tabs } from "agentic-ds-kit";
-import {
-  GALLERY_LEVELS,
-  filterGalleryItems,
-  galleryGroups,
-  type GalleryFilter,
-  type GalleryItem,
-  type GalleryLevel,
-} from "@/lib/component-gallery";
+import { Badge, Breadcrumb, Card, Empty, Input, Tabs } from "agentic-ds-kit";
+import { filterGalleryItems, galleryGroups, type GalleryFilter, type GalleryItem } from "@/lib/component-gallery";
 import { PreviewScope } from "../_components/ThemeScope";
 import { GalleryPreview } from "./GalleryPreview";
 import styles from "./ComponentGallery.module.css";
+import { DocPage } from "../_components/DocPage";
 
 const cx = (...names: Array<string | false | undefined>) => names.filter(Boolean).join(" ");
 
@@ -97,23 +91,7 @@ function GalleryGrid({ items }: { items: GalleryItem[] }) {
   );
 }
 
-function GalleryPanel({ items, query, level }: { items: GalleryItem[]; query: string; level: GalleryLevel }) {
-  if (items.length === 0 && level === "block") {
-    // Blocks have their own gallery, so this one lists none.
-    return (
-      <div className={styles.search}>
-        <Empty
-          outlined
-          icon="LayoutGrid"
-          title="Blocks live in their own gallery"
-          description="A block is a larger composition for a whole area of a screen, such as AgentOverview."
-        />
-        <KitLink href="/blocks" variant="standalone">
-          Open the blocks gallery
-        </KitLink>
-      </div>
-    );
-  }
+function GalleryPanel({ items, query }: { items: GalleryItem[]; query: string }) {
   if (items.length === 0) {
     const searching = query.trim().length > 0;
     return (
@@ -134,17 +112,10 @@ function readGroupParam(): GalleryFilter {
   return GROUPS.some((item) => item.id === group) ? (group as string) : "all";
 }
 
-function readLevelParam(): GalleryLevel {
-  if (typeof window === "undefined") return "all";
-  const level = new URLSearchParams(window.location.search).get("level");
-  return GALLERY_LEVELS.some((item) => item.value === level) ? (level as string) : "all";
-}
-
-/** Writes ?group= and ?level= (each left out when "all") without adding a history entry. */
-function writeParams(group: GalleryFilter, level: GalleryLevel) {
+/** Writes ?group= (left out when "all") without adding a history entry. */
+function writeParams(group: GalleryFilter) {
   const params = new URLSearchParams();
   if (group !== "all") params.set("group", group);
-  if (level !== "all") params.set("level", level);
   const search = params.toString();
   window.history.replaceState(null, "", search ? `${window.location.pathname}?${search}` : window.location.pathname);
 }
@@ -152,16 +123,12 @@ function writeParams(group: GalleryFilter, level: GalleryLevel) {
 export function ComponentGallery() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<GalleryFilter>("all");
-  const [level, setLevel] = useState<GalleryLevel>("all");
   const trimmed = query.trim();
-  const items = filterGalleryItems(filter, trimmed, level);
+  const items = filterGalleryItems(filter, trimmed);
 
-  // ?group=Forms (from the side nav or a breadcrumb) opens that tab; ?level=atom picks a level.
+  // ?group=Forms (from the side nav or a breadcrumb) opens that tab.
   useEffect(() => {
-    const sync = () => {
-      setFilter(readGroupParam());
-      setLevel(readLevelParam());
-    };
+    const sync = () => setFilter(readGroupParam());
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
@@ -169,17 +136,11 @@ export function ComponentGallery() {
 
   function choose(id: string) {
     setFilter(id);
-    writeParams(id, level);
-  }
-
-  function chooseLevel(value: string | string[]) {
-    const next = Array.isArray(value) ? (value[0] ?? "all") : value;
-    setLevel(next);
-    writeParams(filter, next);
+    writeParams(id);
   }
 
   return (
-    <div className={styles.page}>
+    <DocPage className={styles.page}>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Components" }]} />
       <header className={styles.header}>
         <h1 className={styles.title}>Components</h1>
@@ -199,19 +160,6 @@ export function ComponentGallery() {
           value={query}
           onChange={setQuery}
         />
-        <Select
-          id="gallery-level"
-          size="sm"
-          ariaLabel="Filter by level"
-          options={GALLERY_LEVELS}
-          value={level}
-          onChange={chooseLevel}
-        />
-        {trimmed || level !== "all" ? (
-          <p className={styles.resultCount} aria-live="polite">
-            {items.length === 1 ? "1 component" : `${items.length} components`}
-          </p>
-        ) : null}
       </div>
       <Tabs
         variant="segmented"
@@ -220,14 +168,14 @@ export function ComponentGallery() {
         onChange={choose}
         ariaLabel="Component groups"
         items={GROUPS.map((group) => {
-          const count = trimmed || level !== "all" ? filterGalleryItems(group.id, trimmed, level).length : group.count;
+          const count = trimmed ? filterGalleryItems(group.id, trimmed).length : group.count;
           return {
             id: group.id,
             label: `${group.label} ${count}`,
-            content: group.id === filter ? <GalleryPanel items={items} query={query} level={level} /> : null,
+            content: group.id === filter ? <GalleryPanel items={items} query={query} /> : null,
           };
         })}
       />
-    </div>
+    </DocPage>
   );
 }

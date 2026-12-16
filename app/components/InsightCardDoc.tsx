@@ -3,39 +3,27 @@
 import { useState } from "react";
 import { InsightCard } from "agentic-ds-kit";
 import type { InsightCardAction, InsightCardActionStyle, InsightCardSize, InsightCardTone } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const SIZES: InsightCardSize[] = ["sm", "md", "lg"];
-const TONES: InsightCardTone[] = ["opportunity", "success", "warning", "danger", "info", "neutral"];
 
 const MASTER_TITLE = "Rebook no-shows automatically";
 const MASTER_DESCRIPTION = "Fill empty slots from the waitlist when clients cancel.";
 const MASTER_CONFIDENCE = "High confidence";
 const MASTER_SOURCE = "From last 14 days";
 
-function masterCode(
-  size: InsightCardSize,
-  tone: InsightCardTone,
-  showDescription: boolean,
-  showConfidence: boolean,
-  showSource: boolean,
-  showDismiss: boolean,
-) {
-  const lines = ["<InsightCard", `  title="${MASTER_TITLE}"`];
-  if (showDescription) lines.push(`  description="${MASTER_DESCRIPTION}"`);
-  lines.push('  eyebrow="Insight"', `  tone="${tone}"`, `  size="${size}"`);
-  if (showConfidence) lines.push(`  confidence="${MASTER_CONFIDENCE}"`);
-  if (showSource) lines.push(`  source="${MASTER_SOURCE}"`);
-  lines.push('  primaryAction={{ label: "Review", onClick: () => {} }}');
-  lines.push('  secondaryAction={{ label: "Not now", onClick: () => {} }}');
-  if (showDismiss) lines.push("  onDismiss={() => {}}");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<InsightCard
+  title="${MASTER_TITLE}"
+  description="${MASTER_DESCRIPTION}"
+  eyebrow="Insight"
+  tone="opportunity"
+  size="md"
+  confidence="${MASTER_CONFIDENCE}"
+  source="${MASTER_SOURCE}"
+  primaryAction={{ label: "Review", onClick: () => {} }}
+  secondaryAction={{ label: "Not now", onClick: () => {} }}
+/>`;
 
 const VARIANT_DOCS: {
   title: string;
@@ -223,12 +211,6 @@ const VARIANT_DOCS: {
 
 export function InsightCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<InsightCardSize>("md");
-  const [tone, setTone] = useState<InsightCardTone>("opportunity");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showConfidence, setShowConfidence] = useState(true);
-  const [showSource, setShowSource] = useState(true);
-  const [showDismiss, setShowDismiss] = useState(false);
 
   return (
     <div>
@@ -243,8 +225,8 @@ export function InsightCardDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, tone, description, confidence, source, and dismiss. Actions are kit
-            Buttons, or text links with actionStyle=&quot;link&quot; or an href. Dismiss is not.
+            A medium opportunity card with confidence and source. Actions are kit Buttons, or text
+            links with actionStyle=&quot;link&quot; or an href. Variants shows every tone and size.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -255,58 +237,16 @@ export function InsightCardDoc() {
               <div className={styles.canvas}>
                 <InsightCard
                   title={MASTER_TITLE}
-                  description={showDescription ? MASTER_DESCRIPTION : undefined}
+                  description={MASTER_DESCRIPTION}
                   eyebrow="Insight"
-                  tone={tone}
-                  size={size}
-                  confidence={showConfidence ? MASTER_CONFIDENCE : undefined}
-                  source={showSource ? MASTER_SOURCE : undefined}
+                  tone="opportunity"
+                  size="md"
+                  confidence={MASTER_CONFIDENCE}
+                  source={MASTER_SOURCE}
                   primaryAction={{ label: "Review", onClick: () => {} }}
                   secondaryAction={{ label: "Not now", onClick: () => {} }}
-                  onDismiss={showDismiss ? () => {} : undefined}
                 />
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Tone</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Tone">
-                    {TONES.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${tone === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={tone === option}
-                        onClick={() => setTone(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Content</span>
-                  <Switch size="sm" label="Description" checked={showDescription} onChange={setShowDescription} />
-                  <Switch size="sm" label="Confidence" checked={showConfidence} onChange={setShowConfidence} />
-                  <Switch size="sm" label="Source" checked={showSource} onChange={setShowSource} />
-                  <Switch size="sm" label="Dismiss" checked={showDismiss} onChange={setShowDismiss} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -316,9 +256,7 @@ export function InsightCardDoc() {
                   Alert for inline page status. One primary Button per view.
                 </p>
               </div>
-              <CodeBlock
-                code={masterCode(size, tone, showDescription, showConfidence, showSource, showDismiss)}
-              />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -357,6 +295,35 @@ export function InsightCardDoc() {
                 <CodeBlock code={doc.code} />
               </section>
             ))}
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Key numbers in the sentence</h2>
+              <div className={styles.exampleCanvas}>
+                <InsightCard
+                  tone="info"
+                  title="This week"
+                  description={
+                    <>
+                      Paid seats grew by <strong>64</strong>, mostly on the <strong>Team</strong> plan, while refunds stayed at <strong>2</strong>.
+                    </>
+                  }
+                  onDismiss={() => {}}
+                />
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  description takes inline nodes, so key numbers can sit in strong text. Keep it to a sentence or two.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<InsightCard
+  tone="info"
+  title="This week"
+  description={<>Paid seats grew by <strong>64</strong>, mostly on the <strong>Team</strong> plan.</>}
+  onDismiss={dismiss}
+/>`}
+              />
+            </section>
           </div>
         )}
       </section>

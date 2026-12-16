@@ -10,20 +10,15 @@ import { DocNotes } from "./DocNotes";
 
 const SIZES: LoadingAnimationSize[] = ["sm", "md", "lg"];
 
-function masterCode(size: LoadingAnimationSize) {
-  return `<LoadingAnimation label="Loading" size="${size}" />`;
-}
-
 export function LoadingAnimationDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<LoadingAnimationSize>("md");
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>LoadingAnimation</h2>
         <p className={styles.lede}>
-          Square dot-grid wait for compact panels and cards. One piece. Not Spinner. Not
+          Square dot-grid wait for compact panels and cards. Not Spinner. Not
           ThinkingAnimation.
         </p>
       </header>
@@ -33,7 +28,7 @@ export function LoadingAnimationDoc() {
           <h2 id="loadinganimation-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Nine-dot grid with crossfade motion. Size lives in the panel.</p>
+          <p className={styles.masterSummary}>Nine-dot grid with crossfade motion, medium size. Variants shows all three sizes.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -41,26 +36,8 @@ export function LoadingAnimationDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <LoadingAnimation label="Loading" size={size} />
+                <LoadingAnimation label="Loading" size="md" />
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -70,7 +47,7 @@ export function LoadingAnimationDoc() {
                   name. Not ThinkingAnimation.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size)} />
+              <CodeBlock code={'<LoadingAnimation label="Loading" size="md" />'} />
             </DocNotes>
           </div>
         ) : (

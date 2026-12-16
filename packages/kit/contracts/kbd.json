@@ -5,7 +5,8 @@
   "intent": "A shortcut chip for one keyboard key. Place several in a row for a chord.",
   "useWhen": [
     "Showing a keyboard shortcut next to an action or command",
-    "A single key or a chord such as ⌘ K"
+    "A single key or a chord such as ⌘ K",
+    "Inline key hints in compact UI, such as Enter save · Esc discard in a card (size sm)"
   ],
   "doNotUseWhen": [
     "Status or category — use Badge",
@@ -17,6 +18,15 @@
       "type": "node",
       "required": true,
       "note": "The key label, such as ⌘ or K."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "note": "md 24px (space-6), primary text: shortcuts beside actions. sm 20px (space-5), secondary text: inline hints in compact UI. Both mono 12px, with Tag's chip: border-faint, radius-sm (4px), surface-muted fill."
     }
   },
   "passthrough": {
@@ -27,17 +37,17 @@
   },
   "tokens": [
     "surface.muted",
-    "border.strong",
+    "border.faint",
     "border.width.thin",
-    "border.width.medium",
-    "shadow.xs",
-    "radius.controlSm",
+    "radius.sm",
     "text.primary",
     "font.mono",
     "type.size.caption",
     "type.weight.code",
     "space.6",
-    "space.inset.xs"
+    "space.inset.xs",
+    "space.5",
+    "text.secondary"
   ],
   "a11y": {
     "element": "kbd",

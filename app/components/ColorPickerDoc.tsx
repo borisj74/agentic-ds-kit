@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ColorPicker, Field, Switch } from "agentic-ds-kit";
+import { ColorPicker, Field } from "agentic-ds-kit";
 import type { ColorPickerSwatch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
 
 /** Demo data: a brand palette. These hex values are user content, not kit styling. */
 const BRAND: ColorPickerSwatch[] = [
@@ -21,21 +20,9 @@ const BRAND: ColorPickerSwatch[] = [
   { value: "#FFFFFF", label: "White" },
 ];
 
-function masterCode(hex: string, swatches: boolean, alpha: boolean, disabled: boolean) {
-  const lines = ["<ColorPicker", `  value="${hex}"`, "  onChange={setColour}"];
-  if (swatches) lines.push('  swatches={["#2F6FEB", { value: "#0E9F6E", label: "Green" }, …]}');
-  if (alpha) lines.push("  showAlpha");
-  if (disabled) lines.push("  disabled");
-  lines.push("/>");
-  return lines.join("\n");
-}
-
 export function ColorPickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [hex, setHex] = useState("#2F6FEB");
-  const [swatches, setSwatches] = useState(true);
-  const [alpha, setAlpha] = useState(false);
-  const [disabled, setDisabled] = useState(false);
   const [brand, setBrand] = useState("#0E9F6E");
   const [accent, setAccent] = useState<string | undefined>(undefined);
 
@@ -66,23 +53,10 @@ export function ColorPickerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
-                  <ColorPicker
-                    value={hex}
-                    onChange={setHex}
-                    swatches={swatches ? BRAND : undefined}
-                    showAlpha={alpha}
-                    disabled={disabled}
-                  />
+                <div className={styles.frameSm}>
+                  <ColorPicker value={hex} onChange={setHex} swatches={BRAND} />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <Switch label="Swatches" size="sm" checked={swatches} onChange={setSwatches} />
-                  <Switch label="Opacity" size="sm" checked={alpha} onChange={setAlpha} />
-                  <Switch label="Disabled" size="sm" checked={disabled} onChange={setDisabled} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -94,7 +68,13 @@ export function ColorPickerDoc() {
                   last valid colour. With opacity, onChange returns #RRGGBBAA below 100%.
                 </p>
               </div>
-              <CodeBlock code={masterCode(hex, swatches, alpha, disabled)} />
+              <CodeBlock
+                code={`<ColorPicker
+  value="${hex}"
+  onChange={setColour}
+  swatches={["#2F6FEB", { value: "#0E9F6E", label: "Green" }, …]}
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (
@@ -102,7 +82,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>In a Field</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Brand colour"
                     htmlFor="doc-brand-colour"
@@ -134,7 +114,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Field error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Accent colour"
                     htmlFor="doc-accent-colour"
@@ -166,7 +146,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Opacity</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <ColorPicker defaultValue="#2F6FEBB3" showAlpha ariaLabel="Overlay colour" />
                 </div>
               </div>
@@ -182,7 +162,7 @@ export function ColorPickerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <ColorPicker defaultValue="#7E3AF2" swatches={BRAND.slice(0, 4)} disabled />
                 </div>
               </div>

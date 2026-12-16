@@ -1,0 +1,6 @@
+/* The demo page body: the bare Empty sits centred, a little above the middle (more room below it). */
+.body {
+  align-content: center;
+  justify-items: center;
+  padding-block-end: calc(var(--space-12) * 2 + var(--space-6));
+}

@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { PieChart } from "agentic-ds-kit";
-import type { PieChartLayout, PieChartVariant } from "agentic-ds-kit";
-import { Button, Switch } from "agentic-ds-kit";
+import { Button } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const VARIANTS: PieChartVariant[] = ["donut", "pie"];
-const LAYOUTS: PieChartLayout[] = ["split", "stack"];
 
 const SAMPLE = [
   { label: "Listed", value: 256 },
@@ -40,38 +36,21 @@ const CLOSE_REGIONS = [
   { label: "Region D", value: 2430 },
 ];
 
-function masterCode(
-  variant: PieChartVariant,
-  layout: PieChartLayout,
-  showCenterTotal: boolean,
-  sort: boolean,
-) {
-  const lines = ["<PieChart", '  title="Properties by status"'];
-  if (variant !== "donut") lines.push(`  variant="${variant}"`);
-  if (layout !== "split") lines.push(`  layout="${layout}"`);
-  if (!showCenterTotal) lines.push("  showCenterTotal={false}");
-  if (!sort) lines.push("  sort={false}");
-  lines.push(
-    "  data={[",
-    "    { label: 'Listed', value: 256 },",
-    "    { label: 'Under offer', value: 385 },",
-    "    { label: 'Under contract', value: 770 },",
-    "    { label: 'Closed', value: 514 },",
-    "    { label: 'Off market', value: 385 },",
-    "    { label: 'Draft', value: 258 },",
-    "  ]}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<PieChart
+  title="Properties by status"
+  data={[
+    { label: 'Listed', value: 256 },
+    { label: 'Under offer', value: 385 },
+    { label: 'Under contract', value: 770 },
+    { label: 'Closed', value: 514 },
+    { label: 'Off market', value: 385 },
+    { label: 'Draft', value: 258 },
+  ]}
+/>`;
 
 export function PieChartDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [replay, setReplay] = useState(0);
-  const [variant, setVariant] = useState<PieChartVariant>("donut");
-  const [layout, setLayout] = useState<PieChartLayout>("split");
-  const [showCenterTotal, setShowCenterTotal] = useState(true);
-  const [sort, setSort] = useState(true);
 
   return (
     <div>
@@ -79,7 +58,7 @@ export function PieChartDoc() {
         <p className={styles.heroKicker}>Chart</p>
         <h2 className={styles.heroTitle}>Pie</h2>
         <p className={styles.lede}>
-          Part-to-whole share for a handful of segments, as a donut or pie. One piece. Not a Chart
+          Part-to-whole share for a handful of segments, as a donut or pie. Not a Chart
           cousin.
         </p>
       </header>
@@ -90,7 +69,7 @@ export function PieChartDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle donut or pie, layout, centre total, and sort. One share view.
+            A sorted donut with the total in the centre and a split legend. Variants shows pie, stack and more.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -99,61 +78,10 @@ export function PieChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
-                  <PieChart
-                    title="Properties by status"
-                    variant={variant}
-                    layout={layout}
-                    showCenterTotal={showCenterTotal}
-                    sort={sort}
-                    data={SAMPLE}
-                  />
+                <div className={styles.frameMd}>
+                  <PieChart title="Properties by status" data={SAMPLE} />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Variant</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Variant">
-                    {VARIANTS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${variant === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={variant === option}
-                        onClick={() => setVariant(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Layout</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Layout">
-                    {LAYOUTS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${layout === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={layout === option}
-                        onClick={() => setLayout(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Display</span>
-                  <Switch
-                    size="sm"
-                    label="Centre total"
-                    checked={showCenterTotal}
-                    onChange={setShowCenterTotal}
-                  />
-                  <Switch size="sm" label="Sort by size" checked={sort} onChange={setSort} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -163,7 +91,7 @@ export function PieChartDoc() {
                   labelled share tile. Stack when the card is a tall column.
                 </p>
               </div>
-              <CodeBlock code={masterCode(variant, layout, showCenterTotal, sort)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -171,7 +99,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Entrance animation</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     key={replay}
                     title="Properties by status"
@@ -211,7 +139,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Six-segment cap</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Traffic by source"
                     description="Nine sources, folded to six"
@@ -237,9 +165,32 @@ export function PieChartDoc() {
             </section>
 
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Stack layout</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <PieChart title="Properties by status" layout="stack" data={SAMPLE} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  layout=&quot;stack&quot; puts the legend under the donut. Pick it for a narrow, tall
+                  card or a sidebar; keep split for a wide share tile.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<PieChart
+  title="Properties by status"
+  layout="stack"
+  data={statuses}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>When not to use it</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Revenue by region"
                     description="Close values, the wrong job for this form"
@@ -265,7 +216,7 @@ export function PieChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <PieChart
                     title="Traffic by source"
                     description="Sessions, last 30 days"

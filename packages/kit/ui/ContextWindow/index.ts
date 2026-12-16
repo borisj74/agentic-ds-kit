@@ -1,2 +1,2 @@
 export { ContextWindow } from "./ContextWindow";
-export type { ContextWindowProps, ContextSegment } from "./ContextWindow.types";
+export type { ContextWindowProps, ContextSegment, ContextCompaction } from "./ContextWindow.types";

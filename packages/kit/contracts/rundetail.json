@@ -2,27 +2,30 @@
   "id": "rundetail",
   "kind": "block",
   "category": "Agents",
-  "summary": "One agent run on one screen: clock and cost, every step, who started whom, and the selected step's tool call.",
+  "summary": "One agent run on one screen: the decision on top, clock and cost, every step with its tool call in place, who started whom, and Ask.",
   "status": "stable",
   "level": "block",
-  "intent": "Block: one agent run in detail. AgentMonitor (live clock, cost, step strip, pending approval) and the selected step's ToolCallCard, beside AgentTree (who started whom) and AgentTrail (the step log). One selected step drives all four.",
+  "intent": "Block: one agent run in detail. By default (calls=\"inline\") the run reads as a log: a standalone compact ApprovalCard on top while the run waits, the AgentMonitor header row (clock, cost so far, status), then AgentTrail \"Steps\" where the selected step opens its ToolCallCard in place and a failed step whose retry passed folds into one recovered row; AgentTree (who started whom) and an Ask panel (kit Chat) sit beside it. One selected step drives the tree and trail. calls=\"selected\" keeps the full AgentMonitor (step strip, pending approval) over the selected step's ToolCallCard; calls=\"all\" is the one-row bar with every started step's ToolCallCard. trace renders TraceWaterfall compact.",
   "useWhen": [
     "open one run from a list or an overview",
     "see why a step failed and retry it",
+    "stop a running run (confirmed once)",
     "approve the run's next action with the full step history in view",
+    "ask or steer the agent while it runs",
     "pause, resume or cancel a run"
   ],
   "doNotUseWhen": [
     "many agents at a glance — AgentOverview",
-    "talk to agents while they work — LiveSession",
-    "only the live card — AgentMonitor",
-    "only the step log — AgentTrail"
+    "starting a run — TaskBrief"
   ],
   "contains": [
+    "approvalcard",
     "agentmonitor",
     "agenttrail",
     "agenttree",
+    "chat",
     "toolcallcard",
+    "tracewaterfall",
     "empty"
   ],
   "props": {
@@ -34,12 +37,27 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "AgentMonitor steps plus { agentId, label?, timer?, args?, result?, resultMeta?, error? }; status adds \"pending\" (planned: in the trail, not in the strip)."
+      "note": "AgentMonitor steps plus { agentId, label?, timer?, args?, result?, resultMeta?, error?, attempt?, retryOf? }; status adds \"pending\" (planned: in the trail, not in the strip). attempt { n, max } shows \"Attempt 1 of 3\" beside Retry on a failed step's ToolCallCard. retryOf (a failed step's id) marks a retry: with calls=\"inline\", once the retry is done the two fold into one row (\"Passed on retry · failed once\", durations \"8.4s + 7.9s\"), which opens to the failed call and an \"Attempt 2 passed\" line."
     },
     "agents": {
       "type": "object",
-      "required": true,
-      "note": "AgentTree root: the orchestrator and its sub-agents. A step's agentId is a node id."
+      "required": false,
+      "note": "AgentTree root: the orchestrator and its sub-agents. A step's agentId is a node id. Leave it out for one agent: no AgentTree renders."
+    },
+    "calls": {
+      "type": "enum",
+      "values": [
+        "inline",
+        "selected",
+        "all"
+      ],
+      "default": "inline",
+      "note": "inline: the ApprovalCard (variant=\"compact\", standalone) on top while pendingAction is set, staying while steps open; AgentMonitor headerOnly; AgentTrail \"Steps\" whose selected row opens its ToolCallCard in place (Retry on a failed one); uncontrolled with no starting step, the last failed step's call is open on first render without being selected. The tree shows no inline Approve and no note on waiting agents; Ask fills the side column. selected: the selected step's ToolCallCard (Empty when none) under the full AgentMonitor. all: every started step's ToolCallCard in step order, the failed one open (all fold when the run is done); the monitor is the one-row bar, the trail and trace sit on the left, and Retry shows only on the ToolCallCard. Picking a trail step scrolls to its call. The trail uses AgentTrail variant=\"list\" and the calls ToolCallCard variant=\"panel\". calls=\"all\" doesn't render pendingAction, approve/deny (onApprove, onDeny) or the Ask panel (messages, onSend)."
+    },
+    "trace": {
+      "type": "array",
+      "required": false,
+      "note": "TraceWaterfall spans { id, label, kind, startMs, endMs?, cost?, failed? }[]. Renders TraceWaterfall compact (\"Run trace\") in place of the monitor's step strip; hidden below 40rem of block width (time and cost stay in the monitor)."
     },
     "selectedStepId": {
       "type": "string",
@@ -49,7 +67,7 @@
     "defaultSelectedStepId": {
       "type": "string",
       "required": false,
-      "note": "Uncontrolled starting step. Default none."
+      "note": "Uncontrolled starting step. Default none; with calls=\"inline\" and none given, the last failed step's call opens without being selected (pass null to open nothing)."
     },
     "onSelectStep": {
       "type": "function",
@@ -59,7 +77,7 @@
     "onApprove": {
       "type": "function",
       "required": false,
-      "note": "() => void. The pending action: ApprovalCard or the waiting agent in the tree."
+      "note": "() => void. The pending action: the ApprovalCard (inline and selected) or the waiting agent in the tree (selected only)."
     },
     "onDeny": {
       "type": "function",
@@ -81,10 +99,30 @@
       "required": false,
       "note": "() => void. Paused runs: Cancel run."
     },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Running runs: Stop run (sm, outline, danger) beside Pause; a kit AlertDialog confirms it once."
+    },
     "onRetry": {
       "type": "function",
       "required": false,
       "note": "(stepId) => void. A failed step, from the run, the tree or the tool call."
+    },
+    "messages": {
+      "type": "array",
+      "required": false,
+      "note": "Chat messages { id?, role: \"user\" | \"assistant\", content, timestamp? }[] for the Ask panel. The panel shows when messages or onSend is set."
+    },
+    "onSend": {
+      "type": "function",
+      "required": false,
+      "note": "(text) => void. The one Ask or steer box."
+    },
+    "thinking": {
+      "type": "boolean",
+      "default": false,
+      "note": "The Ask panel shows the kit thinking state."
     },
     "title": {
       "type": "string",
@@ -98,20 +136,31 @@
     "rest": "section"
   },
   "layout": [
-    "left: AgentMonitor over the selected step's ToolCallCard (Empty when none); right: AgentTree over AgentTrail; in layout-split--primary",
-    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width the right column stacks under the left"
+    "calls=\"inline\" (default): head (title, lead), then layout-split--primary: left the ApprovalCard while waiting, the AgentMonitor header row and the AgentTrail \"Steps\" with the selected step's ToolCallCard in place; right AgentTree (with agents) over the Ask panel, which stretches to the column height",
+    "calls=\"selected\": left: AgentMonitor (or the compact trace in place of its strip) over the selected step's ToolCallCard (Empty when none); right: AgentTree (with agents) over AgentTrail over the Ask panel; in layout-split--primary",
+    "calls=\"all\": the AgentMonitor bar across the top; then layout-split--secondary: AgentTree (with agents), the AgentTrail \"Steps\" and the compact trace on the left, every started step's ToolCallCard on the right. The block heading is screen-reader only (the page's PageHeader names the run)",
+    "the block is its own inline-size container; below --grid-breakpoint-md (64rem) of block width the columns stack (inline: head, ApprovalCard, monitor, Steps, Agents, Ask; selected: trail on top), so Ask ends the page; below --grid-breakpoint-sm (40rem) the trace hides"
   ],
   "tokens": [
     "text.fg",
     "text.fgMuted",
-    "type.size.uiXl",
+    "type.size.uiLg",
     "type.size.bodySm",
+    "type.weight.label",
     "type.weight.heading",
     "type.tracking.heading",
     "type.family.heading",
     "layout.gutter.md",
     "layout.gutter.sm",
-    "grid.breakpoint.md"
+    "grid.breakpoint.md",
+    "space.4",
+    "grid.breakpoint.sm",
+    "status.successText",
+    "icon.success",
+    "type.family.mono",
+    "type.size.caption",
+    "space.2",
+    "space.3"
   ],
   "a11y": {
     "element": "section",
@@ -119,15 +168,21 @@
       "section aria-labelledby the h2 title; place it inside the page's <main>",
       "strip steps, trail steps and tree names are buttons with aria-pressed on the selected one; selecting it again clears",
       "the tool call is a section labelled by its h3, which names the selected step",
-      "the pending ApprovalCard, Pause, Resume, Cancel and Retry are kit Buttons, keyboard reachable with the kit focus ring",
-      "no motion of its own; the parts' motion is transform and opacity and off under prefers-reduced-motion"
+      "calls=\"all\": the calls column is a section named \"Tool calls\"; each call is a kit ToolCallCard with its status as icon and word",
+      "the pending ApprovalCard, Pause, Resume, Cancel, Stop run and Retry are kit Buttons, keyboard reachable with the kit focus ring; Stop run opens a kit AlertDialog (focus trapped, Escape cancels)",
+      "the Ask panel is an aside (complementary) named \"Ask <run>\"; replies arrive in the Chat log",
+      "trail status words are visible text; the failed step has aria-current=step when nothing runs or waits",
+      "no motion of its own; the parts' motion is transform and opacity and off under prefers-reduced-motion",
+      "calls=\"inline\": a step's ToolCallCard sits after its trail button, never inside it; a recovered row keeps the \"done\" word for screen readers before \"Passed on retry · failed once\""
     ]
   },
   "doNot": [
     "Do not rebuild RunDetail from local cards; import the block",
-    "Do not keep a second selection in one of the parts; the block's one selected step drives all four",
+    "Do not keep a second selection in one of the parts; the block's one selected step drives them all",
+    "Do not add a separate chat panel beside RunDetail; pass messages and onSend",
     "Do not use raw hex",
-    "Only one solid primary in the view: the ApprovalCard's approve while waiting, else Resume while paused"
+    "a waiting run or Ask needs calls=\"inline\" or \"selected\"",
+    "Only one solid primary in the view: the ApprovalCard's approve while waiting, else Resume while paused, else the Ask send; a failed or running calls=\"all\" run has none"
   ],
-  "snippet": "<RunDetail run={run} steps={steps} agents={tree} onApprove={approve} onDeny={deny} onPause={pause} onResume={resume} onRetry={retry} onCancel={cancel} />"
+  "snippet": "<RunDetail run={run} steps={steps} agents={tree} onApprove={approve} onDeny={deny} onRetry={retry} messages={messages} onSend={ask} />"
 }

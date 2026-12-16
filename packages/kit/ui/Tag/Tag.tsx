@@ -11,6 +11,7 @@ import { cx } from "../shared/cx";
 import styles from "./Tag.module.css";
 import { useKitLabels } from "../shared/labels";
 import { nisthaAttr } from "../shared/inspect";
+import { StatusDot } from "../shared/statusDot";
 
 export type { TagProps, TagSize, TagDotTone, TagAvatar } from "./Tag.types";
 
@@ -65,9 +66,10 @@ export function Tag({
           />
         </span>
       ) : null}
-      {dot ? <span className={`${styles.dot} ${styles[`dot-${dot}`]}`} aria-hidden /> : null}
+      {dot ? <StatusDot tone={dot} /> : null}
       {avatar ? (
-        <span className={styles.avatarSlot}>
+        // Same name as the Tag text: the avatar is decorative, so it is not read twice.
+        <span className={styles.avatarSlot} aria-hidden={avatar.name === children || undefined}>
           <Avatar
             name={avatar.name}
             src={avatar.src}

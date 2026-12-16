@@ -3,6 +3,7 @@
 }
 
 .list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -12,6 +13,8 @@
 }
 
 .link {
+  /* Positioned so the link paints above the gliding hover layer. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -31,6 +34,15 @@
   background-color: var(--surface-muted);
 }
 
+/* With the gliding hover layer live (shared/glide), the links stay clear and the layer glides. */
+.list[data-glide] .link:hover {
+  background-color: transparent;
+}
+
+.glide {
+  background-color: var(--surface-muted);
+}
+
 .link:focus-visible {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--space-inset-2xs);
@@ -39,7 +51,7 @@
 /* The section in view: brand text, bar and caret. */
 .link[aria-current="location"] {
   color: var(--text-brand);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   box-shadow: inset var(--border-width-medium) 0 0 var(--fill-brand);
 }
 
@@ -71,7 +83,7 @@
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-body);
   cursor: pointer;
   box-shadow: var(--shadow-xs);

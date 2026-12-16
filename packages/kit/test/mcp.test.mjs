@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -22,8 +23,13 @@ const resolvePrimitive = (ref) =>
     : ref;
 const agents = readFileSync(join(kitRoot, "AGENTS.md"), "utf8");
 const { version } = JSON.parse(readFileSync(join(kitRoot, "package.json"), "utf8"));
-const componentIds = index.filter((entry) => entry.group === "component").map((entry) => entry.id);
-const patternIds = index.filter((entry) => entry.group === "pattern").map((entry) => entry.id);
+// list_components skips deprecated components by default. Screens (group "screen") list with them.
+const componentIds = index
+  .filter((entry) => (entry.group === "component" || entry.group === "screen") && entry.status !== "deprecated")
+  .map((entry) => entry.id);
+const screenIds = index.filter((entry) => entry.group === "screen").map((entry) => entry.id);
+const patternIds = index.filter((entry) => entry.group === "pattern" && entry.status !== "deprecated").map((entry) => entry.id);
+const deprecatedPatternIds = index.filter((entry) => entry.group === "pattern" && entry.status === "deprecated").map((entry) => entry.id);
 
 const TOOLS = [
   "get_component",
@@ -63,8 +69,14 @@ function assertSummary(item) {
   assert.equal(typeof item.id, "string");
   assert.equal(typeof item.name, "string");
   assert.ok(item.name.length > 0);
-  assert.equal(item.category, "component");
-  assert.ok(COMPONENT_LEVELS.includes(item.level), `${item.id} level ${item.level}`);
+  if (screenIds.includes(item.id)) {
+    // A screen is a whole page: category "screen", level "template", like the patterns it sits beside.
+    assert.equal(item.category, "screen");
+    assert.equal(item.level, "template");
+  } else {
+    assert.equal(item.category, "component");
+    assert.ok(COMPONENT_LEVELS.includes(item.level), `${item.id} level ${item.level}`);
+  }
   assert.equal(typeof item.purpose, "string");
   assert.equal(item.purpose.includes("\n"), false);
   assert.ok(item.purpose.length > 0);
@@ -236,11 +248,23 @@ describe("mcp server", { timeout: 20_000 }, () => {
     assert.deepEqual(result.pattern.defaults, dashboard.defaults);
     assert.deepEqual(result.pattern.contains, dashboard.contains);
 
-    assert.deepEqual(result.pattern.requires, []);
+    // The dashboard renders inside the app-shell example, so add copies both.
+    assert.deepEqual(result.pattern.requires, ["app-shell"]);
 
-    // A pattern built on another lists it, so an agent knows add copies both.
+    // A pattern built on another lists it, so an agent knows add copies both; one that stands alone lists none.
+    const assistant = await call("get_pattern", { id: "assistant-start" });
+    assert.deepEqual(assistant.pattern.requires, ["app-shell"]);
     const settings = await call("get_pattern", { id: "settings" });
-    assert.deepEqual(settings.pattern.requires, ["billing-schedule"]);
+    assert.deepEqual(settings.pattern.requires ?? [], []);
+
+    // Deprecated patterns leave the list but stay reachable, with the replacement in doNot.
+    assert.ok(deprecatedPatternIds.length > 0);
+    for (const id of deprecatedPatternIds) {
+      const deprecated = await call("get_pattern", { id });
+      assert.equal(deprecated.pattern.status, "deprecated");
+      assert.match(deprecated.pattern.doNot[0], /^Do not use in new screens; /);
+    }
+    assert.equal(result.pattern.status, "stable");
 
     const missing = await callError("get_pattern", { id: "not-a-pattern" });
     assert.match(missing, /No pattern "not-a-pattern"/);
@@ -273,13 +297,21 @@ describe("mcp server", { timeout: 20_000 }, () => {
     assert.equal(summary.page.total, componentIds.length);
     assert.equal(summary.page.next, null);
     for (const row of summary.components) {
-      assert.deepEqual(Object.keys(row).sort(), ["id", "kind", "level", "name", "purpose"]);
-      assert.ok(row.purpose.length <= 100);
+      // kind is left out for plain components, so only blocks and screens carry it.
+      const keys = row.kind ? ["id", "kind", "level", "name", "purpose"] : ["id", "level", "name", "purpose"];
+      assert.deepEqual(Object.keys(row).sort(), keys);
+      assert.notEqual(row.kind, "component");
+      assert.ok(row.purpose.length <= 80);
     }
     const blocks = await call("list_components", { kind: "block" });
     assert.ok(blocks.components.length > 0 && blocks.components.every((row) => row.kind === "block"));
+    const screens = await call("list_components", { kind: "screen" });
+    assert.deepEqual(screens.components.map((row) => row.id), screenIds);
+    assert.ok(screens.components.every((row) => row.kind === "screen" && row.name.endsWith("Screen")));
     const full = await call("list_components", { detail: "full" });
-    for (const row of full.components) assert.ok(COMPONENT_LEVELS.includes(row.level), row.id);
+    for (const row of full.components) {
+      assert.ok(row.kind === "screen" ? row.level === "template" : COMPONENT_LEVELS.includes(row.level), row.id);
+    }
     const first = await call("list_components", { limit: 10 });
     assert.equal(first.components.length, 10);
     assert.equal(first.page.next, 10);
@@ -288,7 +320,7 @@ describe("mcp server", { timeout: 20_000 }, () => {
   });
 
   test("list_components level filter returns only that level; an unknown level is a tool error", async () => {
-    const byLevel = Object.fromEntries(index.filter((row) => row.group === "component").map((row) => [row.id, row.level]));
+    const byLevel = Object.fromEntries(index.filter((row) => row.group === "component" && row.status !== "deprecated").map((row) => [row.id, row.level]));
     for (const level of COMPONENT_LEVELS) {
       const listed = await call("list_components", { level });
       const expected = Object.keys(byLevel).filter((id) => byLevel[id] === level);
@@ -335,10 +367,14 @@ describe("mcp server", { timeout: 20_000 }, () => {
       const result = await client.callTool({ name, arguments: args });
       sizes[name] = JSON.stringify(result).length;
     }
-    // Summary rows carry level (about 3.5 KB for 141 rows), so the budget is 28 KB, not 25 KB.
-    assert.ok(sizes.list_components < 28_000, `list_components ${sizes.list_components}`);
+    // Summary rows carry level (about 3.5 KB for 143 rows), so the budget is 30 KB, not 25 KB.
+    // Each new row costs about 230 bytes; BillingSchedule took it past 29 KB and NotificationsInboxScreen past
+    // 30 KB, so summary purposes are capped at 80 characters (was 100) instead of raising the budget.
+    assert.ok(sizes.list_components < 30_000, `list_components ${sizes.list_components}`);
     assert.ok(sizes.get_tokens < 30_000, `get_tokens ${sizes.get_tokens}`);
-    assert.ok(sizes.questions < 15_000, `questions summary ${sizes.questions}`);
+    // questions summary rows are only { id, label, kind } (about 75 bytes each) and cannot shrink further;
+    // InvoiceAdjustment (row 203) took it past 15 KB, so the budget is 16 KB.
+    assert.ok(sizes.questions < 16_000, `questions summary ${sizes.questions}`);
   });
 
   test("rejects a token group the kit does not publish", async () => {
@@ -366,5 +402,89 @@ describe("mcp command", () => {
     const bad = spawnSync(process.execPath, [bin, "mcp", "--nope"], { encoding: "utf8", timeout: 5000 });
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /agentic-ds-kit:/);
+  });
+});
+
+describe("mcp skills", () => {
+  const skillPath = join(kitRoot, "skills/prototype-from-kit/SKILL.md");
+  const skillText = readFileSync(skillPath, "utf8");
+  const uri = "skill://prototype-from-kit/SKILL.md";
+  const modern = { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } };
+
+  /** Send JSON-RPC requests over stdio, as a 2026-07-28 client does, and return replies by id. */
+  function rpc(requests) {
+    const input = requests.map((request, index) => JSON.stringify({ jsonrpc: "2.0", id: index + 1, ...request })).join("\n");
+    const run = spawnSync(process.execPath, [bin, "mcp"], { input: `${input}\n`, encoding: "utf8", timeout: 10_000 });
+    assert.equal(run.status, 0, run.stderr);
+    const replies = run.stdout.trim().split("\n").map((line) => JSON.parse(line));
+    return requests.map((_, index) => replies.find((reply) => reply.id === index + 1));
+  }
+
+  test("server/discover advertises resources and the skills extension", () => {
+    const [discover] = rpc([{ method: "server/discover", params: modern }]);
+    assert.ok(discover.result.supportedVersions.includes("2026-07-28"));
+    assert.deepEqual(discover.result.capabilities.extensions, { "io.modelcontextprotocol/skills": {} });
+    assert.ok(discover.result.capabilities.resources);
+    assert.ok(discover.result.capabilities.tools);
+    assert.equal(discover.result._meta["io.modelcontextprotocol/serverInfo"].name, "agentic-ds-kit");
+  });
+
+  test("skills/list lists prototype-from-kit, and its text matches the source file", () => {
+    const [list, get, read] = rpc([
+      { method: "skills/list", params: modern },
+      { method: "skills/get", params: { ...modern, uri } },
+      { method: "resources/read", params: { ...modern, uri } },
+    ]);
+    assert.equal(list.result.resultType, "complete");
+    assert.equal(typeof list.result.ttlMs, "number");
+    assert.deepEqual(
+      list.result.skills.map((skill) => skill.frontmatter.name),
+      ["prototype-from-kit"],
+    );
+    const [skill] = list.result.skills;
+    assert.equal(skill.uri, uri);
+    assert.match(skill.frontmatter.description, /product screen from Nistha \(agentic-ds-kit\)/);
+    assert.ok(skillText.startsWith(`---\nname: prototype-from-kit\ndescription: ${skill.frontmatter.description}\n---\n`));
+    const bytes = readFileSync(skillPath);
+    assert.deepEqual(skill.resources, [
+      { uri, digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`, size: bytes.length },
+    ]);
+    assert.deepEqual(get.result.skill, skill);
+    assert.equal(read.result.contents[0].uri, uri);
+    assert.equal(read.result.contents[0].mimeType, "text/markdown");
+    assert.equal(read.result.contents[0].text, skillText);
+  });
+
+  test("the skill keeps the kit rules", () => {
+    assert.match(skillText, /contracts\/index\.json/);
+    assert.match(skillText, /1–2 contract files/);
+    assert.match(skillText, /Never define local cousins/);
+    assert.match(skillText, /Never use raw hex[^\n]*semantic tokens only/);
+    assert.match(skillText, /blueprints that only compose kit pieces, never new primitives/);
+    assert.match(skillText, /stop and ask/);
+  });
+
+  test("an unknown skill is -32602", () => {
+    const [get, read] = rpc([
+      { method: "skills/get", params: { ...modern, uri: "skill://nope/SKILL.md" } },
+      { method: "resources/read", params: { ...modern, uri: "skill://nope/SKILL.md" } },
+    ]);
+    assert.equal(get.error.code, -32602);
+    assert.equal(read.error.code, -32602);
+  });
+
+  test("clients without skills see the same tools-only server", () => {
+    const [init, tools, skills, read] = rpc([
+      { method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } },
+      { method: "tools/list" },
+      { method: "skills/list" },
+      { method: "resources/read", params: { uri } },
+    ]);
+    assert.deepEqual(init.result.capabilities, { tools: { listChanged: false } });
+    assert.equal(init.result.protocolVersion, "2025-06-18");
+    assert.deepEqual(Object.keys(tools.result), ["tools"]);
+    assert.deepEqual(tools.result.tools.map((tool) => tool.name).sort(), TOOLS);
+    assert.equal(skills.error.code, -32601);
+    assert.equal(read.error.code, -32601);
   });
 });

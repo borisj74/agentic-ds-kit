@@ -4,20 +4,15 @@ import { useState, type ReactNode } from "react";
 import { Button } from "agentic-ds-kit";
 import { ButtonGroup } from "agentic-ds-kit";
 import { Drawer } from "agentic-ds-kit";
-import type { DrawerSide, DrawerSize } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { DatePicker } from "agentic-ds-kit";
 import { RadioGroup } from "agentic-ds-kit";
 import { Select } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const SIDES: DrawerSide[] = ["right", "left", "bottom", "top"];
-const SIZES: DrawerSize[] = ["sm", "md", "lg"];
 
 const SLOTS = [
   {
@@ -46,46 +41,61 @@ const SLOTS = [
 
 type VariantKey = "right" | "left" | "bottom" | "top" | "footer" | "scrollable" | "large";
 
-function masterCode(side: DrawerSide, size: DrawerSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<Drawer",
-    "  open={open}",
-    '  title="Pick a delivery time"',
-  ];
-  if (showDescription) {
-    lines.push(`  description="We'll prepare your order as soon as possible."`);
+const MASTER_CODE = `<Drawer
+  open={open}
+  title="Pick a delivery time"
+  description="We'll prepare your order as soon as possible."
+  side="bottom"
+  showClose={false}
+  onClose={close}
+  footer={
+    <>
+      <Button appearance="solid" mode="primary" size="lg" shape="pill" block>Confirm Delivery Time</Button>
+      <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={close}>Cancel</Button>
+    </>
   }
-  lines.push(`  side="${side}"`);
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (!showClose) lines.push("  showClose={false}");
-  lines.push(
-    "  onClose={close}",
-    "  footer={",
-    "    <>",
-    '      <Button appearance="solid" mode="primary" size="lg" shape="pill" block>Confirm Delivery Time</Button>',
-    '      <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={close}>Cancel</Button>',
-    "    </>",
-    "  }",
-    ">",
-    "  <RadioGroup",
-    '    name="delivery-time"',
-    '    legend="Delivery time"',
-    "    hideLegend",
-    '    layout="card"',
-    '    defaultValue="standard"',
-    "    options={slots}",
-    "  />",
-    "</Drawer>",
+>
+  <RadioGroup
+    name="delivery-time"
+    legend="Delivery time"
+    hideLegend
+    layout="card"
+    defaultValue="standard"
+    options={slots}
+  />
+</Drawer>`;
+
+// The one solid primary Button in this file. Both footers render their main
+// action through it, so each open drawer shows exactly one primary.
+function FooterPrimary({
+  pill = false,
+  onClick,
+  children,
+}: {
+  pill?: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <Button
+      appearance="solid"
+      mode="primary"
+      size={pill ? "lg" : "sm"}
+      shape={pill ? "pill" : "default"}
+      block={pill}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
   );
-  return lines.join("\n");
 }
 
 function DeliveryFooter({ onClose }: { onClose: () => void }) {
   return (
     <>
-      <Button appearance="solid" mode="primary" size="lg" shape="pill" block onClick={onClose}>
+      <FooterPrimary pill onClick={onClose}>
         Confirm Delivery Time
-      </Button>
+      </FooterPrimary>
       <Button appearance="outline" mode="neutral" size="lg" shape="pill" block onClick={onClose}>
         Cancel
       </Button>
@@ -117,26 +127,11 @@ function Actions({
 }) {
   return (
     <ButtonGroup ariaLabel={ariaLabel}>
-      <Button appearance="outline" mode="neutral" onClick={onClose}>
+      <Button appearance="outline" mode="neutral" size="sm" onClick={onClose}>
         Cancel
       </Button>
-      <Button appearance="solid" mode="primary" onClick={onClose}>
-        Save
-      </Button>
+      <FooterPrimary onClick={onClose}>Save</FooterPrimary>
     </ButtonGroup>
-  );
-}
-
-function ProfileFields({ nameId, emailId }: { nameId: string; emailId: string }) {
-  return (
-    <div style={{ display: "grid", gap: "var(--space-4)" }}>
-      <Field label="Name" htmlFor={nameId}>
-        <Input id={nameId} placeholder="Boris Jovanovic" />
-      </Field>
-      <Field label="Email" htmlFor={emailId}>
-        <Input id={emailId} type="email" placeholder="you@example.com" />
-      </Field>
-    </div>
   );
 }
 
@@ -155,10 +150,6 @@ function ScrollCopy() {
 
 export function DrawerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [side, setSide] = useState<DrawerSide>("bottom");
-  const [size, setSize] = useState<DrawerSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(false);
   const [open, setOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState<VariantKey | null>(null);
   const [startDate, setStartDate] = useState("2026-03-01");
@@ -181,8 +172,8 @@ export function DrawerDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Bottom sheet for a delivery window. Switch side, size, description, and close. Overlay
-            click and Escape dismiss.
+            Bottom sheet for a delivery window, medium size, no close button. Overlay click and
+            Escape dismiss. Variants shows each side and size.
           </p>
           <DocTabList
             value={tab}
@@ -199,50 +190,11 @@ export function DrawerDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Button appearance="solid" mode="primary" size="md" onClick={() => setOpen(true)}>
+                  <Button appearance="outline" mode="neutral" size="md" onClick={() => setOpen(true)}>
                     Pick a delivery time
                   </Button>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Side</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Side">
-                    {SIDES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${side === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={side === step}
-                        onClick={() => setSide(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch size="sm" label="Description" checked={showDescription} onChange={setShowDescription} />
-                  <Switch size="sm" label="Close" checked={showClose} onChange={setShowClose} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -254,17 +206,14 @@ export function DrawerDoc() {
                   footer. Use Modal for a centered short task. Use AlertDialog when they must choose.
                 </p>
               </div>
-              <CodeBlock code={masterCode(side, size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
             <Drawer
               open={open}
               title="Pick a delivery time"
-              description={
-                showDescription ? "We'll prepare your order as soon as possible." : undefined
-              }
-              side={side}
-              size={size}
-              showClose={showClose}
+              description="We'll prepare your order as soon as possible."
+              side="bottom"
+              showClose={false}
               onClose={close}
               footer={<DeliveryFooter onClose={close} />}
             >
@@ -370,18 +319,31 @@ export function DrawerDoc() {
 
             <Variant
               title="With footer"
-              usage="Title, description, and footer actions. Overlay click and Escape still close."
-              code={`<Drawer\n  open={open}\n  title="Edit profile"\n  description="Make changes to your profile here."\n  onClose={close}\n  footer={\n    <ButtonGroup ariaLabel="Drawer actions">\n      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>\n    </ButtonGroup>\n  }\n>\n  ...\n</Drawer>`}
+              usage="Drawer md for an invoice. The header has the eyebrow and Close; the footer is one row, Ask on the left, Cancel then Save on the right. Below 480px it opens as the bottom sheet and the footer stacks: actions first, then Ask. Focus starts on the first field."
+              code={`<Drawer\n  open={open}\n  eyebrow="Billing · Invoices"\n  title="INV-2042"\n  description="Northwind, due Dec 4, 2026."\n  onClose={close}\n  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={ask}>Ask about this</Button>}\n  footer={\n    <ButtonGroup ariaLabel="Drawer actions">\n      <Button appearance="outline" mode="neutral" size="sm" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" size="sm" onClick={save}>Save</Button>\n    </ButtonGroup>\n  }\n>\n  ...\n</Drawer>`}
               onOpen={() => setVariantOpen("footer")}
             >
               <Drawer
                 open={variantOpen === "footer"}
-                title="Edit profile"
-                description="Make changes to your profile here."
+                eyebrow="Billing · Invoices"
+                title="INV-2042"
+                description="Northwind, due Dec 4, 2026."
                 onClose={close}
+                footerStart={
+                  <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">
+                    Ask about this
+                  </Button>
+                }
                 footer={<Actions onClose={close} />}
               >
-                <ProfileFields nameId="drawer-footer-name" emailId="drawer-footer-email" />
+                <div style={{ display: "grid", gap: "var(--space-4)" }}>
+                  <Field label="Due date" htmlFor="drawer-footer-due">
+                    <Input id="drawer-footer-due" defaultValue="Dec 4, 2026" />
+                  </Field>
+                  <Field label="Amount" htmlFor="drawer-footer-amount">
+                    <Input id="drawer-footer-amount" defaultValue="$4,200.00" />
+                  </Field>
+                </div>
               </Drawer>
             </Variant>
 
@@ -426,7 +388,7 @@ function Variant({
       <h2 className={styles.exampleTitle}>{title}</h2>
       <div className={styles.exampleCanvas}>
         <div className={styles.previewRow}>
-          <Button appearance="solid" mode="primary" size="md" onClick={onOpen}>
+          <Button appearance="outline" mode="neutral" size="md" onClick={onOpen}>
             Open drawer
           </Button>
         </div>

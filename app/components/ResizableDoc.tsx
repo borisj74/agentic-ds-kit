@@ -2,17 +2,13 @@
 
 import { useState } from "react";
 import { Resizable } from "agentic-ds-kit";
-import type { ResizableOrientation } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocNotes } from "./DocNotes";
 import { DocTabList } from "./DocTabList";
 
-const ORIENTATIONS: ResizableOrientation[] = ["horizontal", "vertical"];
-
 export function ResizableDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [orientation, setOrientation] = useState<ResizableOrientation>("horizontal");
   const [size, setSize] = useState(40);
 
   return (
@@ -35,7 +31,7 @@ export function ResizableDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <Resizable
-                  orientation={orientation}
+                  orientation="horizontal"
                   size={size}
                   onSizeChange={setSize}
                   startLabel="List"
@@ -44,16 +40,6 @@ export function ResizableDoc() {
                   end={<p>Detail</p>}
                 />
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Orientation</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Orientation">
-                    {ORIENTATIONS.map((step) => (
-                      <button key={step} type="button" className={`${styles.sizeTab} ${orientation === step ? styles.sizeTabActive : ""}`} aria-pressed={orientation === step} onClick={() => setOrientation(step)}>{step}</button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>

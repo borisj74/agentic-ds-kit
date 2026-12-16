@@ -8,7 +8,10 @@ export interface ExperimentVariant {
   label: string;
   /** Share of traffic in percent, e.g. 50. */
   traffic: number;
-  /** Formatted metric value, e.g. "4.6%". Omit before the experiment starts ("—"). */
+  /**
+   * Formatted metric value that starts with the number, e.g. "4.6%". Its leading number sizes the bar and
+   * gives the lift against the control. Omit before the experiment starts ("–").
+   */
   value?: string;
   /** Concluded with this variant ahead at the target confidence. */
   isWinner?: boolean;
@@ -26,11 +29,14 @@ export interface ExperimentCardProps extends Omit<ComponentPropsWithoutRef<"arti
   /** e.g. "Conversion rate" */
   metricLabel: string;
   status: ExperimentStatus;
+  /** The first variant is the control: it reads "control" and every other lift is measured against it. */
   variants: ExperimentVariant[];
-  /** Right of the metric label, e.g. "Started 02 Nov · ends 16 Nov", "Ran 02 – 16 Nov", "Not started". */
+  /** After the metric label in the meta line, e.g. "02–16 Nov", "Not started". */
   dates?: string;
-  /** e.g. "84% confidence · needs ~4 more days for 95%" */
+  /** e.g. "84% sure B is better · needs 95%, about 4 days" */
   confidenceNote?: string;
+  /** 0 to 1. Draws the confidence bar with a mark at 95%; left out, only the note shows. */
+  confidence?: number;
   onView?: () => void;
   /** Ship the winner. Confirms with a kit AlertDialog first. The one solid primary. */
   onShip?: (variantId: string) => void;

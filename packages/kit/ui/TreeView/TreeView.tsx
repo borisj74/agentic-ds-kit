@@ -14,8 +14,12 @@ import { Checkbox } from "../Checkbox";
 import { LucideByName } from "../Button/lucideName";
 import { DropdownMenu } from "../DropdownMenu";
 import type { TreeViewItem, TreeViewProps } from "./TreeView.types";
+import motion from "../shared/motion.module.css";
 import { cx } from "../shared/cx";
 import styles from "./TreeView.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
+import { mergeRefs } from "../shared/mergeRefs";
 import { nisthaAttr } from "../shared/inspect";
 
 export type {
@@ -24,6 +28,25 @@ export type {
   TreeViewSelection,
   TreeViewSize,
 } from "./TreeView.types";
+
+/**
+ * Internal hooks for kit pieces built on the tree (FileExplorer). Not exported from the package and
+ * not in the TreeView contract: TreeView passes none of them, so its markup and behaviour stay as is.
+ */
+export interface TreeViewBaseProps extends TreeViewProps {
+  /** A trailing cell at the end of each row (a status letter, a dot). */
+  renderEnd?: (item: TreeViewItem) => ReactNode;
+  /** The treeitem's accessible name, when it says more than the label (e.g. "app.tsx, Modified"). */
+  itemLabel?: (item: TreeViewItem) => string;
+  /** An extra class on a row's label text. */
+  labelClassName?: (item: TreeViewItem) => string | undefined;
+  /** Which nodes take selection; the rest act as with selection none (a folder opens and closes). */
+  canSelect?: (item: TreeViewItem) => boolean;
+  /** Closed folders keep their children mounted in a height glide, inert while closed. */
+  glideGroups?: boolean;
+  /** Extra attributes on each treeitem, e.g. a data-path to find rows by. */
+  itemAttrs?: (item: TreeViewItem) => Record<string, string | undefined>;
+}
 
 function isFolder(item: TreeViewItem): boolean {
   return Array.isArray(item.children);
@@ -264,7 +287,7 @@ function moveOptions(items: TreeViewItem[], id: string) {
   };
 }
 
-export function TreeView({
+export function TreeViewBase({
   items: itemsProp,
   label,
   size = "md",
@@ -279,12 +302,29 @@ export function TreeView({
   showIcons = false,
   reorderable = false,
   onItemsChange,
+  renderEnd,
+  itemLabel,
+  labelClassName,
+  canSelect,
+  glideGroups = false,
+  itemAttrs,
   className,
   ref,
   ...rest
-}: TreeViewProps) {
+}: TreeViewBaseProps) {
   const uid = useId();
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const rootRefs = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
+  // The hover fill is one layer that glides between rows on hover and keyboard focus. Pointer
+  // hover follows the row itself; keyboard focus lands on the treeitem and paints its own row.
+  useGlide({
+    containerRef: rootRef,
+    layerRef: glideRef,
+    follow: `.${styles.row}, [role="treeitem"]:focus-visible`,
+    paint: `:scope > .${styles.row}`,
+  });
   const [innerItems, setInnerItems] = useState(itemsProp);
   const items = onItemsChange ? itemsProp : innerItems;
 
@@ -345,6 +385,7 @@ export function TreeView({
   function applySelection(id: string) {
     const item = findItem(items, id);
     if (!item || item.disabled || selection === "none") return;
+    if (canSelect && !canSelect(item)) return;
     if (selection === "single") setSelected(nextSingle(id, item));
     else setSelected(nextMultiple(items, id, selected));
   }
@@ -467,7 +508,7 @@ export function TreeView({
     }
     if (key === "Enter" || key === " ") {
       event.preventDefault();
-      if (selection === "none") {
+      if (selection === "none" || (canSelect && !canSelect(item))) {
         if (isFolder(item)) toggleExpanded(id);
         return;
       }
@@ -486,6 +527,7 @@ export function TreeView({
       const iconName = item.icon ?? (folder ? (open ? "FolderOpen" : "Folder") : "File");
       const moves = reorderable ? moveOptions(items, item.id) : null;
       const stopHandle = (event: MouseEvent) => event.stopPropagation();
+      const selectable = selection !== "none" && (!canSelect || canSelect(item));
 
       return (
         <div
@@ -499,10 +541,11 @@ export function TreeView({
           className={styles.item}
           data-dragging={draggingId === item.id || undefined}
           tabIndex={tabIndex}
-          aria-label={item.label}
+          {...itemAttrs?.(item)}
+          aria-label={itemLabel ? itemLabel(item) : item.label}
           aria-level={level}
           aria-expanded={folder ? open : undefined}
-          aria-selected={selection === "single" ? isSelected : undefined}
+          aria-selected={selection === "single" && selectable ? isSelected : undefined}
           aria-checked={
             selection === "multiple" ? (check === "mixed" ? "mixed" : isSelected) : undefined
           }
@@ -512,7 +555,7 @@ export function TreeView({
           onClick={(event) => {
             event.stopPropagation();
             if ((event.target as HTMLElement).closest("button")) return;
-            if (selection === "none") {
+            if (!selectable) {
               if (folder) toggleExpanded(item.id);
               return;
             }
@@ -613,7 +656,10 @@ export function TreeView({
                 <LucideByName name={iconName} size={iconPx} />
               </span>
             ) : null}
-            <span className={styles.labelText}>{item.label}</span>
+            <span className={cx(styles.labelText, labelClassName?.(item))} title={item.label}>
+              {item.label}
+            </span>
+            {renderEnd ? <span className={styles.end}>{renderEnd(item)}</span> : null}
             {reorderable && moves ? (
               <span className={styles.handle} onClick={stopHandle}>
                 <DropdownMenu
@@ -673,7 +719,19 @@ export function TreeView({
               </span>
             ) : null}
           </div>
-          {folder && open ? (
+          {folder && glideGroups ? (
+            <div
+              className={cx(motion.glide, open && motion.glideOpen)}
+              data-tree-glide=""
+              inert={!open || undefined}
+            >
+              <div className={motion.glideInner}>
+                <div role="group" className={styles.group}>
+                  {renderNodes(item.children ?? [], level + 1)}
+                </div>
+              </div>
+            </div>
+          ) : folder && open ? (
             <div role="group" className={styles.group}>
               {renderNodes(item.children ?? [], level + 1)}
             </div>
@@ -688,14 +746,23 @@ export function TreeView({
   return (
     <div
       {...rest} {...nisthaAttr("treeview", rest)}
-      ref={ref}
+      ref={rootRefs}
       className={rootClass}
       role="tree"
       aria-label={label}
       aria-multiselectable={selection === "multiple" || undefined}
       tabIndex={shown.length === 0 ? 0 : undefined}
     >
+      <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {renderNodes(items, 1)}
     </div>
   );
+}
+
+/**
+ * The public tree. It passes only the contract props on to TreeViewBase (internal: index.ts exports
+ * only TreeView; FileExplorer builds on the base), so its markup and behaviour are unchanged.
+ */
+export function TreeView(props: TreeViewProps) {
+  return <TreeViewBase {...props} />;
 }

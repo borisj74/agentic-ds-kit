@@ -353,10 +353,33 @@ function reviewScript(kit, { file, absPath, text }) {
 
   // wrong-use: Button checked against the Button and Link contracts
   const buttonNames = [...fromKit].filter(([, v]) => v.component.id === "button").map(([local]) => local);
+  // IconButton and SplitButton render the kit Button with its defaults, so they count as solid primary too.
+  const buttonCousins = new Map(
+    [...fromKit]
+      .filter(([, v]) => v.component.id === "iconbutton" || v.component.id === "splitbutton")
+      .map(([local, v]) => [local, v.component.id]),
+  );
   const link = kit.byId.get("link");
   const solidPrimary = [];
   const slots = tags.flatMap((t) => [...t.attrs.values()].filter((a) => a.kind === "expr").map((a) => [a.offset, a.offset + a.value.length]));
   for (const tag of tags) {
+    const cousin = buttonCousins.get(tag.name);
+    if (cousin) {
+      const solid = literal(tag, "appearance", "solid") === "solid" && literal(tag, "mode", "primary") === "primary";
+      if (solid && rendersWithTheRest(code, tag, slots)) solidPrimary.push(tag);
+      const named = ["ariaLabel", "aria-label", "aria-labelledby"].some((name) => tag.attrs.has(name));
+      if (cousin === "iconbutton" && !named && !tag.spread) {
+        findings.push({
+          rule: "wrong-use",
+          severity: RULES["wrong-use"],
+          offset: tag.offset,
+          contractId: "iconbutton",
+          message: "IconButton without an aria label. Screen readers cannot name it.",
+          fix: 'Add ariaLabel="…" that names the action.',
+        });
+      }
+      continue;
+    }
     if (!buttonNames.includes(tag.name)) continue;
     const as = tag.attrs.get("as");
     const nav = ["href", "to"].find((name) => tag.attrs.has(name)) ?? (as?.kind === "string" && as.value === "a" ? 'as="a"' : null);
@@ -397,8 +420,8 @@ function reviewScript(kit, { file, absPath, text }) {
         rule: "wrong-use",
         severity: RULES["wrong-use"],
         offset: tag.offset,
-        contractId: "button",
-        message: `More than one solid primary Button in this file (${solidPrimary.length}). A missing appearance or mode counts as solid and primary.`,
+        contractId: buttonCousins.get(tag.name) ?? "button",
+        message: `More than one solid primary Button in this file (${solidPrimary.length}). A missing appearance or mode counts as solid and primary, on IconButton and SplitButton too.`,
         fix: 'Keep one appearance="solid" mode="primary" Button per view. Make the others outline, soft or ghost, or mode="neutral".',
       });
     }
@@ -468,10 +491,12 @@ export function shareMatch(kit, contains, usedIds, { allowSmall = false } = {}) 
   return ok ? { usedAll, share: usedDistinctive.length / distinctive.length } : null;
 }
 
-/** Organisms and blocks the rebuild test can ever fire for (at least two distinctive parts). */
+/** Organisms, blocks and screens the rebuild test can ever fire for (at least two distinctive parts). */
 export function rebuildCandidates(kit) {
   return kit.components.filter(
-    (c) => (c.level === "organism" || c.level === "block") && c.contains.filter((id) => !kit.common.has(id)).length >= 2,
+    (c) =>
+      (c.level === "organism" || c.level === "block" || c.kind === "screen") &&
+      c.contains.filter((id) => !kit.common.has(id)).length >= 2,
   );
 }
 
@@ -521,13 +546,31 @@ function usesPattern(pattern, { code, imports, posix }) {
 
 function patternFinding(kit, used, ctx) {
   const usedIds = new Set(used.keys());
-  let best = null;
+  const distinctive = (pattern) => pattern.contains.filter((id) => !kit.common.has(id));
+  // True when every distinctive part of `small` is also in `big`: list-detail sits inside dashboard.
+  const inside = (small, big) => {
+    const parts = distinctive(small);
+    return small !== big && parts.length > 0 && parts.every((id) => big.contains.includes(id));
+  };
+  // A file that already is (or uses) a pattern covers that pattern's parts: when every distinctive part
+  // that matched is one the file's own pattern brings (onboarding's PageHeader and ListView), it is no better fit.
+  const own = kit.patterns.filter((pattern) => usesPattern(pattern, ctx));
+  const explained = (pattern) => {
+    const hits = distinctive(pattern).filter((id) => usedIds.has(id));
+    return own.some((mine) => hits.every((id) => mine.contains.includes(id)));
+  };
+  const matches = [];
   for (const pattern of kit.patterns) {
-    if (usesPattern(pattern, ctx)) continue;
+    // A deprecated pattern is going away, so review never points a file at it.
+    if (pattern.status === "deprecated" || own.includes(pattern) || explained(pattern)) continue;
     const match = shareMatch(kit, pattern.contains, usedIds, { allowSmall: true });
-    if (!match) continue;
-    const size = [match.share, match.usedAll.length, pattern.contains.length];
-    if (!best || compareSize(size, best.size) > 0) best = { pattern, match, size };
+    if (match) matches.push({ pattern, match, size: [match.share, match.usedAll.length, pattern.contains.length] });
+  }
+  // When a bigger pattern also fits, it wins over a smaller one inside it.
+  let best = null;
+  for (const entry of matches) {
+    if (matches.some((other) => inside(entry.pattern, other.pattern))) continue;
+    if (!best || compareSize(entry.size, best.size) > 0) best = entry;
   }
   if (!best) return null;
   const { pattern, match } = best;

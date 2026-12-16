@@ -66,12 +66,12 @@
       "doNot": "Do not invent a custom line-height"
     },
     "--type-weight-": {
-      "note": "Role weights. Heading is live-tunable 400–700.",
+      "note": "Role weights. Body 400, label and metric 500. Every heading role and strong read --font-weight-heading (550). Heading is live-tunable 400–700.",
       "useWhen": "Body, label, heading, title, metric, caption, overline, code",
       "doNot": "Do not hardcode font-weight numbers in components"
     },
     "--type-family-": {
-      "note": "Aliases of the font trio. --type-family-overline is Plex Mono (alias of --font-mono).",
+      "note": "Aliases of the font trio. --type-family-overline is Geist Mono (alias of --font-mono).",
       "useWhen": "Prefer --font-heading / --font-body / --font-mono",
       "doNot": "Do not add a fourth family"
     },
@@ -80,13 +80,18 @@
       "useWhen": "Padding, gaps, and section rhythm",
       "doNot": "Do not use magic pixel spacing in components"
     },
+    "--control-height-": {
+      "note": "Height of a one-line control: sm 32px, md 36px, lg 40px.",
+      "useWhen": "Button, IconButton, Input, Select and FilterButton heights, so controls in one row line up. An icon-only control is a square of the same step",
+      "doNot": "Do not set a control height from padding or a raw length"
+    },
     "--radius-": {
-      "note": "Radius from --radius-base (Cards curve).",
+      "note": "Fixed radius scale on 2 and 4px steps (2, 4, 6, 8, 12, 16, 24).",
       "useWhen": "control/surface/media/pill roles",
       "doNot": "Do not set a one-off border-radius"
     },
     "--shadow-": {
-      "note": "Elevation: xs inputs, sm cards, md popovers, lg dialogs.",
+      "note": "Elevation: xs resting cards and inputs, sm raised panels, md popovers, lg dialogs.",
       "useWhen": "The matching elevation role",
       "doNot": "Do not invent a local box-shadow"
     },
@@ -96,9 +101,9 @@
       "doNot": "Do not use raw px borders"
     },
     "--motion-": {
-      "note": "Duration and easing roles.",
-      "useWhen": "Interaction, overlay, and modal motion",
-      "doNot": "Do not invent timing functions in components"
+      "note": "Duration and easing roles, plus the press scale.",
+      "useWhen": "Interaction, overlay, modal and live motion (enter, exit, tick, highlight), and press feedback",
+      "doNot": "Do not invent timing functions, durations or scale values in components"
     },
     "--opacity-": {
       "note": "Disabled, muted, hover, scrim.",
@@ -116,7 +121,7 @@
       "doNot": "Do not let Section own page padding"
     },
     "--icon-": {
-      "note": "Icon color roles and stroke width.",
+      "note": "Icon color roles, stroke width and size.",
       "useWhen": "Lucide icons in kit components",
       "doNot": "Do not hand-roll SVG cousins or set a stroke width other than these tokens"
     },
@@ -136,9 +141,14 @@
       "doNot": "Prefer --bg-canvas / --bg-surface / --bg-floating in new work"
     },
     "--fill-": {
-      "note": "Fill aliases for charts and wells.",
-      "useWhen": "Chart series and status wells",
+      "note": "Fill aliases for status wells and status-coloured marks. Categorical chart series use --chart-*.",
+      "useWhen": "Status wells, and chart marks that carry a status meaning",
       "doNot": "Do not use fill as a Button background"
+    },
+    "--chart-": {
+      "note": "Soft categorical palette for chart series, chart-1 to chart-6 in order. Separate light and dark values keep contrast on the card.",
+      "useWhen": "Telling chart series or segments apart when the colour carries no status meaning",
+      "doNot": "Do not use chart colours for status; pass an explicit color (e.g. var(--fill-danger)) when a series means good or bad"
     },
     "--brand-": {
       "note": "Brand aliases of primary.",
@@ -158,14 +168,24 @@
   },
   "tokens": {
     "--icon-stroke": {
-      "note": "Standard Lucide stroke width, 1.5.",
+      "note": "Standard Lucide stroke width, 2 (Lucide's default).",
       "useWhen": "Every interface icon",
       "doNot": "Do not set another stroke width on icons"
     },
     "--icon-stroke-strong": {
-      "note": "Heavier stroke, 2, where 1.5 looks too thin.",
+      "note": "Stroke 2 for tiny marks. Now the same as --icon-stroke; kept so existing code keeps working.",
       "useWhen": "Tiny marks such as the Checkbox check and minus at 12px or smaller",
       "doNot": "Do not use on regular icons, or on chart, Progress, Meter, or PieChart strokes"
+    },
+    "--icon-size-sm": {
+      "note": "Small Lucide icon box, 1rem (16px). The icon size for rows, buttons and headers.",
+      "useWhen": "Sizing an icon in CSS in a row, a button or a header, beside body-sm text",
+      "doNot": "Do not use for spacing, or for Avatar and illustration sizes. Icons in a 12px meta (caption) line use --icon-size-xs"
+    },
+    "--icon-size-xs": {
+      "note": "Extra-small Lucide icon box, 0.75rem (12px). The one icon size for meta (caption) lines, matching the 12px meta text.",
+      "useWhen": "Sizing an icon in CSS inside a caption or meta line, such as a trend arrow next to a delta, a status mark in a note, or a table sort arrow",
+      "doNot": "Do not use in rows, buttons or headers (use --icon-size-sm), for spacing, or for Avatar and illustration sizes"
     },
     "--bg-canvas": {
       "note": "Page canvas behind surfaces.",
@@ -181,6 +201,11 @@
       "note": "Segmented track and chip tray.",
       "useWhen": "Tabs segmented, grouped controls",
       "doNot": "Do not use tray as a card face"
+    },
+    "--bg-tray-floating": {
+      "note": "Highlighted row on a floating surface (Modal card). Tray in light; one step above --bg-floating in dark.",
+      "useWhen": "Active list row inside a Modal, where --bg-tray matches the card in dark",
+      "doNot": "Do not use on --surface-card; use --bg-tray there"
     },
     "--bg-surface": {
       "note": "Raised white surface.",
@@ -278,27 +303,27 @@
       "doNot": "Do not use mono for body copy"
     },
     "--type-weight-title": {
-      "note": "Page title weight (700). Pair with --type-tracking-title.",
+      "note": "Page title weight: var(--font-weight-heading) (550), same as --type-weight-heading. Pair with the --type-tracking-heading-N that matches its size.",
       "useWhen": "PageHeader title and other page-level titles",
       "doNot": "Do not use title weight for section or card headings; use --type-weight-heading"
     },
     "--type-tracking-title": {
-      "note": "Page title letter-spacing (-0.02em).",
-      "useWhen": "Page titles set in --type-weight-title",
+      "note": "Page title letter-spacing (-0.04em). Prefer the --type-tracking-heading-N that matches the title size.",
+      "useWhen": "Page titles at 24–32px set in --type-weight-title",
       "doNot": "Do not apply negative tracking to body, label or caption text"
     },
     "--type-tracking-heading": {
-      "note": "Section heading letter-spacing (-0.01em).",
-      "useWhen": "Section, Card, dialog and drawer titles set in --type-weight-heading",
-      "doNot": "Do not use on text below --type-size-heading"
+      "note": "Heading letter-spacing for headings at 14–20px (-0.02em: 14px → -0.28px, 16px → -0.32px, 20px → -0.4px). Larger headings use --type-tracking-heading-1…5.",
+      "useWhen": "Card, panel, list-item and dialog titles at ui/body sizes set in --type-weight-heading",
+      "doNot": "Do not use on body, label or caption text; do not use on headings at 24px and up"
     },
     "--type-tracking-overline": {
-      "note": "Overline letter-spacing (+0.06em). Overline = --type-family-overline (Plex Mono), --type-weight-overline (500), --type-size-overline-xs, uppercase.",
+      "note": "Overline letter-spacing (+0.06em). Overline = --type-family-overline (Geist Mono), --type-weight-overline (500), --type-size-overline-xs, uppercase.",
       "useWhen": "Overlines, eyebrows, group labels, table header cells, metric labels",
       "doNot": "Do not use caps tracking on mixed-case text or body copy"
     },
     "--type-family-overline": {
-      "note": "Overline family: Plex Mono. Always uppercase with --type-tracking-overline.",
+      "note": "Overline family: Geist Mono. Always uppercase with --type-tracking-overline.",
       "useWhen": "Overlines, table header cells, metric labels",
       "doNot": "Do not use for body copy or values; use --font-mono for code"
     },
@@ -308,12 +333,12 @@
       "doNot": "Do not reuse the hover fill (--surface-muted) for selection"
     },
     "--type-weight-heading": {
-      "note": "Heading weight. Playground 400|500|600|700.",
+      "note": "Heading weight: var(--font-weight-heading) (550). Playground 400|500|550|600|700.",
       "useWhen": "heading-1…5 and section titles",
-      "doNot": "Do not hardcode a heading weight in a component"
+      "doNot": "Do not hardcode a heading weight in a component; labels, buttons, names and values use --type-weight-label or --type-weight-metric"
     },
     "--type-size-display-hero": {
-      "note": "Marketing and landing pages only. Hero display: 64/76 at desktop, 52/64 below --grid-breakpoint-md, 40/48 below --grid-breakpoint-sm. Pair with --type-line-display-hero, --type-weight-display-hero (400) and --type-tracking-display-hero (-0.03em).",
+      "note": "Marketing and landing pages only. Hero display: 64/76 at desktop, 52/64 below --grid-breakpoint-md, 40/48 below --grid-breakpoint-sm. Pair with --type-line-display-hero, --type-weight-display-hero (550) and --type-tracking-display-hero (-0.06em).",
       "useWhen": "The one big hero headline on a marketing or landing page",
       "doNot": "Do not use on product screens; page titles there keep --type-size-display / PageHeader"
     },
@@ -323,17 +348,17 @@
       "doNot": "Do not pair with other sizes"
     },
     "--type-weight-display-hero": {
-      "note": "Marketing and landing pages only. Light hero weight (400).",
+      "note": "Marketing and landing pages only. Hero weight: var(--font-weight-heading) (550), like every heading.",
       "useWhen": "With --type-size-display-hero",
       "doNot": "Do not use for product page titles; they keep --type-weight-title"
     },
     "--type-tracking-display-hero": {
-      "note": "Marketing and landing pages only. Hero letter-spacing (-0.03em, = --type-tracking-tight).",
+      "note": "Marketing and landing pages only. Hero letter-spacing (-0.06em).",
       "useWhen": "With --type-size-display-hero",
       "doNot": "Do not apply to body, label or product headings"
     },
     "--type-size-title-section": {
-      "note": "Marketing and landing pages only. Section title: 32/40, 28/36 below --grid-breakpoint-sm. Pair with --type-line-title-section, --type-weight-title-section (400) and --type-tracking-title-section (-0.03em).",
+      "note": "Marketing and landing pages only. Section title: 32/40, 28/36 below --grid-breakpoint-sm. Pair with --type-line-title-section, --type-weight-title-section (550) and --type-tracking-title-section (-0.04em).",
       "useWhen": "Section titles on a marketing or landing page",
       "doNot": "Do not use on product screens; section headings there keep --type-size-heading / Section"
     },
@@ -343,12 +368,12 @@
       "doNot": "Do not pair with other sizes"
     },
     "--type-weight-title-section": {
-      "note": "Marketing and landing pages only. Light section title weight (400).",
+      "note": "Marketing and landing pages only. Section title weight: var(--font-weight-heading) (550), like every heading.",
       "useWhen": "With --type-size-title-section",
       "doNot": "Do not use for product section headings; they keep --type-weight-heading"
     },
     "--type-tracking-title-section": {
-      "note": "Marketing and landing pages only. Section title letter-spacing (-0.03em, = --type-tracking-tight).",
+      "note": "Marketing and landing pages only. Section title letter-spacing (-0.04em).",
       "useWhen": "With --type-size-title-section",
       "doNot": "Do not apply to body, label or product headings"
     },
@@ -358,7 +383,7 @@
       "doNot": "Do not use on text below --type-size-heading-4"
     },
     "--type-tracking-snug": {
-      "note": "Letter-spacing step: -0.02em (same value as --type-tracking-title).",
+      "note": "Letter-spacing step: -0.02em (same value as --type-tracking-heading).",
       "useWhen": "Large bold titles",
       "doNot": "Do not apply negative tracking to body, label or caption text"
     },
@@ -368,18 +393,18 @@
       "doNot": "Do not use on mixed-case text; product overlines keep --type-tracking-overline"
     },
     "--radius-base": {
-      "note": "One number drives xs…3xl (3,5,6,8,10,13,19).",
+      "note": "8px, the same as --radius-lg. It no longer generates the other steps.",
       "useWhen": "Theming corner scale",
       "doNot": "Components use control/surface/media/pill, not the base"
     },
     "--shadow-sm": {
-      "note": "Card shadow. Playground-editable.",
-      "useWhen": "Cards and scorecards",
-      "doNot": "Do not invent a local card shadow"
+      "note": "Raised panels and handles. Playground-editable.",
+      "useWhen": "Table and grid panels, slider thumbs, meter datatips",
+      "doNot": "Do not use sm on a resting card; cards use xs"
     },
     "--shadow-xs": {
-      "note": "Resting inputs and outline controls.",
-      "useWhen": "Fields and outline buttons",
+      "note": "Card rest, resting inputs and outline controls.",
+      "useWhen": "Card and card frames (Scorecard, InsightCard, DataTable, DataGrid, charts), fields and outline buttons",
       "doNot": "Do not use xs on dialogs"
     },
     "--shadow-md": {
@@ -401,6 +426,86 @@
       "note": "Section gap 24px.",
       "useWhen": "Space between sections",
       "doNot": "Section does not own page padding"
+    },
+    "--chart-1": {
+      "note": "Chart series 1 (blue).",
+      "useWhen": "First series, or the one series that matters",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--chart-2": {
+      "note": "Chart series 2 (teal).",
+      "useWhen": "Series 2 when a chart shows 2 or more series",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--chart-3": {
+      "note": "Chart series 3 (amber).",
+      "useWhen": "Series 3 when a chart shows 3 or more series",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--chart-4": {
+      "note": "Chart series 4 (violet).",
+      "useWhen": "Series 4 when a chart shows 4 or more series",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--chart-5": {
+      "note": "Chart series 5 (slate). Also the dashed previous period in charts and Scorecard expressive sparklines.",
+      "useWhen": "Series 5 when a chart shows 5 or more series, or a previous-period comparison line",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--chart-6": {
+      "note": "Chart series 6 (navy in light, deep teal in dark).",
+      "useWhen": "Series 6 when a chart shows 6 or more series",
+      "doNot": "Do not use outside data marks (bars, lines, slices, legend swatches)"
+    },
+    "--type-tracking-heading-1": {
+      "note": "Letter-spacing for --type-size-heading-1 (56px): -0.06em. Tracking tightens as headings grow.",
+      "useWhen": "Headings set at --type-size-heading-1",
+      "doNot": "Do not use on text at another size; do not hard-code letter-spacing"
+    },
+    "--type-tracking-heading-2": {
+      "note": "Letter-spacing for --type-size-heading-2 (48px): -0.06em. Tracking tightens as headings grow.",
+      "useWhen": "Headings set at --type-size-heading-2",
+      "doNot": "Do not use on text at another size; do not hard-code letter-spacing"
+    },
+    "--type-tracking-heading-3": {
+      "note": "Letter-spacing for --type-size-heading-3 (40px): -0.06em. Tracking tightens as headings grow.",
+      "useWhen": "Headings set at --type-size-heading-3 (also --type-size-display, 40px)",
+      "doNot": "Do not use on text at another size; do not hard-code letter-spacing"
+    },
+    "--type-tracking-heading-4": {
+      "note": "Letter-spacing for --type-size-heading-4 (32px): -0.04em. Tracking tightens as headings grow.",
+      "useWhen": "Headings set at --type-size-heading-4 (also --type-size-title, 32px)",
+      "doNot": "Do not use on text at another size; do not hard-code letter-spacing"
+    },
+    "--type-tracking-heading-5": {
+      "note": "Letter-spacing for --type-size-heading-5 (24px): -0.04em. Tracking tightens as headings grow.",
+      "useWhen": "Headings set at --type-size-heading-5 (also --type-size-heading and --type-size-ui-xl, both 24px)",
+      "doNot": "Do not use on text at another size; do not hard-code letter-spacing"
+    },
+    "--type-weight-strong": {
+      "note": "Strong and b inside body copy: var(--font-weight-heading) (550). layout.css sets it on strong and b with zero specificity.",
+      "useWhen": "Emphasis inside body text",
+      "doNot": "Do not use 600 or 700 for emphasis"
+    },
+    "--font-weight-heading": {
+      "note": "Heading weight: 550, between Geist medium and semibold. Needs the variable Geist (full wght axis) to render as 550. Every heading role (--type-weight-heading, -title, -display-hero, -title-section) and --type-weight-strong point at it.",
+      "useWhen": "Changing how heavy all headings are, in one place",
+      "doNot": "Do not use directly in components; use the --type-weight-* role"
+    },
+    "--motion-press-scale": {
+      "note": "Scale a control takes while pressed (0.97).",
+      "useWhen": "transform: scale() on :active for Button and other pressable controls",
+      "doNot": "Do not write a raw scale literal for press feedback"
+    },
+    "--motion-fast": {
+      "note": "Deprecated 150ms alias, kept so existing code keeps working.",
+      "useWhen": "Nowhere new; use --motion-interaction-duration for hover, press and focus",
+      "doNot": "Do not use in new code"
+    },
+    "--motion-normal": {
+      "note": "Deprecated 250ms alias, kept so existing code keeps working.",
+      "useWhen": "Nowhere new; use --motion-overlay-duration for overlays or --motion-expand-duration for expand",
+      "doNot": "Do not use in new code"
     }
   }
 }

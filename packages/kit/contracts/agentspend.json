@@ -1,0 +1,239 @@
+{
+  "id": "agentspend",
+  "kind": "block",
+  "category": "Agents",
+  "summary": "What running agents cost this period against the budget: forecast, where it went and the spikes worth a look.",
+  "status": "stable",
+  "level": "block",
+  "intent": "Block: what running agents cost this period against its budget. A header with the range SegmentedControl; a page warning Alert while the forecast passes the budget, with Adjust budget (the view's one solid primary) and Open <day> spike; a Scoreboard of Spent so far (meter), Forecast (Over budget Badge, Worse delta), Left to spend and Daily average (sparkline); a Card with the running total as a LineChart: Spent stops at today, a dashed Forecast runs on from it and turns danger past the budget referenceLine, the over-budget days shaded with xBand, spikes pinned with annotations and both ends tagged; then Where it went (BarList with scale total and goodWhen lower, Agent / Project / Model SegmentedControl) beside Spikes worth a look (flush ListView with a status Badge, amount and usual, Mark expected on open rows, and a footer line).",
+  "useWhen": [
+    "A workspace or team page that answers what agents cost this month and whether it fits the budget",
+    "Spend against a budget with a forecast, where it went and the unusual days to check",
+    "An overview an operator opens before raising a budget or chasing a spike"
+  ],
+  "doNotUseWhen": [
+    "One run's cost against its cap — use RunCost",
+    "Plan usage, limits and invoices — use UsageBilling",
+    "A KPI picker over one chart — use KpiBoard",
+    "One flagged anomaly read before acting — use AnomalyDetail"
+  ],
+  "contains": [
+    "alert",
+    "barlist",
+    "card",
+    "linechart",
+    "listview",
+    "scoreboard",
+    "scorecard",
+    "segmentedcontrol"
+  ],
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "Agent spend",
+      "note": "Block heading (h2)."
+    },
+    "subtitle": {
+      "type": "string",
+      "required": false,
+      "note": "One line under the heading, like Northwind Billing · December so far, day 9 of 31."
+    },
+    "period": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "name": "string",
+        "labels": "string[]",
+        "today": "number",
+        "ranges": "{ value, label }[]?",
+        "range": "string?"
+      },
+      "note": "name is used in the copy (December). labels has one axis label per day; today is its index (Spent stops there, Forecast starts there). ranges draws the header SegmentedControl (sm); range is the checked value, default the first."
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "note": "ISO 4217 code for every amount, shown in whole units ($4,000)."
+    },
+    "budget": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "amount": "number",
+        "setBy": "string?"
+      },
+      "note": "The period's budget: the chart's referenceLine and the meter's max."
+    },
+    "spent": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "amount": "number",
+        "previousAverage": "number?",
+        "compareLabel": "string?"
+      },
+      "note": "Spent so far. previousAverage (the same days last period) gives Daily average its change, read with compareLabel, like vs same days in Nov; a rise reads Worse."
+    },
+    "forecast": {
+      "type": "object",
+      "required": true,
+      "itemShape": {
+        "amount": "number",
+        "data": "(number | undefined)[]",
+        "overOn": "number?"
+      },
+      "note": "Where the period ends at this pace. data is the running total per label from today on (undefined before today); overOn is the label index where it passes the budget. Over budget shows the Alert, the Over budget Badge, the danger forecast and the shaded days."
+    },
+    "daily": {
+      "type": "array",
+      "required": true,
+      "note": "number[]: the running total spent per label from the first day to today. The chart's Spent line; Daily average's sparkline is its per-day change."
+    },
+    "split": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "agent": "{ id, label, value, previous?, meta? }[]?",
+        "project": "same?",
+        "model": "same?"
+      },
+      "note": "Where it went, one ranking per view. Only views with rows are offered; with two or more the card header gets an Agent / Project / Model SegmentedControl (sm). Rows render as BarList scale total with goodWhen lower, so a rise reads danger."
+    },
+    "splitBy": {
+      "type": "enum",
+      "values": [
+        "agent",
+        "project",
+        "model"
+      ],
+      "required": false,
+      "note": "Checked split view. Default: the first view with rows."
+    },
+    "spikes": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "day": "string",
+        "agent": "string",
+        "amount": "number",
+        "usual": "number",
+        "cause": "string",
+        "status": "\"open\" | \"expected\" | \"checked\""
+      },
+      "note": "Days an agent spent far more than usual. One ListView row each: day and agent, a status Badge in words (Not explained danger, Expected neutral, Checked success), the cause, the amount and usual. open and expected spikes whose day is in period.labels are pinned on the chart with what they cost over usual; open pins are danger."
+    },
+    "alertTitle": {
+      "type": "string",
+      "required": false,
+      "note": "Default: <period> passes its <budget> budget on <day> at this pace."
+    },
+    "alertBody": {
+      "type": "string",
+      "required": false,
+      "note": "The Alert's body line: what happens and what to do."
+    },
+    "chartHeadline": {
+      "type": "string",
+      "required": false,
+      "note": "Default: On pace for <forecast>, <over> over the budget, the overage in danger text (or under the budget)."
+    },
+    "chartSubtitle": {
+      "type": "string",
+      "required": false,
+      "note": "Default sums the pinned spikes: Two spikes, 4 Dec and 7 Dec, cost $317 more than those agents' usual days."
+    },
+    "splitSubtitle": {
+      "type": "string",
+      "required": false,
+      "note": "Default names the top row: Collections agent is 38% of December, up 41%."
+    },
+    "spikesSubtitle": {
+      "type": "string",
+      "default": "Days an agent spent more than twice its usual day"
+    },
+    "spikesFooter": {
+      "type": "string",
+      "required": false,
+      "note": "A quiet line at the foot of the spikes card, like what the month looks like without the spike."
+    },
+    "onAdjustBudget": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Adjust budget in the Alert: solid primary, the view's one primary. Leave the page's other actions secondary."
+    },
+    "onReviewSpike": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Spike rows drill (trailing chevron) and the Alert's Open <day> spike opens the first open spike."
+    },
+    "onMarkExpected": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Adds Mark expected, a row action, on open spikes only. Compact blocks (below 40rem) leave the button out; the row's drill opens the spike."
+    },
+    "onSplitChange": {
+      "type": "function",
+      "required": false,
+      "note": "(by: 'agent' | 'project' | 'model') => void"
+    },
+    "onRangeChange": {
+      "type": "function",
+      "required": false,
+      "note": "(value: string) => void, from the header range control."
+    }
+  },
+  "passthrough": {
+    "root": "section",
+    "ref": "section",
+    "className": "root",
+    "rest": "section"
+  },
+  "layout": [
+    "header (h2 title and subtitle, range SegmentedControl on the right), the Alert while over budget, the Scoreboard, the chart Card, then layout-split: Where it went beside Spikes worth a look",
+    "the block is its own inline-size container; below --grid-breakpoint-sm (40rem) of block width it goes compact: the bottom cards stack, the Daily average sparkline goes, Scorecard labels and hints shorten, pin chips keep only their value, end tags keep only the amount, the band label and middle axis label drop, and spike rows lose Mark expected. The Scoreboard keeps its own wrapping (two by two)"
+  ],
+  "tokens": [
+    "text.fg",
+    "text.fgMuted",
+    "text.secondary",
+    "status.dangerText",
+    "border.faint",
+    "border.divider",
+    "bg.subtle",
+    "space.1",
+    "space.3",
+    "space.4",
+    "space.6",
+    "layout.gutter.md",
+    "type.size.uiLg",
+    "type.size.uiSm",
+    "type.size.heading5",
+    "type.size.bodySm",
+    "type.size.caption",
+    "type.weight.heading",
+    "type.weight.label",
+    "type.tracking.heading",
+    "type.family.heading",
+    "grid.breakpoint.sm"
+  ],
+  "a11y": {
+    "element": "section",
+    "requirements": [
+      "A section named by its h2; the chart Card and Where it went are named by their h3",
+      "Over budget, Worse, Not explained, Expected and Checked are words; colour only backs them up",
+      "The chart keeps its table view; pins, the band and the end tags are read in point names and the table caption",
+      "Spike rows are drill buttons when onReviewSpike is set; Mark expected is a real Button",
+      "Both SegmentedControls are radiogroups named Range and Split by"
+    ]
+  },
+  "doNot": [
+    "Do not rebuild AgentSpend from a local chart, cards and lists; import the block",
+    "One solid primary: Adjust budget in the Alert. Do not add another solid primary on the page around it",
+    "Do not colour spend rises green; BarList uses goodWhen lower and the Scorecards goodWhen down",
+    "Do not draw the over-budget stretch, pins or end chips by hand; the chart takes them through LineChart xBand, annotations and endTag",
+    "Do not put KitLabels keys or new copy keys in it; copy comes from props or the defaults",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AgentSpend\n  subtitle=\"Northwind Billing · December so far, day 9 of 31\"\n  period={{ name: \"December\", labels: days, today: 8, ranges, range: \"month\" }}\n  budget={{ amount: 4000 }}\n  spent={{ amount: 1620, previousAverage: 130, compareLabel: \"vs same days in Nov\" }}\n  forecast={{ amount: 5180, data: forecast, overOn: 23 }}\n  daily={runningTotal}\n  split={{ agent: byAgent, project: byProject, model: byModel }}\n  spikes={spikes}\n  onAdjustBudget={openBudget}\n  onReviewSpike={openSpike}\n  onMarkExpected={markExpected}\n  onSplitChange={setSplitBy}\n  onRangeChange={setRange}\n/>"
+}

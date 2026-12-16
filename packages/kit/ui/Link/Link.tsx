@@ -1,3 +1,4 @@
+import { Children, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import type { KitLinkComponent } from "../shared/link";
@@ -7,6 +8,33 @@ import styles from "./Link.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { LinkProps, LinkVariant } from "./Link.types";
+
+/** Chip: wrap each run of text children in one message span, so only the message underlines and truncates. */
+function chipChildren(children: ReactNode): ReactNode[] {
+  const out: ReactNode[] = [];
+  let text: string[] = [];
+  const flush = () => {
+    if (text.length > 0) {
+      out.push(
+        <span key={`m${out.length}`} className={styles.message}>
+          {text.join("")}
+        </span>,
+      );
+      text = [];
+    }
+  };
+  // toArray keys the elements, so the returned list needs no keys from the caller.
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text.push(String(child));
+    } else {
+      flush();
+      out.push(child);
+    }
+  }
+  flush();
+  return out;
+}
 
 /** Text that navigates. Inline inside a sentence, or standalone on its own line. Not an action: use Button. */
 export function Link({
@@ -34,7 +62,7 @@ export function Link({
       href={href}
       className={cx(styles.link, styles[variant], className)}
     >
-      {children}
+      {variant === "chip" ? chipChildren(children) : children}
       {external ? (
         <>
           <ExternalLink className={styles.icon} size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />

@@ -7,11 +7,10 @@
   height: var(--space-6);
   margin: 0;
   padding: 0 var(--space-inset-xs);
-  border: var(--border-width-thin) solid var(--border-strong);
-  border-bottom-width: var(--border-width-medium);
-  border-radius: var(--radius-control-sm);
+  /* Same chip as Tag: faint border, 4px corner, muted fill. */
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-sm);
   background: var(--surface-muted);
-  box-shadow: var(--shadow-xs);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
@@ -19,4 +18,11 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Inline hints in compact UI: 20px, secondary text. */
+.sm {
+  min-width: var(--space-5);
+  height: var(--space-5);
+  color: var(--text-secondary);
 }

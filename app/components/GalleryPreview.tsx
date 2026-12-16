@@ -10,15 +10,28 @@ import { CommentThread } from "agentic-ds-kit";
 import { SetupGuide } from "agentic-ds-kit";
 import { NotificationStack } from "agentic-ds-kit";
 import { ExperimentCard } from "agentic-ds-kit";
+import { BillingSchedule } from "agentic-ds-kit";
 import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
-import { TraceWaterfall } from "agentic-ds-kit";
+import { DocumentPreview, RunLanes, TraceWaterfall } from "agentic-ds-kit";
+import { SampleInvoicePage } from "../../packages/kit/ui/ReviewQueueScreen/SampleInvoicePage";
+import { INVOICE_BOX } from "../../packages/kit/ui/ReviewQueueScreen/sampleInvoice.layout";
+import {
+  SAMPLE_GLOBEX_LINES,
+  SAMPLE_GLOBEX_SENDER,
+  SAMPLE_GLOBEX_VALUES,
+  sampleInvoice,
+} from "../../packages/kit/ui/ReviewQueueScreen/reviewQueue.sample";
+import { Code, FlaskConical } from "lucide-react";
 import { MemoryPanel } from "agentic-ds-kit";
 import { InlineDiff } from "agentic-ds-kit";
 import { MessageActions } from "agentic-ds-kit";
 import { CitedAnswer } from "agentic-ds-kit";
 import { ContextWindow } from "agentic-ds-kit";
+import { RunCost } from "agentic-ds-kit";
+import { ParallelAttempts } from "agentic-ds-kit";
 import { ModelPicker } from "agentic-ds-kit";
+import { ChatComposer } from "agentic-ds-kit";
 import { AgentSteering } from "agentic-ds-kit";
 import { AutonomyDial } from "agentic-ds-kit";
 import { DecisionCard } from "agentic-ds-kit";
@@ -29,10 +42,11 @@ import { AgentFleet } from "agentic-ds-kit";
 import { AgentMonitor } from "agentic-ds-kit";
 import { AgentPlan } from "agentic-ds-kit";
 import { AgentTrail } from "agentic-ds-kit";
+import { AgentCheckpoints } from "agentic-ds-kit";
 import { Alert } from "agentic-ds-kit";
 import { AnchorNav } from "agentic-ds-kit";
 import { AppHeader } from "agentic-ds-kit";
-import { AppNav } from "agentic-ds-kit";
+import { DocsNav } from "agentic-ds-kit";
 import { ApprovalCard } from "agentic-ds-kit";
 import { PermissionRequest } from "agentic-ds-kit";
 import { TaskBrief } from "agentic-ds-kit";
@@ -41,14 +55,26 @@ import { AssumptionLog } from "agentic-ds-kit";
 import { RedactionPreview } from "agentic-ds-kit";
 import { GuardrailLog } from "agentic-ds-kit";
 import { RunningNow } from "agentic-ds-kit";
+import { ScheduledRuns } from "agentic-ds-kit";
+import { TerminalStream } from "agentic-ds-kit";
+import { KnowledgeSources } from "agentic-ds-kit";
+import { ToolConnections } from "agentic-ds-kit";
+import { FileExplorer } from "agentic-ds-kit";
+import { GitHubLogo, SlackLogo } from "./logos";
 import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
 import { Badge } from "agentic-ds-kit";
 import { BarChart } from "agentic-ds-kit";
+import { BarList } from "agentic-ds-kit";
+import { ComboChart } from "agentic-ds-kit";
+import { ScatterChart } from "agentic-ds-kit";
+import { Heatmap } from "agentic-ds-kit";
 import { Breadcrumb } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { ButtonGroup } from "agentic-ds-kit";
+import { IconButton } from "agentic-ds-kit";
+import { SplitButton } from "agentic-ds-kit";
 import { Calendar } from "agentic-ds-kit";
 import { Card } from "agentic-ds-kit";
 import { Carousel } from "agentic-ds-kit";
@@ -63,6 +89,7 @@ import { Command } from "agentic-ds-kit";
 import { ContextMenu } from "agentic-ds-kit";
 import { Conveyor } from "agentic-ds-kit";
 import { Count } from "agentic-ds-kit";
+import { Delta } from "agentic-ds-kit";
 import { CurrencyInput } from "agentic-ds-kit";
 import { FileUpload } from "agentic-ds-kit";
 import { FilterBar } from "agentic-ds-kit";
@@ -78,10 +105,13 @@ import { DateTimePicker } from "agentic-ds-kit";
 import { Divider } from "agentic-ds-kit";
 import { DropdownMenu } from "agentic-ds-kit";
 import { Empty } from "agentic-ds-kit";
+import { LoadError } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { FieldSet } from "agentic-ds-kit";
+import { SaveBar } from "agentic-ds-kit";
 import { HeaderCell } from "agentic-ds-kit";
 import { HelpPopover } from "agentic-ds-kit";
+import { HoverCard } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { InputOTP } from "agentic-ds-kit";
 import { InsightCard } from "agentic-ds-kit";
@@ -121,9 +151,12 @@ import { Timeline } from "agentic-ds-kit";
 import { Tooltip } from "agentic-ds-kit";
 import { TreeView } from "agentic-ds-kit";
 import { UsageList } from "agentic-ds-kit";
-import { PLAYGROUND_APPNAV_DEMO_GROUPS } from "@/lib/playground-nav";
+import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
 import { ToastGalleryTile } from "./ToastDoc";
 import previewStyles from "./GalleryPreview.module.css";
+
+/** A fixed clock for the ScheduledRuns preview, so its times never drift. */
+const GALLERY_NOW = Date.UTC(2026, 11, 3, 8, 56);
 
 function Stage({
   children,
@@ -191,6 +224,24 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
+    case "agentcheckpoints":
+      return (
+        <Stage variant="wide">
+          <AgentCheckpoints
+            title="Invoice digest"
+            attempts={[
+              {
+                id: "a1",
+                steps: [
+                  { id: "1", label: "Pull totals", status: "done", duration: "0:24" },
+                  { id: "2", label: "Draft summary", status: "stopped", duration: "0:18" },
+                ],
+              },
+              { id: "a2", branchFrom: "1", steps: [{ id: "3", label: "Rewrite opening", status: "running", timer: "0:09" }] },
+            ]}
+          />
+        </Stage>
+      );
     case "agenttrail":
       return (
         <Stage variant="wide">
@@ -251,6 +302,68 @@ export function GalleryPreview({ id }: { id: string }) {
             items={[
               { id: "a", name: "Billing refactor", status: "running", elapsed: "02:14" },
               { id: "b", name: "Migrate DB", activity: "waiting for OK", status: "waiting", elapsed: "00:31" },
+            ]}
+          />
+        </Stage>
+      );
+    case "scheduledruns":
+      return (
+        <Stage variant="wide">
+          <ScheduledRuns
+            now={GALLERY_NOW}
+            runs={[
+              { id: "a", name: "Daily digest", schedule: "Weekdays at 9:00", state: "active", nextRunAt: GALLERY_NOW + 4 * 60_000, lastRun: { result: "done", at: GALLERY_NOW - 3 * 3_600_000 } },
+              { id: "b", name: "Invoice sweep", schedule: "Every hour", state: "paused", lastRun: { result: "failed", at: GALLERY_NOW - 2 * 3_600_000 } },
+            ]}
+          />
+        </Stage>
+      );
+    case "knowledgesources":
+      return (
+        <Stage variant="wide">
+          <KnowledgeSources
+            sources={[
+              { id: "a", name: "pricing-handbook.pdf", type: "file", status: "ready", size: 2516582 },
+              { id: "b", name: "docs.example.com", type: "site", status: "indexing", progress: 64, count: 142 },
+              { id: "c", name: "scan-2019.pdf", type: "file", status: "failed", error: "Scanned PDF has no text layer" },
+            ]}
+          />
+        </Stage>
+      );
+    case "fileexplorer":
+      return (
+        <Stage variant="wide">
+          <FileExplorer
+            tree={[
+              { name: "src", children: [{ name: "invoice.ts", status: "modified" }, { name: "invoice.test.ts", status: "added" }, { name: "legacyTotals.ts", status: "deleted" }, { name: "tax.ts" }] },
+              { name: "README.md" },
+            ]}
+            defaultOpen={["src"]}
+            defaultSelected="src/invoice.ts"
+          />
+        </Stage>
+      );
+    case "toolconnections":
+      return (
+        <Stage variant="wide">
+          <ToolConnections
+            connections={[
+              { id: "a", name: "GitHub", logo: <GitHubLogo />, status: "connected", tools: [{ id: "r", name: "Repositories", description: "Read code and open pull requests", permission: "allow" }] },
+              { id: "b", name: "Slack", logo: <SlackLogo />, status: "error", error: "Token expired", tools: [{ id: "p", name: "Post messages", permission: "ask" }] },
+            ]}
+            onPermissionChange={noop}
+            onTest={noop}
+            onReconnect={noop}
+          />
+        </Stage>
+      );
+    case "terminalstream":
+      return (
+        <Stage variant="wide">
+          <TerminalStream
+            commands={[
+              { id: "a", command: "npm ci", status: "done", duration: "4.1s" },
+              { id: "b", command: "npm test", status: "failed", exitCode: 1, duration: "1.9s", output: ["✗ src/billing/refund.test.ts (5 tests | 1 failed)", "  → expected 41.67 to be 41.66"] },
             ]}
           />
         </Stage>
@@ -329,6 +442,21 @@ export function GalleryPreview({ id }: { id: string }) {
       );
     case "contextwindow":
       return <ContextWindow compact used={104000} limit={200000} />;
+    case "runcost":
+      return <RunCost spent={6.4} cap={10} currency="USD" />;
+    case "parallelattempts":
+      return (
+        <Stage variant="wide">
+          <ParallelAttempts
+            title="Summarise the churn report"
+            attempts={[
+              { id: "a", label: "Opus 5.5", status: "done", summary: "Churn rose 2 points, led by annual plans.", cost: "$0.42" },
+              { id: "b", label: "Sonnet 5.5", status: "running", progress: 62, summary: "Pulling the churn table" },
+            ]}
+            onPick={() => {}}
+          />
+        </Stage>
+      );
     case "citedanswer":
       return (
         <Stage variant="wide">
@@ -356,6 +484,37 @@ export function GalleryPreview({ id }: { id: string }) {
           <MemoryPanel items={[{ id: "1", content: "Uses pnpm, not npm", source: "from repo scan", usedHere: true }]} />
         </Stage>
       );
+    case "documentpreview":
+      return (
+        <Stage variant="wide">
+          <DocumentPreview
+            fileName="Globex-INV-7731.pdf"
+            activeId="total"
+            regions={[
+              { id: "po", label: "PO number, issue: PO-7782 not found", box: INVOICE_BOX.po, tone: "issue" },
+              { id: "tax", label: "Tax, 66% · Low confidence", box: INVOICE_BOX.tax, tone: "low" },
+              { id: "total", label: "Invoice total, 96% confidence", box: INVOICE_BOX.total },
+            ]}
+          >
+            <SampleInvoicePage invoice={sampleInvoice(SAMPLE_GLOBEX_VALUES, SAMPLE_GLOBEX_SENDER, SAMPLE_GLOBEX_LINES)} />
+          </DocumentPreview>
+        </Stage>
+      );
+    case "runlanes":
+      return (
+        <Stage variant="wide">
+          <RunLanes
+            agents={[
+              { id: "coder", name: "Coder", icon: Code },
+              { id: "tester", name: "Tester", icon: FlaskConical },
+            ]}
+            tasks={[
+              { id: "fix", agentId: "coder", title: "Fix rounding", status: "done", next: ["test"] },
+              { id: "test", agentId: "tester", title: "Run tests", status: "running" },
+            ]}
+          />
+        </Stage>
+      );
     case "tracewaterfall":
       return (
         <Stage variant="wide">
@@ -374,6 +533,12 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="wide">
           <ChangeSummary period="Oct → Nov" items={[{ id: "mrr", label: "MRR", before: "$48.2K", after: "$52.9K", delta: "+9.8%", direction: "up", sentiment: "good" }]} />
+        </Stage>
+      );
+    case "billingschedule":
+      return (
+        <Stage variant="wide">
+          <BillingSchedule view="nextOnly" description="Pro plan" next={{ date: "01 Dec 2026", amount: "$480.00", paysWith: "Visa ending 4242" }} />
         </Stage>
       );
     case "experimentcard":
@@ -551,10 +716,10 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "appnav":
+    case "docsnav":
       return (
         <Stage variant="sidebar">
-          <AppNav title="Kit" groups={PLAYGROUND_APPNAV_DEMO_GROUPS} />
+          <DocsNav title="Kit" groups={PLAYGROUND_DOCSNAV_DEMO_GROUPS} />
         </Stage>
       );
     case "avatar":
@@ -588,6 +753,47 @@ export function GalleryPreview({ id }: { id: string }) {
           <BarChart data={CHART} height={96} showTable={false} />
         </Stage>
       );
+    case "barlist":
+      return (
+        <Stage variant="wide">
+          <BarList label="Top days" data={CHART} />
+        </Stage>
+      );
+    case "combochart":
+      return (
+        <Stage variant="wide">
+          <ComboChart
+            height={96}
+            data={CHART.map((entry, index) => ({ label: entry.label, value: entry.value, trend: 10 + index * 3 }))}
+            bars={[{ key: "value", label: "Value" }]}
+            line={{ key: "trend", label: "Trend" }}
+          />
+        </Stage>
+      );
+    case "scatterchart":
+      return (
+        <Stage variant="wide">
+          <ScatterChart
+            height={120}
+            xLabel="Value"
+            yLabel="Trend"
+            data={CHART.map((entry, index) => ({ id: entry.label, label: entry.label, x: entry.value, y: 10 + index * 4 }))}
+          />
+        </Stage>
+      );
+    case "heatmap":
+      return (
+        <Stage variant="wide">
+          <Heatmap
+            rows={["AM", "PM"]}
+            columns={CHART.map((entry) => entry.label)}
+            data={CHART.flatMap((entry, index) => [
+              { row: "AM", column: entry.label, value: entry.value },
+              { row: "PM", column: entry.label, value: (entry.value * (index + 2)) % 20 },
+            ])}
+          />
+        </Stage>
+      );
     case "breadcrumb":
       return (
         <Stage variant="wide">
@@ -616,6 +822,25 @@ export function GalleryPreview({ id }: { id: string }) {
             Board
           </Button>
         </ButtonGroup>
+      );
+    case "iconbutton":
+      return (
+        <ButtonGroup ariaLabel="Invoice actions">
+          <IconButton size="sm" appearance="outline" mode="neutral" icon="Download" ariaLabel="Download" />
+          <IconButton size="sm" appearance="outline" mode="neutral" icon="Ellipsis" ariaLabel="More" />
+          <IconButton size="sm" appearance="outline" mode="neutral" icon="Plus" ariaLabel="Add invoice" />
+        </ButtonGroup>
+      );
+    case "splitbutton":
+      return (
+        <SplitButton
+          size="sm"
+          appearance="outline"
+          mode="neutral"
+          groups={[{ items: [{ id: "send", label: "Save and send" }, { id: "draft", label: "Save as draft" }] }]}
+        >
+          Save invoice
+        </SplitButton>
       );
     case "calendar":
       return (
@@ -664,6 +889,12 @@ export function GalleryPreview({ id }: { id: string }) {
       return (
         <Stage variant="panel">
           <Chat title="Assistant" status="Ready" messages={[{ role: "assistant", content: "How can I help?" }]} />
+        </Stage>
+      );
+    case "chatcomposer":
+      return (
+        <Stage variant="panel">
+          <ChatComposer defaultMode="plan" models={[{ id: "sonnet", name: "Sonnet 5.5" }]} model="sonnet" onAttach={() => {}} />
         </Stage>
       );
     case "checkbox":
@@ -743,6 +974,14 @@ export function GalleryPreview({ id }: { id: string }) {
         <div className={previewStyles.chipRow}>
           <Count count={3} label="unread" />
           <Count count={12} label="tasks" />
+        </div>
+      );
+    case "delta":
+      return (
+        <div className={previewStyles.chipRow}>
+          <Delta value="+$600" direction="up" />
+          <Delta value="−$90" direction="down" />
+          <Delta value="No change" direction="flat" />
         </div>
       );
     case "fileupload":
@@ -891,7 +1130,13 @@ export function GalleryPreview({ id }: { id: string }) {
     case "empty":
       return (
         <Stage variant="wide">
-          <Empty title="No tasks" icon="Inbox" />
+          <Empty kind="no-results" title="No invoice matches these filters." />
+        </Stage>
+      );
+    case "loaderror":
+      return (
+        <Stage variant="wide">
+          <LoadError message="Couldn’t load invoices." reference="Ref 7F3A-91C2" />
         </Stage>
       );
     case "field":
@@ -910,6 +1155,12 @@ export function GalleryPreview({ id }: { id: string }) {
           </FieldSet>
         </Stage>
       );
+    case "savebar":
+      return (
+        <Stage variant="wide">
+          <SaveBar changes={["Legal name", "Invoice currency"]} onDiscard={() => {}} onSave={() => {}} />
+        </Stage>
+      );
     case "headercell":
       return (
         <div className={previewStyles.chipRow}>
@@ -923,6 +1174,12 @@ export function GalleryPreview({ id }: { id: string }) {
         <HelpPopover content="We use this date on the PDF.">
           <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
         </HelpPopover>
+      );
+    case "hovercard":
+      return (
+        <HoverCard content="Billing API · Rounding rules">
+          <Button appearance="ghost" mode="neutral" size="sm">[1]</Button>
+        </HoverCard>
       );
     case "input":
       return (

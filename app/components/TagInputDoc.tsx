@@ -2,29 +2,26 @@
 
 import { useState } from "react";
 import { Field, TagInput } from "agentic-ds-kit";
-import type { TagInputSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: TagInputSize[] = ["sm", "md"];
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
-const SUGGESTIONS = ["billing", "priority", "enterprise", "onboarding", "renewal"];
+const SUGGESTIONS = ["finance", "net-30", "northwind", "renewal", "enterprise", "overdue"];
 
 export function TagInputDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TagInputSize>("md");
   const [tags, setTags] = useState<string[]>(["billing"]);
   const [keywords, setKeywords] = useState<string[]>([]);
+  const [invoiceLabels, setInvoiceLabels] = useState<string[]>(["finance", "net-30", "northwind"]);
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>TagInput</h2>
         <p className={styles.lede}>
-          Tags the person types. Enter or a comma adds one. Suggestions are optional. A fixed list
-          is MultiSelect.
+          Tags the person types. Enter or a comma adds one. Suggestions and a maximum are optional.
+          A fixed list is MultiSelect.
         </p>
       </header>
       <section className={styles.master} aria-labelledby="taginput-master">
@@ -32,18 +29,20 @@ export function TagInputDoc() {
           <h2 id="taginput-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Duplicates are ignored. Backspace on an empty query removes the last tag.</p>
+          <p className={styles.masterSummary}>
+            A duplicate is not added and says so. The first Backspace on an empty query highlights
+            the last tag; the second removes it.
+          </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
         {tab === "preview" ? (
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Keywords" htmlFor="taginput-keywords">
                     <TagInput
                       id="taginput-keywords"
-                      size={size}
                       placeholder="Add a keyword"
                       value={tags}
                       onChange={setTags}
@@ -51,24 +50,6 @@ export function TagInputDoc() {
                   </Field>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -84,9 +65,37 @@ export function TagInputDoc() {
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
+                  <Field label="Keywords, small" htmlFor="taginput-size-sm">
+                    <TagInput id="taginput-size-sm" size="sm" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                  <Field label="Keywords, medium" htmlFor="taginput-size-md">
+                    <TagInput id="taginput-size-md" size="md" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                  <Field label="Keywords, large" htmlFor="taginput-size-lg">
+                    <TagInput id="taginput-size-lg" size="lg" placeholder="Add a keyword" defaultValue={["billing"]} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the Inputs and Buttons around it. Pick sm in dense filters, md for most forms,
+                  and lg for forms on small screens.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<TagInput id="keywords-sm" size="sm" placeholder="Add a keyword" defaultValue={["billing"]} />
+<TagInput id="keywords-md" size="md" placeholder="Add a keyword" defaultValue={["billing"]} />
+<TagInput id="keywords-lg" size="lg" placeholder="Add a keyword" defaultValue={["billing"]} />`}
+              />
+            </section>
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Suggestions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Labels" htmlFor="taginput-suggestions">
                     <TagInput
                       id="taginput-suggestions"
@@ -106,6 +115,32 @@ export function TagInputDoc() {
                 </p>
               </div>
               <CodeBlock code={'<TagInput id="labels" suggestions={labels} />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Maximum</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Invoice labels" htmlFor="taginput-max">
+                    <TagInput
+                      id="taginput-max"
+                      placeholder="Add a label"
+                      maxTags={8}
+                      suggestions={SUGGESTIONS}
+                      value={invoiceLabels}
+                      onChange={setInvoiceLabels}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  maxTags shows a count such as 3/8 at the end of the field. An add past the
+                  limit is blocked and the reason is shown and announced. Try adding finance again
+                  to see the duplicate message.
+                </p>
+              </div>
+              <CodeBlock code={'<TagInput id="labels" maxTags={8} suggestions={labels} />'} />
             </section>
           </div>
         )}

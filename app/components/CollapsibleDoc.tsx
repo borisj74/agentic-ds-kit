@@ -43,13 +43,13 @@ function OrderRows() {
         <span className={demo.label}>Status</span>
         <span className={demo.value}>Shipped</span>
       </div>
-      <div className={`${demo.row} ${demo.stack}`}>
-        <span className={demo.kicker}>Shipping address</span>
-        <span className={demo.copy}>100 Market St, San Francisco</span>
+      <div className={demo.row}>
+        <span className={demo.label}>Shipping address</span>
+        <span className={demo.value}>100 Market St, San Francisco</span>
       </div>
-      <div className={`${demo.row} ${demo.stack}`}>
-        <span className={demo.kicker}>Items</span>
-        <span className={demo.copy}>2x Studio Headphones</span>
+      <div className={demo.row}>
+        <span className={demo.label}>Items</span>
+        <span className={demo.value}>2x Studio Headphones</span>
       </div>
     </>
   );
@@ -72,7 +72,7 @@ export function CollapsibleDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Title on the left. ChevronsUpDown toggles the body. Not Accordion.
+            The whole header row is the button. The chevron turns down when open. Not Accordion.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -81,42 +81,19 @@ export function CollapsibleDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger={MASTER_TRIGGER} open={open} onOpenChange={setOpen}>
                     <OrderRows />
                   </Collapsible>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Open</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Open">
-                    <button
-                      type="button"
-                      className={`${styles.sizeTab} ${open ? styles.sizeTabActive : ""}`}
-                      aria-pressed={open}
-                      onClick={() => setOpen(true)}
-                    >
-                      Open
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.sizeTab} ${!open ? styles.sizeTabActive : ""}`}
-                      aria-pressed={!open}
-                      onClick={() => setOpen(false)}
-                    >
-                      Closed
-                    </button>
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  One panel. The title is not the button. Use Accordion when two or more related
-                  sections open one at a time. Compose kit pieces in children — never a local cousin.
+                  One panel. Click anywhere on the header row to toggle it. Use Accordion when two or more related
+                  sections fold together. Compose kit pieces in children — never a local cousin.
                 </p>
               </div>
               <CodeBlock code={masterCode()} />
@@ -127,7 +104,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Closed</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Order #4189">
                     <OrderRows />
                   </Collapsible>
@@ -143,7 +120,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Open</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Order #4189" defaultOpen>
                     <OrderRows />
                   </Collapsible>
@@ -159,7 +136,7 @@ export function CollapsibleDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Product details</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Collapsible trigger="Product details" defaultOpen>
                     <Badge tone="info">In stock</Badge>
                     <p>Walnut finish. Ships from Belgrade.</p>

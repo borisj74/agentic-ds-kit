@@ -86,6 +86,21 @@ describe("review rules", () => {
     assert.match(bad.findings[3].message, /Icon-only Button without an aria label/);
   });
 
+  test("wrong-use: IconButton and SplitButton count as solid primary, and IconButton needs a name", () => {
+    assert.deepEqual(review("wrong-use/cousins-good.tsx").findings, []);
+    const bad = review("wrong-use/cousins-bad.tsx");
+    assert.deepEqual(
+      bad.findings.map((f) => [f.line, f.rule, f.contractId]),
+      [
+        [7, "wrong-use", "splitbutton"],
+        [8, "wrong-use", "iconbutton"],
+        [9, "wrong-use", "iconbutton"],
+      ],
+    );
+    assert.match(bad.findings[0].message, /More than one solid primary Button in this file \(3\)/);
+    assert.match(bad.findings[2].message, /IconButton without an aria label/);
+  });
+
   test("outside-kit: other UI libraries and local copies", () => {
     assert.deepEqual(review("outside-kit/good.tsx").findings, []);
     const bad = review("outside-kit/bad.tsx");
@@ -112,21 +127,45 @@ describe("review rules", () => {
   test("pattern-fits: best pattern only, with the add command; small patterns need every part", () => {
     assert.deepEqual(review("pattern-fits/good.tsx").findings, []);
     const bad = review("pattern-fits/bad.tsx");
-    assert.deepEqual(rules(bad), ["pattern-fits"]);
+    // This dashboard also uses five of AgentSpend's seven parts, so rebuild names that block too.
+    assert.deepEqual(rules(bad), ["pattern-fits", "rebuild"]);
     assert.equal(bad.findings[0].contractId, "dashboard");
+    assert.equal(bad.findings.find((f) => f.rule === "rebuild").contractId, "agentspend");
     assert.equal(bad.findings[0].fix, "npx agentic-ds-kit add dashboard");
     const signIn = review("pattern-fits/sign-in-bad.tsx");
     assert.deepEqual(rules(signIn), ["pattern-fits"]);
     assert.equal(signIn.findings[0].fix, "npx agentic-ds-kit add sign-in");
+    const listDetail = review("pattern-fits/list-detail-bad.tsx");
+    assert.deepEqual(rules(listDetail), ["pattern-fits"]);
+    assert.equal(listDetail.findings[0].fix, "npx agentic-ds-kit add list-detail");
+  });
+
+  test("pattern-fits never points at a deprecated pattern", () => {
+    const deprecated = loadKit().patterns.filter((p) => p.status === "deprecated");
+    assert.ok(deprecated.some((p) => p.id === "billing-schedule"));
+    // Every part of the billing-schedule pattern, used by hand: no warning, the pattern is going away.
+    const code = `import { AlertDialog, BillingSchedule, Button, CurrencyInput, DatePicker, Drawer, Field, RadioGroup } from "agentic-ds-kit";
+export function Page() {
+  return (
+    <>
+      <BillingSchedule view="full" charges={[]} />
+      <Drawer open title="Edit"><Field label="Date"><DatePicker /></Field><Field label="Amount"><CurrencyInput /></Field><RadioGroup legend="Apply to" options={[]} /></Drawer>
+      <AlertDialog open title="Skip?" actionLabel="Skip" />
+      <Button>Save</Button>
+    </>
+  );
+}`;
+    const ids = reviewCode(code, "x.tsx").findings.filter((f) => f.rule === "pattern-fits").map((f) => f.contractId);
+    for (const p of deprecated) assert.ok(!ids.includes(p.id), `points at deprecated ${p.id}`);
   });
 
   test("thresholds: two distinctive parts, two thirds of them and of the whole list", () => {
     const kit = loadKit();
     const overview = kit.byId.get("agentoverview").contains;
     const used = (ids) => new Set(ids);
-    assert.ok(shareMatch(kit, overview, used(["agentlanes", "agentinbox", "barchart", "scoreboard", "segmentedcontrol"])));
-    assert.equal(shareMatch(kit, overview, used(["agentlanes", "agentinbox", "barchart", "scoreboard"])), null, "4 of 7 is under two thirds");
-    assert.equal(shareMatch(kit, overview, used(["agentlanes", "empty", "segmentedcontrol", "scorecard"])), null);
+    assert.ok(shareMatch(kit, overview, used(["activityfeed", "agentlanes", "approvalcard", "listview", "segmentedcontrol"])));
+    assert.equal(shareMatch(kit, overview, used(["activityfeed", "agentlanes", "approvalcard", "listview"])), null, "4 of 7 is under two thirds");
+    assert.equal(shareMatch(kit, overview, used(["agentlanes", "button", "segmentedcontrol", "listview"])), null);
     const signIn = kit.patterns.find((p) => p.id === "sign-in").contains;
     assert.equal(shareMatch(kit, signIn, used(signIn.slice(1)), { allowSmall: true }), null);
     assert.ok(shareMatch(kit, signIn, used(signIn), { allowSmall: true }));

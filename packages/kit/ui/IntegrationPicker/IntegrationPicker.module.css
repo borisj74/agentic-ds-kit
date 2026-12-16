@@ -1,4 +1,5 @@
 .card {
+  container: integrationpicker / inline-size;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -7,26 +8,66 @@
   min-width: 0;
   padding: var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
+}
+
+/* flush: no card of its own, for a picker inside a Section or straight on a page. Tiles keep their borders. */
+.flush {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Title row, then search and categories (stacked); inline puts them on one row that wraps when narrow. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.toolbarInline {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.toolbarInline > .header {
+  flex: 0 0 auto;
+}
+
+/* Inline, the title reads as a page section heading (the size of a kit Section title). */
+.toolbarInline .title {
+  font-family: var(--font-display);
+  font-size: var(--type-size-ui-lg);
+  line-height: var(--type-line-ui-lg);
+  color: var(--text-primary);
+}
+
+.toolbarInline > .controls {
+  flex: 1 1 calc(var(--space-16) * 6);
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 .header {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: var(--space-2);
-}
-
-.headerIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
 }
 
 .title {
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -34,7 +75,7 @@
 .note {
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
+  color: var(--text-fg-muted);
 }
 
 .controls {
@@ -45,8 +86,27 @@
 }
 
 .search {
-  flex: 0 1 calc(var(--space-16) * 4);
-  min-width: calc(var(--space-16) * 3);
+  flex: 1 1 calc(var(--space-16) * 4);
+  min-width: 0;
+}
+
+.categories {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* The track keeps its natural width so labels like "Connected 6" stay on one line; the row scrolls instead. */
+.segments {
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
+}
+
+/* Narrow list: the category Select takes the full row under search. */
+.categorySelect {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 /* Tiles are at least 14rem (space-16 × 3.5) and fill the row. */
@@ -64,8 +124,8 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-md);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
   animation: tileIn var(--motion-duration-200) var(--motion-ease-out);
 }
 
@@ -101,7 +161,7 @@
 
 .name {
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -128,21 +188,226 @@
   min-height: var(--space-8);
 }
 
-.connected {
+.status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.statusConnected {
   color: var(--status-success-text);
 }
 
-.connected svg {
+.statusConnected svg {
   color: var(--status-success);
 }
 
-.connecting svg {
+.statusConnecting svg {
   animation: integrationSpin 1s linear infinite;
+}
+
+.statusAttention {
+  color: var(--status-warning-text);
+}
+
+.statusAttention svg {
+  color: var(--icon-warning);
+}
+
+/* Status word, then muted meta such as "Synced 4m ago"; wraps under the word in a narrow tile. */
+.statusLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.tileMeta {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tag and menu sit at the end of the head; the first of them takes the free space. */
+.tileHead > .tileTitle + * {
+  margin-inline-start: auto;
+}
+
+.tag,
+.menu {
+  flex-shrink: 0;
+}
+
+/* columns 3: three on a wide page, two under 64rem and one under 40rem of picker width
+   (--grid-width-md / -sm; container queries cannot read var()). */
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container integrationpicker (max-width: 63.99rem) {
+  .gridThree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container integrationpicker (max-width: 39.99rem) {
+  .gridThree {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The action sits at the end even when there is no status word before it. */
+.tileFoot > :last-child {
+  margin-inline-start: auto;
+}
+
+/* Compact: logo, name and description, then the word or action on one row (SetupGuide uses this too). */
+.gridCompact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-16) * 4.5)), 1fr));
+}
+
+/* Wraps the action under the name when the tile is too narrow for both. */
+.tileCompact {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.tileCompact .tileHead {
+  flex: 1 1 calc(var(--space-16) * 2);
+  min-width: 0;
+}
+
+.tileCompact .tileFoot {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+/* narrowLayout list under 40rem: one divided list of rows, square inside one bordered card. */
+.gridList {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+}
+
+.gridList:focus {
+  outline: none;
+}
+
+.gridList:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--border-focus-width));
+}
+
+.tileRow {
+  flex-wrap: nowrap;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: 0;
+}
+
+.tileRow + .tileRow {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.showMore {
+  align-self: center;
+}
+
+/* item.logo: the app's own mark on a neutral control tile, in its own colours. */
+.logoMark {
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--bg-control);
+  border: var(--border-control) solid var(--border-faint);
+  box-shadow: var(--shadow-xs);
+  /* One-colour marks drawn with currentColor follow the text colour, so they show in dark mode too. */
+  color: var(--text-primary);
+}
+
+.logoMark > svg,
+.logoMark > img {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-5);
+  object-fit: contain;
+}
+
+.tileSoon .logoMark {
+  color: var(--text-primary);
+}
+
+/* Detail drawer (connectFlow "detail"). */
+.detail {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Logo and status read as one unit, so the Badge sits next to the logo, not at the far edge. */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Same as the tile logo, a size up. */
+.detailLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--bg-subtle);
+  color: var(--text-fg);
+}
+
+.about {
+  margin: 0;
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+  color: var(--text-fg);
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.permissions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.permissionList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
 }
 
 .empty {
@@ -176,9 +441,29 @@
   }
 }
 
+/* Narrow card: search takes the full row and the categories sit under it.
+   40rem is --grid-breakpoint-sm (container queries cannot read var()). */
+@container integrationpicker (max-width: 40rem) {
+  .search,
+  .categories {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Inline header: the title row, then search, then the categories, each on its own row. */
+  .toolbarInline > .header,
+  .toolbarInline > .controls {
+    flex: 1 1 100%;
+  }
+
+  .toolbarInline > .controls {
+    flex-wrap: wrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .connecting svg {
+  .statusConnecting svg {
     animation: none;
   }
 }

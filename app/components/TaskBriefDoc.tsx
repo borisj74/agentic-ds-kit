@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, TaskBrief } from "agentic-ds-kit";
+import { TaskBrief } from "agentic-ds-kit";
 import type { MultiSelectOption, PickerModel, TaskBriefStatus, TaskBriefValue } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
 
 const TOOLS: MultiSelectOption[] = [
   { value: "read_sheet", label: "Read sheets" },
@@ -77,7 +77,8 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Filled — goal, three checks, limits",
-    about: "Limits are optional and stack on phones. Tools limit what the agent may call; the check-in level is a kit AutonomyDial.",
+    about:
+      "Goal and checks lead. Limits, tools, model and the check-in level fold into one Collapsible, Limits and access, whose closed row reads the limits back (\"$5.00 · 30 min · 40 steps · 2 tools\", or \"No limits\"). Open it to edit: limits three to a row, tools and model two to a row, stacked in a narrow card; the check-in level is a flush kit AutonomyDial.",
     code: `<TaskBrief value={brief} onChange={setBrief} tools={tools} models={models} onStart={start} onSaveDraft={save} />`,
     render: <Controlled initial={FILLED} />,
   },
@@ -125,37 +126,33 @@ export function TaskBriefDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <TaskBrief
-                    value={value}
-                    onChange={setValue}
-                    tools={TOOLS}
-                    models={MODELS}
-                    status={status}
-                    onStart={start}
-                    onSaveDraft={noop}
+                <div className={styles.canvasStack}>
+                  <div className={styles.frameMd}>
+                    <TaskBrief
+                      value={value}
+                      onChange={setValue}
+                      tools={TOOLS}
+                      models={MODELS}
+                      status={status}
+                      onStart={start}
+                      onSaveDraft={noop}
+                    />
+                  </div>
+                  <DemoActions
+                    onReset={() => setStatus("draft")}
+                    actions={[
+                      {
+                        label: "Clear",
+                        icon: "X",
+                        onClick: () => {
+                          setValue(EMPTY);
+                          setStatus("draft");
+                        },
+                      },
+                    ]}
                   />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={() => setStatus("draft")}>
-                    Reset
-                  </Button>
-                  <Button
-                    size="sm"
-                    appearance="outline"
-                    mode="neutral"
-                    iconStart="X"
-                    onClick={() => {
-                      setValue(EMPTY);
-                      setStatus("draft");
-                    }}
-                  >
-                    Clear
-                  </Button>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -174,7 +171,7 @@ export function TaskBriefDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

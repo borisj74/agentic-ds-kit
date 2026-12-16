@@ -1,7 +1,8 @@
 /**
  * agentic-ds-kit mcp: stdio MCP server. Tools read this install only.
  * stdout is the protocol. Do not write logs there.
- * No runtime dependencies: the protocol layer is ./mcp-server.mjs (MCP 2025-06-18, tools only).
+ * No runtime dependencies: the protocol layer is ./mcp-server.mjs (MCP 2025-06-18 tools, plus the
+ * prototype-from-kit skill for 2026-07-28 clients, read from ./mcp-skills.mjs).
  */
 import { parseArgs } from "node:util";
 import {
@@ -18,6 +19,7 @@ import {
 } from "./catalog.mjs";
 import { COMPONENT_LEVELS } from "./levels.mjs";
 import { createServer as createRpcServer, serveStdio } from "./mcp-server.mjs";
+import { createSkills } from "./mcp-skills.mjs";
 import { MAX_LIMIT, shapeComponents, shapeQuestions, shapeTokens } from "./mcp-shape.mjs";
 import { QuestionsError, buildQuestions } from "./questions.mjs";
 import { InspectError, inspectHtml, inspectTarget } from "./inspect.mjs";
@@ -43,6 +45,10 @@ Tools:
                         plus filename for a draft that is not saved yet
   inspect_ui            Same result as npx agentic-ds-kit inspect: kit pieces on a rendered
                         page by level, and landmark problems; a url, or html plus name
+
+Skill (clients with Skills over MCP):
+  prototype-from-kit    skill://prototype-from-kit/SKILL.md, read from this install's
+                        skills/prototype-from-kit/SKILL.md
 
 Levels, smallest to biggest: ${COMPONENT_LEVELS.join(", ")}, template (patterns).
 Reuse the biggest piece that fits before building from smaller ones.
@@ -102,10 +108,10 @@ function createServer() {
     {
       title: "List components",
       description:
-        "List every UI component in this install, blocks included. Default summary rows: id, code name, kind (component, or block for a larger composition such as AgentOverview), level (atom, molecule, organism or block) and the first sentence of its purpose. detail full adds the category and the whole purpose line. Filter with kind and/or level; page with limit and offset (page.next). Reuse the biggest level that fits before building from smaller ones. Use get_component for props and rules.",
+        "List every UI component in this install, blocks and screens included. Deprecated components are left out (get_component still returns them, with status). Default summary rows: id, code name, kind (left out for plain components; block for a larger composition such as AgentOverview; screen for a whole page with its own nav and main, such as SettingsPreferencesScreen), level (atom, molecule, organism or block) and the first sentence of its purpose. detail full adds the category and the whole purpose line. Filter with kind and/or level; page with limit and offset (page.next). Reuse the biggest level that fits before building from smaller ones. Use get_component for props and rules.",
       inputSchema: objectSchema({
         detail: detail("summary"),
-        kind: { type: "string", enum: ["component", "block"], description: "Only components or only blocks." },
+        kind: { type: "string", enum: ["component", "block", "screen"], description: "Only components, only blocks or only screens." },
         level: {
           type: "string",
           enum: [...COMPONENT_LEVELS],
@@ -123,7 +129,7 @@ function createServer() {
     {
       title: "Get component",
       description:
-        "Get one component by code name or contract id (Button or button). Returns its kind and level, props, enum variants, must and doNot rules, the tokens the contract lists, an import line, and a usage example from the contract snippet.",
+        "Get one component by code name or contract id (Button or button). Returns its kind and level, props, enum variants, must and doNot rules, the tokens the contract lists, an import line, and a usage example from the contract snippet. status is stable or deprecated; a deprecated one's doNot names its replacement.",
       inputSchema: objectSchema(
         { name: { type: "string", description: "Component code name or contract id, such as Button or button." } },
         ["name"],
@@ -137,7 +143,7 @@ function createServer() {
     {
       title: "Search components",
       description:
-        "Find components whose name, purpose, or contract keywords match. Keywords are the contract useWhen, doNotUseWhen, and doNot lines. Every word must match. Case-insensitive. Rows include kind and level.",
+        "Find components whose name, purpose, or contract keywords match. Keywords are the contract useWhen, doNotUseWhen, and doNot lines. Every word must match. Case-insensitive. Rows include kind and level. Deprecated components are skipped.",
       inputSchema: objectSchema({ query: { type: "string", description: 'Words to match, such as "date" or "kpi".' } }, ["query"]),
     },
     ({ query }) => searchComponents(query),
@@ -159,7 +165,7 @@ function createServer() {
     {
       title: "List patterns",
       description:
-        "List copy-in screen patterns. Each entry has an id, its level (always template, the biggest level), a one-line description, and the npx agentic-ds-kit add command that copies it into an app.",
+        "List copy-in screen patterns. Deprecated patterns are left out (get_pattern still returns them, with status and a doNot line naming the replacement). Each entry has an id, its level (always template, the biggest level), a one-line description, and the npx agentic-ds-kit add command that copies it into an app.",
     },
     () => listPatterns(),
   );
@@ -169,7 +175,7 @@ function createServer() {
     {
       title: "Get pattern",
       description:
-        "Get one pattern by id (dashboard or app-shell). Returns its level (template), the description, the npx agentic-ds-kit add command, and the contract must and defaults.",
+        "Get one pattern by id (dashboard or app-shell). Returns its level (template), status (stable or deprecated), the description, the npx agentic-ds-kit add command, and the contract must, defaults and doNot. A deprecated pattern's doNot names its replacement.",
       inputSchema: objectSchema({ id: { type: "string", description: "Pattern id, such as dashboard or app-shell." } }, ["id"]),
     },
     ({ id }) => getPattern(id),
@@ -266,6 +272,7 @@ function createServer() {
       "Use these tools for components, tokens, patterns, kit rules, the questions option list, review_ui to check UI code, and inspect_ui to list the kit pieces on a rendered page. " +
       "Answers come from that install's files. Do not invent a component or token the tools do not return.",
     tools,
+    skills: createSkills(packageRoot),
     isToolError: (error) =>
       error instanceof CatalogError ||
       error instanceof QuestionsError ||

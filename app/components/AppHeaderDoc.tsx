@@ -6,7 +6,6 @@ import { AppHeader } from "agentic-ds-kit";
 import { Badge } from "agentic-ds-kit";
 import { Button } from "agentic-ds-kit";
 import { ButtonGroup } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import contract from "agentic-ds-kit/contracts/appheader.json";
 import { CodeBlock } from "./CodeBlock";
 import { CssVarsTable } from "./CssVarsTable";
@@ -14,27 +13,20 @@ import styles from "./ComponentDoc.module.css";
 import demo from "./AppHeaderDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { SITE_HEADER_CODE, SITE_MENU_CODE, SiteHeaderDemo } from "../_components/SiteHeaderDemo";
 
-function masterCode(showSearch: boolean, showActions: boolean, shortcut: boolean): string {
-  const lines = ['<AppHeader', '  title="Acme"', '  mark="A"'];
-  if (!showSearch) lines.push("  search={false}");
-  if (showSearch) {
-    lines.push('  searchPlaceholder="Search"');
-    if (shortcut) lines.push('  searchShortcut="⌘K"');
+const MASTER_CODE = `<AppHeader
+  title="Acme"
+  mark="A"
+  searchPlaceholder="Search"
+  searchShortcut="⌘K"
+  actions={
+    <>
+      <Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />
+      <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
+    </>
   }
-  if (showActions) {
-    lines.push(
-      "  actions={",
-      "    <>",
-      '      <Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />',
-      '      <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />',
-      "    </>",
-      "  }",
-    );
-  }
-  lines.push("/>");
-  return lines.join("\n");
-}
+/>`;
 
 const SLOTS_CODE = `<AppHeader
   title="Acme"
@@ -77,9 +69,6 @@ function DemoActions() {
 
 export function AppHeaderDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [showSearch, setShowSearch] = useState(true);
-  const [showActions, setShowActions] = useState(true);
-  const [shortcut, setShortcut] = useState(true);
   const [query, setQuery] = useState("");
 
   return (
@@ -87,8 +76,8 @@ export function AppHeaderDoc() {
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>AppHeader</h2>
         <p className={styles.lede}>
-          Product top chrome. Letter mark or a logo slot on the start, kit Input search in the
-          center, kit Buttons on the end. Not PageHeader. Not AppNav.
+          Top chrome. Letter mark or a logo slot on the start, then site nav or kit Input search,
+          kit Buttons on the end. Not PageHeader. Not DocsNav.
         </p>
       </header>
 
@@ -98,7 +87,8 @@ export function AppHeaderDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Full-bleed bar. Default mark is a letter, same idea as SideNav. Search is kit Input.
+            Site header: brand, NavigationMenu right after it, Log in and Sign up on the end. No
+            search, no bottom line. On a phone the links move into a menu Drawer (see Variants).
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -108,42 +98,73 @@ export function AppHeaderDoc() {
             <div className={`${styles.layout} ${demo.stacked}`}>
               <div className={demo.canvas}>
                 <div className={demo.bar}>
-                  <AppHeader
-                    title="Acme"
-                    mark="A"
-                    search={showSearch}
-                    searchPlaceholder="Search"
-                    searchShortcut={shortcut ? "⌘K" : undefined}
-                    searchValue={query}
-                    onSearch={setQuery}
-                    actions={showActions ? <DemoActions /> : undefined}
-                  />
+                  <SiteHeaderDemo />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Structure</span>
-                  <Switch size="sm" label="Search" checked={showSearch} onChange={setShowSearch} />
-                  <Switch size="sm" label="Shortcut" checked={shortcut} onChange={setShortcut} />
-                  <Switch size="sm" label="Actions" checked={showActions} onChange={setShowActions} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Use for the product shell top bar. Pass logo for a custom mark — do not bake a
-                  brand SVG into the kit. Page titles stay on PageHeader. Sidebars stay on SideNav
-                  or AppNav.
+                  Compose the blocks: NavigationMenu goes in Brand after the title (or after the
+                  logo when there is no title), text Buttons in Actions with one primary. Below
+                  38rem, hide them with @container appheader and show a ghost Menu Button last in
+                  Actions; it opens a Drawer from the top with DocsNav as the link list. Only when
+                  the page has no SideNav; with one, the Menu Button stays in the brand cell.
                 </p>
               </div>
-              <CodeBlock code={masterCode(showSearch, showActions, shortcut)} />
+              <CodeBlock code={SITE_HEADER_CODE} />
             </DocNotes>
             <CssVarsTable cssVars={contract.cssVars} selector={'.myHeader { --appheader-height: var(--space-12); }'} />
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Product bar</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.bar}>
+                  <AppHeader
+                    title="Acme"
+                    mark="A"
+                    searchPlaceholder="Search"
+                    searchShortcut="⌘K"
+                    searchValue={query}
+                    onSearch={setQuery}
+                    actions={<DemoActions />}
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  The preset: full-bleed product shell bar with search. Default mark is a letter,
+                  same idea as SideNav. Pass logo for a custom mark; do not bake a brand SVG into
+                  the kit. Page titles stay on PageHeader. Sidebars stay on SideNav or DocsNav.
+                </p>
+              </div>
+              <CodeBlock code={MASTER_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Site header on mobile</h2>
+              <div className={demo.exampleCanvas}>
+                <div className={demo.phone}>
+                  <SiteHeaderDemo />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Below 38rem the site nav, Log in and Sign up move into a kit Drawer from the top,
+                  behind a ghost Menu Button last in Actions. DocsNav lists the links: a dropdown
+                  becomes a collapsing subgroup, and a link click closes the Drawer. The Drawer traps
+                  focus, and Close, Escape or a scrim click returns focus to the Menu Button. Only
+                  when the page has no SideNav; with one, the Menu Button stays in the brand cell.
+                </p>
+              </div>
+              <CodeBlock code={SITE_MENU_CODE} />
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Logo slot</h2>
               <div className={demo.exampleCanvas}>

@@ -1,15 +1,43 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
+import { LucideByName } from "../Button/lucideName";
 import type { RadioGroupProps } from "./RadioGroup.types";
 import { cx } from "../shared/cx";
 import styles from "./RadioGroup.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
+/** One leading mark on a card option: avatar wins over icon. Decorative; the label names the option. */
+function leadingMark(option: RadioGroupProps["options"][number], size: RadioGroupProps["size"]) {
+  if (option.avatar) {
+    return (
+      <span className={styles.lead} aria-hidden>
+        <Avatar
+          name={option.label}
+          size={size === "lg" ? "md" : "sm"}
+          src={option.avatar.src}
+          initials={option.avatar.initials}
+          shape={option.avatar.shape}
+        />
+      </span>
+    );
+  }
+  if (option.icon) {
+    return (
+      <span className={styles.lead} aria-hidden>
+        <LucideByName name={option.icon} size={size === "lg" ? 20 : 16} />
+      </span>
+    );
+  }
+  return null;
+}
+
 export type {
   RadioGroupProps,
   RadioGroupOption,
+  RadioGroupAvatar,
   RadioGroupOrientation,
   RadioGroupSize,
   RadioGroupLayout,
@@ -71,6 +99,12 @@ export function RadioGroup({
           const optionId = `${uid}-${option.value || "empty"}`;
           const optionDisabled = Boolean(disabled || option.disabled);
           const checked = value === option.value;
+          // Card: the label alone names the radio; the description describes it.
+          const isCard = layout === "card";
+          const labelId = isCard ? `${optionId}-label` : undefined;
+          const badgeId = isCard && option.badge ? `${optionId}-badge` : undefined;
+          const descriptionId = isCard && option.description ? `${optionId}-description` : undefined;
+          const optionDescribedBy = [badgeId, descriptionId].filter(Boolean).join(" ") || undefined;
           return (
             <label
               key={option.value}
@@ -88,19 +122,28 @@ export function RadioGroup({
                 checked={checked}
                 disabled={optionDisabled}
                 onChange={() => emit(option.value)}
+                aria-labelledby={labelId}
+                aria-describedby={optionDescribedBy}
               />
+              {layout === "card" ? leadingMark(option, size) : null}
               {layout === "card" ? (
                 <span className={styles.copy}>
                   <span className={styles.titleRow}>
-                    <span className={styles.label}>{option.label}</span>
+                    <span id={labelId} className={styles.label}>
+                      {option.label}
+                    </span>
                     {option.badge ? (
-                      <Badge size="sm" tone={option.badgeTone ?? "neutral"}>
-                        {option.badge}
-                      </Badge>
+                      <span id={badgeId} className={styles.badge}>
+                        <Badge size="sm" tone={option.badgeTone ?? "neutral"}>
+                          {option.badge}
+                        </Badge>
+                      </span>
                     ) : null}
                   </span>
                   {option.description ? (
-                    <span className={styles.description}>{option.description}</span>
+                    <span id={descriptionId} className={styles.description}>
+                      {option.description}
+                    </span>
                   ) : null}
                 </span>
               ) : (

@@ -148,6 +148,7 @@ function gridVars() {
     `  --layout-sidebar: ${layout.sidebar};`,
     `  --layout-sidebar-compact: ${layout.sidebarCompact};`,
     `  --layout-rail: ${layout.rail};`,
+    `  --layout-rail-lg: ${layout.railLg};`,
     `  --layout-drawer-sm: ${layout.drawerSm};`,
     `  --layout-drawer-md: ${layout.drawerMd};`,
     `  --layout-drawer-lg: ${layout.drawerLg};`,
@@ -162,18 +163,18 @@ function gridVars() {
 
 
 
+/** A space step (`primitive.space.8`) becomes its variable; a plain length (36px, not on the space scale) stays as written. */
+function controlHeightValue(ref) {
+  const value = String(ref);
+  return value.startsWith("primitive.space.") ? `var(--space-${value.slice("primitive.space.".length)})` : value;
+}
+
 function radiusVars() {
   return [
-    "  /* Radius from one base (Cards curve: xs 3, sm 5, md 6, lg 8, xl 10, 2xl 13, 3xl 19) */",
-    "  --radius-base: 8px;",
-    "  --radius-xs: calc(var(--radius-base) * 3 / 8);",
-    "  --radius-sm: calc(var(--radius-base) * 5 / 8);",
-    "  --radius-md: calc(var(--radius-base) * 6 / 8);",
-    "  --radius-lg: var(--radius-base);",
-    "  --radius-xl: calc(var(--radius-base) * 10 / 8);",
-    "  --radius-2xl: calc(var(--radius-base) * 13 / 8);",
-    "  --radius-3xl: calc(var(--radius-base) * 19 / 8);",
-    "  --radius-full: 9999px;",
+    "  /* Radius: fixed scale on a 4px grid with 2px steps. --radius-base is 8px and generates nothing. */",
+    ...["base", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "full"].map(
+      (step) => `  --radius-${step}: ${tokens.primitive.radius[step]};`,
+    ),
     "  --radius-0: 0;",
     "  --radius-50: var(--radius-xs);",
     "  --radius-100: var(--radius-sm);",
@@ -188,6 +189,11 @@ function radiusVars() {
     "  --radius-control-md: var(--radius-md);",
     "  --radius-control-lg: var(--radius-lg);",
     "",
+    "  /* Control height - Button, IconButton, Input, Select, FilterButton share one scale */",
+    ...["sm", "md", "lg"].map(
+      (step) => `  --control-height-${step}: ${controlHeightValue(tokens.semantic.controlHeight[step])};`,
+    ),
+    "",
     "  /* Surface - cards, panels, dialogs */",
     "  --radius-surface-sm: var(--radius-lg);",
     "  --radius-surface-md: var(--radius-xl);",
@@ -200,6 +206,38 @@ function radiusVars() {
     "",
     "  /* Pill - chips, badges, tags */",
     "  --radius-pill: var(--radius-full);",
+  ];
+}
+
+/** Motion: primitive durations and easings, then the role pairs, all from tokens.json. */
+function motionRef(ref) {
+  if (typeof ref !== "string") return ref;
+  if (ref.startsWith("primitive.motionDuration.")) return `var(--motion-duration-${ref.split(".").pop()})`;
+  if (ref.startsWith("primitive.motionEase.")) return `var(--motion-ease-${kebab(ref.split(".").pop())})`;
+  return ref;
+}
+
+function motionVars() {
+  const p = tokens.primitive;
+  const motion = tokens.semantic.motion;
+  const lines = [];
+  for (const [step, value] of Object.entries(p.motionDuration)) lines.push(`  --motion-duration-${step}: ${value};`);
+  for (const [name, value] of Object.entries(p.motionEase)) lines.push(`  --motion-ease-${kebab(name)}: ${value};`);
+  for (const [role, pair] of Object.entries(motion.roles)) {
+    lines.push(`  --motion-${kebab(role)}-duration: ${motionRef(pair.duration)};`);
+    lines.push(`  --motion-${kebab(role)}-easing: ${motionRef(pair.easing)};`);
+  }
+  lines.push(`  --motion-enter-blur: ${motion.enterBlur};`);
+  lines.push("  /* Press feedback: a pressed control scales to this at once, then settles back. */");
+  lines.push(`  --motion-press-scale: ${motion.pressScale};`);
+  return lines;
+}
+
+/** Under prefers-reduced-motion the listed roles settle at once (0ms), and the enter blur goes away. */
+function reducedMotionVars() {
+  return [
+    ...tokens.semantic.motion.reducedMotion.map((role) => `    --motion-${kebab(role)}-duration: var(--motion-duration-0);`),
+    "    --motion-enter-blur: 0px;",
   ];
 }
 
@@ -244,36 +282,7 @@ function effectVars() {
     "  --shadow-overlay-lg: var(--shadow-lg);",
     "  --shadow-modal: var(--shadow-lg);",
     "",
-    "  --motion-duration-0: 0ms;",
-    "  --motion-duration-100: 120ms;",
-    "  --motion-duration-150: 160ms;",
-    "  --motion-duration-200: 180ms;",
-    "  --motion-duration-300: 240ms;",
-    "  --motion-duration-400: 320ms;",
-    "  --motion-duration-500: 400ms;",
-    "  --motion-duration-600: 500ms;",
-    "  --motion-ease-linear: linear;",
-    "  --motion-ease-in: cubic-bezier(0.7, 0, 1, 0.5);",
-    "  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);",
-    "  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);",
-    "  --motion-ease-standard: cubic-bezier(0.23, 1, 0.32, 1);",
-    "  --motion-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);",
-    "  --motion-ease-spring: cubic-bezier(0.34, 1.25, 0.64, 1);",
-    "  --motion-ease-spring-soft: cubic-bezier(0.28, 1.14, 0.4, 1);",
-    "  --motion-interaction-duration: var(--motion-duration-100);",
-    "  --motion-interaction-easing: var(--motion-ease-out);",
-    "  --motion-expand-duration: var(--motion-duration-300);",
-    "  --motion-expand-easing: var(--motion-ease-in-out);",
-    "  --motion-overlay-duration: var(--motion-duration-200);",
-    "  --motion-overlay-easing: var(--motion-ease-out);",
-    "  --motion-overlay-exit-duration: var(--motion-duration-100);",
-    "  --motion-overlay-exit-easing: var(--motion-ease-out);",
-    "  --motion-modal-duration: var(--motion-duration-500);",
-    "  --motion-modal-easing: var(--motion-ease-spring-soft);",
-    "  --motion-modal-exit-duration: var(--motion-duration-200);",
-    "  --motion-modal-exit-easing: var(--motion-ease-out);",
-    "  --motion-page-duration: var(--motion-duration-500);",
-    "  --motion-page-easing: var(--motion-ease-emphasized);",
+    ...motionVars(),
     "",
     "  --opacity-0: 0;",
     "  --opacity-100: 0.08;",
@@ -340,7 +349,13 @@ function iconStrokeVars() {
     "  /* Lucide icons. Data strokes (charts, Progress, Meter) stay their own widths. */",
     `  --icon-stroke: ${stroke.default};`,
     `  --icon-stroke-strong: ${stroke.strong};`,
+    ...iconSizeVars(),
   ];
+}
+
+function iconSizeVars() {
+  const size = tokens.semantic.iconSize ?? {};
+  return Object.entries(size).map(([step, value]) => `  --icon-size-${kebab(step)}: ${value};`);
 }
 
 function aliasVars() {
@@ -351,6 +366,7 @@ function aliasVars() {
 function staticVars() {
   const p = tokens.primitive;
   return [
+    "  /* Deprecated: use --motion-interaction-* for hover, press and focus, --motion-overlay-* for overlays. Kept as aliases. */",
     `  --motion-fast: ${p.duration.fast};`,
     `  --motion-normal: ${p.duration.normal};`,
     "",
@@ -378,11 +394,16 @@ function staticVars() {
     "",
     ...typeLadderVars(),
     "",
+    // One dial for every heading role (and strong): Geist is variable, so 550 renders as 550.
+    `  --font-weight-heading: ${p.fontWeight.heading};`,
     ...Object.entries(tokens.semantic.type.weight).map(([role, ref]) => `  --type-weight-${kebab(role)}: ${resolveRef(ref, p)};`),
     "",
     `  --type-line-body: var(--type-line-body-md);`,
     `  --type-line-heading: var(--type-line-heading-5);`,
-    ...Object.entries(tokens.semantic.type.tracking).map(([role, ref]) => `  --type-tracking-${kebab(role)}: ${resolveRef(ref, p)};`),
+    // heading1 → heading-1, matching the --type-size-heading-1 ladder names.
+    ...Object.entries(tokens.semantic.type.tracking).map(
+      ([role, ref]) => `  --type-tracking-${kebab(role).replace(/([a-z])(\d)$/, "$1-$2")}: ${resolveRef(ref, p)};`,
+    ),
     "",
     `  --z-overlay: 40;`,
     `  --z-modal: 50;`,
@@ -433,6 +454,13 @@ ${staticVars().join("\n")}
 }
 
 ${responsiveTypeBlocks().join("\n\n")}
+
+/* Live, modal and expand motion settles at once for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+${reducedMotionVars().join("\n")}
+  }
+}
 
 :root[data-theme="dark"],
 [data-theme="dark"] {

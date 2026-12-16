@@ -2,18 +2,18 @@
   "id": "navigationmenu",
   "status": "stable",
   "level": "organism",
-  "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not AppNav.",
+  "intent": "Horizontal site nav. Dropdowns are kit DropdownMenu. Not SideNav. Not DocsNav.",
   "useWhen": [
     "Top-of-page site navigation with links and dropdowns",
     "A horizontal bar of destinations, some of which open a menu"
   ],
   "doNotUseWhen": [
     "Vertical product chrome — use SideNav",
-    "Playground catalog list — use AppNav",
+    "Playground catalog list — use DocsNav",
     "Path to the current page — use Breadcrumb",
     "In-page panels — use Tabs",
     "Actions from a button — use DropdownMenu",
-    "Product top bar with logo and search — use AppHeader"
+    "A top bar with a logo, search or actions — use AppHeader and put NavigationMenu in AppHeader.Brand, after the title (or after the logo when there is no title)"
   ],
   "props": {
     "items": {
@@ -56,14 +56,15 @@
       "nav with aria-label",
       "Link items are a with aria-current=page when active",
       "Dropdowns are kit DropdownMenu with triggerStyle=nav",
-      "Only one dropdown open at a time"
+      "Only one dropdown open at a time",
+      "Hover: the fill is one decorative layer (aria-hidden) that glides to the link or dropdown trigger on hover and keyboard focus (clip-path only, --motion-expand-*); it lands in place on first show, after the pointer leaves and on resize or scroll, and jumps with no slide under prefers-reduced-motion. Roles, aria-current, aria-expanded and focus order are unchanged and the focus ring stays on the link. The current link and an open trigger keep their own fill"
     ]
   },
   "doNot": [
     "Do not invent NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink, NavigationMenuViewport, or NavigationMenuIndicator",
     "Do not use radix or @base-ui/react navigation-menu",
     "Do not use native select or details for dropdowns — use kit DropdownMenu",
-    "Do not use SideNav or AppNav for horizontal site nav",
+    "Do not use SideNav or DocsNav for horizontal site nav",
     "Do not use raw hex"
   ],
   "contains": [

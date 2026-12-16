@@ -2,19 +2,32 @@
   "id": "input",
   "status": "stable",
   "level": "atom",
-  "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field.",
+  "intent": "Single-line text entry for forms and filters. Optional start and end slots sit inside the field; a kit Button or Select can join its edge.",
   "useWhen": [
     "Collecting short text such as name, email, or search queries",
-    "Inside a Field wrapper when label, hint, or error messaging is needed"
+    "Inside a Field wrapper when label, hint, or error messaging is needed",
+    "A value people copy, like an invite link or API endpoint — action=\"copy\"",
+    "A field with one short action of its own, like Apply on a promo code — action",
+    "A phone number with a country code — affix",
+    "Password entry where people may check what they typed — passwordToggle"
   ],
   "doNotUseWhen": [
-    "One-time code or PIN \u2014 use InputOTP",
-    "Multi-line content \u2014 use Textarea",
-    "Choosing from fixed options \u2014 use Select or RadioGroup",
-    "Standalone labeled forms without Field \u2014 you must wire label association yourself"
+    "One-time code or PIN — use InputOTP",
+    "Multi-line content — use Textarea",
+    "Choosing from fixed options — use Select or RadioGroup",
+    "Standalone labeled forms without Field — you must wire label association yourself",
+    "A money amount with a currency pick — use CurrencyInput beside Select, not affix"
+  ],
+  "contains": [
+    "button",
+    "select"
   ],
   "props": {
-    "describedBy": {"type": "string", "required": false, "note": "Id(s) for aria-describedby on the input. Field passes its hint or error id."},
+    "describedBy": {
+      "type": "string",
+      "required": false,
+      "note": "Id(s) for aria-describedby on the input. Field passes its hint or error id."
+    },
     "id": {
       "type": "string",
       "required": true
@@ -80,7 +93,10 @@
     },
     "demo": {
       "type": "enum",
-      "values": ["hover", "focus"],
+      "values": [
+        "hover",
+        "focus"
+      ],
       "required": false,
       "note": "playground only"
     },
@@ -98,13 +114,29 @@
       "type": "string",
       "required": false,
       "note": "When there is no Field label, such as search inside DropdownMenu."
+    },
+    "action": {
+      "type": "\"copy\" | InputActionButton",
+      "required": false,
+      "note": "Kit Button joined to the end edge, the same size as the Input, appearance outline mode neutral. \"copy\" copies the value and shows the copied label for a moment, with a polite live region. Or { label, icon?, onClick, loading? }: label is the visible words and the name. Not the form's submit."
+    },
+    "affix": {
+      "type": "InputAffix",
+      "required": false,
+      "note": "Kit Select joined to one side: { side: \"start\" | \"end\", ariaLabel, options, value?, defaultValue?, onChange?, name? }. Its id is {id}-affix and ariaLabel names it (Country code). For phone and country codes only. When action is set too, an end affix is skipped."
+    },
+    "passwordToggle": {
+      "type": "boolean",
+      "default": false,
+      "note": "type=password only. An eye button inside the field shows or hides the value. Named by KitLabels showPassword with aria-pressed. Takes the iconEnd slot."
     }
   },
   "passthrough": {
     "root": "div",
     "ref": "input",
     "className": "root",
-    "rest": "input"
+    "rest": "input",
+    "note": "With action or affix, the root is a wrapper div around the field and its joined Button or Select, and className goes on it. Otherwise the root is the field itself."
   },
   "tokens": [
     "text.primary",
@@ -120,14 +152,24 @@
     "element": "input",
     "requirements": [
       "Must have associated label via Field or aria-label",
-      "error state should be described by Field error text"
+      "error state should be described by Field error text",
+      "action Button is named by its visible label; \"copy\" swaps copy to copied and announces it in a polite live region",
+      "affix Select is named by its own ariaLabel; the Field label names the text input",
+      "describedBy goes on the text input only",
+      "passwordToggle: a button with a fixed name (showPassword), aria-pressed true while the value shows, and aria-controls on the input id",
+      "passwordToggle: a pointer press keeps focus and the caret in the field; keyboard focus stays on the toggle",
+      "Joined Button and Select are disabled with the Input"
     ]
   },
   "doNot": [
     "Do not invent local Input variants or InputGroup",
     "Do not use raw hex in styles",
-    "Do not use start or end as the accessible name \u2014 wrap with Field label",
-    "Do not render a separate Lucide icon beside it \u2014 pass a Lucide name or component to the icon props"
+    "Do not use start or end as the accessible name — wrap with Field label",
+    "Do not render a separate Lucide icon beside it — pass a Lucide name or component to the icon props",
+    "Do not place a Button or Select next to an Input by hand to look joined — use action or affix",
+    "Do not use action as the form's submit button",
+    "Do not use affix for currency — use CurrencyInput beside Select",
+    "Do not add your own eye button for passwords — set passwordToggle"
   ],
-  "snippet": "<Field label=\"Website\" htmlFor=\"website\"><Input id=\"website\" start=\"https://\" placeholder=\"example.com\" /></Field>"
+  "snippet": "<Field label=\"Website\" htmlFor=\"website\"><Input id=\"website\" start=\"https://\" placeholder=\"example.com\" /></Field>\n<Field label=\"Invite link\" htmlFor=\"invite\"><Input id=\"invite\" readOnly defaultValue=\"https://nistha.app/join/7f3k\" action=\"copy\" /></Field>\n<Field label=\"Phone\" htmlFor=\"phone\"><Input id=\"phone\" type=\"text\" inputMode=\"tel\" affix={{ side: \"start\", ariaLabel: \"Country code\", options: [{ value: \"+1\", label: \"US +1\" }, { value: \"+44\", label: \"UK +44\" }] }} /></Field>\n<Field label=\"Password\" htmlFor=\"password\" hint=\"At least 12 characters.\"><Input id=\"password\" type=\"password\" passwordToggle /></Field>"
 }

@@ -36,6 +36,7 @@ export function Meter({
   referenceLines = false,
   showValue = false,
   datatip,
+  target,
   className,
   ref,
   ...rest
@@ -46,6 +47,8 @@ export function Meter({
     : Math.min(Math.max(Number.isFinite(value) ? value : 0, 0), 100);
   const rounded = Math.round(percent);
   const zone = zoneOf(percent);
+  // A target outside 0 to 100 is clamped like the value; a missing or non-finite one draws nothing.
+  const targetAt = typeof target === "number" && Number.isFinite(target) ? Math.min(Math.max(target, 0), 100) : undefined;
   const fillIntent: MeterIntent | Zone | "brand" = intent ?? (thresholds === "bar" ? zone : "brand");
   const trackIntent = thresholds === "plotArea" ? zone : "neutral";
   // The neutral value fill has its own class: `.neutral` already names the grey track.
@@ -96,13 +99,16 @@ export function Meter({
               {thresholds === "all"
                 ? ZONES.map((band) => <span key={band} className={`${styles.band} ${styles[band]}`} />)
                 : null}
-              <span className={`${styles.fill} ${fillClass(fillIntent)}`} style={{ width: `${percent}%` }} />
+              <span className={`${styles.fill} ${fillClass(fillIntent)}`} style={{ transform: `translateX(${percent - 100}%)` }} />
             </div>
             {referenceLines
               ? EDGES.map((edge) => (
                   <span key={edge} className={styles.marker} style={{ left: `${edge}%` }} aria-hidden="true" />
                 ))
               : null}
+            {targetAt !== undefined ? (
+              <span className={styles.target} style={{ left: `${targetAt}%` }} aria-hidden="true" />
+            ) : null}
           </div>
           {showValue ? (
             <span className={styles.value} aria-hidden="true">

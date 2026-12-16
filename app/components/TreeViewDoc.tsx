@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Switch } from "agentic-ds-kit";
 import { TreeView } from "agentic-ds-kit";
-import type { TreeViewItem, TreeViewSelection, TreeViewSize } from "agentic-ds-kit";
+import type { TreeViewItem } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: TreeViewSize[] = ["sm", "md"];
-const SELECTIONS: TreeViewSelection[] = ["none", "single", "multiple"];
 const DESIGN_BRANCH = ["design", "sienna", "ammar", "caitlyn"];
 const MASTER_EXPANDED = ["org", "design", "projects", "powersurge", "client-brief"];
 
@@ -80,49 +77,22 @@ const WITH_DISABLED: TreeViewItem[] = [
   { id: "archive", label: "Archive", disabled: true, children: [] },
 ];
 
-function selectedFor(mode: TreeViewSelection): string[] {
-  if (mode === "single") return ["sienna"];
-  if (mode === "multiple") return DESIGN_BRANCH;
-  return [];
-}
-
-function masterCode(
-  size: TreeViewSize,
-  selection: TreeViewSelection,
-  showIcons: boolean,
-  showLines: boolean,
-  reorderable: boolean,
-) {
-  const lines = ["<TreeView", '  label="Workspace"'];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (selection !== "none") lines.push(`  selection="${selection}"`);
-  if (showIcons) lines.push("  showIcons");
-  if (showLines) lines.push("  showLines");
-  if (reorderable) lines.push("  reorderable");
-  lines.push(`  defaultExpanded={${JSON.stringify(MASTER_EXPANDED)}}`);
-  if (selection !== "none") {
-    lines.push(`  defaultSelected={${JSON.stringify(selectedFor(selection))}}`);
-  }
-  lines.push("  items={workspace}");
-  if (reorderable) lines.push("  onItemsChange={setWorkspace}");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<TreeView
+  label="Workspace"
+  selection="multiple"
+  showIcons
+  showLines
+  reorderable
+  defaultExpanded={${JSON.stringify(MASTER_EXPANDED)}}
+  defaultSelected={${JSON.stringify(DESIGN_BRANCH)}}
+  items={workspace}
+  onItemsChange={setWorkspace}
+/>`;
 
 export function TreeViewDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<TreeViewSize>("md");
-  const [selection, setSelection] = useState<TreeViewSelection>("multiple");
-  const [showIcons, setShowIcons] = useState(true);
-  const [showLines, setShowLines] = useState(true);
-  const [reorderable, setReorderable] = useState(true);
   const [workspace, setWorkspace] = useState(WORKSPACE);
   const [selected, setSelected] = useState<string[]>(DESIGN_BRANCH);
-
-  function changeSelection(next: TreeViewSelection) {
-    setSelection(next);
-    setSelected(selectedFor(next));
-  }
 
   return (
     <div>
@@ -140,8 +110,8 @@ export function TreeViewDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Simple: selection single, icons off. Advanced: selection multiple, icons and reorderable
-            on. Click chevrons to open folders; drag the grip or use Alt+arrow keys to move rows.
+            The advanced tree: selection multiple, icons, guide lines and reorderable. Variants shows
+            the simple one. Click chevrons to open folders; drag the grip or use Alt+arrow keys to move rows.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -154,64 +124,17 @@ export function TreeViewDoc() {
                   <TreeView
                     label="Workspace"
                     items={workspace}
-                    size={size}
-                    selection={selection}
+                    selection="multiple"
                     defaultExpanded={MASTER_EXPANDED}
-                    selected={selection === "none" ? undefined : selected}
+                    selected={selected}
                     onSelectedChange={setSelected}
-                    showIcons={showIcons}
-                    showLines={showLines}
-                    reorderable={reorderable}
-                    onItemsChange={reorderable ? setWorkspace : undefined}
+                    showIcons
+                    showLines
+                    reorderable
+                    onItemsChange={setWorkspace}
                   />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Selection</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Selection">
-                    {SELECTIONS.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="treeview-selection"
-                          value={option}
-                          checked={selection === option}
-                          onChange={() => changeSelection(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Show icons" size="sm" checked={showIcons} onChange={setShowIcons} />
-                  <Switch label="Show lines" size="sm" checked={showLines} onChange={setShowLines} />
-                  <Switch
-                    label="Reorderable"
-                    size="sm"
-                    checked={reorderable}
-                    onChange={setReorderable}
-                  />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -224,11 +147,26 @@ export function TreeViewDoc() {
                   or page sections that open and close.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, selection, showIcons, showLines, reorderable)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Gliding highlight</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewSurface}>
+                  <TreeView label="Glide demo" items={WORKSPACE} defaultExpanded={MASTER_EXPANDED} showLines />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Hover the rows or move with the arrow keys: the hover fill glides from row to row instead of jumping. Selected rows keep their own fill. With reduced motion turned on, the fill jumps with no slide.
+                </p>
+              </div>
+            </section>
+
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Simple</h2>
               <div className={styles.exampleCanvas}>

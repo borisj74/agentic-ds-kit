@@ -19,7 +19,7 @@
     "models": {
       "type": "array",
       "required": true,
-      "note": "{ id, name, vendor?, description?, contextWindow?, costTier?, tagline?, disabled?, disabledReason?, recommended? }[]"
+      "note": "{ id, name, vendor?, description?, contextWindow?, costTier?, tagline?, disabled?, disabledReason?, recommended? }[] costTier is a word: \"Low\", \"Standard\" or \"High\" (\"$\" marks are optional and show as those words)."
     },
     "value": {
       "type": "string",
@@ -45,6 +45,15 @@
         "md"
       ],
       "default": "md"
+    },
+    "appearance": {
+      "type": "enum",
+      "values": [
+        "outline",
+        "ghost"
+      ],
+      "default": "outline",
+      "note": "outline is the bordered field (name · cost · tagline). ghost is a borderless kit Button (ghost, neutral) with the model name and a ChevronDown, for a toolbar inside a host surface like ChatComposer."
     },
     "loading": {
       "type": "boolean",
@@ -96,6 +105,7 @@
       "a visible label (or hideLabel) names the field trigger",
       "the menu is the kit DropdownMenu: groups with headings, arrow keys, Escape",
       "disabled models stay in the list with their reason and a lock",
+      "context window and cost tier are plain text in the item description (e.g. \"Deepest reasoning · 200K · High\"), read with the item, not key chips or aria-keyshortcuts",
       "error is role=alert and described by the trigger",
       "the spinner stops under prefers-reduced-motion"
     ]
@@ -103,7 +113,8 @@
   "doNot": [
     "Do not invent a local ModelSelect or ModelMenu",
     "Do not hide unavailable models; disable them with a reason",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not use ghost in a form beside other fields — keep outline so it reads as a field"
   ],
   "snippet": "<ModelPicker models={models} value={modelId} onValueChange={setModelId} />"
 }

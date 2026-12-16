@@ -6,19 +6,26 @@ import { AlertDialogDoc } from "./AlertDialogDoc";
 import { AnchorNavDoc } from "./AnchorNavDoc";
 import { AlertDoc } from "./AlertDoc";
 import { AppHeaderDoc } from "./AppHeaderDoc";
-import { AppNavDoc } from "./AppNavDoc";
+import { DocsNavDoc } from "./DocsNavDoc";
 import { AvatarDoc } from "./AvatarDoc";
 import { AvatarGroupDoc } from "./AvatarGroupDoc";
 import { BadgeDoc } from "./BadgeDoc";
 import { BarChartDoc } from "./BarChartDoc";
+import { BarListDoc } from "./BarListDoc";
+import { ComboChartDoc } from "./ComboChartDoc";
+import { ScatterChartDoc } from "./ScatterChartDoc";
+import { HeatmapDoc } from "./HeatmapDoc";
 import { BreadcrumbDoc } from "./BreadcrumbDoc";
 import { ButtonDoc } from "./ButtonDoc";
 import { ButtonGroupDoc } from "./ButtonGroupDoc";
+import { IconButtonDoc } from "./IconButtonDoc";
+import { SplitButtonDoc } from "./SplitButtonDoc";
 import { CalendarDoc } from "./CalendarDoc";
 import { CardDoc } from "./CardDoc";
 import { CarouselDoc } from "./CarouselDoc";
 import { CellDoc } from "./CellDoc";
 import { ChatDoc } from "./ChatDoc";
+import { ChatComposerDoc } from "./ChatComposerDoc";
 import { CheckboxDoc } from "./CheckboxDoc";
 import { CodeSnippetDoc } from "./CodeSnippetDoc";
 import { CollapsibleDoc } from "./CollapsibleDoc";
@@ -36,13 +43,16 @@ import { DividerDoc } from "./DividerDoc";
 import { DrawerDoc } from "./DrawerDoc";
 import { DropdownMenuDoc } from "./DropdownMenuDoc";
 import { EmptyDoc } from "./EmptyDoc";
+import { LoadErrorDoc } from "./LoadErrorDoc";
 import { FieldDoc } from "./FieldDoc";
 import { FieldSetDoc } from "./FieldSetDoc";
+import { SaveBarDoc } from "./SaveBarDoc";
 import { FileUploadDoc } from "./FileUploadDoc";
 import { FilterBarDoc } from "./FilterBarDoc";
 import { FilterButtonDoc } from "./FilterButtonDoc";
 import { HeaderCellDoc } from "./HeaderCellDoc";
 import { HelpPopoverDoc } from "./HelpPopoverDoc";
+import { HoverCardDoc } from "./HoverCardDoc";
 import { InputDoc } from "./InputDoc";
 import { InputOTPDoc } from "./InputOTPDoc";
 import { InsightCardDoc } from "./InsightCardDoc";
@@ -56,18 +66,23 @@ import { CommentThreadDoc } from "./CommentThreadDoc";
 import { SetupGuideDoc } from "./SetupGuideDoc";
 import { NotificationStackDoc } from "./NotificationStackDoc";
 import { ExperimentCardDoc } from "./ExperimentCardDoc";
+import { BillingScheduleDoc } from "./BillingScheduleDoc";
 import { BlurCrossfadeDoc } from "./BlurCrossfadeDoc";
 import { TextRevealDoc } from "./TextRevealDoc";
 import { TiltCardDoc } from "./TiltCardDoc";
 import { GridBackgroundDoc } from "./GridBackgroundDoc";
 import { GradientTextDoc } from "./GradientTextDoc";
 import { ChangeSummaryDoc } from "./ChangeSummaryDoc";
+import { RunLanesDoc } from "./RunLanesDoc";
+import { DocumentPreviewDoc } from "./DocumentPreviewDoc";
 import { TraceWaterfallDoc } from "./TraceWaterfallDoc";
 import { MemoryPanelDoc } from "./MemoryPanelDoc";
 import { InlineDiffDoc } from "./InlineDiffDoc";
 import { MessageActionsDoc } from "./MessageActionsDoc";
 import { CitedAnswerDoc } from "./CitedAnswerDoc";
 import { ContextWindowDoc } from "./ContextWindowDoc";
+import { RunCostDoc } from "./RunCostDoc";
+import { ParallelAttemptsDoc } from "./ParallelAttemptsDoc";
 import { ModelPickerDoc } from "./ModelPickerDoc";
 import { AgentSteeringDoc } from "./AgentSteeringDoc";
 import { AutonomyDialDoc } from "./AutonomyDialDoc";
@@ -81,6 +96,12 @@ import { AgentTrailDoc } from "./AgentTrailDoc";
 import { ApprovalCardDoc } from "./ApprovalCardDoc";
 import { ToolCallCardDoc } from "./ToolCallCardDoc";
 import { RunningNowDoc } from "./RunningNowDoc";
+import { ScheduledRunsDoc } from "./ScheduledRunsDoc";
+import { AgentCheckpointsDoc } from "./AgentCheckpointsDoc";
+import { TerminalStreamDoc } from "./TerminalStreamDoc";
+import { KnowledgeSourcesDoc } from "./KnowledgeSourcesDoc";
+import { ToolConnectionsDoc } from "./ToolConnectionsDoc";
+import { FileExplorerDoc } from "./FileExplorerDoc";
 import { PermissionRequestDoc } from "./PermissionRequestDoc";
 import { AgentMonitorDoc } from "./AgentMonitorDoc";
 import { KbdDoc } from "./KbdDoc";
@@ -91,6 +112,7 @@ import { ListViewDoc } from "./ListViewDoc";
 import { LoadingAnimationDoc } from "./LoadingAnimationDoc";
 import { MeterDoc } from "./MeterDoc";
 import { CountDoc } from "./CountDoc";
+import { DeltaDoc } from "./DeltaDoc";
 import { CurrencyInputDoc } from "./CurrencyInputDoc";
 import { ModalCardDoc } from "./ModalCardDoc";
 import { ModalDoc } from "./ModalDoc";
@@ -142,11 +164,14 @@ import playground from "../playground.module.css";
 const TITLES: Record<string, string> = {
   button: "Buttons",
   buttongroup: "ButtonGroup",
+  iconbutton: "IconButton",
+  splitbutton: "SplitButton",
   calendar: "Calendar",
   card: "Cards",
   carousel: "Carousel",
   cell: "Cell",
   chat: "Chat",
+  chatcomposer: "ChatComposer",
   scorecard: "Scorecard",
   scoreboard: "Scoreboard",
   input: "Input",
@@ -162,6 +187,7 @@ const TITLES: Record<string, string> = {
   guardraillog: "GuardrailLog",
   gradienttext: "GradientText",
   invoicedocument: "InvoiceDocument",
+  billingschedule: "BillingSchedule",
   pricingplans: "PricingPlans",
   integrationpicker: "IntegrationPicker",
   commentspanel: "CommentsPanel",
@@ -171,11 +197,15 @@ const TITLES: Record<string, string> = {
   experimentcard: "ExperimentCard",
   changesummary: "ChangeSummary",
   tracewaterfall: "TraceWaterfall",
+  runlanes: "RunLanes",
+  documentpreview: "DocumentPreview",
   memorypanel: "MemoryPanel",
   inlinediff: "InlineDiff",
   messageactions: "MessageActions",
   citedanswer: "CitedAnswer",
   contextwindow: "ContextWindow",
+  runcost: "RunCost",
+  parallelattempts: "ParallelAttempts",
   modelpicker: "ModelPicker",
   agentsteering: "AgentSteering",
   autonomydial: "AutonomyDial",
@@ -191,6 +221,12 @@ const TITLES: Record<string, string> = {
   assumptionlog: "AssumptionLog",
   toolcallcard: "ToolCallCard",
   runningnow: "RunningNow",
+  scheduledruns: "ScheduledRuns",
+  agentcheckpoints: "AgentCheckpoints",
+  terminalstream: "TerminalStream",
+  knowledgesources: "KnowledgeSources",
+  toolconnections: "ToolConnections",
+  fileexplorer: "FileExplorer",
   permissionrequest: "PermissionRequest",
   redactionpreview: "RedactionPreview",
   agentmonitor: "AgentMonitor",
@@ -209,6 +245,7 @@ const TITLES: Record<string, string> = {
   contextmenu: "ContextMenu",
   conveyor: "Conveyor",
   count: "Count",
+  delta: "Delta",
   currencyinput: "CurrencyInput",
   datagrid: "DataGrid",
   datatable: "DataTable",
@@ -218,15 +255,21 @@ const TITLES: Record<string, string> = {
   divider: "Divider",
   headercell: "HeaderCell",
   helppopover: "HelpPopover",
+  hovercard: "HoverCard",
   radiogroup: "RadioGroup",
   resizable: "Resizable",
   field: "Field",
   fieldset: "FieldSet",
+  savebar: "SaveBar",
   filterbar: "FilterBar",
   filterbutton: "FilterButton",
   fileupload: "FileUpload",
   badge: "Badge",
   barchart: "Bar",
+  barlist: "BarList",
+  combochart: "ComboChart",
+  scatterchart: "ScatterChart",
+  heatmap: "Heatmap",
   breadcrumb: "Breadcrumb",
   tooltip: "Tooltip",
   tabs: "Tabs",
@@ -240,6 +283,7 @@ const TITLES: Record<string, string> = {
   drawer: "Drawer",
   dropdownmenu: "DropdownMenu",
   empty: "Empty",
+  loaderror: "LoadError",
   pageheader: "PageHeader",
   pagination: "Pagination",
   piechart: "Pie",
@@ -271,7 +315,7 @@ const TITLES: Record<string, string> = {
   alert: "Alert",
   alertdialog: "AlertDialog",
   appheader: "AppHeader",
-  appnav: "AppNav",
+  docsnav: "DocsNav",
   avatar: "Avatar",
   avatargroup: "AvatarGroup",
 };
@@ -290,6 +334,7 @@ function resolveHash(hash: string): string {
   const aliases: Record<string, string> = {
     dialog: "modal",
     sidebar: "sidenav",
+    appnav: "docsnav",
     outsidebar: "sidenav",
     navmenu: "navigationmenu",
     "navigation-menu": "navigationmenu",
@@ -299,6 +344,12 @@ function resolveHash(hash: string): string {
     "pie-chart": "piechart",
     bar: "barchart",
     "bar-chart": "barchart",
+    "bar-list": "barlist",
+    "combo-chart": "combochart",
+    combo: "combochart",
+    scatter: "scatterchart",
+    "scatter-chart": "scatterchart",
+    "heat-map": "heatmap",
     line: "linechart",
     "line-chart": "linechart",
     "list-view": "listview",
@@ -343,6 +394,7 @@ function resolveHash(hash: string): string {
     "tree-view": "treeview",
     "help-popover": "helppopover",
     help: "helppopover",
+    "hover-card": "hovercard",
     "usage-list": "usagelist",
     usage: "usagelist",
     "filter-button": "filterbutton",
@@ -394,15 +446,21 @@ function ComponentView({ hash }: { hash: string }) {
 
   if (resolved === "badge") return <BadgeDoc />;
   if (resolved === "barchart") return <BarChartDoc />;
+  if (resolved === "barlist") return <BarListDoc />;
+  if (resolved === "combochart") return <ComboChartDoc />;
+  if (resolved === "scatterchart") return <ScatterChartDoc />;
+  if (resolved === "heatmap") return <HeatmapDoc />;
   if (resolved === "breadcrumb") return <BreadcrumbDoc />;
   if (resolved === "button") return <ButtonDoc />;
   if (resolved === "buttongroup") return <ButtonGroupDoc />;
+  if (resolved === "iconbutton") return <IconButtonDoc />;
+  if (resolved === "splitbutton") return <SplitButtonDoc />;
   if (resolved === "accordion") return <AccordionDoc />;
   if (resolved === "alert") return <AlertDoc />;
   if (resolved === "alertdialog") return <AlertDialogDoc />;
   if (resolved === "anchornav") return <AnchorNavDoc />;
   if (resolved === "appheader") return <AppHeaderDoc />;
-  if (resolved === "appnav") return <AppNavDoc />;
+  if (resolved === "docsnav") return <DocsNavDoc />;
   if (resolved === "avatar") return <AvatarDoc />;
   if (resolved === "avatargroup") return <AvatarGroupDoc />;
   if (resolved === "calendar") return <CalendarDoc />;
@@ -410,6 +468,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "carousel") return <CarouselDoc />;
   if (resolved === "cell") return <CellDoc />;
   if (resolved === "chat") return <ChatDoc />;
+  if (resolved === "chatcomposer") return <ChatComposerDoc />;
   if (resolved === "checkbox") return <CheckboxDoc />;
   if (resolved === "codesnippet") return <CodeSnippetDoc />;
   if (resolved === "collapsible") return <CollapsibleDoc />;
@@ -419,6 +478,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "contextmenu") return <ContextMenuDoc />;
   if (resolved === "conveyor") return <ConveyorDoc />;
   if (resolved === "count") return <CountDoc />;
+  if (resolved === "delta") return <DeltaDoc />;
   if (resolved === "currencyinput") return <CurrencyInputDoc />;
   if (resolved === "datagrid") return <DataGridDoc />;
   if (resolved === "datatable") return <DataTableDoc />;
@@ -434,13 +494,16 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "drawer") return <DrawerDoc />;
   if (resolved === "dropdownmenu") return <DropdownMenuDoc />;
   if (resolved === "empty") return <EmptyDoc />;
+  if (resolved === "loaderror") return <LoadErrorDoc />;
   if (resolved === "field") return <FieldDoc />;
   if (resolved === "fieldset") return <FieldSetDoc />;
+  if (resolved === "savebar") return <SaveBarDoc />;
   if (resolved === "filterbar") return <FilterBarDoc />;
   if (resolved === "filterbutton") return <FilterButtonDoc />;
   if (resolved === "fileupload") return <FileUploadDoc />;
   if (resolved === "headercell") return <HeaderCellDoc />;
   if (resolved === "helppopover") return <HelpPopoverDoc />;
+  if (resolved === "hovercard") return <HoverCardDoc />;
   if (resolved === "input") return <InputDoc />;
   if (resolved === "inputotp") return <InputOTPDoc />;
   if (resolved === "insightcard") return <InsightCardDoc />;
@@ -455,6 +518,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "setupguide") return <SetupGuideDoc />;
   if (resolved === "notificationstack") return <NotificationStackDoc />;
   if (resolved === "experimentcard") return <ExperimentCardDoc />;
+  if (resolved === "billingschedule") return <BillingScheduleDoc />;
   if (resolved === "blurcrossfade") return <BlurCrossfadeDoc />;
   if (resolved === "textreveal") return <TextRevealDoc />;
   if (resolved === "tiltcard") return <TiltCardDoc />;
@@ -463,11 +527,15 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "gradienttext") return <GradientTextDoc />;
   if (resolved === "changesummary") return <ChangeSummaryDoc />;
   if (resolved === "tracewaterfall") return <TraceWaterfallDoc />;
+  if (resolved === "runlanes") return <RunLanesDoc />;
+  if (resolved === "documentpreview") return <DocumentPreviewDoc />;
   if (resolved === "memorypanel") return <MemoryPanelDoc />;
   if (resolved === "inlinediff") return <InlineDiffDoc />;
   if (resolved === "messageactions") return <MessageActionsDoc />;
   if (resolved === "citedanswer") return <CitedAnswerDoc />;
   if (resolved === "contextwindow") return <ContextWindowDoc />;
+  if (resolved === "runcost") return <RunCostDoc />;
+  if (resolved === "parallelattempts") return <ParallelAttemptsDoc />;
   if (resolved === "modelpicker") return <ModelPickerDoc />;
   if (resolved === "agentsteering") return <AgentSteeringDoc />;
   if (resolved === "autonomydial") return <AutonomyDialDoc />;
@@ -483,6 +551,12 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "assumptionlog") return <AssumptionLogDoc />;
   if (resolved === "toolcallcard") return <ToolCallCardDoc />;
   if (resolved === "runningnow") return <RunningNowDoc />;
+  if (resolved === "scheduledruns") return <ScheduledRunsDoc />;
+  if (resolved === "agentcheckpoints") return <AgentCheckpointsDoc />;
+  if (resolved === "terminalstream") return <TerminalStreamDoc />;
+  if (resolved === "knowledgesources") return <KnowledgeSourcesDoc />;
+  if (resolved === "toolconnections") return <ToolConnectionsDoc />;
+  if (resolved === "fileexplorer") return <FileExplorerDoc />;
   if (resolved === "permissionrequest") return <PermissionRequestDoc />;
   if (resolved === "redactionpreview") return <RedactionPreviewDoc />;
   if (resolved === "agentmonitor") return <AgentMonitorDoc />;

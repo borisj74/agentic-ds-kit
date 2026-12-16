@@ -68,6 +68,12 @@ export function Select({
   const muted = selectedOptions.length === 0;
   const useCheckbox = multiple && itemCheck === "checkbox";
   const showTags = multiple && valueDisplay === "tags";
+  // Single value only: the picked option's icon, avatar or dot leads the trigger label.
+  const picked = !multiple ? selectedOptions[0] : undefined;
+  const leading =
+    picked && (picked.avatar || picked.dot || picked.icon)
+      ? { avatar: picked.avatar, dot: picked.dot, icon: picked.icon }
+      : undefined;
 
   function emit(next: string | string[]) {
     if (!isControlled) setUncontrolled(next);
@@ -89,12 +95,23 @@ export function Select({
         trigger={trigger}
         triggerMuted={muted}
         triggerBadge={overflow > 0 ? `+${overflow}` : undefined}
-        triggerTags={showTags ? shown.map((option) => ({ id: optionId(option.value), label: option.label })) : undefined}
+        triggerLeading={leading}
+        triggerTags={
+          showTags
+            ? shown.map((option) => ({
+                id: optionId(option.value),
+                label: option.label,
+                // Tag avatars are named by the label; presence, shape and custom initials stay on the rows.
+                avatar: option.avatar ? { name: option.label, src: option.avatar.src } : undefined,
+                dot: option.dot,
+              }))
+            : undefined
+        }
         onTriggerTagRemove={(tagId) => {
           emit(values.filter((value) => optionId(value) !== tagId));
         }}
         iconEnd="ChevronsUpDown"
-        size={size === "sm" ? "sm" : "md"}
+        size={size}
         disabled={disabled}
         error={error}
         describedBy={describedBy}
@@ -106,6 +123,10 @@ export function Select({
             items: options.map((option) => ({
               id: optionId(option.value),
               label: option.label,
+              icon: option.icon,
+              avatar: option.avatar,
+              dot: option.dot,
+              description: option.description,
               selected: values.includes(option.value),
               checkbox: useCheckbox || undefined,
             })),

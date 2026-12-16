@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import { Cell } from "agentic-ds-kit";
-import type { CellSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import { FACES } from "./faces";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const SIZES: CellSize[] = ["sm", "md"];
 
 const PEOPLE = [
   { name: "Maya Chen", src: FACES["Maya Chen"] },
@@ -19,21 +15,8 @@ const PEOPLE = [
   { name: "Jordan Lee", src: FACES["Jordan Lee"] },
 ];
 
-function masterCode(size: CellSize, text: boolean, checkbox: boolean): string {
-  const lines = ["<Cell", '  type="text"', `  size="${size}"`];
-  if (text) lines.push("  text");
-  else lines.push("  text={false}");
-  if (checkbox) lines.push("  checkbox");
-  lines.push('  label="Maya Chen"', "/>");
-  return lines.join("\n");
-}
-
 export function CellDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CellSize>("md");
-  const [showText, setShowText] = useState(true);
-  const [checkbox, setCheckbox] = useState(false);
-  const [checked, setChecked] = useState(false);
 
   return (
     <div>
@@ -51,7 +34,7 @@ export function CellDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Type is text. Toggle size, text, and checkbox.
+            A medium text cell with an avatar and a name. Variants shows the other types.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -61,40 +44,9 @@ export function CellDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
-                    <Cell
-                      type="text"
-                      size={size}
-                      text={showText}
-                      checkbox={checkbox}
-                      label="Maya Chen"
-                      checked={checked}
-                      onCheckedChange={setChecked}
-                    />
+                  <Cell type="text" size="md" text label="Maya Chen" />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Text" size="sm" checked={showText} onChange={setShowText} />
-                  <Switch label="Checkbox" size="sm" checked={checkbox} onChange={setCheckbox} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -104,7 +56,14 @@ export function CellDoc() {
                   invent a local cell, Tag, Trend, or FileIcon.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showText, checkbox)} />
+              <CodeBlock
+                code={`<Cell
+  type="text"
+  size="md"
+  text
+  label="Maya Chen"
+/>`}
+              />
             </DocNotes>
           </div>
         ) : (
@@ -227,30 +186,31 @@ export function CellDoc() {
               <h2 className={styles.exampleTitle}>Trend positive</h2>
               <div className={styles.exampleCanvas}>
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
-                    <Cell type="trendPositive" size="md" value="12%" />
+                    <Cell type="trendPositive" size="md" value="+$600" />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  ChevronUp with status.success. Do not use Badge for trends.
+                  Renders a kit Delta: up arrow and the signed value in success text, no fill. Put the sign in
+                  the value. Money changes are a Delta, never a Badge.
                 </p>
               </div>
-              <CodeBlock code={'<Cell type="trendPositive" size="md" value="12%" />'} />
+              <CodeBlock code={'<Cell type="trendPositive" size="md" value="+$600" />'} />
             </section>
 
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Trend negative</h2>
               <div className={styles.exampleCanvas}>
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
-                    <Cell type="trendNegative" size="md" value="4%" />
+                    <Cell type="trendNegative" size="md" value="−$90" />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
-                <p className={styles.usageBody}>ChevronDown with status.danger.</p>
+                <p className={styles.usageBody}>A kit Delta with a down arrow in danger text.</p>
               </div>
-              <CodeBlock code={'<Cell type="trendNegative" size="md" value="4%" />'} />
+              <CodeBlock code={'<Cell type="trendNegative" size="md" value="−$90" />'} />
             </section>
 
             <section className={styles.example}>
@@ -380,8 +340,8 @@ export function CellDoc() {
                 <div className={`${styles.previewRow} ${styles.previewCell}`}>
                   <Cell
                     type="actionMenu"
-                    size="md"
-                    label="Row actions"
+                    size="sm"
+                    label="Actions for INV-1842"
                     actions={[
                       { label: "Edit", icon: "Pencil" },
                       { label: "Make a copy", icon: "Copy" },
@@ -393,11 +353,12 @@ export function CellDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Kit DropdownMenu from the ellipsis. Pass actions. Align end.
+                  Kit DropdownMenu from the ellipsis. Pass actions. Align end. Name the menu after the
+                  row with label, e.g. &quot;Actions for INV-1842&quot;. A sm Cell gets 28px menu rows.
                 </p>
               </div>
               <CodeBlock
-                code={'<Cell type="actionMenu" label="Row actions" actions={[{ label: "Edit", icon: "Pencil" }, { label: "Delete", icon: "Trash2", appearance: "solid", mode: "danger" }]} />'}
+                code={'<Cell type="actionMenu" size="sm" label="Actions for INV-1842" actions={[{ label: "Edit", icon: "Pencil" }, { label: "Delete", icon: "Trash2", appearance: "solid", mode: "danger" }]} />'}
               />
             </section>
           </div>

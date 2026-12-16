@@ -2,16 +2,12 @@
 
 import { useState } from "react";
 import { Progress } from "agentic-ds-kit";
-import type { ProgressShape, ProgressSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: ProgressSize[] = ["sm", "md", "lg"];
-const SHAPES: ProgressShape[] = ["bar", "circle", "semicircle"];
 const MASTER_VALUE = 33;
-const PREVIEW_FILL = { maxWidth: "24rem" } as const;
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
 const ALIGN_STACK = {
   display: "grid",
@@ -20,20 +16,12 @@ const ALIGN_STACK = {
   gap: "var(--space-6)",
 } as const;
 
-function masterCode(size: ProgressSize, shape: ProgressShape) {
-  const lines = ["<Progress", `  value={${MASTER_VALUE}}`];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (shape !== "bar") lines.push(`  shape="${shape}"`);
-  if (shape !== "bar") lines.push("  showValue");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Progress
+  value={${MASTER_VALUE}}
+/>`;
 
 export function ProgressDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ProgressSize>("md");
-  const [shape, setShape] = useState<ProgressShape>("bar");
-  const ring = shape !== "bar";
 
   return (
     <div>
@@ -42,7 +30,7 @@ export function ProgressDoc() {
         <p className={styles.lede}>
           Task completion as a bar or circle, 0 to 100. Percent can overlay the track, sit at the
           end, or sit in the ring hole. Tones are brand, warning, danger, and muted. Fill grows once
-          on load. One piece. Not ProgressLabel or ProgressIndicator.
+          on load. Not ProgressLabel or ProgressIndicator.
         </p>
       </header>
 
@@ -52,8 +40,8 @@ export function ProgressDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Determinate bar at 33. Size and shape live in the panel. Label and percent are a
-            variant.
+            Determinate medium bar at 33. Variants shows the percent, tones, label and the circle
+            and semicircle shapes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -62,53 +50,10 @@ export function ProgressDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {ring ? (
-                  <Progress
-                    value={MASTER_VALUE}
-                    size={size}
-                    shape={shape}
-                    showValue
-                  />
-                ) : (
-                  <div className={styles.previewFill} style={PREVIEW_FILL}>
-                    <Progress value={MASTER_VALUE} size={size} shape={shape} />
-                  </div>
-                )}
+                <div className={styles.frameSm}>
+                  <Progress value={MASTER_VALUE} />
+                </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Shape</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Shape">
-                    {SHAPES.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${shape === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={shape === option}
-                        onClick={() => setShape(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -118,7 +63,7 @@ export function ProgressDoc() {
                   ProgressLabel, ProgressValue, ProgressIndicator, or MeterCircle.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, shape)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -126,7 +71,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Overlay value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={25} showValue valuePosition="overlay" />
                     <Progress value={50} showValue valuePosition="overlay" />
@@ -147,7 +92,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>End value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={25} showValue valuePosition="end" />
                     <Progress value={50} showValue valuePosition="end" />
@@ -168,9 +113,10 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tones</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <div style={STACK}>
                     <Progress value={50} showValue valuePosition="overlay" tone="brand" />
+                    <Progress value={50} showValue valuePosition="overlay" tone="success" />
                     <Progress value={50} showValue valuePosition="overlay" tone="warning" />
                     <Progress value={50} showValue valuePosition="overlay" tone="danger" />
                     <Progress value={50} showValue valuePosition="overlay" tone="muted" />
@@ -180,12 +126,36 @@ export function ProgressDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  brand, warning, danger, and muted on the same piece. No extra tones.
+                  brand, success, warning, danger, and muted on the same piece. success is a finished or healthy result. No extra tones.
                 </p>
               </div>
               <CodeBlock
                 code={
-                  '<Progress value={50} showValue valuePosition="overlay" tone="brand" />\n<Progress value={50} showValue valuePosition="overlay" tone="warning" />\n<Progress value={50} showValue valuePosition="overlay" tone="danger" />\n<Progress value={50} showValue valuePosition="overlay" tone="muted" />'
+                  '<Progress value={50} showValue valuePosition="overlay" tone="brand" />\n<Progress value={50} showValue valuePosition="overlay" tone="success" />\n<Progress value={50} showValue valuePosition="overlay" tone="warning" />\n<Progress value={50} showValue valuePosition="overlay" tone="danger" />\n<Progress value={50} showValue valuePosition="overlay" tone="muted" />'
+                }
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <div style={STACK}>
+                    <Progress value={40} size="sm" label="Sync (small)" />
+                    <Progress value={40} size="md" label="Sync (medium)" />
+                    <Progress value={40} size="lg" label="Sync (large)" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm inside table cells and list rows, and lg when the bar is the main
+                  status on a card or page.
+                </p>
+              </div>
+              <CodeBlock
+                code={
+                  '<Progress value={40} size="sm" label="Sync (small)" />\n<Progress value={40} size="md" label="Sync (medium)" />\n<Progress value={40} size="lg" label="Sync (large)" />'
                 }
               />
             </section>
@@ -213,7 +183,7 @@ export function ProgressDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Label and value</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Progress value={56} label="Upload progress" showValue />
                 </div>
               </div>
@@ -224,6 +194,33 @@ export function ProgressDoc() {
                 </p>
               </div>
               <CodeBlock code={'<Progress value={56} label="Upload progress" showValue />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Indeterminate</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Progress indeterminate label="Importing invoices" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Work is underway and the percent is not known. Bar only. A third of the track slides
+                  across; with reduced motion it is a faint still fill. No aria-valuenow.
+                </p>
+              </div>
+              <CodeBlock code={'<Progress indeterminate label="Importing invoices" />'} />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>When to use which</h2>
+              <div>
+                <p className={styles.usageBody}>
+                  Skeleton for the first load of a known layout. Spinner for a short wait, and Button
+                  loading for a button action. Progress when the percent is known, and indeterminate
+                  Progress when work is underway and the percent is not. Empty or LoadError when it fails
+                  or there is nothing. Keep Meter for zones, a datatip and reference lines.
+                </p>
+              </div>
             </section>
           </div>
         )}

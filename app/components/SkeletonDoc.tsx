@@ -4,35 +4,19 @@ import { useState } from "react";
 import { Avatar } from "agentic-ds-kit";
 import { Card } from "agentic-ds-kit";
 import { Skeleton } from "agentic-ds-kit";
-import type { SkeletonAnimation, SkeletonShape, SkeletonSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: SkeletonSize[] = ["sm", "md", "lg"];
-const SHAPES: SkeletonShape[] = ["text", "circle", "rect"];
-const ANIMATIONS: SkeletonAnimation[] = ["shimmer", "pulse", "none"];
-const STACK = { display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: "20rem" } as const;
+const STACK = { display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: "var(--docs-frame-sm)" } as const;
 
-function masterCode(shape: SkeletonShape, size: SkeletonSize, animation: SkeletonAnimation, loading: boolean) {
-  const lines = ["<Skeleton"];
-  if (shape !== "text") lines.push(`  shape="${shape}"`);
-  if (shape === "text") lines.push("  lines={3}");
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (animation !== "shimmer") lines.push(`  animation="${animation}"`);
-  if (!loading) lines.push("  loading={false}");
-  lines.push(">", "  <p>Ready summary.</p>", "</Skeleton>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Skeleton lines={3}>
+  <p>Sprint 24 is on track. Three tasks still need an owner.</p>
+</Skeleton>`;
 
 export function SkeletonDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SkeletonSize>("md");
-  const [shape, setShape] = useState<SkeletonShape>("text");
-  const [animation, setAnimation] = useState<SkeletonAnimation>("shimmer");
-  const [loading, setLoading] = useState(true);
 
   return (
     <div>
@@ -50,7 +34,7 @@ export function SkeletonDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Text lines by default. Shape, size, animation, and loading live in the panel.
+            Three shimmering text lines at md, still loading. Variants shows the other shapes and layouts.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -59,73 +43,12 @@ export function SkeletonDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
-                  <Skeleton
-                    shape={shape}
-                    lines={shape === "text" ? 3 : 1}
-                    size={size}
-                    animation={animation}
-                    loading={loading}
-                  >
+                <div className={styles.frameSm}>
+                  <Skeleton lines={3}>
                     <p>Sprint 24 is on track. Three tasks still need an owner.</p>
                   </Skeleton>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Shape</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Shape">
-                    {SHAPES.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${shape === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={shape === option}
-                        onClick={() => setShape(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Animation</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Animation">
-                    {ANIMATIONS.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="skeleton-animation"
-                          value={option}
-                          checked={animation === option}
-                          onChange={() => setAnimation(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Loading" size="sm" checked={loading} onChange={setLoading} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -135,7 +58,7 @@ export function SkeletonDoc() {
                   a group; give the rest an empty label.
                 </p>
               </div>
-              <CodeBlock code={masterCode(shape, size, animation, loading)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -158,9 +81,29 @@ export function SkeletonDoc() {
               />
             </section>
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Animation</h2>
+              <div className={styles.exampleCanvas}>
+                <div style={STACK}>
+                  <Skeleton lines={2} animation="shimmer" label="Loading summary" />
+                  <Skeleton lines={2} animation="pulse" label="Loading notes" />
+                  <Skeleton lines={2} animation="none" label="Loading comments" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  shimmer is the default and moves in step across every skeleton. Pick pulse for a calmer
+                  fade, and none for still gray, like a print view or a busy screen.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Skeleton lines={2} animation="shimmer" label="Loading summary" />\n<Skeleton lines={2} animation="pulse" label="Loading notes" />\n<Skeleton lines={2} animation="none" label="Loading comments" />'}
+              />
+            </section>
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>A card while it loads</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Card title="People">
                     <div style={STACK}>
                       <Skeleton shape="circle" loading label="Loading people">
@@ -193,6 +136,41 @@ export function SkeletonDoc() {
   <strong>{person.name}</strong>
 </Skeleton>`}
               />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Layouts</h2>
+              <div className={styles.exampleCanvas}>
+                <div style={{ display: "grid", gap: "var(--space-6)", width: "100%" }}>
+                  <Skeleton layout="table" lines={4} label="Loading invoices" />
+                  <div className={styles.frameSm}>
+                    <Card title="Plan">
+                      <Skeleton layout="card" label="Loading plan" />
+                    </Card>
+                  </div>
+                  <Skeleton layout="list" label="Loading people" />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  table, card and list in one piece, with one label for the group. lines sets the rows.
+                  Card draws no frame: put it inside a kit Card.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Skeleton layout="table" lines={4} label="Loading invoices" />\n<Card title="Plan">\n  <Skeleton layout="card" label="Loading plan" />\n</Card>\n<Skeleton layout="list" label="Loading people" />'}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>When to use which</h2>
+              <div>
+                <p className={styles.usageBody}>
+                  Skeleton for the first load of a known layout. Spinner for a short wait, and Button
+                  loading for a button action. Progress when the percent is known, and indeterminate
+                  Progress when work is underway and the percent is not. Empty or LoadError when it fails
+                  or there is nothing. Keep Meter for zones, a datatip and reference lines.
+                </p>
+              </div>
             </section>
           </div>
         )}

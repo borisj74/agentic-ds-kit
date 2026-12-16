@@ -29,7 +29,7 @@
     "cards": {
       "type": "array",
       "required": true,
-      "note": "{ id, title, tags?, assignee?: { name, initials?, avatarSrc? }, dueOn? }[]"
+      "note": "{ id, title, tags?, assignee?: { name, initials?, avatarSrc?, tone?, kind? }, dueOn?, meta?, body?, tone? }[]. assignee tone and kind go to the Avatar (tone \"neutral\" for people, kind \"agent\" for an AI agent). meta is a line under the title (e.g. an agent status); body is an interactive slot (buttons, an ApprovalCard callout). A card with meta or body renders as an article whose title is the button that opens, drags and keyboard-moves it; a cover keeps the whole card clickable and the slot sits above it, so its buttons never nest in a button. Cards without them stay one button. tone \"danger\" draws a danger-line border; say the status in words in meta too."
     },
     "title": {
       "type": "string",
@@ -64,6 +64,15 @@
     "maxCardsPerColumn": {
       "type": "number",
       "required": false
+    },
+    "narrow": {
+      "type": "enum",
+      "values": [
+        "scroll",
+        "stack"
+      ],
+      "default": "scroll",
+      "note": "scroll: columns keep at least 14rem and scroll sideways inside the board. stack: the board is its own container and below 40rem (--grid-breakpoint-sm) the columns stack full width with no sideways scroll."
     },
     "emptyTitle": {
       "type": "string",
@@ -114,13 +123,14 @@
     "line.strong",
     "shadow.md",
     "grid.gutter.sm",
-    "motion.duration200"
+    "motion.duration200",
+    "danger.line"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 board title; each column is a section named by its heading",
-      "cards are buttons in ordered lists, described by the move instructions",
+      "cards are buttons in ordered lists, described by the move instructions; a card with meta or body is an article whose title is that button, and its slot buttons are siblings, never nested",
       "Space picks up (aria-pressed), arrows move, Space or Enter drops, Escape cancels; each step is announced in a live region",
       "focus stays on the moved card",
       "counts are text next to each column name",
@@ -131,7 +141,8 @@
     "Do not invent a local Kanban or BoardColumn",
     "Do not make moves drag-only; keep the keyboard path",
     "Do not encode status by colour alone",
-    "Do not use raw hex"
+    "Do not use raw hex",
+    "Do not put interactive content in meta; use body, which sits above the card's click area"
   ],
   "snippet": "<TaskBoard title=\"Billing Q4\" note=\"example tasks\" columns={columns} cards={cards} onMove={move} onAdd={addCard} onCardClick={openCard} onNewTask={newTask} onFilter={filter} />"
 }

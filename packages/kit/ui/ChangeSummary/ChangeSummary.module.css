@@ -1,16 +1,17 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --change-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--change-width));
+  width: 100%;
   min-width: 0;
-  padding: var(--space-4);
+  --card-spacing: var(--space-4);
+  padding: var(--card-spacing);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -20,17 +21,13 @@
   gap: var(--space-2);
 }
 
-.headerIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
-}
-
 .title {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -39,6 +36,30 @@
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.groupLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
 }
@@ -56,11 +77,16 @@
   align-items: baseline;
   gap: var(--space-3);
   padding-block: var(--space-3);
-  border-block-end: var(--border-width-thin) solid var(--line-default);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
 }
 
 .row:first-child {
   padding-block-start: var(--space-1);
+}
+
+/* Lines sit between rows only: none under the last row, so there is no divider above the footer. */
+.row:last-child {
+  border-block-end-color: transparent;
 }
 
 .main {
@@ -71,7 +97,17 @@
   min-width: 0;
 }
 
+/* The label and its kit Delta share one 20px line: label on the left, the change on the right. */
+.labelLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .label {
+  min-width: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
@@ -107,54 +143,22 @@
   color: var(--text-fg-muted);
 }
 
-.delta {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  font-family: var(--font-mono);
+.why {
   font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.delta_good {
-  color: var(--status-success-text);
-}
-
-.delta_bad {
-  color: var(--status-danger-text);
-}
-
-.delta_neutral {
   color: var(--text-fg-muted);
 }
 
-.viewAll {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: var(--space-1);
+.delta {
+  flex-shrink: 0;
+}
+
+/* Kit CardFooter without its divider, inside the card's padding: Ask in Chat on the left, View all on the right.
+   16 (space-4) above it: the card's 12 (space-3) gap plus the difference. */
+.card > .actions {
+  margin-block-start: calc(var(--space-4) - var(--space-3));
   padding: 0;
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-xs);
-  color: var(--primary-fg);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.viewAll:hover {
-  text-decoration: underline;
-}
-
-.viewAll:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  border-top: 0;
 }
 
 .loading {
@@ -166,6 +170,12 @@
 
 .loadingRow {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.loadingLine {
+  display: flex;
   justify-content: space-between;
 }
 
@@ -176,4 +186,209 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+/* layout="strip" (opt-in): no frame, for a band inside another card. The title and period lead, then
+   the metrics share the row as equal figures. Its own container, so it wraps by its width. */
+.strip {
+  container: changesummary / inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.stripLead {
+  display: flex;
+  flex: 0 0 calc(var(--space-16) * 3 + var(--space-4));
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.stripTitle {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.stripList {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripItem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.stripLabel {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.stripValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.stripFigure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  white-space: nowrap;
+}
+
+.stripArrow {
+  flex-shrink: 0;
+  color: var(--text-fg-subtle);
+}
+
+.stripEmpty {
+  flex: 1 1 0;
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+/* Under 40rem of its width (--grid-breakpoint-sm; container queries cannot read var()): the lead takes
+   its own row on top, then two figures per row. A container query styles only what is inside the strip,
+   so the strip wraps its children rather than changing its own direction. */
+@container changesummary (width < 40rem) {
+  .stripLead,
+  .stripList {
+    flex-basis: 100%;
+  }
+
+  .stripItem {
+    flex: 0 0 calc((100% - var(--space-4)) / 2);
+  }
+}
+
+/* layout="compact" (opt-in): the framed card, its metrics as equal figures with a rule between them.
+   Its own container, so the figures go 2 by 2 by its width, not the viewport's. */
+.compact {
+  container: changesummary-compact / inline-size;
+}
+
+.compactIcon {
+  flex-shrink: 0;
+  color: var(--text-fg-muted);
+}
+
+.compactList {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-3) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compactItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-4);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.compactItem:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.compactItem:last-child {
+  padding-inline-end: 0;
+}
+
+.compactValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.compactFigure {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg);
+  white-space: nowrap;
+}
+
+.compactChange {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.compactWorse {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--status-danger-text);
+}
+
+.compactFrom {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  white-space: nowrap;
+}
+
+/* Under 40rem of its width (--grid-breakpoint-sm; container queries cannot read var()): 2 by 2, the
+   rule only between the two columns. */
+@container changesummary-compact (width < 40rem) {
+  .compactList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .compactItem:nth-child(odd) {
+    padding-inline: 0 var(--space-4);
+    border-inline-start: 0;
+  }
+
+  .compactItem:nth-child(even) {
+    padding-inline: var(--space-4) 0;
+    border-inline-start: var(--border-width-thin) solid var(--border-faint);
+  }
 }

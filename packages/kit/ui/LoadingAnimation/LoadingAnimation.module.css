@@ -20,7 +20,7 @@
 .dot::after {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   content: "";
 }
 

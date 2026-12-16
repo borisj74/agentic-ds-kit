@@ -1,27 +1,73 @@
-/** Demo data for BillingSchedulePattern. Every figure is an example; replace it with the subscription's charges. */
-export type ChargeStatus = "upcoming" | "invoiced" | "paid" | "failed" | "waived";
+/** Demo data for BillingSchedulePattern. Every figure is an example; replace it with the customer's charges. */
 
-export interface Charge {
-  id: string;
-  /** Display date, e.g. "01 Dec 2026". */
-  date: string;
-  label: string;
-  /** Pre-formatted amount; currency formatting stays with your app. */
-  amount: string;
-  status: ChargeStatus;
-  /** Second line, e.g. "prorated" or "card declined". */
-  note?: string;
-}
+import type { Charge, ChargeStatus, NextCharge } from "../../ui/BillingSchedule";
+
+/** The data shape is the kit BillingSchedule's: Charge (status scheduled, retrying, invoiced, paid, failed or waived) and NextCharge. */
+export type { Charge, ChargeStatus, NextCharge };
 
 export const CHARGES: Charge[] = [
-  { id: "dec", date: "01 Dec 2026", label: "Pro plan · monthly", amount: "$480.00", status: "upcoming" },
-  { id: "nov", date: "01 Nov 2026", label: "Pro plan · monthly", amount: "$480.00", status: "paid" },
-  { id: "seat", date: "18 Oct 2026", label: "Seat added · prorated 14 days", amount: "$22.40", status: "invoiced", note: "prorated" },
-  { id: "oct", date: "01 Oct 2026", label: "Pro plan · monthly", amount: "$480.00", status: "failed", note: "card declined" },
-  { id: "sep", date: "01 Sep 2026", label: "Pro plan · monthly", amount: "$0.00", status: "waived", note: "credit applied" },
+  {
+    id: "dec",
+    date: "2026-12-01",
+    label: "Pro plan · monthly",
+    amount: "$480.00",
+    value: 480,
+    status: "scheduled",
+    invoice: "INV-0118",
+  },
+  {
+    id: "nov",
+    date: "2026-11-01",
+    label: "Pro plan · monthly",
+    amount: "$480.00",
+    value: 480,
+    status: "paid",
+    invoice: "INV-0117",
+  },
+  {
+    id: "seat",
+    date: "2026-10-18",
+    label: "Seat added",
+    amount: "$22.40",
+    value: 22.4,
+    status: "invoiced",
+    invoice: "INV-0112",
+    note: "Prorated for 14 days",
+  },
+  {
+    id: "oct",
+    date: "2026-10-01",
+    label: "Pro plan · monthly",
+    amount: "$480.00",
+    value: 480,
+    status: "failed",
+    invoice: "INV-0109",
+    note: "Card declined",
+  },
+  {
+    id: "sep",
+    date: "2026-09-01",
+    label: "Pro plan · monthly",
+    amount: "$0.00",
+    value: 0,
+    status: "waived",
+    invoice: "INV-0101",
+    note: "Credit applied",
+  },
 ];
 
-export const NEXT_ID = "dec";
-export const PLAN_LABEL = "Pro plan · example data";
-export const PAYMENT_METHOD = "Visa ending 4242 · example";
-export const RETRY_ON = "04 Oct";
+/** A failed payment that nothing has paid since: the failure Alert shows above the table. */
+export const FAILED_CHARGES: Charge[] = CHARGES.filter((charge) => charge.id === "seat" || charge.id === "oct");
+
+export const NEXT_CHARGE: NextCharge = {
+  date: "01 Dec 2026",
+  amount: "$480.00",
+  paysWith: "Visa ending 4242",
+};
+
+/** The plan name, muted beside the title. Example data. */
+export const PLAN_LABEL = "Pro plan";
+/** What happens after the failure: when the retry runs and what to do before then. */
+export const FAILURE_DETAIL = "The card was declined. We retry on 04 Oct 2026, so update it before then to keep the plan active.";
+/** The empty state's one line. */
+export const EMPTY_NOTE = "Your first charge shows here when the trial ends on 14 Dec 2026";

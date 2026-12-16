@@ -12,6 +12,9 @@ import {
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
 import { Cell } from "../Cell";
+import { Empty } from "../Empty";
+import { LoadError } from "../LoadError";
+import { Skeleton } from "../Skeleton";
 import { HeaderCell } from "../HeaderCell";
 import { DropdownMenu } from "../DropdownMenu";
 import type { CellSize, CellValue } from "../Cell";
@@ -23,11 +26,11 @@ import type {
   DataTableFilter,
   DataTableProps,
   DataTableRow,
-  DataTableSortValue,
 } from "./DataTable.types";
 import { cx } from "../shared/cx";
 import styles from "./DataTable.module.css";
 import { nisthaAttr } from "../shared/inspect";
+import { compareSortValues } from "../shared/sort";
 
 export type {
   DataTableProps,
@@ -41,6 +44,8 @@ export type {
 
 const DEFAULT_SEARCH = "Search...";
 const DEFAULT_EMPTY = "No results.";
+const DEFAULT_ERROR = "Couldn’t load this table.";
+const LOADING_ROWS = 5;
 const EMPTY_FILTERS: DataTableFilter[] = [];
 
 function isPrimitive(value: unknown): value is string | number {
@@ -66,21 +71,6 @@ function stringifyCell(value: DataTableCell | undefined): string {
     return cell.actions.map((item) => item.label || item.ariaLabel || "").join(" ");
   }
   return "";
-}
-
-function sortKeyOf(value: DataTableSortValue): number | string {
-  if (value instanceof Date) return value.getTime();
-  return value;
-}
-
-function compareSortValues(a: DataTableSortValue, b: DataTableSortValue): number {
-  const av = sortKeyOf(a);
-  const bv = sortKeyOf(b);
-  const aNum = typeof av === "number" && !Number.isNaN(av);
-  const bNum = typeof bv === "number" && !Number.isNaN(bv);
-  if (aNum && bNum) return (av as number) - (bv as number);
-  if (aNum !== bNum) return aNum ? -1 : 1;
-  return String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: "base" });
 }
 
 function columnStyle(column: DataTableColumn): CSSProperties | undefined {
@@ -152,6 +142,9 @@ export function DataTable({
   columns,
   rows,
   emptyMessage = DEFAULT_EMPTY,
+  state,
+  errorMessage = DEFAULT_ERROR,
+  onRetry,
   onSelectionChange,
   bulkActions,
   className,
@@ -228,7 +221,9 @@ export function DataTable({
   const allVisibleSelected = visibleIds.length > 0 && selectedVisible.length === visibleIds.length;
   const someVisibleSelected = selectedVisible.length > 0 && !allVisibleSelected;
   const colSpan = visibleColumns.length + (selectable ? 1 : 0);
-  const empty = visibleRows.length === 0;
+  const loading = state === "loading";
+  const failed = !loading && state === "error";
+  const empty = !loading && !failed && (state === "empty" || visibleRows.length === 0);
   const activeFilters = filterDefs.filter((filter) => Boolean(filterValues[filter.key]));
   const selectedCount = selectedVisible.length;
   const actions = bulkActions ?? [];
@@ -329,7 +324,7 @@ export function DataTable({
   }
 
   function columnClass(column: DataTableColumn): string {
-    const wrap = column.wrap ? ` ${styles.wrap}` : "";
+    const wrap = `${column.wrap ? ` ${styles.wrap}` : ""}${column.hideBelow === "sm" ? ` ${styles.hideSm}` : ""}`;
     if (column.type === "number") return ` ${styles.numeric}${wrap}`;
     if (isActionColumn(column, rows)) return ` ${styles.actionCell}${wrap}`;
     return wrap;
@@ -477,6 +472,7 @@ export function DataTable({
         <table
           className={cx(styles.table, fitColumns && styles.fit)}
           aria-label={captionId ? undefined : ariaLabel}
+          aria-busy={loading || undefined}
         >
           {caption ? (
             <caption id={captionId} className={styles.caption}>
@@ -533,10 +529,25 @@ export function DataTable({
             </tr>
           </thead>
           <tbody>
-            {empty ? (
+            {loading ? (
+              Array.from({ length: LOADING_ROWS }, (_, rowIndex) => (
+                <tr key={rowIndex} className={styles.tr}>
+                  {selectable ? <td className={`${styles.td} ${styles.checkCell}`} /> : null}
+                  {visibleColumns.map((column, columnIndex) => (
+                    <td key={column.key} className={`${styles.td}${column.hideBelow === "sm" ? ` ${styles.hideSm}` : ""}`}>
+                      <Skeleton width={columnIndex === 0 ? "8rem" : "4rem"} label={rowIndex === 0 && columnIndex === 0 ? "Loading" : ""} />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : failed || empty ? (
               <tr className={styles.tr}>
                 <td className={`${styles.td} ${styles.emptyCell}`} colSpan={Math.max(colSpan, 1)}>
-                  {emptyMessage}
+                  {failed ? (
+                    <LoadError message={errorMessage} onRetry={onRetry} size="sm" />
+                  ) : (
+                    <Empty kind="no-data" size="sm" title={emptyMessage} />
+                  )}
                 </td>
               </tr>
             ) : (

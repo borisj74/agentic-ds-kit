@@ -5,17 +5,19 @@
   "intent": "Inline cell content for datasets: text, link, avatar, file, payment, badge, trend, avatar group, select, progress, rating, or row actions, with optional checkbox.",
   "useWhen": [
     "DataTable body cells",
-    "Mixed visual and label content in a row"
+    "Mixed visual and label content in a row",
+    "A money or metric change in a row — type trendPositive or trendNegative renders a kit Delta"
   ],
   "doNotUseWhen": [
-    "A full searchable dataset \u2014 use DataTable, which composes Cell",
-    "A short static text table \u2014 use Table",
-    "Editable in-place cells \u2014 use DataGrid"
+    "A full searchable dataset — use DataTable, which composes Cell",
+    "A short static text table — use Table",
+    "Editable in-place cells — use DataGrid"
   ],
   "contains": [
     "avatar",
     "avatargroup",
     "badge",
+    "delta",
     "buttongroup",
     "button",
     "checkbox",
@@ -38,12 +40,14 @@
         "avatarGroup",
         "select",
         "progress",
+        "change",
         "rating",
         "actions",
         "actionIcons",
         "actionMenu"
       ],
-      "default": "text"
+      "default": "text",
+      "note": "trendPositive and trendNegative render a kit Delta (direction up or down, value from label or value, default success or danger tone); put the sign in the value, e.g. +$600 or −$90. With text false they show the arrow only and the cell aria-label says Up or Down and the value. change shows the signed label (e.g. +$1,501 or −$247) in success or danger text, then a short kit Progress bar (brand up, danger down) sized by value, the signed share −100 to 100 of the column's largest change; it is read as \"Up $1,501\" or \"Down $247\" and the sign and bar are aria-hidden. It stacks text over bar below 30rem of DataTable width."
     },
     "size": {
       "type": "enum",
@@ -52,7 +56,7 @@
         "md"
       ],
       "default": "md",
-      "note": "Avatar, AvatarGroup, and Badge map sm/md. Checkbox is always sm."
+      "note": "Avatar, AvatarGroup, Badge and Delta map sm/md (Avatar sm 24, md 32). Checkbox is always sm."
     },
     "text": {
       "type": "boolean",
@@ -69,6 +73,11 @@
       "required": false,
       "note": "Text shown when text is true. For type=text this is the content."
     },
+    "meta": {
+      "type": "string",
+      "required": false,
+      "note": "type text only: a second, muted line under the label, like \"Enterprise · +18%\". Other types ignore it."
+    },
     "name": {
       "type": "string",
       "required": false,
@@ -81,6 +90,18 @@
     "initials": {
       "type": "string",
       "required": false
+    },
+    "avatarTone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "accent"
+      ],
+      "required": false,
+      "note": "type avatar only: passed to Avatar tone (the fallback tint for initials). Left out, the tint is picked from the name."
     },
     "people": {
       "type": "array",
@@ -124,7 +145,7 @@
     "value": {
       "type": "string | number",
       "required": false,
-      "note": "Trend number, progress 0-100, rating 0-5, or select value."
+      "note": "Trend number, progress 0-100, change share −100 to 100 (sign gives Up or Down), rating 0-5, or select value."
     },
     "checked": {
       "type": "boolean",
@@ -139,7 +160,7 @@
     "onCheckedChange": {
       "type": "function",
       "required": false,
-      "note": "(checked: boolean) => void \u2014 only when checkbox"
+      "note": "(checked: boolean) => void — only when checkbox"
     },
     "id": {
       "type": "string",
@@ -189,15 +210,14 @@
     "text.secondary",
     "icon.muted",
     "icon.warning",
-    "status.success",
-    "status.danger",
+    "text.success",
+    "text.danger",
     "fill.brand",
     "surface.muted",
     "space.1",
     "space.2",
     "space.3",
     "space.4",
-    "radius.full",
     "link.default",
     "link.hover",
     "link.active",
@@ -215,18 +235,18 @@
       "type=progress composes kit Progress",
       "type=rating is role=img, '{n} of 5'",
       "type=actionIcons each icon-only Button needs ariaLabel",
-      "type=actionMenu ariaLabel is Row actions unless label is set",
+      "type=actionMenu ariaLabel is Row actions unless label is set. Name the menu after the row, e.g. label=\"Actions for INV-1842\"; the open menu takes the same name. The menu uses sm rows when the Cell is sm",
       "type=link is a real <a href> (or linkAs) named by label, keyboard-focusable; its click does not bubble to a row click handler"
     ]
   },
   "doNot": [
     "Do not invent DataTableCell, a local Tag, Trend, FileIcon, PaymentMethod, or a second Badge — status stays Badge; user labels use kit Tag",
     "Do not use raw hex",
-    "Do not use Badge for trends",
-    "Do not invent local Avatar, AvatarGroup, Badge, or Checkbox \u2014 compose the kit pieces",
-    "Do not render a separate Lucide icon beside it \u2014 pass a Lucide name or component to the icon props",
-    "Do not invent a local progress bar \u2014 type=progress composes kit Progress. Do not invent Rating, StarRating, ActionCell",
-    "Do not invent a local DropdownMenu \u2014 type=actionMenu composes kit DropdownMenu",
+    "Do not use Badge for trends or money changes — they render through kit Delta",
+    "Do not invent local Avatar, AvatarGroup, Badge, or Checkbox — compose the kit pieces",
+    "Do not render a separate Lucide icon beside it — pass a Lucide name or component to the icon props",
+    "Do not invent a local progress bar — type=progress composes kit Progress. Do not invent Rating, StarRating, ActionCell",
+    "Do not invent a local DropdownMenu — type=actionMenu composes kit DropdownMenu",
     "Do not invent local Select, Button, or ButtonGroup — compose the kit pieces",
     "Do not put a Button or onClick span in a cell for navigation — type=link"
   ],

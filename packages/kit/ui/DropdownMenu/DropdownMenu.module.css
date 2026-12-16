@@ -17,14 +17,40 @@
   border: var(--border-surface) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
   box-shadow: var(--shadow-md);
+  /* Cap the height at the screen minus 16px; the list scrolls inside the panel. */
+  max-height: calc(100vh - var(--space-4));
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .panelColumns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two equal, fixed columns: the panel is --grid-width-sm wide (less a 16px screen margin when
+     the screen is narrower), so long descriptions wrap instead of widening a column. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
-  min-width: 28rem;
+  width: min(var(--grid-width-sm), calc(100vw - var(--space-4)));
   padding: var(--space-2);
+}
+
+/* Title on top, description under it, clamped to two lines. */
+.panelColumns .item {
+  align-items: flex-start;
+  padding-block: var(--space-2);
+}
+
+.panelColumns .itemText {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-inset-2xs);
+}
+
+.panelColumns .itemDescription {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
 }
 
 .panelColumns .group {
@@ -47,8 +73,110 @@
   border-top: var(--border-divider) solid var(--border-faint);
 }
 
+/* Full-width separator: run the rule under the panel padding to both edges. */
+.panel:not(.panelColumns) > .group + .group,
+.panel:not(.panelColumns) > .menuList > .group + .group {
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+}
+
+/* A heading right after a divider: the group's own top padding already gives room, so the
+   heading drops its extra top padding instead of floating far below the rule. */
+.panel:not(.panelColumns) .group + .group > .heading {
+  padding-top: var(--space-1);
+}
+
+/* Header and footer meta wrap an inner role=menu list; the panel keeps the frame and padding. */
+.panelChrome.panelColumns {
+  display: block;
+}
+
+.menuColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* Header: who or what the menu is for. Not an item; the menu is described by it. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-1);
+  padding: var(--space-3);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+}
+
+.headerAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.headerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.headerName,
+.headerSecondary {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headerName {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-primary);
+}
+
+.headerSecondary {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+/* Footer: a full-width action (a menu item) above an optional meta line. */
+.footerAction {
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.footerMeta {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+.footerDivided {
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding-inline: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
 /* Group headings in sentence case: a quiet caption, not a shouted overline. */
 .heading {
+  /* Inline padding matches .item so headings start on the item label line. */
   padding: var(--space-2) var(--space-2) var(--space-1);
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
@@ -62,28 +190,51 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
+  /* Rows: sm 28, md 32 (default), lg 40. Type, gaps and chips stay the same across sizes. */
+  min-height: var(--space-8);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-control-sm);
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-sm);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
+  /* Positioned so the row paints above the gliding highlight layer. */
+  position: relative;
 }
 
-.itemWithDescription {
-  align-items: flex-start;
+.itemsm {
+  min-height: calc(var(--space-6) + var(--space-1));
+}
+
+.itemlg {
+  min-height: var(--space-10);
+}
+
+/* sm row with an avatar: Avatar sm (24) plus 4px padding needs 32. */
+.itemsm.itemsmAvatar {
+  min-height: var(--space-8);
 }
 
 .item:hover:not([aria-disabled="true"]),
 .itemHighlighted {
-  background-color: var(--surface-muted);
+  background-color: var(--bg-tray);
+}
+
+/* With the gliding highlight live (shared/glide), one layer paints the row fill and glides between
+   rows; the rows themselves stay clear. Without script the row fill above still shows. */
+.panel[data-glide] .item {
+  background-color: transparent;
+}
+
+.glide {
+  background-color: var(--bg-tray);
 }
 
 .item:focus-visible {
@@ -91,9 +242,13 @@
   outline-offset: calc(-1 * var(--border-focus-width));
 }
 
+/* A disabled item dims only its label; the description (often the reason) and the icon stay readable. */
 .itemDisabled {
-  opacity: var(--opacity-disabled);
   cursor: not-allowed;
+}
+
+.itemDisabled .itemLabel {
+  color: var(--text-disabled);
 }
 
 .itemDanger {
@@ -103,22 +258,24 @@
 .itemIcon,
 .itemChevron {
   flex-shrink: 0;
-  color: var(--icon-muted);
+  color: var(--icon-secondary);
 }
 
 .itemDanger .itemIcon {
-  color: var(--text-danger);
+  color: var(--icon-danger);
 }
 
 .itemText {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: baseline;
+  gap: var(--space-2);
 }
 
 .itemLabel {
+  flex-shrink: 0;
+  max-width: 100%;
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
@@ -127,22 +284,23 @@
   color: var(--text-danger);
 }
 
+/* After the danger rule, so a disabled destructive item dims too instead of staying full red. */
+.itemDisabled.itemDanger .itemLabel {
+  color: var(--text-disabled);
+}
+
 .itemDescription {
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-body);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-.shortcut {
-  flex-shrink: 0;
-  font-family: var(--font-sans);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-caption);
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  /* One line with an ellipsis, after the label. */
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .fieldTrigger {
@@ -172,21 +330,25 @@
 }
 
 /* Every size keeps --radius-control-md, like Input and Select (shared controls), so a field
-   trigger has the same corners as the fields and buttons beside it. */
+   trigger has the same corners as the fields and buttons beside it. Heights come from
+   --control-height-*, the scale Button and Input use. */
 .fieldsm {
-  padding: var(--space-1) var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-label);
 }
 
 .fieldmd {
-  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-body-sm);
 }
 
 .fieldlg {
-  padding: var(--space-3) var(--space-4);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-control-md);
   font-size: var(--type-size-body);
 }
@@ -233,7 +395,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 2.25rem;
+  height: var(--control-height-md);
   margin: 0;
   padding-inline: var(--space-3);
   border: 0;
@@ -277,8 +439,8 @@
 
 .itemCheck {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: var(--space-4);
+  height: var(--space-4);
   color: var(--text-primary);
 }
 
@@ -290,14 +452,125 @@
   flex: 1;
 }
 
+/* A chosen value reads as a value; only the placeholder (triggerMuted, nothing chosen) is muted. */
 .fieldLabel {
+  color: var(--text-primary);
+}
+
+.fieldMuted .fieldLabel {
   color: var(--text-muted);
 }
 
-.itemCheckbox {
+.itemCheckbox,
+.itemSwitch {
   display: inline-flex;
   flex-shrink: 0;
   pointer-events: none;
+}
+
+/* Shortcut chips sit behind the label: muted key text in menus. */
+.itemKeys kbd {
+  color: var(--text-muted);
+}
+
+/* Avatar trigger: a round button around kit Avatar. */
+.avatarTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.avatarTrigger:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.avatarTrigger:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.accountAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Account trigger: a full-width card with Avatar, name, secondary line and a chevron. */
+.accountTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.accountsm {
+  padding: var(--space-1) var(--space-2);
+}
+
+.accountlg {
+  padding: var(--space-3);
+}
+
+.accountTrigger:hover:not(:disabled),
+.accountTrigger[aria-expanded="true"] {
+  background-color: var(--bg-tray);
+}
+
+.accountTrigger:focus-visible {
+  border-color: var(--border-focus);
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.accountTrigger:disabled {
+  cursor: not-allowed;
+  color: var(--text-disabled);
+  background-color: var(--surface-disabled);
+  border-color: var(--border-disabled);
+}
+
+.accountText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accountName,
+.accountSecondary {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.accountName {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+}
+
+.accountSecondary {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
 }
 
 .search {
@@ -356,15 +629,21 @@
 }
 
 .tagsFieldsm .tagsLayer {
-  min-height: calc(var(--type-size-label) * var(--type-line-body) + 2 * var(--space-1) + 2 * var(--border-width-thin));
-  padding: var(--space-1) calc(var(--space-2) * 2 + var(--space-4)) var(--space-1) var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 calc(var(--space-2) * 2 + var(--space-4)) 0 var(--space-2);
   font-size: var(--type-size-label);
 }
 
 .tagsFieldmd .tagsLayer {
-  min-height: calc(var(--type-size-body-sm) * var(--type-line-body) + 2 * var(--space-2) + 2 * var(--border-width-thin));
-  padding: var(--space-2) calc(var(--space-3) + var(--space-2) + var(--space-4)) var(--space-2) var(--space-3);
+  min-height: var(--control-height-md);
+  padding: 0 calc(var(--space-3) + var(--space-2) + var(--space-4)) 0 var(--space-3);
   font-size: var(--type-size-body-sm);
+}
+
+.tagsFieldlg .tagsLayer {
+  min-height: var(--control-height-lg);
+  padding: 0 calc(var(--space-4) + var(--space-2) + var(--space-4)) 0 var(--space-4);
+  font-size: var(--type-size-body);
 }
 
 .tagsFieldsm .tagsLayerFilled {
@@ -372,7 +651,8 @@
   padding-inline-start: var(--space-1);
 }
 
-.tagsFieldmd .tagsLayerFilled {
+.tagsFieldmd .tagsLayerFilled,
+.tagsFieldlg .tagsLayerFilled {
   padding-block: var(--space-1);
   padding-inline-start: var(--space-1);
 }
@@ -390,9 +670,29 @@
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  margin: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Leading avatar or status dot on an item or field trigger. The dot sits in the 16px icon slot.
+   Avatar sm (24) in sm and md rows and sm/md triggers; md (32) in lg. */
+.leadAvatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.leadDot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+}
+
+.fieldLeadIcon {
+  flex-shrink: 0;
+  color: var(--icon-secondary);
 }

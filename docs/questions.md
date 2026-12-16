@@ -1,6 +1,6 @@
 # Questions: contracts as an option list
 
-`npx agentic-ds-kit questions` turns the kit's contracts into a closed list of options: one per component and pattern, each with a label, a description, the contract ids it renders and a yes/no question. Use it when your app lets a model pick which kit view to render for a request (an Ask box, a chat reply, a generated screen) and you want the choices to come from the contracts instead of hand-written lists.
+`npx agentic-ds-kit questions` turns the kit's contracts into a closed list of options: one per component, pattern and screen, each with a label, a description, the contract ids it renders and a yes/no question. Use it when your app lets a model pick which kit view to render for a request (an Ask box, a chat reply, a generated screen) and you want the choices to come from the contracts instead of hand-written lists.
 
 The command only reads the contracts installed with the package. It makes no network or model calls and needs no keys.
 

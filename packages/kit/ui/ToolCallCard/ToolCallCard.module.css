@@ -1,15 +1,15 @@
-/* Paper frames are 440px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --toolcall-width: 27.5rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(100%, var(--toolcall-width));
+  width: 100%;
   min-width: 0;
   overflow: hidden;
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -38,9 +38,16 @@ button.head:hover {
   background-color: var(--bg-control-hover);
 }
 
+/* Open, the head rounds only its top corners, so its hover fill joins the body square. */
+button.head[aria-expanded="true"] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* The card clips its corners, so the shared ring is drawn inset here. */
 button.head:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: calc(var(--border-focus-width) * -1);
+  outline: none;
+  box-shadow: inset 0 0 0 var(--border-focus-width) var(--focus-ring);
 }
 
 .icon {
@@ -113,9 +120,8 @@ button.head:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-default);
-  animation: toolcall-open var(--motion-duration-200) var(--motion-ease-out);
+  /* No rule under the head (agent cards have no dividers): the head's 8 plus 4 here keeps the card's 12. */
+  padding: var(--space-1) var(--space-4) var(--space-4);
 }
 
 /* A grey surface, no frame of its own: the tint separates code from chrome. */
@@ -131,7 +137,7 @@ button.head:focus-visible {
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
@@ -191,7 +197,7 @@ button.head:focus-visible {
   align-items: center;
   gap: var(--space-3);
   min-height: var(--space-6);
-  animation: toolcall-open var(--motion-duration-200) var(--motion-ease-out) backwards;
+  animation: toolcall-open var(--motion-enter-duration) var(--motion-enter-easing) backwards;
 }
 
 .srOnly {
@@ -223,8 +229,218 @@ button.head:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .running .icon.spin,
-  .body,
   .call {
     animation: none;
   }
+}
+
+/* variant="panel" (RunDetail calls="all"): a 44 head, then a grey body with white code boxes. Arguments
+   and Result sit side by side and stack in a narrow card; Attempt sits left and Retry right. */
+.panel {
+  container: toolcall / inline-size;
+}
+
+.panel .head {
+  gap: var(--space-2);
+  min-height: calc(var(--space-10) + var(--space-1));
+}
+
+.panel .name,
+.panel .summary {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+}
+
+.panel .chevron {
+  color: var(--icon-secondary);
+}
+
+.panel .body {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-subtle);
+}
+
+.panel.error {
+  border-color: var(--status-danger-border);
+}
+
+.panelPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.panelPane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.panelLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.panelCode {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+  white-space: pre;
+}
+
+.panelError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background-color: var(--status-danger-subtle);
+  border: var(--border-width-thin) solid var(--status-danger-border);
+  border-radius: var(--radius-control-md);
+}
+
+.panelErrorLine {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--status-danger-text);
+}
+
+.panelFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.panelFooter .attempt {
+  flex: 1 1 auto;
+}
+
+/* The phone-width pieces of a failed panel: folded Arguments under the error, and an lg Retry. */
+.panelNarrow {
+  display: none;
+}
+
+.panelFold {
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+}
+
+.panelFoldHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height-lg);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control-md);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.panelFoldHead:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.panelFoldCode {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 40rem is --grid-breakpoint-sm (container queries cannot read var()). */
+@container toolcall (max-width: 40rem) {
+  .panelPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panelCode {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Phone width (25rem, the same narrow step layout.css uses): the head keeps icon, name, time and
+   chevron, and Retry takes the full width under the attempt line. */
+@container toolcall (max-width: 25rem) {
+  .head .summary {
+    clip-path: inset(50%);
+  }
+
+  .panelFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* The error comes first, Arguments fold under it, and Retry is lg (40) across the card. */
+  .panelError {
+    order: -1;
+  }
+
+  .panelWide {
+    display: none;
+  }
+
+  .panelNarrow {
+    display: block;
+  }
+
+  .panelFold {
+    display: flex;
+  }
+}
+
+/* Panel summary: Running (shimmer) crossfades to the summary; the text still ellipsizes inside the layer. */
+.summaryFade {
+  display: grid;
+  min-width: 0;
+}
+
+.summaryText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }

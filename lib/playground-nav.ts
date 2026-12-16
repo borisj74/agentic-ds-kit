@@ -1,37 +1,59 @@
-import type { AppNavGroup, AppNavItem } from "agentic-ds-kit";
-import { BLOCK_DOCS } from "./blocks";
+import type { DocsNavGroup, DocsNavItem } from "agentic-ds-kit";
+import {
+  BellRing,
+  Blocks,
+  BookOpen,
+  ChartColumn,
+  Compass,
+  Component,
+  Layers,
+  LayoutDashboard,
+  LayoutTemplate,
+  type LucideIcon,
+  Monitor,
+  Palette,
+  Sparkles,
+  Table,
+  TextCursorInput,
+  Waves,
+} from "lucide-react";
+import { BLOCK_DOCS, blockDoc } from "./blocks";
+import { SCREEN_DOCS, screenDoc } from "./screens";
 
 export const COMPONENT_ITEMS = [
   "accordion",
-  "agentfleet",
   "agentinbox",
-  "agentlanes",
   "agentmonitor",
   "agentplan",
   "agentsteering",
+  "agentcheckpoints",
   "agenttrail",
   "agenttree",
   "alert",
   "alertdialog",
   "anchornav",
   "appheader",
-  "appnav",
+  "docsnav",
   "approvalcard",
   "assumptionlog",
   "autonomydial",
   "avatar",
   "avatargroup",
   "badge",
+  "billingschedule",
   "blurcrossfade",
   "breadcrumb",
   "button",
   "buttongroup",
+  "iconbutton",
+  "splitbutton",
   "calendar",
   "card",
   "carousel",
   "cell",
   "changesummary",
   "chat",
+  "chatcomposer",
   "checkbox",
   "citedanswer",
   "codesnippet",
@@ -43,8 +65,11 @@ export const COMPONENT_ITEMS = [
   "commentthread",
   "contextmenu",
   "contextwindow",
+  "runcost",
+  "parallelattempts",
   "conveyor",
   "count",
+  "delta",
   "currencyinput",
   "datagrid",
   "datatable",
@@ -52,11 +77,13 @@ export const COMPONENT_ITEMS = [
   "daterangepicker",
   "datetimepicker",
   "decisioncard",
+  "documentpreview",
   "donecheck",
   "divider",
   "drawer",
   "dropdownmenu",
   "empty",
+  "loaderror",
   "experimentcard",
   "field",
   "fieldset",
@@ -68,6 +95,7 @@ export const COMPONENT_ITEMS = [
   "guardraillog",
   "headercell",
   "helppopover",
+  "hovercard",
   "inlinediff",
   "input",
   "inputotp",
@@ -100,7 +128,14 @@ export const COMPONENT_ITEMS = [
   "progresssteps",
   "radiogroup",
   "resizable",
+  "runlanes",
   "runningnow",
+  "scheduledruns",
+  "terminalstream",
+  "knowledgesources",
+  "toolconnections",
+  "fileexplorer",
+  "savebar",
   "scorecard",
   "scoreboard",
   "section",
@@ -135,16 +170,32 @@ export const COMPONENT_ITEMS = [
   "usagemeter",
 ] as const;
 
-export function componentLabel(id: string): string {
+/**
+ * Deprecated components (status "deprecated" in contracts/index.json). They are left out of
+ * COMPONENT_ITEMS and COMPONENT_GROUPS, so the nav, gallery, command palette and sitemap skip them;
+ * their doc pages stay reachable for old links.
+ */
+export const DEPRECATED_COMPONENT_ITEMS = ["agentfleet", "agentlanes"] as const;
+
+/** The PascalCase name the package exports. Use it for code (imports, prompts, contract text), not for display. */
+export function componentCodeName(id: string): string {
   if (id === "agentfleet") return "AgentFleet";
   if (id === "agentplan") return "AgentPlan";
   if (id === "agenttrail") return "AgentTrail";
+  if (id === "agentcheckpoints") return "AgentCheckpoints";
   if (id === "approvalcard") return "ApprovalCard";
   if (id === "assumptionlog") return "AssumptionLog";
   if (id === "agentmonitor") return "AgentMonitor";
   if (id === "permissionrequest") return "PermissionRequest";
   if (id === "redactionpreview") return "RedactionPreview";
   if (id === "runningnow") return "RunningNow";
+  if (id === "scheduledruns") return "ScheduledRuns";
+  if (id === "terminalstream") return "TerminalStream";
+  if (id === "knowledgesources") return "KnowledgeSources";
+  if (id === "toolconnections") return "ToolConnections";
+  if (id === "fileexplorer") return "FileExplorer";
+  if (id === "runlanes") return "RunLanes";
+  if (id === "documentpreview") return "DocumentPreview";
   if (id === "toolcallcard") return "ToolCallCard";
   if (id === "agenttree") return "AgentTree";
   if (id === "agentlanes") return "AgentLanes";
@@ -154,7 +205,10 @@ export function componentLabel(id: string): string {
   if (id === "autonomydial") return "AutonomyDial";
   if (id === "agentsteering") return "AgentSteering";
   if (id === "modelpicker") return "ModelPicker";
+  if (id === "chatcomposer") return "ChatComposer";
   if (id === "contextwindow") return "ContextWindow";
+  if (id === "runcost") return "RunCost";
+  if (id === "parallelattempts") return "ParallelAttempts";
   if (id === "citedanswer") return "CitedAnswer";
   if (id === "messageactions") return "MessageActions";
   if (id === "inlinediff") return "InlineDiff";
@@ -170,6 +224,7 @@ export function componentLabel(id: string): string {
   if (id === "integrationpicker") return "IntegrationPicker";
   if (id === "pricingplans") return "PricingPlans";
   if (id === "invoicedocument") return "InvoiceDocument";
+  if (id === "billingschedule") return "BillingSchedule";
   if (id === "taskboard") return "TaskBoard";
   if (id === "taskbrief") return "TaskBrief";
   if (id === "blurcrossfade") return "BlurCrossfade";
@@ -179,19 +234,26 @@ export function componentLabel(id: string): string {
   if (id === "guardraillog") return "GuardrailLog";
   if (id === "gradienttext") return "GradientText";
   if (id === "anchornav") return "AnchorNav";
-  if (id === "appnav") return "AppNav";
+  if (id === "docsnav") return "DocsNav";
   if (id === "appheader") return "AppHeader";
   if (id === "pageheader") return "PageHeader";
   if (id === "radiogroup") return "RadioGroup";
   if (id === "buttongroup") return "ButtonGroup";
+  if (id === "iconbutton") return "IconButton";
+  if (id === "splitbutton") return "SplitButton";
   if (id === "alertdialog") return "AlertDialog";
   if (id === "avatar") return "Avatar";
   if (id === "avatargroup") return "AvatarGroup";
-  if (id === "barchart") return "Bar";
+  if (id === "barchart") return "BarChart";
+  if (id === "barlist") return "BarList";
+  if (id === "combochart") return "ComboChart";
+  if (id === "scatterchart") return "ScatterChart";
+  if (id === "heatmap") return "Heatmap";
   if (id === "datagrid") return "DataGrid";
   if (id === "datatable") return "DataTable";
   if (id === "headercell") return "HeaderCell";
   if (id === "helppopover") return "HelpPopover";
+  if (id === "hovercard") return "HoverCard";
   if (id === "combobox") return "Combobox";
   if (id === "contextmenu") return "ContextMenu";
   if (id === "currencyinput") return "CurrencyInput";
@@ -202,19 +264,21 @@ export function componentLabel(id: string): string {
   if (id === "kbd") return "Kbd";
   if (id === "segmentedcontrol") return "SegmentedControl";
   if (id === "tilegroup") return "TileGroup";
-  if (id === "linechart") return "Line";
+  if (id === "linechart") return "LineChart";
   if (id === "listview") return "ListView";
   if (id === "modalcard") return "ModalCard";
   if (id === "multiselect") return "MultiSelect";
   if (id === "navigationmenu") return "NavigationMenu";
-  if (id === "piechart") return "Pie";
+  if (id === "piechart") return "PieChart";
   if (id === "progresssteps") return "ProgressSteps";
+  if (id === "loaderror") return "LoadError";
   if (id === "scorecard") return "Scorecard";
   if (id === "scoreboard") return "Scoreboard";
   if (id === "sidenav") return "SideNav";
   if (id === "inputotp") return "InputOTP";
   if (id === "dropdownmenu") return "DropdownMenu";
   if (id === "fieldset") return "FieldSet";
+  if (id === "savebar") return "SaveBar";
   if (id === "filterbutton") return "FilterButton";
   if (id === "fileupload") return "FileUpload";
   if (id === "filterbar") return "FilterBar";
@@ -235,15 +299,25 @@ export function componentLabel(id: string): string {
   return id.charAt(0).toUpperCase() + id.slice(1);
 }
 
+/**
+ * The name people read in the docs: the code name split into words ("TreeView" -> "Tree View",
+ * "InputOTP" -> "Input OTP", "BarChart" -> "Bar Chart"). Docs-only; code keeps componentCodeName.
+ */
+export function componentLabel(id: string): string {
+  return componentCodeName(id)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
+}
+
 /** Docs sidebar groups. Charts are their own group, not a nest under Cell. */
 export const COMPONENT_GROUPS = [
   {
     label: "AI",
-    ids: ["agentfleet", "agentinbox", "agentlanes", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "citedanswer", "contextwindow", "decisioncard", "donecheck", "guardraillog", "inlinediff", "insightcard", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "permissionrequest", "redactionpreview", "runningnow", "shimmertext", "taskbrief", "thinkinganimation", "toolcallcard", "tracewaterfall", "usagemeter"],
+    ids: ["agentcheckpoints", "agentinbox", "agentmonitor", "agentplan", "agentsteering", "agenttrail", "agenttree", "approvalcard", "assumptionlog", "autonomydial", "chat", "chatcomposer", "citedanswer", "contextwindow", "decisioncard", "documentpreview", "donecheck", "fileexplorer", "guardraillog", "inlinediff", "insightcard", "knowledgesources", "loadinganimation", "memorypanel", "messageactions", "modelpicker", "numbertransition", "parallelattempts", "permissionrequest", "redactionpreview", "runcost", "runlanes", "runningnow", "scheduledruns", "shimmertext", "taskbrief", "terminalstream", "thinkinganimation", "toolcallcard", "toolconnections", "tracewaterfall", "usagemeter"],
   },
   {
     label: "SaaS",
-    ids: ["changesummary", "commentspanel", "commentthread", "experimentcard", "integrationpicker", "invoicedocument", "notificationstack", "pricingplans", "setupguide", "taskboard"],
+    ids: ["billingschedule", "changesummary", "commentspanel", "commentthread", "experimentcard", "integrationpicker", "invoicedocument", "notificationstack", "pricingplans", "setupguide", "taskboard"],
   },
   {
     label: "Motion",
@@ -254,6 +328,8 @@ export const COMPONENT_GROUPS = [
     ids: [
       "button",
       "buttongroup",
+      "iconbutton",
+      "splitbutton",
       "checkbox",
       "colorpicker",
       "combobox",
@@ -271,6 +347,7 @@ export const COMPONENT_GROUPS = [
       "multiselect",
       "numberinput",
       "radiogroup",
+      "savebar",
       "select",
       "segmentedcontrol",
       "taginput",
@@ -312,14 +389,14 @@ export const COMPONENT_GROUPS = [
   },
   {
     label: "Overlays",
-    ids: ["alertdialog", "command", "contextmenu", "drawer", "dropdownmenu", "helppopover", "modal", "modalcard", "popover"],
+    ids: ["alertdialog", "command", "contextmenu", "drawer", "dropdownmenu", "helppopover", "hovercard", "modal", "modalcard", "popover"],
   },
   {
     label: "Navigation",
     ids: [
       "anchornav",
       "appheader",
-      "appnav",
+      "docsnav",
       "breadcrumb",
       "link",
       "linklist",
@@ -336,8 +413,10 @@ export const COMPONENT_GROUPS = [
       "alert",
       "badge",
       "count",
+      "delta",
       "kbd",
       "empty",
+      "loaderror",
       "progress",
       "progresssteps",
       "skeleton",
@@ -349,7 +428,7 @@ export const COMPONENT_GROUPS = [
   },
   {
     label: "Charts",
-    ids: ["barchart", "linechart", "piechart"],
+    ids: ["barchart", "barlist", "combochart", "heatmap", "linechart", "piechart", "scatterchart"],
   },
 ] as const;
 
@@ -374,9 +453,18 @@ export const PATTERN_ITEMS = [
   { slug: "sign-in", label: "Sign in" },
   { slug: "app-shell", label: "App shell" },
   { slug: "billing-schedule", label: "Billing schedule" },
+  { slug: "integrations", label: "Integrations" },
   { slug: "integration-settings", label: "Integration settings" },
   { slug: "settings", label: "Settings" },
+  { slug: "team-members", label: "Team members" },
+  { slug: "account-security", label: "Account security" },
+  { slug: "notification-settings", label: "Notification settings" },
   { slug: "onboarding", label: "Onboarding" },
+  { slug: "insight-stack", label: "Insight stack" },
+  { slug: "run-detail", label: "Run detail" },
+  { slug: "assistant-start", label: "Assistant start" },
+  { slug: "agent-activity", label: "Agent activity" },
+  { slug: "agent-permissions", label: "Agent permissions" },
   { slug: "layouts", label: "Layouts" },
 ] as const;
 
@@ -387,8 +475,15 @@ export const BLOCK_ITEMS = BLOCK_DOCS.map(({ slug, label, contract }) => ({ slug
 
 export type BlockSlug = string;
 
+/** Screens: whole pages exported from the kit (contracts/screens/, "group": "screen"). A–Z. */
+export const SCREEN_ITEMS = SCREEN_DOCS.map(({ slug, label, contract }) => ({ slug, label, id: contract.id, category: contract.category }));
+
+export function isScreenPageSlug(value: string): boolean {
+  return screenDoc(value) !== undefined;
+}
+
 export function isBlockSlug(value: string): value is BlockSlug {
-  return BLOCK_ITEMS.some((item) => item.slug === value);
+  return blockDoc(value) !== undefined;
 }
 
 const PATTERN_HASH_ALIASES: Record<string, PatternSlug> = {
@@ -429,11 +524,11 @@ export interface PlaygroundCommandLink {
 }
 
 export interface PlaygroundCommandSection {
-  heading: "Foundations" | "Components" | "Blocks" | "Patterns";
+  heading: "Foundations" | "Components" | "Blocks" | "Screens" | "Patterns";
   items: PlaygroundCommandLink[];
 }
 
-/** Pages the command palette can open: foundations, every component, every block, every pattern. */
+/** Pages the command palette can open: foundations, every component, block, screen and pattern. */
 export function playgroundCommandSections(): PlaygroundCommandSection[] {
   return [
     {
@@ -461,6 +556,14 @@ export function playgroundCommandSections(): PlaygroundCommandSection[] {
       })),
     },
     {
+      heading: "Screens",
+      items: SCREEN_ITEMS.map((item) => ({
+        id: `screen:${item.slug}`,
+        label: item.label,
+        href: `/screens/${item.slug}`,
+      })),
+    },
+    {
       heading: "Patterns",
       items: PATTERN_ITEMS.map((item) => ({
         id: `pattern:${item.slug}`,
@@ -471,13 +574,19 @@ export function playgroundCommandSections(): PlaygroundCommandSection[] {
   ];
 }
 
+/**
+ * Every component in the nav's order (also prev / next on component pages): COMPONENT_GROUPS in
+ * registry order, then A–Z inside each group.
+ */
 export function componentNavLinks(): ComponentNavLink[] {
   return COMPONENT_GROUPS.flatMap((group) =>
-    group.ids.map((id) => ({
-      id,
-      href: `/components/${id}`,
-      label: componentLabel(id),
-    })),
+    byLabel(
+      group.ids.map((id) => ({
+        id,
+        href: `/components/${id}`,
+        label: componentLabel(id),
+      })),
+    ),
   );
 }
 
@@ -494,21 +603,26 @@ export function componentNeighbors(id: string): {
   };
 }
 
-function componentLeaves(ids: readonly string[], pathname: string) {
-  return ids
-    .map((id) => ({
+/** A–Z by label, ignoring case: the order of every catalog list in the site nav. */
+function byLabel<T extends { label: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+}
+
+function componentLeaves(ids: readonly string[], pathname: string): DocsNavItem[] {
+  return byLabel(
+    ids.map((id) => ({
       href: `/components/${id}`,
       label: componentLabel(id),
       active: pathname === `/components/${id}`,
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+    })),
+  );
 }
 
 /**
- * Foundation sections in reading order, for the site nav under Foundations. They are hash
- * sections of /foundations; `hash` is null until the client has read it, so none is active then.
+ * Foundation sections in reading order, for the site nav under Design system. They are
+ * hash sections of /foundations; `hash` is null until the client has read it, so none is active then.
  */
-function foundationLeaves(pathname: string, hash: string | null): AppNavItem[] {
+function foundationLeaves(pathname: string, hash: string | null): DocsNavItem[] {
   const current = pathname === "/foundations" && hash !== null ? hash.toLowerCase() || "color" : null;
   return FOUNDATION_ITEMS.map((item) => ({
     href: `/foundations#${item.slug}`,
@@ -518,74 +632,115 @@ function foundationLeaves(pathname: string, hash: string | null): AppNavItem[] {
 }
 
 /** Pattern pages A–Z, for the site nav under Patterns. */
-function patternLeaves(pathname: string): AppNavItem[] {
-  return PATTERN_ITEMS.map((item) => ({
-    href: `/patterns/${item.slug}`,
-    label: item.label,
-    active: pathname === `/patterns/${item.slug}`,
-  })).sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+function patternLeaves(pathname: string): DocsNavItem[] {
+  return byLabel(
+    PATTERN_ITEMS.map((item) => ({
+      href: `/patterns/${item.slug}`,
+      label: item.label,
+      active: pathname === `/patterns/${item.slug}`,
+    })),
+  );
 }
 
 /** Docs pages in reading order, for the Docs group. */
 const DOC_PAGES = [
+  { href: "/", label: "Home" },
   { href: "/start-here", label: "Start here" },
   { href: "/get-started", label: "Get started" },
-  { href: "/installation", label: "Installation" },
   { href: "/mcp", label: "MCP server" },
   { href: "/theming", label: "Theming" },
   { href: "/theme", label: "Theme builder" },
   { href: "/contract-fit", label: "Contract fit" },
 ] as const;
 
+/** Decorative icon per site nav group (DocsNav renders it aria-hidden, left of the label). */
+const SITE_NAV_GROUP_ICONS: Record<(typeof SITE_NAV_GROUP_LABELS)[number], LucideIcon> = {
+  Docs: BookOpen,
+  "Design system": Palette,
+  Components: Component,
+  Blocks: Blocks,
+  Screens: Monitor,
+  Patterns: LayoutTemplate,
+};
+
+/** Decorative icon per component subgroup, keyed by COMPONENT_GROUPS label. */
+export const COMPONENT_GROUP_ICONS: Record<(typeof COMPONENT_GROUPS)[number]["label"], LucideIcon> = {
+  AI: Sparkles,
+  SaaS: LayoutDashboard,
+  Motion: Waves,
+  Forms: TextCursorInput,
+  "Data display": Table,
+  Overlays: Layers,
+  Navigation: Compass,
+  Feedback: BellRing,
+  Charts: ChartColumn,
+};
+
 /**
- * The site nav as five collapsible AppNav groups: Docs, Design system, Components, Blocks and Patterns.
- * The group holding the current page opens (AppNav opens a group with an active leaf); Components
- * keeps its category subgroups, which open on their own when a component in them is active.
+ * The site nav as six DocsNav groups: Docs, Design system, Components, Blocks, Screens and
+ * Patterns. Each opens and closes on its own (the shell passes openGroups; all start open).
+ * Docs and Design system keep their reading order. Components is Overview, then one subgroup per
+ * COMPONENT_GROUPS entry (registry order, A–Z inside, count from the registry); Blocks, Screens and
+ * Patterns put Overview first, then A–Z. Every group and component subgroup has a decorative icon.
  */
-export function buildSiteNavGroups(pathname: string, hash: string | null = null): AppNavGroup[] {
-  const docs: AppNavItem[] = DOC_PAGES.map((page) => ({
+export function buildSiteNavGroups(pathname: string, hash: string | null = null): DocsNavGroup[] {
+  const docs: DocsNavItem[] = DOC_PAGES.map((page) => ({
     href: page.href,
     label: page.label,
     active: pathname === page.href,
   }));
-  const components: AppNavItem[] = [
-    { href: "/components", label: "All components", active: pathname === "/components" },
+  const components: DocsNavItem[] = [
+    { href: "/components", label: "Overview", active: pathname === "/components" },
     ...COMPONENT_GROUPS.map((group) => ({
       href: `/components?group=${encodeURIComponent(group.label)}`,
-      label: `${group.label} · ${group.ids.length}`,
+      label: group.label,
+      icon: COMPONENT_GROUP_ICONS[group.label],
+      count: group.ids.length,
       items: componentLeaves(group.ids, pathname),
     })),
   ];
-  const patterns: AppNavItem[] = [
-    { href: "/patterns", label: "Overview", active: pathname === "/patterns" || pathname === "/studio" },
+  const patterns: DocsNavItem[] = [
+    { href: "/patterns", label: "Overview", active: pathname === "/patterns" },
     ...patternLeaves(pathname),
   ];
-  const blocks: AppNavItem[] = [
+  const blocks: DocsNavItem[] = [
     { href: "/blocks", label: "Overview", active: pathname === "/blocks" },
-    ...BLOCK_ITEMS.map((item) => ({
-      href: `/blocks/${item.slug}`,
-      label: item.label,
-      active: pathname === `/blocks/${item.slug}`,
-    })),
+    ...byLabel(
+      BLOCK_ITEMS.map((item) => ({
+        href: `/blocks/${item.slug}`,
+        label: item.label,
+        active: pathname === `/blocks/${item.slug}`,
+      })),
+    ),
+  ];
+  const screens: DocsNavItem[] = [
+    { href: "/screens", label: "Overview", active: pathname === "/screens" },
+    ...byLabel(
+      SCREEN_ITEMS.map((item) => ({
+        href: `/screens/${item.slug}`,
+        label: item.label,
+        active: pathname === `/screens/${item.slug}`,
+      })),
+    ),
   ];
   return [
-    // /foundations opens Design system before its hash is read (no flash of Docs); else Docs.
-    { label: "Docs", items: docs, defaultOpen: pathname !== "/foundations" },
-    { label: "Design system", items: foundationLeaves(pathname, hash), defaultOpen: pathname === "/foundations" },
-    { label: "Components", items: components },
-    { label: "Blocks", items: blocks },
-    { label: "Patterns", items: patterns },
+    { label: "Docs", icon: SITE_NAV_GROUP_ICONS.Docs, items: docs },
+    { label: "Design system", icon: SITE_NAV_GROUP_ICONS["Design system"], items: foundationLeaves(pathname, hash) },
+    { label: "Components", icon: SITE_NAV_GROUP_ICONS.Components, items: components },
+    { label: "Blocks", icon: SITE_NAV_GROUP_ICONS.Blocks, items: blocks },
+    { label: "Screens", icon: SITE_NAV_GROUP_ICONS.Screens, items: screens },
+    { label: "Patterns", icon: SITE_NAV_GROUP_ICONS.Patterns, items: patterns },
   ];
 }
 
-function itemMatches(item: AppNavItem, query: string): boolean {
+function itemMatches(item: DocsNavItem, query: string): boolean {
   const href = item.href.toLowerCase();
   const label = item.label.toLowerCase();
   return label.includes(query) || href.includes(query);
 }
 
 /** Keep groups that match the query, and the leaves inside them that match. */
-export function filterPlaygroundNavGroups(groups: AppNavGroup[], query: string): AppNavGroup[] {
+export function filterPlaygroundNavGroups(groups: DocsNavGroup[], query: string): DocsNavGroup[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return groups;
 
@@ -604,17 +759,17 @@ export function filterPlaygroundNavGroups(groups: AppNavGroup[], query: string):
 }
 
 /** Search results skip the accordion so every match is visible. */
-export function flattenPlaygroundNav(groups: AppNavGroup[]): AppNavItem[] {
+export function flattenPlaygroundNav(groups: DocsNavGroup[]): DocsNavItem[] {
   return groups.flatMap((group) =>
     group.items.flatMap((item) => (item.items && item.items.length > 0 ? item.items : [item])),
   );
 }
 
-export const PLAYGROUND_APPNAV_DEMO_GROUPS: AppNavGroup[] = [
+export const PLAYGROUND_DOCSNAV_DEMO_GROUPS: DocsNavGroup[] = [
   {
     label: "Getting started",
     items: [
-      { href: "/installation", label: "Installation", active: false },
+      { href: "/get-started", label: "Get started", active: false },
       { href: "/theming", label: "Theming", active: false },
     ],
   },
@@ -626,3 +781,20 @@ export const PLAYGROUND_APPNAV_DEMO_GROUPS: AppNavGroup[] = [
     ],
   },
 ];
+
+/** The site nav's group labels, in order: every one starts open. */
+export const SITE_NAV_GROUP_LABELS = ["Docs", "Design system", "Components", "Blocks", "Screens", "Patterns"] as const;
+
+/** sessionStorage key for the open docs nav groups (see app/_components/useNavOpenGroups). */
+export const NAV_OPEN_STORAGE_KEY = "nistha-docs-nav-open";
+
+/** id of the style tag NAV_OPEN_INIT_SCRIPT adds; useNavOpenGroups removes it once React has the stored state. */
+export const NAV_OPEN_STYLE_ID = "nistha-docs-nav-closed";
+
+/**
+ * Runs in <head> before first paint. The server renders every group open, so on a reload the
+ * groups closed in this session would paint open for a frame and then snap shut. This collapses
+ * them first, matching DocsNav's group panel ids (`nav-group-<label, spaces to dashes, lower case>`)
+ * and their toggles. The style is removed as soon as React renders the same open set.
+ */
+export const NAV_OPEN_INIT_SCRIPT = `(function(){try{var raw=sessionStorage.getItem(${JSON.stringify(NAV_OPEN_STORAGE_KEY)});if(raw===null)return;var open=JSON.parse(raw);if(!Array.isArray(open))return;var labels=${JSON.stringify(SITE_NAV_GROUP_LABELS)};var css="";labels.forEach(function(label){if(open.indexOf(label)!==-1)return;var id="nav-group-"+label.replace(/\\s+/g,"-").toLowerCase();css+="#"+id+"{grid-template-rows:0fr!important}[aria-controls=\\""+id+"\\"] svg{transform:none!important}";});if(!css)return;var style=document.createElement("style");style.id=${JSON.stringify(NAV_OPEN_STYLE_ID)};style.textContent=css;document.head.appendChild(style);}catch(e){}})();`;

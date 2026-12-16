@@ -1,0 +1,214 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. The timeline sits
+   beside the details rail (layout-split--primary) from --grid-breakpoint-lg up; below it the rail
+   moves under the timeline. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* The subtitle line: severity and status Badges, start time and duration, the owner. It wraps. */
+.meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.metaText,
+.owner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.owner {
+  gap: var(--space-2);
+  color: var(--text-fg);
+}
+
+.muted {
+  color: var(--text-fg-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-fg);
+}
+
+.split {
+  min-width: 0;
+  align-items: start;
+}
+
+/* Below --grid-breakpoint-lg the rail goes under the timeline. layout-split--primary only stacks
+   below a 38rem container, and media queries cannot read var(), so the value is written out here. */
+@media (width < 80rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The timeline Card's slot in the split: a grid item that may shrink below its content. */
+.timeline {
+  min-width: 0;
+}
+
+/* Affected: the status counts, a list per status, then how many more. The screen-owned rows sit
+   in line with the ListView rows, which are inset by space-2. */
+.affected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The not-sent share, then every status count in words: the first one leads. */
+.statusSplit {
+  padding-inline: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.statusCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusLead {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+/* One status: a screen-owned header row, then its ListView. */
+.statusGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupHead {
+  padding-inline: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.groupLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.affectedFoot {
+  padding-inline: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.quiet {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+/* From --grid-breakpoint-lg the rail stays in view while the timeline scrolls. */
+@media (width >= 80rem) {
+  .rail {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+/* An event opened in place: who, when and phase, then the tool call, logs and payload. */
+.eventDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Who, when and phase in columns; any facts follow and wrap. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  min-width: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+  min-width: 0;
+}
+
+.fact dt {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.fact .factMono {
+  font-family: var(--font-mono);
+}
+
+.detail {
+  margin: 0;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}

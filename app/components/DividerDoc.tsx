@@ -3,16 +3,10 @@
 import { useState } from "react";
 import { Button } from "agentic-ds-kit";
 import { Divider } from "agentic-ds-kit";
-import type { DividerAlign, DividerOrientation, DividerTone } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const ORIENTATIONS: DividerOrientation[] = ["horizontal", "vertical"];
-const TONES: DividerTone[] = ["faint", "default"];
-const ALIGNS: DividerAlign[] = ["start", "center", "end"];
 
 const actionCode = '<Button appearance="ghost" mode="neutral" size="sm" iconStart="Plus">Add item</Button>';
 
@@ -24,34 +18,8 @@ const verticalRow = {
   fontSize: "var(--type-size-body-sm)",
 } as const;
 
-function masterCode(
-  orientation: DividerOrientation,
-  tone: DividerTone,
-  align: DividerAlign,
-  withLabel: boolean,
-  withAction: boolean,
-) {
-  const attrs: string[] = [];
-  if (orientation === "vertical") attrs.push('orientation="vertical"');
-  if (tone !== "faint") attrs.push(`tone="${tone}"`);
-  if (orientation === "horizontal") {
-    if (withLabel) attrs.push('label="or"');
-    if ((withLabel || withAction) && align !== "center") attrs.push(`align="${align}"`);
-    if (withAction) attrs.push(`action={${actionCode}}`);
-  }
-  if (attrs.length === 0) return "<Divider />";
-  if (attrs.length === 1 && !withAction) return `<Divider ${attrs[0]} />`;
-  return ["<Divider", ...attrs.map((attr) => `  ${attr}`), "/>"].join("\n");
-}
-
 export function DividerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [orientation, setOrientation] = useState<DividerOrientation>("horizontal");
-  const [tone, setTone] = useState<DividerTone>("faint");
-  const [align, setAlign] = useState<DividerAlign>("center");
-  const [withLabel, setWithLabel] = useState(true);
-  const [withAction, setWithAction] = useState(false);
-  const horizontal = orientation === "horizontal";
 
   return (
     <div>
@@ -69,7 +37,7 @@ export function DividerDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle orientation, tone, label, action, and alignment. Label and action are horizontal only.
+            A faint horizontal rule with the label or in the centre. Variants shows tone, alignment, an action and vertical.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -78,93 +46,10 @@ export function DividerDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {horizontal ? (
-                  <div className={styles.previewFill}>
-                    <Divider
-                      tone={tone}
-                      align={align}
-                      label={withLabel ? "or" : undefined}
-                      action={
-                        withAction ? (
-                          <Button appearance="ghost" mode="neutral" size="sm" iconStart="Plus">
-                            Add item
-                          </Button>
-                        ) : undefined
-                      }
-                    />
-                  </div>
-                ) : (
-                  <div style={verticalRow}>
-                    <span>Draft</span>
-                    <Divider orientation="vertical" tone={tone} />
-                    <span>Edited 2h ago</span>
-                    <Divider orientation="vertical" tone={tone} />
-                    <span>3 comments</span>
-                  </div>
-                )}
+                <div className={styles.frameMd}>
+                  <Divider label="or" />
+                </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Orientation</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Orientation">
-                    {ORIENTATIONS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${orientation === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={orientation === option}
-                        onClick={() => setOrientation(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Tone</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Tone">
-                    {TONES.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="divider-tone"
-                          value={option}
-                          checked={tone === option}
-                          onChange={() => setTone(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                {horizontal ? (
-                  <>
-                    <div className={styles.panelGroup}>
-                      <span className={styles.panelLabel}>Content</span>
-                      <Switch label="Label" size="sm" checked={withLabel} onChange={setWithLabel} />
-                      <Switch label="Action" size="sm" checked={withAction} onChange={setWithAction} />
-                    </div>
-                    <div className={styles.panelGroup}>
-                      <span className={styles.panelLabel}>Align</span>
-                      <div className={styles.radioList} role="radiogroup" aria-label="Align">
-                        {ALIGNS.map((option) => (
-                          <label key={option} className={styles.radio}>
-                            <input
-                              type="radio"
-                              name="divider-align"
-                              value={option}
-                              checked={align === option}
-                              disabled={!withLabel && !withAction}
-                              onChange={() => setAlign(option)}
-                            />
-                            {option}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                ) : null}
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -175,7 +60,7 @@ export function DividerDoc() {
                   whitespace, not a Divider.
                 </p>
               </div>
-              <CodeBlock code={masterCode(orientation, tone, align, withLabel, withAction)} />
+              <CodeBlock code={'<Divider label="or" />'} />
             </DocNotes>
           </div>
         ) : (
@@ -224,7 +109,7 @@ export function DividerDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>With action</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <Divider
                     action={
                       <Button appearance="ghost" mode="neutral" size="sm" iconStart="Plus">

@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
-import { Badge, Breadcrumb } from "agentic-ds-kit";
+import { Breadcrumb } from "agentic-ds-kit";
 import { componentLabel } from "@/lib/playground-nav";
 import {
   agentReads,
   componentGroupOf,
   contractIntent,
-  contractLevel,
-  contractStatus,
   contractUseWhen,
   importLine,
 } from "@/lib/component-contract";
-import { levelLabel } from "@/lib/component-gallery";
+import { COMPONENT_LEADS, componentLead } from "@/lib/component-leads";
+import { CanvasPixelSnap } from "./CanvasPixelSnap";
 import { ComponentStage } from "./ComponentStage";
 import styles from "./ComponentPage.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function RuleList({ items }: { items: string[] }) {
   return (
@@ -70,8 +70,6 @@ function AgentReadsBlock({ id }: { id: string }) {
 export function ComponentPage({ id, children, footer }: { id: string; children: ReactNode; footer?: ReactNode }) {
   const name = componentLabel(id);
   const group = componentGroupOf(id);
-  const status = contractStatus(id);
-  const level = contractLevel(id);
   const { use, avoid } = contractUseWhen(id);
   const crumbs = [
     { label: "Components", href: "/components" },
@@ -80,24 +78,11 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
   ];
 
   return (
-    <div className={styles.page}>
+    <DocPage className={styles.page}>
       <Breadcrumb items={crumbs} />
       <header className={styles.header}>
         <h1 className={styles.title}>{name}</h1>
-        <p className={styles.lede}>{contractIntent(id)}</p>
-        <div className={styles.chips}>
-          <Badge tone={status === "stable" ? "success" : "warning"} appearance="soft" size="sm">
-            {status}
-          </Badge>
-          {level ? (
-            <Badge tone="neutral" appearance="soft" size="sm">
-              {levelLabel(level)}
-            </Badge>
-          ) : null}
-          <Badge tone="neutral" appearance="soft" size="sm">
-            {`contracts/${id}.json`}
-          </Badge>
-        </div>
+        <p className={styles.lede}>{componentLead(id)}</p>
       </header>
 
       {/* The doc's own hero and Master headings are hidden on this page, so this visually hidden h2
@@ -105,7 +90,11 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <div>
         <h2 className={styles.srOnly}>Preview</h2>
         <ComponentStage id={id} doc={children} />
+        <CanvasPixelSnap />
       </div>
+
+      {/* The short lead sits in the header; the full contract intent reads here, before When to use. */}
+      {COMPONENT_LEADS[id] ? <p className={styles.detail}>{contractIntent(id)}</p> : null}
 
       {use.length > 0 || avoid.length > 0 ? (
         <div className={`layout-split ${styles.rules}`}>
@@ -127,6 +116,6 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <AgentReadsBlock id={id} />
 
       {footer}
-    </div>
+    </DocPage>
   );
 }

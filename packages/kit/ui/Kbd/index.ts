@@ -1,2 +1,2 @@
 export { Kbd } from "./Kbd";
-export type { KbdProps } from "./Kbd.types";
+export type { KbdProps, KbdSize } from "./Kbd.types";

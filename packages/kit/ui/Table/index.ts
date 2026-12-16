@@ -5,4 +5,12 @@ export type {
   TableSize,
   TableAlign,
   TableFooter,
+  TableGroup,
+  TableState,
+  TableRow,
+  TableRowAction,
+  TableRowTone,
+  TableRowDividers,
+  TableHeaderDivider,
+  TableSortValue,
 } from "./Table.types";

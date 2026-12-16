@@ -2,36 +2,24 @@
 
 import { useState } from "react";
 import { ShimmerText } from "agentic-ds-kit";
-import type { ShimmerTextSize } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: ShimmerTextSize[] = ["sm", "md", "lg"];
-const SPEEDS = ["slow", "normal", "fast"] as const;
-
-type NamedSpeed = (typeof SPEEDS)[number];
-
-function masterCode(size: ShimmerTextSize, speed: NamedSpeed) {
-  const lines = ["<ShimmerText"];
-  if (size !== "md") lines.push(`  size="${size}"`);
-  if (speed !== "normal") lines.push(`  speed="${speed}"`);
-  lines.push(">", "  Generating response…", "</ShimmerText>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ShimmerText>
+  Generating response…
+</ShimmerText>`;
 
 export function ShimmerTextDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ShimmerTextSize>("md");
-  const [speed, setSpeed] = useState<NamedSpeed>("normal");
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>ShimmerText</h2>
         <p className={styles.lede}>
-          Animated text for short, indeterminate processing. One piece. Not a Skeleton cousin.
+          Animated text for short, indeterminate processing. Not a Skeleton cousin.
         </p>
       </header>
 
@@ -41,7 +29,7 @@ export function ShimmerTextDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size and speed to preview the shimmer treatment.
+            One processing line at md and normal speed. Variants shows sm, md and lg.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -50,44 +38,8 @@ export function ShimmerTextDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ShimmerText size={size} speed={speed}>
-                  Generating response…
-                </ShimmerText>
+                <ShimmerText>Generating response…</ShimmerText>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Speed</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Speed">
-                    {SPEEDS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${speed === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={speed === option}
-                        onClick={() => setSpeed(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -97,7 +49,7 @@ export function ShimmerTextDoc() {
                   brief. Not a skeleton block.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, speed)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

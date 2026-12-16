@@ -5,6 +5,7 @@ export interface AutonomyStop {
   id: string;
   label: string;
   description: string;
+  /** @deprecated Not rendered since the track polish. Kept so existing options still type-check. */
   icon?: KitIcon;
 }
 
@@ -20,15 +21,27 @@ export interface AutonomyDialProps extends Omit<ComponentPropsWithoutRef<"sectio
   onValueChange?: (value: string) => void;
   /** Ordered from more oversight to more autonomy. Default: ask · risk · tell · run. */
   options?: AutonomyStop[];
-  /** The stop marked "default". Default "risk". */
+  /** The stop marked "Default" on the meta line. Default "risk". */
   defaultValue?: string;
-  /** e.g. "Research agent · acme/ledger". */
+  /** Shown as is next to the label, e.g. "Research agent · acme/ledger". */
   appliesTo?: string;
   disabled?: boolean;
-  /** Shown when disabled, e.g. "Set by workspace policy". */
+  /** Shown with a lock on the meta line when disabled, e.g. "Set by workspace policy". */
   disabledReason?: string;
-  /** Saving a new stop: the description shows "Saving…". */
+  /** Saving a new stop: the meta line shows a spinner and "Saving…". */
   saving?: boolean;
+  /** When the current stop was last saved, e.g. "14:01". The meta line reads "Saved 14:01". */
+  savedAt?: string;
   size?: "sm" | "md";
+  /** "card" (default) has its own frame. "flush" drops border, background and padding, for use inside another framed container (Collapsible, Card). */
+  surface?: "card" | "flush";
+  /**
+   * "default" (the dial as before). "compact" (opt-in) is for a card header: no "Autonomy" label (it stays
+   * the group's accessible name), no applies-to, no More oversight / More autonomy ends and no meta line;
+   * the stops sit in one row with a check on the active stop, the description as one caption line under
+   * them, and the stops stack one per row when the nearest container is under 40rem. It has no container of
+   * its own, so it can size to its content inside a flex row.
+   */
+  layout?: "default" | "compact";
   ref?: Ref<HTMLElement>;
 }

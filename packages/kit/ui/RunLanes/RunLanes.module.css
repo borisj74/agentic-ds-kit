@@ -1,0 +1,550 @@
+/* RunLanes: one lane per agent, task cards in step columns, elbow connectors drawn over the grid.
+   Sizes are token sums: lane header 192, step column 112, lane 52, card 40. */
+.root {
+  --run-lane-agent: calc(var(--space-16) * 3);
+  --run-col: calc(var(--space-16) + var(--space-12));
+  --run-col-gap: var(--space-4);
+  --run-lane-h: calc(var(--space-12) + var(--space-1));
+  --run-card-h: var(--space-10);
+  /* Connectors turn this far before the target, with corners this round (read by the component). */
+  --run-bend: var(--space-3);
+  --run-turn: var(--radius-control-md);
+  container: runlanes / inline-size;
+  box-sizing: border-box;
+  min-width: 0;
+  /* The frame: the board on a muted surface, so the cards read as chips on it. */
+  padding: var(--space-3);
+  background-color: var(--surface-muted);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+}
+
+/* Narrow (below --grid-breakpoint-sm of block width): a slimmer pinned lane header, name only,
+   so more of the run shows beside it. Container queries cannot read var(). */
+@container runlanes (max-width: 40rem) {
+  /* On the scroller, so the lanes and its scroll-padding read the same slim width. */
+  .scroller {
+    --run-lane-agent: calc(var(--space-16) + var(--space-12));
+  }
+
+  .agent {
+    gap: var(--space-2);
+  }
+
+  .agentRole {
+    display: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Sideways scroll when the run is wider than the space; the lane headers stay put. Focus and
+   scrollIntoView stop beside the pinned lane column, not under it. */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline-start: var(--run-lane-agent);
+  border-radius: var(--radius-control-md);
+}
+
+.scroller:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.board {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.lanes {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--run-lane-agent) repeat(var(--run-cols), var(--run-col));
+  column-gap: var(--run-col-gap);
+  align-items: center;
+  height: var(--run-lane-h);
+  padding-inline-end: var(--run-col-gap);
+}
+
+.lane + .lane {
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* Lane header: pinned on the start edge, opaque on the frame's surface, over the connectors and
+   cards when the board scrolls. Its end border shows only once the board has left the start
+   (data-scrolled on the scroller); it is always there in transparent, so nothing shifts. */
+.agent {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  min-width: 0;
+  padding-inline-end: var(--space-2);
+  background-color: var(--surface-muted);
+  border-inline-end: var(--border-width-thin) solid transparent;
+}
+
+.scroller[data-scrolled] .agent {
+  border-inline-end-color: var(--border-faint);
+}
+
+/* The lane line belongs to the lane, under the connectors; the pinned column redraws it over them,
+   so no connector shows through the column where it crosses a lane line. */
+.lane + .lane .agent {
+  box-shadow: 0 calc(-1 * var(--border-width-thin)) 0 0 var(--border-faint);
+}
+
+.agentText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agentName {
+  overflow: hidden;
+  color: var(--text-fg);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentRole {
+  overflow: hidden;
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An agent with no person: a bare 16 icon, no tile. It keeps the Avatar's box so names line up
+   with the lanes that show one. */
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--icon-muted);
+}
+
+.tileSm {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+/* The task list is a real list for screen readers; its items are cells of the lane grid. */
+.cells {
+  display: contents;
+}
+
+.cell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.cell > * {
+  min-width: 0;
+}
+
+/* Task card */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--run-col);
+  height: var(--run-card-h);
+  margin: 0;
+  padding-inline: var(--space-2);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  color: var(--text-fg);
+  font: inherit;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  text-align: start;
+  cursor: pointer;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.card:focus-visible,
+.gate:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.cardText {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card.running {
+  border-color: var(--primary);
+  background-color: var(--primary-subtle);
+  color: var(--primary-fg);
+}
+
+.card.failed {
+  border-color: var(--status-danger-border);
+  background-color: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.card.waiting {
+  border-color: var(--status-warning-border);
+  background-color: var(--status-warning-subtle);
+  color: var(--status-warning-text);
+}
+
+/* Planned work: a dashed outline and muted text, besides the dashed-ring icon and the word. */
+.card.pending {
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--text-fg-muted);
+}
+
+.card[aria-expanded="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--primary);
+}
+
+/* Approval gate: a diamond with its label under it. */
+.gate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  color: var(--text-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.diamond {
+  box-sizing: border-box;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-card);
+  transform: rotate(45deg);
+}
+
+.gateLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  background-color: var(--surface-card);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  white-space: nowrap;
+}
+
+.gate.waiting .diamond,
+.gate.waiting .gateLabel {
+  border-color: var(--status-warning-border);
+  background-color: var(--status-warning-subtle);
+  color: var(--status-warning-text);
+}
+
+.gate.done .diamond {
+  border-color: var(--status-success-border);
+  background-color: var(--status-success-subtle);
+}
+
+.gate.pending .diamond,
+.gate.pending .gateLabel {
+  border-style: dashed;
+}
+
+.gate[aria-expanded="true"] .gateLabel {
+  border-color: var(--primary);
+}
+
+/* Start and end marks on the person's lane. */
+.terminal {
+  box-sizing: border-box;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--border-width-medium) solid var(--text-fg-muted);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-card);
+}
+
+.terminalEnd {
+  border-width: var(--border-width-thin);
+}
+
+.terminalPending {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+/* Connectors: under the cards and lane headers, over the lane lines. */
+.connectors {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The base line is neutral; the tone rides on a second line that crossfades in on opacity, so a
+   handoff turning running (or waiting) tints over --motion-duration-400 instead of snapping. */
+.connectors .edge,
+.connectors .edgeTint {
+  fill: none;
+  stroke-width: var(--border-width-thin);
+}
+
+.connectors .edge {
+  stroke: var(--text-fg-subtle);
+}
+
+.connectors .edgeTint {
+  stroke: currentColor;
+  opacity: 0;
+  transition: opacity var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
+  opacity: 1;
+}
+
+/* Draw-in: once the target step starts (it leaves planned), the line draws from the source on a
+   unit pathLength, and the arrow tip arrives after it. */
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .edgeTint {
+  stroke-dasharray: 1;
+}
+
+.connectors .default .edge,
+.connectors .active .edge,
+.connectors .attention .edge,
+.connectors .active .edgeTint,
+.connectors .attention .edgeTint {
+  animation: run-draw var(--motion-duration-300) var(--motion-ease-out) both;
+}
+
+/* A handoff into running work takes the soft running tint (as AgentTree does) and draws it along the
+   line over --motion-duration-400, so the blue flows toward the running step instead of appearing. */
+.connectors .active .edgeTint {
+  stroke: var(--status-info-border);
+  animation: run-draw var(--motion-duration-400) var(--motion-ease-out) both;
+}
+
+.connectors .default .edgeTip,
+.connectors .active .edgeTip,
+.connectors .attention .edgeTip {
+  animation: run-tip var(--motion-duration-150) var(--motion-ease-out) var(--motion-duration-300) both;
+}
+
+/* The travelling dot on a handoff into running work: transform and opacity only (see shared/travel). */
+.connectors .travelDot {
+  fill: currentColor;
+  opacity: 0;
+}
+
+@keyframes run-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes run-tip {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connectors .default .edge,
+  .connectors .active .edge,
+  .connectors .attention .edge,
+  .connectors .active .edgeTint,
+  .connectors .attention .edgeTint,
+  .connectors .default .edgeTip,
+  .connectors .active .edgeTip,
+  .connectors .attention .edgeTip {
+    animation: none;
+  }
+
+  .connectors .edgeTint {
+    transition: none;
+  }
+
+  .connectors .travelDot {
+    display: none;
+  }
+}
+
+.connectors .edgeTip {
+  fill: currentColor;
+}
+
+.connectors .default {
+  color: var(--text-fg-subtle);
+}
+
+.connectors .planned {
+  color: var(--border-strong);
+}
+
+.connectors .planned .edge {
+  stroke: currentColor;
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+.connectors .attention {
+  color: var(--icon-warning);
+}
+
+.connectors .active {
+  color: var(--icon-brand);
+}
+
+/* Popover body */
+.pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.popBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.duration {
+  color: var(--text-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--type-line-ui-xs);
+}
+
+.popAgent,
+.popText {
+  margin: 0;
+}
+
+.popAgent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-fg-muted);
+}
+
+.strong {
+  color: var(--text-fg);
+  font-weight: var(--type-weight-label);
+}
+
+.popText {
+  color: var(--text-fg);
+}
+
+.fromTo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.fromToRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fromToRow dt {
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-caption);
+}
+
+.fromToRow dd {
+  margin: 0;
+}
+
+.people {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-fg);
+}
+
+.muted {
+  color: var(--text-fg-muted);
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}

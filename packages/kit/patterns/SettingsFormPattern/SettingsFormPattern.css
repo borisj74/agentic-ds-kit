@@ -1,15 +1,250 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app)
    turns modules into global CSS with no class map. The settings-form-pattern__ prefix keeps names unique. */
 
-.settings-form-pattern__form {
+/* The canvas is the scroller (sticky header on top, SaveBar sticky at the bottom), so it keeps a
+   focused field clear of the 64px bar plus a 16px breath. The form row grows to fill a tall
+   viewport, so the bar sits at the bottom even when the form is short. */
+.layout-canvas.settings-form-pattern {
+  grid-template-rows: max-content minmax(max-content, 1fr) max-content;
+  scroll-padding-block-end: calc(var(--space-16) + var(--space-4));
+}
+
+/* Wide: the title sits 24 below the panel's top edge, as the settings pages do. */
+.settings-form-pattern:not(.settings-form-pattern--narrow) > .layout-header {
+  padding-block-start: var(--space-6);
+}
+
+/* header={false}: no header row, so the form and the SaveBar are the only rows. */
+.layout-canvas.settings-form-pattern--headerless {
+  grid-template-rows: minmax(max-content, 1fr) max-content;
+}
+
+/* The form column and the preview beside it (a 2:1 layout-split--primary; it stacks when the content
+   column narrows). */
+.settings-form-pattern__split {
+  gap: var(--space-8);
+}
+
+/* Company, Billing address, Currency and invoices: 24 between each group and its Divider. */
+.settings-form-pattern__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* Two fields side by side (Trading name and Company number, City and Postcode). A lone field in a
+   pair (VAT number, Country, Invoice currency) takes the left half, so short values get short controls. */
+.settings-form-pattern__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* City gets two thirds, Postcode one. */
+.settings-form-pattern__pair--wide-first {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* The summary takes focus after a failed Save. It shows the kit's focus ring (as Button does) so the
+   move is visible; outline-offset keeps it clear of the Alert border. */
+.settings-form-pattern__summary:focus {
+  outline: none;
+}
+
+.settings-form-pattern__summary:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+/* Under --grid-breakpoint-sm (the pattern reads it at runtime and sets --narrow): pairs stack and lone
+   fields take the full width. */
+.settings-form-pattern--narrow .settings-form-pattern__pair,
+.settings-form-pattern--narrow .settings-form-pattern__pair--wide-first {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* On your next invoice: sticky beside the form while it scrolls (wide); under the form on a phone. */
+.settings-form-pattern__preview {
+  position: sticky;
+  top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.settings-form-pattern--narrow .settings-form-pattern__preview {
+  position: static;
+  gap: var(--space-4);
+}
+
+.settings-form-pattern__preview-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+}
+
+.settings-form-pattern__preview-title {
+  margin: 0;
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.settings-form-pattern__preview-sub,
+.settings-form-pattern__caption {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-subtle);
+}
+
+.settings-form-pattern__invoice {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 28rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.settings-form-pattern__actions {
+.settings-form-pattern__invoice-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.settings-form-pattern__invoice-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-8);
+}
+
+.settings-form-pattern__invoice-name {
+  margin: 0;
+  font-size: var(--type-size-ui-lg);
+  line-height: var(--type-line-ui-lg);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-fg);
+}
+
+.settings-form-pattern__invoice-number {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  letter-spacing: normal;
+  color: var(--text-fg-muted);
+}
+
+/* The issuer block: the part of the invoice this form prints. */
+.settings-form-pattern__issuer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-canvas);
+}
+
+.settings-form-pattern__issuer p {
+  margin: 0;
+}
+
+.settings-form-pattern__issuer-name,
+.settings-form-pattern__issuer-trading,
+.settings-form-pattern__issuer-address {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.settings-form-pattern__issuer-name {
+  font-weight: var(--type-weight-label);
+}
+
+.settings-form-pattern__issuer-address {
+  color: var(--text-fg-muted);
+}
+
+.settings-form-pattern__issuer-ids,
+.settings-form-pattern__mono {
+  font-family: var(--font-mono);
+  color: var(--text-fg-muted);
+}
+
+.settings-form-pattern__issuer-ids {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+}
+
+.settings-form-pattern__amounts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-md);
+  color: var(--text-fg-muted);
+}
+
+.settings-form-pattern__amounts-value {
+  font-family: var(--font-mono);
+  color: var(--text-fg);
+}
+
+/* A changed value: marked, and named in the note under the preview, so colour is not the only sign. */
+.settings-form-pattern__mark {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--primary-subtle-strong);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* A required value left empty after Save: says what goes here, in a dashed danger box. */
+.settings-form-pattern__mark--missing {
+  border: var(--border-width-thin) dashed var(--danger-line);
+  background: var(--danger-subtle);
+  color: var(--danger-fg);
+  font-weight: var(--type-weight-body);
+}
+
+/* A value that fails its check: danger ink, underlined. */
+.settings-form-pattern__mark--invalid {
+  padding-inline: 0;
+  background: none;
+  color: var(--danger-fg);
+  text-decoration: underline var(--border-width-thin);
+  text-underline-position: from-font;
+}
+
+.settings-form-pattern__preview-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-fg-muted);
+}
+
+/* The key for the marks above: the same fill as a changed (or missing) value. */
+.settings-form-pattern__swatch {
+  flex-shrink: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+  margin-block-start: var(--space-px);
+  border-radius: var(--radius-sm);
+  background: var(--primary-subtle-strong);
+}
+
+.settings-form-pattern__swatch--error {
+  border: var(--border-width-thin) dashed var(--danger-line);
+  background: var(--danger-subtle);
 }

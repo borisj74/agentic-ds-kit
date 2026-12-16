@@ -31,9 +31,11 @@ export interface AgentSteeringProps extends Omit<ComponentPropsWithoutRef<"secti
   /** Steer not delivered, e.g. "Couldn't reach the agent. Your text is kept." */
   error?: string;
   onRetry?: () => void;
-  /** Quick steers shown as chips while running. */
+  /** Quick steers: soft neutral sm Buttons that fill the composer. They stay after a steer is applied. */
   suggestions?: string[];
   onPause?: () => void;
+  /** What Pause does, e.g. "Pause finishes step 6 first". Shown beside Pause in the footer while running; describes the Pause button (aria-describedby). */
+  pauseNote?: string;
   onResume?: () => void;
   onStop?: () => void;
   /** When set, Stop opens a kit AlertDialog with this text before calling onStop. */

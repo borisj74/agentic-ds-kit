@@ -1,0 +1,67 @@
+{
+  "id": "notification-settings",
+  "status": "stable",
+  "level": "template",
+  "role": "example",
+  "roleNote": "An example of what you can build from kit components. Start from it, change it, or ignore it; layout is your choice. Follow `must` (kit look and accessibility); `defaults` are this example's suggestions, change any of them.",
+  "delivery": "copy-in",
+  "add": "npx agentic-ds-kit add notification-settings",
+  "requires": [
+    "settings"
+  ],
+  "import": "import { NotificationSettingsPattern } from \"@/components/patterns/notification-settings\";",
+  "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/notification-settings/) with this contract beside it, and the settings example it renders into components/patterns/settings/ (kept if you already have it). You own the copies: replace the example data in notification-settings-data.ts, drop what you don't need, and keep the `must` lines.",
+  "intent": "Notifications page for one person (Northwind Studio, example), inside the settings pattern's shell with Notifications marked current. A PageHeader (Notifications, a personal scope line, Ask), a warning Alert when Slack is paused (what happened, that choices are kept, Reconnect), then two Sections of kinds: Needs you (sent right away, never bundled) and Updates (wait for the email digest). Each is a kit Table with a Kind column (icon, the kind and a real example) and In app, Email and Slack lanes of kit Switches; while Slack is paused every Slack Switch is disabled and keeps its value. Then the Email digest (a Select with when the next one goes and how big it is) and Quiet hours (a Switch, From and To TimePickers in 24-hour time, Days with the time zone, and a Checkbox to let Needs you through). One SaveBar saves it all and names what changed. Below --grid-breakpoint-md: Back to Settings, the Table stays a four-column grid with compact channel lanes (no stack, no sideways scroll), From and To side by side, and a stacked SaveBar. Loading shows Skeletons.",
+  "contains": [
+    "pageheader",
+    "alert",
+    "section",
+    "table",
+    "switch",
+    "divider",
+    "field",
+    "select",
+    "timepicker",
+    "checkbox",
+    "savebar",
+    "skeleton"
+  ],
+  "must": [
+    "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, switches, alerts, bars, time inputs)",
+    "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
+    "At most one appearance=\"solid\" mode=\"primary\" Button per view: Save changes in the SaveBar; Reconnect and Ask are outline",
+    "The page renders inside the settings pattern (children, with Notifications marked current); don't wrap it in an app shell or another main, and keep the settings nav and the narrow index page",
+    "Page layout uses kit layout classes (layout-canvas, layout-header, layout-content) and grid / layout tokens; no hard-coded columns, gutters, max-widths or breakpoints",
+    "Kinds and channels are a kit Table with one kit Switch per cell, each named by kind and channel (\"Run failed in Slack\"); channel lanes use Table columns[].compact and the Table never stacks",
+    "The scope line says a change reaches only you",
+    "A paused channel says so in a warning Alert with a way back (Reconnect) and keeps its choices: its Switches are disabled, not cleared",
+    "Needs you and Updates say how they arrive (right away vs the digest); the kind's icon tone is never the only signal, the kind's name says it",
+    "The SaveBar names what changed (a kind and its channel, Email digest, Quiet hours) and Cancel puts everything back",
+    "Times use the kit TimePicker (HH:mm values); the time zone is shown next to the days",
+    "Below --grid-breakpoint-md, Back to Settings is the first step and Selects are lg 40",
+    "Counts, times and examples arrive pre-formatted from your app; label example data as example"
+  ],
+  "defaults": [
+    "Scope line: \"Personal setting · only changes it for you\"",
+    "headerActions (e.g. Ask, outline neutral with MessageCircle, sm wide and lg narrow) sit at the end of the PageHeader",
+    "Slack starts paused: \"Slack is paused\" with \"Access ran out on 2 Dec. Your Slack choices are kept for when it's back.\" and an outline Reconnect",
+    "Section titles carry the kind count; Needs you icons use warning for approvals and danger for failures, Updates icons stay muted",
+    "The demo opens dirty: Plan ready for review is off by email and Quiet hours are turned on, so the SaveBar reads \"2 unsaved changes\" over \"Plan ready for review by email, Quiet hours\"",
+    "Email digest: Send it, Daily at 08:00, with \"Tomorrow: about 14 updates in one email\" as the hint",
+    "Quiet hours: the Switch (On) sits under the heading; From 19:00 (\"Was off\" while newly on) and To 08:00 in 24-hour time, Days Every day with Europe/London, and Let Needs you through checked",
+    "With quiet hours off, their times, days and Checkbox are disabled",
+    "Loading shows Skeletons for each Table and form group in the same places",
+    "No motion beyond the kit's own Switch and SaveBar transitions, which honour reduced motion"
+  ],
+  "states": {
+    "page": [
+      "default (dirty, Slack paused)",
+      "slack-connected (no Alert, Slack Switches enabled)",
+      "loading"
+    ],
+    "narrow": [
+      "below --grid-breakpoint-md: Back to Settings, compact four-column Table, From and To side by side, Days full width, stacked SaveBar with lg buttons"
+    ]
+  },
+  "snippet": "<NotificationSettingsPattern appHref=\"/\" headerActions={<Ask />} slack=\"paused\" onReconnect={reconnect} onSave={save} onCancel={cancel} />"
+}

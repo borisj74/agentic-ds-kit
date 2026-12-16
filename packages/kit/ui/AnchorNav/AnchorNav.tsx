@@ -7,6 +7,8 @@ import { cx } from "../shared/cx";
 import { useOverlayDismiss } from "../shared/useOverlayDismiss";
 import type { AnchorNavItem, AnchorNavProps } from "./AnchorNav.types";
 import styles from "./AnchorNav.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { AnchorNavItem, AnchorNavProps, AnchorNavVariant } from "./AnchorNav.types";
@@ -94,8 +96,13 @@ function AnchorLinks({
   active: string;
   onJump: (id: string) => void;
 }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const glideRef = useRef<HTMLLIElement>(null);
+  // The hover fill glides between links on hover and keyboard focus.
+  useGlide({ containerRef: listRef, layerRef: glideRef, follow: `.${styles.link}` });
   return (
-    <ul className={styles.list}>
+    <ul ref={listRef} className={styles.list}>
+      <li ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
       {items.map((item) => {
         const current = item.id === active;
         return (

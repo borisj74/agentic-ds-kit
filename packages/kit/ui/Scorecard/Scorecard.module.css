@@ -1,46 +1,392 @@
 .card {
   display: grid;
   gap: var(--space-stack-sm);
-  width: min(100%, 16rem);
+  /* Fills its container at every size; the size sets padding and type. */
+  width: 100%;
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
-  padding: var(--space-inset-md);
-  border: var(--border-highlight) solid var(--line);
+  padding: var(--space-4);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
-  background: var(--bg-surface);
+  background: var(--surface-card);
+  /* Resting card shadow, decorative only; the border carries the edge. Inside a Card it is none. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   text-align: start;
 }
 
 .sm {
-  width: min(100%, 12.5rem);
   gap: var(--space-stack-xs);
-  padding: var(--space-inset-sm);
-}
-
-.md {
-  width: min(100%, 16rem);
+  padding: var(--space-4);
 }
 
 .lg {
-  width: min(100%, 20rem);
   gap: var(--space-stack-md);
-  padding: var(--space-inset-lg);
+  padding: var(--space-6);
 }
 
+/* Stretched strip cell: rows stay at the top so headers line up, and the footer (or chart) sits at the
+   foot, on the same line as its neighbours' bottom rows. */
 .fill {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: none;
   height: 100%;
 }
 
-.header {
+.fill:not(.stacked) > .footer {
+  margin-block-start: auto;
+  /* The footer's taller line box (body) sits half a step lower, so its text shares a baseline with the
+     dates, meter row and legend (ui-xs) in neighbouring cards. */
+  margin-block-end: calc((var(--type-line-ui-xs) - var(--type-line-body)) / 2);
+}
+
+/* Plain: no frame, for a divided strip. Scoreboard draws the dividers. The selected edge is an
+   inset shadow, so the plain cell needs no border of its own. */
+.plain {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: var(--space-6);
+  overflow: visible;
+  fill: none;
+  stroke: var(--chart-1);
+  /* Data line, not an icon: same weight as the kit's icon stroke so it reads at small size. */
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+/* Area: a soft fill under the line, a little taller than the plain line. */
+.sparkArea {
+  height: var(--space-8);
+}
+
+.sparkFill {
+  fill: color-mix(in srgb, var(--chart-1) 16%, var(--surface-card));
+  stroke: none;
+}
+
+/* sparklineTone trend: the line and fill take the delta's tone, so the two never disagree. */
+.sparkSuccess {
+  stroke: var(--icon-success);
+}
+
+.sparkSuccess .sparkFill {
+  fill: var(--success-subtle);
+}
+
+.sparkDanger {
+  stroke: var(--icon-danger);
+}
+
+.sparkDanger .sparkFill {
+  fill: var(--danger-subtle);
+}
+
+.sparkWarning {
+  stroke: var(--icon-warning);
+}
+
+.sparkWarning .sparkFill {
+  fill: var(--caution-subtle);
+}
+
+.sparkNeutral {
+  stroke: var(--text-muted);
+}
+
+.sparkNeutral .sparkFill {
+  fill: var(--bg-tray);
+}
+
+/* sparklineMarker: a dot on the latest point with a soft ring in the line's tone. HTML over the
+   stretched SVG, so it stays round at any width. */
+.sparkWrap {
+  position: relative;
+  display: block;
+}
+
+.sparkMarker {
+  --spark-marker: var(--chart-1);
+  position: absolute;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--spark-marker);
+  /* The ring: the same soft mix as the area fill (16% on the card surface), so marker and fill read as one tone. */
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--spark-marker) 16%, var(--surface-card));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.markerSuccess {
+  --spark-marker: var(--icon-success);
+}
+
+.markerDanger {
+  --spark-marker: var(--icon-danger);
+}
+
+.markerWarning {
+  --spark-marker: var(--icon-warning);
+}
+
+.markerNeutral {
+  --spark-marker: var(--text-muted);
+}
+
+/* footer: Card's footer row (kit CardFooter) under a divider that runs edge to edge. CardFooter reads
+   --card-spacing (the inline padding, the same as this card's) and --card-footer-block. */
+.withActionFooter {
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+}
+
+.lg.withActionFooter {
+  --card-spacing: var(--space-6);
+  --card-footer-block: var(--space-4);
+}
+
+.actionFooter {
+  margin-inline: calc(-1 * var(--card-spacing));
+  margin-block-end: calc(-1 * var(--card-spacing));
+}
+
+/* In a stretched cell the footer sits at the foot, unless the delta row or chart above already does. */
+.fill > :not(.footer):not(.visual) + .actionFooter {
+  margin-block-start: auto;
+}
+
+/* Reference, expressive and meter looks: the chart sits at the card's foot, so cards in a row line up. */
+.stacked {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+}
+
+.visual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+  margin-block-start: auto;
+}
+
+.plot {
+  position: relative;
+  display: block;
+  height: var(--space-12);
+}
+
+/* Room for the latest-point band and the end dot inside the card padding. */
+.plotExpressive {
+  margin-inline-end: var(--space-2);
+}
+
+.plotSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gridLine {
+  stroke: var(--border-faint);
+  stroke-opacity: var(--opacity-muted);
+  stroke-width: var(--border-width-thin);
+}
+
+.areaStopTop {
+  stop-color: var(--chart-1);
+  stop-opacity: 0.2;
+}
+
+.areaStopBottom {
+  stop-color: var(--chart-1);
+  stop-opacity: 0;
+}
+
+.dataLine {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: var(--border-width-medium);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+/* Previous period: quieter and dashed. */
+.compareLine {
+  fill: none;
+  stroke: var(--chart-5);
+  stroke-width: var(--icon-stroke);
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+/* text.muted, as in LineChart: the guide must stay visible on dark cards. */
+.referenceLine {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+/* Label at the start of the guide, away from the last points and their dots. */
+.referenceLabel {
+  position: absolute;
+  inset-inline-start: 0;
+  transform: translateY(calc(-100% - var(--space-px)));
+  color: var(--text-secondary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Last points: a deeper shade of the line, darker on light cards and lighter on dark ones. */
+.highlightDot {
+  position: absolute;
+  width: calc(var(--space-1) * 1.5);
+  height: calc(var(--space-1) * 1.5);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--chart-1) 55%, var(--text-primary));
+  transform: translate(-50%, -50%);
+}
+
+/* A faint column behind the latest point. */
+.latestBand {
+  position: absolute;
+  inset-block: 0;
+  width: var(--space-4);
+  background: color-mix(in srgb, var(--chart-1) 8%, var(--surface-card));
+  transform: translateX(-50%);
+}
+
+.endDot {
+  position: absolute;
+  width: var(--space-2);
+  height: var(--space-2);
+  box-sizing: border-box;
+  border: var(--border-width-thin) solid var(--surface-card);
+  border-radius: var(--radius-pill);
+  background: var(--chart-1);
+  transform: translate(-50%, -50%);
+}
+
+/* Latest point's value on the end dot: mono, the only mono text on the card besides badges. */
+.endTag {
+  position: absolute;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translate(calc(-100% + var(--space-1)), calc(-100% - var(--space-2)));
+}
+
+.dates,
+.meterRow {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-inline-sm);
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.meterRow {
+  color: var(--text-secondary);
+}
+
+.meterPercent {
+  color: var(--text-primary);
+  font-weight: var(--type-weight-label);
+}
+
+.meterOver {
+  margin-inline-start: var(--space-inline-xs);
+  color: var(--text-warning);
+}
+
+.meterLabel {
   min-width: 0;
+  text-align: end;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-xs) var(--space-inline-sm);
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+}
+
+.swatch {
+  width: var(--space-3);
+  height: var(--space-px);
+  background: var(--chart-1);
+}
+
+.swatchDashed {
+  background: repeating-linear-gradient(
+    to right,
+    var(--chart-5) 0 var(--space-1),
+    var(--surface-card) var(--space-1) calc(var(--space-1) * 1.5)
+  );
+}
+
+/* Wraps only when the icon, the label's longest word and the badge can't share a line: then the
+   badge moves to its own line (still at the end) instead of covering the label. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* The badge slot's auto margin pushes it to the end; the icon and label stay together at the start. */
+  justify-content: flex-start;
+  gap: var(--space-inline-sm);
+  min-width: 0;
+}
+
+/* Icon before the label. Plain is the glyph alone; tinted sits on a small tile, like Card's icon. */
+.leadIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-muted);
+}
+
+.leadIconTinted {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-control-sm);
+  background-color: var(--surface-muted);
+}
+
+.leadGlyph {
+  display: block;
+  stroke-width: var(--icon-stroke);
 }
 
 .badgeSlot {
@@ -48,18 +394,23 @@
   margin-inline-start: auto;
 }
 
+/* Grows into the free space. A zero basis with the automatic minimum (the longest word) makes the
+   header wrap the badge away only when that word can't fit beside it. break-word, not anywhere:
+   anywhere shrinks that minimum to one letter, so the badge would never wrap. max-width keeps a
+   word wider than the card inside it: the label takes its own line and the word breaks there. */
 .label {
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: var(--text-secondary);
-  font-family: var(--type-family-overline);
-  font-size: var(--type-size-overline-xs);
-  font-weight: var(--type-weight-overline);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
   line-height: var(--type-line-body);
-  letter-spacing: var(--type-tracking-overline);
-  text-transform: uppercase;
 }
 
 .value {
+  --number-transition-duration: var(--motion-tick-duration);
+  --number-transition-easing: var(--motion-tick-easing);
   color: var(--text-primary);
   font-size: var(--type-size-ui-xl);
   font-weight: var(--type-weight-metric);
@@ -68,12 +419,15 @@
   font-feature-settings: "tnum";
 }
 
+/* Three real steps: sm 18/24, md 24/32, lg 32/40. */
 .sm .value {
-  font-size: var(--type-size-heading);
+  font-size: var(--type-size-ui-lg);
+  line-height: var(--type-line-ui-lg);
 }
 
 .lg .value {
-  font-size: var(--type-size-metric);
+  font-size: var(--type-size-heading-4);
+  line-height: var(--type-line-heading-4);
 }
 
 .footer {
@@ -95,8 +449,8 @@
 .icon {
   display: block;
   flex-shrink: 0;
-  width: 0.95rem;
-  height: 0.95rem;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 
 .up {
@@ -114,6 +468,34 @@
 .flat,
 .neutral {
   color: var(--text-secondary);
+}
+
+/* Status delta (trend neutral with deltaTone) as a badge: the same soft fill as kit Delta. */
+.deltaSoft {
+  box-sizing: border-box;
+  height: var(--space-5);
+  padding-inline: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control-sm);
+}
+
+.soft_success {
+  background-color: var(--success-subtle);
+  color: var(--success-fg);
+}
+
+.soft_danger {
+  background-color: var(--danger-subtle);
+  color: var(--danger-fg);
+}
+
+.soft_warning {
+  background-color: var(--caution-subtle);
+  color: var(--caution-fg);
+}
+
+.soft_neutral {
+  background-color: var(--bg-tray);
+  color: var(--text-fg-muted);
 }
 
 .hint {
@@ -147,6 +529,20 @@
 .selected,
 .selected:hover {
   border-color: var(--border-brand);
+  background: var(--action-selected);
+}
+
+.plain.interactive {
+  background: none;
+}
+
+.plain.interactive:hover {
+  background: var(--surface-muted);
+}
+
+.plain.selected,
+.plain.selected:hover {
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--border-brand);
   background: var(--action-selected);
 }
 

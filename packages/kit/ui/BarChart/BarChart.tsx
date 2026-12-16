@@ -18,11 +18,22 @@ import {
 } from "../shared/chartMath";
 import { measureLabel } from "../shared/measureLabel";
 import { useChartSize } from "../shared/useChartSize";
-import type { BarChartProps } from "./BarChart.types";
+import type { BarChartProps, BarChartReference } from "./BarChart.types";
 import styles from "./BarChart.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
-export type { BarChartProps, BarChartOrientation } from "./BarChart.types";
+export type { BarChartProps, BarChartOrientation, BarChartReference } from "./BarChart.types";
+
+/** True when a bar's value is past (over) an opt-in reference line. Bad input is never past it. */
+export function overReference(value: number, reference: BarChartReference | undefined): boolean {
+  return Boolean(reference && Number.isFinite(reference.value) && Number.isFinite(value) && value > reference.value);
+}
+
+/** referenceLine.overTone warning: the fill for a bar over the line (warning) or not (neutral grey). */
+export function referenceFill(value: number, reference: BarChartReference | undefined): string | undefined {
+  if (reference?.overTone !== "warning" || !Number.isFinite(reference.value)) return undefined;
+  return overReference(value, reference) ? "var(--fill-warning)" : "var(--border-strong)";
+}
 
 const DEFAULT_MAX_BAR_WIDTH = 32;
 /** Dense layout (many categories): thinner padding and gaps before bars may shrink below 8px. */
@@ -68,6 +79,7 @@ const EMPTY_LAYOUT = {
   plotRight: 0,
   plotTop: 0,
   plotBottom: 0,
+  reference: null as number | null,
   contentWidth: 0,
   scrolls: false,
 };
@@ -156,6 +168,7 @@ export function BarChart({
   tickInterval,
   formatLabel,
   animate = false,
+  referenceLine,
   className,
   ref: rootRef,
   ...rest
@@ -203,8 +216,15 @@ export function BarChart({
     const plotLeft = scrolls ? CHART_MARGINS.right : CHART_MARGINS.left;
     const plotRight = contentWidth - CHART_MARGINS.right;
 
-    const [rawMin, rawMax] = seriesExtent(series, { includeZero: true });
-    const { ticks, min, max } = niceTicks(rawMin, rawMax, 5);
+    const [extentMin, extentMax] = seriesExtent(series, { includeZero: true });
+    // A reference line stays inside the value range so it is never drawn off the plot.
+    const refValue = referenceLine && Number.isFinite(referenceLine.value) ? referenceLine.value : null;
+    const rawMin = refValue === null ? extentMin : Math.min(extentMin, refValue);
+    const rawMax = refValue === null ? extentMax : Math.max(extentMax, refValue);
+    // Whole-number data keeps whole-number ticks.
+    const integer = series.every((entry) => entry.data.every((value) => !Number.isFinite(value) || Number.isInteger(value)));
+    // Four target ticks: enough to read values, few enough to stay quiet behind the bars.
+    const { ticks, min, max } = niceTicks(rawMin, rawMax, 4, { integer });
     const valueScale = linearScale(
       [min, max],
       isVertical ? [plotBottom, plotTop] : [plotLeft, plotRight],
@@ -233,9 +253,11 @@ export function BarChart({
         const origin = valueScale(0);
         // One measure, one colour: single-series bars all take the first palette colour unless a
         // datum sets its own. Several series still take one colour each.
+        // overTone warning: bars over the reference line take the warning fill, the rest a neutral grey.
+        const marked = isSingleSeries ? referenceFill(value, referenceLine) : undefined;
         const color = isSingleSeries
-          ? colorAt(0, data?.[categoryIndex]?.color)
-          : (entry.color ?? colorAt(seriesIndex));
+          ? (data?.[categoryIndex]?.color ?? marked ?? colorAt(0))
+          : (entry.color ?? marked ?? colorAt(seriesIndex));
         const x = isVertical ? start : Math.min(origin, end);
         const y = isVertical ? Math.min(origin, end) : start;
         const barW = isVertical ? barWidth : Math.abs(end - origin);
@@ -291,10 +313,11 @@ export function BarChart({
       plotRight,
       plotTop,
       plotBottom,
+      reference: refValue === null ? null : valueScale(refValue),
       contentWidth,
       scrolls,
     };
-  }, [categories, data, formatLabel, height, isEmpty, isSingleSeries, isVertical, series, tickInterval, width]);
+  }, [categories, data, formatLabel, height, isEmpty, isSingleSeries, isVertical, referenceLine, series, tickInterval, width]);
 
   const active = layout.bars.find((bar) => bar.key === activeBar) ?? null;
   const offsetX = layout.scrolls ? CHART_MARGINS.left - scrollLeft : 0;
@@ -355,7 +378,7 @@ export function BarChart({
                 x2={x2}
                 y1={y1}
                 y2={y2}
-                className={styles.grid}
+                className={`${styles.grid}${tick.value === 0 ? ` ${styles.gridBaseline}` : ""}`}
                 vectorEffect="non-scaling-stroke"
               />
             );
@@ -363,22 +386,23 @@ export function BarChart({
         : null}
       {width > 0 && !showGrid ? (
         <>
-          {layout.scrolls ? null : (
+          {isVertical ? (
             <line
               className={styles.axis}
-              x1={layout.plotLeft}
-              x2={layout.plotLeft}
+              x1={layout.scrolls ? 0 : layout.plotLeft}
+              x2={layout.plotRight}
+              y1={Math.round(layout.baseline) + 0.5}
+              y2={Math.round(layout.baseline) + 0.5}
+            />
+          ) : (
+            <line
+              className={styles.axis}
+              x1={Math.round(layout.baseline) + 0.5}
+              x2={Math.round(layout.baseline) + 0.5}
               y1={layout.plotTop}
               y2={layout.plotBottom}
             />
           )}
-          <line
-            className={styles.axis}
-            x1={layout.scrolls ? 0 : layout.plotLeft}
-            x2={layout.plotRight}
-            y1={layout.plotBottom}
-            y2={layout.plotBottom}
-          />
         </>
       ) : null}
       {layout.bars.map((bar) => (
@@ -394,13 +418,36 @@ export function BarChart({
           rx={2}
           tabIndex={0}
           role="button"
-          aria-label={`${bar.category} ${bar.series}: ${formatValue(bar.value)}`}
+          aria-label={`${bar.category} ${bar.series}: ${formatValue(bar.value)}${
+            referenceLine?.overTone && overReference(bar.value, referenceLine) ? ` (over ${referenceLine.label})` : ""
+          }`}
           onMouseEnter={() => setActiveBar(bar.key)}
           onMouseLeave={() => setActiveBar(null)}
           onFocus={() => setActiveBar(bar.key)}
           onBlur={() => setActiveBar(null)}
         />
       ))}
+      {layout.reference !== null ? (
+        isVertical ? (
+          <line
+            className={styles.reference}
+            x1={layout.scrolls ? 0 : layout.plotLeft}
+            x2={layout.plotRight}
+            y1={Math.round(layout.reference) + 0.5}
+            y2={Math.round(layout.reference) + 0.5}
+            aria-hidden
+          />
+        ) : (
+          <line
+            className={styles.reference}
+            x1={Math.round(layout.reference) + 0.5}
+            x2={Math.round(layout.reference) + 0.5}
+            y1={layout.plotTop}
+            y2={layout.plotBottom}
+            aria-hidden
+          />
+        )
+      ) : null}
       {layout.categoryLabels.map((entry) => (
         <text
           key={entry.index}
@@ -442,15 +489,6 @@ export function BarChart({
           <div className={styles.scrollLayout}>
             <svg className={styles.valueAxis} width={CHART_MARGINS.left} height={height} aria-hidden>
               {tickLabels}
-              {!showGrid ? (
-                <line
-                  className={styles.axis}
-                  x1={CHART_MARGINS.left - 1}
-                  x2={CHART_MARGINS.left - 1}
-                  y1={layout.plotTop}
-                  y2={layout.plotBottom}
-                />
-              ) : null}
             </svg>
             <div
               className={styles.scroller}

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Switch, ToolCallCard } from "agentic-ds-kit";
-import type { ToolCall, ToolCallStatus } from "agentic-ds-kit";
+import { ToolCallCard } from "agentic-ds-kit";
+import type { ToolCall } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
-
-const STATUSES: ToolCallStatus[] = ["running", "done", "error"];
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const ARGS = { query: "invoice total", path: "src/billing", limit: 20 };
 const RESULT = [
@@ -24,6 +24,17 @@ const CALLS: ToolCall[] = [
   { id: "3", name: "edit_file", summary: "+2 −1", status: "done", duration: "0.2s" },
   { id: "4", name: "run_tests", summary: "invoice.test.ts", status: "running", duration: "1.1s" },
 ];
+
+// Master preview plays live: the search finishes and draws its check; in the grouped card the calls
+// finish one by one and run_tests fails with a cross.
+const PLAY_CALLS: ToolCall[][] = [
+  [{ ...CALLS[0], status: "running", duration: undefined }],
+  [CALLS[0], { ...CALLS[1], status: "running", duration: undefined }],
+  [CALLS[0], CALLS[1], { ...CALLS[2], status: "running", duration: undefined }],
+  [CALLS[0], CALLS[1], CALLS[2], { ...CALLS[3], status: "running" }],
+  [CALLS[0], CALLS[1], CALLS[2], { ...CALLS[3], status: "error", summary: "3 failed · exit code 1", duration: "8.1s" }],
+];
+const PLAY_FRAMES = PLAY_CALLS.map((calls, index) => ({ calls, searchDone: index >= 1 }));
 
 const noop = () => {};
 
@@ -57,8 +68,8 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     ),
   },
   {
-    title: "Error — retry",
-    about: "An error opens by default with the failure in mono and Retry. attempt says how many tries are left.",
+    title: "Failed — retry",
+    about: "A failed call says Failed with the CircleX icon and opens by default with the failure in mono and Retry. attempt says how many tries are left.",
     code: `<ToolCallCard name="run_tests" summary="3 failed · exit code 1" status="error" duration="8.1s" error={lines} onRetry={retry} attempt={{ n: 1, max: 3 }} />`,
     render: (
       <ToolCallCard
@@ -82,19 +93,16 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 
 export function ToolCallCardDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [status, setStatus] = useState<ToolCallStatus>("done");
-  const [open, setOpen] = useState(true);
-  const [group, setGroup] = useState(false);
-
-  const code = group
-    ? `<ToolCallCard calls={calls} duration="2.6s" />`
-    : `<ToolCallCard
+  const play = useDemoPlay(PLAY_FRAMES, 1200);
+  const code = `<ToolCallCard
   name="search_files"
   summary="3 matches in 2 files"
-  status="${status}"
+  status="done"
   duration="0.9s"
   args={args}
-  result={lines}${status === "error" ? "\n  error={errorLines}\n  onRetry={retry}" : ""}
+  result={lines}
+  resultMeta="3 of 3"
+  defaultExpanded
 />`;
 
   return (
@@ -109,7 +117,7 @@ export function ToolCallCardDoc() {
           <h2 id="toolcallcard-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Pick a status, open the detail, or roll calls into a group.</p>
+          <p className={styles.masterSummary}>A finished call, opened to show its arguments and result. Variants shows running, failed and grouped calls.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -117,48 +125,21 @@ export function ToolCallCardDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                {group ? (
-                  <ToolCallCard calls={CALLS} duration="2.6s" expanded={open} onExpandedChange={setOpen} />
-                ) : (
+                <div className={`${styles.canvasStack} ${styles.frameMd}`} key={play.run}>
                   <ToolCallCard
                     name="search_files"
-                    summary="3 matches in 2 files"
-                    status={status}
-                    duration="0.9s"
+                    summary={play.frame.searchDone ? "3 matches in 2 files" : 'query: "invoice total"'}
+                    status={play.frame.searchDone ? "done" : "running"}
+                    duration={play.frame.searchDone ? "0.9s" : undefined}
                     args={ARGS}
-                    result={status === "error" ? undefined : RESULT}
-                    resultMeta="3 of 3"
-                    error={status === "error" ? ERROR : undefined}
-                    onRetry={status === "error" ? noop : undefined}
-                    attempt={status === "error" ? { n: 1, max: 3 } : undefined}
-                    expanded={open}
-                    onExpandedChange={setOpen}
+                    result={play.frame.searchDone ? RESULT : undefined}
+                    resultMeta={play.frame.searchDone ? "3 of 3" : undefined}
+                    defaultExpanded
                   />
-                )}
+                  <ToolCallCard calls={play.frame.calls} duration="2.6s" defaultExpanded />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
+                </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Status</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Status">
-                    {STATUSES.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${status === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={status === option}
-                        onClick={() => setStatus(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Content</span>
-                  <Switch size="sm" label="Open" checked={open} onChange={setOpen} />
-                  <Switch size="sm" label="Group" checked={group} onChange={setGroup} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>

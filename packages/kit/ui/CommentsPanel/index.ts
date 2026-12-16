@@ -1,2 +1,2 @@
 export { CommentsPanel } from "./CommentsPanel";
-export type { CommentsPanelProps, CommentThreadSummary, CommentsFilter } from "./CommentsPanel.types";
+export type { CommentsPanelProps, CommentThreadPerson, CommentThreadSummary, CommentsFilter, CommentsSort } from "./CommentsPanel.types";

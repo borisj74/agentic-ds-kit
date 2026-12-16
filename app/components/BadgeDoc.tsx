@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Badge } from "agentic-ds-kit";
-import type { BadgeAppearance, BadgeSize, BadgeTone } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
+import type { BadgeAppearance, BadgeTone } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: BadgeSize[] = ["sm", "md", "lg"];
 const APPEARANCES: BadgeAppearance[] = ["soft", "tint", "solid", "outline"];
 const TONES: BadgeTone[] = ["neutral", "primary", "success", "warning", "danger", "info", "highlight"];
 
@@ -24,39 +22,24 @@ const MASTER_LABEL: Record<BadgeTone, string> = {
   highlight: "New",
 };
 
-function masterCode(
-  appearance: BadgeAppearance,
-  tone: BadgeTone,
-  size: BadgeSize,
-  removable: boolean,
-  disabled: boolean,
-  label: string,
-) {
-  const lines = ["<Badge", `  appearance="${appearance}"`, `  tone="${tone}"`, `  size="${size}"`];
-  if (removable) {
-    lines.push("  removable");
-    lines.push("  onRemove={() => {}}");
-  }
-  if (disabled) lines.push("  disabled");
-  lines.push(">", `  ${label}`, "</Badge>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Badge
+  appearance="soft"
+  tone="success"
+  size="md"
+  icon="CircleCheck"
+>
+  Active
+</Badge>`;
 
 export function BadgeDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<BadgeSize>("md");
-  const [appearance, setAppearance] = useState<BadgeAppearance>("soft");
-  const [tone, setTone] = useState<BadgeTone>("success");
-  const [removable, setRemovable] = useState(false);
-  const [disabled, setDisabled] = useState(false);
-  const label = MASTER_LABEL[tone];
-
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Badges</h2>
         <p className={styles.lede}>
-          Appearance × tone: soft, tint, solid, outline across status colors. Not Avatar. Not a button.
+          Status the system sets. sm 20 and md 24, no border, 4px corner, optional tone icon. Not a number
+          (Count), not a change (Delta), not a person (Avatar), not a button.
         </p>
       </header>
 
@@ -66,7 +49,7 @@ export function BadgeDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle appearance, tone, size, removable, and disabled to preview every Badge combination.
+            A soft success Badge at md with its tone icon. Variants shows every appearance and tone.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -76,75 +59,11 @@ export function BadgeDoc() {
             <div className={styles.layout}>
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
-                  <Badge
-                    appearance={appearance}
-                    tone={tone}
-                    size={size}
-                    removable={removable}
-                    disabled={disabled}
-                    onRemove={removable ? () => {} : undefined}
-                  >
-                    {label}
+                  <Badge appearance="soft" tone="success" size="md" icon="CircleCheck">
+                    Active
                   </Badge>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Appearance</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Appearance">
-                    {APPEARANCES.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="badge-appearance"
-                          value={option}
-                          checked={appearance === option}
-                          onChange={() => setAppearance(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Tone</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Tone">
-                    {TONES.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="badge-tone"
-                          value={option}
-                          checked={tone === option}
-                          onChange={() => setTone(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Removable" size="sm" checked={removable} onChange={setRemovable} />
-                  <Switch label="Disabled" size="sm" checked={disabled} onChange={setDisabled} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -155,6 +74,13 @@ export function BadgeDoc() {
                 </p>
               </div>
               <div>
+                <h3 className={styles.usageTitle}>Which mark to use</h3>
+                <p className={styles.usageBody}>
+                  Badge is status. Tag is a label the user adds. Count is how many. Delta is how a value moved.
+                  Avatar is a person or an organisation. If it is a number, it is never a Badge.
+                </p>
+              </div>
+              <div>
                 <h3 className={styles.usageTitle}>Badge or Tag?</h3>
                 <p className={styles.usageBody}>
                   Badge is read-only status or category the system sets, like Paid, Overdue, or Beta. Tag is a label
@@ -162,7 +88,7 @@ export function BadgeDoc() {
                   select it, use Tag.
                 </p>
               </div>
-              <CodeBlock code={masterCode(appearance, tone, size, removable, disabled, label)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -182,8 +108,8 @@ export function BadgeDoc() {
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>
-                    Soft is the default wash. Tint is stronger. Solid fills. Outline is a hairline on the control
-                    surface.
+                    Soft is the default subtle wash. Tint is stronger. Solid fills with the tone&apos;s ink. Outline
+                    is a hairline on the control surface.
                   </p>
                 </div>
                 <CodeBlock
@@ -194,6 +120,50 @@ export function BadgeDoc() {
                 />
               </section>
             ))}
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Tone icon</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <Badge tone="success" size="sm" icon="CircleCheck">Paid</Badge>
+                  <Badge tone="danger" size="sm" icon="CircleX">Overdue</Badge>
+                  <Badge tone="warning" size="sm" icon="TriangleAlert">Due soon</Badge>
+                  <Badge tone="info" size="sm" icon="Info">Sent</Badge>
+                  <Badge tone="neutral" size="sm" icon="Circle">Draft</Badge>
+                  <Badge size="sm">Admin</Badge>
+                  <Badge size="sm">Member</Badge>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Invoice and run status gets a tone icon so it never relies on colour. Plain role labels like
+                  Admin and Member stay without one. The icon is hidden from screen readers; the word says it.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Badge tone="success" size="sm" icon="CircleCheck">Paid</Badge>\n<Badge tone="danger" size="sm" icon="CircleX">Overdue</Badge>\n<Badge size="sm">Admin</Badge>'}
+              />
+            </section>
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewRow}>
+                  <Badge appearance="soft" tone="success" size="sm">Active</Badge>
+                  <Badge appearance="soft" tone="success" size="md">Active</Badge>
+                  <Badge appearance="soft" tone="success" size="lg">Active</Badge>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in dense table cells and next to a Count, md almost everywhere else. Pick lg only beside
+                  larger controls, such as in a page header.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Badge appearance="soft" tone="success" size="sm">Active</Badge>\n<Badge appearance="soft" tone="success" size="md">Active</Badge>\n<Badge appearance="soft" tone="success" size="lg">Active</Badge>'}
+              />
+            </section>
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Removable</h2>
               <div className={styles.exampleCanvas}>

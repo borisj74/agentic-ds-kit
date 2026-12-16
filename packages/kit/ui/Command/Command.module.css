@@ -8,6 +8,7 @@
   background-color: var(--surface-card);
   border: var(--border-surface) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
 .search {
@@ -25,9 +26,51 @@
   outline-offset: var(--space-inset-2xs);
 }
 
+/* Inside a kit Modal (its snippet): the Modal card is the one frame, so Command drops its
+   own border, corners and fill; the divider under the input stays. */
+:global([aria-modal="true"]) .root {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+/* With no frame to ring, the search row becomes a field like kit Input: its border, fill,
+   corners and height, and Input's focus ring. */
+:global([aria-modal="true"]) .search {
+  box-sizing: border-box;
+  min-height: var(--control-height-md);
+  margin: var(--space-1) var(--space-1) var(--space-2);
+  padding: 0 var(--space-3);
+  background-color: var(--bg-field);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--motion-fast) ease, outline-color var(--motion-fast) ease;
+}
+
+:global([aria-modal="true"]) .search:hover {
+  border-color: var(--border-strong);
+}
+
+:global([aria-modal="true"]) .search:focus-within {
+  border-color: var(--border-focus);
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
 .searchIcon {
   flex-shrink: 0;
   color: var(--icon-muted);
+}
+
+/* Esc closes the Modal around Command; inline (no Modal) there is nothing to close, so hide the hint. */
+.root .escHint {
+  display: none;
+}
+
+:global([aria-modal="true"]) .root .escHint {
+  display: inline-flex;
 }
 
 .input {
@@ -60,6 +103,7 @@
 }
 
 .list {
+  position: relative;
   max-height: 18rem;
   overflow-x: hidden;
   overflow-y: auto;
@@ -67,18 +111,19 @@
 }
 
 .group + .group {
-  margin-top: var(--space-1);
-  padding-top: var(--space-1);
+  /* Full-width separator: the rule runs under the list padding to both edges. */
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) var(--space-1) 0;
   border-top: var(--border-divider) solid var(--border-faint);
 }
 
+/* Group caption: sentence case, quieter than the rows it labels. */
 .heading {
   padding: var(--space-2) var(--space-2) var(--space-1);
-  font-family: var(--type-family-overline);
-  font-size: var(--type-size-overline);
-  font-weight: var(--type-weight-overline);
-  letter-spacing: var(--type-tracking-overline);
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
   color: var(--text-secondary);
 }
 
@@ -88,21 +133,52 @@
   gap: var(--space-2);
   width: 100%;
   box-sizing: border-box;
+  /* lg rows (40px): Command rows are touch-sized; type, gaps and chips match DropdownMenu. */
+  min-height: var(--space-10);
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-control-sm);
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-sm);
   text-align: left;
   cursor: pointer;
+  /* Positioned so the row paints above the gliding highlight layer. */
+  position: relative;
 }
 
 .item:hover:not([aria-disabled="true"]),
 .itemHighlighted {
+  background-color: var(--bg-tray);
+}
+
+/* Keyboard focus stays in the input (aria-activedescendant): the search row shows the focus
+   state, and the active row is marked by the tray fill alone, like DropdownMenu's highlighted item.
+   In a Modal (the Search menu) rows round to radius-md (the gliding highlight reads the row's radius)
+   and the active row takes Tag's neutral fill, surface-muted. */
+:global([aria-modal="true"]) .item {
+  border-radius: var(--radius-md);
+}
+
+:global([aria-modal="true"]) .item:hover:not([aria-disabled="true"]),
+:global([aria-modal="true"]) .itemHighlighted {
+  background-color: var(--surface-muted);
+}
+
+/* With the gliding highlight live (shared/glide), one layer paints the row fill and glides between
+   rows; the rows stay clear. Without script the row fill above still shows. */
+.list[data-glide] .item {
+  background-color: transparent;
+}
+
+.glide {
+  background-color: var(--bg-tray);
+}
+
+:global([aria-modal="true"]) .glide {
   background-color: var(--surface-muted);
 }
 
@@ -113,22 +189,15 @@
 
 .itemIcon {
   flex-shrink: 0;
-  color: var(--icon-muted);
+  color: var(--icon-secondary);
 }
 
 .itemLabel {
-  flex: 1;
-  min-width: 0;
+  flex-shrink: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-.shortcut {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-caption);
-  color: var(--text-muted);
-}
 
 .empty {
   padding: var(--space-6) var(--space-4);
@@ -137,4 +206,91 @@
   font-size: var(--type-size-body-sm);
   line-height: var(--type-line-body);
   color: var(--text-secondary);
+}
+
+/* Key footer: how to move, open and close, in the same chips as item shortcuts. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-divider) solid var(--border-faint);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+/* In a Modal the key footer is the last thing in the card: the card's empty footer row and its gap go
+   and the bottom padding drops to space-3, so the bar sits 12px above the edge instead of a card inset
+   plus a gap below it. Doubled attribute: beats ModalCard's own rows and padding. */
+:global([aria-modal="true"][aria-modal="true"]):has(> [data-part="body"]:last-child .footer) {
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-block-end: var(--space-3);
+}
+
+.footerKey {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.itemDescription {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-muted);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3) var(--space-2);
+}
+
+/* Ask row: its own section at the foot of the list, under a full-width rule. */
+.askGroup {
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-top: var(--border-divider) solid var(--border-faint);
+}
+
+.askGroup:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Hide the key footer (how to move, open and close) where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .footer {
+    display: none;
+  }
 }

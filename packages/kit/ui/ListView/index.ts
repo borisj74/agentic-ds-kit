@@ -9,4 +9,8 @@ export type {
   ListViewInteraction,
   ListViewTruncate,
   ListViewSize,
+  ListViewDotTone,
+  ListViewPriority,
+  ListViewSort,
+  ListViewTone,
 } from "./ListView.types";

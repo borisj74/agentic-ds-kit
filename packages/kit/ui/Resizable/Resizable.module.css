@@ -4,7 +4,8 @@
   min-height: calc(var(--space-16) * 3);
   overflow: hidden;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-sm);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background-color: var(--surface-card);
 }
 

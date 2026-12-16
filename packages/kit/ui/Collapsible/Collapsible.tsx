@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { cx } from "../shared/cx";
 import styles from "./Collapsible.module.css";
+import motion from "../shared/motion.module.css";
 import { nisthaAttr } from "../shared/inspect";
 
 export type { CollapsibleProps } from "./Collapsible.types";
@@ -13,6 +14,7 @@ export type { CollapsibleProps } from "./Collapsible.types";
 export function Collapsible({
   trigger,
   children,
+  meta,
   defaultOpen = false,
   open: openProp,
   onOpenChange,
@@ -24,9 +26,9 @@ export function Collapsible({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = isControlled ? openProp : uncontrolledOpen;
   const uid = useId();
-  const titleId = `${uid}-title`;
   const buttonId = `${uid}-trigger`;
   const panelId = `${uid}-panel`;
+  const metaId = `${uid}-meta`;
 
   function setOpen(next: boolean) {
     if (!isControlled) setUncontrolledOpen(next);
@@ -35,30 +37,40 @@ export function Collapsible({
 
   return (
     <div {...rest} {...nisthaAttr("collapsible", rest)} ref={ref} className={cx(styles.root, className)}>
-      <div className={styles.header}>
-        <p id={titleId} className={styles.title}>
-          {trigger}
-        </p>
-        <button
-          type="button"
-          id={buttonId}
-          className={styles.toggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={`Toggle ${trigger}`}
-          onClick={() => setOpen(!open)}
-        >
-          <ChevronsUpDown size={16} strokeWidth={ICON_STROKE} aria-hidden />
-        </button>
-      </div>
+      <button
+        type="button"
+        id={buttonId}
+        className={styles.header}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-describedby={meta ? metaId : undefined}
+        onClick={() => setOpen(!open)}
+      >
+        <ChevronRight
+          className={cx(styles.chevron, motion.turn, open && styles.chevronOpen, open && motion.turnOpen)}
+          size={16}
+          strokeWidth={ICON_STROKE}
+          aria-hidden
+        />
+        <span className={styles.title}>{trigger}</span>
+        {meta ? (
+          <span id={metaId} className={styles.meta} aria-hidden="true">
+            {meta}
+          </span>
+        ) : null}
+      </button>
       <div
         id={panelId}
         role="region"
-        aria-labelledby={titleId}
-        className={styles.panel}
-        hidden={!open}
+        aria-labelledby={buttonId}
+        className={cx(motion.glide, open && motion.glideOpen)}
+        inert={!open}
       >
-        <div className={styles.body}>{children}</div>
+        <div className={motion.glideInner}>
+          <div className={styles.panel}>
+            <div className={cx(styles.body, motion.glideFade)}>{children}</div>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -10,13 +10,18 @@ export {
   SideNavItem,
   SideNavFooter,
   SideNavAccount,
+  SideNavSubNav,
 } from "./SideNavBlocks";
 export { useSideNav } from "./SideNavContext";
-export type { SideNavContextValue } from "./SideNavContext";
+export type { SideNavContextValue, SideNavSubNavState } from "./SideNavContext";
 export type {
   SideNavProps,
   SideNavRadius,
+  SideNavMarkSurface,
   SideNavSide,
+  SideNavVariant,
+  SideNavPresence,
+  SideNavSubNavProps,
   SideNavGroup,
   SideNavItemData,
   SideNavRenderItem,

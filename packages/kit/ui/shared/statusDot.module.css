@@ -1,0 +1,27 @@
+/* Status dot shared by Tag and DropdownMenu: 8px, status tone, decorative. */
+.dot {
+  flex-shrink: 0;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.neutral {
+  background-color: var(--text-secondary);
+}
+
+.success {
+  background-color: var(--status-success);
+}
+
+.warning {
+  background-color: var(--status-warning);
+}
+
+.danger {
+  background-color: var(--status-danger);
+}
+
+.info {
+  background-color: var(--status-info);
+}

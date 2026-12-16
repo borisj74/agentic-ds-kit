@@ -12,13 +12,39 @@
     "Compact tiles with image or footer \u2014 use Card",
     "Form legends and grouped fields \u2014 use FieldSet",
     "Modal body layout \u2014 keep content minimal inside Modal",
-    "App-wide navigation \u2014 use AppNav",
+    "App-wide navigation \u2014 use SideNav (product) or DocsNav (docs/catalog)",
     "Exclusive FAQ lists \u2014 use Accordion"
   ],
   "props": {
+    "eyebrow": {
+      "type": "string",
+      "required": false,
+      "note": "Short sentence-case line above the title, 12/16 at weight 500. Never uppercase."
+    },
+    "icon": {
+      "type": "KitIcon",
+      "required": false,
+      "note": "A 40px tile (control-height-lg, radius-media-md, bg-tray) with a 16px Lucide icon left of the heading, such as a provider mark on a settings page. Decorative: aria-hidden, the title names the section."
+    },
     "title": {
       "type": "string",
-      "required": false
+      "required": false,
+      "note": "18/24 at heading weight (16/24 at size sm): the middle of three title sizes (page 24, section 18, card 14)."
+    },
+    "count": {
+      "type": "number",
+      "required": false,
+      "note": "A neutral kit Count beside the title, like the number of overdue invoices."
+    },
+    "headingLevel": {
+      "type": "enum",
+      "values": [
+        2,
+        3,
+        4
+      ],
+      "default": 2,
+      "note": "The title's heading element. Use 3 or 4 when the Section sits under another heading so the outline stays in order. Looks the same at every level."
     },
     "description": {
       "type": "string",
@@ -32,12 +58,22 @@
         "lg"
       ],
       "default": "md",
-      "note": "Controls gap under the heading and between stacked sections via space-section tokens. Does not add box padding."
+      "note": "Controls gap under the heading and between stacked sections via space-section tokens. Does not add box padding. sm: 16/24 title, 16 under the heading, 32 between sections (a sheet of settings groups, a drawer panel). md: 18/24 title, 16 under the heading, 48 between. lg: 18/24 title, wider gaps."
+    },
+    "divider": {
+      "type": "boolean",
+      "default": false,
+      "note": "A hairline (border.faint) under the header."
+    },
+    "sticky": {
+      "type": "boolean",
+      "default": false,
+      "note": "The header sticks to the top of its scroll container while the body scrolls. It takes --section-sticky-bg, default surface.page; set it to the surface behind the Section (surface.card inside a Card)."
     },
     "actions": {
       "type": "slot",
       "required": false,
-      "note": "kit Buttons only. One primary per view."
+      "note": "kit Buttons, or one kit SegmentedControl that filters or switches the section body (e.g. which actors a timeline shows), or one kit Switch that turns the whole section on or off, with its state word (\"On\" / \"Off\", muted text before it, aria-hidden since the switch says its state) and an ariaLabel that names the section. One primary per view."
     },
     "children": {
       "type": "slot",
@@ -46,7 +82,7 @@
     "collapsible": {
       "type": "boolean",
       "default": false,
-      "note": "Default false: static heading, no chevron. True: chevron before the title toggles the body. Requires title."
+      "note": "Default false: static heading, no chevron. True: a 16px chevron before the title toggles the body. Requires title."
     },
     "defaultOpen": {
       "type": "boolean",
@@ -72,24 +108,32 @@
   "tokens": [
     "text.primary",
     "text.secondary",
-    "type.size.heading",
     "type.size.bodySm",
     "space.section.sm",
     "space.section.md",
     "space.section.lg",
-    "space.stack.sm",
     "space.stack.md",
     "space.stack.lg",
     "type.weight.heading",
+    "type.size.uiLg",
+    "type.size.uiMd",
+    "type.size.uiXs",
+    "type.weight.label",
+    "border.faint",
+    "surface.page",
+    "icon.muted",
+    "type.line.uiLg",
+    "type.line.uiMd",
     "type.tracking.heading"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
-      "title is h2 with useId",
+      "title is a heading (h2 by default, headingLevel 3 or 4) with useId",
       "aria-labelledby when title is set",
       "When collapsible, the control is a button inside the h2 with aria-expanded and aria-controls",
-      "Body uses hidden when collapsed"
+      "Body uses hidden when collapsed",
+      "count sits outside the heading and is a number, never colour alone"
     ]
   },
   "doNot": [
@@ -99,9 +143,12 @@
     "Do not give Section a fill, radius, border, shadow, or box padding \u2014 Card owns the framed surface; layout-content owns page inset",
     "Do not use Section as the page title \u2014 that is PageHeader",
     "Do not embed one-off metric flex rows \u2014 use Scoreboard",
-    "Actions must be kit Buttons",
-    "Do not compose Accordion or Collapsible for page sections \u2014 Section owns collapse"
+    "Actions must be kit Buttons, one kit SegmentedControl, or one kit Switch with its state word",
+    "Do not compose Accordion or Collapsible for page sections \u2014 Section owns collapse",
+    "Do not use more than one title size per level: page 24 (PageHeader), section 18 (16 at size sm), card 14"
   ],
   "snippet": "<Section title=\"Recent activity\" description=\"Last 30 days\"><Table ... /></Section>",
-  "contains": []
+  "contains": [
+    "count"
+  ]
 }

@@ -6,5 +6,6 @@ export type {
   FailureAgent,
   FailureRun,
   FailureSample,
+  FailureIssue,
   FailureFilters,
 } from "./FailureClusters.types";

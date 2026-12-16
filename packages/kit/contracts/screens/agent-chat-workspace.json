@@ -1,0 +1,257 @@
+{
+  "id": "agent-chat-workspace",
+  "kind": "screen",
+  "category": "Agents",
+  "summary": "Chat with an agent that plans, acts and asks first: chats, the thread with the plan and approvals, and the customer's case file beside it.",
+  "status": "stable",
+  "level": "template",
+  "intent": "Screen: chat with an agent that plans, acts and asks first, as a whole page you import once. The shared app nav (Chats active; in a Drawer below --grid-breakpoint-md), a PageHeader with the chat (breadcrumb Chats / the chat, a subtitle with the agent and what waits, like \"Collections agent · Plan waiting for your OK\", Copy chat link as an outline Button and one ⋯ kit DropdownMenu with All agents). Below it a layout-workspace--start-rail of three framed panels: the chat list (--layout-auto-min: Chats and New chat, a search Input, an All / Unread / Approvals SegmentedControl, and a flush single-select ListView with the agent's neutral Avatar, the chat, the last activity beside it, the last line, and an Approval or n new Badge), the thread (Chat embedded with a removable context chip naming the customer and its overdue invoices, and the plan as a plan part in the latest answer: folded after 3 steps, Approve plan in a footer that stays in view, the footer note saying what the approval step does; over it a dock with a danger Alert for a failed step and the waiting or resolved ApprovalCard, and the thread keeps a short minimum so the composer stays in view) and the case file (--layout-rail: a square Avatar and the customer, then Tabs Case and Run log. Case: the overdue balance as a plain Scorecard, a Card with the payment story and a 12-month payment strip, the three oldest overdue invoices in a Table with a days-late Badge and the rest in its footer row, All N to the invoices destination, then the fact rows as a ListView. Run log: an AgentTrail that follows the plan). The plan's Approve plan or the card's Approve is the one solid primary while it waits; otherwise Send is. A kit Toast says Approved. Below --grid-breakpoint-lg the chat list opens in a left Drawer from Chats; below --grid-breakpoint-md Chats is an icon-only IconButton, the case file opens in a right Drawer from Case file, Copy chat link joins the ⋯ menu, the thread is alone, and the waiting ApprovalCard opens in a bottom Drawer from a warning Alert with Review. Pass the chats, the thread, the plan, the approval and callbacks; loading and empty are built in.",
+  "import": "import { AgentChatWorkspaceScreen } from \"agentic-ds-kit\";",
+  "useWhen": [
+    "an operator works with agents by chat, and the agent proposes a plan, runs it and stops for an OK before a side effect",
+    "the chat is about one record, like a customer, and its facts, invoices and run log should sit beside the thread",
+    "you want the whole page done, with thinking, approval, a failed step, loading and empty, and only need to pass data and callbacks"
+  ],
+  "doNotUseWhen": [
+    "an assistant panel beside another page — Chat in a rail or a Drawer",
+    "one agent run step by step with its tool calls — RunDetail or RunHandoffsScreen",
+    "a long plan that needs edits, autonomy and Request changes before it runs — PlanReviewScreen",
+    "every approval across agents in one inbox — NotificationsInboxScreen"
+  ],
+  "composes": [
+    "sidenav",
+    "drawer",
+    "pageheader",
+    "button",
+    "iconbutton",
+    "input",
+    "segmentedcontrol",
+    "listview",
+    "avatar",
+    "badge",
+    "chat",
+    "agentplan",
+    "approvalcard",
+    "alert",
+    "tabs",
+    "agenttrail",
+    "empty",
+    "skeleton",
+    "toast",
+    "dropdownmenu",
+    "scorecard",
+    "card",
+    "table"
+  ],
+  "props": {
+    "conversations": {
+      "type": "array",
+      "required": false,
+      "shape": "{ id, title, agent: { name, initials?, src? }, preview?, lastActivity, unread?, needsApproval? }[]",
+      "note": "The chat list. A row shows the agent's Avatar (neutral tone), the title with lastActivity beside it, the preview (the last line) under it, and one Badge: Approval (warning) when needsApproval, else \"n new\" (brand) when unread. The title truncates with an ellipsis and the Badge never wraps. Sample Northwind chats when omitted, the open Acme chat waiting for approval."
+    },
+    "selectedConversationId": {
+      "type": "string",
+      "required": false,
+      "note": "The open chat. Left out, the screen keeps it, starting with the first chat."
+    },
+    "onSelectConversation": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. A row was picked; in the Drawer, the Drawer closes."
+    },
+    "messages": {
+      "type": "array",
+      "required": false,
+      "note": "The open chat's thread: kit ChatMessage[] (parts, steps, status and error as Chat draws them). Messages sent from the composer are added locally until this prop changes. Sample Acme Logistics thread when omitted."
+    },
+    "plan": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, steps: AgentPlanStep[], status: \"draft\" | \"accepted\" | \"running\" | \"complete\" | \"failed\", currentStepId?, footerNote? }",
+      "note": "A Chat plan part (AgentPlan) added to the latest assistant message, unless a message already has a plan part. draft shows Approve plan (the view's one solid primary); Approve plan sets running on the first step locally. More than 4 steps fold to the first 3 and Show all; the count of steps needing approval links to the first one. footerNote is the mono note in the plan's footer, like what the approval step does and that it can't be undone. The header subtitle says \"Plan waiting for your OK\" while a draft plan has a step that needs approval, \"Plan ready for review\" for a draft without one."
+    },
+    "approval": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, description?, risk?, action: ApprovalCardAction, facts?, status?, resolvedBy?, resolvedAt? }",
+      "note": "ApprovalCard in the dock over the thread (below --grid-breakpoint-md: a warning Alert with Review that opens it in a bottom Drawer). Approve and Deny set the status locally (resolved line \"you · just now\") until this prop's status changes. Pending → approved, from the card or the prop, opens a success Toast."
+    },
+    "context": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name, customer: { label, value }[], invoices: { id, number, due, amount, status: \"overdue\" | \"due\" | \"paid\", daysOverdue? }[], balance?, restAmount?, paymentHistory?: { summary, note?, months: (\"paid\" | \"late\" | \"upcoming\")[] }, runLog?: AgentTrailStep[] }",
+      "note": "The case file, headed by a square Avatar and name. Case tab: balance as given is the lead figure (Balance overdue) with the overdue count and the oldest days late; paymentHistory is a Card titled by summary with a strip of exactly 12 months, January first (paid, late, upcoming; each cell named by its month and status for screen readers) and note under it; the overdue invoices oldest first, the three oldest by number with a days-late Badge and amount, the rest as one \"N more, a–b days late\" row with restAmount as given, and All N (onNavigate \"invoices\"); then customer as fact rows. Each of balance, restAmount and paymentHistory left out drops its part. The thread's context chip reads name · N overdue invoices. runLog left out follows the plan: steps before the current one done, the current one running, waiting for approval or failed, the rest pending. Sample Acme Logistics case file when omitted."
+    },
+    "contextTab": {
+      "type": "enum",
+      "values": [
+        "customer",
+        "run-log"
+      ],
+      "required": false,
+      "note": "Open case file tab: customer is the Case tab. Left out, the screen keeps it, starting on Case. Breaking: \"invoices\" is gone; the Case tab lists the oldest invoices and All N goes to the invoices destination."
+    },
+    "onContextTabChange": {
+      "type": "function",
+      "required": false,
+      "note": "(tab) => void"
+    },
+    "thinking": {
+      "type": "boolean",
+      "default": false,
+      "note": "Chat isThinking: the thinking state in the thread; with onStop, Send becomes Stop."
+    },
+    "thinkingSteps": {
+      "type": "array",
+      "required": false,
+      "note": "Chat thinkingSteps: { label, status, durationMs? }[] while thinking."
+    },
+    "error": {
+      "type": "object",
+      "required": false,
+      "shape": "{ title, description? }",
+      "note": "A failed step: a danger Alert (inline) at the top of the dock. Set plan.status failed with the step's error so the plan in the thread shows Retry and Skip."
+    },
+    "onSend": {
+      "type": "function",
+      "required": false,
+      "note": "(text) => void. The composer."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Stop while thinking."
+    },
+    "onNewChat": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. New chat (outline) in the chat list's header, or the chat list Drawer's footer."
+    },
+    "onAcceptPlan": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Approve plan on a draft plan."
+    },
+    "onApprove": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Approve, or ⌘/Ctrl+Enter in the card."
+    },
+    "onDeny": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Deny, or Escape in the card."
+    },
+    "onRetryStep": {
+      "type": "function",
+      "required": false,
+      "note": "(stepId) => void. Retry on the failed step."
+    },
+    "onSkipStep": {
+      "type": "function",
+      "required": false,
+      "note": "(stepId) => void. Skip on a running or failed step."
+    },
+    "onStopPlan": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Stop on a running plan."
+    },
+    "onDenyPlan": {
+      "type": "function",
+      "required": false,
+      "note": "() => void. Deny (outline) beside Approve plan on a draft plan. Deny leaves the plan with no actions and the note \"Denied by you · just now\" until the plan prop changes. Left out, the plan shows no Deny."
+    },
+    "workspace": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name, icon? }",
+      "note": "App nav brand. Northwind when omitted."
+    },
+    "user": {
+      "type": "object",
+      "required": false,
+      "shape": "{ name, email?, src? }",
+      "note": "Account menu at the foot of the app nav (kit DropdownMenu: the avatar on the rail, the account card in the Drawer, both with src as the photo and an online presence mark; the menu holds View profile, Account settings, Documentation, Switch account with a sample second account, Add account and Sign out, all samples that only close the menu except Account settings, which goes to a Settings row when the screen has one)."
+    },
+    "onNavigate": {
+      "type": "function",
+      "required": false,
+      "note": "(destination) => void. destination is \"overview\" | \"chats\" | \"agents\" | \"runs\" | \"workflows\" | \"customers\" | \"invoices\" (app nav rows; \"chats\" also from the breadcrumb, \"agents\" from the ⋯ menu, \"invoices\" from All N in the case file)."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Nav stays; Skeletons for the chat list (Loading chats) and the case file (Loading context), Chat loading with its composer disabled, no dock; main is aria-busy."
+    },
+    "empty": {
+      "type": "boolean",
+      "default": false,
+      "note": "No chats yet: the list's Empty, Chat's guided start with three suggestions, and the case file's Empty. Also when conversations is []."
+    },
+    "className": {
+      "type": "string",
+      "required": false,
+      "note": "On the root layout-shell."
+    }
+  },
+  "states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "thinking",
+      "awaiting-approval",
+      "approved",
+      "error"
+    ],
+    "chat": [
+      "Approval (Badge, warning tone; wins over unread)",
+      "n new (Badge, brand tone)",
+      "selected (ListView single selection: brand edge, aria-selected)"
+    ],
+    "dock": [
+      "approval pending (ApprovalCard, Approve the one solid primary; Send goes soft. Below --grid-breakpoint-md a warning Alert with Review opens it in a bottom Drawer)",
+      "approval resolved (one line: Approved or Denied by you · just now)",
+      "failed step (danger Alert; the plan in the thread shows the step's error, Retry and Skip)",
+      "none (no approval or error: Chat fills the panel)"
+    ],
+    "layout": [
+      "chat list (--layout-auto-min), thread and case file (--layout-rail) side by side (--grid-breakpoint-lg and wider)",
+      "thread and case file; the chat list opens in a left Drawer from Chats (below --grid-breakpoint-lg)",
+      "the thread alone; the nav (Menu), the chat list (Chats, icon-only) and the case file (Case file) open in Drawers (below --grid-breakpoint-md); the chat list and case file Drawers fill the screen below --grid-breakpoint-sm"
+    ]
+  },
+  "a11y": {
+    "element": "div",
+    "requirements": [
+      "Renders its own <main> named Chats: <title>; the app nav is named App. Don't wrap the screen in another main",
+      "PageHeader title is the page h1; the chat list and case file panels are asides with h2 headings; the thread panel is a section named Chat: <title>",
+      "The search sits in a role=search region named Filter chats; the Input is named Search chats and \"/\" focuses it when the list is on screen (aria-keyshortcuts)",
+      "Row badges say Approval or n new in words; never colour alone",
+      "The dock is a section named Approvals, before the thread in reading order; it scrolls on its own, and the Chat thread (role=log) scrolls separately. The plan sits in the thread as part of the agent's answer",
+      "Risk, step status and days late are words (Badges, AgentTrail status words); the payment strip is an ordered list whose cells are named by month and status; the failed step is a danger Alert with a title",
+      "Chats, Case file and Menu open kit Drawers and report aria-expanded",
+      "loading sets aria-busy on main; the Skeletons say Loading chats and Loading context",
+      "No motion of its own"
+    ]
+  },
+  "responsive": [
+    "1280 and wider: app nav, then the chat list (--layout-auto-min), the thread, and the case file (--layout-rail)",
+    "Below --grid-breakpoint-lg: the chat list moves into a left kit Drawer opened by Chats in the header; the case file stays",
+    "Below --grid-breakpoint-md: the nav (Menu), the chat list (an icon-only Chats IconButton) and the case file (Case file) move into Drawers; Copy chat link joins the ⋯ menu; the thread fills the page",
+    "Below --grid-breakpoint-sm: the chat list and case file Drawers fill the screen",
+    "The dock takes the panel down to a short thread minimum (three --space-16 rows) and then scrolls, so the card's Approve shows and the composer never leaves the screen",
+    "Dark mode follows the root theme; semantic tokens only"
+  ],
+  "doNot": [
+    "Do not copy the screen's parts into a local cousin; change it through its props or compose Chat, AgentPlan and ApprovalCard yourself",
+    "Do not wrap it in an app shell or another main",
+    "Do not add a second solid primary Button; the plan's Approve plan or the card's Approve is the one while it waits, Send otherwise",
+    "Do not put the approval card inside Chat messages, or a second plan in the dock; the plan is a plan part in the thread, the waiting OK goes in the dock",
+    "Do not show a status by colour alone",
+    "Do not use raw hex"
+  ],
+  "snippet": "<AgentChatWorkspaceScreen conversations={chats} selectedConversationId={id} onSelectConversation={open} messages={messages} plan={plan} approval={approval} context={context} thinking={busy} onSend={send} onStop={stop} onNewChat={newChat} onAcceptPlan={accept} onDenyPlan={denyPlan} onApprove={approve} onDeny={deny} onRetryStep={retry} onSkipStep={skip} onNavigate={go} workspace={{ name: \"Northwind\" }} user={{ name: \"Alex Morgan\", email: \"alex@northwind.example\" }} />"
+}

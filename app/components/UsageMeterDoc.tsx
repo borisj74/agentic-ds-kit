@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { UsageMeter } from "agentic-ds-kit";
-import { AgentDocFrame, DocOptions } from "./AgentDocFrame";
+import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
 
 const NORMAL = {
@@ -31,25 +30,23 @@ const BASE = { title: "AI credits · Pro plan", limit: 10000, periodStart: "Nov 
 const noop = () => {};
 
 export function UsageMeterDoc() {
-  const [state, setState] = useState<"normal" | "warning">("warning");
-  const data = state === "normal" ? NORMAL : WARNING;
   return (
     <AgentDocFrame
+      frame="md"
       id="usagemeter"
       name="UsageMeter"
-      lede="Plan usage and AI credits. Built from Meter, UsageList and LineChart."
-      summary="Switch between normal and near limit: the Meter, warning and Upgrade change with it."
+      lede="Plan usage and AI credits. Built from Meter, UsageList and BarChart."
+      summary="Near the limit: the Meter turns warning, an Alert says what is left and Upgrade is the primary. Variants shows normal, limit reached and over limit."
       preview={
         <UsageMeter
           {...BASE}
-          {...data}
+          {...WARNING}
           paceNote="At this pace you hit the limit in ~2 days."
           onUpgrade={noop}
           onViewUsage={noop}
         />
       }
-      controls={<DocOptions label="Usage" options={["normal", "warning"] as const} value={state} onChange={setState} />}
-      usage="UsageMeter composes kit Meter (total), UsageList (by category), LineChart (daily, with the cap) and Alert (near limit). Upgrade becomes the solid primary only near or over the limit."
+      usage="UsageMeter composes kit Meter (total), UsageList (by category), BarChart (daily, toned near and over the cap) and Alert (near limit). Upgrade becomes the solid primary only near or over the limit."
       code={`<UsageMeter
   title="AI credits · Pro plan"
   used={9240}
@@ -59,6 +56,7 @@ export function UsageMeterDoc() {
   resetLabel="resets Dec 1"
   daily={daily}
   dailyCap={1000}
+  paceNote="At this pace you hit the limit in ~2 days."
   onUpgrade={upgrade}
   onViewUsage={viewUsage}
 />`}
@@ -71,15 +69,31 @@ export function UsageMeterDoc() {
         },
         {
           title: "Warning — near limit",
-          about: "From warnAt (0.9) the Meter turns warning, an Alert says what is left and Upgrade plan appears.",
+          about: "From warnAt (0.8, the same line as UsageList) the Meter turns warning, an Alert says what is left and Upgrade plan appears.",
           code: `<UsageMeter … used={9240} paceNote="At this pace you hit the limit in ~2 days." onUpgrade={upgrade} onViewUsage={viewUsage} />`,
           render: <UsageMeter {...BASE} {...WARNING} paceNote="At this pace you hit the limit in ~2 days." onUpgrade={noop} onViewUsage={noop} />,
         },
         {
           title: "Limit reached",
-          about: "At or over the limit the Meter and Alert switch to danger.",
+          about: "At the limit the Meter and Alert switch to danger.",
           code: `<UsageMeter … used={10000} onUpgrade={upgrade} />`,
           render: <UsageMeter {...BASE} {...WARNING} used={10000} onUpgrade={noop} onViewUsage={noop} />,
+        },
+        {
+          title: "Over limit — billed overage",
+          about: "Past the limit the Badge reads Over limit and, with overage, the Alert and the meter's name say the rate and the amount so far.",
+          code: `<UsageMeter … used={11240} overage={{ rateLabel: "$4.00 per 100 credits", amount: "$49.60" }} onUpgrade={upgrade} />`,
+          render: (
+            <UsageMeter
+              {...BASE}
+              {...WARNING}
+              used={11240}
+              daily={[420, 480, 510, 560, 600, 620, 680, 700, 740, 780, 820, 860, 1080, 1240]}
+              overage={{ rateLabel: "$4.00 per 100 credits", amount: "$49.60" }}
+              onUpgrade={noop}
+              onViewUsage={noop}
+            />
+          ),
         },
         {
           title: "Loading and error",

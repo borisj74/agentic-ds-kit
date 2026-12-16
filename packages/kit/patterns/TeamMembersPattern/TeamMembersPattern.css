@@ -1,0 +1,147 @@
+/* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app) turns modules into
+   global CSS with no class map. The team-members-pattern__ prefix keeps names unique. The page also
+   takes the settings pattern's page class (settings-pattern) for its header inset and rows. */
+
+/* Seats, then the list (or the Empty and the roles). */
+.team-members-pattern__stack {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Seats left: the count and price, the Meter with its legend, and Add seats on one row. No card. */
+.team-members-pattern__seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-md) var(--space-8);
+  min-width: 0;
+}
+
+.team-members-pattern__seats-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.team-members-pattern__seats-left {
+  margin: 0;
+  font-size: var(--type-size-heading-4);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-4);
+  color: var(--text-fg);
+}
+
+.team-members-pattern__meter {
+  display: grid;
+  flex: 1 1 var(--layout-sidebar);
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Narrow: one column; Invite people and Add seats share the last row. */
+.team-members-pattern__seats--narrow {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.team-members-pattern__seat-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.team-members-pattern__seat-actions > * {
+  flex: 1 1 auto;
+}
+
+.team-members-pattern__caption {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Inside the flush Card: toolbar, lists and footer meet with a rule between them and no gap. The card's inner
+   radius sits on this wrapper; only the piece at its top or bottom edge inherits it, so a row's hover fill is
+   square where it meets a rule and follows the card's corner where it meets the card's edge. */
+.team-members-pattern__list {
+  display: grid;
+  min-width: 0;
+  border-radius: calc(var(--radius-surface-md) - var(--border-width-thin));
+}
+
+.team-members-pattern__list > * + * {
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.team-members-pattern__list > :first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.team-members-pattern__list > :last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+/* Wide toolbar at the top of the list card: search, By role / A–Z, then the bulk actions on the right. */
+.team-members-pattern__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-md);
+  padding: var(--space-4) var(--space-6);
+}
+
+.team-members-pattern__search {
+  flex: 0 1 var(--layout-sidebar);
+  min-width: 0;
+}
+
+.team-members-pattern__bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.team-members-pattern__selected {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-brand);
+}
+
+/* Narrow: By role / A–Z and the count on one row. */
+.team-members-pattern__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap-md);
+}
+
+/* Show n more, after the last row, at the ListView row inset. */
+.team-members-pattern__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+}
+
+/* Loading rows sit at the ListView md row inset inside the flush Card. */
+.team-members-pattern__loading {
+  padding: var(--space-4) var(--space-6);
+}
+
+/* The invite form, and the Drawer's footer actions. */
+.team-members-pattern__fields {
+  display: grid;
+  gap: var(--space-gap-md);
+}
+
+.team-members-pattern__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

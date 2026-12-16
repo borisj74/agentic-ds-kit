@@ -1,142 +1,85 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ONBOARDING_SCREENS, SETTINGS_SCREENS } from "@/lib/pattern-screens";
 import { OnboardingPattern } from "../../packages/kit/patterns/OnboardingPattern";
-import {
-  Button,
-  Input,
-  NotificationStack,
-  SideNavAccount,
-  SideNavBrand,
-  SideNavHeader,
-  SideNavItem,
-  SideNavNav,
-  SideNavRoot,
-  SideNavSection,
-  SideNavSlot,
-} from "agentic-ds-kit";
-import type { SideNavItemData } from "agentic-ds-kit";
-import { AppShellPattern, useAppShell } from "../../packages/kit/patterns/AppShellPattern";
-import { SETTINGS_SECTIONS, SettingsPattern, type SettingsSection } from "../../packages/kit/patterns/SettingsPattern";
+import { Button } from "agentic-ds-kit";
+import { SettingsPattern, type SettingsSection } from "../../packages/kit/patterns/SettingsPattern";
+import { AgentixLogo, PayPalLogo, SalesforceLogo, ShopifyLogo, SlackLogo, StripeLogo, TwilioLogo } from "../components/logos";
 
-const APP_NAV: SideNavItemData[] = [
-  { id: "home", label: "Home", icon: "House" },
-  { id: "invoices", label: "Invoices", icon: "FileText" },
-  { id: "customers", label: "Customers", icon: "Users" },
-  { id: "agents", label: "Agents", icon: "Bot" },
-  { id: "usage", label: "Usage", icon: "ChartColumn" },
-  { id: "integrations", label: "Integrations", icon: "Plug" },
-  { id: "settings", label: "Settings", icon: "Settings" },
-];
+/** Example marks for the Integrations rows: svgl logos saved in the docs app (the kit bundles none). */
+const INTEGRATION_LOGOS = {
+  stripe: <StripeLogo />,
+  slack: <SlackLogo />,
+  shopify: <ShopifyLogo />,
+  paypal: <PayPalLogo />,
+  salesforce: <SalesforceLogo />,
+  twilio: <TwilioLogo />,
+};
 
-/**
- * Paper's second row ("Stage", the Nistha site's chrome): a built SideNav on the canvas with the
- * brand, search, the app rows and the five settings sections nested under SETTINGS, plus the account.
- * Forced open in the narrow Drawer.
- */
-function StageNav({ section, onPick }: { section: SettingsSection; onPick: (section: SettingsSection) => void }) {
-  const shell = useAppShell();
-  const inDrawer = shell?.navPlacement === "drawer";
-  return (
-    <SideNavRoot aria-label="Northwind" radius={inDrawer ? "md" : "none"} open>
-      {inDrawer ? null : (
-        <SideNavHeader>
-          <SideNavBrand title="northwind" mark="n" />
-        </SideNavHeader>
-      )}
-      <SideNavSlot>
-        <Input id={inDrawer ? "stage-search-drawer" : "stage-search"} type="search" size="sm" iconStart="Search" placeholder="Search" ariaLabel="Search" end="⌘K" />
-      </SideNavSlot>
-      <SideNavNav>
-        <SideNavSection>
-          {APP_NAV.map((item) => (
-            <SideNavItem key={item.id} label={item.label} icon={item.icon} href="#" />
-          ))}
-        </SideNavSection>
-        <SideNavSection label={`Settings · ${SETTINGS_SECTIONS.length}`}>
-          {SETTINGS_SECTIONS.map((item) => (
-            <SideNavItem
-              key={item.id}
-              label={item.label}
-              active={item.id === section}
-              onClick={() => {
-                onPick(item.id);
-                shell?.closeNav();
-              }}
-            />
-          ))}
-        </SideNavSection>
-      </SideNavNav>
-      <SideNavAccount name="Priya Shah" secondary="Pro plan · 12 seats" initials="PS" />
-    </SideNavRoot>
-  );
+/* Below --grid-breakpoint-md the settings pattern goes narrow; Ask grows to lg (40) with it. */
+function narrowQuery(): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--grid-breakpoint-md").trim();
+  return `(width < ${value || "64rem"})`;
 }
 
-const INBOX = [
-  { id: "n1", title: "Payment received", body: "INV-2026-0121 · $1,240.00", createdAt: "2 h ago", read: false, tone: "success" as const },
-  { id: "n2", title: "Approval needed", body: "Agent wants to send 4 reminders", createdAt: "5 h ago", read: false, tone: "info" as const },
-];
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(narrowQuery());
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 /**
- * The settings pattern as a full screen in the Stage look (Paper's second row, the site's chrome):
- * the app-shell example with layout-shell--inset and StageNav. `view` is one of Paper's screens
- * (section + state); the nav also switches sections.
+ * The settings pattern as a full screen: it renders its own settings SideNav and inset panel when
+ * wide, and the index page below --grid-breakpoint-md. `view` is one of the screens (section +
+ * state); the nav also switches sections.
  */
 export function SettingsScreen({ view }: { view?: string }) {
-  const [screenId, setScreenId] = useState(SETTINGS_SCREENS.some((item) => item.id === view) ? view! : "billing");
+  const [screenId, setScreenId] = useState(SETTINGS_SCREENS.some((item) => item.id === view) ? view! : "general");
   const screen = SETTINGS_SCREENS.find((item) => item.id === screenId) ?? SETTINGS_SCREENS[0];
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery()).matches, () => false);
 
-  function pickSection(section: SettingsSection) {
-    setScreenId(SETTINGS_SCREENS.find((item) => item.section === section)?.id ?? "billing");
+  function pickSection(section: SettingsSection | null) {
+    setScreenId(section === null ? "index" : (SETTINGS_SCREENS.find((item) => item.section === section)?.id ?? "general"));
   }
 
-  const settings = (
+  return (
     <SettingsPattern
       headerActions={
-        <>
-          <Button appearance="outline" mode="neutral" size="sm" iconStart="CircleHelp">
-            Help
-          </Button>
-          <NotificationStack items={INBOX} label="Notifications" />
-        </>
+        <Button appearance="outline" mode="neutral" size={narrow ? "lg" : "sm"} iconStart="MessageCircle">
+          Ask
+        </Button>
       }
+      appHref="#"
       section={screen.section}
+      onSectionChange={pickSection}
       billing={screen.billing ?? "ready"}
       team={screen.team ?? "ready"}
       inviteOpen={screen.invite ?? false}
       onInviteOpenChange={(open) => setScreenId(open ? "team-invite" : "team")}
       twoFactor={screen.twoFactor ?? true}
+      integrationLogos={INTEGRATION_LOGOS}
     />
-  );
-
-  return (
-    <AppShellPattern
-      className="layout-shell--inset layout-shell--viewport"
-      mark="n"
-      navLabel="Northwind"
-      nav={<StageNav section={screen.section} onPick={pickSection} />}
-    >
-      {settings}
-    </AppShellPattern>
   );
 }
 
 
 /**
- * The onboarding pattern as a full screen. `view` is one of Paper's screens; the pattern's own
- * buttons also move between steps (creating the workspace waits a moment).
+ * The onboarding pattern as a full screen, branded Agentix like the sign-in demo. `view` is one of Paper's screens; the pattern's own
+ * buttons also move between steps (creating the account waits a moment).
  */
 export function OnboardingScreen({ view }: { view?: string }) {
-  const [screenId, setScreenId] = useState(ONBOARDING_SCREENS.some((item) => item.id === view) ? view! : "welcome");
+  const [screenId, setScreenId] = useState(ONBOARDING_SCREENS.some((item) => item.id === view) ? view! : "business");
   const screen = ONBOARDING_SCREENS.find((item) => item.id === screenId) ?? ONBOARDING_SCREENS[0];
 
   return (
     <OnboardingPattern
       step={screen.step}
       onStepChange={(step) => setScreenId(step)}
-      workspaceState={screen.workspace}
-      onCreateWorkspace={() => new Promise((resolve) => setTimeout(resolve, 1200))}
+      confirmState={screen.confirm}
+      onConfirm={() => new Promise((resolve) => setTimeout(resolve, 1200))}
+      productName="Agentix"
+      logo={<AgentixLogo />}
     />
   );
 }

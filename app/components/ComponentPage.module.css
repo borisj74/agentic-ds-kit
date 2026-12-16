@@ -1,11 +1,10 @@
-/* Direction A component page. Paper: content inset 24px top, 64px sides, 20px between blocks. */
+/* Direction A component page. The inset and max width come from DocPage; 20px between blocks. */
 
 .page {
   display: grid;
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  padding: var(--space-6) var(--space-16) var(--space-16);
 }
 
 .header {
@@ -19,25 +18,16 @@
   font-family: var(--font-heading);
   font-size: var(--type-size-heading-4);
   font-weight: var(--type-weight-title);
-  letter-spacing: var(--type-tracking-title);
+  letter-spacing: var(--type-tracking-heading-4);
   line-height: var(--type-line-heading-4);
 }
 
 .lede {
   margin: 0;
+  max-width: var(--grid-width-sm);
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chips > * {
-  font-family: var(--font-mono);
 }
 
 /* Stage */
@@ -57,13 +47,19 @@
   min-width: 0;
 }
 
+/* Wide: the sm tab list (32) sits centred on the md Copy buttons (40) that share its row, so the
+   row is as tall as the buttons and the panel starts a full gap below them. */
+.tabs [role="tablist"] {
+  margin-block: var(--space-1);
+}
+
 .stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: calc(var(--space-16) * 5 + var(--space-5));
-  padding: var(--space-10) var(--space-6);
+  padding: var(--space-6);
   overflow: auto;
   border: var(--border-width-thin) solid var(--line-default);
   border-radius: var(--radius-surface-md);
@@ -116,6 +112,15 @@
 }
 
 /* When to use */
+
+.detail {
+  margin: 0;
+  max-width: var(--grid-width-sm);
+  padding-top: var(--space-2);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+}
 
 .rules {
   padding-top: var(--space-2);

@@ -22,7 +22,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono."
+      "note": "{ id, label, status: \"done\" | \"running\" | \"approval\" | \"pending\" | \"failed\", duration?, timer?, sublabel?, statusLabel?, detail? }[]. duration for finished steps, timer for the running or approval step, sublabel for the tool call in mono. Rail only: statusLabel replaces the visible status word (e.g. \"Passed on retry · failed once\"; screen readers still hear the word), detail (ReactNode) opens in place under the step, outside its button (RunDetail calls=\"inline\" puts the ToolCallCard there). Both default to none."
     },
     "icon": {
       "type": "KitIcon",
@@ -37,7 +37,7 @@
     "progress": {
       "type": "object",
       "required": false,
-      "note": "{ current, total } overrides the counter. Default: first unfinished step over the step count."
+      "note": "{ current, total } overrides the counter. Default: first unfinished step over the step count. A failed step with a later done step (its retry passed) counts as finished and is not the current step."
     },
     "selectedStepId": {
       "type": "string",
@@ -48,6 +48,20 @@
       "type": "function",
       "required": false,
       "note": "(id | null) => void. Makes each step a button; selecting the selected step again passes null."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "rail",
+        "list"
+      ],
+      "default": "rail",
+      "note": "rail: steps on a connecting line with the status word under each label. list (RunDetail calls=\"all\"): plain rows 8 inside and 4 apart, no line and no status line; the done time or the status word sits on the right, the counter reads \"2 of 4\", the selected row fills with a strong hairline, and below 25rem of trail width the tool name hides."
+    },
+    "header": {
+      "type": "boolean",
+      "default": true,
+      "note": "false hides the h3 title and the counter, for a trail under a heading of its own (CitedAnswer trail). The section is then named by aria-label={title}."
     }
   },
   "passthrough": {
@@ -58,10 +72,8 @@
   },
   "tokens": [
     "radius.controlMd",
-    "bg.surface",
     "bg.subtle",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
@@ -70,7 +82,6 @@
     "icon.warning",
     "icon.danger",
     "status.dangerText",
-    "radius.surfaceLg",
     "space.1",
     "space.2",
     "space.3",
@@ -78,12 +89,17 @@
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
-    "type.family.mono"
+    "type.family.mono",
+    "surface.card",
+    "border.faint",
+    "radius.surfaceMd",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title",
+      "with header={false} there is no h3: the section takes aria-label={title} instead, so it stays named",
       "steps are an ordered list",
       "the running or approval step has aria-current=step",
       "each step names its status for screen readers; icons are aria-hidden",
@@ -96,7 +112,8 @@
     "Do not invent a local AgentTrail, RunLog, or StepList",
     "Do not use Timeline or ProgressSteps for an agent run",
     "Do not use raw hex for status colors",
-    "Do not put actions in the trail; approvals go in ApprovalCard"
+    "Do not put actions in the trail; approvals go in ApprovalCard",
+    "AgentTrail has no loading or error prop: while its data loads or fails, render kit Skeleton, LoadError or Empty in its place"
   ],
   "snippet": "<AgentTrail title=\"Implement login rate limit\" icon=\"GitPullRequest\" steps={[{ id: \"1\", label: \"Read auth module\", status: \"done\", duration: \"4.1s\" }, { id: \"2\", label: \"Awaiting approval\", status: \"approval\", timer: \"18s\", sublabel: \"write_file src/middleware/auth.ts\" }, { id: \"3\", label: \"Run unit tests\", status: \"pending\" }]} />"
 }

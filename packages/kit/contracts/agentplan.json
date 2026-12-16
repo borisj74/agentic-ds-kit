@@ -6,7 +6,10 @@
   "useWhen": [
     "an agent proposes several steps and the person should accept or edit them first",
     "show which planned step runs now and which need approval",
-    "a compact plan summary in a chat"
+    "a compact plan summary in a chat",
+    "say how risky each planned step is (steps[].risk) and why the agent takes it (steps[].why)",
+    "let people change the step order by keyboard before they accept (reorderable)",
+    "a long plan inside a chat answer: fold it (maxVisibleSteps), keep Accept in reach (stickyFooter) and link to the step that needs approval (approvalLinks)"
   ],
   "doNotUseWhen": [
     "what already happened in a run — AgentTrail",
@@ -23,7 +26,9 @@
     "input",
     "skeleton",
     "spinner",
-    "textarea"
+    "textarea",
+    "toolcallcard",
+    "tracewaterfall"
   ],
   "props": {
     "title": {
@@ -33,7 +38,7 @@
     "steps": {
       "type": "array",
       "required": true,
-      "note": "{ id, label, tool?, target?, note?, needsApproval?, error? }[]"
+      "note": "{ id, label, tool?, target?, note?, needsApproval?, risk?, why?, error?, calls?: ToolCall[] }[]. calls render under the step as one ToolCallCard group row, open on the current or failed step. risk (\"low\" | \"medium\" | \"high\") adds a Badge that names it in words: Low risk (neutral), Medium risk (warning), High risk (danger); nothing when unset; with lanes only High risk shows; without lanes, a step that shows the Approval Badge (needsApproval, not done) names its risk in words on the tool line instead, like \"email.send · ap@acme.example · Medium risk\". why is one short muted line under the tool line saying why the agent takes the step; nothing when unset."
     },
     "status": {
       "type": "enum",
@@ -56,12 +61,37 @@
     "summary": {
       "type": "string",
       "required": false,
-      "note": "Default derived: \"5 steps · 2 need approval\", \"5 steps · 2 done · 1 waiting\"."
+      "note": "Default derived: \"5 steps · 1 needs approval\", \"5 steps · 2 need approval\", \"5 steps · 2 done · 1 waiting\"."
     },
     "footerNote": {
       "type": "string",
       "required": false,
       "note": "Mono note in the footer, e.g. \"accepted 14:02\" or \"3 of 5 · 1m 48s\"."
+    },
+    "trace": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Header slot under the summary for a compact TraceWaterfall: time and cost so far."
+    },
+    "headerEnd": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in slot at the header's end, beside the title and summary, e.g. a compact AutonomyDial. Below 40rem of card width it moves under the title."
+    },
+    "band": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in full-width band between the header and the steps, on bg.subtle between two rules, e.g. a ChangeSummary strip."
+    },
+    "lanes": {
+      "type": "Record<string, \"alone\" | \"waits\">",
+      "required": false,
+      "note": "Opt-in lane per step, keyed by step id: \"alone\" shows Runs alone, \"waits\" a warning \"Waits for you\" Badge, before Edit and Remove (under the why line below 40rem). While lanes show, the Approval badge hides, and so do Low and Medium risk Badges; High risk keeps its Badge."
+    },
+    "footer": {
+      "type": "ReactNode",
+      "required": false,
+      "note": "Opt-in footer content after Add step and a divider, under a rule, e.g. a decision with its buttons. Replaces onAccept / onDeny's buttons; shown in every status but drafting. Below 40rem Add step sits under the steps and the content takes the full width."
     },
     "waitingLabel": {
       "type": "string",
@@ -72,6 +102,11 @@
       "default": true,
       "note": "Draft only, and only with onChange: per-step Edit / Remove and Add step."
     },
+    "reorderable": {
+      "type": "boolean",
+      "default": false,
+      "note": "Draft only, with editable and onChange, and two or more steps: Move up / Move down icon Buttons on each row (first row's up and last row's down are disabled). A move calls onChange with the new order, keeps focus on the arrow and announces the new position in the live region."
+    },
     "onChange": {
       "type": "function",
       "required": false,
@@ -81,6 +116,35 @@
       "type": "function",
       "required": false,
       "note": "Draft footer: Accept plan, the view's one solid primary. ⌘/Ctrl+Enter inside the card."
+    },
+    "acceptLabel": {
+      "type": "string",
+      "default": "Accept plan",
+      "note": "Draft: the solid primary's label, like Approve plan."
+    },
+    "onDeny": {
+      "type": "function",
+      "required": false,
+      "note": "Draft: an outline neutral Button before the primary (denyLabel). Shown only when set."
+    },
+    "denyLabel": {
+      "type": "string",
+      "default": "Deny"
+    },
+    "maxVisibleSteps": {
+      "type": "number",
+      "required": false,
+      "note": "Fold a long plan: the first maxVisibleSteps steps, then a ghost \"Show all N steps\" row that shows the rest and focuses the first of them. Folds only when two or more steps would hide; the current or failed step always shows; off while a step form is open. Default every step."
+    },
+    "stickyFooter": {
+      "type": "boolean",
+      "default": false,
+      "note": "The footer sticks to the bottom of the nearest scroll area while the card is in view, on the card surface, so Accept plan stays reachable on a tall plan. A host whose scroll area has bottom padding sets --plan-sticky-offset to minus that padding."
+    },
+    "approvalLinks": {
+      "type": "boolean",
+      "default": false,
+      "note": "Draft, with steps that need approval and no summary prop: the count in the summary (\"1 needs approval\") is a link to the first such step; it opens the fold if needed, scrolls the step into view and focuses it. With no footerNote and not editable, the footer says \"1 step needs your approval\"."
     },
     "onRun": {
       "type": "function",
@@ -100,7 +164,7 @@
     "onStop": {
       "type": "function",
       "required": false,
-      "note": "Running footer."
+      "note": "Running footer: outline danger sm Button."
     },
     "onRetryStep": {
       "type": "function",
@@ -136,7 +200,6 @@
   },
   "tokens": [
     "primary.fg",
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -150,7 +213,6 @@
     "status.dangerSubtle",
     "status.dangerText",
     "status.warningText",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "radius.pill",
     "space.1",
@@ -163,19 +225,31 @@
     "type.weight.heading",
     "type.weight.label",
     "type.family.mono",
-    "motion.fast"
+    "motion.fast",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "border.divider"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title",
       "steps are an ordered list; the current or failed step has aria-current=step",
+      "during a run each step shows its status as a visible word: Queued, Running, Needs you, Done, Failed",
+      "step changes and failures are announced in one polite live region",
       "Edit and Remove are icon-only kit Buttons named with the step",
+      "with reorderable, Move up / Move down are icon-only kit Buttons named with the step and its position; focus stays on the arrow after a move and the new position is announced politely",
+      "risk is a Badge with the word (Low risk, Medium risk, High risk), never a color on its own",
       "the step form is a form named \"Edit step N\"; Escape cancels, Enter saves",
       "⌘/Ctrl+Enter accepts a draft or runs an accepted plan while focus is in the card",
       "the collapse chevron is a button with aria-expanded",
       "aria-busy while drafting",
-      "row and marker motion is opacity and transform only, off under prefers-reduced-motion"
+      "Motion follows plan state, never a timeline: rows rise in on mount (40ms apart); the marker crossfades through kit BlurCrossfade on the tick timing when a step turns current, done or failed; the running step's marker breathes (a soft halo every 2s), not while it waits for approval; a step that fails gets one danger wash; a step that turns done or failed live draws its check or cross in once (a first load stays still). Transform, opacity, filter and that stroke draw only. Under prefers-reduced-motion nothing moves and the running step shows a still ring",
+      "While running, the current step shows a live time (whole seconds, aria-hidden while it ticks) that freezes on the row when the step stops; Retry restarts it. Times are kept in the component, not in steps, so they start empty on mount",
+      "With maxVisibleSteps, Show all N steps is a Button; it shows the rest and moves focus to the first step it showed",
+      "With approvalLinks, the approval count is a real link (href to the step's id) that focuses the step; each step is focusable by script (tabindex=-1)",
+      "With lanes, each step's lane is a word (Runs alone, or a Waits for you Badge with its word), never an icon on its own; it follows the step text in reading order"
     ]
   },
   "doNot": [
@@ -183,7 +257,12 @@
     "Accept plan is the one solid primary; Run is outline",
     "Do not show Edit / Remove once the plan is accepted",
     "Do not use raw hex; approval uses caution tokens",
-    "Do not use AgentPlan for what already happened (AgentTrail)"
+    "Do not use AgentPlan for what already happened (AgentTrail)",
+    "Do not show risk by color alone or with a custom badge; set steps[].risk and the Badge names it",
+    "Do not make reordering drag-only; reorderable gives Move up / Move down buttons",
+    "Do not put the why into note; note is the instruction the agent follows and shows only in the step form",
+    "Do not clip a long plan with a fixed height or an inner scroll; pass maxVisibleSteps and stickyFooter",
+    "Do not show the Approval badge beside a lane; lanes already say which steps wait"
   ],
   "snippet": "<AgentPlan title=\"Fix invoice rounding\" status=\"draft\" steps={steps} onChange={setSteps} onAccept={accept} />"
 }

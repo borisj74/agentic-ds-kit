@@ -1,4 +1,6 @@
 .header {
+  /* Narrow-screen rules below respond to the header's own width, not the viewport. */
+  container: pageheader / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -22,35 +24,52 @@
      space and the actions get under a layout pixel of it. */
   flex: 1000000 1 0%;
   min-width: 0;
+  /* Lines are spaced with gap, so a header without an eyebrow or subtitle leaves no empty space. */
+  display: grid;
+  gap: var(--space-1);
 }
 
+/* Sentence case, never uppercase. */
 .eyebrow {
-  margin: 0 0 var(--space-2);
-  font-family: var(--type-family-overline);
-  font-size: var(--type-size-overline-xs);
-  font-weight: var(--type-weight-overline);
-  letter-spacing: var(--type-tracking-overline);
-  text-transform: uppercase;
-  color: var(--text-fg-muted);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-xs);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
 }
 
+/* The page is the largest of three title sizes: page 24, section 18, card 16. */
 .title {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--type-size-heading-5);
   font-weight: var(--type-weight-title);
-  letter-spacing: var(--type-tracking-title);
+  letter-spacing: var(--type-tracking-heading-5);
   line-height: var(--type-line-heading-5);
   color: var(--text-primary);
 }
 
+/* One line under the title, 14/20 secondary. */
 .subtitle {
   margin: 0;
   max-width: 36rem;
   font-family: var(--font-sans);
-  font-size: var(--type-size-body);
-  line-height: var(--type-line-body);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
   color: var(--text-secondary);
+}
+
+/* A node subtitle can lead with a lucide icon: muted, 16px, centred on the first line box, and
+   inline so <strong> or a Link in the same line keeps flowing as text. */
+.subtitle > svg {
+  display: inline-block;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  margin-block-start: calc((var(--type-line-body-sm) - var(--icon-size-sm)) / 2);
+  margin-inline-end: var(--space-1);
+  vertical-align: top;
+  color: var(--icon-muted);
 }
 
 .actions {
@@ -58,6 +77,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* PageHeader's own box around each kit IconButton in actions. It adds no box of its own on wide
+   screens; the narrow layout uses it to keep icon-only buttons in the title row. */
+.iconAction {
+  display: contents;
+}
+
+/* Beside the title, the actions centre on the title line, not on the whole title block, so a
+   subtitle doesn't push them down. The box is one title line tall and taller controls overflow
+   it evenly. With an eyebrow, the title line starts one eyebrow line (plus the gap) lower. */
+.row:has(> .content > .subtitle) {
+  align-items: flex-start;
+}
+
+.row:has(> .content > .subtitle) > .actions {
+  height: var(--type-line-heading-5);
+}
+
+.row:has(> .content > .eyebrow + .title + .subtitle) > .actions {
+  margin-block-start: calc(var(--type-line-ui-xs) + var(--space-1));
 }
 
 /* A kit Input (e.g. search) in actions: its root is width 100%, which would push
@@ -73,4 +113,198 @@
    what the Buttons leave. */
 .actions:has(> :has(> input)) {
   flex-grow: 1;
+}
+
+/* Page tabs join the header: 16px under the title row, inside the same header region,
+   so a sticky header keeps them in view. */
+.tabs {
+  margin-top: var(--space-1);
+  min-width: 0;
+}
+
+/* Cover: a decorative image or backdrop above the title row. Cover height is three --space-16
+   (two below 40rem); there is no cover-height token. */
+.cover {
+  height: calc(var(--space-16) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-media-lg);
+  background: var(--surface-muted);
+}
+
+.cover > *,
+.cover > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cover > img,
+.cover > picture > img {
+  object-fit: cover;
+}
+
+/* Avatar beside the title: kit Avatar xl, centred on the title block. */
+.avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  border-radius: var(--radius-pill);
+}
+
+.avatarSquare {
+  border-radius: var(--radius-media-md);
+}
+
+/* Under a cover the avatar rises so its top half overlaps the cover's bottom edge (half of
+   Avatar xl is --space-6, plus the header gap), with a page-coloured ring to lift it off the image.
+   It sits --space-6 in from the cover's start edge so the overlap doesn't cut the corner. */
+.withCover .avatar {
+  align-self: flex-start;
+  margin-block-start: calc(-1 * (var(--space-6) + var(--space-3)));
+  margin-inline-start: var(--space-6);
+  box-shadow: 0 0 0 var(--border-width-medium) var(--surface-page);
+}
+
+.backLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.backIcon {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+.trailBack,
+.overflowMenu {
+  display: none;
+}
+
+/* Narrow: 40rem is --grid-breakpoint-sm (container queries can't read custom properties).
+   The trail shrinks to one back step, and secondary actions fold into one ⋯ menu so the
+   labelled primary stays in view. */
+@container pageheader (max-width: 40rem) {
+  /* The header stacks: actions move under the title. */
+  .content {
+    flex-basis: 100%;
+  }
+
+  /* Stacked, the actions wrap freely again. */
+  .row:not(.iconsUp):has(> .content > .subtitle) > .actions {
+    height: auto;
+    margin-block-start: 0;
+  }
+
+  /* A single button (New invoice, labelled or icon-only) stays beside the title, as in a list
+     column or a phone list header. Two or more, a link or a field, still move under it. */
+  .row:has(> .actions > button:only-child) > .content {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Icon-only buttons (a Menu IconButton) and the ⋯ menu stay in the title row, on the right of
+     the title, and line up with its first line; a long title wraps beside them. The subtitle and
+     eyebrow keep the full width. Labelled Buttons, fields and links move to a line under the
+     title block, in the order they came. The actions box (and, without an avatar, the title
+     block) opens up with display: contents so each part takes its own place in the row; the DOM
+     and focus order don't change. */
+  .iconsUp {
+    align-items: flex-start;
+    justify-content: flex-start;
+    row-gap: 0;
+    column-gap: var(--space-3);
+  }
+
+  .iconsUp > .actions,
+  .iconsUp:not(:has(> .avatar)) > .content {
+    display: contents;
+  }
+
+  .iconsUp:not(:has(> .avatar)) > .content > .eyebrow {
+    order: -1;
+    flex-basis: 100%;
+    margin-block-end: var(--space-1);
+  }
+
+  .iconsUp:not(:has(> .avatar)) > .content > .title,
+  .iconsUp > .content {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-inline-end: var(--space-1);
+  }
+
+  .iconsUp:not(:has(> .avatar)) > .content > .subtitle {
+    order: 1;
+    flex-basis: 100%;
+    margin-block-start: var(--space-1);
+  }
+
+  /* One title line tall, the control centred in it, like .actions beside a subtitle above. */
+  .iconsUp > .actions > .iconAction,
+  .iconsUp > .actions > .overflowMenu {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: var(--type-line-heading-5);
+  }
+
+  /* With an avatar the title block stays whole, so an eyebrow pushes the title line down. */
+  .iconsUp:has(> .avatar):has(> .content > .eyebrow) > .actions > .iconAction,
+  .iconsUp:has(> .avatar):has(> .content > .eyebrow) > .actions > .overflowMenu {
+    margin-block-start: calc(var(--type-line-ui-xs) + var(--space-1));
+  }
+
+  /* The line break before the labelled actions, then those actions on their own line(s). */
+  .iconsUp::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .iconsUp > .actions > :not(.iconAction, .overflowMenu, .overflowInline) {
+    order: 2;
+    margin-block-start: var(--space-4);
+  }
+
+  /* With an avatar, it keeps the start of the title line. Under a cover the avatar has its own
+     line on the cover edge, so the title row starts on the next line. */
+  .iconsUp > .avatar {
+    order: -2;
+    margin-inline-end: var(--space-1);
+  }
+
+  .withCover > .iconsUp::before {
+    content: "";
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .withCover > .iconsUp:has(> .avatar) > .content {
+    margin-block-start: var(--space-4);
+  }
+
+  .cover {
+    height: calc(var(--space-16) * 2);
+  }
+
+  /* With an avatar, the title keeps the rest of the avatar's line; actions still go under it.
+     Under a cover the avatar sits on its own line over the cover's edge and the title goes below. */
+  .header:not(.withCover) > .row:not(.iconsUp):has(> .avatar) > .content {
+    flex-basis: calc(100% - var(--space-12) - var(--space-4));
+  }
+
+  .trail:has(> .trailBack) > .trailFull {
+    display: none;
+  }
+
+  .trailBack,
+  .overflowMenu {
+    display: block;
+  }
+
+  .actions > .overflowInline {
+    display: none;
+  }
 }

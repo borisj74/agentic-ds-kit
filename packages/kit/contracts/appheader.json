@@ -9,9 +9,9 @@
   ],
   "doNotUseWhen": [
     "Page title, subtitle, Breadcrumb, or in-page actions — use PageHeader",
-    "Vertical sidebar catalog — use AppNav",
+    "Vertical sidebar catalog — use DocsNav",
     "Closeable product side nav — use SideNav",
-    "Horizontal site destinations and dropdowns — use NavigationMenu",
+    "Horizontal site destinations with no brand or actions — use NavigationMenu on its own (inside AppHeader it goes in AppHeader.Brand, after the title (or after the logo when there is no title))",
     "Command palette overlay — use Command; AppHeader search is a kit Input"
   ],
   "contains": [
@@ -124,7 +124,8 @@
     "note": "Compose parts for a header you arrange yourself. <AppHeader …/> is the preset built from them; output identical. Also exported as AppHeaderRoot, AppHeaderBrand, AppHeaderMark, AppHeaderTitle, AppHeaderSearch, AppHeaderCenter, AppHeaderSpacer, AppHeaderActions.",
     "nesting": [
       "AppHeader.Root holds, in order: one AppHeader.Brand (start), at most one of AppHeader.Search / AppHeader.Center / AppHeader.Spacer (center), one AppHeader.Actions (end)",
-      "AppHeader.Brand children follow the brand cell: AppHeader.Title, then optional kit components (Badge, Select, DropdownMenu)",
+      "AppHeader.Brand children follow the brand cell: AppHeader.Title, then optional kit components (Badge, Select, DropdownMenu, NavigationMenu)",
+      "In a header with no SideNav, a narrow-screen menu trigger (kit Button, ghost neutral, iconStart Menu, ariaLabel from the consumer) may sit last in AppHeader.Actions; with a SideNav it stays in AppHeader.Brand (app-shell's AppShellMenuButton)",
       "AppHeader.Mark goes in a logo slot (Brand logo, or the children of a narrow-screen menu trigger such as app-shell's AppShellMenuButton); Brand renders it itself from mark",
       "Without a center part the bar uses two columns (start, end), as with search={false}"
     ],
@@ -142,7 +143,7 @@
           "className": "root",
           "rest": "header"
         },
-        "note": "Owns the landmark, the container query (stack below 38rem) and the bar grid. data-search=\"false\" forces two columns; otherwise CSS :has() picks two columns when there is no center part."
+        "note": "Owns the landmark, the container query (a size container named appheader; it stacks below 38rem, and composed content may use @container appheader (max-width: 38rem)) and the bar grid. data-search=\"false\" forces two columns; otherwise CSS :has() picks two columns when there is no center part."
       },
       "AppHeader.Brand": {
         "element": "div",
@@ -223,7 +224,7 @@
         "element": "div",
         "props": {
           "ariaLabel": "Group label. Default Actions.",
-          "children": "kit Buttons (tertiary sm icon buttons), Avatar. At most one primary."
+          "children": "kit Buttons (icon buttons, or text Buttons such as outline neutral Log in and one solid primary Sign up), Avatar. At most one primary."
         },
         "passthrough": {
           "root": "div",
@@ -238,14 +239,17 @@
     "copyIn": "npx agentic-ds-kit add app-header copies ShellHeader (the preset built from these compose parts) into components/chrome/app-header/."
   },
   "cssVars": {
-    "--appheader-height": "Minimum bar height (calc(space-10 + space-2 + space-2))",
+    "--appheader-height": "Brand-row height: the whole bar when wide (calc(space-16 + space-2)); below 38rem the brand row is space-16 and a stacked search or center part adds its own row under it",
     "--appheader-padding-inline": "Bar end padding and the stacked-search inset; the start stays 0 so the brand lines up with the SideNav rail (space-5 wide, space-4 in narrow containers)",
     "--appheader-gap": "Gap between the start, center and end columns (space-4)",
     "--appheader-background": "Bar background (surface-card)",
     "--appheader-border-color": "Bottom border colour, or the full border with radius md (border-faint)",
     "--appheader-brand-width": "Column the default mark centers in (default: --sidenav-width-collapsed, then layout-sidebar-compact). Set --sidenav-width-collapsed on :root and the brand column follows; set this only to break the match",
+    "--appheader-title-size": "Product title size (type-size-heading). Set a smaller type size token, e.g. type-size-ui-lg, for a quieter brand; the app-shell example does",
     "--appheader-search-max-width": "Max width of the center column (layout-rail); the column also stays within 40% of the bar",
-    "--appheader-search-min-width": "Min width of the center column before the bar stacks (12rem, capped at the column)"
+    "--appheader-search-min-width": "Min width of the center column before the bar stacks (12rem, capped at the column)",
+    "--appheader-max-width": "Max width of the bar's content, centered; background and border stay full-bleed (default none). The site header sets grid-width-lg (1280)",
+    "--appheader-padding-inline-start": "Start padding before the brand (default 0, so the mark stays on the SideNav rail axis); capped at space-4 below 38rem. The site header sets space-8"
   },
   "tokens": [
     "surface.card",
@@ -264,6 +268,7 @@
     "space.5",
     "space.8",
     "space.10",
+    "space.16",
     "layout.rail",
     "layout.sidebarCompact",
     "type.size.heading",
@@ -291,7 +296,7 @@
     "Do not use PageHeader for product chrome",
     "Do not leave a gap between AppHeader and SideNav — compose layout-shell over layout-app, both radius none",
     "Do not pad the mark independently of layout-sidebar-compact — it must stay centered on SideNav icons",
-    "Do not use AppNav, SideNav, or NavigationMenu as a top bar with search",
+    "Do not use DocsNav, SideNav, or NavigationMenu as a top bar on their own; for site nav in a top bar, put NavigationMenu inside AppHeader.Brand, after AppHeader.Title (or after the logo when there is no title)",
     "Do not bake a product logo SVG into the kit — use logo or mark",
     "Do not add a Copilot, assistant, or sparkle CTA",
     "Do not restyle kit Input internals",

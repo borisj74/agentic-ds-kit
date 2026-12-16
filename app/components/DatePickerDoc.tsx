@@ -2,41 +2,45 @@
 
 import { useState } from "react";
 import { DatePicker } from "agentic-ds-kit";
-import type { DatePickerRange, DatePickerSize } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: DatePickerSize[] = ["sm", "md"];
 const MASTER_DEFAULT = "2026-08-29";
-const RANGE_DEFAULT: DatePickerRange = { start: "2026-08-10", end: "2026-08-18" };
+/** Weekends off, for the unavailable-days example. */
+function isWeekend(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  const weekday = new Date(year, month - 1, day).getDay();
+  return weekday === 0 || weekday === 6;
+}
 const OVERLAY_CANVAS = { minHeight: "28rem", overflow: "visible" } as const;
 
-function masterCode(size: DatePickerSize, disabled: boolean, value: string) {
-  const lines = ["<DatePicker", '  id="start-date"', `  size="${size}"`, `  value="${value}"`];
-  if (disabled) lines.push("  disabled");
-  lines.push("  onValueChange={(date) => setDate(date)}");
-  lines.push("/>");
-  return lines.join("\n");
+function masterCode(value: string) {
+  return [
+    "<DatePicker",
+    '  id="start-date"',
+    '  size="md"',
+    `  value="${value}"`,
+    "  onValueChange={(date) => setDate(date)}",
+    "/>",
+  ].join("\n");
 }
 
 export function DatePickerDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<DatePickerSize>("md");
-  const [disabled, setDisabled] = useState(false);
   const [value, setValue] = useState(MASTER_DEFAULT);
   const [fieldValue, setFieldValue] = useState(MASTER_DEFAULT);
-  const [range, setRange] = useState<DatePickerRange>(RANGE_DEFAULT);
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>DatePicker</h2>
         <p className={styles.lede}>
-          Form field that opens a month grid. One date by default. mode range picks a start and an
-          end. Wrap with Field. Not a native date input. Not the event Calendar.
+          Form field that opens a month grid to pick one date. Sizes sm, md and lg match Input. Wrap
+          with Field. For a range use DateRangePicker. Not a native date input. Not the event
+          Calendar.
         </p>
       </header>
 
@@ -46,8 +50,9 @@ export function DatePickerDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Trigger shows the chosen day. Click to open the overlay month grid. Escape or a click
-            outside closes it.
+            Trigger shows the chosen day in Geist Mono. The overlay has the shared header (icon, the
+            picked day, Choose date, Close) above the month grid. Today has a bar under the number.
+            Escape, Close or a click outside closes it.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -55,56 +60,27 @@ export function DatePickerDoc() {
         {tab === "preview" ? (
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
-              <div className={styles.canvas}>
+              <div className={`${styles.canvas} ${styles.canvasMenu}`}>
                 <div className={styles.previewRow}>
                   <DatePicker
                     id="datepicker-master"
-                    size={size}
+                    size="md"
                     value={value}
-                    disabled={disabled}
                     onValueChange={setValue}
                   />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <label className={styles.radio}>
-                    <input
-                      type="checkbox"
-                      checked={disabled}
-                      onChange={(event) => setDisabled(event.target.checked)}
-                    />
-                    Disabled
-                  </label>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
                   Use DatePicker in a form. Use Calendar for a schedule of events. Value is
-                  YYYY-MM-DD. Do not invent Popover or a native date input. Named presets are
-                  DateRangePicker.
+                  YYYY-MM-DD. Do not invent Popover or a native date input. A start and end date
+                  is DateRangePicker; mode=&quot;range&quot; is deprecated.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, disabled, value)} />
+              <CodeBlock code={masterCode(value)} />
             </DocNotes>
           </div>
         ) : (
@@ -124,33 +100,23 @@ export function DatePickerDoc() {
             </section>
 
             <section className={styles.example}>
-              <h2 className={styles.exampleTitle}>Range</h2>
+              <h2 className={styles.exampleTitle}>Week start and unavailable days</h2>
               <div className={styles.exampleCanvas} style={OVERLAY_CANVAS}>
                 <div className={styles.previewRow}>
-                  <Field label="Report period" htmlFor="datepicker-range" hint="First click start, second click end">
-                    <DatePicker
-                      id="datepicker-range"
-                      mode="range"
-                      value={range}
-                      onValueChange={setRange}
-                    />
+                  <Field label="Delivery date" htmlFor="datepicker-weekdays" hint="Weekdays only">
+                    <DatePicker id="datepicker-weekdays" defaultValue="2026-08-26" weekStart={1} isDateDisabled={isWeekend} />
                   </Field>
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  mode=&quot;range&quot; on one DatePicker. Not two fields. Named presets such as This
-                  month are DateRangePicker. Value is
-                  {" { start, end }"} as YYYY-MM-DD.
+                  weekStart=&#123;1&#125; starts the week on Monday. isDateDisabled turns single days off.
+                  They are struck through and read as unavailable, not only faded.
                 </p>
               </div>
               <CodeBlock
-                code={[
-                  '<Field label="Report period" htmlFor="period">',
-                  '  <DatePicker id="period" mode="range" value={range} onValueChange={setRange} />',
-                  "</Field>",
-                ].join("\n")}
+                code={'<DatePicker id="delivery" weekStart={1} isDateDisabled={(iso) => isWeekend(iso)} />'}
               />
             </section>
 
@@ -169,8 +135,8 @@ export function DatePickerDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  minDate and maxDate bound the overlay month grid. Days outside the window cannot
-                  be picked.
+                  minDate and maxDate bound the overlay month grid. Days outside the window are
+                  struck through and cannot be picked.
                 </p>
               </div>
               <CodeBlock
@@ -216,6 +182,37 @@ export function DatePickerDoc() {
                 <p className={styles.usageBody}>Disabled blocks the trigger and the overlay.</p>
               </div>
               <CodeBlock code={'<DatePicker id="start-date" defaultValue="2026-08-29" disabled />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <Field label="Start date, small" htmlFor="datepicker-size-sm">
+                    <DatePicker id="datepicker-size-sm" size="sm" defaultValue="2026-08-29" />
+                  </Field>
+                  <Field label="Start date, medium" htmlFor="datepicker-size-md">
+                    <DatePicker id="datepicker-size-md" size="md" defaultValue="2026-08-29" />
+                  </Field>
+                  <Field label="Start date, large" htmlFor="datepicker-size-lg">
+                    <DatePicker id="datepicker-size-lg" size="lg" defaultValue="2026-08-29" />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Use sm in filter rows and dense tables; its month grid is compact too. Use md in most forms
+                  and lg next to large Inputs and Buttons.
+                </p>
+              </div>
+              <CodeBlock
+                code={[
+                  '<DatePicker id="start-date-sm" size="sm" defaultValue="2026-08-29" />',
+                  '<DatePicker id="start-date-md" size="md" defaultValue="2026-08-29" />',
+                  '<DatePicker id="start-date-lg" size="lg" defaultValue="2026-08-29" />',
+                ].join("\n")}
+              />
             </section>
 
             <section className={styles.example}>

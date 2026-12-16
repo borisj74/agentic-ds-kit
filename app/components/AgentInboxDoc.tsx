@@ -5,6 +5,7 @@ import { AgentInbox } from "agentic-ds-kit";
 import type { AgentInboxFilter, AgentInboxItem } from "agentic-ds-kit";
 import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const ITEMS: AgentInboxItem[] = [
   {
@@ -74,10 +75,10 @@ export function AgentInboxDoc() {
       id="agentinbox"
       name="AgentInbox"
       lede="What agents need from you. Not Toast. Not Chat."
-      summary="Filter by type, select a row to open its detail, mark everything read."
+      summary="One request at a time: the item in front shows in full with a pager, the rest wait under Up next. Filter by type, mark everything read."
       preview={
         <AgentInbox
-          className={agentDoc.full}
+          className={styles.frameFull}
           items={items}
           selectedId={selected}
           onSelect={select}
@@ -106,22 +107,28 @@ export function AgentInboxDoc() {
 />`}
       variants={[
         {
-          title: "Unread and read, every type — approval selected",
-          about: "Unread rows show the agent name in bold and say unread in text. An approval opens a kit ApprovalCard.",
-          code: `<AgentInbox items={items} selectedId="migrate" onSelect={select} onFilterChange={setFilter} onMarkAllRead={markAll} onApprove={approve} onDeny={deny} />`,
-          render: <AgentInbox className={agentDoc.full} items={ITEMS} selectedId="migrate" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onApprove={noop} onDeny={noop} />,
+          title: "Nothing selected — the first item is in front",
+          about: "With no selectedId the first item shows. The pager steps through the filtered items and calls onSelect; Up next leaves out the item in front.",
+          code: `<AgentInbox items={items} onSelect={select} onFilterChange={setFilter} onMarkAllRead={markAll} onApprove={approve} onDeny={deny} />`,
+          render: <AgentInbox className={styles.frameFull} items={ITEMS} onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onApprove={noop} onDeny={noop} />,
         },
         {
-          title: "Recap selected — read",
+          title: "Unread and read, every type — approval in front",
+          about: "Unread rows show the agent name in bold and say unread in text. An approval opens a kit ApprovalCard.",
+          code: `<AgentInbox items={items} selectedId="migrate" onSelect={select} onFilterChange={setFilter} onMarkAllRead={markAll} onApprove={approve} onDeny={deny} />`,
+          render: <AgentInbox className={styles.frameFull} items={ITEMS} selectedId="migrate" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onApprove={noop} onDeny={noop} />,
+        },
+        {
+          title: "Recap in front — read",
           about: "A recap lists what got done with View diff and Open trail.",
           code: `<AgentInbox … selectedId="billing" onViewDiff={viewDiff} onOpenTrail={openTrail} />`,
-          render: <AgentInbox className={agentDoc.full} items={ITEMS} selectedId="billing" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onViewDiff={noop} onOpenTrail={noop} />,
+          render: <AgentInbox className={styles.frameFull} items={ITEMS} selectedId="billing" onSelect={noop} onFilterChange={noop} onMarkAllRead={noop} onViewDiff={noop} onOpenTrail={noop} />,
         },
         {
           title: "Filtered to none — Questions, all answered",
           about: "A filter with nothing in it says so and points back to everything.",
           code: `<AgentInbox items={answered} filter="question" onFilterChange={setFilter} />`,
-          render: <AgentInbox className={agentDoc.full} items={ITEMS.filter((item) => item.type !== "question")} filter="question" onSelect={noop} onFilterChange={noop} />,
+          render: <AgentInbox className={styles.frameFull} items={ITEMS.filter((item) => item.type !== "question")} filter="question" onSelect={noop} onFilterChange={noop} />,
         },
         {
           title: "Empty, loading and error",
@@ -131,9 +138,9 @@ export function AgentInboxDoc() {
 <AgentInbox items={[]} error="Couldn't load the inbox. Network timed out." onRetry={reload} />`,
           render: (
             <div className={agentDoc.stack}>
-              <AgentInbox className={agentDoc.full} items={[]} />
-              <AgentInbox className={agentDoc.full} items={[]} loading />
-              <AgentInbox className={agentDoc.full} items={[]} error="Couldn't load the inbox. Network timed out." onRetry={noop} />
+              <AgentInbox className={styles.frameFull} items={[]} />
+              <AgentInbox className={styles.frameFull} items={[]} loading />
+              <AgentInbox className={styles.frameFull} items={[]} error="Couldn't load the inbox. Network timed out." onRetry={noop} />
             </div>
           ),
         },

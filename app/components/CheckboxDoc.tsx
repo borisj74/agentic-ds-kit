@@ -3,52 +3,47 @@
 import { useState } from "react";
 import { Checkbox } from "agentic-ds-kit";
 import type { CheckboxSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
 const SIZES: CheckboxSize[] = ["sm", "md", "lg"];
-const LABEL_MODES = ["labeled", "unlabeled"] as const;
 
-type LabelMode = (typeof LABEL_MODES)[number];
+/** Starts mixed, as documented; a click settles it to checked or not, as a real Select all would. */
+function IndeterminateDemo() {
+  const [mixed, setMixed] = useState(true);
+  const [checked, setChecked] = useState(true);
+  return (
+    <Checkbox
+      id="indeterminate-demo"
+      label="Select all"
+      indeterminate={mixed}
+      checked={checked}
+      onChange={(next) => {
+        setMixed(false);
+        setChecked(next);
+      }}
+    />
+  );
+}
 
 const MASTER_LABEL = "Send me product updates";
 const MASTER_ARIA = "Select row";
 
-function masterCode(
-  size: CheckboxSize,
-  checked: boolean,
-  indeterminate: boolean,
-  error: boolean,
-  disabled: boolean,
-  labeled: boolean,
-) {
-  const lines = ["<Checkbox", '  id="updates"', `  size="${size}"`];
-  if (labeled) {
-    lines.push(`  label="${MASTER_LABEL}"`);
-  } else {
-    lines.push(`  ariaLabel="${MASTER_ARIA}"`);
-  }
-  lines.push(`  checked={${checked}}`);
-  if (indeterminate) lines.push("  indeterminate");
-  if (error) lines.push("  error");
-  if (disabled) lines.push("  disabled");
-  lines.push("  onChange={() => {}}");
-  lines.push("/>");
-  return lines.join("\n");
+function masterCode(checked: boolean) {
+  return `<Checkbox
+  id="updates"
+  size="md"
+  label="${MASTER_LABEL}"
+  checked={${checked}}
+  onChange={() => {}}
+/>`;
 }
 
 export function CheckboxDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<CheckboxSize>("md");
-  const [labelMode, setLabelMode] = useState<LabelMode>("labeled");
   const [checked, setChecked] = useState(false);
-  const [indeterminate, setIndeterminate] = useState(false);
-  const [error, setError] = useState(false);
-  const [disabled, setDisabled] = useState(false);
-  const labeled = labelMode === "labeled";
 
   return (
     <div>
@@ -65,7 +60,7 @@ export function CheckboxDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle size, label, and states to preview every Checkbox combination.
+            A medium labeled Checkbox. Click it to check it. Variants shows sizes, unlabeled and every state.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -77,59 +72,13 @@ export function CheckboxDoc() {
                 <div className={styles.previewRow}>
                   <Checkbox
                     id="master-checkbox"
-                    size={size}
+                    size="md"
                     checked={checked}
                     onChange={setChecked}
-                    indeterminate={indeterminate}
-                    error={error}
-                    disabled={disabled}
-                    label={labeled ? MASTER_LABEL : undefined}
-                    ariaLabel={labeled ? undefined : MASTER_ARIA}
+                    label={MASTER_LABEL}
                   />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Label</span>
-                  <div className={styles.radioList} role="radiogroup" aria-label="Label">
-                    {LABEL_MODES.map((option) => (
-                      <label key={option} className={styles.radio}>
-                        <input
-                          type="radio"
-                          name="checkbox-label"
-                          value={option}
-                          checked={labelMode === option}
-                          onChange={() => setLabelMode(option)}
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Checked" size="sm" checked={checked} onChange={setChecked} />
-                  <Switch label="Indeterminate" size="sm" checked={indeterminate} onChange={setIndeterminate} />
-                  <Switch label="Error" size="sm" checked={error} onChange={setError} />
-                  <Switch label="Disabled" size="sm" checked={disabled} onChange={setDisabled} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -139,7 +88,7 @@ export function CheckboxDoc() {
                   parent that reflects mixed children.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, checked, indeterminate, error, disabled, labeled)} />
+              <CodeBlock code={masterCode(checked)} />
             </DocNotes>
           </div>
         ) : (
@@ -237,7 +186,7 @@ export function CheckboxDoc() {
               <h2 className={styles.exampleTitle}>Indeterminate</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
-                  <Checkbox id="indeterminate-demo" label="Select all" indeterminate defaultChecked />
+                  <IndeterminateDemo />
                 </div>
               </div>
               <div>

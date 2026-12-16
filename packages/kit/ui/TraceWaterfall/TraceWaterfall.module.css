@@ -1,15 +1,21 @@
 .card {
-  --trace-label: calc(var(--space-16) * 2);
-  --trace-num: var(--space-12);
+  /* Paper lanes: 150 label (room for the kind dot), 56 per number. */
+  --trace-label: calc(var(--space-16) * 2 + var(--space-5) + var(--space-px));
+  --trace-num: calc(var(--space-12) + var(--space-2));
+  container: tracewaterfall / inline-size;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -29,6 +35,7 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -51,7 +58,7 @@
 }
 
 .stat + .stat {
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  border-inline-start: var(--border-width-thin) solid var(--border-faint);
 }
 
 .stat dt {
@@ -101,10 +108,29 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-px);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-px);
+}
+
+.group + .group {
+  margin-top: var(--space-2);
+}
+
+.groupHead {
+  margin: 0;
+  padding: var(--space-1) var(--space-2) 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
 }
 
 .row {
@@ -133,10 +159,13 @@ button.rowButton:hover {
   background-color: var(--bg-control-hover);
 }
 
+/* Shared kit focus ring; lifted so the next row doesn't cover it. */
 button.rowButton:focus-visible,
 .close:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: calc(var(--border-focus-width) * -1);
+  position: relative;
+  z-index: 1;
+  outline: none;
+  box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
 }
 
 .selected,
@@ -151,8 +180,28 @@ button.rowButton:focus-visible,
 .label {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: calc(var(--space-1) + var(--space-px));
   min-width: 0;
+}
+
+/* Row mark: the span's kind colour before its label. The legend keeps square marks. */
+.rowDot {
+  flex-shrink: 0;
+  width: calc(var(--space-1) + var(--space-px));
+  height: calc(var(--space-1) + var(--space-px));
+  border-radius: var(--radius-pill);
+}
+
+.failedIcon {
+  flex-shrink: 0;
+  color: var(--icon-danger);
+}
+
+.failedWord {
+  flex-shrink: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--status-danger-text);
 }
 
 .labelText {
@@ -167,14 +216,14 @@ button.rowButton:focus-visible,
 
 .dot {
   flex-shrink: 0;
-  width: var(--space-1);
-  height: var(--space-1);
-  border-radius: var(--radius-pill);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-0);
 }
 
 .track {
   position: relative;
-  height: var(--space-3);
+  height: calc(var(--space-3) + var(--space-px));
 }
 
 .bar,
@@ -182,15 +231,13 @@ button.rowButton:focus-visible,
   position: absolute;
   top: 0;
   height: 100%;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
 }
 
 .pending {
   box-sizing: border-box;
   border: var(--border-width-thin) dashed var(--primary);
   border-inline-start: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
 }
 
 .bar {
@@ -198,13 +245,14 @@ button.rowButton:focus-visible,
   animation: trace-grow var(--motion-duration-300) var(--motion-ease-out);
 }
 
-/* Span kinds on existing roles: model = primary, tool = success, wait and approval = caution. */
+/* Span kinds on existing roles: model = primary, tool = teal (chart-2), wait and approval = caution.
+   Success green is kept for status, so a tool bar never reads as "passed"; no violet. */
 .kind-model {
   background-color: var(--primary);
 }
 
 .kind-tool {
-  background-color: var(--status-success);
+  background-color: var(--chart-2);
 }
 
 .kind-wait,
@@ -213,7 +261,7 @@ button.rowButton:focus-visible,
 }
 
 .kind-other {
-  background-color: var(--line-strong);
+  background-color: var(--text-fg-subtle);
 }
 
 .kindFailed {
@@ -229,15 +277,29 @@ button.rowButton:focus-visible,
   text-align: end;
 }
 
+.cost {
+  font-weight: var(--type-weight-label);
+  color: var(--text-fg);
+}
+
+.none {
+  color: var(--text-fg-subtle);
+}
+
 .failNote {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
   color: var(--status-danger-text);
+}
+
+.failNote svg {
+  flex-shrink: 0;
+  color: var(--icon-danger);
 }
 
 /* Same grey surface as the stats above, no frame of its own. */
@@ -261,6 +323,7 @@ button.rowButton:focus-visible,
 .detailTitle {
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -333,22 +396,6 @@ button.rowButton:focus-visible,
   color: var(--text-fg-subtle);
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
 .loading {
   display: flex;
   flex-direction: column;
@@ -370,7 +417,7 @@ button.rowButton:focus-visible,
   min-width: 0;
   padding: var(--space-2) var(--space-3);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   font-family: var(--font-sans);
 }
@@ -382,7 +429,7 @@ button.rowButton:focus-visible,
   min-width: var(--space-16);
   height: var(--space-1);
   overflow: hidden;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control-sm);
 }
 
 .compactSeg {
@@ -395,6 +442,54 @@ button.rowButton:focus-visible,
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg);
+}
+
+/* Narrow card (under --grid-breakpoint-sm, 40rem): the label and the two numbers share the first line and the
+   bar gets the full width below them, so bars stay readable and nothing scrolls sideways. */
+@container tracewaterfall (max-width: 40rem) {
+  .axisRow,
+  .rowButton {
+    grid-template-columns: minmax(0, 1fr) var(--trace-num) var(--trace-num);
+  }
+
+  .axisRow > :not(.axis) {
+    display: none;
+  }
+
+  .axis {
+    grid-column: 1 / -1;
+  }
+
+  /* Edge ticks hang inside the axis instead of half outside it. */
+  .tick:first-child {
+    transform: none;
+  }
+
+  .tick[data-edge="end"] {
+    transform: translateX(-100%);
+  }
+
+  .rowButton {
+    row-gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  /* Loading rows stack the same way: label line, then the bar line. */
+  .skeletonRow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+
+  /* A 96px label lane keeps detail values on one line and aligned across rows. */
+  .detailRow {
+    grid-template-columns: calc(var(--space-16) + var(--space-8)) minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
 }
 
 @keyframes trace-grow {
@@ -420,4 +515,11 @@ button.rowButton:focus-visible,
   .detail {
     animation: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

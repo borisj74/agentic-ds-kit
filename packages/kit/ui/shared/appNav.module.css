@@ -1,0 +1,38 @@
+/* Shared app nav for the screens: a single SideNav closed to an icon rail (logo mark, Toggle, Quick actions with the ⌘K hint,
+   icon rows, account menu); the workspace switcher shows in the Drawer. */
+
+.logo {
+  display: block;
+  flex: none;
+  height: var(--space-5);
+  width: auto;
+  color: var(--icon-brand);
+}
+
+/* On the brand mark: smaller, in the mark's foreground colour. */
+.logoOnBrand {
+  height: var(--space-4);
+  color: currentColor;
+}
+
+/* Account menu at the foot: the trigger fills the row (the card in the Drawer, the avatar on the rail). */
+.account {
+  display: flex;
+  min-width: 0;
+}
+
+/* Workspace switcher in the top row: takes the room before the collapse Toggle. */
+.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.slot {
+  padding-block-start: var(--space-inset-sm);
+}
+
+.search {
+  width: 100%;
+  cursor: pointer;
+}

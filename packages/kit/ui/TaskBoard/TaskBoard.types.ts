@@ -1,4 +1,5 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
+import type { AvatarKind, AvatarTone } from "../Avatar/Avatar.types";
 
 export interface TaskBoardColumn {
   id: string;
@@ -12,10 +13,23 @@ export interface TaskBoardCard {
   title: string;
   /** Short labels, e.g. ["Billing"]. */
   tags?: string[];
-  assignee?: { name: string; initials?: string; avatarSrc?: string };
+  /** tone and kind go to the Avatar: e.g. tone "neutral" for people, kind "agent" for an AI agent. */
+  assignee?: { name: string; initials?: string; avatarSrc?: string; tone?: AvatarTone; kind?: AvatarKind };
   /** Display date, e.g. "14 Nov". */
   dueOn?: string;
+  /** A line under the title, e.g. an agent's status. With meta or body the card is an article whose title is the button. */
+  meta?: ReactNode;
+  /** An interactive slot under meta (buttons, an ApprovalCard callout). It sits above the card's click area. */
+  body?: ReactNode;
+  /** danger: a danger-line border, e.g. a failed run. Say it in words in meta too. */
+  tone?: TaskBoardCardTone;
 }
+
+/** Card edge tone. Leave it out for the default border. */
+export type TaskBoardCardTone = "danger";
+
+/** scroll (default): columns stay side by side and scroll inside the board. stack: below 40rem of board width the columns stack full width. */
+export type TaskBoardNarrow = "scroll" | "stack";
 
 /** Native section attributes the kit sets itself (or replaces with its own prop). */
 type TaskBoardOwnedKeys = "children" | "title" | "aria-labelledby";
@@ -39,6 +53,8 @@ export interface TaskBoardProps extends Omit<ComponentPropsWithoutRef<"section">
   onFilter?: () => void;
   /** Cards shown per column before "+ N more". Default: all. */
   maxCardsPerColumn?: number;
+  /** When the board is narrow. Default "scroll". */
+  narrow?: TaskBoardNarrow;
   emptyTitle?: string;
   emptyDescription?: string;
   loading?: boolean;

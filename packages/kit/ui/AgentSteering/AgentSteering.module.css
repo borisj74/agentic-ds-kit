@@ -1,16 +1,20 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .card {
-  --steering-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  width: min(100%, var(--steering-width));
+  /* 16 between header, steer group and footer; the composer and its quick steers group at 8. */
+  gap: var(--space-4);
+  width: 100%;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -18,6 +22,18 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* Decorative agent mark: a bare 16px Bot in the subtle text colour, no pill (as in AgentMonitor and AgentLanes). */
+.agentIcon {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--text-fg-subtle);
 }
 
 .heading {
@@ -47,18 +63,18 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-2);
+  gap: calc(var(--space-1) + var(--space-px));
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg);
+  color: var(--text-fg-muted);
 }
 
 .dot {
-  width: var(--space-2);
-  height: var(--space-2);
+  width: calc(var(--space-1) + var(--space-px));
+  height: calc(var(--space-1) + var(--space-px));
   border-radius: var(--radius-pill);
-  background-color: var(--line-strong);
+  background-color: var(--border-strong);
 }
 
 .status-running .dot {
@@ -84,6 +100,13 @@
   line-height: var(--type-line-ui-xs);
   font-variant-numeric: tabular-nums;
   color: var(--text-fg-muted);
+}
+
+.steerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .composer {
@@ -116,40 +139,6 @@
   animation: steering-fade var(--motion-duration-150) var(--motion-ease-out);
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
-}
-
-.errorText {
-  flex: 1 1 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-}
-
-.retry {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
-  cursor: pointer;
-}
-
-.retry:hover {
-  text-decoration: underline;
-}
-
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -159,50 +148,32 @@
   list-style: none;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  height: var(--space-6);
-  margin: 0;
-  padding-inline: var(--space-3);
-  background-color: var(--bg-subtle);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-control-md);
-  color: var(--text-fg);
-  font: inherit;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  cursor: pointer;
+/* Kit CardFooter without its divider: agent cards have no dividers. The card's 16 gap sits above it. */
+.card > .footer {
+  margin-block: 0 calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  /* With no divider the card keeps one even inset, so the footer ends on --card-spacing too. */
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
-.chip:hover:not(:disabled) {
-  border-color: var(--line-strong);
+/* The footer's start: the pause note, or a quiet Enter reminder in plain text.
+   Notes on the footer's start take the room left beside the actions and wrap, so the actions stay on one row. */
+.hint,
+.footer .stopped {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-.chip:disabled,
-.chipOff {
-  color: var(--text-fg-subtle);
-  cursor: default;
-}
-
-.retry:focus-visible,
-.chip:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* A quiet reminder, plain text: the keycap was heavier than the run controls beside it. */
 .hint {
-  margin-inline-start: auto;
+  margin: 0;
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
+  color: var(--text-fg-muted);
+}
+
+.hintKey {
+  font-family: var(--font-mono);
 }
 
 .stopped {

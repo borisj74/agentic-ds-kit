@@ -12,6 +12,8 @@
   background-color: var(--surface-card);
   border: var(--border-highlight) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
+  /* Resting card shadow, decorative only; the border carries the edge. Inside a Card it is none. */
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
 }
 
 /* The title follows the card size, so a small card does not carry a page-section heading. */
@@ -116,7 +118,7 @@
   font-family: var(--font-sans);
   font-size: var(--insight-title, var(--type-size-heading));
   font-weight: var(--type-weight-heading);
-  letter-spacing: var(--type-tracking-heading);
+  letter-spacing: var(--type-tracking-heading-5);
   line-height: var(--insight-title-line, var(--type-line-heading));
   color: var(--text-primary);
 }
@@ -139,19 +141,11 @@
   color: var(--text-muted);
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+/* Kit CardFooter without its divider, at the bottom of the card: Dismiss on the left, actions on the right. */
+.card > .footer {
   margin-block-start: auto;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  padding: 0;
+  border-top: 0;
 }
 
 /* actionStyle="link" (or an href action): a text link with a trailing arrow. */
@@ -197,7 +191,6 @@
 
 .dismiss {
   margin: 0;
-  margin-inline-start: auto;
   padding: 0;
   border: 0;
   background: transparent;

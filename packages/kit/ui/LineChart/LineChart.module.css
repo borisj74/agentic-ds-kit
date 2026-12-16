@@ -11,25 +11,30 @@
   overflow: visible;
 }
 
-/* Quiet guides: they sit behind the data, not over it. */
+/* Quiet guides: they sit behind the data, not over it. The zero line keeps full strength. */
 .grid {
   stroke: var(--border-faint);
-  stroke-width: 1;
+  stroke-opacity: var(--opacity-muted);
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
 
+.gridBaseline {
+  stroke-opacity: 1;
+}
+
+/* Without a grid only the baseline stays, as a hairline. No value-axis rule. */
 .axis {
-  stroke: var(--border-strong);
-  stroke-width: 1;
+  stroke: var(--border-faint);
+  stroke-width: var(--border-width-thin);
   shape-rendering: crispEdges;
   pointer-events: none;
 }
 
 .crosshair {
-  stroke: var(--text-muted);
-  stroke-width: 1;
-  opacity: 0.45;
+  stroke: var(--border-strong);
+  stroke-width: var(--border-width-thin);
   pointer-events: none;
 }
 
@@ -42,21 +47,89 @@
 }
 
 .area {
-  fill-opacity: 0.15;
   pointer-events: none;
 }
 
+/* Area gradient: about 0.2 of the series colour at the top, nothing at the baseline. */
+.areaStopTop {
+  stop-opacity: 0.2;
+}
+
+.areaStopBottom {
+  stop-opacity: 0;
+}
+
+/* Stacked bands: a flatter gradient than a single area, so the layers stay readable on top of each other. */
+.bandStopTop {
+  stop-opacity: 0.35;
+}
+
+.bandStopBottom {
+  stop-opacity: 0.1;
+}
+
+/* Square ends and mitred joins: the line reads as data, not a drawn stroke. */
 .line {
   fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: var(--border-width-medium);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
   pointer-events: none;
+}
+
+/* Comparison series: dashed, no fill. */
+.lineDashed {
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+.swatchDashed {
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 var(--space-1),
+    transparent var(--space-1) calc(var(--space-1) * 1.5)
+  );
+}
+
+/* Reference: a dashed guide, quieter than the data, labelled at its end. */
+.reference {
+  pointer-events: none;
+}
+
+.referenceLine {
+  /* text.muted, not a border token: the guide must stay visible on dark cards. */
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+.referenceLabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Points past the reference: the accent colour, ringed in the card so they sit on the line. */
+.highlightDot {
+  fill: var(--fill-brand);
+  stroke: var(--surface-card);
+  stroke-width: var(--border-width-medium);
+  pointer-events: none;
+}
+
+.tableCaption {
+  caption-side: top;
+  padding-block-end: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--type-size-caption);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
 }
 
 .dot {
   stroke: var(--surface-card);
-  stroke-width: 2.5;
+  stroke-width: var(--border-width-medium);
   pointer-events: none;
 }
 
@@ -65,6 +138,7 @@
   fill: var(--text-muted);
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -91,4 +165,384 @@
   .series {
     transition: opacity var(--motion-interaction-duration) var(--motion-interaction-easing);
   }
+}
+
+/* The stacked total closes the tooltip under a hairline, with no colour key. */
+.tooltipTotal {
+  margin-block-start: var(--space-1);
+  padding-block-start: var(--space-1);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.tooltipTotal > :first-child {
+  visibility: hidden;
+}
+
+/* Change strip: square bars around a hairline zero, under the plot on the same labels. */
+.strip {
+  pointer-events: none;
+}
+
+.stripZero {
+  stroke: var(--border-faint);
+  stroke-width: var(--border-width-thin);
+  shape-rendering: crispEdges;
+}
+
+/* While one sample is active, the other strip bars step back so its bar reads. */
+.stripBarQuiet {
+  opacity: 0.45;
+}
+
+/* The strip's legend entry matches the series buttons but does nothing on hover. */
+.legendStatic {
+  cursor: default;
+}
+
+.swatchBar {
+  border-radius: 0;
+}
+
+/* Latest value: a small chip above and left of the last point, so the line's end stays visible. */
+.lastValue {
+  position: absolute;
+  padding: 0 var(--space-1);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(calc(-100% + var(--space-1)), calc(-100% - var(--space-2)));
+}
+
+/* Past the reference line (referenceLine.overTone): the same line, clipped above the guide, in danger. */
+.lineOver {
+  stroke: var(--status-danger);
+}
+
+.dotOver {
+  fill: var(--status-danger);
+}
+
+/* Hollow ring: a pinned point, or where a line crosses the reference. */
+.ring {
+  fill: var(--surface-card);
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-medium);
+  pointer-events: none;
+}
+
+.ringDanger,
+.pinDanger .ring {
+  stroke: var(--status-danger);
+}
+
+/* x band: a quiet stretch behind the lines; danger tints it and its label. */
+.xBand rect {
+  fill: var(--bg-tray);
+}
+
+.xBandDanger rect {
+  fill: var(--status-danger-subtle);
+}
+
+.xBandLabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+}
+
+.xBandDanger .xBandLabel {
+  fill: var(--status-danger-text);
+}
+
+.categoryLabelDanger {
+  fill: var(--status-danger-text);
+  font-weight: var(--type-weight-label);
+}
+
+.pin {
+  pointer-events: none;
+}
+
+.pinStem {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+}
+
+.pinDanger .pinStem {
+  stroke: var(--status-danger);
+}
+
+/* Pin chip: label then value, its bottom edge on the stem's top. */
+.pinChip {
+  position: absolute;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.pinValue {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.pinChip.pinDanger {
+  border-color: var(--status-danger-border);
+}
+
+.pinChip.pinDanger .pinValue {
+  color: var(--status-danger-text);
+}
+
+/* End tag: below and right of the last point, or above and left near the right edge (clear of the
+   reference label, which sits at the line's right end). */
+.endTag {
+  position: absolute;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-control-sm);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(var(--space-3), calc(-50% + var(--space-2)));
+}
+
+.endTagLeft {
+  transform: translate(calc(-100% - var(--space-2)), calc(-100% - var(--space-2)));
+}
+
+/* A solid series is where things stand now: the strong chip. */
+.endTagStrong {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+/* A dashed series is a projection: an outlined chip. */
+.endTagOutline {
+  border-color: var(--border-faint);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.endTagOver {
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
+}
+
+/* fillBetween: the gain over the lower series, a flat tint of the upper series' colour. */
+.fillBetween {
+  fill: currentColor;
+  fill-opacity: 0.12;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Legend swatch for fillBetween: the same tint as the band. */
+.swatchFill {
+  background: currentColor;
+  opacity: 0.24;
+}
+
+/* annotationLayout "auto", narrow: the pins as a list under the plot. */
+.pinList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.pinItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pinKey {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.pinText {
+  min-width: 0;
+}
+
+.pinItem .pinValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.pinItem.pinDanger .pinValue {
+  color: var(--status-danger-text);
+}
+
+/* fillBetween tone caution: the gap in the warning tone, for something held or at risk. */
+.fillBetweenCaution {
+  fill: var(--status-warning-subtle);
+  fill-opacity: 1;
+}
+
+/* fillBetween callout: centred in the band, the figure large and the words beside it. */
+.callout {
+  position: absolute;
+  display: grid;
+  gap: var(--space-1);
+  max-width: 50%;
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.calloutLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.calloutValue {
+  font-size: var(--type-size-ui-xl);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.calloutText {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+}
+
+.calloutDetail {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.calloutCaution,
+.calloutCaution .calloutValue {
+  color: var(--status-warning-text);
+}
+
+/* End label: the series name in its colour over the last value, right of the plot. */
+.endLabel {
+  position: absolute;
+  display: grid;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.endLabelName {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.endLabelValue {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-strong);
+  line-height: var(--type-line-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Marker: step numbers and a short label in the band above the plot, the first number on the guide. */
+.marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Near the plot's end: the label first and the last number on the guide. */
+.markerEnd {
+  flex-direction: row-reverse;
+}
+
+.markerStep {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  font-variant-numeric: tabular-nums;
+  /* The ring is the line box, so the digit centres in it. */
+  line-height: 1;
+}
+
+.markerStepDanger {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+}
+
+.markerStepBrand {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.markerLabel {
+  padding-inline: var(--space-1);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  color: var(--text-primary);
+}
+
+.markerGuide {
+  stroke: var(--text-muted);
+  stroke-width: var(--border-width-thin);
+  stroke-dasharray: 2 4;
+  pointer-events: none;
+}
+
+/* endLabel on a narrow chart: the last value after the legend label. */
+.legendValue {
+  font-weight: var(--type-weight-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* legend "narrow": the legend under the plot. */
+.legendBelow {
+  padding-block-start: var(--space-2);
 }

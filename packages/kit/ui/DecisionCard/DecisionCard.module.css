@@ -1,13 +1,12 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
-.card,
-.resolved {
-  --decision-width: 24rem;
+/* Fills its container; the page or grid sets the width. */
+.card {
   box-sizing: border-box;
-  width: min(100%, var(--decision-width));
+  width: 100%;
   min-width: 0;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -15,13 +14,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  --card-spacing: var(--space-4);
+  padding: var(--card-spacing);
   animation: decision-in var(--motion-duration-200) var(--motion-ease-out);
 }
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-2);
 }
 
@@ -59,78 +59,8 @@
   opacity: var(--opacity-muted);
 }
 
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--status-danger-text);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 .spin svg {
   animation: decision-spin 1s linear infinite;
-}
-
-.resolved {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  animation: decision-fade var(--motion-duration-150) var(--motion-ease-out);
-}
-
-.resolved:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
-}
-
-.resolvedIcon {
-  flex-shrink: 0;
-  color: var(--text-fg-muted);
-}
-
-.resolved:not(.skipped) .resolvedIcon,
-.resolved:not(.skipped) .resolvedLabel {
-  color: var(--status-success-text);
-}
-
-.resolvedLabel {
-  flex-shrink: 0;
-  color: var(--text-fg);
-  font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
-  line-height: var(--type-line-ui-sm);
-}
-
-.resolvedText {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.resolvedAt {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
 }
 
 .srOnly {
@@ -140,6 +70,14 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Kit CardFooter without its divider, inside the card's padding: note on the left, actions on the right.
+   16 (space-4) above it: the card's 12 (space-3) gap plus the difference. */
+.card > .footer {
+  margin-block-start: calc(var(--space-4) - var(--space-3));
+  padding: 0;
+  border-top: 0;
 }
 
 @keyframes decision-in {
@@ -153,15 +91,6 @@
   }
 }
 
-@keyframes decision-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes decision-spin {
   to {
     transform: rotate(360deg);
@@ -170,7 +99,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .resolved,
   .spin svg {
     animation: none;
   }

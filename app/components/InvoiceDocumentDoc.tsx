@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { InvoiceDocument, type InvoiceLine, type InvoiceStatus } from "agentic-ds-kit";
-import { AgentDocFrame, DocOptions } from "./AgentDocFrame";
+import { AgentDocFrame } from "./AgentDocFrame";
 import agentDoc from "./AgentDoc.module.css";
+import styles from "./ComponentDoc.module.css";
 
 const LINES: InvoiceLine[] = [
   { id: "pro", description: "Pro plan · Nov 2026", quantity: 1, unitPrice: "$480.00", amount: "$480.00" },
@@ -31,15 +31,14 @@ const noop = () => {};
 const actions = { onDownload: noop, onSend: noop, onIssue: noop, onRecordPayment: noop };
 
 export function InvoiceDocumentDoc() {
-  const [status, setStatus] = useState<InvoiceStatus>("issued");
   return (
     <AgentDocFrame
+      frame="full"
       id="invoicedocument"
       name="InvoiceDocument"
       lede="A document view for an invoice or a credit note, not a PDF engine."
-      summary="Switch the status: the badge, the solid primary and the footnote follow it."
-      preview={<InvoiceDocument {...BASE} {...actions} status={status} footnote={FOOT[status]} />}
-      controls={<DocOptions label="Status" options={["draft", "issued", "paid", "overdue", "void"] as const} value={status} onChange={setStatus} />}
+      summary="An issued invoice. Variants shows each status, with its badge, solid primary and footnote."
+      preview={<InvoiceDocument {...BASE} {...actions} status="issued" />}
       usage="One solid primary at most: Issue invoice on a draft, Record payment when issued or overdue. A credit note names the invoice it reduces. Money arrives pre-formatted, so currency and locale stay with the app. All data here is an example."
       code={`<InvoiceDocument
   number="INV-2026-0117"
@@ -63,6 +62,28 @@ export function InvoiceDocumentDoc() {
           about: "Issue invoice is the solid primary.",
           code: `<InvoiceDocument … status="draft" onIssue={issue} />`,
           render: <InvoiceDocument {...BASE} {...actions} status="draft" />,
+        },
+        {
+          title: "Estimate — the next invoice",
+          about: "status=\"estimate\": an Estimate Badge, Estimated total, the billing period and no pay or record action. The clock footnote says it can still change.",
+          code: `<InvoiceDocument … status="estimate" issuedOn="01 Dec 2026" period="1–30 Nov 2026" footnote="Estimate as of 21 Nov, changes with usage until 30 Nov" />`,
+          render: <InvoiceDocument {...BASE} status="estimate" issuedOn="01 Dec 2026" dueOn={undefined} period="1–30 Nov 2026" footnote="Estimate as of 21 Nov, changes with usage until 30 Nov" />,
+        },
+        {
+          title: "Issued — the customer pays",
+          about: "onPay makes Pay {total} the solid primary, for the customer's own view. It wins over onRecordPayment.",
+          code: `<InvoiceDocument … status="issued" footnote="Not paid yet · Visa ending 4242 is charged on 15 Nov" onPay={pay} onDownload={download} />`,
+          render: <InvoiceDocument {...BASE} status="issued" footnote="Not paid yet · Visa ending 4242 is charged on 15 Nov" onPay={noop} onDownload={noop} />,
+        },
+        {
+          title: "Narrow — lines stack",
+          about: "Below 30rem Qty × Unit moves under each description; the Table keeps its four columns for screen readers.",
+          code: `<div className="narrow-column"><InvoiceDocument … onPay={pay} /></div>`,
+          render: (
+            <div className={styles.frameSm}>
+              <InvoiceDocument {...BASE} status="issued" onPay={noop} onDownload={noop} />
+            </div>
+          ),
         },
         {
           title: "Paid",

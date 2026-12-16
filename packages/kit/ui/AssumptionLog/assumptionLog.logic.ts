@@ -1,4 +1,4 @@
-import type { Assumption, AssumptionFilter, ConfidenceLevel } from "./AssumptionLog.types";
+import type { Assumption, AssumptionFilter, AssumptionStep, ConfidenceLevel } from "./AssumptionLog.types";
 
 /** Pure helpers behind AssumptionLog. No React here. */
 
@@ -48,4 +48,25 @@ export function emptyTitle(filter: AssumptionFilter): string {
   if (filter === "confirmed") return "No confirmed assumptions yet";
   if (filter === "corrected") return "No corrections yet";
   return "The agent made no assumptions";
+}
+
+/** Steps as { label, done } whatever form they came in. */
+export function normalizeSteps(steps: AssumptionStep[] | undefined): { label: string; done: boolean }[] {
+  return (steps ?? []).map((step) => (typeof step === "string" ? { label: step, done: false } : { label: step.label, done: step.done === true }));
+}
+
+/**
+ * Steps the agent redoes when the guess is corrected: the done ones when any step carries done,
+ * otherwise every step (plain string steps).
+ */
+export function redoCount(steps: AssumptionStep[] | undefined): number {
+  const list = steps ?? [];
+  const marked = list.some((step) => typeof step !== "string" && step.done !== undefined);
+  return marked ? normalizeSteps(list).filter((step) => step.done).length : list.length;
+}
+
+/** The open assumption in focus: the one asked for while it is still open, else the weakest open one. */
+export function focusAssumption(items: Assumption[], focusId: string | null): Assumption | undefined {
+  const asked = focusId ? items.find((item) => item.id === focusId && item.status === "open") : undefined;
+  return asked ?? weakestOpen(items);
 }

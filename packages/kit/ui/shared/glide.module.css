@@ -1,0 +1,32 @@
+/*
+ * The gliding highlight layer (see glide.ts). It is the container's first child; the items after it
+ * must be positioned (position: relative) so they paint above it. Only clip-path and opacity move:
+ * clip-path on the expand tokens, the fade on the interaction tokens. Each component sets the fill
+ * with background-color on its own layer class (or a row sets --glide-fill).
+ */
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 100% 100% 0);
+  background-color: var(--bg-tray);
+  transition:
+    clip-path var(--motion-expand-duration) var(--motion-expand-easing),
+    opacity var(--motion-interaction-duration) var(--motion-interaction-easing),
+    background-color var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.layer[data-shown] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition: none;
+  }
+}

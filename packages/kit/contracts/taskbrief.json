@@ -2,7 +2,7 @@
   "id": "taskbrief",
   "status": "stable",
   "level": "organism",
-  "intent": "The brief a person hands an agent before it plans: a goal, one-line \"done when\" checks, optional spend, time and step limits, allowed tools, model and check-in level. Start, then one line.",
+  "intent": "The brief a person hands an agent before it plans: a goal and one-line \"done when\" checks up top; spend, time and step limits, allowed tools, model and check-in level folded into one Collapsible that reads the limits back. Start, then one line.",
   "useWhen": [
     "a person sets up a task for an agent before it makes a plan",
     "the result must pass agreed checks, which DoneCheck can mark later",
@@ -17,6 +17,7 @@
     "card",
     "field",
     "fieldset",
+    "collapsible",
     "textarea",
     "input",
     "currencyinput",
@@ -45,7 +46,7 @@
     "tools": {
       "type": "array",
       "required": false,
-      "note": "{ value, label }[] for the Tools MultiSelect. Empty hides it."
+      "note": "{ value, label }[] for the Tools MultiSelect in Limits and access. Empty hides it."
     },
     "models": {
       "type": "array",
@@ -74,7 +75,7 @@
         "error"
       ],
       "default": "draft",
-      "note": "started folds to one line (goal · checks · cap). error keeps the form and shows a kit Alert."
+      "note": "started folds to one line (goal · checks · cap). error keeps the form and shows a kit Alert. Limits and access starts closed; its trigger reads the limits back (\"$5.00 · 30 min · 40 steps · 2 tools\", or \"No limits\")."
     },
     "errorMessage": {
       "type": "string",
@@ -118,7 +119,7 @@
     "element": "article",
     "requirements": [
       "the Card is aria-labelledby its title",
-      "every control has a label; Done when and Limits are fieldsets with legends",
+      "every control has a label; Done when is a fieldset with a legend; the limits are a group named Limits inside the Limits and access Collapsible",
       "Goal and check errors sit under the control and are linked with aria-describedby",
       "Start is disabled until there is a goal and one check; the reason is text and linked with aria-describedby",
       "starting sets aria-busy and announces in a status region",

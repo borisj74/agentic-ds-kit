@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, Breadcrumb } from "agentic-ds-kit";
+import { Breadcrumb } from "agentic-ds-kit";
+import { BlockExamples } from "../_components/BlockExamples";
 import { BlockPreview } from "../_components/BlockPreview";
+import { RelatedCards } from "../_components/Related";
 import { CodeBlock } from "../components/CodeBlock";
 import { DocPageExtras } from "../components/DocPageExtras";
 import { blockPrompt } from "@/lib/pattern-prompt";
-import { blockDoc } from "@/lib/blocks";
-import { levelLabel } from "@/lib/component-gallery";
+import { blockDoc, blockDocById } from "@/lib/blocks";
 import { componentLabel } from "@/lib/playground-nav";
+import { relatedFor } from "@/lib/related";
 import styles from "../patterns/patterns.module.css";
 import playground from "../playground.module.css";
+import { DocPage } from "../_components/DocPage";
 
 function List({ items }: { items?: string[] }) {
   if (!items?.length) return null;
@@ -23,25 +26,25 @@ function List({ items }: { items?: string[] }) {
   );
 }
 
+/** A "Built from" chip: another block links to its block page, anything else to its component page. */
+function builtFromLink(id: string): { href: string; label: string } {
+  const block = blockDocById(id);
+  if (block) return { href: `/blocks/${block.slug}`, label: block.name };
+  return { href: `/components/${id}`, label: componentLabel(id) };
+}
+
 /** A block's page: preview, when to use it, usage, props and what it is built from. */
 export function BlockView({ slug }: { slug: string }) {
   const doc = blockDoc(slug);
   if (!doc) return null;
-  const { label: title, name, contract, lead, usage } = doc;
+  const { label: title, name, contract, lead, details, usage } = doc;
   const importLine = `import { ${name} } from "agentic-ds-kit";`;
+  const related = relatedFor("block", contract.id);
 
   return (
-    <div className={playground.page}>
+    <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Blocks", href: "/blocks" }, { label: title }]} />
-        <div className={`${styles.chips} ${playground.screenTag}`}>
-          <Badge size="sm" tone="neutral">
-            {contract.category}
-          </Badge>
-          <Badge size="sm" tone="neutral" appearance="soft">
-            {levelLabel(contract.level)}
-          </Badge>
-        </div>
         <h1 className={playground.pageTitle}>{title}</h1>
         <p className={playground.pageLead}>{lead}</p>
 
@@ -54,6 +57,7 @@ export function BlockView({ slug }: { slug: string }) {
             contract={JSON.stringify(contract, null, 2)}
             prompt={blockPrompt(name, contract, "default")}
             cursorPrompt={blockPrompt(name, contract, "cursor")}
+            desktopWidth={doc.previewWidth}
           />
         </div>
 
@@ -86,8 +90,13 @@ export function BlockView({ slug }: { slug: string }) {
           <h2 id={`${slug}-usage`} className={styles.sectionTitle}>
             Usage
           </h2>
+          {details ? <p className={playground.body}>{details}</p> : null}
           <CodeBlock code={usage} />
         </section>
+
+        {doc.examples?.length ? (
+          <BlockExamples slug={slug} title={title} width={doc.previewWidth ?? 1440} examples={doc.examples} />
+        ) : null}
 
         {contract.layout?.length ? (
           <section className={styles.section} aria-labelledby={`${slug}-layout`}>
@@ -104,17 +113,35 @@ export function BlockView({ slug }: { slug: string }) {
           <h2 id={`${slug}-built`} className={styles.sectionTitle}>
             Built from
           </h2>
-          <ul className={styles.chips}>
-            {contract.contains.map((id) => (
-              <li key={id}>
-                <Link href={`/components/${id}`} className={styles.chip}>
-                  {componentLabel(id)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {contract.contains.length > 0 ? (
+            <ul className={styles.chips}>
+              {contract.contains.map((id) => {
+                const link = builtFromLink(id);
+                return (
+                  <li key={id}>
+                    <Link href={link.href} className={styles.chip}>
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={playground.body}>
+              No other kit components: {name} is its own markup, styled only with kit tokens.
+            </p>
+          )}
         </section>
+
+        {related.length > 0 ? (
+          <section className={styles.section} aria-labelledby={`${slug}-related`}>
+            <h2 id={`${slug}-related`} className={styles.sectionTitle}>
+              Related
+            </h2>
+            <RelatedCards links={related} />
+          </section>
+        ) : null}
       </article>
-    </div>
+    </DocPage>
   );
 }

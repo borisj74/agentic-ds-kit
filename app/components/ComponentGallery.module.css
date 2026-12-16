@@ -3,7 +3,6 @@
   gap: var(--space-5);
   align-content: start;
   min-width: 0;
-  padding: var(--space-6) var(--space-16) var(--space-16);
   container-type: inline-size;
   container-name: gallery;
 }
@@ -19,7 +18,7 @@
   font-family: var(--font-heading);
   font-size: var(--type-size-heading-4);
   font-weight: var(--type-weight-title);
-  letter-spacing: var(--type-tracking-title);
+  letter-spacing: var(--type-tracking-heading-4);
   line-height: var(--type-line-heading-4);
 }
 
@@ -28,6 +27,7 @@
   color: var(--text-fg-muted);
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
+  max-width: var(--grid-width-sm);
 }
 
 /* The group as a kit Badge, top left on the preview (outside the scaled scene). */
@@ -54,14 +54,6 @@
   flex-direction: column;
   gap: var(--space-2);
   max-width: var(--layout-drawer-md);
-}
-
-.resultCount {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body);
-  color: var(--text-secondary);
 }
 
 .grid {

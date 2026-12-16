@@ -8,11 +8,13 @@ import styles from "./ComponentDoc.module.css";
 import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 import { AGENT_MONITOR_AXIS, AGENT_MONITOR_STEPS } from "@/lib/agent-demo.sample";
 
 const STEPS = AGENT_MONITOR_STEPS;
 const AXIS = AGENT_MONITOR_AXIS;
-const BASE = { name: "Refactor billing service", meta: "claude-code · acme-demo", axis: AXIS };
+const BASE = { name: "Refactor billing service", meta: "claude-code · acme-demo · example data", axis: AXIS };
 
 const WAITING_STEPS: AgentMonitorStep[] = [...STEPS.slice(0, 5), { id: "s6", tool: "psql", status: "waiting" }];
 const PAUSED_STEPS: AgentMonitorStep[] = [...STEPS.slice(0, 5), { id: "s6", tool: "edit_file", status: "waiting" }];
@@ -28,12 +30,27 @@ const PENDING = {
   title: "Run a migration on staging?",
   description: "Drops column invoices.legacy_total on staging. Reversible from the 0041 snapshot.",
   risk: "high" as const,
+  waitingSec: 31,
   action: {
     kind: "command" as const,
     command: "psql $STAGING_URL -f migrations/0042_drop_legacy.sql",
     target: "staging",
   },
 };
+
+// Master preview first plays a run live: steps finish one by one, then the run is done, so the
+// headline check and the final step's check draw in. A second, collapsed monitor fails, so its bar
+// cross draws in. Reset hands over to the interactive running demo.
+const HEADLINES = ["Searching src/billing", "Reading invoice.ts", "Reading tax.ts", "Running invoice tests", "Editing invoice.ts", "Editing invoice.ts"];
+const PLAY_FRAMES: { status: AgentMonitorStatus; headline: string; steps: AgentMonitorStep[]; barStatus: AgentMonitorStatus }[] = [
+  ...STEPS.map((step, index) => ({
+    status: "running" as const,
+    headline: HEADLINES[index],
+    steps: [...STEPS.slice(0, index).map((done) => ({ ...done, status: "done" as const })), { ...step, status: "running" as const, duration: undefined }],
+    barStatus: (index >= 4 ? "failed" : "running") as AgentMonitorStatus,
+  })),
+  { status: "done", headline: "All 6 steps done · tests green", steps: DONE_STEPS, barStatus: "failed" },
+];
 
 const noop = () => {};
 
@@ -65,15 +82,15 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Awaiting approval — exact command",
-    about: "status waiting with pendingAction renders a kit ApprovalCard in place: the exact command, Enter / Escape.",
-    code: `<AgentMonitor … status="waiting" pendingAction={{ title, description, risk: "high", action: { kind: "command", command, target } }} onApprove={approve} onDeny={deny} />`,
+    about: "status waiting with pendingAction renders the compact kit ApprovalCard in place: the title row with \"waiting m:ss\" when waitingSec is set, the exact command, small Deny and Approve (⌘/Ctrl+Enter, Escape).",
+    code: `<AgentMonitor … status="waiting" pendingAction={{ title, description, risk: "high", waitingSec: 31, action: { kind: "command", command, target } }} onApprove={approve} onDeny={deny} />`,
     render: (
       <AgentMonitor {...BASE} status="waiting" elapsed="02:14" cost="$0.42" steps={WAITING_STEPS} pendingAction={PENDING} onApprove={noop} onDeny={noop} />
     ),
   },
   {
-    title: "Collapsed",
-    about: "collapsed keeps the status and the step strip; picking a step opens the card on that step.",
+    title: "Collapsed — one-row bar",
+    about: "collapsed is one row: the agent mark, the name over a mono clock and cost line, one tile per tool the run used, then the chevron. Done shows a check in place of the tools. Picking a tool opens the card on its first step; run actions, when passed, sit on a row below.",
     code: `<AgentMonitor … collapsed onCollapsedChange={setCollapsed} />`,
     render: (
       <div className={agentDoc.stack}>
@@ -83,8 +100,19 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     ),
   },
   {
+    title: "Running — Stop run",
+    about: "onStop adds Stop run (outline danger) beside Pause. A kit AlertDialog asks once before the run ends; Pause keeps it resumable.",
+    code: `<AgentMonitor … status="running" onPause={pause} onStop={stop} />`,
+    render: (
+      <div className={agentDoc.stack}>
+        <AgentMonitor {...BASE} headline="Editing src/billing/invoice.ts" elapsed="02:14" cost="$0.42" steps={STEPS} onPause={noop} onStop={noop} />
+        <AgentMonitor name="Invoice reconciler" headline="Step 2 of 4" elapsed="0:03" collapsed onPause={noop} onStop={noop} />
+      </div>
+    ),
+  },
+  {
     title: "Paused",
-    about: "Paused stops the clock. Resume is the one solid primary; Cancel run is outline danger.",
+    about: "Paused stops the clock and mutes it. Resume is outline primary; Cancel run is outline danger.",
     code: `<AgentMonitor … status="paused" headline="Paused by you after step 5" onResume={resume} onCancel={cancel} />`,
     render: (
       <AgentMonitor {...BASE} status="paused" headline="Paused by you after step 5" elapsed="02:14" cost="$0.42" steps={PAUSED_STEPS} onResume={noop} onCancel={noop} />
@@ -92,7 +120,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Complete",
-    about: "Done: the headline says what finished. View diff and Open trail follow.",
+    about: "Done: the headline says what finished and the last step shows a check. View diff and Open trail follow.",
     code: `<AgentMonitor … status="done" headline="All 6 steps done · tests green" onViewDiff={viewDiff} onOpenTrail={openTrail} />`,
     render: (
       <AgentMonitor
@@ -110,7 +138,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Failed",
-    about: "Failed tints the panel with danger and names the error in mono. Retry step and Open failed step follow.",
+    about: "Failed tints the panel with danger, names the error in mono and puts the clock and what it spent on one line. Retry step and Open failed step follow.",
     code: `<AgentMonitor … status="failed" headline="run_tests failed at step 4" error="3 tests failed in invoice.test.ts · exit code 1" onRetry={retry} onOpenTrail={openStep} />`,
     render: (
       <AgentMonitor
@@ -129,7 +157,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
   },
   {
     title: "Loading and not started",
-    about: "loading shows skeletons. status idle shows Empty with Start run.",
+    about: "loading shows skeletons. status idle shows Empty with an outline Start run.",
     code: `<AgentMonitor name="Refactor billing service" loading />
 <AgentMonitor name="Refactor billing service" status="idle" onStart={start} />`,
     render: (
@@ -146,6 +174,12 @@ export function AgentMonitorDoc() {
   const [status, setStatus] = useState<AgentMonitorStatus>("running");
   const [stepId, setStepId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const play = useDemoPlay(PLAY_FRAMES, 1100);
+  // Any action on the monitor ends the play and goes on from the interactive state.
+  const act = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
+    play.stop();
+    fn(...args);
+  };
 
   const steps = status === "waiting" ? WAITING_STEPS : status === "done" ? DONE_STEPS : status === "paused" ? PAUSED_STEPS : STEPS;
 
@@ -161,7 +195,9 @@ export function AgentMonitorDoc() {
           <h2 id="agentmonitor-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Click a step in the strip to open its detail. Pick a status to see each state.</p>
+          <p className={styles.masterSummary}>
+            A running agent. Click a step in the strip to open its detail. Variants shows each status.
+          </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -169,57 +205,63 @@ export function AgentMonitorDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentMonitor
-                  {...BASE}
-                  status={status}
-                  headline={
-                    status === "running"
-                      ? "Editing src/billing/invoice.ts"
-                      : status === "paused"
-                        ? "Paused by you after step 5"
-                        : status === "done"
-                          ? "All 6 steps done · tests green"
-                          : undefined
-                  }
-                  headlineNote={status === "running" ? "step 6" : undefined}
-                  elapsed="02:14"
-                  cost="$0.42"
-                  steps={steps}
-                  selectedStepId={stepId}
-                  onSelectStep={setStepId}
-                  pendingAction={PENDING}
-                  onApprove={() => setStatus("running")}
-                  onDeny={() => setStatus("paused")}
-                  collapsed={collapsed}
-                  onCollapsedChange={setCollapsed}
-                  onPause={() => setStatus("paused")}
-                  onResume={() => setStatus("running")}
-                  onCancel={noop}
-                  onViewDiff={noop}
-                  onOpenTrail={noop}
-                />
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Status</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Status">
-                    {(["running", "waiting", "paused", "done"] as const).map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${status === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={status === option}
-                        onClick={() => {
-                          setStepId(null);
-                          setStatus(option);
-                        }}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <AgentMonitor
+                    key={play.run}
+                    {...BASE}
+                    status={play.playing ? play.frame.status : status}
+                    headline={
+                      play.playing
+                        ? play.frame.headline
+                        : status === "running"
+                          ? "Editing src/billing/invoice.ts"
+                          : status === "paused"
+                            ? "Paused by you after step 5"
+                            : status === "done"
+                              ? "All 6 steps done · tests green"
+                              : undefined
+                    }
+                    headlineNote={play.playing ? undefined : status === "running" ? "step 6" : undefined}
+                    elapsed="02:14"
+                    cost="$0.42"
+                    steps={play.playing ? play.frame.steps : steps}
+                    selectedStepId={play.playing ? null : stepId}
+                    onSelectStep={act(setStepId)}
+                    pendingAction={PENDING}
+                    onApprove={act(() => setStatus("running"))}
+                    onDeny={act(() => setStatus("paused"))}
+                    collapsed={play.playing ? false : collapsed}
+                    onCollapsedChange={act(setCollapsed)}
+                    onPause={act(() => setStatus("paused"))}
+                    onResume={act(() => setStatus("running"))}
+                    onCancel={noop}
+                    onStop={act(() => setStatus("done"))}
+                    onViewDiff={noop}
+                    onOpenTrail={noop}
+                  />
+                  {play.playing ? (
+                    <AgentMonitor
+                      key={`bar-${play.run}`}
+                      name="Flaky test hunt"
+                      status={play.frame.barStatus}
+                      headline={play.frame.barStatus === "failed" ? "3 tests failed · exit code 1" : "Rerunning the suite"}
+                      elapsed="05:31"
+                      cost="$0.71"
+                      steps={FAILED_STEPS}
+                      collapsed
+                      onCollapsedChange={act(() => setCollapsed(false))}
+                    />
+                  ) : null}
+                  <DemoActions
+                    onReset={() => {
+                      play.stop();
+                      setStepId(null);
+                      setStatus("running");
+                    }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
+                  />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -247,7 +289,9 @@ export function AgentMonitorDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

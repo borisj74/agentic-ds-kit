@@ -15,7 +15,6 @@
   color: var(--text-primary);
   overflow: hidden;
   border: 0;
-  background: transparent;
   transition: width var(--motion-expand-duration) var(--motion-expand-easing);
 }
 
@@ -35,8 +34,15 @@
   width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
 }
 
+/* Closed: the panel is clipped, so the shell carries the whole frame (border and
+   radius on all four sides) and the panel drops its own border. */
 .rootClosed:not(.radiusNone) {
-  border-inline-end: var(--border-surface) solid var(--border-faint);
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+}
+
+.rootClosed:not(.radiusNone) .panel {
+  border: 0;
 }
 
 .panel {
@@ -63,7 +69,8 @@
   flex-shrink: 0;
   min-width: 0;
   padding: var(--space-inset-sm);
-  border-bottom: var(--border-divider) solid var(--border-subtle);
+  /* line-default: border-subtle is the canvas colour, so on the card surface the rule vanished. */
+  border-bottom: var(--border-divider) solid var(--line-default);
   overflow: hidden;
 }
 
@@ -83,6 +90,12 @@
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-label);
   line-height: 1;
+}
+
+/* markSurface="none": the bare logo on the rail surface, no tile. The logo brings its own brand colour. */
+.markSurfaceNone {
+  background: transparent;
+  color: var(--icon-brand);
 }
 
 .markButton {
@@ -106,9 +119,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-sans);
-  font-size: var(--type-size-heading);
+  /* A quiet product name, the same size app-shell gives AppHeader's title. */
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-heading);
+  line-height: var(--type-line-ui-lg);
   color: var(--text-primary);
   transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
 }
@@ -186,12 +200,32 @@
   opacity: 1;
 }
 
-/* beforeGroups / afterGroups slots: pinned above and below the scrolling nav. */
+/* beforeGroups / afterGroups slots: pinned above and below the scrolling nav. On the closed rail
+   a slot that is not keepOnRail fades and collapses to no height, so it leaves no gap. */
 .slot {
+  display: grid;
+  grid-template-rows: 1fr;
   flex-shrink: 0;
   min-width: 0;
   padding-inline: var(--space-inset-sm);
-  transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
+  transition:
+    opacity var(--motion-overlay-duration) var(--motion-overlay-easing),
+    grid-template-rows var(--motion-expand-duration) var(--motion-expand-easing),
+    padding var(--motion-expand-duration) var(--motion-expand-easing);
+}
+
+.slotInner {
+  min-width: 0;
+  min-height: 0;
+}
+
+.rootClosed .slot:not(.slotKeep) {
+  grid-template-rows: 0fr;
+  padding-block: 0;
+}
+
+.rootClosed .slot:not(.slotKeep) > .slotInner {
+  overflow: hidden;
 }
 
 .slotBefore {
@@ -209,6 +243,7 @@
 }
 
 .nav {
+  position: relative;
   flex: 1;
   display: grid;
   align-content: start;
@@ -244,9 +279,24 @@
   transition: opacity var(--motion-overlay-duration) var(--motion-overlay-easing);
 }
 
+/* Closed rail: groups sit a small fixed gap apart and each caption becomes a thin divider as
+   wide as the icon chip. The caption text stays in the DOM, clipped. The first group needs none. */
+.rootClosed .nav,
+.rootClosed .section {
+  gap: var(--space-stack-sm);
+}
+
 .rootClosed .sectionLabel {
-  opacity: 0;
+  width: calc(var(--sidenav-item-padding, var(--space-inset-sm)) * 2 + var(--space-inset-lg));
+  height: var(--border-divider);
+  padding: 0;
+  background: var(--border-faint);
+  color: transparent;
   pointer-events: none;
+}
+
+.rootClosed .section:first-child > .sectionLabel {
+  display: none;
 }
 
 .list {
@@ -270,16 +320,19 @@
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: var(--sidenav-item-padding, var(--space-inset-sm));
+  /* 32px rows: the block padding gives back what the 20px label line adds over the 16px icon,
+     so a row is as tall as the closed-rail chip (padding x 2 + icon). */
+  padding-block: calc(var(--sidenav-item-padding, var(--space-inset-sm)) - (var(--type-line-ui-sm) - var(--space-inset-lg)) / 2);
+  padding-inline: var(--sidenav-item-padding, var(--space-inset-sm));
   appearance: none;
   border: 0;
   border-radius: var(--sidenav-item-radius, var(--radius-control-md));
-  background: transparent;
+  background: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--type-size-body-sm);
+  font-size: var(--type-size-ui-sm);
   font-weight: var(--type-weight-body);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-ui-sm);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -296,9 +349,25 @@
   height: calc(var(--sidenav-item-padding, var(--space-inset-sm)) * 2 + var(--space-inset-lg));
   translate: 0 -50%;
   border-radius: var(--sidenav-item-radius, var(--radius-control-md));
-  background: transparent;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Closed rail: the Tooltip measures its wrapper, so the wrapper is only as wide as the icon chip and
+   the tip sits --space-2 from the chip (centred on it), not from the end of the clipped full-width
+   row. The row keeps its full width (100cqi of the entry), so nothing reflows when the rail closes. */
+.rootClosed .entry {
+  container-type: inline-size;
+}
+
+.rootClosed .railTip {
+  width: calc(var(--sidenav-item-padding, var(--space-inset-sm)) * 2 + var(--space-inset-lg));
+  overflow: visible;
+}
+
+.rootClosed .railTip > .item {
+  flex: none;
+  width: 100cqi;
 }
 
 .rootClosed .item > * {
@@ -306,33 +375,61 @@
   z-index: 1;
 }
 
-.item:hover:not(:disabled):not(.itemDisabled) {
+/* Open rail (and the flyout): the row takes the fill. The closed rail paints its chip (::before) instead. */
+.root:not(.rootClosed) .item:not(.rootClosed .item):hover:not(:disabled):not(.itemDisabled),
+.flyout .item:hover:not(:disabled):not(.itemDisabled) {
   background: var(--sidenav-item-hover-background, var(--surface-muted));
   color: var(--text-primary);
-}
-
-.rootClosed .item:hover:not(:disabled):not(.itemDisabled) {
-  background: transparent;
 }
 
 .rootClosed .item:hover:not(:disabled):not(.itemDisabled)::before {
   background: var(--sidenav-item-hover-background, var(--surface-muted));
 }
 
-.itemActive,
-.itemActive:hover:not(:disabled):not(.itemDisabled) {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
-  color: var(--sidenav-item-active-text, var(--text-brand));
+.itemActive {
+  color: var(--sidenav-item-active-text, var(--text-primary));
 }
 
-.rootClosed .itemActive,
-.rootClosed .itemActive:hover:not(:disabled):not(.itemDisabled) {
+/* Open rail with the gliding layers live (shared/glide): the hover fill and the current-page fill
+   are layers that glide between rows, so the rows stay clear. Without script the row fills below
+   still show; the closed rail and the flyout keep their own fills. */
+.hoverLayer {
+  background-color: var(--sidenav-item-hover-background, var(--surface-muted));
+}
+
+.activeLayer {
+  background-color: var(--sidenav-item-active-background, var(--bg-tray));
+}
+
+.root:not(.rootClosed) .itemActive:not(.rootClosed .item),
+.root:not(.rootClosed) .itemActive:not(.rootClosed .item):hover:not(:disabled):not(.itemDisabled),
+.flyout .itemActive,
+.flyout .itemActive:hover:not(:disabled):not(.itemDisabled) {
+  background: var(--sidenav-item-active-background, var(--bg-tray));
+  color: var(--sidenav-item-active-text, var(--text-primary));
+}
+
+/* After the fills above (same specificity), so the layers win while live. */
+.root:not(.rootClosed) .nav[data-glide] .item:not(.rootClosed .item):is(:hover, .itemActive) {
   background: transparent;
 }
 
+/* rail-subnav: the parent whose rows fill the sub-nav column takes the hover chip (with aria-expanded). */
+.railSubnav .itemPicked::before {
+  background: var(--sidenav-item-hover-background, var(--surface-muted));
+}
+
+/* Closed rail: the current page's chip. A parent row that holds the current page takes the same
+   soft chip (with aria-expanded and its flyout, so it is not marked by colour alone). */
 .rootClosed .itemActive::before,
-.rootClosed .itemActive:hover:not(:disabled):not(.itemDisabled)::before {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
+.rootClosed .itemActive:hover:not(:disabled):not(.itemDisabled)::before,
+.rootClosed .itemHoldsCurrent::before,
+.rootClosed .itemHoldsCurrent:hover:not(:disabled):not(.itemDisabled)::before {
+  background: var(--sidenav-item-active-background, var(--bg-tray));
+}
+
+.rootClosed .itemHoldsCurrent .icon {
+  color: var(--sidenav-item-active-icon, var(--icon-brand));
 }
 
 .item:focus-visible {
@@ -349,21 +446,11 @@
   outline-offset: calc(-1 * var(--border-focus-width));
 }
 
+/* Disabled: faint text and icon, no fill. */
 .item:disabled,
 .itemDisabled {
-  background: var(--surface-disabled);
   color: var(--text-disabled);
   cursor: not-allowed;
-}
-
-.rootClosed .item:disabled,
-.rootClosed .itemDisabled {
-  background: transparent;
-}
-
-.rootClosed .item:disabled::before,
-.rootClosed .itemDisabled::before {
-  background: var(--surface-disabled);
 }
 
 .icon {
@@ -420,9 +507,30 @@
   line-height: 1;
 }
 
+/* A count is plain: 12px mono digits, end-aligned in a fixed slot so counts line up down the nav. */
+.rowCount {
+  min-width: var(--space-6);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-ui-xs);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.itemActive .rowCount {
+  color: var(--sidenav-item-active-text, var(--text-primary));
+}
+
+.itemDisabled .rowCount,
+.item:disabled .rowCount {
+  color: var(--text-disabled);
+}
+
 .itemActive .badge {
-  background: var(--sidenav-item-active-background, var(--surface-brand-subtle));
-  color: var(--sidenav-item-active-text, var(--text-brand));
+  background: var(--sidenav-item-active-background, var(--bg-tray));
+  color: var(--sidenav-item-active-text, var(--text-primary));
 }
 
 .chevron {
@@ -462,6 +570,36 @@
   min-height: 0;
 }
 
+/* Closed-rail flyout: a parent's nested rows in a panel just outside the rail edge (portaled). */
+.flyout {
+  position: fixed;
+  z-index: var(--z-overlay);
+  display: grid;
+  gap: var(--space-stack-2xs);
+  box-sizing: border-box;
+  width: var(--sidenav-width, var(--layout-sidebar));
+  max-width: calc(100vw - var(--space-2) * 2);
+  padding: var(--space-2);
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.flyoutLabel {
+  margin: 0;
+  padding: var(--space-inset-xs) var(--space-inset-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--sidenav-group-label-color, var(--text-secondary));
+}
+
 .footer {
   flex-shrink: 0;
   padding: var(--space-inset-md) var(--space-inset-sm);
@@ -475,6 +613,9 @@
   align-items: center;
   gap: var(--space-inline-md);
   min-width: 0;
+  /* The sm avatar (24px) sits on the same center line as the 16px item icons, open or
+     closed: the footer insets like the nav, and 4px (half the size difference) does the rest. */
+  padding-inline: var(--space-1);
 }
 
 * + .account {
@@ -527,6 +668,87 @@
   pointer-events: none;
 }
 
+/* rail-subnav: the rail panel stays at the closed width and SideNav.SubNav sits beside it. The
+   root grows to fit both; the column leaves the layout while no parent is picked.
+   The rail panel carries rootClosed (so the closed-rail rules stay inside it) and the root
+   carries the frame around both columns. */
+.railSubnav {
+  flex-direction: row;
+  width: auto;
+}
+
+.railSubnav:not(.radiusNone) {
+  border: var(--border-surface) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+}
+
+.railSubnav > .panel.rootClosed {
+  width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  min-width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  max-width: var(--sidenav-width-collapsed, var(--layout-sidebar-compact));
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-0);
+}
+
+.subnav {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--sidenav-width, var(--layout-sidebar));
+  min-height: 0;
+  padding: var(--space-inset-md) var(--space-inset-sm);
+  /* The hairline between the rail and the column: border-faint, the visible rule (border-subtle is the canvas colour). */
+  border-inline-start: var(--border-divider) solid var(--border-faint);
+  background: var(--sidenav-background, var(--surface-card));
+  color: var(--text-primary);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav:has(> .subnavBody:empty) {
+  display: none;
+}
+
+.subnavBody {
+  display: grid;
+  align-content: start;
+  gap: var(--space-stack-xs);
+  min-width: 0;
+}
+
+.subnavLabel {
+  margin: 0;
+  padding-inline: var(--space-inset-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--sidenav-group-label-color, var(--text-secondary));
+}
+
+/* Presence word for screen readers beside the account name. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Inside a kit Drawer: fill the Drawer body (no rail width, edge border, or own card frame);
    rows line up with the Drawer title, the groups scroll and the footer stays at the bottom. The nav is always open there, so the Toggle hides. */
 .inDrawer {
@@ -543,7 +765,7 @@
   max-width: none;
   border: 0;
   border-radius: var(--radius-0);
-  background: transparent;
+  background: none;
 }
 
 .inDrawer .toggle {
@@ -564,4 +786,12 @@
   .submenuSlot {
     transition: none;
   }
+}
+
+/* lg: the radius-surface-lg corners of the layout-shell--inset page panel, so both panels match.
+   Last in the file so it wins over the md corners of the closed and rail-subnav frames. */
+.radiusLg .panel,
+.rootClosed.radiusLg,
+.railSubnav.radiusLg {
+  border-radius: var(--radius-surface-lg);
 }

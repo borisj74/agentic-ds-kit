@@ -1,4 +1,4 @@
-import type { ActivityActor, ActivityEvent, ActivityEventType, ActivityFeedFilters } from "./ActivityFeed.types";
+import type { ActivityActor, ActivityAgentItem, ActivityEvent, ActivityEventType, ActivityFeedFilters } from "./ActivityFeed.types";
 
 export const ACTIVITY_TYPES: ActivityEventType[] = ["comment", "change", "run", "member", "billing"];
 
@@ -24,7 +24,7 @@ export const NO_FILTERS: ActivityFeedFilters = { types: [], people: [] };
 
 const DAY = 86_400_000;
 
-export function timeOf(event: ActivityEvent): number {
+export function timeOf(event: { at: number | string }): number {
   return typeof event.at === "number" ? event.at : Date.parse(event.at);
 }
 
@@ -36,17 +36,23 @@ export function isFiltered(filters: ActivityFeedFilters): boolean {
   return filters.types.length > 0 || filters.people.length > 0;
 }
 
-export function matches(event: ActivityEvent, filters: ActivityFeedFilters): boolean {
+/** chip is a status word (matched against event.status.label) or null for All. */
+export function matches(event: ActivityEvent, filters: ActivityFeedFilters, chip: string | null = null): boolean {
   if (filters.types.length && !filters.types.includes(event.type)) return false;
   if (filters.people.length && !filters.people.includes(event.actor.id)) return false;
+  if (chip !== null && event.status?.label !== chip) return false;
   return true;
 }
 
 /** Newest first, filtered. Ties keep their given order. */
-export function visibleEvents(events: ActivityEvent[], filters: ActivityFeedFilters): ActivityEvent[] {
+export function visibleEvents(
+  events: ActivityEvent[],
+  filters: ActivityFeedFilters,
+  chip: string | null = null,
+): ActivityEvent[] {
   return events
     .map((event, index) => ({ event, index }))
-    .filter(({ event }) => matches(event, filters))
+    .filter(({ event }) => matches(event, filters, chip))
     .sort((a, b) => timeOf(b.event) - timeOf(a.event) || a.index - b.index)
     .map(({ event }) => event);
 }
@@ -77,15 +83,20 @@ export function timeLabel(time: number, locale = "en-GB", timeZone?: string): st
   return new Intl.DateTimeFormat(locale, { timeZone, hour: "2-digit", minute: "2-digit" }).format(time);
 }
 
-export interface ActivityDay {
+export interface ActivityDay<T extends { at: number | string } = ActivityEvent> {
   key: string;
   label: string;
-  events: ActivityEvent[];
+  events: T[];
 }
 
 /** Sorted events in day groups, newest day first. */
-export function groupByDay(events: ActivityEvent[], now: number, locale?: string, timeZone?: string): ActivityDay[] {
-  const days: ActivityDay[] = [];
+export function groupByDay<T extends { at: number | string }>(
+  events: T[],
+  now: number,
+  locale?: string,
+  timeZone?: string,
+): ActivityDay<T>[] {
+  const days: ActivityDay<T>[] = [];
   for (const event of events) {
     const time = timeOf(event);
     const key = dayKey(time, timeZone);
@@ -135,11 +146,53 @@ export function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item];
 }
 
-/** The line under the title. */
-export function summaryLine(loaded: number, shown: number, filtered: boolean): string {
+/** The line under the title. history drops "across the workspace": it is one record's events. */
+export function summaryLine(loaded: number, shown: number, filtered: boolean, history = false): string {
   if (!loaded) return "No activity yet";
-  if (!filtered) return `${plural(loaded, "event")} across the workspace`;
+  if (!filtered) return history ? plural(loaded, "event") : `${plural(loaded, "event")} across the workspace`;
   return `${shown} of ${plural(loaded, "event")} match the filters`;
+}
+
+/** digest: "Since Wed 18:00", the weekday and the time, so it reads the same on any day. */
+export function sinceLabel(time: number, locale = "en-GB", timeZone?: string): string {
+  const weekday = new Intl.DateTimeFormat(locale, { timeZone, weekday: "short" }).format(time);
+  return `Since ${weekday} ${timeLabel(time, locale, timeZone)}`;
+}
+
+/** digest: the count line. Counts the real events shown, and how many of them need someone. */
+export function digestLine(shown: number, needs: number, since: string | null): string {
+  const counts = `${plural(shown, "event")}${needs ? `, ${needs} need${needs === 1 ? "s" : ""} you` : ""}`;
+  return since ? `${since} · ${counts}` : counts;
+}
+
+export interface ActivityFold {
+  actor: ActivityActor;
+  /** The actor's events, newest first. */
+  events: ActivityEvent[];
+  latest: number;
+}
+
+/** digest: one fold per person or agent, ordered by each one's latest event. Takes sorted events. */
+export function foldsByActor(events: ActivityEvent[]): ActivityFold[] {
+  const byId = new Map<string, ActivityFold>();
+  for (const event of events) {
+    const fold = byId.get(event.actor.id);
+    if (fold) fold.events.push(event);
+    else byId.set(event.actor.id, { actor: event.actor, events: [event], latest: timeOf(event) });
+  }
+  return [...byId.values()].sort((a, b) => b.latest - a.latest);
+}
+
+/** digest: what a fold's line says after the name. One event: its verb and object. More: the count and what they touched. */
+export function foldSummary(fold: ActivityFold): string {
+  if (fold.events.length === 1) return `${fold.events[0].verb} ${fold.events[0].object}`;
+  const objects = [...new Set(fold.events.map((event) => event.object))];
+  return `${plural(fold.events.length, "event")} · ${objects.join(", ")}`;
+}
+
+/** digest: the disclosure's name, with the person: "Show Maya Chen's 2 events". */
+export function foldToggleLabel(fold: ActivityFold, open: boolean): string {
+  return `${open ? "Hide" : "Show"} ${fold.actor.name}'s ${plural(fold.events.length, "event")}`;
 }
 
 /** The polite announcement after Load more: how many new events, and how many of them show. */
@@ -149,4 +202,20 @@ export function loadedMessage(added: number, addedShown: number, filtered: boole
   const head = `${plural(added, "more event")} loaded`;
   if (!filtered || addedShown === added) return `${head}.${end}`;
   return `${head}, ${addedShown} ${addedShown === 1 ? "matches" : "match"} the filters.${end}`;
+}
+
+/** variant="agent": steps newest first. Ties keep their given order. */
+export function agentSteps<T extends ActivityAgentItem>(events: T[]): T[] {
+  return events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => timeOf(b.event) - timeOf(a.event) || a.index - b.index)
+    .map(({ event }) => event);
+}
+
+/** The Undo deadline: "14:22 · 8 min left", rounded up to the minute. Null once it has passed. */
+export function undoLeft(until: number | string, now: number, locale = "en-GB", timeZone?: string): string | null {
+  const end = typeof until === "number" ? until : Date.parse(until);
+  if (!(end > now)) return null;
+  const minutes = Math.ceil((end - now) / 60_000);
+  return `${timeLabel(end, locale, timeZone)} · ${minutes} min left`;
 }

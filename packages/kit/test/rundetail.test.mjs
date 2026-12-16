@@ -56,9 +56,24 @@ before(async () => {
   ({ RunDetail } = await import("../dist/ui/RunDetail/RunDetail.js"));
 });
 
+// calls="selected": the full monitor, strip and one tool call panel.
 function render(props) {
+  return renderToStaticMarkup(React.createElement(RunDetail, { run, steps, agents, calls: "selected", ...props }));
+}
+
+// calls="inline" is the default: no calls prop.
+function renderInline(props) {
   return renderToStaticMarkup(React.createElement(RunDetail, { run, steps, agents, ...props }));
 }
+
+// A failed test run and its passing retry (retryOf), before the waiting migration.
+const retried = [
+  steps[0],
+  { ...steps[1], args: { command: "npm test" } },
+  { id: "s2b", agentId: "tester", tool: "run_tests", label: "Run invoice tests again", status: "done", target: "invoice.test.ts · 24 passed", duration: "7.9s", resultMeta: "24 passed", retryOf: "s2" },
+  steps[2],
+  steps[3],
+];
 
 describe("RunDetail mapping", () => {
   test("the strip holds started steps; the trail holds every step", () => {
@@ -118,6 +133,71 @@ describe("RunDetail render", () => {
     assert.ok(html.includes("Not run yet"));
     // Trail + tree (editor ran it); the strip has no pending steps.
     assert.equal((html.match(/aria-pressed="true"/g) ?? []).length, 2);
+  });
+});
+
+describe("RunDetail inline (default)", () => {
+  test("a failed step and its passing retry fold into one recovered row", () => {
+    const rows = logic.inlineTrailSteps(retried);
+    assert.deepEqual(rows.map((row) => row.id), ["s1", "s2", "s3", "s4"]);
+    assert.equal(rows[1].status, "done");
+    assert.equal(rows[1].statusLabel, "Passed on retry · failed once");
+    assert.equal(rows[1].duration, "8.4s + 7.9s");
+    assert.equal(rows[1].sublabel, "run_tests invoice.test.ts · 24 passed");
+    assert.equal(logic.inlineRowId(retried, "s2b"), "s2");
+    assert.equal(logic.inlineRowId(retried, "s3"), "s3");
+  });
+
+  test("a retryOf that points nowhere, or a retry still open, leaves both rows", () => {
+    const missing = retried.map((step) => (step.id === "s2b" ? { ...step, retryOf: "nope" } : step));
+    assert.equal(logic.inlineTrailSteps(missing).length, 5);
+    const running = retried.map((step) => (step.id === "s2b" ? { ...step, status: "running" } : step));
+    assert.equal(logic.inlineTrailSteps(running).length, 5);
+  });
+
+  test("lead and counter count every step; a recovered step is not failed", () => {
+    assert.equal(logic.inlineSummary(retried), "2 of 5 steps done · waiting on you to run the migration");
+    assert.equal(logic.inlineSummary(steps), "1 of 4 steps done · waiting on you to run the migration · 1 failed");
+    assert.deepEqual(logic.inlineProgress(retried), { current: 4, total: 5 });
+  });
+
+  test("the tree loses notes on waiting agents only", () => {
+    const tree = logic.withoutWaitingNotes(agents);
+    assert.equal(tree.children[1].note, undefined);
+    assert.equal(agents.children[1].note, "Needs your OK · migration");
+  });
+
+  test("opens on the folded row: the failed call and the passing line, no Tool call panel", () => {
+    const html = renderInline({ steps: retried });
+    assert.ok(html.includes("Passed on retry · failed once"));
+    assert.ok(html.includes("3 failed · exit code 1"));
+    assert.ok(html.includes("Attempt 2 passed"));
+    // The passed attempt needs no Retry, so the card shows no attempt counter (ToolCallCard shows it beside Retry only).
+    assert.ok(!html.includes(">Retry<"));
+    assert.ok(!html.includes("No step selected"));
+    assert.ok(!html.includes("Tool call ·"));
+    // Open on first render without being selected: no ring in the trail or the tree.
+    assert.equal((html.match(/aria-pressed="true"/g) ?? []).length, 0);
+  });
+
+  test("the ApprovalCard sits on top and stays while a step is open; the tree has no Approve or note", () => {
+    const html = renderInline({ selectedStepId: "s1", onApprove: () => {}, onDeny: () => {} });
+    assert.ok(html.includes("Run the staging migration?"));
+    assert.ok(html.indexOf("Run the staging migration?") < html.indexOf("Steps"));
+    assert.ok(!html.includes("Needs your OK"));
+    assert.equal((html.match(/>Approve</g) ?? []).length, 1);
+    assert.ok(html.includes("$0.19 so far"));
+  });
+
+  test("an unfolded failed step opens with Retry on its call", () => {
+    const html = renderInline({ onRetry: () => {} });
+    assert.ok(html.includes("3 failed · exit code 1"));
+    assert.match(html, />Retry</);
+  });
+
+  test("defaultSelectedStepId null opens nothing", () => {
+    const html = renderInline({ defaultSelectedStepId: null });
+    assert.ok(!html.includes("3 failed · exit code 1"));
   });
 });
 

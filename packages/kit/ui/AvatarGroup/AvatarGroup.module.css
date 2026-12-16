@@ -8,22 +8,34 @@
   position: relative;
   flex-shrink: 0;
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 var(--space-px) var(--surface-page);
+  /* A card-coloured ring separates the faces on cards, rows and pages alike. */
+  box-shadow: 0 0 0 var(--border-width-medium) var(--surface-card);
 }
 
 .item:not(:first-child) {
   margin-inline-start: calc(-1 * var(--space-2));
 }
 
+.group.xs .item:not(:first-child) {
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
+.group.xl .item:not(:first-child) {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
 .count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   flex-shrink: 0;
+  box-sizing: border-box;
+  /* min-width, not width: +N grows into a pill when the digits need more room than the circle
+     (+12 is about 21px at 12px type, wider than the 20px xs circle), so nothing is cut off. */
+  padding-inline: var(--space-inset-2xs);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   line-height: 1;
   user-select: none;
   /* bg-tray, like the Avatar fallback: surface-muted (slate-50) vanishes on canvas grounds. */
@@ -31,20 +43,32 @@
   color: var(--text-secondary);
 }
 
-.sm {
-  width: var(--space-8);
+.count.xs {
+  min-width: var(--space-5);
+  height: var(--space-5);
+  font-size: var(--type-size-overline-xs);
+}
+
+.count.sm {
+  min-width: var(--space-6);
+  height: var(--space-6);
+  font-size: var(--type-size-caption);
+}
+
+.count.md {
+  min-width: var(--space-8);
   height: var(--space-8);
   font-size: var(--type-size-caption);
 }
 
-.md {
-  width: var(--space-10);
+.count.lg {
+  min-width: var(--space-10);
   height: var(--space-10);
   font-size: var(--type-size-body-sm);
 }
 
-.lg {
-  width: var(--space-12);
+.count.xl {
+  min-width: var(--space-12);
   height: var(--space-12);
   font-size: var(--type-size-body);
 }

@@ -4,33 +4,20 @@ import { useState } from "react";
 import { Button } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { InputOTP } from "agentic-ds-kit";
-import type { InputOTPSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: InputOTPSize[] = ["sm", "md", "lg"];
-
-function masterCode(size: InputOTPSize, disabled: boolean, error: boolean) {
-  const lines = [
-    '<Field label="Verification code" htmlFor="otp">',
-    "  <InputOTP",
-    '    id="otp"',
-    `    size="${size}"`,
-  ];
-  if (disabled) lines.push("    disabled");
-  if (error) lines.push("    error");
-  lines.push("  />", "</Field>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Field label="Verification code" htmlFor="otp">
+  <InputOTP
+    id="otp"
+    size="md"
+  />
+</Field>`;
 
 export function InputOTPDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<InputOTPSize>("md");
-  const [disabled, setDisabled] = useState(false);
-  const [error, setError] = useState(false);
   const [value, setValue] = useState("");
   const [formValue, setFormValue] = useState("");
 
@@ -50,7 +37,7 @@ export function InputOTPDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Field-wrapped 6-digit with a 3-3 separator. Toggle size, disabled, and error.
+            Field-wrapped 6-digit code at md with a 3-3 separator. Variants shows other lengths, disabled and error.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -59,47 +46,21 @@ export function InputOTPDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field
                     label="Verification code"
                     htmlFor="otp-master"
                     hint={value ? `Value: ${value}` : "Type or paste a 6-digit code"}
-                    error={error ? "Enter a valid code" : undefined}
                   >
                     <InputOTP
                       id="otp-master"
-                      size={size}
-                      disabled={disabled}
-                      error={error}
+                      size="md"
                       value={value}
                       onChange={setValue}
                     />
                   </Field>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch size="sm" label="Disabled" checked={disabled} onChange={setDisabled} />
-                  <Switch size="sm" label="Error" checked={error} onChange={setError} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -109,7 +70,7 @@ export function InputOTPDoc() {
                   concatenated value. Unlabeled needs ariaLabel.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, disabled, error)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -173,6 +134,33 @@ export function InputOTPDoc() {
             </section>
 
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewStack}>
+                  <Field label="Code (small)" htmlFor="otp-sm">
+                    <InputOTP id="otp-sm" size="sm" length={4} />
+                  </Field>
+                  <Field label="Code (medium)" htmlFor="otp-md">
+                    <InputOTP id="otp-md" size="md" length={4} />
+                  </Field>
+                  <Field label="Code (large)" htmlFor="otp-lg">
+                    <InputOTP id="otp-lg" size="lg" length={4} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Default is md. Use sm inside a compact dialog or settings row, and lg when the code is
+                  the only thing on the screen.
+                </p>
+              </div>
+              <CodeBlock
+                code={'<Field label="Code (small)" htmlFor="otp-sm"><InputOTP id="otp-sm" size="sm" length={4} /></Field>\n<Field label="Code (medium)" htmlFor="otp-md"><InputOTP id="otp-md" size="md" length={4} /></Field>\n<Field label="Code (large)" htmlFor="otp-lg"><InputOTP id="otp-lg" size="lg" length={4} /></Field>'}
+              />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
                 <div className={styles.previewRow}>
@@ -215,7 +203,7 @@ export function InputOTPDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Verify</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "24rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Field
                     label="Verification code"
                     htmlFor="otp-form"

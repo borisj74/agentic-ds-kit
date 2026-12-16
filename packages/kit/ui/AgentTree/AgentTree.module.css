@@ -1,40 +1,63 @@
 /* Columns: name grows; status, time and cost are fixed lanes so rows line up at every depth. */
 .tree {
-  --tree-status: calc(var(--space-16) + var(--space-6));
-  --tree-time: var(--space-12);
-  --tree-cost: calc(var(--space-12) + var(--space-2));
-  --tree-indent: var(--space-5);
+  --tree-status: calc(var(--space-16) + var(--space-10));
+  --tree-time: calc(var(--space-12) + var(--space-2));
+  --tree-cost: calc(var(--space-12) + var(--space-3));
+  --tree-indent: var(--space-6);
+  --tree-gap: var(--space-4);
+  container: agenttree / inline-size;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
+/* Header: a bare 16px icon, the title and, on the right, the status Badge or the column heads. No rule
+   under it: agent cards have no dividers. */
 .head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-width-thin) solid var(--line-default);
+  gap: var(--space-2);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
 }
 
-.label {
-  font-weight: var(--type-weight-label);
+.headIcon {
+  flex-shrink: 0;
+  color: var(--text-fg);
 }
 
+.label {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Column heads sit over the row lanes: the row's end padding keeps them aligned. */
 .columns {
   display: grid;
   grid-template-columns: var(--tree-status) var(--tree-time) var(--tree-cost);
-  gap: var(--space-2);
+  gap: var(--tree-gap);
+  padding-inline-end: var(--space-2);
+  font-family: var(--font-mono);
   color: var(--text-fg-subtle);
 }
 
@@ -50,49 +73,128 @@
 }
 
 .list {
-  padding-top: var(--space-2);
+  padding-top: var(--space-3);
 }
 
-/* Indent guides: an open branch drops a hairline from its chevron (or the root icon) down the left
-   of its children. The group inherits its parent's --tree-depth, so the line lands on the parent's
-   toggle centre. Tinted rows cover it where they sit. */
+.list,
 .group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Connectors: one svg over the rows, drawn from measured positions (see Connectors). Each child's
+   rail drops from its parent's chevron (or the root icon), turns on a --radius-lg corner and runs in
+   to the child's chevron or, for a leaf, to just before its icon. */
+.group,
+.item,
+.main,
+.body {
   position: relative;
 }
 
-.group::before {
-  content: "";
+/* The icon's box on the row's centre line: what the connectors measure. */
+.anchor {
   position: absolute;
-  top: 0;
-  bottom: var(--space-4);
-  inset-inline-start: calc(var(--space-2) * 2 + var(--tree-depth, 0) * var(--tree-indent));
-  border-inline-start: var(--border-width-thin) solid var(--line-default);
+  top: 50%;
+  inset-inline-start: calc(var(--space-4) + var(--space-3));
+  width: var(--space-4);
+  height: 0;
   pointer-events: none;
+}
+
+.root .anchor {
+  inset-inline-start: 0;
+}
+
+.connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Every connector rule is scoped to the overlay svg and its own connector* classes: nothing here
+   can match a row or an icon (rows already use .branch, and stroke styles inherit into icons). */
+/* A line is hidden (dash offset 1 of a unit-length path) until its row joins and draws it in
+   (stroke-dashoffset, see joinRow); then it stays drawn. */
+.connectors .connectorLine {
+  fill: none;
+  stroke-width: var(--border-width-thin);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* A status change crossfades the line to its new colour. */
+  transition: stroke var(--motion-duration-400) var(--motion-ease-out);
+}
+
+.connectors .connectorDrawn {
+  stroke-dashoffset: 0;
+}
+
+/* Colour, per segment: each child's rail segment and branch are grey while it is queued, the pale
+   info tint once it has started, the error border when it failed. */
+.connectors .connectorQueued {
+  stroke: var(--border-faint);
+}
+
+.connectors .connectorStarted {
+  stroke: var(--status-info-border);
+}
+
+.connectors .connectorFailed {
+  stroke: var(--status-danger-border);
+}
+
+/* The travelling dot: its route is measured, its motion is transform and opacity (shared/travel). */
+.connectors .connectorDot {
+  fill: var(--status-info);
+  opacity: 0;
 }
 
 .row {
   position: relative;
 }
 
-.item {
-  animation: tree-in var(--motion-duration-200) var(--motion-ease-out);
+/* Row join (see useRowJoin): a new row waits out of the layout until its turn, then its space
+   opens with its content hidden until the lines reach it and it rises in. The wait state is in the
+   markup, server render included, so a row never shows and then hides. It only applies where
+   scripts run and motion is welcome: without JS, or under reduced motion, rows show at once. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .item[data-join-wait] {
+    display: none;
+  }
+}
+
+.item[data-joining] > .row {
+  opacity: 0;
 }
 
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--tree-status) var(--tree-time) var(--tree-cost);
   align-items: center;
-  column-gap: var(--space-2);
-  min-height: var(--space-8);
+  column-gap: var(--tree-gap);
+  min-height: var(--space-10);
   padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) + var(--tree-depth, 0) * var(--tree-indent));
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-surface-md);
 }
 
 .main {
+  align-self: stretch;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -142,8 +244,8 @@
 
 .toggle:focus-visible,
 .select:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
+  outline: none;
+  box-shadow: var(--bg-canvas) 0 0 0 var(--border-width-thin), var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
 }
 
 .icon {
@@ -160,7 +262,7 @@
 }
 
 .running .icon {
-  color: var(--icon-brand);
+  color: var(--status-info);
   animation: tree-spin 1s linear infinite;
 }
 
@@ -192,17 +294,21 @@
 .branch .name,
 .root .name {
   font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+}
+
+/* A folded branch tints its row and names the hidden count in mono. */
+.folded {
+  background-color: var(--bg-subtle);
 }
 
 .foldedCount {
   flex-shrink: 0;
-  padding-inline: var(--space-2);
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-muted);
+  color: var(--text-fg-subtle);
 }
 
 .status,
@@ -211,6 +317,14 @@
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-muted);
+}
+
+.status {
+  font-weight: var(--type-weight-label);
+}
+
+.time {
+  color: var(--text-fg-subtle);
 }
 
 .waiting .status {
@@ -233,12 +347,23 @@
   color: var(--text-fg);
 }
 
-.flagged {
-  margin-block: var(--space-1);
+
+/* Row outlines (waiting, selected) paint on an overlay above the connector svg, so a line never
+   crosses a ring; the lines still sit over row fills, which keeps branches visible on tinted rows. */
+.row::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-width-thin) * -1);
+  z-index: 2;
+  border: var(--border-width-thin) solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-.flagged.waiting {
-  background-color: var(--status-warning-subtle);
+/* Waiting: a dashed caution outline on the surface, so the row reads as "your turn" without a fill. */
+.flagged.waiting::after {
+  border-style: dashed;
+  border-color: var(--status-warning);
 }
 
 .flagged.failed {
@@ -273,7 +398,6 @@
 .loading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   padding-top: var(--space-3);
 }
 
@@ -281,17 +405,67 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-height: var(--space-10);
   padding-inline-start: calc(var(--tree-depth, 0) * var(--tree-indent));
 }
 
-@keyframes tree-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
+/* Narrow cards keep the compact lanes so names keep their room.
+   Container queries cannot read var(): 40rem is --grid-breakpoint-sm. */
+@container agenttree (max-width: 40rem) {
+  .row,
+  .columns,
+  .group,
+  .skeletonRow {
+    --tree-indent: var(--space-5);
+    --tree-status: calc(var(--space-16) + var(--space-6));
+    --tree-time: var(--space-12);
+    --tree-cost: calc(var(--space-12) + var(--space-2));
+    --tree-gap: var(--space-2);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+
+@media (max-width: 40rem) {
+  .tree {
+    padding: var(--space-4);
+  }
+}
+
+/* Phone width (Paper UZV-0): no time lane, and rows without fold controls drop the empty chevron
+   slot, so names, status and cost all fit. A viewport query, so a narrow desktop side column keeps
+   its time lane (Paper S27-0). 40rem is --grid-breakpoint-sm; media queries cannot read var(). */
+@media (max-width: 40rem) {
+  .row,
+  .columns,
+  .group,
+  .skeletonRow {
+    --tree-indent: var(--space-4);
+    --tree-gap: var(--space-1);
+  }
+
+  .columns {
+    grid-template-columns: var(--tree-status) var(--tree-cost);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--tree-status) var(--tree-cost);
+  }
+
+  .timeHead,
+  .time {
+    display: none;
+  }
+
+  .main {
+    gap: var(--space-2);
+  }
+
+  .toggleSlot:empty {
+    display: none;
+  }
+
+  /* The anchor measures the icon box: with the slot gone, the icon starts the row. */
+  .anchor:has(+ .toggleSlot:empty) {
+    inset-inline-start: 0;
   }
 }
 
@@ -302,15 +476,35 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item,
   .running .icon {
     animation: none;
+  }
+
+  /* Everything shows at once: rows in place, lines drawn. */
+  .item[data-joining] > .row {
+    opacity: 1;
+  }
+
+  .connectors .connectorLine {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .connectors .connectorDot {
+    display: none;
   }
 }
 
 /* After .flagged so the selected ring wins over the flagged tint's edge. */
-.row.selected {
+.row.selected::after {
   border-style: solid;
   border-color: var(--primary);
   box-shadow: inset 0 0 0 var(--border-width-thin) var(--primary);
+}
+
+/* Running status word: kit ShimmerText takes this spot's own colour and type. */
+.liveWord {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }

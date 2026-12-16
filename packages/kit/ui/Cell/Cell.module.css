@@ -8,9 +8,10 @@
   background-color: transparent;
 }
 
-/* Table rows: sm 40px, md 48px. Side padding matches HeaderCell so columns line up. */
+/* Table rows: sm 40px, md 48px, the same names as Table's rows (48 has no control height, so --space-12).
+   Side padding matches HeaderCell so columns line up. */
 .sm {
-  min-height: var(--space-10);
+  min-height: var(--control-height-lg);
   padding: var(--space-1) var(--space-3);
   gap: var(--space-3);
 }
@@ -77,15 +78,11 @@
 }
 
 .trendPositive {
-  color: var(--status-success);
+  color: var(--text-success);
 }
 
 .trendNegative {
-  color: var(--status-danger);
-}
-
-.trend .label {
-  color: inherit;
+  color: var(--text-danger);
 }
 
 .badges {
@@ -98,13 +95,13 @@
 
 .selectWrap {
   display: block;
-  width: 10rem;
+  width: calc(var(--space-16) * 2 + var(--space-8));
   max-width: 100%;
 }
 
 .progressWrap {
   display: block;
-  width: 8rem;
+  width: calc(var(--space-16) * 2);
   max-width: 100%;
 }
 
@@ -151,4 +148,60 @@
 .link:focus-visible {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--space-inset-2xs);
+}
+
+/* type change: signed text in its tone, then a short bar; stacked when the table is narrow. */
+.change {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.changeText {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+  white-space: nowrap;
+}
+
+.changeUp .changeText {
+  color: var(--status-success-text);
+}
+
+.changeDown .changeText {
+  color: var(--status-danger-text);
+}
+
+.changeBar {
+  flex: 0 0 auto;
+  width: calc(var(--space-16) * 2);
+}
+
+.changeBar > * {
+  width: 100%;
+}
+
+/* Stacked at the same table width as DataTable hideBelow sm (30rem). */
+@container datatable (max-width: 30rem) {
+  .change {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--space-px);
+  height: var(--space-px);
+  margin: calc(var(--space-px) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

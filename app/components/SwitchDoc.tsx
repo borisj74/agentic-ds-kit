@@ -11,19 +11,13 @@ import { DocNotes } from "./DocNotes";
 const SIZES: SwitchSize[] = ["sm", "md", "lg"];
 const MASTER_LABEL = "Notifications";
 
-function masterCode(size: SwitchSize, checked: boolean, disabled: boolean) {
-  const lines = ["<Switch", `  label="${MASTER_LABEL}"`, `  size="${size}"`];
-  lines.push(`  checked={${checked}}`);
-  if (disabled) lines.push("  disabled");
-  lines.push("  onChange={() => {}}", "/>");
-  return lines.join("\n");
+function masterCode(checked: boolean) {
+  return ["<Switch", `  label="${MASTER_LABEL}"`, '  size="md"', `  checked={${checked}}`, "  onChange={() => {}}", "/>"].join("\n");
 }
 
 export function SwitchDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SwitchSize>("md");
   const [checked, setChecked] = useState(true);
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -40,7 +34,7 @@ export function SwitchDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle the switch on the canvas. Size and disabled live in the panel.
+            Toggle the medium switch on the canvas. Variants shows sizes and disabled.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -49,38 +43,10 @@ export function SwitchDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
-                  <Switch
-                    label={MASTER_LABEL}
-                    size={size}
-                    checked={checked}
-                    onChange={setChecked}
-                    disabled={disabled}
-                  />
+                <div className={styles.frameSm}>
+                  <Switch label={MASTER_LABEL} size="md" checked={checked} onChange={setChecked} />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch label="Disabled" size="sm" checked={disabled} onChange={setDisabled} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -90,7 +56,7 @@ export function SwitchDoc() {
                   for one of several. Unlabeled needs ariaLabel.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, checked, disabled)} />
+              <CodeBlock code={masterCode(checked)} />
             </DocNotes>
           </div>
         ) : (
@@ -125,7 +91,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Sizes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch size="sm" label="Small" defaultChecked />
                   <Switch size="md" label="Medium" defaultChecked />
                   <Switch size="lg" label="Large" defaultChecked />
@@ -145,7 +111,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Disabled</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch label={MASTER_LABEL} disabled />
                   <Switch label={MASTER_LABEL} disabled defaultChecked />
                 </div>
@@ -165,7 +131,7 @@ export function SwitchDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Settings list</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewStack} style={{ maxWidth: "20rem" }}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
                   <Switch label="Notifications" defaultChecked />
                   <Switch label="Dark mode" />
                   <Switch label="Weekly digest" defaultChecked />

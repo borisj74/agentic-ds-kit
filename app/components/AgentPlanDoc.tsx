@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AgentPlan } from "agentic-ds-kit";
-import type { AgentPlanStatus, AgentPlanStep } from "agentic-ds-kit";
+import { AgentPlan, TraceWaterfall } from "agentic-ds-kit";
+import type { AgentPlanStatus, AgentPlanStep, TraceSpan } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const STEPS: AgentPlanStep[] = [
   { id: "read", label: "Read invoice module", tool: "read_file", target: "src/billing/invoice.ts" },
@@ -27,8 +29,6 @@ const FAILED_STEPS = STEPS.map((step) =>
   step.id === "test" ? { ...step, error: "3 tests failed · exit code 1" } : step,
 );
 
-const STATUSES: AgentPlanStatus[] = ["draft", "accepted", "running", "complete", "failed"];
-
 const FOOTER: Record<AgentPlanStatus, string | undefined> = {
   drafting: undefined,
   draft: undefined,
@@ -39,6 +39,40 @@ const FOOTER: Record<AgentPlanStatus, string | undefined> = {
 };
 
 const CURRENT: Partial<Record<AgentPlanStatus, string>> = { running: "patch", failed: "test" };
+
+// Master preview first plays a run live: steps finish one by one, then Run unit tests fails. Each
+// finished marker draws its check, the failed one its cross. Reset hands over to the editable draft.
+const PLAY_FRAMES: { status: AgentPlanStatus; currentStepId: string; footerNote: string; steps: AgentPlanStep[] }[] = [
+  { status: "running", currentStepId: "read", footerNote: "1 of 5 · 0m 04s", steps: STEPS },
+  { status: "running", currentStepId: "find", footerNote: "2 of 5 · 0m 21s", steps: STEPS },
+  { status: "running", currentStepId: "patch", footerNote: "3 of 5 · 1m 48s", steps: STEPS },
+  { status: "running", currentStepId: "test", footerNote: "4 of 5 · 2m 10s", steps: STEPS },
+  { status: "failed", currentStepId: "test", footerNote: "stopped at 4", steps: FAILED_STEPS },
+];
+
+const RUN_STEPS: AgentPlanStep[] = [
+  {
+    id: "fetch",
+    label: "Fetch Stripe charges",
+    calls: [{ id: "c1", name: "stripe.charges.list", summary: "3 charges for Northwind", status: "done", duration: "0.9s" }],
+  },
+  {
+    id: "match",
+    label: "Match payments to INV-1842",
+    calls: [
+      { id: "c2", name: "ledger.read", summary: "INV-1842 open, $2,418.00 due", status: "done", duration: "0.9s" },
+      { id: "c3", name: "match_payments", summary: "3 charges against INV-1842", status: "running" },
+    ],
+  },
+  { id: "update", label: "Update ledger", tool: "ledger.update", needsApproval: true },
+];
+
+const RUN_SPANS: TraceSpan[] = [
+  { id: "s1", label: "Plan the run", kind: "model", startMs: 0, endMs: 6200, cost: 0.04 },
+  { id: "s2", label: "stripe.charges.list", kind: "tool", startMs: 6200, endMs: 7100 },
+  { id: "s3", label: "Read 3 charges", kind: "model", startMs: 7100, endMs: 19400, cost: 0.13 },
+  { id: "s4", label: "match_payments", kind: "tool", startMs: 19400 },
+];
 
 const noop = () => {};
 
@@ -70,6 +104,32 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
         currentStepId="patch"
         steps={STEPS}
         footerNote="3 of 5 · 1m 48s"
+        onSkipStep={noop}
+        onStop={noop}
+      />
+    ),
+  },
+  {
+    title: "In progress — tool calls under each step, trace in the header",
+    about:
+      "calls puts each step's tool calls under it as one ToolCallCard group row, open on the current step. trace takes a compact TraceWaterfall for time and cost so far.",
+    code: `<AgentPlan
+  title="Reconcile INV-1842"
+  status="running"
+  currentStepId="match"
+  steps={steps}
+  trace={<TraceWaterfall title="Run trace" spans={spans} status="running" totalMs={31000} compact />}
+  onSkipStep={skip}
+  onStop={stop}
+/>`,
+    render: (
+      <AgentPlan
+        title="Reconcile INV-1842"
+        status="running"
+        currentStepId="match"
+        steps={RUN_STEPS}
+        trace={<TraceWaterfall title="Run trace" spans={RUN_SPANS} status="running" totalMs={31000} compact />}
+        footerNote="Step 3 asks you before it writes to the ledger."
         onSkipStep={noop}
         onStop={noop}
       />
@@ -124,6 +184,12 @@ export function AgentPlanDoc() {
   const [status, setStatus] = useState<AgentPlanStatus>("draft");
   const [steps, setSteps] = useState<AgentPlanStep[]>(STEPS);
   const [collapsed, setCollapsed] = useState(false);
+  const play = useDemoPlay(PLAY_FRAMES, 1400);
+  // Any action on the plan ends the play and goes on from the interactive state.
+  const act = (next: AgentPlanStatus) => () => {
+    play.stop();
+    setStatus(next);
+  };
 
   const code = `<AgentPlan
   title="Fix invoice rounding"
@@ -148,7 +214,7 @@ export function AgentPlanDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Edit the draft, accept it, run it. Pick a status to see each footer.
+            A draft you can edit, accept and run. Variants shows each status and its footer.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -157,42 +223,45 @@ export function AgentPlanDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentPlan
-                  title="Fix invoice rounding"
-                  status={status}
-                  currentStepId={CURRENT[status]}
-                  steps={status === "failed" ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s)) : steps}
-                  footerNote={FOOTER[status]}
-                  collapsed={collapsed}
-                  onCollapsedChange={setCollapsed}
-                  onChange={setSteps}
-                  onAccept={() => setStatus("accepted")}
-                  onEdit={() => setStatus("draft")}
-                  onRun={() => setStatus("running")}
-                  onSkipStep={noop}
-                  onStop={() => setStatus("failed")}
-                  onRetryStep={() => setStatus("running")}
-                  onViewTrail={noop}
-                />
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Status</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Status">
-                    {STATUSES.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${status === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={status === option}
-                        onClick={() => setStatus(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <AgentPlan
+                    key={play.run}
+                    title="Fix invoice rounding"
+                    status={play.playing ? play.frame.status : status}
+                    currentStepId={play.playing ? play.frame.currentStepId : CURRENT[status]}
+                    steps={
+                      play.playing
+                        ? play.frame.steps
+                        : status === "failed"
+                          ? steps.map((s) => (s.id === "test" ? { ...s, error: "3 tests failed · exit code 1" } : s))
+                          : steps
+                    }
+                    footerNote={play.playing ? play.frame.footerNote : FOOTER[status]}
+                    collapsed={collapsed}
+                    onCollapsedChange={setCollapsed}
+                    onChange={(next) => {
+                      play.stop();
+                      setSteps(next);
+                    }}
+                    onAccept={act("accepted")}
+                    onEdit={act("draft")}
+                    onRun={act("running")}
+                    onSkipStep={noop}
+                    onStop={act("failed")}
+                    onRetryStep={act("running")}
+                    onViewTrail={noop}
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      play.stop();
+                      setStatus("draft");
+                      setSteps(STEPS);
+                      setCollapsed(false);
+                    }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
+                  />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -210,7 +279,9 @@ export function AgentPlanDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

@@ -3,7 +3,6 @@
 }
 
 .form {
-  container: taskbrief / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -54,25 +53,52 @@
   color: var(--text-danger);
 }
 
-/* Limits: side by side, stacked on phones */
-.limits {
+/* Add check under the inputs: the button's icon lines up with the input edge
+   (index column 20 plus the row gap 8, less the sm button's own inset). */
+.addRow {
   display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-4);
+}
+
+/* "3 of 8": the row count in mono, quiet. */
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-subtle);
+}
+
+/* Limits and access, inside the Collapsible: limits three to a row, tools and model two to a row, then the check-in level. */
+.access {
+  container: taskbrief-access / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.limits,
+.pair {
+  display: flex;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 
-.limits > * {
+.limits > *,
+.pair > * {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--line-default);
+/* Kit CardFooter without its divider, edge to edge in the Card body: agent cards have no dividers.
+   The form's 20 (space-5) gap above it, like every other group. */
+.form > .footer {
+  margin-block: 0 calc(-1 * var(--card-spacing));
+  margin-inline: calc(-1 * var(--card-spacing));
+  padding-block: 0 var(--card-spacing);
+  border-top: 0;
 }
 
 .blocker {
@@ -81,12 +107,6 @@
   color: var(--text-fg-muted);
 }
 
-.actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-inline-start: auto;
-}
 
 .starting svg {
   animation: taskbrief-spin 1s linear infinite;
@@ -104,8 +124,9 @@
   min-width: 0;
   padding: var(--space-3) var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   animation: taskbrief-fade var(--motion-fast) var(--motion-ease-out);
 }
@@ -181,11 +202,13 @@
   }
 }
 
-/* Stack by the card's own width, not the viewport: the card often sits in a narrow column.
-   32rem fits three steppers side by side. Container queries cannot read var(). */
-@container taskbrief (max-width: 32rem) {
-  .limits {
+/* Stack by the Collapsible body's own width, not the viewport: the card often sits in a narrow column.
+   26rem fits three steppers side by side. Container queries cannot read var(). */
+@container taskbrief-access (max-width: 26rem) {
+  .limits,
+  .pair {
     flex-direction: column;
+    align-items: stretch;
   }
 }
 

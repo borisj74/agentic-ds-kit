@@ -48,7 +48,18 @@ Check the running page: start the app with `NEXT_PUBLIC_NISTHA_INSPECT=1` and `n
 
 ## What's here
 
-Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/contracts/index.json) (141 components, including 12 blocks; 10 patterns). Browse blocks on the docs site at `/blocks`.
+Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/contracts/index.json). Browse blocks on the docs site at `/blocks`.
+
+<!-- catalog:counts -->
+- 154 components
+- 17 blocks
+- 13 screens
+- 15 patterns
+
+Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans
+
+Deprecated patterns (add still copies them): 4 — `billing-schedule`, `run-detail`, `agent-activity`, `insight-stack`
+<!-- /catalog:counts -->
 
 ### Foundations
 - `packages/kit/tokens/tokens.json` — color, space, radius, border width, type, shadow, motion
@@ -56,58 +67,65 @@ Catalog source of truth: [`packages/kit/contracts/index.json`](packages/kit/cont
 
 ### Components
 
-- **Actions** — Button, ButtonGroup, DropdownMenu, FilterButton, FilterBar
-- **Forms** — Input, Textarea, Select, SegmentedControl, TileGroup, InputOTP, Checkbox, RadioGroup, Switch, Slider, Field, FieldSet, DatePicker, DateRangePicker, DateTimePicker, TimePicker, NumberInput, CurrencyInput, Combobox, MultiSelect, TagInput, ColorPicker, FileUpload
-- **Data & charts** — Table, DataTable, DataGrid, Cell, HeaderCell, ListView, LinkList, TreeView, UsageList, Scorecard, Scoreboard, LineChart, BarChart, PieChart, NumberTransition, InsightCard, Calendar, Meter
-- **Feedback** — Alert, Badge, Tag, Count, Kbd, Tooltip, Toast, Empty, Progress, ProgressSteps, Spinner, LoadingAnimation, ThinkingAnimation, ShimmerText, Skeleton
-- **Overlays** — Modal, ModalCard, Drawer, AlertDialog, Command, HelpPopover, Popover, ContextMenu
-- **Navigation & chrome** — AppHeader, AppNav, SideNav, AnchorNav, Link, NavigationMenu, Breadcrumb, Tabs, Pagination, PageHeader, Section
-- **Structure** — Card, Accordion, Collapsible, Resizable, Carousel, Conveyor, Avatar, AvatarGroup, Chat, Timeline, CodeSnippet
-- **Agent** — ApprovalCard, AgentTrail, AgentPlan, AgentFleet, ToolCallCard, PermissionRequest, RunningNow, AgentMonitor, AgentTree, AgentLanes, AgentInbox, DecisionCard, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter
-- **SaaS** — SetupGuide, NotificationStack, ChangeSummary, ExperimentCard, CommentThread, CommentsPanel, IntegrationPicker, PricingPlans, InvoiceDocument, TaskBoard
+<!-- catalog:components -->
+- **Actions** — Button, IconButton, ButtonGroup, SplitButton, DropdownMenu, FilterButton, FilterBar
+- **Forms** — Input, Textarea, Select, SegmentedControl, TileGroup, InputOTP, Checkbox, RadioGroup, Switch, Slider, Field, FieldSet, SaveBar, DatePicker, DateRangePicker, DateTimePicker, TimePicker, NumberInput, CurrencyInput, Combobox, MultiSelect, TagInput, ColorPicker, FileUpload
+- **Data & charts** — Table, DataTable, DataGrid, Cell, HeaderCell, ListView, LinkList, TreeView, UsageList, Scorecard, Scoreboard, LineChart, BarChart, BarList, ComboChart, Heatmap, PieChart, ScatterChart, NumberTransition, InsightCard, Calendar, Meter
+- **Feedback** — Alert, Badge, Tag, Count, Delta, Kbd, Tooltip, Toast, Empty, LoadError, Progress, ProgressSteps, Spinner, LoadingAnimation, ThinkingAnimation, ShimmerText, Skeleton
+- **Overlays** — Modal, ModalCard, Drawer, AlertDialog, Command, HelpPopover, HoverCard, Popover, ContextMenu
+- **Navigation & chrome** — AppHeader, DocsNav, SideNav, AnchorNav, Link, NavigationMenu, Breadcrumb, Tabs, Pagination, PageHeader, Section
+- **Structure** — Card, Divider, Accordion, Collapsible, Resizable, Carousel, Conveyor, Avatar, AvatarGroup, Chat, ChatComposer, Timeline, CodeSnippet
+- **Agent** — ApprovalCard, AssumptionLog, AgentTrail, AgentCheckpoints, AgentPlan, ToolCallCard, PermissionRequest, RedactionPreview, RunningNow, AgentMonitor, AgentTree, AgentInbox, GuardrailLog, DecisionCard, DoneCheck, AutonomyDial, AgentSteering, ModelPicker, ContextWindow, RunCost, ParallelAttempts, CitedAnswer, MessageActions, InlineDiff, MemoryPanel, TraceWaterfall, UsageMeter, TaskBrief, RunLanes, ScheduledRuns, TerminalStream, KnowledgeSources, ToolConnections, FileExplorer, DocumentPreview
+- **SaaS** — SetupGuide, NotificationStack, ChangeSummary, ExperimentCard, CommentThread, CommentsPanel, IntegrationPicker, PricingPlans, InvoiceDocument, BillingSchedule, TaskBoard
 - **Motion** — BlurCrossfade, TextReveal, TiltCard, GridBackground, GradientText
+<!-- /catalog:components -->
 
-### Blocks (12)
+### Blocks
 
 Blocks are larger kit components for a whole area of a screen (`"kind": "block"` in the contract). Import them from `agentic-ds-kit` like any component and put them inside the page's `<main>`; they bring no app chrome. See them on the docs site at `/blocks`.
 
-- **Agents** — AgentOverview, RunDetail, LiveSession, PlanReview, ChangeReview, EvalSuite, FailureClusters
+<!-- catalog:blocks -->
+- **Agents** — AgentOverview, AgentSetup, AgentAccess, AgentSpend, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail
 - **Productivity** — WorkBoard, ActivityFeed
-- **Analytics** — KpiBoard
-- **Billing** — UsageBilling
-- **Integrations** — AppDirectory
-- **Pricing** — Plans
+- **Analytics** — KpiBoard, AskData
+- **Billing** — UsageBilling, InvoiceAdjustment
 - **Social proof** — LogoStrip
+<!-- /catalog:blocks -->
 
-### Patterns (10)
+Deprecated blocks are still exported but not listed here; the deprecated line above names them.
+
+### Screens
+
+A screen is a whole page exported from the kit (`"group": "screen"`, contracts in `packages/kit/contracts/screens/`). Import it once, pass your data and callbacks; it brings its own nav and `<main>`, and its loading and empty states are built in. Don't wrap it in another `<main>`. `npx agentic-ds-kit add <screen>` copies nothing and prints the import. See them on the docs site at `/screens`.
+
+<!-- catalog:screens -->
+SettingsPreferencesScreen, WorkflowBuilderScreen, AgentsListScreen, AgentChatWorkspaceScreen, BillingOpsCommandCenterScreen, IncidentTimelineScreen, EvalCompareScreen, AuditLogScreen, CustomerDetailScreen, NotificationsInboxScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen
+<!-- /catalog:screens -->
+
+### Patterns
 
 Patterns are examples of what you can build from the components, not rules: start from one, borrow from it, or ignore it. Layout (top bar, side nav, both, neither) is your choice. None are exported from the package; `npx agentic-ds-kit add <id>` copies one's source into your app. Each contract lists `must` (kit look and accessibility) and `defaults` (suggestions you can change).
 
-- `dashboard` — PageHeader + Scoreboard + LineChart + Section + DataTable
-- `settings-form` — PageHeader + Section + Fields + save/cancel Buttons
-- `list-detail` — AppNav + Table + detail Section
-- `empty-first-run` — PageHeader + Empty + one primary that opens a create Modal
-- `sign-in` — centred Card + Field-wrapped email/password + one primary + `or` Divider + SSO buttons
-- `app-shell` — one layout option: AppHeader over SideNav when wide; below 64rem a Menu Button in AppHeader opens the same nav in a left Drawer
-- `billing-schedule` — Section + next charge + failed-payment Alert + Table with status Badges
-- `integration-settings` — Section + status Badge + FieldSet of Fields (Select, Switch) + scope Tags + Save + Disconnect with AlertDialog
-- `settings` — Profile, Billing, Team, Notifications and Security pages in the Stage look (`layout-shell--inset`, sections in the app's SideNav); Billing uses `billing-schedule` (add copies it beside)
-- `onboarding` — Welcome / Workspace / Connect (SetupGuide) / Done in the Stage look: vertical ProgressSteps beside an inset panel (`layout-shell--inset`), Back and one primary in a footer bar
+<!-- catalog:patterns -->
+`dashboard`, `settings-form`, `list-detail`, `empty-first-run`, `app-shell`, `sign-in`, `integrations`, `integration-settings`, `assistant-start`, `agent-permissions`, `settings`, `team-members`, `account-security`, `notification-settings`, `onboarding`
+<!-- /catalog:patterns -->
 
 ### Playground
-Persistent left sidebar via kit **AppNav**. Top-level groups are Getting started, Foundations, Components, and Patterns. Components holds Overview, then collapsible Forms, Data, Overlays, Navigation, Feedback, Charts, and Agent. Pattern pages are routes under `/patterns/[slug]`. Foundation sections still use hash links.
+Persistent left sidebar via kit **DocsNav**. Top-level groups are Docs, Design system, Components, Blocks, Screens, and Patterns. Components holds Overview, then AI, SaaS, Motion, Forms, Data display, Overlays, Navigation, Feedback, and Charts. Blocks, Screens, and Patterns each start with Overview, then one page per item under `/blocks/[slug]`, `/screens/[slug]`, and `/patterns/[slug]`. Foundation sections still use hash links.
 
 ### Playground routes
-- `/` — Redirects to `/patterns/dashboard`
-- `/installation` — Install the package
+- `/` — Home page
+- `/start-here` — Start a new app from a working screen, for product managers and designers
+- `/get-started` — Install the package, agent rules and MCP setup (`/installation` redirects to its install section)
 - `/mcp` — MCP server for agents
 - `/theming` — Semantic tokens, dark mode, brand color, fonts
 - `/theme` — Visual token playground: ramp, live preview, and token export
-- `/studio` — Live font, weight, primary, radius, shadow, and theme
+- `/contract-fit` — Contract fit scores from `review --score`, and the `--min` gate
 - `/foundations` — Token scales
 - `/components` — Component gallery and per-component docs
 - `/blocks` — Blocks gallery and per-block pages (`/blocks/[slug]`)
-- `/patterns/dashboard` — Live pattern screens (`settings`, `list-detail`, `layouts`, and the rest)
+- `/screens` — Screens gallery and per-screen pages (`/screens/[slug]`)
+- `/patterns` — Patterns overview and per-pattern pages (`/patterns/[slug]`)
 
 ### Agent files
 - `packages/kit/contracts/index.json` — catalog with `foundation`, `component`, `pattern` groups; each component and pattern row also has a `level` (`atom`, `molecule`, `organism`, `block`, `template`) copied from its contract
@@ -174,6 +192,8 @@ npm run dev
 ```
 
 Open [http://localhost:43123](http://localhost:43123).
+
+To leave feedback, use the [Agentation](https://www.agentation.com) toolbar in the bottom-right corner (dev server only): click an element, write a note, then copy the markdown into your agent.
 
 ## Build
 

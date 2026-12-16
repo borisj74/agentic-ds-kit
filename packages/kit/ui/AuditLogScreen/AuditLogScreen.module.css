@@ -1,0 +1,215 @@
+/* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide;
+   IP / source moves to the event drawer below --grid-breakpoint-lg; below --grid-breakpoint-md the
+   page is alone, with the nav in a kit Drawer and Details in the event drawer too. Below --grid-breakpoint-sm the Table becomes a ListView of cards
+   and the event drawer fills the screen. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+/* Header: the range and Export CSV on one row. The DateRangePicker fills its box, which shrinks
+   (the dates end in an ellipsis) before Export CSV would wrap under it. */
+.tools {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+.exportSlot {
+  flex: 0 0 auto;
+}
+
+.rangeSlot {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Kind, search and the three Selects on one row that wraps. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+}
+
+/* The kind control keeps its size; search takes the rest of the row; each Select is as wide as its words. */
+.kindSlot {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.searchSlot {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.selectSlot {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Below --grid-breakpoint-sm (media queries cannot read var()): search on its own row, two Selects
+   per row under it and the third across the full width. */
+@media (width < 40rem) {
+  .searchSlot {
+    flex-basis: 100%;
+  }
+
+  .selectSlot {
+    flex: 1 1 40%;
+  }
+}
+
+.tableSlot,
+.changesSlot {
+  min-width: 0;
+}
+
+/* Time: the <time> title gives the exact time. */
+.time {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+/* Actor: Avatar or icon, then the name, with on behalf of … under an agent or System under Northwind. */
+.actor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-sm);
+  padding-block: var(--space-inset-xs);
+  min-width: 0;
+}
+
+.actorIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-control-sm);
+  background: var(--surface-muted);
+  color: var(--icon-secondary);
+}
+
+.actorText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.actorName {
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  white-space: nowrap;
+}
+
+.subtle {
+  color: var(--text-muted);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Details: the whole sentence, never cut. */
+.details {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  white-space: nowrap;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+/* The open event: what changed and the request side by side when there is room, then the linked
+   run and the two actions. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.detailBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-gap-md) var(--space-gap-xl);
+  min-width: 0;
+}
+
+/* Each part keeps its own width and wraps under the other when there is no room; a part wider than
+   the row stops at it, and its table scrolls. */
+.detailPart {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* The kit Table sizes from its box (it is a size container), so What changed gets a width: at least an
+   auto column (--layout-auto-min), growing up to the small container width. */
+.changesPart {
+  flex: 1 1 var(--layout-auto-min);
+  max-width: var(--grid-width-sm);
+}
+
+/* Request: method and path, request id and source, then the exact time, in mono. */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  overflow-wrap: anywhere;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
+}

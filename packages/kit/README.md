@@ -12,7 +12,7 @@ React components, JSON contracts, and tokens for agent-built UI. This is the **i
 npm install agentic-ds-kit@latest
 ```
 
-Peer: React 19. `AppNav` uses `next/link`; Next.js 15 or later is an optional peer if you use that component (Next 14 does not support React 19).
+Peer: React 19. `DocsNav` (and its deprecated alias `AppNav`) uses `next/link`; Next.js 15 or later is an optional peer if you use that component (Next 14 does not support React 19).
 
 New app from a working screen (a Next app with a pattern, the agent rules and the MCP config; nothing is installed until you run `npm install`): `npx agentic-ds-kit init my-app --template dashboard`. For product managers and designers: [Start here](https://agentic-ds-kit.vercel.app/start-here).
 
@@ -34,9 +34,13 @@ Importing from the package loads semantic tokens. If your own CSS uses those var
 import "agentic-ds-kit/tokens.css";
 ```
 
-The package exports 141 components, including 12 **blocks**: larger compositions for a whole area of a screen (AgentOverview, RunDetail, LiveSession, PlanReview, ChangeReview, KpiBoard, UsageBilling, AppDirectory, WorkBoard, ActivityFeed, Plans, LogoStrip). Import a block like any component and put it inside your page's `<main>`. Browse them on the docs site at `/blocks`.
+The package exports <!-- catalog:counts -->154 components and 17 **blocks**<!-- /catalog:counts -->: larger compositions for a whole area of a screen (<!-- catalog:blocks -->AgentOverview, AgentSetup, AgentAccess, AgentSpend, RunDetail, PlanReview, ChangeReview, EvalSuite, FailureClusters, AnomalyDetail, WorkBoard, ActivityFeed, KpiBoard, AskData, UsageBilling, InvoiceAdjustment, LogoStrip<!-- /catalog:blocks -->). Import a block like any component and put it inside your page's `<main>`. Browse them on the docs site at `/blocks`.
 
-The package exports components only. Patterns (app-shell, sign-in, dashboard, empty-first-run, list-detail, settings-form, billing-schedule, integration-settings, settings, onboarding) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
+It also exports <!-- catalog:screens -->13 **screens**: SettingsPreferencesScreen, WorkflowBuilderScreen, AgentsListScreen, AgentChatWorkspaceScreen, BillingOpsCommandCenterScreen, IncidentTimelineScreen, EvalCompareScreen, AuditLogScreen, CustomerDetailScreen, NotificationsInboxScreen, PlanReviewScreen, ReviewQueueScreen, RunHandoffsScreen<!-- /catalog:screens -->: whole pages with their own nav, `<main>`, and built-in loading and empty states. Import one, pass your data and callbacks, and don't wrap it in another `<main>`. Browse them on the docs site at `/screens`.
+
+<!-- catalog:deprecated -->Deprecated (still exported): 3 — AgentFleet, AgentLanes, Plans. Deprecated patterns (add still copies them): 4 — billing-schedule, run-detail, agent-activity, insight-stack<!-- /catalog:deprecated -->. Deprecated components, blocks and patterns are not counted or listed above.
+
+The package exports components only. Patterns (<!-- catalog:patterns -->15: dashboard, settings-form, list-detail, empty-first-run, app-shell, sign-in, integrations, integration-settings, assistant-start, agent-permissions, settings, team-members, account-security, notification-settings, onboarding<!-- /catalog:patterns -->) are examples of what you can build: start from one, borrow from it, or ignore it. Layout is your choice. Copy one into your app and own it:
 
 ```bash
 npx agentic-ds-kit add --list

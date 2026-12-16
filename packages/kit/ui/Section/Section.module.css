@@ -14,7 +14,7 @@
 
 .sm {
   --section-space: var(--space-section-sm);
-  --section-header-gap: var(--space-stack-sm);
+  --section-header-gap: var(--space-stack-md);
 }
 
 .md {
@@ -36,21 +36,87 @@
   margin: 0;
 }
 
-.heading {
-  display: grid;
-  gap: var(--space-stack-xs);
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
-  flex: 1;
+  flex: 1 1 calc(var(--grid-width-sm) / 2);
 }
 
+.iconTile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  border-radius: var(--radius-media-md);
+  background-color: var(--bg-tray);
+  color: var(--icon-muted);
+}
+
+.glyph {
+  display: block;
+  stroke-width: var(--icon-stroke);
+}
+
+/* Half a --grid-width-sm (20rem) as the basis: where the title and actions don't both fit,
+   the actions wrap below and the title and description take the full width. */
+.heading {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 calc(var(--grid-width-sm) / 2);
+}
+
+/* Sentence case, never uppercase. */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-xs);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Section is the middle of three title sizes: page 24, section 18 (16 at size sm), card 14. */
 .title {
   margin: 0;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: var(--type-size-heading);
+  font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
   letter-spacing: var(--type-tracking-heading);
-  line-height: var(--type-line-heading);
+  line-height: var(--type-line-ui-lg);
   color: var(--text-primary);
+}
+
+/* size sm: a compact 16/24 title for a sheet of stacked settings groups or a drawer panel. */
+.sm > .header .title {
+  font-size: var(--type-size-ui-md);
+  line-height: var(--type-line-ui-md);
+}
+
+.divider > .header {
+  padding-bottom: var(--section-header-gap);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+}
+
+/* The header stays in view while the body scrolls under it. Set --section-sticky-bg
+   to the surface behind the Section when it is not the page (inside a Card, use --surface-card). */
+.sticky > .header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--section-sticky-bg, var(--surface-page));
 }
 
 .trigger {
@@ -80,7 +146,7 @@
 }
 
 .collapsible .description {
-  padding-inline-start: calc(18px + var(--space-2));
+  padding-inline-start: calc(var(--space-4) + var(--space-2));
 }
 
 .description {

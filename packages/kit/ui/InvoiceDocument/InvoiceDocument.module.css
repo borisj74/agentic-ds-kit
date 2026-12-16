@@ -7,10 +7,13 @@
   min-width: 0;
   padding: var(--space-5);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
   color: var(--text-fg);
+  container-type: inline-size;
+  container-name: invoicedocument;
 }
 
 /* Void: the lines and totals read as inactive and the total is struck through; the badge and footnote say why. */
@@ -44,6 +47,7 @@
   margin: 0;
   font-size: var(--type-size-ui-lg);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-lg);
 }
 
@@ -76,7 +80,7 @@
   margin: 0;
   padding: var(--space-4);
   background-color: var(--bg-subtle);
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
 }
 
 .metaItem {
@@ -145,7 +149,7 @@
 
 .grand dt {
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   color: var(--text-fg);
 }
 
@@ -190,10 +194,102 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
 }
 
 .loadingHead {
   display: flex;
   justify-content: space-between;
+}
+
+/* Redline: a removed line is struck through on a danger-subtle row, an added line sits on a success-subtle row.
+   The row tint wins over the Table's hover tint so the markup stays put under the pointer. */
+.card .table tr:has(.lineRemoved) > td,
+.card .table tr:has(.lineRemoved):hover > td {
+  color: var(--status-danger-text);
+  background-color: var(--status-danger-subtle);
+  text-decoration: line-through;
+}
+
+.card .table tr:has(.lineAdded) > td,
+.card .table tr:has(.lineAdded):hover > td {
+  color: var(--status-success-text);
+  background-color: var(--status-success-subtle);
+}
+
+.card .table tr:has(:is(.lineRemoved, .lineAdded)) .muted {
+  color: inherit;
+}
+
+.lineLabel {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sign {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.before {
+  margin-inline-end: var(--space-3);
+  font-weight: var(--type-weight-body);
+  color: var(--text-fg-subtle);
+}
+
+/* The total row with an earlier value: the struck value sits by the label, the new total stays large on the end. */
+.grandChange {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.grandChange .before {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lineText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Wide: Qty and Unit have their own columns, so the second line is not shown. */
+.lineQty {
+  display: none;
+}
+
+/* Narrow (phone): two visual columns, description and amount. Qty and Unit cells stay in the table
+   for screen readers (clipped, not removed), and show as one line under the description. */
+@container invoicedocument (max-width: 30rem) {
+  .lineQty {
+    display: block;
+  }
+
+  .table :is(th, td):is(:nth-child(2), :nth-child(3)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .meta {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 }

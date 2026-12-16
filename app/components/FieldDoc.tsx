@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Alert } from "agentic-ds-kit";
+import { Button } from "agentic-ds-kit";
 import { Card } from "agentic-ds-kit";
 import { Checkbox } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
@@ -44,6 +46,93 @@ const MASTER_CODE = `<Card
     <Checkbox id="same" label="Same as shipping address" />
   </FieldSet>
 </Card>`;
+
+const STATES_CODE = `<Field label="Company name" htmlFor="company" required>
+  <Input id="company" defaultValue="Northwind GmbH" />
+</Field>
+<Field label="VAT number" htmlFor="vat" optional hint="Starts with a country code." error="It needs 9 digits after DE.">
+  <Input id="vat" defaultValue="DE12345678" />
+</Field>
+<Field label="Billing email" htmlFor="billing-email" required success="Email verified.">
+  <Input id="billing-email" type="email" defaultValue="billing@northwind.dev" />
+</Field>
+<Field label="Invoice currency" htmlFor="currency">
+  <Select id="currency" size="lg" options={currencies} />
+</Field>
+<Field label="Legal name" htmlFor="legal-name" changed hint="Was “Northwind Traders Ltd”.">
+  <Input id="legal-name" defaultValue="Northwind Traders Limited" />
+</Field>`;
+
+const SUMMARY_CODE = `const alertRef = useRef<HTMLDivElement>(null);
+
+function onSubmit() {
+  const next = postcode.length === 5 ? "" : "Enter a postcode with 5 digits, like 10119.";
+  setPostcodeError(next);
+  if (next) requestAnimationFrame(() => alertRef.current?.focus());
+}
+
+{postcodeError ? (
+  <Alert
+    ref={alertRef}
+    tabIndex={-1}
+    variant="danger"
+    placement="inline"
+    title="Fix 1 field to save"
+    action={{ label: "Go to Postcode", onClick: () => document.getElementById("postcode")?.focus() }}
+  >
+    Postcode needs 5 digits.
+  </Alert>
+) : null}
+<Field label="Postcode" htmlFor="postcode" required error={postcodeError}>
+  <Input id="postcode" value={postcode} onChange={setPostcode} />
+</Field>
+<Button appearance="outline" mode="neutral" onClick={onSubmit}>Save billing details</Button>`;
+
+const CURRENCIES = [
+  { value: "eur", label: "Euro · EUR" },
+  { value: "usd", label: "US dollar · USD" },
+  { value: "gbp", label: "Pound · GBP" },
+];
+
+function ErrorSummaryExample() {
+  const alertRef = useRef<HTMLDivElement>(null);
+  const [postcode, setPostcode] = useState("101");
+  const [postcodeError, setPostcodeError] = useState("");
+
+  function onSubmit() {
+    const next = /^\d{5}$/.test(postcode) ? "" : "Enter a postcode with 5 digits, like 10119.";
+    setPostcodeError(next);
+    if (next) requestAnimationFrame(() => alertRef.current?.focus());
+  }
+
+  return (
+    <div className={local.stack}>
+      {postcodeError ? (
+        <Alert
+          ref={alertRef}
+          tabIndex={-1}
+          variant="danger"
+          placement="inline"
+          title="Fix 1 field to save"
+          action={{
+            label: "Go to Postcode",
+            onClick: () => document.getElementById("field-summary-postcode")?.focus(),
+          }}
+        >
+          Postcode needs 5 digits.
+        </Alert>
+      ) : null}
+      <Field label="Postcode" htmlFor="field-summary-postcode" required error={postcodeError || undefined}>
+        <Input id="field-summary-postcode" value={postcode} onChange={setPostcode} />
+      </Field>
+      <div>
+        <Button appearance="outline" mode="neutral" onClick={onSubmit}>
+          Save billing details
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function FieldDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -115,15 +204,6 @@ export function FieldDoc() {
                   </Card>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Usage">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Compose</span>
-                  <p className={styles.usageBody}>
-                    Field wraps one control. FieldSet is the legend group. Card is the chrome. Do not
-                    add Form or FieldLabel.
-                  </p>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -131,6 +211,11 @@ export function FieldDoc() {
                 <p className={styles.usageBody}>
                   Use Field for a labeled control. Use FieldSet when a legend wraps related fields.
                   settings-form is the page pattern.
+                </p>
+                <h3 className={styles.usageTitle}>Compose</h3>
+                <p className={styles.usageBody}>
+                  Field wraps one control. FieldSet is the legend group. Card is the chrome. Do not
+                  add Form or FieldLabel.
                 </p>
               </div>
               <CodeBlock code={MASTER_CODE} />
@@ -156,7 +241,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Help</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field
                     label="Invoice date"
                     htmlFor="field-invoice-help"
@@ -181,7 +266,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Error</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Username" htmlFor="field-username-error" error="Choose another username.">
                     <Input id="field-username-error" error defaultValue="admin" />
                   </Field>
@@ -197,9 +282,74 @@ export function FieldDoc() {
             </section>
 
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Optional, required, success, changed</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={`${styles.frameSm} ${local.stack}`}>
+                  <Field label="Company name" htmlFor="field-state-company" required>
+                    <Input id="field-state-company" defaultValue="Northwind GmbH" />
+                  </Field>
+                  <Field
+                    label="VAT number"
+                    htmlFor="field-state-vat"
+                    optional
+                    hint="Starts with a country code."
+                    error="It needs 9 digits after DE."
+                  >
+                    <Input id="field-state-vat" defaultValue="DE12345678" />
+                  </Field>
+                  <Field label="Billing email" htmlFor="field-state-email" required success="Email verified.">
+                    <Input id="field-state-email" type="email" defaultValue="billing@northwind.dev" />
+                  </Field>
+                  <Field label="Invoice currency" htmlFor="field-state-currency">
+                    <Select id="field-state-currency" size="lg" options={CURRENCIES} />
+                  </Field>
+                  <Field
+                    label="Legal name"
+                    htmlFor="field-state-legal-name"
+                    changed
+                    hint="Was “Northwind Traders Ltd”."
+                  >
+                    <Input id="field-state-legal-name" defaultValue="Northwind Traders Limited" />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Mark the rarer kind. Most billing fields are required, so the optional ones say Optional, and
+                  required sets aria-required with no asterisk. The hint stays when an error shows, and the
+                  message goes under it with an icon. Say what to do: Enter a postcode with 5 digits, not Invalid
+                  input. Check on blur and on submit, never while the person is typing. Read-only keeps full
+                  contrast; disabled uses the disabled tokens. One size per row: a field, a Select and a Button
+                  in one row share sm, md or lg. changed says Edited beside the label for a value not saved yet;
+                  put the old value in hint and list the field in SaveBar.
+                </p>
+              </div>
+              <CodeBlock code={STATES_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Error summary</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <ErrorSummaryExample />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  A recipe, not a component. On submit, show an Alert (danger) above the form that says how many
+                  fields to fix, with one Button per field (action and secondaryAction) that moves focus to it,
+                  and move focus to the Alert. Field errors are not announced on their own.
+                </p>
+              </div>
+              <CodeBlock code={SUMMARY_CODE} />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Switch</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <Field label="Subscribe to the newsletter" htmlFor="field-news" labelPosition="start">
                     <Switch id="field-news" ariaLabel="Subscribe to the newsletter" />
                   </Field>
@@ -217,7 +367,7 @@ export function FieldDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>FieldSet</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "20rem" }}>
+                <div className={styles.frameSm}>
                   <FieldSet
                     legend="Billing address"
                     description="Where the card is billed"

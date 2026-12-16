@@ -17,7 +17,7 @@ The **kit** is the npm package `agentic-ds-kit`. The Next app in this GitHub rep
 
 Optional: [Cursor](https://cursor.com) or Claude Code so agent rules load from files instead of chat paste.
 
-Confirm the registry version. Current latest is **0.27.1**. Skip **0.2.0** — it ships CSS that Next re-scopes and kit UI looks unstyled:
+Confirm the registry version. Current latest is **0.32.0**. Skip **0.2.0** — it ships CSS that Next re-scopes and kit UI looks unstyled:
 
 ```bash
 npm view agentic-ds-kit version
@@ -118,18 +118,18 @@ If every screen already imports a kit component, you can skip this. Importing to
 
 If your own markup uses kit layout classes (`layout-canvas`, `layout-header`, `layout-content`, …) before any kit component is imported, also add `agentic-ds-kit/layout.css` the same way. A kit import already loads it.
 
-**Fonts.** A kit import sets a default body font (`var(--font-sans)`), text colour and page background with zero specificity, so any `body` rule of yours wins. The kit does not ship font files. `--font-sans` is `var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, sans-serif`, so without Plex loaded you get `system-ui`. To get IBM Plex, load it with `next/font` and expose the CSS variables the tokens read:
+**Fonts.** A kit import sets a default body font (`var(--font-sans)`), text colour and page background with zero specificity, so any `body` rule of yours wins. The kit does not ship font files. `--font-sans` is `var(--font-geist-sans, "Geist"), system-ui, …`, so without Geist loaded you get `system-ui`. To get Geist (and Geist Mono for `--font-mono`), load it with `next/font` and expose the CSS variables the tokens read. Leave out `weight` so the variable font loads with its full weight axis: headings use 550 (`--font-weight-heading`), which a static 500/600 subset would round off:
 
 ```tsx
 // app/layout.tsx
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-ibm-plex-sans" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-ibm-plex-mono" });
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   );
@@ -138,9 +138,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 Or use another font by overriding the token: `:root { --font-sans: "Inter", system-ui, sans-serif; }`.
 
-**5. `AppNav`**
+**5. `DocsNav`** (formerly `AppNav`, still exported as a deprecated alias)
 
-`AppNav` uses `next/link`. Next.js is an **optional** peer. Other kit pieces do not need Next. If you import `AppNav` outside Next, routing will not resolve.
+`DocsNav` uses `next/link`. Next.js is an **optional** peer. Other kit pieces do not need Next. If you import `DocsNav` outside Next, routing will not resolve.
 
 **6. Agent files (so Cursor / Claude Code follow the kit)**
 
@@ -204,11 +204,11 @@ Then:
 2. You can remove a standalone `import "agentic-ds-kit/tokens.css"` if a kit import is already on the tree.
 3. Re-copy `AGENTS.md` / `CLAUDE.md` / the skill from `node_modules/agentic-ds-kit/` if those files changed.
 
-**Do not install 0.2.0.** That release still used `*.module.css` filenames; Next hashed classes twice and kit UI rendered as unstyled HTML. Use **0.27.1 or later**.
+**Do not install 0.2.0.** That release still used `*.module.css` filenames; Next hashed classes twice and kit UI rendered as unstyled HTML. Use **0.32.0 or later**.
 
 ```bash
 npm view agentic-ds-kit version
-# expect 0.27.1 or higher
+# expect 0.32.0 or higher
 ```
 
 ### Upgrade to 0.4.0
@@ -243,7 +243,7 @@ To pick up a newly published kit:
 npm install agentic-ds-kit@latest
 ```
 
-If `package.json` already has `"agentic-ds-kit": "^0.27.1"`, `npm update agentic-ds-kit` also works. An older range (`^0.2.x` through `^0.24.x`) will not pick up a newer minor: run `npm install agentic-ds-kit@latest`. 0.5.0 only adds props (Card `flush`, Cell `type="link"`, DataTable column `sortValue` / `width` / `wrap`, InsightCard `success` and link actions, Scorecard `deltaTone`, SideNav `account`, and more); nothing is removed. 0.6.0 adds an opt-in `animate` prop on BarChart, LineChart and PieChart, and a flush Card now lines up a framed table's first and last columns with its header at every size (a compact table in a medium flush Card gets 24px side padding instead of 16px). 0.7.0: Card `size="sm"` no longer caps width at 24rem; it only tightens padding and type, so a small card fills its container (wrap it in your layout to keep a narrow tile). AppShellPattern takes `mark` / `markIcon` for its default narrow top bar; re-copy with `npx agentic-ds-kit add app-shell --force` to get it. 0.7.1: Card no longer clips overlays (DatePicker, Select, DropdownMenu panels open past its edge). 0.8.0 adds `npx agentic-ds-kit questions`, which turns the contracts into a neutral option list for a decision model or LLM (see [questions](questions.md)); nothing else changes. 0.9.0: `questions` gains an overlay `only` list, `--ask-style`, replaceable descriptions and `--enums all|own|none`; the default is now `own` (each option's own contract), so add `--enums all` for 0.8.0's full list. Kit elements that set a fill width with padding or border now use `box-sizing: border-box`, so they no longer overflow in apps without a global reset (no change in apps that have one). Calendar takes `headingLevel`. 0.10.0 is a Cards-inspired restyle (canvas/surface tokens, type ladders, radius from `--radius-base`, soft shadows, playground light/dark and color presets) plus font roles and a `data-font` switcher, Copy prompt for AI, `tokens/usage.json` notes, primary→ramp, live radius/shadow controls, a `delivery` pattern, and `/studio`. **Breaking:** Button is now `appearance` × `mode` (including `flat`) instead of `variant`; Badge adds `appearance`. Map `variant="primary"` → `appearance="solid" mode="primary"`, `secondary` → `outline`/`neutral`, `tertiary` → `ghost`/`neutral`, `danger` → `solid`/`danger`. 0.11.0 removes the inbox, activity, invite-members, delivery, and assistant-workspace patterns; they were too app-specific. It also adds Combobox, DateRangePicker, NumberInput, CurrencyInput, MultiSelect, TagInput, AnchorNav, FilterBar, Popover, ContextMenu, Resizable, TimePicker, and DateTimePicker. Release notes for 0.14.0 and later are in the [CHANGELOG](../CHANGELOG.md): [0.14.0](../CHANGELOG.md#0140---2026-11-10), [0.15.0](../CHANGELOG.md#0150---2026-11-10), [0.16.0](../CHANGELOG.md#0160---2026-11-10), [0.17.0](../CHANGELOG.md#0170---2026-11-11), [0.18.0](../CHANGELOG.md#0180---2026-11-12), [0.19.0](../CHANGELOG.md#0190---2026-11-12), [0.20.0](../CHANGELOG.md#0200---2026-11-13), [0.21.0](../CHANGELOG.md#0210---2026-11-13), [0.22.0](../CHANGELOG.md#0220---2026-11-14), [0.23.0](../CHANGELOG.md#0230---2026-11-14), [0.24.0](../CHANGELOG.md#0240---2026-11-14), [0.25.0](../CHANGELOG.md#0250---2026-11-14). 0.3.0 removed the content-pattern imports (Activity, AssistantWorkspace, Dashboard, EmptyFirstRun, Inbox, InviteMembers, ListDetail, SettingsForm); 0.4.0 removed AppShellPattern and SignInPattern too (see [Upgrade to 0.4.0](#upgrade-to-040)). Copy patterns in with `npx agentic-ds-kit add <id>` and import from your own folder. Re-copy `AGENTS.md` / `CLAUDE.md` / the skill from `node_modules` if those files changed.
+If `package.json` already has `"agentic-ds-kit": "^0.32.0"`, `npm update agentic-ds-kit` also works. An older range (`^0.2.x` through `^0.24.x`) will not pick up a newer minor: run `npm install agentic-ds-kit@latest`. 0.5.0 only adds props (Card `flush`, Cell `type="link"`, DataTable column `sortValue` / `width` / `wrap`, InsightCard `success` and link actions, Scorecard `deltaTone`, SideNav `account`, and more); nothing is removed. 0.6.0 adds an opt-in `animate` prop on BarChart, LineChart and PieChart, and a flush Card now lines up a framed table's first and last columns with its header at every size (a compact table in a medium flush Card gets 24px side padding instead of 16px). 0.7.0: Card `size="sm"` no longer caps width at 24rem; it only tightens padding and type, so a small card fills its container (wrap it in your layout to keep a narrow tile). AppShellPattern takes `mark` / `markIcon` for its default narrow top bar; re-copy with `npx agentic-ds-kit add app-shell --force` to get it. 0.7.1: Card no longer clips overlays (DatePicker, Select, DropdownMenu panels open past its edge). 0.8.0 adds `npx agentic-ds-kit questions`, which turns the contracts into a neutral option list for a decision model or LLM (see [questions](questions.md)); nothing else changes. 0.9.0: `questions` gains an overlay `only` list, `--ask-style`, replaceable descriptions and `--enums all|own|none`; the default is now `own` (each option's own contract), so add `--enums all` for 0.8.0's full list. Kit elements that set a fill width with padding or border now use `box-sizing: border-box`, so they no longer overflow in apps without a global reset (no change in apps that have one). Calendar takes `headingLevel`. 0.10.0 is a Cards-inspired restyle (canvas/surface tokens, type ladders, radius from `--radius-base`, soft shadows, playground light/dark and color presets) plus font roles and a `data-font` switcher, Copy prompt for AI, `tokens/usage.json` notes, primary→ramp, live radius/shadow controls, a `delivery` pattern, and `/studio`. **Breaking:** Button is now `appearance` × `mode` (including `flat`) instead of `variant`; Badge adds `appearance`. Map `variant="primary"` → `appearance="solid" mode="primary"`, `secondary` → `outline`/`neutral`, `tertiary` → `ghost`/`neutral`, `danger` → `solid`/`danger`. 0.11.0 removes the inbox, activity, invite-members, delivery, and assistant-workspace patterns; they were too app-specific. It also adds Combobox, DateRangePicker, NumberInput, CurrencyInput, MultiSelect, TagInput, AnchorNav, FilterBar, Popover, ContextMenu, Resizable, TimePicker, and DateTimePicker. Release notes for 0.14.0 and later are in the [CHANGELOG](../CHANGELOG.md): [0.14.0](../CHANGELOG.md#0140---2026-11-10), [0.15.0](../CHANGELOG.md#0150---2026-11-10), [0.16.0](../CHANGELOG.md#0160---2026-11-10), [0.17.0](../CHANGELOG.md#0170---2026-11-11), [0.18.0](../CHANGELOG.md#0180---2026-11-12), [0.19.0](../CHANGELOG.md#0190---2026-11-12), [0.20.0](../CHANGELOG.md#0200---2026-11-13), [0.21.0](../CHANGELOG.md#0210---2026-11-13), [0.22.0](../CHANGELOG.md#0220---2026-11-14), [0.23.0](../CHANGELOG.md#0230---2026-11-14), [0.24.0](../CHANGELOG.md#0240---2026-11-14), [0.25.0](../CHANGELOG.md#0250---2026-11-14), [0.26.0](../CHANGELOG.md#0260---2026-11-14), [0.27.0](../CHANGELOG.md#0270---2026-11-15), [0.27.1](../CHANGELOG.md#0271---2026-11-16), [0.28.0](../CHANGELOG.md#0280---2026-11-18), [0.29.0](../CHANGELOG.md#0290---2026-11-19), [0.30.0](../CHANGELOG.md#0300---2026-11-19), [0.31.0](../CHANGELOG.md#0310---2026-11-28), [0.32.0](../CHANGELOG.md#0320---2026-12-16). 0.3.0 removed the content-pattern imports (Activity, AssistantWorkspace, Dashboard, EmptyFirstRun, Inbox, InviteMembers, ListDetail, SettingsForm); 0.4.0 removed AppShellPattern and SignInPattern too (see [Upgrade to 0.4.0](#upgrade-to-040)). Copy patterns in with `npx agentic-ds-kit add <id>` and import from your own folder. Re-copy `AGENTS.md` / `CLAUDE.md` / the skill from `node_modules` if those files changed.
 
 There is no auto-update. Dependabot or Renovate can open a PR when a new version ships; that is the usual way to stay current without remembering.
 
@@ -255,7 +255,7 @@ There is no auto-update. Dependabot or Renovate can open a PR when a new version
 - [ ] `import { Button } from "agentic-ds-kit"` looks like a kit button, not a default browser button
 - [ ] Optional: `import "agentic-ds-kit/tokens.css"` if your CSS uses kit variables with no kit component imported
 - [ ] Optional: `import "agentic-ds-kit/layout.css"` if your markup uses `layout-canvas` (and related) with no kit component imported
-- [ ] Optional: load IBM Plex Sans/Mono (`next/font`, variables `--font-ibm-plex-sans` / `--font-ibm-plex-mono`) or override `--font-sans`; the kit ships no font files
+- [ ] Optional: load Geist and Geist Mono (`next/font`, variables `--font-geist-sans` / `--font-geist-mono`) or override `--font-sans`; the kit ships no font files
 - [ ] Optional: copy `AGENTS.md`, `CLAUDE.md`, and the prototype skill for agents
 - [ ] Optional: `npx agentic-ds-kit add <pattern>` for each pattern you want to start from (patterns are not package imports)
 - [ ] Optional: register `npx -y agentic-ds-kit mcp` so agents can query this install ([MCP](#mcp))
@@ -264,14 +264,14 @@ There is no auto-update. Dependabot or Renovate can open a PR when a new version
 
 | What you see | Likely cause |
 | --- | --- |
-| Text is `system-ui`, not IBM Plex | The kit ships no font files. Load Plex with `next/font` (step 4) or override `--font-sans` |
+| Text is `system-ui`, not Geist | The kit ships no font files. Load Geist with `next/font` (step 4) or override `--font-sans` |
 | Pattern looks like unstyled stacked divs | Layout CSS not loading. Import from `agentic-ds-kit` (or `agentic-ds-kit/layout.css`) and hard-refresh |
 | `Module not found: agentic-ds-kit` | Install was run in the wrong directory (not the Next app root) |
 | `ENEEDAUTH` / not logged in | Only needed to **publish** the kit, not to install it |
 | `No workspaces found: --workspace=agentic-ds-kit` | That flag is for **this** monorepo. In your app use `npm install agentic-ds-kit` |
 | `npm audit fix` prompt | Ignore unless `npm audit` lists a real issue. It is not caused by the kit |
 | Peer React 19 warning | The app is on React 18. Use Next 15/16 with React 19, or wait — the kit does not support 18 |
-| `AppNav` / `next/link` error | You imported `AppNav` in a non-Next bundler. Use another nav or run inside Next |
+| `DocsNav` / `next/link` error | You imported `DocsNav` in a non-Next bundler. Use another nav or run inside Next |
 
 ## Theme the kit
 
@@ -347,9 +347,11 @@ npm run dev
 
 | Route | What you get |
 | --- | --- |
-| `/` | Redirects to Patterns |
-| `/patterns` | Live pattern screens (Dashboard, Activity, Inbox, …) |
-| `/installation` | Install the package |
+| `/` | Home page |
+| `/patterns` | Patterns overview and live pattern screens (`/patterns/[slug]`) |
+| `/screens` | Whole-page screens and per-screen pages (`/screens/[slug]`) |
+| `/blocks` | Blocks gallery and per-block pages (`/blocks/[slug]`) |
+| `/get-started` | Install, agent rules, MCP setup and installation details |
 | `/mcp` | MCP setup and the tool list |
 | `/foundations` | Token scales |
 | `/components` | Gallery and per-component docs |
@@ -539,11 +541,13 @@ From the app root:
 claude mcp add agentic-ds-kit -- npx -y agentic-ds-kit mcp
 ```
 
+Clients with Skills over MCP (MCP 2026-07-28, such as Claude Code) also get the `prototype-from-kit` skill from the server, read from the installed `skills/prototype-from-kit/SKILL.md`. Other clients see the same tools as before.
+
 ### Tools
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| `list_components` | `detail`, `kind` (`component`, `block`), `level` (`atom`, `molecule`, `organism`, `block`), `limit`, `offset`; all optional | Summary rows (id, name, kind, level, first sentence of the purpose) by default; `detail: "full"` adds the category and the whole purpose |
+| `list_components` | `detail`, `kind` (`component`, `block`), `level` (`atom`, `molecule`, `organism`, `block`), `limit`, `offset`; all optional | Summary rows (id, name, kind for blocks and screens only, level, first sentence of the purpose) by default; `detail: "full"` adds the category and the whole purpose |
 | `get_component` | `name` | Kind, level, props, variants, must and doNot rules, tokens used, an import line, and a usage example |
 | `search_components` | `query` | Components whose name, purpose, or contract keywords match (rows include level) |
 | `get_tokens` | `group` (`color`, `type`, `space`, `radius`, `grid`), `detail`, `limit`, `offset`; all optional | Name, group and value (dark too for color) by default; `detail: "full"` adds the usage note, useWhen and doNot |
@@ -565,17 +569,19 @@ The playground page with this setup is `/mcp`.
 Kit components are strict on look and accessibility and open on everything else. Every component takes, on top of its own props:
 
 - **`ref`** — a plain prop (React 19, no `forwardRef`). On form controls it reaches the native element, so form libraries can register it; elsewhere it reaches the component's root.
-- **`className`** — merged after the kit's classes. Use it for layout (width, margin, grid placement), not to restyle the component.
+- **`className`** — merged after the kit's classes, for the rare hook a tool needs on the root. For layout (width, margin, grid placement), put the kit piece in a wrapper element you own and style that. Never use `className` to restyle the component.
 - **Any other HTML attribute** — `id`, `data-testid`, `aria-*` the kit does not manage, event handlers. These go to the same element as `ref`.
 
 ```tsx
 const emailRef = useRef<HTMLInputElement>(null);
 
-<Card className="signup-card" data-testid="signup">
-  <Field label="Email" htmlFor="email">
-    <Input id="email" ref={emailRef} className="signup-email" data-testid="email" autoComplete="email" />
-  </Field>
-</Card>
+<div className="signup-card">
+  <Card data-testid="signup">
+    <Field label="Email" htmlFor="email">
+      <Input id="email" ref={emailRef} data-testid="email" autoComplete="email" />
+    </Field>
+  </Card>
+</div>
 ```
 
 Where each one lands is in the contract's `passthrough` block, for example Input: `{ "root": "div", "ref": "input", "className": "root", "rest": "input" }`. The cases worth knowing:
@@ -592,7 +598,7 @@ The kit always wins on what it owns: `role`, the `aria-*` it manages, `data-stat
 - `onChange` on form controls passes the value, not the event. With react-hook-form, use `Controller`, or spread `register()` without its `onChange`.
 - `size`, `value` / `defaultValue`, and `pattern` on InputOTP keep their kit meaning.
 - `id` on Tag, Cell and HeaderCell names the inner checkbox; target the root with `data-*`.
-- Navigation landmarks (Pagination, NavigationMenu, AppNav, SideNav) accept your `aria-label` so several navs on one page can be told apart.
+- Navigation landmarks (Pagination, NavigationMenu, DocsNav, SideNav) accept your `aria-label` so several navs on one page can be told apart.
 
 ## Translate built-in labels
 

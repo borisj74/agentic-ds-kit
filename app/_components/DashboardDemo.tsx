@@ -1,255 +1,165 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { Button } from "agentic-ds-kit";
-import { Empty } from "agentic-ds-kit";
-import { PageHeader } from "agentic-ds-kit";
-import type { PageHeaderProps } from "agentic-ds-kit";
-import { SideNav } from "agentic-ds-kit";
-import type { SideNavItemData } from "agentic-ds-kit";
 // Content patterns are copy-in only (npx agentic-ds-kit add <id>), not package exports:
 // render them from their kit source.
+import { useSyncExternalStore } from "react";
+import { Button, type SideNavItemData } from "agentic-ds-kit";
 import { AppShellPattern } from "../../packages/kit/patterns/AppShellPattern";
+import type { AppShellNav, AppShellPatternProps } from "../../packages/kit/patterns/AppShellPattern";
 import { DashboardPattern } from "../../packages/kit/patterns/DashboardPattern";
+import type { DashboardPatternProps } from "../../packages/kit/patterns/DashboardPattern";
+import { sampleExchange } from "../../packages/kit/patterns/DashboardPattern/dashboard-data";
 import { EmptyFirstRunPattern } from "../../packages/kit/patterns/EmptyFirstRunPattern";
 import { ListDetailPattern } from "../../packages/kit/patterns/ListDetailPattern";
 import { SettingsFormPattern } from "../../packages/kit/patterns/SettingsFormPattern";
+import { SettingsPattern } from "../../packages/kit/patterns/SettingsPattern";
+import {
+  ACCOUNT_MENU,
+  COMMANDS,
+  DemoLogo,
+  NAV_ITEMS,
+  NOTIFICATIONS,
+  PROJECTS,
+  REQUESTS,
+  WORKSPACE_MENU,
+} from "./AppShellDemo";
+import { northwindShell } from "./northwindShell";
+import styles from "../playground.module.css";
 
-const NAV_ITEMS: SideNavItemData[] = [
-  { id: "overview", label: "Overview", icon: "House" },
-  { id: "projects", label: "Projects", icon: "Folder", badge: "4" },
-  { id: "tasks", label: "Open tasks", icon: "Check", badge: "18" },
-  { id: "resources", label: "Resources", icon: "Layers" },
-  { id: "tag-important", label: "Important", icon: "TriangleAlert", badge: "3" },
-  { id: "tag-at-risk", label: "At risk", icon: "Info", badge: "5" },
-  { id: "tag-shipped", label: "Shipped", icon: "CircleCheck", badge: "12" },
-];
+/** The list-detail screens (lib/pattern-screens PATTERN_VIEWS["list-detail"]) as the open invoice. */
+function listDetailSelectedId(view?: string): string | undefined {
+  return view === "none" ? undefined : "INV-1842";
+}
 
-const NAV_FOOTER: SideNavItemData[] = [
-  { id: "settings", label: "Settings", icon: "Settings" },
-];
+/** The dashboard's screens (lib/pattern-screens PATTERN_VIEWS.dashboard) as pattern props. */
+function dashboardViewProps(view?: string): DashboardPatternProps {
+  switch (view) {
+    case "compare":
+      return { defaultCompare: true };
+    case "metric":
+      return { defaultSelectedMetric: "overdue", defaultCompare: true };
+    case "empty":
+      return { metrics: [] };
+    case "loading":
+      return { loading: true };
+    case "chat":
+      return {
+        panel: {
+          defaultOpen: true,
+          defaultTab: "ask",
+          defaultContext: "MRR movements · Last 3 months",
+          defaultMessages: sampleExchange("3m"),
+        },
+      };
+    default:
+      return {};
+  }
+}
 
-function bindItems(items: SideNavItemData[], page: string, go: (id: string) => void): SideNavItemData[] {
+/** dashboard as a full screen: its own shell, as the Northwind reference (Home current). */
+export function DashboardScreen({ view }: { view?: string }) {
+  return <DashboardPattern {...dashboardViewProps(view)} shell={northwindShell("home")} />;
+}
+
+/**
+ * A new workspace's nav: Home carries the setup count (3/5), and Invoices drops the dashboard's
+ * count, so an empty list never claims invoices.
+ */
+function firstRunNavItems(items: SideNavItemData[]): SideNavItemData[] {
   return items.map((item) => {
-    const nested = Boolean(item.items && item.items.length > 0);
-    return {
-      ...item,
-      active: !nested && item.id === page,
-      onClick: nested ? undefined : () => go(item.id),
-      items: nested ? bindItems(item.items!, page, go) : undefined,
-    };
+    if (item.items?.length) return { ...item, items: firstRunNavItems(item.items) };
+    if (item.id === "home") return { ...item, badge: "3/5" };
+    if (item.id === "invoices") return { ...item, badge: undefined };
+    return item;
   });
 }
 
-function findItem(items: SideNavItemData[], id: string): SideNavItemData | undefined {
-  for (const item of items) {
-    if (item.id === id) return item;
-    if (item.items) {
-      const nested = findItem(item.items, id);
-      if (nested) return nested;
-    }
-  }
-  return undefined;
+/** The Northwind shell for a first run: nav open, Billing > Invoices current. */
+function firstRunShell(): Omit<AppShellPatternProps, "children"> {
+  const shell = northwindShell("invoices");
+  const nav = shell.nav as AppShellNav;
+  return { ...shell, defaultCollapsed: false, nav: { ...nav, items: firstRunNavItems(nav.items ?? []) } };
 }
 
-function findTrail(items: SideNavItemData[], id: string, ancestors: SideNavItemData[] = []): SideNavItemData[] | null {
-  for (const item of items) {
-    if (item.id === id) return [...ancestors, item];
-    if (item.items) {
-      const nested = findTrail(item.items, id, [...ancestors, item]);
-      if (nested) return nested;
-    }
-  }
-  return null;
+/** empty-first-run as a full screen: its own page in the Northwind shell, Billing > Invoices current. */
+export function EmptyFirstRunScreen() {
+  return <EmptyFirstRunPattern shell={firstRunShell()} />;
 }
 
-function breadcrumbsFor(page: string, go: (id: string) => void): PageHeaderProps["breadcrumbs"] {
-  const home = { label: "Agentix", onClick: () => go("overview") };
-  const workspace = {
-    label: "Workspace",
-    onClick: page === "overview" ? undefined : () => go("overview"),
-  };
+/** Ledgerline's nav with Invoices current and its overdue count, as on the Paper list-detail board. */
+const LEDGERLINE_INVOICES_NAV: SideNavItemData[] = NAV_ITEMS.map((item) =>
+  item.id === "invoices" ? { ...item, active: true, badge: "14" } : { ...item, active: false },
+);
 
-  const footerHit = NAV_FOOTER.find((item) => item.id === page);
-  if (footerHit) return [home, { label: footerHit.label }];
+/** The app-shell example's Ledgerline chrome (inset, nav open), for the list-detail screen. */
+const LEDGERLINE_SHELL: Omit<AppShellPatternProps, "children"> = {
+  layout: "inset",
+  notifications: {
+    tabs: [
+      { id: "notifications", label: "Notifications", items: NOTIFICATIONS },
+      { id: "requests", label: "Requests", items: REQUESTS, emptyTitle: "No requests", emptyDescription: "Review and approval asks land here." },
+    ],
+  },
+  workspace: { name: "Ledgerline", mark: <DemoLogo />, menu: WORKSPACE_MENU },
+  nav: { title: "Ledgerline", markIcon: <DemoLogo onBrand />, items: LEDGERLINE_INVOICES_NAV },
+  subtitle: "Billing ops",
+  search: { groups: COMMANDS },
+  projects: { items: PROJECTS, onNew: () => {} },
+  account: { name: "Priya Nair", secondary: "Finance lead", initials: "PN", menu: ACCOUNT_MENU },
+};
 
-  const path = findTrail(NAV_ITEMS, page);
-  if (path) {
-    const crumbs: NonNullable<PageHeaderProps["breadcrumbs"]> = [home, workspace];
-    path.slice(0, -1).forEach((parent) => {
-      crumbs.push({ label: parent.label });
-    });
-    crumbs.push({ label: path[path.length - 1].label });
-    return crumbs;
-  }
-
-  return [home, workspace, { label: "Overview" }];
-}
-
-function PlaceholderPage({
-  item,
-  breadcrumbs,
-}: {
-  item: SideNavItemData;
-  breadcrumbs?: PageHeaderProps["breadcrumbs"];
-}) {
+/** list-detail as a full screen in the open Ledgerline shell, Invoices current. */
+export function ListDetailScreen({ view }: { view?: string }) {
   return (
-    <div className="layout-canvas layout-canvas--sticky-header">
-      <div className="layout-header">
-        <PageHeader
-          title={item.label}
-          subtitle="Nothing to show for this view yet."
-          breadcrumbs={breadcrumbs}
-        />
-      </div>
-      <div className="layout-content">
-        <Empty
-          title="Nothing here yet"
-          description={`${item.label} will show up here when there is something to review.`}
-          icon={item.icon}
-          outlined
-        />
-      </div>
-    </div>
+    <AppShellPattern {...LEDGERLINE_SHELL}>
+      {/* The pattern is its own layout-canvas; main only adds the landmark. */}
+      <main className={styles.landmark}>
+        <ListDetailPattern selectedId={listDetailSelectedId(view)} />
+      </main>
+    </AppShellPattern>
   );
 }
 
-const LIST_DETAIL_PAGES = new Set([
-  "projects",
-  "list-detail",
-  "launch-brief",
-  "qa-checklist",
-  "release-notes",
-  "support-macros",
-]);
-
-const LIST_DETAIL_HASHES = new Set([
-  "list-detail",
-  "launch-brief",
-  "qa-checklist",
-  "release-notes",
-  "support-macros",
-]);
-
-function isListDetailPage(id: string) {
-  return LIST_DETAIL_PAGES.has(id);
+/* Below a --grid-breakpoint-* token, read at runtime (fallback in rem). */
+function widthQuery(token: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return `(width < ${value || fallback})`;
 }
 
-function hashForPage(id: string) {
-  if (id === "settings") return "settings";
-  if (id === "research") return "empty";
-  if (id === "projects" || id === "list-detail") return "list-detail";
-  if (LIST_DETAIL_HASHES.has(id)) return id;
-  return "dashboard";
+function useBelow(token: string, fallback: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(widthQuery(token, fallback));
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(widthQuery(token, fallback)).matches,
+    () => false,
+  );
 }
-
-function selectedProjectId(page: string) {
-  if (page === "projects" || page === "list-detail") return "launch-brief";
-  return page;
-}
-
-/** The four dashboard-family screens (its own variant names; the docs slugs are settings-form and empty-first-run). */
-type DashboardRoute = "dashboard" | "settings" | "list-detail" | "empty";
 
 /**
- * The content patterns (dashboard, settings-form, list-detail, empty-first-run) as one full
- * screen inside the app-shell example. `pattern` picks the start page; the nav moves between
- * them in place, as a real app would.
+ * settings-form as a full screen inside the settings pattern's shell (Billing current, Back to app on top).
+ * Below --grid-breakpoint-md the shell drops its nav, so the form gets a Back to Settings step; below
+ * --grid-breakpoint-sm the form goes narrow and Ask grows to lg (40).
  */
-export function DashboardScreen({
-  pattern,
-  view,
-}: {
-  pattern: DashboardRoute;
-  view?: string;
-}) {
-  const [query, setQuery] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [page, setPage] = useState(
-    pattern === "settings"
-      ? "settings"
-      : pattern === "empty"
-        ? "research"
-        : pattern === "list-detail"
-          ? "projects"
-          : view && hashForPage(view) === "dashboard"
-            ? view
-            : "overview",
-  );
-
-  const go = useCallback((id: string) => setPage(id), []);
-
-  const items = useMemo(() => bindItems(NAV_ITEMS, page, go), [page, go]);
-  const navFooter = useMemo(() => bindItems(NAV_FOOTER, page, go), [page, go]);
-  const footer = useMemo(() => {
-    const toggleLabel = sidebarOpen ? "Close sidebar" : "Open sidebar";
-    const toggleIcon = sidebarOpen ? "PanelLeftClose" : "PanelLeftOpen";
-    const toggle: SideNavItemData = {
-      id: "toggle-sidebar",
-      label: toggleLabel,
-      icon: toggleIcon,
-      active: false,
-      onClick: () => setSidebarOpen((current) => !current),
-    };
-    return [...navFooter, toggle];
-  }, [navFooter, sidebarOpen]);
-
-  const allItems = [...NAV_ITEMS, ...NAV_FOOTER];
-  const current = findItem(allItems, page);
-
-  const trail = breadcrumbsFor(page, go);
-
+export function SettingsFormScreen() {
+  const shellNarrow = useBelow("--grid-breakpoint-md", "64rem");
+  const formNarrow = useBelow("--grid-breakpoint-sm", "40rem");
   return (
-    <>
-      <AppShellPattern
-        className="layout-shell--viewport"
-        navLabel="Agentix"
-        header={{
-          title: "Agentix",
-          mark: "A",
-          searchPlaceholder: "Search",
-          searchShortcut: "⌘K",
-          searchValue: query,
-          onSearch: setQuery,
-          actions: (
-            <>
-              <Button appearance="ghost" mode="neutral" size="sm" iconStart="Bell" ariaLabel="Notifications" />
-              <Button appearance="ghost" mode="neutral" size="sm" iconStart="CircleHelp" ariaLabel="Help" />
-            </>
-          ),
-        }}
-        nav={(placement) =>
-          placement === "rail" ? (
-            <SideNav
-              title="Agentix"
-              mark="A"
-              showHeader={false}
-              radius="none"
-              open={sidebarOpen}
-              onOpenChange={setSidebarOpen}
-              items={items}
-              footer={footer}
-            />
-          ) : (
-            // In the Drawer the nav is always expanded, so it drops the collapse toggle.
-            <SideNav title="Agentix" mark="A" showHeader={false} radius="md" open items={items} footer={navFooter} />
-          )
-        }
-      >
-        {page === "overview" ? (
-          <DashboardPattern breadcrumbs={trail} />
-        ) : page === "settings" ? (
-          <SettingsFormPattern breadcrumbs={trail} onCancel={() => go("overview")} />
-        ) : page === "research" ? (
-          <EmptyFirstRunPattern breadcrumbs={trail} />
-        ) : isListDetailPage(page) ? (
-          <ListDetailPattern breadcrumbs={trail} selectedId={selectedProjectId(page)} />
-        ) : current ? (
-          <PlaceholderPage item={current} breadcrumbs={trail} />
-        ) : (
-          <DashboardPattern breadcrumbs={trail} />
-        )}
-      </AppShellPattern>
-      </>
+    <SettingsPattern section="billing" appHref="#" sectionHref={(id) => `/frame/patterns/settings?view=${id}`}>
+      <main className={styles.landmark} aria-label="Settings: Billing details">
+        <SettingsFormPattern
+          breadcrumbs={
+            shellNarrow ? [{ label: "Settings", href: "/frame/patterns/settings?view=index" }, { label: "Billing details" }] : undefined
+          }
+          headerActions={
+            <Button appearance="outline" mode="neutral" size={formNarrow ? "lg" : "sm"} iconStart="MessageCircle">
+              Ask
+            </Button>
+          }
+        />
+      </main>
+    </SettingsPattern>
   );
 }

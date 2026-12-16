@@ -1,17 +1,217 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, CircleX, ExternalLink, Layers } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Bot, ChevronDown, CircleX, ExternalLink, LoaderCircle } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
-import { Button } from "../Button";
+import { AgentTrail, type AgentTrailStep } from "../AgentTrail";
+import { Avatar } from "../Avatar";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { HoverCard } from "../HoverCard";
 import { ShimmerText } from "../ShimmerText";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
-import type { Citation, CitedAnswerProps } from "./CitedAnswer.types";
+import { useKitLabels } from "../shared/labels";
+import type { Citation, CitedAnswerProps, CitedAnswerTrail, CitedAnswerTrailSource } from "./CitedAnswer.types";
+import { LoadError } from "../LoadError";
+import { Empty } from "../Empty";
 import styles from "./CitedAnswer.module.css";
+import motion from "../shared/motion.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
+import { arrivalProps, useArrivals } from "../shared/useArrivals";
 
-export type { CitedAnswerProps, Citation } from "./CitedAnswer.types";
+export type {
+  CitedAnswerProps,
+  Citation,
+  CitedAnswerTrail,
+  CitedAnswerTrailQuery,
+  CitedAnswerTrailSource,
+  CitedAnswerTrailStatus,
+} from "./CitedAnswer.types";
+
+/** The pill shows at most this many site icons. */
+const MAX_FACES = 4;
+/** Leaving a mark or row waits this long before the glow lets go, so moving to the next one glides. */
+const LEAVE_GRACE_MS = 120;
+
+/** The site a source came from: the host part of origin, else the href's host. */
+function siteOf(citation: Citation | CitedAnswerTrailSource): string {
+  const fromOrigin = ("origin" in citation ? citation.origin : undefined)?.split(/\s+·\s+|\//)[0]?.trim();
+  if (fromOrigin) return fromOrigin;
+  if (citation.href) {
+    try {
+      return new URL(citation.href).hostname;
+    } catch {
+      // Not an absolute URL; fall through to the title.
+    }
+  }
+  return citation.title;
+}
+
+/** A square site icon, or the site's first letter on a neutral tile. Decorative: the site is always said in text nearby. */
+function SiteIcon({ citation }: { citation: Citation | CitedAnswerTrailSource }) {
+  return (
+    <span className={styles.siteIcon} aria-hidden="true">
+      <Avatar size="xs" shape="square" tone="neutral" name={siteOf(citation)} src={citation.favicon} />
+    </span>
+  );
+}
+
+/**
+ * The source marks on a toggle: one neutral letter circle per site (no favicon), all alike, 2px apart.
+ * Circles here are a deliberate exception to Avatar's square-for-organisations rule (Boris, 2026-12-04).
+ * Past MAX_FACES a lighter "+N" tile with a surface ring counts the rest. Decorative: the count is in
+ * the toggle's text. arrived marks tiles that showed up live, so they rise in.
+ */
+function SourceMarks({ sites, arrived }: { sites: (Citation | CitedAnswerTrailSource)[]; arrived?: ReadonlyMap<string, number> }) {
+  if (!sites.length) return null;
+  const shown = sites.slice(0, MAX_FACES);
+  const rest = sites.length - shown.length;
+  return (
+    <span className={styles.faces} aria-hidden="true">
+      {shown.map((site) => {
+        const arrival: { "data-arrived"?: boolean; style?: CSSProperties } = arrived ? arrivalProps(arrived, site.id) : {};
+        return (
+          <span key={site.id} {...arrival} className={cx(styles.face, arrival["data-arrived"] && motion.riseIn)}>
+            <Avatar size="xs" shape="circle" tone="neutral" name={siteOf(site)} className={styles.markTile} />
+          </span>
+        );
+      })}
+      {rest > 0 ? <span className={styles.moreMarks}>+{rest}</span> : null}
+    </span>
+  );
+}
+
+/** The snippet with its cited words marked. quiet keeps the mark in place but without its tint. */
+function Passage({ citation, className, quiet = false }: { citation: Citation; className?: string; quiet?: boolean }) {
+  const { snippet, highlight } = citation;
+  if (!snippet) return null;
+  const at = highlight ? snippet.indexOf(highlight) : -1;
+  if (!highlight || at < 0) return <span className={className}>{snippet}</span>;
+  return (
+    <span className={className}>
+      {snippet.slice(0, at)}
+      <mark className={cx(styles.cited, quiet && styles.citedQuiet)}>{highlight}</mark>
+      {snippet.slice(at + highlight.length)}
+    </span>
+  );
+}
+
+/** The hover card body for one citation mark. */
+function CitationCard({ citation }: { citation: Citation }) {
+  return (
+    <span className={cx(styles.card, citation.missing && styles.cardMissing)}>
+      <span className={styles.cardSite}>
+        <SiteIcon citation={citation} />
+        <span className={styles.cardSiteName}>{siteOf(citation)}</span>
+      </span>
+      <span className={styles.cardTitle}>{citation.missing ? `Missing: ${citation.title}` : citation.title}</span>
+      {citation.missing ? (
+        <span className={styles.cardPassage}>{citation.missingReason ?? "Moved or removed after this answer was written."}</span>
+      ) : (
+        <Passage citation={citation} className={styles.cardPassage} />
+      )}
+    </span>
+  );
+}
+
+/** One icon per site, in order. */
+function uniqueSites<T extends Citation | CitedAnswerTrailSource>(items: T[]): T[] {
+  const faces: T[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    const site = siteOf(item);
+    if (seen.has(site)) continue;
+    seen.add(site);
+    faces.push(item);
+  }
+  return faces;
+}
+
+/**
+ * How the answer was found: one AgentTrail step per query, then the read step with the pages as real
+ * links. Open while it runs; when it turns done live it folds to the summary line. First load and
+ * reduced motion stay still; only steps, pages and icons that arrive later rise in.
+ */
+function SearchTrail({ trail, readingText }: { trail: CitedAnswerTrail; readingText: string }) {
+  const labels = useKitLabels();
+  const panelId = `${useId().replace(/:/g, "")}-trail`;
+  const done = trail.status === "done";
+  const [open, setOpen] = useState(!done);
+  const [seenStatus, setSeenStatus] = useState(trail.status);
+  if (seenStatus !== trail.status) {
+    setSeenStatus(trail.status);
+    if (done) setOpen(false);
+    else if (seenStatus === "done") setOpen(true);
+  }
+
+  // The pill counts what has run so far; the query and reading text live only in their steps.
+  const summary = labels.webSearchSummary(trail.queries.length, trail.read.length);
+  const runningQuery = trail.queries.find((query) => query.status === "running");
+  // One line says what runs now; it changes per step, never per tick.
+  const liveText = done ? summary : trail.status === "reading" ? readingText : runningQuery?.text ?? readingText;
+
+  const steps: AgentTrailStep[] = trail.queries.map((query) => ({ id: `query-${query.id}`, label: query.text, status: query.status }));
+  if (trail.status !== "searching" || trail.read.length > 0) {
+    steps.push({
+      id: "read",
+      // While it reads the step says so; done, it names the count.
+      label: trail.status === "reading" ? readingText : labels.sourceCount(trail.read.length),
+      status: done ? "done" : trail.status === "reading" ? "running" : "pending",
+    });
+  }
+
+  const sites = uniqueSites(trail.read);
+  const arrivedFaces = useArrivals(sites.slice(0, MAX_FACES).map((source) => source.id));
+  const arrivedPages = useArrivals(trail.read.map((source) => source.id));
+
+  return (
+    <div className={styles.trail}>
+      <button
+        type="button"
+        className={styles.toggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      >
+        <SourceMarks sites={sites} arrived={arrivedFaces} />
+        <BlurCrossfade contentKey={done ? "done" : `live|${summary}`} className={styles.trailLabel}>
+          {done ? summary : <ShimmerText size="sm" className={styles.trailLive}>{summary}</ShimmerText>}
+        </BlurCrossfade>
+        <ChevronDown size={12} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen, styles.metaIcon)} aria-hidden="true" />
+      </button>
+      <span className={styles.srOnly} aria-live="polite">
+        {liveText}
+      </span>
+      <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
+        <div className={motion.glideInner}>
+          <div id={panelId} className={styles.trailPanel}>
+            <AgentTrail variant="list" header={false} title={summary} steps={steps} className={styles.trailSteps} />
+            {trail.read.length ? (
+              <ol className={styles.pages} aria-label={labels.sourceCount(trail.read.length)}>
+                {trail.read.map((source) => (
+                  <li
+                    key={source.id}
+                    className={cx(styles.page, arrivedPages.has(source.id) && motion.riseIn)}
+                    {...arrivalProps(arrivedPages, source.id)}
+                  >
+                    <SiteIcon citation={source} />
+                    <a className={cx(styles.pageLink, styles.link)} href={source.href} target="_blank" rel="noreferrer">
+                      <span className={styles.pageTitle}>{source.title}</span>
+                      <span className={styles.srOnly}> (opens in a new tab)</span>
+                    </a>
+                    <span className={styles.pageSite}>{siteOf(source)}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** An assistant reply with inline citation marks and a source list. Chat stays the thread shell. */
 export function CitedAnswer({
@@ -26,16 +226,40 @@ export function CitedAnswer({
   loadingText = "Reading sources…",
   error,
   onRetry,
+  emptyText = "No sources. Check before you act on this.",
+  trail,
   className,
   ref,
   ...rest
 }: CitedAnswerProps) {
+  const labels = useKitLabels();
   const base = useId().replace(/:/g, "");
   const listId = `${base}-sources`;
-  const [innerOpen, setInnerOpen] = useState(false);
+  const missingCount = citations.filter((citation) => citation.missing).length;
+  // A missing source opens the list on first render, so the warning is never one click away.
+  const [innerOpen, setInnerOpen] = useState(() => missingCount > 0);
   const [highlight, setHighlight] = useState<string | null>(null);
+  // The citation being pointed at or focused, as a mark or as a row: both glow together.
+  const [active, setActiveNow] = useState<string | null>(null);
+  const leaveTimer = useRef<number | null>(null);
   const open = openSources ?? innerOpen;
+  const listWrapRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  // One fill glides between source rows: it follows the row under the pointer, and otherwise sits on
+  // the row whose mark is pointed at or focused, then on the clicked row. Closed (inert), it hides.
+  useGlide({
+    containerRef: listWrapRef,
+    layerRef: glideRef,
+    follow: `.${styles.source}`,
+    target: () => {
+      const id = active ?? highlight;
+      return id ? document.getElementById(`${base}-cite-${id}`) : null;
+    },
+  });
   const byId = new Map(citations.map((citation) => [citation.id, citation]));
+
+  // One icon per site, in citation order.
+  const citedSites = uniqueSites(citations);
 
   function setOpen(next: boolean) {
     if (openSources === undefined) setInnerOpen(next);
@@ -49,6 +273,27 @@ export function CitedAnswer({
     onCitationClick?.(id);
   }
 
+  function setActive(id: string) {
+    if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = null;
+    setActiveNow(id);
+  }
+
+  function leave(id: string) {
+    if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => {
+      leaveTimer.current = null;
+      setActiveNow((current) => (current === id ? null : current));
+    }, LEAVE_GRACE_MS);
+  }
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current != null) window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
+
   // Split "text[1] more[2]" into text and citation marks.
   const parts: ReactNode[] = [];
   const pattern = /\[(\w+)\]/g;
@@ -58,20 +303,32 @@ export function CitedAnswer({
     if (match.index > last) parts.push(content.slice(last, match.index));
     const id = match[1];
     const source = byId.get(id);
-    parts.push(
-      <a
-        key={`${id}-${match.index}`}
-        href={`#${base}-cite-${id}`}
-        className={cx(styles.mark, source?.missing && styles.markMissing)}
-        aria-label={source ? `Source ${id}: ${source.missing ? "not found" : source.title}` : `Source ${id}`}
-        onClick={(event) => {
-          event.preventDefault();
+    const mark = (
+      <button
+        type="button"
+        className={cx(styles.mark, source?.missing && styles.markMissing, active === id && styles.markActive)}
+        aria-label={source ? `Source ${id}: ${source.missing ? `missing, ${source.title}` : source.title}` : `Source ${id}`}
+        onPointerEnter={() => setActive(id)}
+        onPointerLeave={() => leave(id)}
+        onFocus={() => setActive(id)}
+        onBlur={() => leave(id)}
+        onClick={() => {
           cite(id);
           window.requestAnimationFrame(() => document.getElementById(`${base}-cite-${id}`)?.focus());
         }}
       >
         [{id}]
-      </a>,
+        {source?.missing ? <span aria-hidden="true"> missing</span> : null}
+      </button>
+    );
+    parts.push(
+      source ? (
+        <HoverCard key={`${id}-${match.index}`} content={<CitationCard citation={source} />}>
+          {mark}
+        </HoverCard>
+      ) : (
+        <span key={`${id}-${match.index}`}>{mark}</span>
+      ),
     );
     last = match.index + match[0].length;
   }
@@ -80,74 +337,101 @@ export function CitedAnswer({
   return (
     <article {...rest} {...nisthaAttr("citedanswer", rest)} ref={ref} className={cx(styles.answer, className)} aria-busy={loading || undefined}>
       <header className={styles.header}>
+        <span className={styles.authorIcon} aria-hidden="true">
+          <Bot size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} />
+        </span>
         <span className={styles.author}>{author}</span>
         {time ? <span className={styles.time}>· {time}</span> : null}
       </header>
 
+      {trail ? <SearchTrail trail={trail} readingText={loadingText} /> : null}
+
       {loading ? (
         <div className={styles.loading}>
-          <ShimmerText>{loadingText}</ShimmerText>
-          <Skeleton width="90%" size="sm" />
-          <Skeleton width="75%" size="sm" />
+          <p className={styles.loadingLine}>
+            <LoaderCircle size={12} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.metaIcon)} aria-hidden="true" />
+            <ShimmerText size="sm">{loadingText}</ShimmerText>
+          </p>
+          <Skeleton width="92%" size="sm" />
+          <Skeleton width="80%" size="sm" />
           <Skeleton width="55%" size="sm" />
         </div>
       ) : error ? (
-        <div className={styles.error} role="alert">
-          <CircleX size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
-          <span className={styles.errorText}>{error}</span>
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-              Retry
-            </Button>
-          ) : null}
-        </div>
+        <LoadError size="sm" message={error} onRetry={onRetry} />
       ) : (
         <>
           <p className={styles.content}>{parts}</p>
           {citations.length ? (
             <div className={styles.sources}>
-              <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-                <Layers size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                Used {citations.length} {citations.length === 1 ? "source" : "sources"}
-                <ChevronDown size={14} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
-              </button>
-              {open ? (
-                <ol id={listId} className={styles.list}>
-                  {citations.map((citation: Citation) => (
-                    <li
-                      key={citation.id}
-                      id={`${base}-cite-${citation.id}`}
-                      tabIndex={-1}
-                      className={cx(styles.source, citation.missing && styles.missing, highlight === citation.id && styles.highlight)}
-                    >
-                      <span className={styles.number}>[{citation.id}]</span>
-                      <div className={styles.sourceBody}>
-                        {citation.missing ? (
-                          <>
-                            <span className={styles.title}>Source not found</span>
-                            <span className={styles.snippet}>{citation.missingReason ?? "The page was moved or removed after the answer was written."}</span>
-                          </>
-                        ) : (
-                          <>
-                            {citation.href ? (
-                              <a className={cx(styles.title, styles.link)} href={citation.href} target="_blank" rel="noreferrer">
-                                {citation.title}
-                                <ExternalLink size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                                <span className={styles.srOnly}> (opens in a new tab)</span>
-                              </a>
+              {/* With a trail its summary line already counts the sources; marks still open the list. */}
+              {trail ? null : (
+                <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+                  <SourceMarks sites={citedSites} />
+                  {labels.sourceCount(citations.length)}
+                  {missingCount > 0 ? ` · ${labels.missingSourceCount(missingCount)}` : null}
+                  <ChevronDown size={12} strokeWidth={ICON_STROKE} className={cx(styles.chevron, open && styles.chevronOpen, styles.metaIcon)} aria-hidden="true" />
+                </button>
+              )}
+              <div className={cx(styles.fold, motion.glide, open && motion.glideOpen)} inert={!open}>
+                <div className={motion.glideInner}>
+                  <div ref={listWrapRef} className={styles.listWrap}>
+                    <span ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
+                    <ol id={listId} className={cx(styles.list, open && styles.listOpen)}>
+                      {citations.map((citation: Citation, index) => (
+                        <li
+                          key={citation.id}
+                          id={`${base}-cite-${citation.id}`}
+                          tabIndex={-1}
+                          className={cx(
+                            styles.source,
+                            citation.missing && styles.missing,
+                            highlight === citation.id && styles.highlight,
+                            active === citation.id && styles.sourceActive,
+                          )}
+                          style={{ "--cited-row": index } as CSSProperties}
+                          onPointerEnter={() => setActive(citation.id)}
+                          onPointerLeave={() => leave(citation.id)}
+                        >
+                          <span className={styles.number}>[{citation.id}]</span>
+                          <div className={styles.sourceBody}>
+                            {citation.missing ? (
+                              <>
+                                <span className={cx(styles.title, styles.missingTitle)}>
+                                  <CircleX size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                  Missing: {citation.title}
+                                </span>
+                                <span className={styles.snippet}>{citation.missingReason ?? "Moved or removed after this answer was written."}</span>
+                              </>
                             ) : (
-                              <span className={styles.title}>{citation.title}</span>
+                              <>
+                                {citation.href ? (
+                                  <a className={cx(styles.title, styles.link)} href={citation.href} target="_blank" rel="noreferrer">
+                                    {citation.title}
+                                    <ExternalLink size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                                    <span className={styles.srOnly}> (opens in a new tab)</span>
+                                  </a>
+                                ) : (
+                                  <span className={styles.title}>{citation.title}</span>
+                                )}
+                                {citation.origin ? <span className={styles.origin}>{citation.origin}</span> : null}
+                                {/* Only the lit or clicked row tints its cited words, so the list never shouts. */}
+                                <Passage
+                                  citation={citation}
+                                  className={styles.snippet}
+                                  quiet={active !== citation.id && highlight !== citation.id}
+                                />
+                              </>
                             )}
-                            {citation.origin ? <span className={styles.origin}>{citation.origin}</span> : null}
-                            {citation.snippet ? <span className={styles.snippet}>{citation.snippet}</span> : null}
-                          </>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </div>
             </div>
+          ) : emptyText ? (
+            <Empty size="sm" kind="no-data" title={emptyText} />
           ) : null}
         </>
       )}

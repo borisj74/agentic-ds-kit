@@ -7,8 +7,9 @@
   min-width: 0;
   padding: var(--space-4);
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -22,6 +23,7 @@
   margin: 0;
   font-size: var(--type-size-body-sm);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
@@ -48,6 +50,21 @@
   padding-block-end: var(--space-1);
 }
 
+/* narrow="stack": the board is its own container and, below 40rem (--grid-breakpoint-sm; container
+   conditions can't read custom properties), the columns stack full width with no sideways scroll. */
+.stack {
+  container: taskboard / inline-size;
+}
+
+@container taskboard (max-width: 40rem) {
+  .stack .columns {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+}
+
 .column {
   display: flex;
   flex-direction: column;
@@ -56,7 +73,7 @@
   padding: var(--space-2);
   background-color: var(--bg-subtle);
   border: var(--border-width-thin) solid transparent;
-  border-radius: var(--radius-surface-md);
+  border-radius: var(--radius-surface-sm);
   transition: background-color var(--motion-duration-150) var(--motion-ease-standard);
 }
 
@@ -74,6 +91,7 @@
   padding: var(--space-1) var(--space-1) 0;
   font-size: var(--type-size-caption);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg);
 }
@@ -107,8 +125,8 @@
   text-align: start;
   color: inherit;
   background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-md);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-control-md);
   cursor: grab;
   animation: cardIn var(--motion-duration-200) var(--motion-ease-out);
   transition:
@@ -117,12 +135,71 @@
 }
 
 .card:hover {
-  border-color: var(--line-strong);
+  border-color: var(--border-strong);
 }
 
 .card:focus-visible {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* A failed card: the danger edge. The status is also said in words in the card's meta. */
+.cardDanger,
+.cardDanger:hover {
+  border-color: var(--danger-line);
+}
+
+/* A card with live content is an article; its title button stretches a cover over the whole card,
+   so a click anywhere opens it. The slot sits above the cover; its own buttons take their clicks. */
+.cardRich {
+  position: relative;
+}
+
+.cardOpen {
+  display: block;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: inherit;
+}
+
+.cardOpen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardOpen:focus-visible {
+  outline: none;
+}
+
+.cardOpen:focus-visible::after {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.cardBody {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  cursor: auto;
 }
 
 .cardLifted {
@@ -174,8 +251,8 @@
   gap: var(--space-stack-2xs);
   padding: var(--space-4) var(--space-2);
   text-align: center;
-  border: var(--border-width-thin) dashed var(--line-strong);
-  border-radius: var(--radius-surface-md);
+  border: var(--border-width-thin) dashed var(--border-strong);
+  border-radius: var(--radius-control-md);
 }
 
 .emptyTitle {
@@ -200,7 +277,7 @@
   color: var(--text-fg-muted);
   background: none;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control-sm);
   cursor: pointer;
 }
 
@@ -253,4 +330,11 @@
   .column {
     transition: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

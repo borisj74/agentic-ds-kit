@@ -4,6 +4,9 @@ import { useId, type MouseEvent, type ReactNode } from "react";
 import { Avatar } from "../Avatar";
 import { AvatarGroup } from "../AvatarGroup";
 import { Badge } from "../Badge";
+import { Delta } from "../Delta";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
 import { Progress } from "../Progress";
@@ -51,6 +54,19 @@ function toPercent(value?: string | number): number {
   return clamp(n, 0, 100);
 }
 
+/** type change: the signed share as a number, −100 to 100 (0 for anything else). */
+function toChange(value?: string | number): number {
+  if (value === undefined || value === "") return 0;
+  const n = typeof value === "number" ? value : parseFloat(String(value).replace("\u2212", "-"));
+  if (Number.isNaN(n)) return 0;
+  return clamp(n, -100, 100);
+}
+
+/** The change text without its sign: the word Up or Down says the direction. */
+function unsigned(text: string): string {
+  return text.replace(/^[+\-\u2212]\s*/, "");
+}
+
 function toRating(value?: string | number): number {
   if (value === undefined || value === "") return 0;
   const n = typeof value === "number" ? value : parseFloat(String(value));
@@ -95,9 +111,11 @@ export function Cell({
   text = true,
   checkbox = false,
   label,
+  meta,
   name,
   src,
   initials,
+  avatarTone,
   people,
   icon,
   tone = "neutral",
@@ -136,6 +154,8 @@ export function Cell({
       rootAria = `${toRating(value)} of ${STAR_COUNT}`;
     }
   }
+  const change = type === "change" ? toChange(value) : 0;
+  const changeDown = change < 0;
 
   let link: ReactNode = null;
   if (type === "link" && label && href) {
@@ -149,7 +169,7 @@ export function Cell({
 
   let visual: ReactNode = null;
   if (type === "avatar") {
-    visual = <Avatar name={personName} src={src} initials={initials} size={size} />;
+    visual = <Avatar name={personName} src={src} initials={initials} tone={avatarTone} size={size} />;
   } else if (type === "avatarGroup" && people && people.length > 0) {
     visual = <AvatarGroup items={people} size={size} max={3} ariaLabel={label} />;
   } else if (type === "file") {
@@ -173,13 +193,19 @@ export function Cell({
       </span>
     );
   } else if (type === "trendPositive" || type === "trendNegative") {
+    // A money or metric change is a kit Delta. Icon-only (text false) keeps the same arrow and the
+    // root aria-label says the direction and value.
     const positive = type === "trendPositive";
-    visual = (
-      <span className={`${styles.trend} ${positive ? styles.trendPositive : styles.trendNegative}`}>
-        <LucideByName name={positive ? "ChevronUp" : "ChevronDown"} size={iconPx} />
-        {text && shown ? <span className={styles.label}>{shown}</span> : null}
-      </span>
-    );
+    if (text && shown) {
+      visual = <Delta value={shown} direction={positive ? "up" : "down"} size={size} />;
+    } else {
+      const Arrow = positive ? ArrowUp : ArrowDown;
+      visual = (
+        <span className={`${styles.trend} ${positive ? styles.trendPositive : styles.trendNegative}`}>
+          <Arrow size={iconPx} strokeWidth={ICON_STROKE} aria-hidden />
+        </span>
+      );
+    }
   } else if (type === "select" && options && options.length > 0) {
     const selected = value !== undefined && value !== "" ? String(value) : options[0].value;
     visual = (
@@ -202,6 +228,22 @@ export function Cell({
           size={size}
           ariaLabel={label || `${Math.round(percent)}%`}
         />
+      </span>
+    );
+  } else if (type === "change") {
+    // Signed text in the change's tone, then a bar sized by its share of the column's largest change.
+    // Read as "Up $1,501" or "Down $247": the sign and the bar are decoration for the word.
+    visual = (
+      <span className={cx(styles.change, changeDown ? styles.changeDown : styles.changeUp)}>
+        {label ? <span className={styles.srOnly}>{`${changeDown ? "Down" : "Up"} ${unsigned(label)}`}</span> : null}
+        {text && label ? (
+          <span className={styles.changeText} aria-hidden>
+            {label}
+          </span>
+        ) : null}
+        <span className={styles.changeBar} aria-hidden>
+          <Progress value={Math.abs(change)} size="sm" tone={changeDown ? "danger" : "brand"} />
+        </span>
       </span>
     );
   } else if (type === "rating") {
@@ -294,12 +336,15 @@ export function Cell({
 
   const avatarSupport = type === "avatar" && name && label && label !== name ? label : "";
   const showAvatarCopy = type === "avatar" && text && Boolean(personName);
+  // type text with meta: label over a muted second line.
+  const showTextCopy = type === "text" && text && Boolean(shown) && Boolean(meta);
   const showSideLabel =
     !link &&
     text &&
     shown &&
     type !== "trendPositive" &&
     type !== "trendNegative" &&
+    type !== "change" &&
     type !== "avatar";
   const empty = !checkbox && !visual && !link && !showSideLabel && !showAvatarCopy;
 
@@ -330,6 +375,11 @@ export function Cell({
         </span>
       ) : link ? (
         link
+      ) : showTextCopy ? (
+        <span className={styles.copy}>
+          <span className={styles.label}>{shown}</span>
+          <span className={styles.support}>{meta}</span>
+        </span>
       ) : showSideLabel ? (
         <span className={styles.label}>{shown}</span>
       ) : null}

@@ -9,7 +9,7 @@
   ],
   "doNotUseWhen": [
     "Actions that change data — use Button or DropdownMenu",
-    "Page navigation across the app — use AppNav, SideNav, or Tabs",
+    "Page navigation across the app — use SideNav (product), DocsNav (docs/catalog), or Tabs",
     "People, files, or other records one per row — use ListView",
     "A single link in text — use an anchor in body copy"
   ],
@@ -89,7 +89,7 @@
   },
   "doNot": [
     "Do not use it for actions that change data — use Button or DropdownMenu",
-    "Do not use it for page navigation across the app — use AppNav or Tabs",
+    "Do not use it for page navigation across the app — use SideNav (product), DocsNav (docs/catalog) or Tabs",
     "Do not put it in a Card or draw a box round it yourself — put it in a Section",
     "Do not build a list of Links or a one-column Table for quick links — use LinkList",
     "Do not use ListView for quick links",

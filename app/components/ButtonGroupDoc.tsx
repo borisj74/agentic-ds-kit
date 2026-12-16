@@ -2,31 +2,22 @@
 
 import { useState } from "react";
 import { Button } from "agentic-ds-kit";
-import type { ButtonSize } from "agentic-ds-kit";
 import { ButtonGroup } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: ButtonSize[] = ["sm", "md", "lg"];
-
-function periodCode(size: ButtonSize, disabled: boolean) {
-  const disabledAttr = disabled ? " disabled" : "";
-  return [
-    '<ButtonGroup ariaLabel="Plan period">',
-    `  <Button appearance="outline" mode="neutral" size="${size}"${disabledAttr}>Day</Button>`,
-    `  <Button appearance="outline" mode="neutral" size="${size}"${disabledAttr}>Week</Button>`,
-    `  <Button appearance="outline" mode="neutral" size="${size}"${disabledAttr}>Month</Button>`,
-    "</ButtonGroup>",
-  ].join("\n");
-}
+const MASTER_CODE = [
+  '<ButtonGroup ariaLabel="Plan period">',
+  '  <Button appearance="outline" mode="neutral" size="md">Day</Button>',
+  '  <Button appearance="outline" mode="neutral" size="md">Week</Button>',
+  '  <Button appearance="outline" mode="neutral" size="md">Month</Button>',
+  "</ButtonGroup>",
+].join("\n");
 
 export function ButtonGroupDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ButtonSize>("md");
-  const [disabled, setDisabled] = useState(false);
 
   return (
     <div>
@@ -42,7 +33,7 @@ export function ButtonGroupDoc() {
           <h2 id="buttongroup-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Toggle size and disabled across a joined row of kit Buttons.</p>
+          <p className={styles.masterSummary}>Three medium outline Buttons in one joined row.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -52,40 +43,18 @@ export function ButtonGroupDoc() {
               <div className={styles.canvas}>
                 <div className={styles.previewRow}>
                   <ButtonGroup ariaLabel="Plan period">
-                    <Button appearance="outline" mode="neutral" size={size} disabled={disabled}>
+                    <Button appearance="outline" mode="neutral" size="md">
                       Day
                     </Button>
-                    <Button appearance="outline" mode="neutral" size={size} disabled={disabled}>
+                    <Button appearance="outline" mode="neutral" size="md">
                       Week
                     </Button>
-                    <Button appearance="outline" mode="neutral" size={size} disabled={disabled}>
+                    <Button appearance="outline" mode="neutral" size="md">
                       Month
                     </Button>
                   </ButtonGroup>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>States</span>
-                  <Switch label="Disabled" size="sm" checked={disabled} onChange={setDisabled} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -95,7 +64,7 @@ export function ButtonGroupDoc() {
                   Still one primary per view.
                 </p>
               </div>
-              <CodeBlock code={periodCode(size, disabled)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

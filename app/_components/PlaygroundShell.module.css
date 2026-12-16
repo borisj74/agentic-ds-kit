@@ -6,19 +6,39 @@
  * Breakpoint: 64rem is --grid-breakpoint-md (media queries cannot read var()).
  */
 
+/*
+ * Full-bleed background behind the frame, so wide screens show no side bars. Light mode is the
+ * white surface, so the gutters match the panel; dark mode keeps the canvas.
+ */
+.stage {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+}
+
+:global(html:not([data-theme="dark"])) .stage {
+  background-color: var(--bg-surface);
+}
+
+/* The frame (sidebar, Theme column, panel) fills the stage up to 1728px and centres above that. */
 .frame {
   --stage-gap: var(--space-2);
   /* 248px in Paper: the 14rem sidebar token plus 24px. */
   --stage-sidebar: calc(var(--layout-sidebar) + var(--space-6));
   /* 300px in Paper. No layout token has this width. */
   --stage-theme: 18.75rem;
+  /*
+   * 108rem (1728px): docs-only frame cap, so a 16-inch laptop fills the window and larger
+   * monitors centre the frame. No layout token has this width; not a kit token.
+   */
+  --stage-max: 108rem;
   display: flex;
   align-items: flex-start;
   gap: var(--stage-gap);
+  max-width: var(--stage-max);
   min-height: 100vh;
+  margin-inline: auto;
   padding: var(--stage-gap);
   padding-left: 0;
-  background-color: var(--bg-canvas);
 }
 
 .skip {
@@ -100,21 +120,54 @@
   flex-shrink: 0;
 }
 
+/*
+ * The list takes the --space-5 sidebar gap above it back as padding, so at rest the first item sits
+ * where it did. Items that scroll up then fade out in that space instead of stopping at a hard edge.
+ */
 .navHost {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  margin-inline: calc(var(--space-1) * -1);
-  padding: 0 var(--space-1) var(--space-6);
+  margin: calc(var(--space-5) * -1) calc(var(--space-1) * -1) 0;
+  padding: var(--space-5) var(--space-1) var(--space-6);
+}
+
+/* Edge fades: an alpha mask, so it works on the light surface and the dark canvas. :where keeps
+   these weaker than the Drawer rule below. */
+.navHost:where([data-fade-top]) {
+  mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black var(--space-6));
+}
+
+.navHost:where([data-fade-bottom]) {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - var(--space-6)), transparent);
+}
+
+.navHost:where([data-fade-top][data-fade-bottom]) {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--space-6),
+    black calc(100% - var(--space-6)),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--space-6),
+    black calc(100% - var(--space-6)),
+    transparent
+  );
 }
 
 .navHost nav {
-  --appnav-width: 100%;
-  --appnav-padding: 0;
-  --appnav-background: transparent;
-  --appnav-item-gap: var(--space-px);
-  --appnav-item-active-background: var(--primary-subtle-strong);
-  --appnav-item-active-text: var(--primary-fg);
+  --docsnav-width: 100%;
+  --docsnav-padding: 0;
+  --docsnav-background: transparent;
+  --docsnav-item-gap: var(--space-px);
+  --docsnav-item-active-background: var(--primary-subtle-strong);
+  --docsnav-item-active-text: var(--primary-fg);
   border: 0;
   border-radius: 0;
 }
@@ -128,7 +181,7 @@
   font-weight: var(--type-weight-label);
 }
 
-/* Component groups read as overlines with their count, indented under Components. */
+/* Group headers read as overlines; every group's links sit at the same indent. */
 .navHost nav button[aria-expanded] {
   margin-left: var(--space-3);
   width: calc(100% - var(--space-3));
@@ -139,13 +192,9 @@
   margin-left: var(--space-3);
 }
 
-/* Pattern pages sit flat under Patterns, indented like the component groups. */
-.navHost nav a[href^="/patterns/"] {
-  margin-left: var(--space-3);
-  width: calc(100% - var(--space-3));
-}
-
-.navHost nav button[aria-expanded] > span:first-child {
+/* The label is the first span, or, when a header has an icon or count, the text spans inside it. */
+.navHost nav button[aria-expanded] > span:first-child:not(:has(> span)),
+.navHost nav button[aria-expanded] > span:first-child > span:not([aria-hidden]) {
   font-family: var(--type-family-overline);
   font-size: var(--type-size-overline-xs);
   font-weight: var(--type-weight-overline);
@@ -256,8 +305,13 @@
   min-height: 100%;
 }
 
+/* The Drawer scrolls as a whole: its list keeps the plain spacing and no fades. */
 .drawerNav .navHost {
   overflow: visible;
+  margin-top: 0;
+  padding-top: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 .drawerFooter {
@@ -280,12 +334,15 @@
 }
 
 @media (width < 64rem) {
+  .stage {
+    background-color: var(--bg-surface);
+  }
+
   .frame {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
     padding: 0;
-    background-color: var(--bg-surface);
   }
 
   .sidebar,

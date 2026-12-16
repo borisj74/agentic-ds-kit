@@ -40,7 +40,6 @@ const SNIPPET = `<Calendar
   weekStart="sunday"
 />`;
 
-const FILL = { maxWidth: "56rem" } as const;
 
 export function CalendarDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
@@ -62,8 +61,8 @@ export function CalendarDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Month around today. Click a day to add an event, an event to edit it, or +N more to open
-            the day.
+            Month around today. Click a day to add an event in place, an event to open its card, or
+            +N more to open the day.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -72,7 +71,7 @@ export function CalendarDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Team calendar"
                     calendars={CALENDARS}
@@ -108,7 +107,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Month</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Team calendar"
                     calendars={CALENDARS}
@@ -121,8 +120,8 @@ export function CalendarDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  The month around the focused date. Click a day to add an event, an event to edit
-                  it, or +N more to open the day.
+                  The month around the focused date. Click a day to add an event in place, an event
+                  to open its card beside it, or +N more to open the day.
                 </p>
               </div>
               <CodeBlock
@@ -133,7 +132,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Week</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Team calendar"
                     calendars={CALENDARS}
@@ -158,7 +157,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Day</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Team calendar"
                     calendars={CALENDARS}
@@ -180,7 +179,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>List</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Team calendar"
                     calendars={CALENDARS}
@@ -202,7 +201,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Read only, week starts Monday</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Calendar
                     label="Holidays"
                     calendars={CALENDARS}
@@ -216,8 +215,8 @@ export function CalendarDoc() {
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  No New event and no editing; weeks run Monday to Sunday. Clicks still fire
-                  onEventClick.
+                  No New event and no editing; weeks run Monday to Sunday. An event click opens
+                  its card with details only and fires onEventClick.
                 </p>
               </div>
               <CodeBlock
@@ -228,7 +227,7 @@ export function CalendarDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Inside a Section</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={FILL}>
+                <div className={styles.frameFull}>
                   <Section title="Team schedule">
                     <Calendar
                       label="Team schedule"

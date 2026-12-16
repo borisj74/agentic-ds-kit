@@ -2,7 +2,7 @@
   "id": "inlinediff",
   "status": "stable",
   "level": "organism",
-  "intent": "Proposed text or code edits you accept or reject in place: unified, split or inline phrase diff, always with + / − marks, then one line.",
+  "intent": "Proposed text or code edits you accept or reject in place: unified, split or inline phrase diff, always with + / − marks and counts (\"+2 −2\", read as \"2 added, 2 removed\"), then one line.",
   "useWhen": [
     "an agent proposes an edit to a file or a paragraph",
     "accept or reject hunks before they land",
@@ -85,17 +85,17 @@
     "onAccept": {
       "type": "function",
       "required": false,
-      "note": "Accept, the one solid primary. ⌘/Ctrl+Enter in the card."
+      "note": "Accept, the one solid primary, with a ⌘⏎ key chip (hidden on touch screens and below --grid-breakpoint-sm). ⌘/Ctrl+Enter in the card."
     },
     "onReject": {
       "type": "function",
       "required": false,
-      "note": "Reject (outline). Escape in the card."
+      "note": "Reject (outline), first in the footer, with an Esc key chip. Escape in the card, not on another control."
     },
     "onAcceptAll": {
       "type": "function",
       "required": false,
-      "note": "Accept all (ghost)."
+      "note": "Accept all (ghost), between Reject and Accept. Pass it only when the proposal has 2 or more hunks."
     },
     "resolvedSummary": {
       "type": "string",
@@ -104,6 +104,11 @@
     "resolvedAt": {
       "type": "string",
       "required": false
+    },
+    "wrapLines": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in: below 40rem of the card's own width, long lines wrap under their own text (number and +/− keep their columns) instead of scrolling sideways. The card becomes an inline-size container, so it needs a width from its parent (a grid or block column). Default false: lines scroll."
     }
   },
   "passthrough": {
@@ -139,9 +144,9 @@
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title",
-      "added and removed lines carry + / − marks and say Added / Removed to screen readers",
+      "added and removed lines carry + / − marks and say Added / Removed to screen readers; the file header shows \"+2 −2\" and says the counts in words to screen readers, e.g. \"2 added, 2 removed\"",
       "inline edits use del and ins",
-      "Escape rejects and ⌘/Ctrl+Enter accepts while focus is in the card; buttons carry aria-keyshortcuts",
+      "Escape rejects (not on another control) and ⌘/Ctrl+Enter accepts while focus is in the card; buttons carry aria-keyshortcuts; the Esc and ⌘⏎ key chips are aria-hidden and hidden on touch screens and below --grid-breakpoint-sm",
       "stale disables the actions and says why",
       "once resolved, focus moves to the one-line row"
     ]

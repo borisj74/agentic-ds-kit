@@ -2,18 +2,49 @@
   "id": "chat",
   "status": "stable",
   "level": "organism",
-  "intent": "Assistant panel with a header, a thread, and a composer. One piece.",
+  "intent": "Assistant panel with a header, a thread, and a composer. Answers can carry figures, a table, a chart, sources and follow-ups. One piece.",
   "useWhen": [
     "An inline assistant beside a workspace",
+    "An assistant that answers with figures, a small table or a chart from the data on screen",
+    "Showing the steps behind an answer while it works, with Stop",
+    "A guided empty state: greeting, page context, suggested questions and recents",
     "A help thread with send and a thinking state",
-    "Suggested prompts above a composer"
+    "Suggested prompts above a composer",
+    "Asking about one part of a screen, like a chart card, with context naming it",
+    "A tab of a work panel or Drawer that already has its own title and edge — embedded",
+    "An assistant start page whose data is still loading — loading",
+    "An assistant start page with a few short prompts as buttons — suggestionLayout grid",
+    "A start page that shows the key figures the assistant reads, in one mono line under the intro — summary",
+    "A start page whose composer is the main action, with a visible label above the suggestions — composerLabel",
+    "An answer that proposes a plan to approve — a plan part (kit AgentPlan) in the message, with sendAppearance soft",
+    "A composer that takes files: paste, drop or pick, with chips, progress and Retry — attachments with onAttach",
+    "Asking, editing or planning from one composer — mode (ask, edit, plan)",
+    "Letting the person pick the model next to Send — models",
+    "Typing by voice where the browser can — dictation",
+    "Running a command or pointing at a file, person or tool as a token — commands and mentions"
   ],
   "doNotUseWhen": [
     "A blocking overlay — use Modal",
     "A must-choose confirm — use AlertDialog",
     "A short notice after an action — use Toast"
   ],
-  "contains": ["button", "input", "thinkinganimation", "dropdownmenu"],
+  "contains": [
+    "button",
+    "input",
+    "tag",
+    "thinkinganimation",
+    "dropdownmenu",
+    "scorecard",
+    "table",
+    "linechart",
+    "linklist",
+    "listview",
+    "skeleton",
+    "spinner",
+    "agentplan",
+    "chatcomposer",
+    "alert"
+  ],
   "props": {
     "title": {
       "type": "string",
@@ -26,26 +57,127 @@
     "messages": {
       "type": "array",
       "required": false,
-      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component."
+      "note": "ChatMessage[] with role user | assistant, content, optional id and timestamp. Type only — not a ChatMessage component. Assistant messages may add parts (ChatPart[], drawn in order under the text: metrics → kit Scorecard sm, table → kit Table sm with footer, chart → kit LineChart area, flush at 128 with the latest point marked (highlightLast) under Chat's own title and range row, the figure named by both (no Table toggle), sources → footer line, followups → kit Button sm outline neutral pill with no icon that sends its text, plan → kit AgentPlan at the message's full width with maxVisibleSteps 3, stickyFooter and approvalLinks unless the plan says otherwise, card → caller content, a kit Card the app composes, at the message's full width). An answer reads like a short report: pass parts as metrics, chart, table, sources, followups. No mark beside answers (unless assistantMark); the lead text is 16/24, 14 in a panel narrower than 30rem (between the md and lg drawer widths). Parts of an answer that arrives live follow its text in order; nothing moves on first load or under reduced motion, steps (ChatStep[], collapsed into one \"3 steps · 2.4s\" row that opens the list), status (streaming | error) and error ({ title, description?, onRetry?, onCopyDetails? }). streaming shows a caret and a Skeleton for parts still coming; error shows a card with a warning icon, a soft primary Retry and an outline Copy details. While the newest draft plan with onAccept has its footer out of the thread's view, a kit Button sm soft primary pill above the composer (KitLabels chatPlanWaiting, \"Plan waiting for approval\", with an arrow toward the plan) scrolls the thread to the footer and focuses Accept.",
+      "itemShape": {
+        "id": "string?",
+        "role": "\"user\" | \"assistant\"",
+        "content": "string",
+        "timestamp": "string?",
+        "parts": "ChatPart[]?",
+        "steps": "{ label: string, status: \"done\" | \"active\" | \"pending\", durationMs?: number }[]?",
+        "status": "\"streaming\" | \"error\"?",
+        "error": "{ title: string, description?: string, onRetry?: function, onCopyDetails?: function }?"
+      }
     },
     "suggestions": {
       "type": "array",
       "required": false,
-      "note": "Prompt chips above the composer. kit Button sm tertiary."
+      "note": "Prompts that send their text. Plain strings are kit Buttons sm above the composer. Objects { label, hint?, icon? } are rows (kit LinkList) in the empty state."
+    },
+    "suggestionLayout": {
+      "type": "enum",
+      "values": [
+        "list",
+        "grid"
+      ],
+      "default": "list",
+      "note": "How object suggestions show in the guided empty state. list: kit LinkList rows with the hint. grid: kit Button sm outline neutral with the suggestion icon, block width, two columns when each gets at least space-16 * 4 and stacked below that; labels wrap to a second line, the hint is not shown, and the Suggested label is a plain caption. Both send their label. While loading, grid shows four control-height Skeletons in the same grid."
+    },
+    "context": {
+      "type": "object",
+      "required": false,
+      "itemShape": {
+        "label": "string",
+        "onRemove": "function?"
+      },
+      "note": "What the next message is about, like the card and period a user asked from. A kit Tag sm above the composer; removable when onRemove is set. The composer input is described by it (\"Asking about <label>\"). With the upgraded composer it is a tray chip inside ChatComposer's sheet instead."
     },
     "placeholder": {
       "type": "string",
-      "default": "How can we help you?"
+      "default": "How can we help you?",
+      "note": "Default \"How can we help you?\", \"Available when your data loads\" while loading, and KitLabels chatFollowupPlaceholder (\"Ask a follow-up\") once the thread has messages. A set placeholder wins in every state."
     },
     "emptyState": {
       "type": "string",
       "required": false,
       "default": "Start a conversation."
     },
+    "greeting": {
+      "type": "string",
+      "required": false,
+      "note": "Empty state heading, like \"Good morning, Ada\". Turns on the guided empty state."
+    },
+    "intro": {
+      "type": "string",
+      "required": false,
+      "note": "Empty state line under the greeting: what the assistant can do here. With context, the context Tag moves under it."
+    },
+    "summary": {
+      "type": "string",
+      "required": false,
+      "note": "Empty state line under the intro in Geist Mono (caption, tabular figures): the key figures the assistant reads, like \"October MRR $184,320  -3.1% vs September\". Plain text."
+    },
+    "figures": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "label": "string",
+        "value": "string",
+        "note": "string?"
+      },
+      "note": "Opt-in, in place of summary (set one or the other). The key figures as labelled values in one row under the intro, 16 below it, in equal columns split by 1px --line-default rules: label caption sans, value mono ui-lg (ui-md in a narrow panel) with tabular figures, note mono caption. A dl. Hidden while loading. Values are figures only; status still needs words."
+    },
+    "notice": {
+      "type": "object",
+      "required": false,
+      "itemShape": "AlertProps",
+      "note": "Opt-in. One kit Alert in the guided empty state, between the greeting block and the composer (the three 24 apart), for something that changes what the assistant can answer, like a source whose sign-in expired. Takes Alert's props: use variant warning or danger, and action appearance outline so Send stays the view's one solid primary. Hidden while loading and once the thread has messages."
+    },
+    "composerLabel": {
+      "type": "string",
+      "required": false,
+      "note": "Visible label above the composer input (kit Field label look); it names the input instead of the placeholder. In the guided empty state the labelled composer sits under the greeting block, above the suggestions (label, input and suggestions 8 and 16 apart, 32 under the greeting). Once the thread has messages the composer is at the foot."
+    },
+    "recent": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string?",
+        "label": "string",
+        "meta": "string?",
+        "onSelect": "function?"
+      },
+      "note": "Recent questions at the foot of the empty state. kit ListView sm. Picking a row runs onSelect, or sends its label through onSend when onSelect is unset, like a suggestion."
+    },
+    "recentEmptyLabel": {
+      "type": "string",
+      "required": false,
+      "note": "Shown under the Recent heading when recent is an empty array."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "note": "Data the assistant reads is still loading. The guided empty state keeps greeting and intro, shows kit Skeleton rows in place of the suggestions, and disables the composer (Send stays disabled). The section has aria-busy=\"true\". With no placeholder set, the composer reads \"Available when your data loads\"."
+    },
     "isThinking": {
       "type": "boolean",
       "default": false,
       "note": "Shows kit ThinkingAnimation in the thread."
+    },
+    "thinkingSteps": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "label": "string",
+        "status": "\"done\" | \"active\" | \"pending\"",
+        "durationMs": "number?"
+      },
+      "note": "While thinking: a live step list (done check, active Spinner, pending dashed circle, each with a status word for screen readers) in place of ThinkingAnimation."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "While thinking: the composer reads \"Working…\" and Send becomes an outline Stop Button that calls this."
     },
     "disabled": {
       "type": "boolean",
@@ -66,7 +198,7 @@
     "onSend": {
       "type": "function",
       "required": false,
-      "note": "(message: string) => void"
+      "note": "(message: string, details: ChatSendDetails) => void. details holds the upgraded composer's done attachments, tokens, mode (when modes show) and model; callers that take only the text keep working."
     },
     "sendAppearance": {
       "type": "enum",
@@ -76,6 +208,25 @@
       ],
       "default": "solid",
       "note": "soft when another solid primary shares the view (e.g. a waiting ApprovalCard)."
+    },
+    "readingColumn": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in. The panel stays full width; the thread (32 block padding, 24 below 30rem), suggestions, context and composer rows centre their content in one 47.5rem reading column, and the footer divider still runs edge to edge. The answer's lead sentence then uses the column's width. For a full-width ask panel, like AskData."
+    },
+    "headerTone": {
+      "type": "enum",
+      "values": [
+        "default",
+        "brand"
+      ],
+      "default": "default",
+      "note": "default: the card surface with a divider, status on its own line with a dot. brand: a brand-subtle strip (surface.brandSubtle, 56 tall, no divider) with the title and status on one row, no status dot, and the menu button on the card surface."
+    },
+    "assistantMark": {
+      "type": "boolean",
+      "default": false,
+      "note": "Opt-in. A 20 brand-fill circle (surface.brand) beside each assistant message and the thinking row, standing for the agent. Decorative (aria-hidden)."
     },
     "onClose": {
       "type": "function",
@@ -96,9 +247,118 @@
     },
     "radius": {
       "type": "enum",
-      "values": ["lg", "none"],
+      "values": [
+        "lg",
+        "none"
+      ],
       "default": "lg",
       "note": "lg is the standalone card. none squares the panel and drops the outer block/end borders so Chat can sit flush in a workspace rail."
+    },
+    "embedded": {
+      "type": "boolean",
+      "default": false,
+      "note": "Inside a host that already has a title, an edge and padding (a work panel tab, a Drawer): no header band, no outer border, no inline insets of its own, and it fills the host height (min 20rem). Suggestions line up with the thread text. title still names the section; status, onClose and menuItems are not shown."
+    },
+    "attachments": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "name": "string",
+        "size": "number",
+        "progress": "number?",
+        "status": "\"uploading\" | \"done\" | \"error\"",
+        "error": "string?"
+      },
+      "note": "Kit FileUpload items. Each is a tray chip (kit Tag sm) at the top of ChatComposer's sheet: the name with its extension, \"name · 40%\" while uploading, a danger dot plus a ghost Retry IconButton (\"Retry <name>\") on error. Send stays disabled while any is uploading; done files go out in onSend details."
+    },
+    "onAttach": {
+      "type": "function",
+      "required": false,
+      "note": "(files: File[]) => void. Turns on the attach IconButton (picker), paste into the field and a quiet dashed drop zone over the composer. The app uploads and passes attachments back."
+    },
+    "onAttachmentRemove": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. Makes chips removable; runs after the chip's exit."
+    },
+    "onAttachmentRetry": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void. The Retry beside an error chip."
+    },
+    "accept": {
+      "type": "string",
+      "required": false,
+      "note": "Passed to the file picker."
+    },
+    "mode": {
+      "type": "enum",
+      "values": [
+        "ask",
+        "edit",
+        "plan"
+      ],
+      "required": false,
+      "note": "Controlled mode. mode, defaultMode, modes or onModeChange shows ChatComposer's Mode menu (kit DropdownMenu, ghost sm Button trigger with a ChevronDown, radio items) in the toolbar. The placeholder and Send's name follow it (Ask keeps placeholder and Send)."
+    },
+    "defaultMode": {
+      "type": "enum",
+      "values": [
+        "ask",
+        "edit",
+        "plan"
+      ],
+      "required": false
+    },
+    "onModeChange": {
+      "type": "function",
+      "required": false,
+      "note": "(mode) => void"
+    },
+    "modes": {
+      "type": "array",
+      "required": false,
+      "note": "Which of ask, edit, plan to offer, in order. Default all three."
+    },
+    "models": {
+      "type": "array",
+      "required": false,
+      "note": "kit ModelPicker models. Shows the picker sm ghost, label hidden, at the toolbar's end: the current model name only."
+    },
+    "model": {
+      "type": "string",
+      "required": false
+    },
+    "onModelChange": {
+      "type": "function",
+      "required": false,
+      "note": "(id) => void"
+    },
+    "dictation": {
+      "type": "boolean",
+      "default": false,
+      "note": "A mic IconButton that dictates into the field through the browser's own speech recognition. Hidden where the browser has none (and on the server). While recording: a kit Meter sm with the live level (not under reduced motion) and an outline Stop."
+    },
+    "commands": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "label": "string",
+        "hint": "string?"
+      },
+      "note": "\"/\" opens a listbox of these (label without the slash)."
+    },
+    "mentions": {
+      "type": "array",
+      "required": false,
+      "itemShape": {
+        "id": "string",
+        "label": "string",
+        "kind": "\"file\" | \"person\" | \"tool\""
+      },
+      "note": "\"@\" opens a listbox of these. A pick from either list becomes a kit Tag token at the start of the field: removable, Backspace at the field's start removes the last one whole, sent in onSend details."
     },
     "className": {
       "type": "string",
@@ -113,14 +373,13 @@
   },
   "tokens": [
     "surface.card",
-    "fill.brandSubtle",
-    "fill.brand",
+    "border.faint",
     "text.primary",
     "text.secondary",
     "text.muted",
     "radius.surfaceLg",
     "radius.0",
-    "radius.full",
+    "radius.pill",
     "space.5",
     "type.size.label",
     "type.weight.heading",
@@ -133,16 +392,46 @@
       "thread is role=log with aria-live=polite",
       "aria-busy while thinking",
       "composer input has an accessible name",
+      "with context, the composer input is described by \"Asking about <label>\"; the Tag remove button is named Remove <label>",
       "Send and Close are named icon-only kit Buttons",
-      "built-in labels (conversation, suggestedPrompts, send) come from KitLabelsProvider; English by default"
+      "step lists are ordered lists; the active step has aria-current=step and each step's status is also in words",
+      "an error part is role=alert and names the problem with an icon and a title, not colour alone",
+      "the collapsed step row is a Button with aria-expanded that controls the step list",
+      "built-in labels (conversation, suggestedPrompts, send, chatContext, chatSuggested, chatRecent, chatStop, chatWorking, chatFollowupPlaceholder, chatSteps, chatCopyDetails, retry) come from KitLabelsProvider; English by default",
+      "embedded keeps the section named by title (aria-label) though the header is hidden",
+      "loading sets aria-busy=\"true\" on the section and disables the composer",
+      "with composerLabel, the composer input is named by its visible label",
+      "the plan-waiting chip is a named Button outside the log; it scrolls only the thread and moves focus to the plan's primary",
+      "Streaming follows the real stream: words that arrive fade in out of a light blur on the enter timing (40ms apart within one chunk, capped); text already shown stays plain, and the spans fold back into plain text when streaming ends. The caret breathes instead of blinking. The active thinking step label shimmers through kit ShimmerText. None of it moves under prefers-reduced-motion",
+      "the upgraded composer (any of attachments, onAttach, mode, defaultMode, modes, onModeChange, models, dictation, commands, mentions) is kit ChatComposer: one sheet with a bare Textarea that starts at 48 and grows to a max height, and the toolbar inside; Enter sends, Shift+Enter adds a line. While working (isThinking with onStop) the sheet keeps its shape, Attach, Mode and model rest, the mic hides and Send becomes Stop. Without those props the composer is unchanged",
+      "with commands or mentions the field is a combobox (aria-autocomplete list) pointing at a listbox with aria-activedescendant; arrows move, Enter or Tab picks, Escape closes",
+      "tokens and attachment chips are kit Tags named by their text with a named remove button; Retry is named \"Retry <file>\"",
+      "attach, mic, Stop dictation and Send are named IconButtons; the Mode menu trigger is named Mode plus the current mode and its items are menuitemradio",
+      "a polite live region announces only an attachment that failed, recording started or stopped, and a mode change",
+      "built-in composer labels (composerAttach, composerDrop, composerAttachFailed, modeAsk, modePlan, composerMode, composerModeChanged, composerEditPlaceholder, composerPlanPlaceholder, sendEdit, sendPlan, dictate, dictationStop, dictationStarted, dictationStopped, composerCommands, composerMentions; reused: send, chatStop, retry, retryFile, edit, files) come from KitLabelsProvider",
+      "Composer motion is live only: a chip that arrives rises in, a removed chip exits, Send and Stop crossfade, the mic level moves only while recording. Nothing moves on first load or under prefers-reduced-motion",
+      "headerTone brand drops only the decorative status dot; the status stays as words. assistantMark is aria-hidden"
     ]
   },
   "doNot": [
+    "Do not put a context Tag outside Chat beside the composer — pass context",
     "Do not invent ChatMessage, ChatInput, ChatHeader, ChatBubble, or ChatAvatar cousins",
     "Do not use Modal for an inline assistant panel",
     "Do not override Chat radius from the host — use radius none for a full-height workspace rail",
     "Do not use raw hex",
-    "Do not use product-specific, billing-platform, or copilot wording in copy"
+    "Do not use product-specific, billing-platform, or copilot wording in copy",
+    "Do not hide or restyle the Chat header from the host — use embedded",
+    "Do not use embedded for a standalone chat card; it has no title on screen",
+    "Do not use loading for a thinking answer — use isThinking; loading is for the data the assistant reads, before anything can be asked",
+    "Do not use suggestionLayout grid for long or many prompts, or when the hint matters — keep list (LinkList rows with hints)",
+    "Do not put status, sentences or a second intro in summary — it is one line of figures; status still needs words",
+    "Do not add a separate Field or label beside Chat for the composer — pass composerLabel",
+    "Do not put an AgentPlan beside or above Chat to stand for an answer's plan — pass a plan part",
+    "Do not build an attachment row, mode switch, model chip or mic beside Chat — pass attachments, mode, models or dictation",
+    "Do not put tokens inside the text with contenteditable — commands and mentions become Tag tokens at the start of the field",
+    "Do not upload inside Chat — onAttach hands files to the app, which passes attachments back",
+    "Do not pass anything but a kit Card in a card part, and do not use it for what metrics, table, chart, sources, followups or plan already draw",
+    "Do not put an Alert above or beside Chat to stand for a problem with the assistant's sources — pass notice"
   ],
-  "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />"
+  "snippet": "<Chat title=\"Assistant\" messages={messages} onSend={handleSend} isThinking={busy} onClose={close} />\n\n<Chat\n  title=\"Ask\"\n  messages={[]}\n  context={{ label: \"Revenue · Last 30 days\", onRemove: clearContext }}\n  suggestions={[\"What drove the change?\"]}\n  onSend={handleSend}\n/>\n\n<Chat title=\"Ask about revenue\" embedded messages={messages} suggestions={suggestions} onSend={handleSend} />\n\n<Chat\n  greeting=\"Good morning, Ada\"\n  intro=\"Ask about this dashboard.\"\n  suggestions={[{ label: \"What drove MRR this period?\", hint: \"Looks at MRR movements\", icon: \"TrendingUp\" }]}\n  recent={recent}\n  onSend={handleSend}\n/>\n\n<Chat messages={messages} isThinking={busy} thinkingSteps={steps} onStop={stop} onSend={handleSend} />\n\n<Chat title=\"Billing assistant\" embedded loading greeting=\"Good morning, Maya\" intro=\"Reading Stripe and QuickBooks\" onSend={handleSend} />\n\n<Chat\n  messages={messages}\n  attachments={files}\n  onAttach={upload}\n  onAttachmentRemove={remove}\n  onAttachmentRetry={retry}\n  defaultMode=\"ask\"\n  models={models}\n  model={model}\n  onModelChange={setModel}\n  dictation\n  commands={[{ id: \"summarize\", label: \"summarize\", hint: \"Summarize the thread\" }]}\n  mentions={[{ id: \"q3\", label: \"Q3 forecast.xlsx\", kind: \"file\" }]}\n  onSend={(text, { attachments, tokens, mode, model }) => send(text, { attachments, tokens, mode, model })}\n/>"
 }

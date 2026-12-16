@@ -16,7 +16,7 @@
 .dot {
   inline-size: var(--space-2);
   block-size: var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
   animation: thinking-dot 1.2s var(--motion-ease-in-out) infinite;
 }
@@ -51,6 +51,12 @@
 
 .label {
   color: var(--text-secondary);
+}
+
+/* ShimmerText takes the size and line of the ThinkingAnimation size it sits in. */
+.label .shimmer {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 @keyframes thinking-dot {

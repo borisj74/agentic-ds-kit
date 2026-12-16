@@ -1,5 +1,6 @@
 .filter {
-  --h: var(--space-10);
+  /* Shared control scale with Button, Input and Select: sm 32, md 36, lg 40. */
+  --h: var(--control-height-md);
   --line: var(--border-faint);
   appearance: none;
   margin: 0;
@@ -9,33 +10,33 @@
   display: inline-flex;
   align-items: stretch;
   height: var(--h);
-  border: var(--border-control) solid var(--line);
+  border: var(--border-control) solid var(--border-faint);
   border-radius: var(--radius-control-md);
   background: var(--surface-card);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-heading);
   white-space: nowrap;
   transition: background-color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
 .sm {
-  --h: var(--space-8);
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-heading);
+  --h: var(--control-height-sm);
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
 }
 
 .md {
-  --h: var(--space-10);
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-heading);
+  --h: var(--control-height-md);
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
 }
 
 .lg {
-  --h: var(--space-12);
-  font-size: var(--type-size-body);
-  line-height: var(--type-line-heading);
+  --h: var(--control-height-lg);
+  font-size: var(--type-size-ui-md);
+  line-height: var(--type-line-ui-md);
 }
 
 .main {
@@ -73,10 +74,11 @@
 
 .applied .chevron,
 .off .chevron {
-  width: var(--space-8);
+  /* The chevron half is square at the chip's height (inside the border). */
+  width: calc(var(--h) - var(--border-control) * 2);
   margin: 0;
   padding: 0;
-  border-left: var(--border-control) solid var(--line);
+  border-left: var(--border-control) solid var(--border-faint);
 }
 
 .icon {
@@ -100,17 +102,23 @@
 .off {
   --line: var(--border-strong);
   border-style: dashed;
-  background: transparent;
+  background: var(--surface-page);
 }
 
 .off .chevron {
   border-left-style: dashed;
 }
 
-.split,
-.split:hover {
-  background: transparent;
+.split {
   cursor: default;
+}
+
+.split:hover:not(:disabled) {
+  background: var(--surface-card);
+}
+
+.off.split:hover:not(:disabled) {
+  background: var(--surface-page);
 }
 
 .part {
@@ -139,10 +147,12 @@
   background: var(--surface-muted);
 }
 
+/* The two halves of a split chip share one border, so the focus ring stays inside the focused half. */
 .part:focus-visible {
-  outline: var(--border-focus-width) solid var(--focus-ring);
-  outline-offset: var(--space-inset-2xs);
   position: relative;
+  z-index: 1;
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: calc(var(--border-focus-width) * -1);
 }
 
 .part:disabled {
@@ -151,8 +161,17 @@
 
 .filter:disabled,
 .split:has(.part:disabled) {
+  --line: var(--border-disabled);
   cursor: not-allowed;
-  opacity: var(--opacity-disabled);
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+}
+
+.filter:disabled .name,
+.filter:disabled .chevron,
+.split:has(.part:disabled) .name,
+.split:has(.part:disabled) .chevron {
+  color: var(--text-disabled);
 }
 
 @media (prefers-reduced-motion: reduce) {

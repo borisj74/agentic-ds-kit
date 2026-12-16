@@ -1,8 +1,8 @@
 {
   "id": "agentfleet",
-  "status": "stable",
+  "status": "deprecated",
   "level": "organism",
-  "intent": "Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree while the others shrink to a compact column.",
+  "intent": "Deprecated: use AgentOverview. Its All agents list carries status, now, cost and subAgents per agent. Several agents side by side. Each card sums up its sub-agents; one card can open into its sub-agent tree while the others shrink to a compact column.",
   "useWhen": [
     "monitor several running agents or orchestrators at once",
     "show sub-agent progress, cost, and time per agent",
@@ -69,8 +69,8 @@
     "bg.subtle",
     "bg.tray",
     "bg.controlHover",
-    "line.default",
-    "line.strong",
+    "border.faint",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
@@ -87,6 +87,7 @@
     "radius.surfaceLg",
     "radius.surfaceMd",
     "radius.pill",
+    "radius.controlSm",
     "space.2",
     "space.3",
     "space.4",
@@ -112,10 +113,11 @@
       "focus moves into the opened card and back to its card on close",
       "status is text, not color alone; bars are aria-hidden next to a text legend",
       "Review buttons name the sub-agent; an agent with status waiting shows the waiting sub-agent as a callout on its card",
-      "motion is transform and opacity only, off under prefers-reduced-motion"
+      "motion is transform and opacity, plus a stroke draw when a sub-agent turns done or failed live (a first load stays still), off under prefers-reduced-motion"
     ]
   },
   "doNot": [
+    "Do not use in new screens; use AgentOverview. Its All agents list carries status, now, cost and subAgents per agent.",
     "Do not invent a local AgentFleet, AgentGrid, or AgentCard",
     "Do not color status without the text label",
     "Do not use raw hex; waiting uses caution tokens",

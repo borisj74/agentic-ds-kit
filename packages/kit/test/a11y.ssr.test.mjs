@@ -39,6 +39,7 @@ before(async () => {
     "FileUpload",
     "LineChart",
     "BarChart",
+    "ListView",
   ]) {
     kit[name] = (await import(`../dist/ui/${name}/${name}.js`))[name];
   }
@@ -168,5 +169,70 @@ describe("Select trigger popup state on the server", () => {
     assert.match(button, /aria-haspopup="menu"/);
     assert.match(button, /aria-expanded="false"/);
     assert.match(button, /aria-controls="[^"]+"/);
+  });
+});
+
+describe("ListView row names", () => {
+  test("the row's accessible name carries primary, secondary and the badge", () => {
+    const html = render(
+      h(kit.ListView, {
+        label: "Files",
+        items: [
+          { id: "a", primary: "app.ts", secondary: "src · +3 −1", badge: "Reviewed" },
+          { id: "b", primary: "notes.md" },
+        ],
+      }),
+    );
+    assert.match(html, /aria-label="app.ts, src · \+3 −1, Reviewed"/);
+    assert.match(html, /aria-label="notes.md"/);
+  });
+});
+
+describe("ListView priority, sort and primaryAction", () => {
+  const items = [
+    { id: "m", primary: "Fernway Tours", secondary: "$310", priority: "medium" },
+    { id: "n", primary: "No priority" },
+    { id: "h", primary: "Marlow Dental", secondary: "$1,450", priority: "high", primaryAction: { id: "link", label: "Send link" }, actions: [{ id: "open", label: "Open" }] },
+    { id: "l", primary: "Quarry Coffee", priority: "low" },
+  ];
+
+  test("the priority word starts the visible secondary line and the row name", () => {
+    const html = render(h(kit.ListView, { label: "Needs attention", size: "xs", items }));
+    assert.match(html, /aria-label="Marlow Dental, High · \$1,450"/);
+    assert.match(html, />High · \$1,450</);
+    assert.match(html, /aria-label="Quarry Coffee, Low"/);
+  });
+
+  test("sort=priority orders high, medium, low, then unset", () => {
+    const html = render(h(kit.ListView, { label: "Needs attention", sort: "priority", items }));
+    const order = [...html.matchAll(/aria-label="([^,"]+)[,"]/g)].map((m) => m[1]).filter((n) => n !== "Needs attention" && !n.startsWith("Actions"));
+    assert.deepEqual(order, ["Marlow Dental", "Fernway Tours", "Quarry Coffee", "No priority"]);
+  });
+
+  test("sort=none keeps the given order", () => {
+    const html = render(h(kit.ListView, { label: "L", items }));
+    assert.ok(html.indexOf("Fernway Tours") < html.indexOf("Marlow Dental"));
+  });
+
+  test("primaryAction renders as a labelled Button and other actions go in the menu", () => {
+    const html = render(h(kit.ListView, { label: "L", items }));
+    assert.match(html, />Send link</);
+    assert.match(html, /aria-label="Actions for Marlow Dental"/);
+  });
+
+  test("actionLabel names the action button; without it the visible label is the name", () => {
+    const named = [{ id: "t", primary: "Tax checker", primaryAction: { id: "review", label: "Review", actionLabel: "Review Tax checker" } }];
+    const html = render(h(kit.ListView, { label: "Agents", items: named }));
+    const id = html.match(/<button[^>]*aria-labelledby="([^"]+)"[^>]*>(?:(?!<\/button>).)*Review<\/span><\/button>/s)?.[1];
+    assert.ok(id, "the button is labelled by an id");
+    assert.match(html, new RegExp(`id="${id.replace(/[:]/g, "\\$&")}"[^>]*>Review Tax checker<`));
+    const plain = render(h(kit.ListView, { label: "L", items }));
+    assert.doesNotMatch(plain, /aria-labelledby="[^"]*-link-name"/);
+    const inline = render(
+      h(kit.ListView, { label: "L", items: [{ id: "x", primary: "Northwind", actions: [{ id: "open", label: "Open", actionLabel: "Open Northwind" }] }] }),
+    );
+    assert.match(inline, />Open Northwind</);
+    const inlineId = inline.match(/aria-labelledby="([^"]+)"/)[1];
+    assert.equal(inline.split(`id="${inlineId}"`).length - 1, 1, "one span per action id");
   });
 });

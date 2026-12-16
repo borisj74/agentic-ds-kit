@@ -1,16 +1,19 @@
-/* Paper frames are 370px; same custom-width pattern as InsightCard (--insight-width). */
+/* Fills its container; the page or grid sets the width. */
 .answer {
-  --cited-width: 24rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, var(--cited-width));
+  width: 100%;
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
 }
 
@@ -20,6 +23,21 @@
   gap: var(--space-2);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
+}
+
+/* Decorative assistant mark. */
+.authorIcon {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  background-color: var(--bg-subtle);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-pill);
+  color: var(--text-fg);
 }
 
 .author {
@@ -39,21 +57,42 @@
   color: var(--text-fg);
 }
 
-/* A raised, small mark that reads past the sentence instead of breaking it; still a real link. */
+/* An inline mono mark on the text's baseline, like the source list's numbers. A real button that
+   looks like the old link: no box, no padding, same type. */
 .mark {
-  margin-inline-start: var(--space-px);
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
   border-radius: var(--radius-control-sm);
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-body);
-  line-height: 0;
-  vertical-align: super;
-  color: var(--link-default);
+  font-weight: var(--type-weight-heading);
+  line-height: inherit;
+  color: var(--primary-fg);
   text-decoration: none;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
+}
+
+/* The mark and its source row glow together while either is pointed at or focused. */
+.markActive {
+  background-color: var(--primary-subtle);
+  box-shadow: 0 0 0 var(--space-px) var(--primary-subtle-strong);
+}
+
+.markMissing.markActive {
+  background-color: var(--status-danger-subtle);
+  box-shadow: 0 0 0 var(--space-px) var(--status-danger-subtle);
 }
 
 .mark:hover {
   color: var(--link-hover);
-  text-decoration: underline;
 }
 
 .mark:focus-visible,
@@ -62,6 +101,16 @@
 .source:focus-visible {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: var(--space-inset-2xs);
+}
+
+/* 24px hit area around the small mark, without moving the line. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--space-6));
+  height: var(--space-6);
+  transform: translate(-50%, -50%);
 }
 
 .markMissing {
@@ -75,25 +124,77 @@
   gap: var(--space-2);
 }
 
+/* The sources toggle and the trail summary are quiet text rows: no frame or fill at rest, a hover
+   fill and the focus ring. A negative start margin cancels the padding, so avatars sit flush with the
+   answer text. Avatars, count and chevron share one row, 8 apart. */
 .toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
+  background-color: transparent;
+  border: 0;
   border-radius: var(--radius-control-md);
-  color: var(--text-fg);
+  color: var(--text-fg-muted);
   font: inherit;
   font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-body);
   line-height: var(--type-line-ui-xs);
   cursor: pointer;
+  transition: background-color var(--motion-interaction-duration) var(--motion-interaction-easing);
 }
 
 .toggle:hover {
   background-color: var(--bg-control-hover);
+}
+
+/* Source marks at the toggle's start: one neutral letter circle per site, all alike, 2px apart, no
+   overlap and no ring. */
+.faces {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-px);
+}
+
+.face {
+  display: inline-flex;
+}
+
+/* Same subtle fill and muted letter on every mark. */
+.faces .markTile {
+  color: var(--text-fg-muted);
+}
+
+/* The rest of the sites: a lighter circle (a pill when +N needs more room) with a surface ring, so it reads apart from the marks. */
+.moreMarks {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-5);
+  height: var(--space-5);
+  padding-inline: var(--space-1);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 var(--border-width-medium) var(--bg-surface);
+  color: var(--text-fg-muted);
+  font-size: var(--type-size-overline-xs);
+  font-weight: var(--type-weight-label);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hover card and trail page rows: one material for every site, a neutral tile with a hairline,
+   whether it holds a favicon or a letter. */
+.siteIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--radius-control-sm);
+  background-color: var(--bg-tray);
+  outline: var(--border-width-thin) solid var(--border-faint);
+  outline-offset: calc(var(--border-width-thin) * -1);
 }
 
 .chevron {
@@ -104,7 +205,22 @@
   transform: rotate(180deg);
 }
 
+/* The list stays mounted and glides between heights (shared glide); closed it is inert. */
+.fold {
+  width: 100%;
+}
+
+/* Positioned so the gliding fill (shared glide layer, first child) sits under the rows. */
+.listWrap {
+  position: relative;
+}
+
+.glide {
+  background-color: var(--primary-subtle);
+}
+
 .list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -112,7 +228,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: cited-open var(--motion-duration-200) var(--motion-ease-out);
+}
+
+/* Rows rise in one after another as the list opens. No stagger token yet; same derivation as TextReveal. */
+.listOpen .source {
+  animation: cited-row var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--cited-row) * var(--motion-duration-100) / 3);
 }
 
 .source {
@@ -121,33 +242,45 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-surface-md);
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
 }
 
-/* Highlight on a clicked mark: an overlay that fades on opacity only. */
-.source::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+.sourceActive {
   background-color: var(--primary-subtle);
-  opacity: 0;
-  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--border-width-thin) var(--primary-subtle-strong);
 }
 
-.highlight::before {
-  animation: cited-highlight var(--motion-duration-600) var(--motion-ease-out);
+/* With the gliding fill live, rows drop their own lit and clicked fills; the layer paints them.
+   The clicked row asks the layer for the stronger tint. A missing row keeps its own danger tint over
+   the layer. Without script the fills above show. */
+.listWrap[data-glide] .sourceActive:not(.missing),
+.listWrap[data-glide] .highlight:not(.missing) {
+  background-color: transparent;
+  box-shadow: none;
 }
 
+.highlight {
+  --glide-fill: var(--primary-subtle-strong);
+}
+
+/* The clicked source keeps the strong primary tint until another mark is clicked; no motion. */
+.highlight {
+  background-color: var(--primary-subtle-strong);
+}
+
+/* A missing source keeps its danger tint even when its mark is clicked, on purpose: the warning
+   stays louder than the highlight. Listed after .highlight so it wins. */
 .missing {
   background-color: var(--status-danger-subtle);
 }
 
 .number {
-  position: relative;
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
   color: var(--primary-fg);
 }
@@ -159,7 +292,6 @@
 }
 
 .sourceBody {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-px);
@@ -174,6 +306,10 @@
   font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
+}
+
+.missingTitle svg {
+  flex-shrink: 0;
 }
 
 .link {
@@ -199,6 +335,95 @@
   color: var(--text-fg-muted);
 }
 
+/* The cited words inside a passage. */
+/* The tint reaches past the words with a spread, not padding, so a quiet mark leaves no gap. */
+.cited {
+  background-color: var(--primary-subtle-strong);
+  border-radius: var(--radius-control-sm);
+  box-shadow: 0 0 0 var(--space-px) var(--primary-subtle-strong);
+  color: var(--text-fg);
+  transition:
+    background-color var(--motion-highlight-duration) var(--motion-highlight-easing),
+    box-shadow var(--motion-highlight-duration) var(--motion-highlight-easing);
+}
+
+.citedQuiet {
+  background-color: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+/* Hover card body: site, title, passage. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cardSite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cardSiteName {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTitle {
+  display: block;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.cardPassage {
+  display: block;
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--border-width-medium) solid var(--border-faint);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.cardMissing .cardTitle,
+.cardMissing .cardPassage {
+  color: var(--status-danger-text);
+}
+
+.loadingLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-fg-subtle);
+}
+
+.spin {
+  flex-shrink: 0;
+  animation: cited-spin 1s linear infinite;
+}
+
+@keyframes cited-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 .loading {
   display: flex;
   flex-direction: column;
@@ -206,20 +431,93 @@
   font-size: var(--type-size-caption);
 }
 
-.error {
+/* Web search trail (trail prop): the summary pill, then the steps and the pages read, in the same glide fold as the sources. */
+.trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.trailLabel {
+  min-width: 0;
+}
+
+/* ShimmerText brings its own size; the pill keeps its caption type. */
+.trail .trailLive {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.trailPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The trail sits inside the answer card, so AgentTrail drops its own frame here. */
+.trail .trailSteps {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lines up with AgentTrail's list rows (8 inside, 16 marker, 8 gap): the 20px site tile starts 4 in,
+   so its right edge and the title meet the steps' marker edge and label line. */
+.page {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--status-danger-subtle);
-  border-radius: var(--radius-surface-md);
-  color: var(--status-danger-text);
+  min-width: 0;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-1) var(--space-2);
 }
 
-.errorText {
-  flex: 1 1 0;
+.pageLink {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTitle {
+  color: inherit;
+}
+
+/* The host gives way first, so the title keeps its room. */
+.pageSite {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Live only: a page or a site icon that shows up after the first render takes the kit rise-in
+   (motion.riseIn); arrivals that land together come in one after another. Reduced motion zeroes it. */
+.page[data-arrived],
+.face[data-arrived] {
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200));
 }
 
 .srOnly {
@@ -231,34 +529,35 @@
   white-space: nowrap;
 }
 
-@keyframes cited-open {
+@keyframes cited-row {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--space-1) * -1));
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(var(--space-1));
   }
 }
 
-@keyframes cited-highlight {
-  0%,
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
+/* Plain show and hide: no glide, fan, stagger or glow fade. */
 @media (prefers-reduced-motion: reduce) {
-  .list,
-  .highlight::before {
+  .listOpen .source {
     animation: none;
   }
 
+  .fold {
+    transition: none;
+  }
+
+  .toggle,
+  .mark,
+  .cited,
+  .source,
   .chevron {
     transition: none;
   }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
 }

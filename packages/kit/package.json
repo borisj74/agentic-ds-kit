@@ -1,6 +1,6 @@
 {
   "name": "agentic-ds-kit",
-  "version": "0.27.1",
+  "version": "0.32.0",
   "description": "Code-only agentic design system: contracts, tokens, React components, and a local MCP server.",
   "license": "MIT",
   "repository": {
@@ -55,6 +55,7 @@
     "./contracts/index.json": "./contracts/index.json",
     "./contracts/*.json": "./contracts/*.json",
     "./contracts/patterns/*.json": "./contracts/patterns/*.json",
+    "./contracts/screens/*.json": "./contracts/screens/*.json",
     "./tokens/tokens.json": "./tokens/tokens.json",
     "./tokens/usage.json": "./tokens/usage.json",
     "./color-ramp": {
@@ -72,7 +73,10 @@
     "version": "node ../../scripts/sync-kit-version-docs.mjs",
     "prepublishOnly": "npm run build",
     "pretest": "npm run build",
-    "test": "node --test \"test/**/*.test.mjs\""
+    "test": "node scripts/run-tests.mjs",
+    "test:unit": "node scripts/run-tests.mjs unit",
+    "test:dom": "node scripts/run-tests.mjs dom",
+    "test:memory": "node scripts/test-memory.mjs"
   },
   "peerDependencies": {
     "next": ">=15",

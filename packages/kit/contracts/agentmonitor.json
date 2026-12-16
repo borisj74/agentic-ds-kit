@@ -7,7 +7,7 @@
     "watch one agent run in detail",
     "inspect a step's duration, tokens and cost",
     "approve the agent's next action in place",
-    "pause, resume, cancel or retry a run"
+    "pause, resume, stop, cancel or retry a run"
   ],
   "doNotUseWhen": [
     "many agents at a glance — RunningNow",
@@ -15,7 +15,9 @@
     "a step-by-step log with labels — AgentTrail"
   ],
   "contains": [
+    "alertdialog",
     "approvalcard",
+    "badge",
     "button",
     "empty",
     "skeleton"
@@ -84,7 +86,7 @@
     "pendingAction": {
       "type": "object",
       "required": false,
-      "note": "Waiting: { title, description?, risk?, action } rendered as a kit ApprovalCard."
+      "note": "Waiting: { title, description?, risk?, action, waitingSec? } rendered as a kit ApprovalCard with variant=\"compact\": the title row (\"waiting m:ss\" when waitingSec is set), one line of description, the exact action and small Deny / Approve."
     },
     "onApprove": {
       "type": "function",
@@ -102,7 +104,12 @@
     "collapsed": {
       "type": "boolean",
       "default": false,
-      "note": "A compact card: name, clock, cost and status in one row, the same step strip below. Picking a step opens the card on that step."
+      "note": "The one-row bar: agent mark, name over a mono \"02:14 · $0.42\" line (other statuses lead with the word, e.g. \"done · 4:02 · $0.18\"), one tile per tool the run used, then the chevron. Done, failed, waiting and paused add a status icon; done drops the tools. Picking a tool opens the card on its first step. Running shows Pause and Stop run, paused shows Cancel run and Resume, on a row below."
+    },
+    "headerOnly": {
+      "type": "boolean",
+      "default": false,
+      "note": "The header row alone: agent mark, name over meta, mono clock and \"$0.38 so far\", the status dot and word; Pause and Stop run (running) or Cancel run and Resume (paused) on a row below. No headline, strip, detail panel or pendingAction. Below 40rem of card width the clock and status drop under the name. Wins over collapsed. RunDetail calls=\"inline\" uses it."
     },
     "onCollapsedChange": {
       "type": "function",
@@ -111,22 +118,27 @@
     "onStart": {
       "type": "function",
       "required": false,
-      "note": "Idle: Start run (solid primary)."
+      "note": "Idle: Start run (outline neutral)."
     },
     "onPause": {
       "type": "function",
       "required": false,
-      "note": "Running footer."
+      "note": "Running: Pause, beside Stop run when onStop is set."
     },
     "onResume": {
       "type": "function",
       "required": false,
-      "note": "Paused: Resume (solid primary)."
+      "note": "Paused: Resume (outline neutral)."
     },
     "onCancel": {
       "type": "function",
       "required": false,
       "note": "Paused: Cancel run (outline danger)."
+    },
+    "onStop": {
+      "type": "function",
+      "required": false,
+      "note": "Running: Stop run (sm, outline, danger) beside Pause. A kit AlertDialog confirms it once; confirming calls onStop."
     },
     "onRetry": {
       "type": "function",
@@ -155,15 +167,12 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -183,7 +192,11 @@
     "icon.success",
     "type.size.title",
     "type.size.uiLg",
-    "motion.normal"
+    "motion.normal",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",
@@ -194,13 +207,16 @@
       "the detail panel is a named region with a Close button",
       "pending action is a kit ApprovalCard (Enter / Escape)",
       "collapse is a button with aria-expanded",
-      "motion is transform and opacity only, off under prefers-reduced-motion"
+      "motion is transform and opacity, plus a stroke draw when the run turns done or failed live (headline, collapsed bar and final step; a first load stays still), off under prefers-reduced-motion",
+      "Stop run opens a kit AlertDialog (role alertdialog, focus trapped, Escape cancels) before onStop",
+      "collapsed: status is a Badge with an icon and the word; elapsed and cost are a dl, the clock role=timer"
     ]
   },
   "doNot": [
     "Do not invent a local AgentMonitor, RunCard, or AgentStatusCard",
     "Do not rebuild the approval UI; pass pendingAction",
-    "Only one solid primary: Approve, Resume or Start run, never two",
+    "Do not end a run without the Stop run confirmation; pass onStop",
+    "Only one solid primary, the pending Approve; run actions are outline or ghost",
     "Do not use raw hex"
   ],
   "snippet": "<AgentMonitor name=\"Refactor billing service\" meta=\"claude-code · acme-demo\" status=\"running\" headline=\"Editing src/billing/invoice.ts\" headlineNote=\"step 6\" elapsed=\"02:14\" cost=\"$0.42\" steps={steps} axis={[\"0:00\", \"2:14\"]} onSelectStep={setStepId} />"

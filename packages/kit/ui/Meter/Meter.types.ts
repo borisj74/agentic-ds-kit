@@ -19,5 +19,7 @@ export interface MeterProps extends Omit<ComponentPropsWithoutRef<"div">, MeterO
   referenceLines?: boolean;
   showValue?: boolean;
   datatip?: string;
+  /** One tick at this percent (0 to 100), e.g. the 95% a test needs. Bar only; left out, no tick. */
+  target?: number;
   ref?: Ref<HTMLDivElement>;
 }

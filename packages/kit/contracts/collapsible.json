@@ -2,7 +2,7 @@
   "id": "collapsible",
   "status": "stable",
   "level": "molecule",
-  "intent": "Single show/hide panel with a title and a toggle.",
+  "intent": "Single show/hide panel. The whole header row is the toggle.",
   "useWhen": [
     "One disclosure whose body composes kit pieces",
     "Order, product, or extra spec the user can hide"
@@ -16,12 +16,17 @@
     "trigger": {
       "type": "string",
       "required": true,
-      "note": "Title on the left. Toggle is a ChevronsUpDown button, not the whole row"
+      "note": "Title. The whole header row is the button, with a ChevronRight before the title that turns down when open"
     },
     "children": {
       "type": "slot",
       "required": true,
       "note": "Revealed body. Compose kit pieces, never a local cousin"
+    },
+    "meta": {
+      "type": "node",
+      "required": false,
+      "note": "One-line summary at the end of the header row (mono, muted, cut with an ellipsis), such as the values the panel hides. It describes the toggle (aria-describedby); it is not part of its name."
     },
     "defaultOpen": {
       "type": "boolean",
@@ -47,28 +52,31 @@
   "tokens": [
     "text.primary",
     "icon.muted",
+    "icon.default",
     "surface.muted",
-    "surface.card",
     "border.faint",
     "border.focus",
     "radius.surface.md",
-    "radius.control.sm",
-    "type.size.bodySm"
+    "control.height.md",
+    "type.size.bodySm",
+    "type.family.mono",
+    "type.size.caption",
+    "text.muted"
   ],
   "a11y": {
     "element": "div",
     "requirements": [
-      "Title is not the toggle",
-      "Toggle is a button with aria-expanded and aria-label Toggle {trigger}",
+      "The header row is one button with aria-expanded; its accessible name is the title",
+      "meta is aria-hidden in the row and read as the button's description, so the name stays the title",
       "Button aria-controls the panel",
-      "Panel is role=region, aria-labelledby the title",
-      "Closed panel is hidden from AT"
+      "Panel is role=region, aria-labelledby the header button",
+      "Closed panel is hidden from AT",
+      "Open and close glide the panel height (grid-template-rows) with a fade, on the enter / exit motion timing; the chevron turns with it. The closed panel stays mounted and inert. No motion under prefers-reduced-motion"
     ]
   },
   "doNot": [
     "Do not invent CollapsibleTrigger or CollapsibleContent cousins",
     "Do not use Accordion for a single block",
-    "Do not make the whole header row the button",
     "Do not use raw hex"
   ],
   "snippet": "<Collapsible trigger=\"Order #4189\" defaultOpen>\n  {children}\n</Collapsible>"

@@ -1,20 +1,44 @@
 .dial {
+  container: autonomydial / inline-size;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border: var(--border-width-thin) solid var(--line-default);
-  border-radius: var(--radius-surface-lg);
+  /* Card sm's frame, so agent cards and kit Cards read as one family. CardFooter reads the two insets. */
+  --card-spacing: var(--space-4);
+  --card-footer-block: var(--space-3);
+  padding: var(--card-spacing);
+  background-color: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   font-family: var(--font-sans);
+}
+
+/* Flush: no frame of its own, for use inside another framed container (Collapsible, Card). */
+.flush {
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.title {
+  flex: 1 1 auto;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .icon {
@@ -23,34 +47,72 @@
 }
 
 .label {
-  flex: 1 1 auto;
   margin: 0;
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   line-height: var(--type-line-ui-sm);
   color: var(--text-fg);
 }
 
 .applies {
-  font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
 }
 
+/* The scale: which way the stops lean, named right above the track. */
+.scale {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "start end"
+    "track track";
+  row-gap: var(--space-1);
+}
+
+.endStart,
+.endEnd {
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+.endStart {
+  grid-area: start;
+}
+
+.endEnd {
+  grid-area: end;
+  justify-self: end;
+}
+
 .control {
-  width: 100%;
+  grid-area: track;
 }
 
-/* The control is stretched to the dial's width; its stops grow into the extra space, so the
-   track's inside padding is the same on both ends instead of leaving a gap after the last stop. */
-.control > * {
-  flex: 1 1 auto;
-}
+/* 30rem is the 480 stack point (no token for it, and container queries cannot read var()). Under it the
+   dial's own width is too narrow for the stops in a row, so the track stacks: one stop per row, the label
+   at the start, the ends named above the first stop and below the last. */
+@container autonomydial (width < 30rem) {
+  .applies {
+    flex-basis: 100%;
+    padding-inline-start: var(--space-6);
+  }
 
-/* Phones (under --grid-breakpoint-sm, 40rem; media queries cannot read var()): one stop per row,
-   icon and label at the start, so the icons line up down the list, with more room between them. */
-@media (max-width: 40rem) {
+  .scale {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "start"
+      "track"
+      "end";
+  }
+
+  .endEnd {
+    justify-self: start;
+  }
+
   .control {
     flex-direction: column;
     align-items: stretch;
@@ -58,72 +120,64 @@
 
   .control > * {
     justify-content: flex-start;
-    gap: var(--space-inline-sm);
+    text-align: start;
+  }
+
+  /* Stacked rows read as a list, so the selected row gets a check at the end instead of relying
+     on the fill alone. Drawn with borders in currentColor. */
+  .control > [aria-checked="true"]::after {
+    content: "";
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: var(--space-2);
+    height: var(--space-3);
+    margin-inline: auto var(--space-1);
+    border: solid currentColor;
+    border-width: 0 var(--border-width-medium) var(--border-width-medium) 0;
+    transform: rotate(45deg);
   }
 }
 
-/* End labels under the control: which way the stops lean. */
-.ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-xs);
-  color: var(--text-fg-subtle);
-}
-
-.panel {
+/* The promise: what the agent will do at this stop, on the card itself. */
+.promise {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-surface-md);
+  gap: var(--space-2);
   animation: dial-fade var(--motion-duration-200) var(--motion-ease-out);
 }
 
-.panelHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.description {
   margin: 0;
-}
-
-.panelIcon {
-  flex-shrink: 0;
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
   color: var(--text-fg);
 }
 
-.panelTitle {
+.sm .description {
   font-size: var(--type-size-body-sm);
-  font-weight: var(--type-weight-label);
   line-height: var(--type-line-ui-sm);
-  color: var(--text-fg);
 }
 
-.note {
-  display: inline-flex;
+.meta {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
-  margin-inline-start: auto;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--type-size-caption);
   line-height: var(--type-line-ui-xs);
   color: var(--text-fg-subtle);
 }
 
-.description {
-  margin: 0;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-line-ui-sm);
-  color: var(--text-fg-muted);
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .spin {
   animation: dial-spin 1s linear infinite;
-}
-
-.sm .panel {
-  padding: var(--space-2) var(--space-3);
 }
 
 @keyframes dial-fade {
@@ -142,8 +196,63 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
+  .promise,
   .spin {
     animation: none;
+  }
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+/* layout="compact" (opt-in): the stops and one caption line, for a card header. No container of its own,
+   so it sizes to its content in a flex row; it stacks by the nearest container's width instead. */
+.compact {
+  container-type: normal;
+  gap: var(--space-1);
+  align-items: flex-end;
+}
+
+.compactDescription {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+  text-align: end;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Under 40rem of the nearest container (--grid-breakpoint-sm; container queries cannot read var()):
+   one stop per row, full width, the Check icon marking the active stop. */
+@container (width < 40rem) {
+  .compact {
+    align-items: stretch;
+  }
+
+  .compact .control {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .compact .control > * {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .compactDescription {
+    text-align: start;
   }
 }

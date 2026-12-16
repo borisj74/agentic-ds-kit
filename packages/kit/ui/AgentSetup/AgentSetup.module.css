@@ -1,0 +1,395 @@
+/* AgentSetup block: kit components on kit layout classes. The block is its own container so it
+   stacks wherever it is placed, not only at a viewport width. */
+.root {
+  container: agentsetup / inline-size;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--layout-gutter-md);
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-lg);
+  letter-spacing: var(--type-tracking-heading-5);
+  color: var(--text-fg);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.columns,
+.main,
+.guide {
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  gap: var(--layout-gutter-md);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Sentence card ------------------------------------------------------------------------------ */
+
+.sentenceBody {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The sentence reads as prose: every line is one sm control tall plus a small gap. */
+.sentence {
+  margin: 0;
+  font-size: var(--type-size-body-lg);
+  line-height: calc(var(--control-height-sm) + var(--space-3));
+  color: var(--text-fg);
+  overflow-wrap: anywhere;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  margin-inline: var(--space-1);
+  vertical-align: middle;
+  line-height: normal;
+}
+
+.sentence .field > * {
+  width: auto;
+  min-width: 0;
+}
+
+.sentence .tags > * {
+  width: calc(var(--space-16) * 4);
+}
+
+.sentence .amount > * {
+  width: calc(var(--space-16) * 1.5);
+}
+
+.sentence .count > * {
+  width: var(--space-16);
+}
+
+.zone {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+/* Dry-run card ------------------------------------------------------------------------------- */
+
+.pad {
+  padding-inline: var(--space-6);
+}
+
+.dryRun {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-block-end: var(--space-4);
+}
+
+.dryRun > .pad:first-child {
+  padding-block-start: var(--space-4);
+}
+
+.tabs [role="tablist"] {
+  padding-inline: var(--space-6);
+}
+
+.narrow {
+  display: none;
+}
+
+.countLine {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.none {
+  margin: 0;
+  padding-block: var(--space-4);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg-muted);
+}
+
+.ledger {
+  display: grid;
+  min-width: 0;
+}
+
+.day {
+  min-width: 0;
+  padding-inline: var(--space-6);
+}
+
+.dayLabel {
+  margin: 0;
+  padding-block: var(--space-4) var(--space-1);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row + .row {
+  border-top: var(--border-width-thin) solid var(--border-divider);
+}
+
+/* Lanes: kind icon, text, reference, amount, chevron. Fixed slots keep them lined up across rows. */
+.rowButton,
+.rowStatic {
+  display: grid;
+  grid-template-columns: var(--icon-size-sm) minmax(0, 1fr) auto auto var(--icon-size-sm);
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-12);
+  padding-block: var(--space-2);
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+  text-align: left;
+}
+
+.rowButton {
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  border-radius: var(--radius-surface-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.rowButton:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.kindIcon {
+  color: var(--icon-muted);
+}
+
+.ask {
+  color: var(--icon-warning);
+}
+
+.rowText {
+  min-width: 0;
+}
+
+.party {
+  font-weight: var(--type-weight-label);
+}
+
+.detail {
+  color: var(--text-fg);
+}
+
+.reference,
+.amountCell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reference {
+  font-size: var(--type-size-caption);
+  color: var(--text-fg-muted);
+}
+
+.amountCell {
+  min-width: calc(var(--space-16) + var(--space-8));
+  text-align: right;
+  font-weight: var(--type-weight-label);
+}
+
+.chevron {
+  color: var(--icon-muted);
+}
+
+.rowButton:hover .chevron {
+  color: var(--icon-default);
+}
+
+/* The open row's email lines up with the row text: icon slot plus the column gap. */
+.previewWrap {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-4) calc(var(--icon-size-sm) + var(--space-3));
+}
+
+.preview {
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.previewHead {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+}
+
+.previewMeta,
+.subject,
+.previewNote {
+  margin: 0;
+}
+
+.previewMeta {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.previewStrong {
+  color: var(--text-fg);
+}
+
+.subject {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.previewBody {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-card);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-fg);
+}
+
+.previewBody p {
+  margin: 0;
+}
+
+.previewFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.previewFoot > :last-child {
+  flex-shrink: 0;
+}
+
+.previewNote {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-muted);
+}
+
+.more {
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+/* Stack below the md breakpoint of block width (container queries cannot read var()): head, sentence,
+   dry run, then SetupGuide. */
+@container agentsetup (max-width: 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below the sm breakpoint the five filter tabs no longer fit: a Select with a mono count line, and
+   ledger rows put the reference and amount under the row text. */
+@container agentsetup (max-width: 40rem) {
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .pad,
+  .day {
+    padding-inline: var(--space-4);
+  }
+
+  .rowButton,
+  .rowStatic {
+    grid-template-columns: var(--icon-size-sm) auto minmax(0, 1fr) var(--icon-size-sm);
+    grid-template-areas:
+      "icon text text chevron"
+      ". reference amount .";
+    row-gap: var(--space-1);
+    align-items: start;
+  }
+
+  .kindIcon {
+    grid-area: icon;
+  }
+
+  .rowText {
+    grid-area: text;
+  }
+
+  .reference {
+    grid-area: reference;
+  }
+
+  .amountCell {
+    grid-area: amount;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .chevron {
+    grid-area: chevron;
+  }
+
+  .previewWrap {
+    padding-inline-start: 0;
+  }
+}

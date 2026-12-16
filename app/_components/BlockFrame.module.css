@@ -1,5 +1,69 @@
-/* The block on a frame page: the frame's <main>, padded like layout-content. */
+/* The block on a frame page: the frame's <main>, inset by the one preview padding. */
 .frameMain {
   flex: 1 1 auto;
-  padding: var(--layout-margin-md);
+  padding: var(--space-6);
+}
+
+/* A screen, pattern or showcase step on a frame page: the same preview inset as blocks and
+   components. Page-tall content grows the frame; a viewport-tall shell fills what is left inside
+   the inset instead of the whole viewport. */
+.framePad {
+  box-sizing: border-box;
+  padding: var(--space-6);
+}
+
+.framePad:has(> :global(.layout-shell--viewport)) {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.framePad > :global(.layout-shell--viewport) {
+  height: auto;
+  min-height: 0;
+}
+
+/* Patterns that set their own viewport min-height (Sign in) fit inside the inset. :not(style)
+   lifts this over their own rule. */
+.framePad > :not(style) {
+  min-height: 0;
+}
+
+/* Phone width (the docs Mobile preview, 390 wide): a plain card background behind anything that
+   brings none, no preview inset and no inset shell card, so a screen runs edge to edge inside the
+   phone outline. A block keeps a small inset, since it has no padding of its own. Desktop frames
+   (1440) and block examples (688 and up) never reach this width. */
+@media (width < 40rem) /* --grid-breakpoint-sm */ {
+  .frameMain,
+  .framePad {
+    background: var(--surface-card);
+  }
+
+  /* Shells and patterns that paint the page canvas (layout-shell, layout-workspace, Onboarding,
+     Settings form) show the card background too. Set on the children, so it also wins over a
+     preview theme's own canvas on the frame. */
+  .framePad > * {
+    --bg-canvas: var(--surface-card);
+  }
+
+  .frameMain {
+    padding: var(--space-4);
+  }
+
+  .framePad {
+    padding: 0;
+  }
+
+  .framePad :global(.layout-shell--inset) {
+    padding: 0;
+  }
+
+  .framePad :global(.layout-shell--inset > .layout-app) {
+    gap: 0;
+  }
+
+  .framePad :global(.layout-shell--inset > .layout-app > :last-child) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

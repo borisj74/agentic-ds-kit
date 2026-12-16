@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AgentTrail, Switch } from "agentic-ds-kit";
+import { AgentTrail } from "agentic-ds-kit";
 import type { AgentTrailStep } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const APPROVAL_STEPS: AgentTrailStep[] = [
   { id: "read", label: "Read auth module", status: "done", duration: "4.1s" },
@@ -45,6 +46,35 @@ const DONE_STEPS: AgentTrailStep[] = APPROVAL_STEPS.map((step, index) => ({
   timer: undefined,
 }));
 
+// Master preview plays a run live: rows arrive one by one, steps go running → done, one fails and
+// its retry passes. Each new row rises in and each finished marker draws its check or cross.
+const READ_DONE: AgentTrailStep = { id: "read", label: "Read auth module", status: "done", duration: "4.1s" };
+const APPLY_DONE: AgentTrailStep = { id: "apply", label: "Apply rate-limit patch", status: "done", duration: "9.6s" };
+const TEST_FAILED: AgentTrailStep = { id: "test", label: "Run unit tests", status: "failed", duration: "31.2s", sublabel: "3 tests failed · exit code 1" };
+const RETEST_DONE: AgentTrailStep = { id: "retest", label: "Fix and re-run tests", status: "done", duration: "12.4s" };
+const PLAY_FRAMES: AgentTrailStep[][] = [
+  [{ ...READ_DONE, status: "running", duration: undefined, timer: "2s" }],
+  [READ_DONE, { ...APPLY_DONE, status: "running", duration: undefined, timer: "3s", sublabel: "applying hunk 2/4" }],
+  [READ_DONE, APPLY_DONE, { ...TEST_FAILED, status: "running", duration: undefined, timer: "5s", sublabel: "npm test" }],
+  [READ_DONE, APPLY_DONE, TEST_FAILED],
+  [READ_DONE, APPLY_DONE, TEST_FAILED, { ...RETEST_DONE, status: "running", duration: undefined, timer: "4s", sublabel: "npm test" }],
+  [
+    READ_DONE,
+    APPLY_DONE,
+    TEST_FAILED,
+    RETEST_DONE,
+    { id: "approve", label: "Awaiting approval", status: "approval", timer: "18s", sublabel: "write_file src/middleware/auth.ts" },
+  ],
+  [
+    READ_DONE,
+    APPLY_DONE,
+    TEST_FAILED,
+    RETEST_DONE,
+    { id: "approve", label: "Awaiting approval", status: "approval", timer: "18s", sublabel: "write_file src/middleware/auth.ts" },
+    { id: "pr", label: "Open pull request", status: "pending" },
+  ],
+];
+
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
     title: "Current step awaiting approval",
@@ -64,13 +94,20 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
 />`,
     render: (
       <AgentTrail
-        className={agentDoc.trail}
+        className={styles.frameMd}
         title="Implement login rate limit"
         icon="GitPullRequest"
         tag="feat/rate-limit"
         steps={APPROVAL_STEPS}
       />
     ),
+  },
+  {
+    title: "Without header",
+    about:
+      "header={false} drops the title and the counter, for a trail that sits under a heading of its own (CitedAnswer's web search trail). The section is then named by aria-label={title}.",
+    code: `<AgentTrail variant="list" header={false} title="Searched 2 queries" steps={steps} />`,
+    render: <AgentTrail className={styles.frameMd} variant="list" header={false} title="Searched 2 queries" steps={RUNNING_STEPS} />,
   },
   {
     title: "Current step running",
@@ -83,7 +120,7 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     { id: "test", label: "Run unit tests", status: "pending" },
   ]}
 />`,
-    render: <AgentTrail className={agentDoc.trail} title="Current · running" steps={RUNNING_STEPS} />,
+    render: <AgentTrail className={styles.frameMd} title="Current · running" steps={RUNNING_STEPS} />,
   },
   {
     title: "Failed step",
@@ -96,28 +133,26 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
     { id: "pr", label: "Open pull request", status: "pending" },
   ]}
 />`,
-    render: <AgentTrail className={agentDoc.trail} title="Implement login rate limit" steps={FAILED_STEPS} />,
+    render: <AgentTrail className={styles.frameMd} title="Implement login rate limit" steps={FAILED_STEPS} />,
   },
   {
     title: "Complete",
     about: "Every step done: the counter reads 5/5 and the rail is strong end to end.",
     code: `<AgentTrail title="Implement login rate limit" icon="GitPullRequest" steps={doneSteps} />`,
     render: (
-      <AgentTrail className={agentDoc.trail} title="Implement login rate limit" icon="GitPullRequest" steps={DONE_STEPS} />
+      <AgentTrail className={styles.frameMd} title="Implement login rate limit" icon="GitPullRequest" steps={DONE_STEPS} />
     ),
   },
 ];
 
 export function AgentTrailDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [showIcon, setShowIcon] = useState(true);
-  const [showTag, setShowTag] = useState(true);
-
+  const play = useDemoPlay(PLAY_FRAMES, 1200);
   const code = [
     "<AgentTrail",
     '  title="Implement login rate limit"',
-    ...(showIcon ? ['  icon="GitPullRequest"'] : []),
-    ...(showTag ? ['  tag="feat/rate-limit"'] : []),
+    '  icon="GitPullRequest"',
+    '  tag="feat/rate-limit"',
     "  steps={steps}",
     "/>",
   ].join("\n");
@@ -144,21 +179,18 @@ export function AgentTrailDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentTrail
-                  className={agentDoc.trail}
-                  title="Implement login rate limit"
-                  icon={showIcon ? "GitPullRequest" : undefined}
-                  tag={showTag ? "feat/rate-limit" : undefined}
-                  steps={APPROVAL_STEPS}
-                />
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Content</span>
-                  <Switch size="sm" label="Icon" checked={showIcon} onChange={setShowIcon} />
-                  <Switch size="sm" label="Tag" checked={showTag} onChange={setShowTag} />
+                <div className={`${styles.canvasStack} ${styles.frameMd}`}>
+                  <AgentTrail
+                    key={play.run}
+                    className={styles.frameMd}
+                    title="Implement login rate limit"
+                    icon="GitPullRequest"
+                    tag="feat/rate-limit"
+                    steps={play.frame}
+                  />
+                  <DemoActions actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]} />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -176,7 +208,9 @@ export function AgentTrailDoc() {
             {VARIANT_DOCS.map((doc) => (
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
-                <div className={styles.exampleCanvas}>{doc.render}</div>
+                <div className={styles.exampleCanvas}>
+                  <div className={styles.frameMd}>{doc.render}</div>
+                </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>
                   <p className={styles.usageBody}>{doc.about}</p>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ThinkingAnimation } from "agentic-ds-kit";
 import type { ThinkingAnimationSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
@@ -11,24 +10,20 @@ import { DocNotes } from "./DocNotes";
 
 const SIZES: ThinkingAnimationSize[] = ["sm", "md", "lg"];
 
-function masterCode(size: ThinkingAnimationSize, showLabel: boolean) {
-  const lines = ["<ThinkingAnimation", '  label="Thinking"', `  size="${size}"`];
-  if (!showLabel) lines.push("  showLabel={false}");
-  lines.push("/>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<ThinkingAnimation
+  label="Thinking"
+  size="md"
+/>`;
 
 export function ThinkingAnimationDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ThinkingAnimationSize>("md");
-  const [showLabel, setShowLabel] = useState(true);
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>ThinkingAnimation</h2>
         <p className={styles.lede}>
-          A calm processing indicator for assistants and short system waits. One piece. Not
+          A calm processing indicator for assistants and short system waits. Not
           LoadingAnimation. Not Spinner.
         </p>
       </header>
@@ -39,7 +34,7 @@ export function ThinkingAnimationDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Show only while work is actively happening. Size and label live in the panel.
+            Show only while work is actively happening. md, with its label. Variants shows the sizes.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -48,30 +43,8 @@ export function ThinkingAnimationDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <ThinkingAnimation label="Thinking" size={size} showLabel={showLabel} />
+                <ThinkingAnimation label="Thinking" size="md" />
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Structure</span>
-                  <Switch size="sm" label="Label" checked={showLabel} onChange={setShowLabel} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -81,7 +54,7 @@ export function ThinkingAnimationDoc() {
                   wait ends. Not LoadingAnimation.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showLabel)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (

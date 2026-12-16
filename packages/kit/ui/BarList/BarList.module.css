@@ -1,0 +1,159 @@
+.root {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Label over its bar on the start, the value on the end. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--space-8);
+}
+
+/* A row with a meta line is two lines tall. */
+.tall .track {
+  min-height: var(--space-12);
+}
+
+/* A quiet tint of the first chart colour, so the label on top keeps its full text contrast. */
+.bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--barlist-length, 0%);
+  border-radius: var(--radius-control-sm);
+  background-color: color-mix(in srgb, var(--chart-1) 18%, var(--surface-card));
+  pointer-events: none;
+}
+
+/* Media, label and meta sit on top of the bar, inset from its start edge. */
+.lead {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
+.media {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-media-sm);
+  background-color: var(--bg-tray);
+  color: var(--icon-secondary);
+}
+
+.media > svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tall .label {
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+}
+
+.meta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The value, with its change Badge under it. */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.link {
+  border-radius: var(--radius-control-sm);
+  text-decoration: none;
+  transition: color var(--motion-interaction-duration) var(--motion-interaction-easing);
+}
+
+.link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-inset-2xs);
+}
+
+.value {
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* The small ghost Button insets its text by its padding and border; pull it back so "Show all" lines
+   up with the row labels, which sit var(--space-2) inside their bars. */
+.footer {
+  display: flex;
+  margin-inline-start: calc(var(--space-2) - var(--space-3) - var(--border-control));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

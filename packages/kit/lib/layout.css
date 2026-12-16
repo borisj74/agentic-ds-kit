@@ -2,12 +2,17 @@
 
 /* Page defaults so a fresh app is not browser serif. :where() keeps specificity
    at zero, so any app rule on body wins. The kit ships no font files: load
-   IBM Plex Sans (e.g. next/font, variable --font-ibm-plex-sans) or override
+   Geist (e.g. next/font, variable --font-geist-sans) or override
    --font-sans; otherwise this falls back to system-ui. */
 :where(body) {
   font-family: var(--font-sans);
   color: var(--text-primary);
   background-color: var(--bg-canvas);
+}
+
+/* Strong text in body copy is semibold, not the browser's bolder (700). */
+:where(strong, b) {
+  font-weight: var(--type-weight-strong);
 }
 
 /* Product chrome: AppHeader full-bleed, then SideNav + page. No gap. */
@@ -38,15 +43,18 @@
   height: 100dvh;
 }
 
-/* Stage (the Nistha site's chrome): the canvas is the frame, the side nav sits on it, and
-   the page floats on an inset card panel. Put it on the shell; the page column is
-   layout-app's last child. The nav keeps the canvas (no panel of its own, no divider). */
+/* Stage (the Nistha site's chrome): the canvas is the frame, and the side nav and the page
+   sit on it as two panels. Put it on the shell; the page column is layout-app's last child.
+   The nav keeps SideNav's own surface (--sidenav-background, surface-card) and no flush
+   divider. The rail and the page sit space-inset-md in from every edge and space-inset-md apart. */
 .layout-shell--inset {
-  --sidenav-background: transparent;
   --sidenav-divider: none;
   box-sizing: border-box;
-  padding-block: var(--space-2);
-  padding-inline-end: var(--space-2);
+  padding: var(--space-inset-md);
+}
+
+.layout-shell--inset > .layout-app {
+  gap: var(--space-inset-md);
 }
 
 .layout-shell--inset > .layout-app > :last-child {
@@ -55,11 +63,6 @@
   background: var(--surface-card);
   box-shadow: var(--shadow-xs);
   overflow: hidden;
-}
-
-/* No side nav in the row (narrow, nav in a Drawer): inset the panel on both sides. */
-.layout-shell--inset > .layout-app > :only-child {
-  margin-inline-start: var(--space-2);
 }
 
 .layout-app {
@@ -111,6 +114,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* --start-rail: a rail on each side of the main column, like a library or outline at the start
+   (--layout-sidebar wide) and an inspector at the end (--layout-rail wide). The middle child is the
+   main column: give it layout-content or layout-canvas. Below --grid-breakpoint-md the columns stack
+   like the plain workspace; most screens move the rails into Drawers there instead. */
+.layout-workspace--start-rail {
+  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr) var(--layout-rail);
+}
+
 /* Below --grid-breakpoint-md (media queries cannot read var()), where the
    AppShell pattern also drops its SideNav: the rail stacks under the main
    column instead of squeezing it, each row as tall as its content, and the
@@ -151,6 +162,12 @@
   align-content: start;
   padding: var(--layout-margin-md);
   overflow: auto;
+}
+
+/* --start-rail: the first child is the start rail, not the main column, so it stays flush too. */
+.layout-workspace--start-rail > :where(:first-child:not(.layout-content, .layout-canvas, .layout-workspace)) {
+  display: block;
+  padding: 0;
 }
 
 /* Parent gap owns the stack, as in layout-content. */
@@ -279,14 +296,14 @@
 
 .layout-split--primary {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--layout-gutter-md);
   align-items: start;
 }
 
 .layout-split--secondary {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--layout-gutter-md);
   align-items: start;
 }
@@ -350,7 +367,8 @@
 }
 
 /* Lucide icons. Presentation attributes lose to this, so consumers match the token.
-   .kit-icon-strong wins for tiny marks (Checkbox). Chart, Progress, Meter, and
+   .kit-icon-strong stays for consumers' tiny marks; kit icons, Checkbox included,
+   use --icon-stroke. Chart, Progress, Meter, and
    PieChart strokes are data lines and are not .lucide icons. */
 .kit-icon,
 svg.lucide {

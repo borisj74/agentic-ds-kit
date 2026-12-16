@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Button, CodeSnippet, SegmentedControl } from "agentic-ds-kit";
 import { CopyPromptBar } from "./CopyPromptBar";
 import { ScaledFrame } from "./PatternPreview";
+import { PreviewStateSwitch, type PreviewState } from "./PreviewStateSwitch";
 import { usePatternTheme } from "./ThemeScope";
 import { useCustomizeOpen } from "./useCustomizeOpen";
 import styles from "../playground.module.css";
@@ -19,7 +20,8 @@ export function blockFrameUrl(slug: string, mode: Mode) {
 /**
  * Preview / Code for one block, like the pattern pages: light or dark, desktop (1440) or mobile
  * (390), open full screen and the Copy prompt bar, over the block in a scaled iframe. Code shows
- * the import, the usage and the contract.
+ * the import, the usage and the contract. Screen pages reuse it with their own frame URL and their
+ * page states as a switch after Preview / Code.
  */
 export function BlockPreview({
   slug,
@@ -29,6 +31,12 @@ export function BlockPreview({
   contract,
   prompt,
   cursorPrompt,
+  frameUrl = blockFrameUrl,
+  frameLabel = "block",
+  states = [],
+  state = "",
+  onStateChange = () => {},
+  desktopWidth,
 }: {
   slug: string;
   title: string;
@@ -37,6 +45,17 @@ export function BlockPreview({
   contract: string;
   prompt: string;
   cursorPrompt: string;
+  /** Frame URL for a mode; blocks by default. */
+  frameUrl?: (slug: string, mode: Mode) => string;
+  /** The word after the title in the iframe's name, e.g. "block" or "screen". */
+  frameLabel?: string;
+  /** Page states shown as a switch after Preview / Code; needs two or more. */
+  states?: readonly PreviewState[];
+  /** The state shown. */
+  state?: string;
+  onStateChange?: (id: string) => void;
+  /** Desktop frame width in px when the block is shown at its board width (e.g. 640), not 1440. */
+  desktopWidth?: number;
 }) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const theme = usePatternTheme();
@@ -45,13 +64,14 @@ export function BlockPreview({
   const pathname = usePathname();
   const customize = useCustomizeOpen(pathname);
   const shownMode: Mode = mode ?? theme?.mode ?? "light";
-  const src = blockFrameUrl(slug, shownMode);
+  const src = frameUrl(slug, shownMode);
 
   return (
     <section className={styles.previewBlock} aria-label={`${title} preview`}>
       <div className={styles.previewToolbar}>
-        <div className={styles.previewTools}>
+        <div className={`${styles.previewTools} ${styles.previewMain}`}>
           <SegmentedControl
+            className={styles.previewShow}
             size="sm"
             ariaLabel="Show"
             value={tab}
@@ -61,6 +81,7 @@ export function BlockPreview({
               { value: "code", label: "Code", icon: "Code" },
             ]}
           />
+          {tab === "preview" ? <PreviewStateSwitch states={states} value={state} onChange={onStateChange} /> : null}
         </div>
         <div className={styles.previewTools}>
           {tab === "preview" ? (
@@ -102,7 +123,12 @@ export function BlockPreview({
       </div>
 
       {tab === "preview" ? (
-        <ScaledFrame src={src} title={`${title} block`} device={device} />
+        <ScaledFrame
+          src={src}
+          title={`${title} ${frameLabel}`}
+          device={device}
+          size={desktopWidth && device === "desktop" ? { width: desktopWidth, height: 1000 } : undefined}
+        />
       ) : (
         <CodeSnippet
           tabs={[

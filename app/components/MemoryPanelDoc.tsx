@@ -19,6 +19,7 @@ export function MemoryPanelDoc() {
   const [query, setQuery] = useState("");
   return (
     <AgentDocFrame
+      frame="md"
       id="memorypanel"
       name="MemoryPanel"
       lede="What an agent remembers. Not ListView. Not ContextWindow."
@@ -50,6 +51,12 @@ export function MemoryPanelDoc() {
           about: "Pinned memories group first. Used here marks what this thread used. Row actions show on hover or focus.",
           code: `<MemoryPanel items={memories} onQueryChange={setQuery} onAdd={add} onEdit={edit} onPin={pin} onDelete={forget} />`,
           render: <MemoryPanel items={ITEMS} onQueryChange={noop} onAdd={noop} onEdit={noop} onPin={noop} onDelete={noop} />,
+        },
+        {
+          title: "Custom used label",
+          about: "usedLabel names how this thread used a fact. Default \"Used here\".",
+          code: `<MemoryPanel items={memories} usedLabel="Used for this reminder" />`,
+          render: <MemoryPanel items={ITEMS} usedLabel="Used for this reminder" onQueryChange={noop} onAdd={noop} onEdit={noop} onPin={noop} onDelete={noop} />,
         },
         {
           title: "Filtered to none",

@@ -76,7 +76,7 @@ export function LinkListDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Section title="Quick links">
                     <LinkList label="Quick links" items={QUICK} />
                   </Section>
@@ -98,7 +98,7 @@ export function LinkListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Icons and descriptions</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Section title="Related">
                     <LinkList label="Related" items={RELATED} />
                   </Section>
@@ -122,7 +122,7 @@ export function LinkListDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>External</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={{ maxWidth: "22rem" }}>
+                <div className={styles.frameSm}>
                   <Section title="Help">
                     <LinkList label="Help" items={HELP} />
                   </Section>

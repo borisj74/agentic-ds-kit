@@ -1,18 +1,25 @@
 "use client";
 
-import { useId, useRef } from "react";
-import { ChevronDown, CircleCheck, CircleDot, CirclePause, CircleX, LoaderCircle, X } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { Bot, Check, ChevronDown, ChevronUp, CircleCheck, CirclePause, CircleX, LoaderCircle, Pause, X } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
+import { AlertDialog } from "../AlertDialog";
 import { ApprovalCard } from "../ApprovalCard";
 import { Button } from "../Button";
+import { CardFooter } from "../Card/CardFooter";
 import { LucideByName, type KitIcon } from "../Button/lucideName";
 import { Empty } from "../Empty";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
 import type { AgentMonitorProps, AgentMonitorStatus, AgentMonitorStep } from "./AgentMonitor.types";
+import { LoadError } from "../LoadError";
 import styles from "./AgentMonitor.module.css";
+import { BlurCrossfade } from "../BlurCrossfade";
+import { ShimmerText } from "../ShimmerText";
 import { nisthaAttr } from "../shared/inspect";
+import motion from "../shared/motion.module.css";
+import { useStatusChanges } from "../shared/useArrivals";
 
 export type {
   AgentMonitorProps,
@@ -29,6 +36,14 @@ const STATUS_LABEL: Record<AgentMonitorStatus, string> = {
   paused: "Paused",
   done: "Done",
   failed: "Failed",
+};
+
+/** Collapsed bar: a status mark at the end for runs that are not moving (the word is in the meta line). */
+const BAR_STATUS_ICON: Partial<Record<AgentMonitorStatus, typeof CircleCheck>> = {
+  waiting: CirclePause,
+  paused: CirclePause,
+  done: CircleCheck,
+  failed: CircleX,
 };
 
 /** A Lucide icon for common tool names. */
@@ -53,9 +68,23 @@ function stepsSummary(steps: AgentMonitorStep[], status: AgentMonitorStatus): st
   return [`${done} done`, tail].filter(Boolean).join(" · ");
 }
 
-function StepIcon({ step }: { step: AgentMonitorStep }) {
+/** The tools a run used, in first-use order: one entry per icon, pointing at its first step. */
+function toolsUsed(steps: AgentMonitorStep[]): { icon: KitIcon; step: AgentMonitorStep }[] {
+  const seen = new Map<KitIcon, AgentMonitorStep>();
+  for (const step of steps) {
+    const icon = iconFor(step);
+    if (!seen.has(icon)) seen.set(icon, step);
+  }
+  return [...seen].map(([icon, step]) => ({ icon, step }));
+}
+
+/** final: the last step of a finished run shows a check. */
+/** `draw`: the run just finished live, so the final step's check draws in once (a longer stroke: stepCheckDraw). */
+function StepIcon({ step, runStatus, final, draw }: { step: AgentMonitorStep; runStatus: AgentMonitorStatus; final?: boolean; draw?: boolean }) {
   if (step.status === "running") return <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={styles.spin} aria-hidden="true" />;
+  if (step.status === "waiting" && runStatus === "paused") return <Pause size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />;
   if (step.status === "waiting") return <CirclePause size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />;
+  if (final) return <Check size={16} strokeWidth={ICON_STROKE} className={draw ? cx(motion.strokeDraw, styles.stepCheckDraw) : undefined} aria-hidden="true" />;
   return <LucideByName name={iconFor(step)} size={16} />;
 }
 
@@ -77,11 +106,13 @@ export function AgentMonitor({
   onDeny,
   error,
   collapsed = false,
+  headerOnly = false,
   onCollapsedChange,
   onStart,
   onPause,
   onResume,
   onCancel,
+  onStop,
   onRetry,
   onViewDiff,
   onOpenTrail,
@@ -92,7 +123,12 @@ export function AgentMonitor({
 }: AgentMonitorProps) {
   const nameId = useId();
   const detailId = useId();
+  // The run turning done or failed live draws its check or cross in once (headline, bar, final step); a first load stays still.
+  // The view is in the key too, so opening or folding the monitor after a finish never replays the draw.
+  const runChanged = useStatusChanges([["run", status], ["view", collapsed ? "bar" : "full"]]).has("run");
+  const runDraw = runChanged && (status === "done" || status === "failed") && motion.strokeDraw;
   const rootRef = useRef<HTMLElement | null>(null);
+  const [confirmStop, setConfirmStop] = useState(false);
 
   // Close puts focus back on the step that opened the detail.
   function closeDetail() {
@@ -107,43 +143,176 @@ export function AgentMonitor({
   const statusChip = (
     <span className={cx(styles.status, styles[`status-${status}`])}>
       <span className={styles.dot} aria-hidden="true" />
-      {STATUS_LABEL[status]}
+      <BlurCrossfade contentKey={`${status}|${STATUS_LABEL[status]}`}>
+        {status === "running" ? <ShimmerText className={styles.liveWord}>{STATUS_LABEL[status]}</ShimmerText> : STATUS_LABEL[status]}
+      </BlurCrossfade>
     </span>
   );
+
+  // Stop run asks once in a kit AlertDialog; Pause keeps the run resumable.
+  const stopDialog = onStop ? (
+    <AlertDialog
+      open={confirmStop}
+      size="sm"
+      tone="danger"
+      title="Stop this run?"
+      description={`${name} stops at the current step. A stopped run can't resume; you start a new one.`}
+      actionLabel="Stop run"
+      actionVariant="danger"
+      cancelLabel="Keep running"
+      onCancel={() => setConfirmStop(false)}
+      onAction={() => {
+        setConfirmStop(false);
+        onStop();
+      }}
+    />
+  ) : null;
+  const stopButton = onStop ? (
+    <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={() => setConfirmStop(true)}>
+      Stop run
+    </Button>
+  ) : null;
 
   if (loading) {
     return (
       <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.monitor, className)} aria-busy="true" aria-label={`${name}, loading`}>
         <div className={styles.header}>
-          <Skeleton shape="circle" size="md" />
+          <Skeleton shape="circle" width="var(--space-4)" />
           <div className={styles.heading}>
             <Skeleton width="60%" />
             <Skeleton width="40%" size="sm" />
           </div>
         </div>
-        <Skeleton shape="rect" width="100%" height="calc(var(--space-16) + var(--space-8))" />
-        <Skeleton shape="rect" width="100%" height="var(--space-8)" />
+        <Skeleton shape="rect" width="100%" height="calc(var(--space-16) + var(--space-12))" />
+        <div className={styles.strip}>
+          {[0, 1, 2, 3, 4].map((tile) => (
+            <Skeleton key={tile} shape="rect" width="100%" height="var(--control-height-md)" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (headerOnly) {
+    // Header only: the card's header row (name over meta, clock, cost so far, status) and the run
+    // actions; no headline, strip, detail or approval. RunDetail calls="inline" renders its own
+    // ApprovalCard and step detail around it.
+    const running = status === "running";
+    return (
+      <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.monitor, styles.headerOnly, className)} aria-labelledby={nameId}>
+        <header className={cx(styles.header, styles.headerOnlyRow)}>
+          <span className={styles.agentIcon} aria-hidden="true">
+            <Bot size={16} strokeWidth={ICON_STROKE} />
+          </span>
+          <div className={styles.heading}>
+            <h3 id={nameId} className={styles.name} title={name}>
+              {name}
+            </h3>
+            {meta ? (
+              <p className={styles.meta} title={meta}>
+                {meta}
+              </p>
+            ) : null}
+          </div>
+          <div className={styles.headerOnlyEnd}>
+            {elapsed || cost ? (
+              <p className={styles.headerOnlyClock}>
+                {elapsed ? (
+                  <span className={styles.headerOnlyElapsed} role="timer" aria-live="off">
+                    {elapsed}
+                  </span>
+                ) : null}
+                {cost ? <span>{`${cost} so far`}</span> : null}
+              </p>
+            ) : null}
+            {statusChip}
+          </div>
+        </header>
+        {running && (onPause || onStop) ? (
+          <div className={styles.barActions}>
+            {stopButton ?? <span />}
+            {onPause ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
+                Pause
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {status === "paused" && (onCancel || onResume) ? (
+          <div className={styles.barActions}>
+            {onCancel ? (
+              <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
+                Cancel run
+              </Button>
+            ) : (
+              <span />
+            )}
+            {onResume ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                Resume
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {stopDialog}
       </section>
     );
   }
 
   if (collapsed) {
-    // Collapsed keeps the status and the same step strip; picking a step opens the card on it.
+    // Collapsed is one row: agent mark, name over a mono "02:14 · $0.42" line, the tools the run used,
+    // then the chevron. Picking a tool opens the card on the first step that used it.
     const openOn = onCollapsedChange
       ? (stepId: string) => {
           onCollapsedChange(false);
           onSelectStep?.(stepId);
         }
       : undefined;
+    const tools = status === "done" ? [] : toolsUsed(steps);
+    const EndIcon = BAR_STATUS_ICON[status];
+    const running = status === "running";
     return (
       <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={ref} className={cx(styles.collapsed, className)} aria-labelledby={nameId}>
-        <div className={styles.heading}>
-          <h3 id={nameId} className={cx(styles.name, styles.nameSmall)}>
+        <span className={styles.agentIcon} aria-hidden="true">
+          <Bot size={16} strokeWidth={ICON_STROKE} />
+        </span>
+        <div className={styles.barHeading}>
+          <h3 id={nameId} className={styles.barName} title={name}>
             {name}
           </h3>
-          <p className={styles.meta}>{[elapsed, cost].filter(Boolean).join(" · ")}</p>
+          {headline ? (
+            <p className={styles.barHeadline} title={headline}>
+              {headline}
+            </p>
+          ) : null}
+          <p className={styles.barMeta}>
+            {running ? <span className={styles.srOnly}>{STATUS_LABEL.running}</span> : <span>{STATUS_LABEL[status].toLowerCase()}</span>}
+            {elapsed ? (
+              <span role="timer" aria-live="off">
+                {elapsed}
+              </span>
+            ) : null}
+            {cost ? <span>{cost}</span> : null}
+          </p>
         </div>
-        {statusChip}
+        {tools.length > 0 ? (
+          <ul className={styles.tools} aria-label="Tools used">
+            {tools.map(({ icon, step }) => (
+              <li key={step.id} className={styles.toolCell}>
+                {openOn ? (
+                  <button type="button" className={styles.tool} aria-label={`${step.tool}. Opens ${name}`} onClick={() => openOn(step.id)}>
+                    <LucideByName name={icon} size={16} />
+                  </button>
+                ) : (
+                  <span className={styles.tool} role="img" aria-label={step.tool}>
+                    <LucideByName name={icon} size={16} />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {EndIcon ? <EndIcon size={16} strokeWidth={ICON_STROKE} className={cx(styles.barStatusIcon, styles[`barStatus-${status}`], runDraw)} aria-hidden="true" /> : null}
         {onCollapsedChange ? (
           <button
             type="button"
@@ -152,34 +321,36 @@ export function AgentMonitor({
             aria-label={`Show ${name}`}
             onClick={() => onCollapsedChange(false)}
           >
-            <ChevronDown size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <ChevronUp size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
           </button>
         ) : null}
-        {steps.length > 0 ? (
-          <ol className={cx(styles.strip, styles.collapsedStrip)} aria-label="Steps">
-            {steps.map((step, index) => {
-              const label = `Step ${index + 1}: ${step.tool}, ${step.status}${step.duration ? `, ${step.duration}` : ""}`;
-              return (
-                <li key={step.id} className={styles.cell}>
-                  {openOn ? (
-                    <button
-                      type="button"
-                      className={cx(styles.step, styles[`step-${step.status}`])}
-                      aria-label={`${label}. Opens ${name}`}
-                      onClick={() => openOn(step.id)}
-                    >
-                      <StepIcon step={step} />
-                    </button>
-                  ) : (
-                    <span className={cx(styles.step, styles[`step-${step.status}`])} role="img" aria-label={label}>
-                      <StepIcon step={step} />
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+        {running && (onPause || onStop) ? (
+          <div className={styles.barActions}>
+            {stopButton ?? <span />}
+            {onPause ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
+                Pause
+              </Button>
+            ) : null}
+          </div>
         ) : null}
+        {status === "paused" && (onCancel || onResume) ? (
+          <div className={styles.barActions}>
+            {onCancel ? (
+              <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
+                Cancel run
+              </Button>
+            ) : (
+              <span />
+            )}
+            {onResume ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                Resume
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {stopDialog}
       </section>
     );
   }
@@ -189,11 +360,18 @@ export function AgentMonitor({
   return (
     <section {...rest} {...nisthaAttr("agentmonitor", rest)} ref={mergeRefs(rootRef, ref)} className={cx(styles.monitor, className)} aria-labelledby={nameId}>
       <header className={styles.header}>
+        <span className={styles.agentIcon} aria-hidden="true">
+          <Bot size={16} strokeWidth={ICON_STROKE} />
+        </span>
         <div className={styles.heading}>
-          <h3 id={nameId} className={styles.name}>
+          <h3 id={nameId} className={styles.name} title={name}>
             {name}
           </h3>
-          {meta ? <p className={styles.meta}>{meta}</p> : null}
+          {meta ? (
+            <p className={styles.meta} title={meta}>
+              {meta}
+            </p>
+          ) : null}
         </div>
         {statusChip}
         {onCollapsedChange ? (
@@ -216,7 +394,7 @@ export function AgentMonitor({
           description="The clock, cost and steps appear here once the agent starts."
           actions={
             onStart ? (
-              <Button size="sm" iconStart="Play" onClick={onStart}>
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onStart}>
                 Start run
               </Button>
             ) : undefined
@@ -228,41 +406,50 @@ export function AgentMonitor({
         <div className={cx(styles.now, status === "failed" && styles.nowFailed)}>
           {headline ? (
             <p className={styles.headline}>
-              {status === "running" ? <CircleDot size={14} strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
-              {status === "paused" ? <CirclePause size={14} strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
-              {status === "done" ? <CircleCheck size={14} strokeWidth={ICON_STROKE} className={styles.doneIcon} aria-hidden="true" /> : null}
-              {status === "failed" ? <CircleX size={14} strokeWidth={ICON_STROKE} aria-hidden="true" /> : null}
+              {status === "running" ? <LoaderCircle size={16} strokeWidth={ICON_STROKE} className={cx(styles.spin, styles.runningIcon)} aria-hidden="true" /> : null}
+              {status === "paused" ? <Pause size={16} strokeWidth={ICON_STROKE} className={styles.pausedIcon} aria-hidden="true" /> : null}
+              {status === "done" ? <CircleCheck size={16} strokeWidth={ICON_STROKE} className={cx(styles.doneIcon, runDraw)} aria-hidden="true" /> : null}
+              {status === "failed" ? <CircleX size={16} strokeWidth={ICON_STROKE} className={cx(styles.failedIcon, runDraw)} aria-hidden="true" /> : null}
               <span className={styles.headlineText}>{headline}</span>
               {headlineNote ? <span className={styles.headlineNote}>{headlineNote}</span> : null}
             </p>
           ) : null}
-          {status === "failed" && error ? <p className={styles.error}>{error}</p> : null}
-          <div className={styles.clockRow}>
-            <div>
-              <p className={cx(styles.clock, status === "failed" && styles.clockSmall)} role="timer" aria-live="off">
+          {status === "failed" && error ? <LoadError size="sm" message={error} /> : null}
+          {status === "failed" ? (
+            <p className={styles.failedClock}>
+              <span className={cx(styles.clock, styles.clockSmall)} role="timer" aria-live="off">
                 {elapsed}
-              </p>
-              {status !== "failed" ? (
+              </span>
+              {cost ? <span className={styles.spent}>· {cost} spent</span> : null}
+            </p>
+          ) : (
+            <div className={styles.clockRow}>
+              <div>
+                <p className={cx(styles.clock, status === "paused" && styles.clockStopped)} role="timer" aria-live="off">
+                  {elapsed}
+                </p>
                 <p className={styles.clockLabel}>{status === "paused" ? "elapsed · clock stopped" : "elapsed"}</p>
+              </div>
+              {cost ? (
+                <div className={styles.costBlock}>
+                  <p className={styles.cost}>{cost}</p>
+                  <p className={styles.clockLabel}>cost so far</p>
+                </div>
               ) : null}
             </div>
-            {cost ? (
-              <div className={styles.costBlock}>
-                <p className={styles.cost}>{cost}</p>
-                <p className={styles.clockLabel}>{status === "failed" ? "spent" : "cost so far"}</p>
-              </div>
-            ) : null}
-          </div>
+          )}
         </div>
       ) : null}
 
       {status === "waiting" && pendingAction && !selected ? (
         <ApprovalCard
+          variant="compact"
           className={styles.approval}
           title={pendingAction.title}
           description={pendingAction.description}
           risk={pendingAction.risk}
           action={pendingAction.action}
+          waitingSec={pendingAction.waitingSec}
           onApprove={onApprove}
           onDeny={onDeny}
         />
@@ -277,24 +464,25 @@ export function AgentMonitor({
           <ol className={styles.strip}>
             {steps.map((step, index) => {
               const isSelected = step.id === selectedStepId;
+              const final = status === "done" && step.status === "done" && index === steps.length - 1;
               const label = `Step ${index + 1}: ${step.tool}, ${step.status}${step.duration ? `, ${step.duration}` : ""}`;
               return (
                 <li key={step.id} className={styles.cell}>
                   {onSelectStep ? (
                     <button
                       type="button"
-                      className={cx(styles.step, styles[`step-${step.status}`], isSelected && styles.selected)}
+                      className={cx(styles.step, styles[`step-${step.status}`], final && styles.stepFinal, isSelected && styles.selected)}
                       aria-pressed={isSelected}
                       data-step-id={step.id}
                       aria-controls={isSelected ? detailId : undefined}
                       aria-label={label}
                       onClick={() => onSelectStep(isSelected ? null : step.id)}
                     >
-                      <StepIcon step={step} />
+                      <StepIcon step={step} runStatus={status} final={final} draw={runChanged} />
                     </button>
                   ) : (
-                    <span className={cx(styles.step, styles[`step-${step.status}`])} role="img" aria-label={label}>
-                      <StepIcon step={step} />
+                    <span className={cx(styles.step, styles[`step-${step.status}`], final && styles.stepFinal)} role="img" aria-label={label}>
+                      <StepIcon step={step} runStatus={status} final={final} draw={runChanged} />
                     </span>
                   )}
                 </li>
@@ -342,59 +530,78 @@ export function AgentMonitor({
       ) : null}
 
       {status === "paused" && (onCancel || onResume) ? (
-        <footer className={styles.footer}>
-          {onCancel ? (
-            <Button size="sm" appearance="outline" mode="danger" iconStart="CircleX" onClick={onCancel}>
-              Cancel run
-            </Button>
-          ) : (
-            <span />
-          )}
-          {onResume ? (
-            <Button size="sm" iconStart="Play" onClick={onResume}>
-              Resume
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onResume ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Play" onClick={onResume}>
+                  Resume
+                </Button>
+              ) : null}
+              {onCancel ? (
+                <Button size="sm" appearance="outline" mode="danger" iconStart="Square" onClick={onCancel}>
+                  Cancel run
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
-      {status === "running" && onPause ? (
-        <footer className={styles.footer}>
-          <span />
-          <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
-            Pause
-          </Button>
-        </footer>
+      {status === "running" && (onPause || onStop) ? (
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onPause ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Pause" onClick={onPause}>
+                  Pause
+                </Button>
+              ) : null}
+              {stopButton}
+            </>
+          }
+        />
       ) : null}
       {status === "done" && (onViewDiff || onOpenTrail) ? (
-        <footer className={cx(styles.footer, styles.footerStart)}>
-          {onViewDiff ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="FileDiff" onClick={onViewDiff}>
-              View diff
-            </Button>
-          ) : null}
-          {onOpenTrail ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
-              Open trail
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onOpenTrail ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
+                  Open trail
+                </Button>
+              ) : null}
+              {onViewDiff ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="FileText" onClick={onViewDiff}>
+                  View diff
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
       {status === "failed" && (onOpenTrail || onRetry) ? (
-        <footer className={styles.footer}>
-          {onOpenTrail ? (
-            <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
-              Open failed step
-            </Button>
-          ) : (
-            <span />
-          )}
-          {onRetry ? (
-            <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
-              Retry step
-            </Button>
-          ) : null}
-        </footer>
+        <CardFooter
+          className={styles.footer}
+          end={
+            <>
+              {onOpenTrail ? (
+                <Button size="sm" appearance="ghost" mode="neutral" iconStart="ArrowRight" onClick={onOpenTrail}>
+                  Open failed step
+                </Button>
+              ) : null}
+              {onRetry ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="RotateCcw" onClick={onRetry}>
+                  Retry step
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : null}
+      {stopDialog}
     </section>
   );
 }

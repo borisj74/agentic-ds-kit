@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { BarChart } from "agentic-ds-kit";
-import type { BarChartOrientation } from "agentic-ds-kit";
-import { Button, Switch } from "agentic-ds-kit";
+import { Button } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const ORIENTATIONS: BarChartOrientation[] = ["vertical", "horizontal"];
 
 const SAMPLE = [
   { label: "Region A", value: 2610 },
@@ -46,29 +44,18 @@ const TRAFFIC = [
   { label: "Social", value: 860 },
 ];
 
-function masterCode(orientation: BarChartOrientation, showGrid: boolean) {
-  const lines = [
-    "<BarChart",
-    '  title="Revenue by region"',
-    '  description="Close values, the right job for this form"',
-  ];
-  if (orientation !== "vertical") lines.push(`  orientation="${orientation}"`);
-  if (!showGrid) lines.push("  showGrid={false}");
-  lines.push(
-    "  data={[",
-    "    { label: 'Region A', value: 2610 },",
-    "    { label: 'Region B', value: 2540 },",
-    "  ]}",
-    "/>",
-  );
-  return lines.join("\n");
-}
+const MASTER_CODE = `<BarChart
+  title="Revenue by region"
+  description="Close values, the right job for this form"
+  data={[
+    { label: 'Region A', value: 2610 },
+    { label: 'Region B', value: 2540 },
+  ]}
+/>`;
 
 export function BarChartDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [replay, setReplay] = useState(0);
-  const [orientation, setOrientation] = useState<BarChartOrientation>("vertical");
-  const [showGrid, setShowGrid] = useState(true);
 
   return (
     <div>
@@ -76,7 +63,7 @@ export function BarChartDoc() {
         <p className={styles.heroKicker}>Chart</p>
         <h2 className={styles.heroTitle}>Bar</h2>
         <p className={styles.lede}>
-          Compare magnitudes across categories. Bar length ranks close values. One piece. Not a
+          Compare magnitudes across categories. Bar length ranks close values. Not a
           Chart cousin.
         </p>
       </header>
@@ -87,7 +74,7 @@ export function BarChartDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Toggle orientation and grid. One ranked comparison.
+            Vertical bars with a grid. One ranked comparison.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -96,38 +83,14 @@ export function BarChartDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Revenue by region"
                     description="Close values, the right job for this form"
-                    orientation={orientation}
-                    showGrid={showGrid}
                     data={SAMPLE}
                   />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Orientation</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Orientation">
-                    {ORIENTATIONS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`${styles.sizeTab} ${orientation === option ? styles.sizeTabActive : ""}`}
-                        aria-pressed={orientation === option}
-                        onClick={() => setOrientation(option)}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Display</span>
-                  <Switch size="sm" label="Grid" checked={showGrid} onChange={setShowGrid} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -137,7 +100,7 @@ export function BarChartDoc() {
                   categories, horizontal when labels run long. Hover a bar to read it.
                 </p>
               </div>
-              <CodeBlock code={masterCode(orientation, showGrid)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -145,7 +108,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Entrance animation</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     key={replay}
                     title="Quarterly revenue"
@@ -188,7 +151,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Grouped series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Quarterly revenue"
                     categories={QUARTER_LABELS}
@@ -218,14 +181,14 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Single series</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart title="Traffic by source" data={TRAFFIC} />
                 </div>
               </div>
               <div>
                 <h3 className={styles.usageTitle}>Usage</h3>
                 <p className={styles.usageBody}>
-                  Flat data is one series, so every bar takes the one brand colour; the axis labels
+                  Flat data is one series, so every bar takes the first chart colour; the axis labels
                   name the categories. Pass color on a datum to call one bar out.
                 </p>
               </div>
@@ -243,9 +206,37 @@ export function BarChartDoc() {
             </section>
 
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Horizontal</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameFull}>
+                  <BarChart title="Traffic by source, ranked" orientation="horizontal" data={TRAFFIC} />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Go horizontal for ranked lists or long category names that would crowd a vertical axis.
+                  Keep vertical bars for time and other ordered categories.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<BarChart
+  title="Traffic by source, ranked"
+  orientation="horizontal"
+  data={[
+    { label: 'Organic', value: 4820 },
+    { label: 'Direct', value: 2410 },
+    { label: 'Referral', value: 1290 },
+    { label: 'Social', value: 860 },
+  ]}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Many categories</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Cash flow, 30 days"
                     description="Thousands, 24 Feb to 25 Mar"
@@ -279,7 +270,7 @@ export function BarChartDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Empty state</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameFull}>
                   <BarChart
                     title="Traffic by source"
                     description="Close values, the right job for this form"

@@ -47,7 +47,10 @@ function useClock(controlled: number | undefined, fallback: number) {
   return controlled ?? tick ?? fallback;
 }
 
-/** Where every agent is right now: one lane per agent, blocks growing into now, handoffs, and decisions on the block. */
+/**
+ * Where every agent is right now: one lane per agent, blocks growing into now, handoffs, and decisions on the block.
+ * @deprecated Use AgentOverview with view="timeline", which renders these lanes on wide screens.
+ */
 export function AgentLanes({
   agents,
   tasks,
@@ -235,11 +238,11 @@ export function AgentLanes({
                         disabled={!onOpenTaskChange}
                         onClick={() => onOpenTaskChange?.(isOpen ? null : task.id)}
                       >
-                        {task.icon ? <LucideByName name={task.icon} size={14} /> : null}
+                        {task.icon ? <LucideByName name={task.icon} size={12} className={styles.metaIcon} /> : null}
                         <span className={styles.blockText}>{task.title}</span>
                         {task.status === "waiting" ? (
                           <span className={styles.flag}>
-                            <TriangleAlert size={12} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                            <TriangleAlert size={12} className={styles.metaIcon} strokeWidth={ICON_STROKE} aria-hidden="true" />
                             <span className={styles.flagText}>Needs you</span>
                           </span>
                         ) : null}
@@ -323,7 +326,7 @@ export function AgentLanes({
                     </button>
                   ) : null}
                   <button type="button" className={styles.popClose} aria-label="Close" onClick={close}>
-                    <X size={14} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                    <X size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
                   </button>
                 </p>
                 {open.summary?.length ? (

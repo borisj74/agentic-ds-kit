@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { propsFor } from "@/lib/component-guidance";
 import { componentNeighbors } from "@/lib/playground-nav";
+import { relatedFor } from "@/lib/related";
+import { RelatedCards } from "../_components/Related";
 import styles from "./ComponentDoc.module.css";
 
 export interface DocPageExtrasProps {
@@ -10,6 +12,8 @@ export interface DocPageExtrasProps {
 export function DocPageExtras({ slug }: DocPageExtrasProps) {
   const rows = propsFor(slug);
   const { prev, next } = componentNeighbors(slug);
+  // Component pages only: block pages pass a block id here and show their own Related.
+  const related = relatedFor("component", slug);
 
   return (
     <>
@@ -45,6 +49,14 @@ export function DocPageExtras({ slug }: DocPageExtrasProps) {
               </tbody>
             </table>
           </div>
+        </section>
+      ) : null}
+      {related.length > 0 ? (
+        <section className={styles.propsSection} aria-labelledby={`${slug}-related`}>
+          <h2 id={`${slug}-related`} className={styles.usageTitle}>
+            Related
+          </h2>
+          <RelatedCards links={related} />
         </section>
       ) : null}
       {prev || next ? (

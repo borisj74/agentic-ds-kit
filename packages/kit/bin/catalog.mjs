@@ -160,6 +160,9 @@ function spaceTokens(tokens) {
       out.push({ name: `--space-${family}-${step}`, value: resolveRef(ref, tokens.primitive) });
     }
   }
+  for (const [step, ref] of Object.entries(tokens.semantic.controlHeight ?? {})) {
+    out.push({ name: `--control-height-${step}`, value: resolveRef(ref, tokens.primitive) });
+  }
   return out;
 }
 
@@ -217,25 +220,31 @@ function load(root = packageRoot) {
   }
   const rules = readFileSync(rulesFile, "utf8");
 
-  const listed = index.filter((entry) => entry.group === "component" || entry.group === "pattern");
+  const listed = index.filter((entry) => entry.group === "component" || entry.group === "pattern" || entry.group === "screen");
   const contracts = new Map(listed.map((entry) => [entry.id, readJson(join(root, entry.path), `contract ${entry.id}`)]));
 
+  // Screens (group "screen", kind "screen") list with components: they are imported the same way.
   const components = listed
-    .filter((entry) => entry.group === "component")
+    .filter((entry) => entry.group === "component" || entry.group === "screen")
     .map((entry) => {
       const contract = contracts.get(entry.id);
       const name = labelFor(entry, contract);
       const purpose = oneLine(contract.intent || entry.intent);
+      const isScreen = entry.group === "screen";
       return {
         id: entry.id,
         name,
         category: entry.group,
-        kind: contract.kind === "block" || entry.kind === "block" ? "block" : "component",
+        kind: isScreen ? "screen" : contract.kind === "block" || entry.kind === "block" ? "block" : "component",
         level: contract.level ?? entry.level ?? null,
+        status: contract.status ?? entry.status ?? "stable",
         block:
           contract.kind === "block" || entry.kind === "block"
             ? { category: contract.category ?? entry.category ?? "", summary: oneLine(contract.summary ?? entry.summary) }
             : undefined,
+        screen: isScreen
+          ? { category: contract.category ?? entry.category ?? "", summary: oneLine(contract.summary ?? entry.summary) }
+          : undefined,
         purpose,
         props: contract.props ?? {},
         variants: variantsOf(contract.props),
@@ -245,7 +254,8 @@ function load(root = packageRoot) {
         import: `import { ${name} } from "agentic-ds-kit";`,
         example: typeof contract.snippet === "string" ? contract.snippet : "",
         keywords: keywordText(contract),
-        contains: lines(contract.contains),
+        contains: lines(isScreen ? contract.composes : contract.contains),
+        ...(isScreen ? { states: contract.states ?? {}, a11y: contract.a11y ?? {}, responsive: lines(contract.responsive) } : {}),
       };
     });
 
@@ -256,10 +266,12 @@ function load(root = packageRoot) {
       return {
         id: entry.id,
         level: contract.level ?? entry.level ?? "template",
+        status: contract.status ?? entry.status ?? "stable",
         description: oneLine(contract.intent || entry.intent),
         add: contract.add || entry.add || `npx agentic-ds-kit add ${entry.id}`,
         must: lines(contract.must),
         defaults: lines(contract.defaults),
+        doNot: lines(contract.doNot),
         contains: lines(contract.contains),
         requires: lines(contract.requires),
       };
@@ -290,6 +302,7 @@ function summary(component) {
     kind: component.kind,
     level: component.level,
     ...(component.block ? { block: component.block } : {}),
+    ...(component.screen ? { screen: component.screen } : {}),
     purpose: component.purpose,
   };
 }
@@ -330,9 +343,16 @@ export function kitData(root = packageRoot) {
   return load(root);
 }
 
-export function listComponents() {
+const isDeprecated = (component) => component.status === "deprecated";
+
+/**
+ * Every component, blocks included. Deprecated ones are left out unless includeDeprecated is true
+ * (inspect passes it, so a page that still renders one is named). get_component still returns them.
+ */
+export function listComponents({ includeDeprecated = false } = {}) {
   const data = load();
-  return { kit: data.version, components: data.components.map(summary) };
+  const components = includeDeprecated ? data.components : data.components.filter((component) => !isDeprecated(component));
+  return { kit: data.version, components: components.map(summary) };
 }
 
 export function getComponent(name) {
@@ -342,7 +362,10 @@ export function getComponent(name) {
   if (pattern) {
     throw new CatalogError(`"${query}" is a pattern. Use get_pattern with id "${pattern.id}".`);
   }
-  const component = data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
+  // An exact id wins: "plan-review" (the screen) and "planreview" (the block) compact to the same text.
+  const component =
+    data.components.find((item) => item.id === query) ??
+    data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
   if (!component) {
     const near = closeMatches(query, data.components, (item) => item.name);
     throw new CatalogError(`No component named "${query}". ${near}Use list_components or search_components.`);
@@ -355,7 +378,9 @@ export function getComponent(name) {
       category: component.category,
       kind: component.kind,
       level: component.level,
+      status: component.status,
       ...(component.block ? { block: component.block } : {}),
+      ...(component.screen ? { screen: component.screen } : {}),
       purpose: component.purpose,
       props: component.props,
       variants: component.variants,
@@ -364,15 +389,20 @@ export function getComponent(name) {
       tokens: component.tokens,
       import: component.import,
       example: component.example,
+      ...(component.kind === "screen"
+        ? { composes: component.contains, states: component.states, a11y: component.a11y, responsive: component.responsive }
+        : {}),
     },
   };
 }
 
-export function searchComponents(query) {
+/** Like listComponents, deprecated components are skipped unless includeDeprecated is true. */
+export function searchComponents(query, { includeDeprecated = false } = {}) {
   const data = load();
   const text = requireText(query, "query", 'Pass a name, purpose, or keyword, such as "date" or "kpi".');
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const components = data.components.filter((component) => {
+    if (!includeDeprecated && isDeprecated(component)) return false;
     const haystack = [component.id, component.name, component.purpose, component.keywords].join(" ").toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
@@ -388,18 +418,22 @@ export function getTokens(group) {
   return { kit: data.version, group: group ?? null, tokens };
 }
 
-export function listPatterns() {
+/** Deprecated patterns are skipped unless includeDeprecated is true; get_pattern still returns them. */
+export function listPatterns({ includeDeprecated = false } = {}) {
   const data = load();
   return {
     kit: data.version,
-    patterns: data.patterns.map(({ id, level, description, add }) => ({ id, level, description, add })),
+    patterns: data.patterns.filter((pattern) => includeDeprecated || !isDeprecated(pattern)).map(({ id, level, description, add }) => ({ id, level, description, add })),
   };
 }
 
 export function getPattern(id) {
   const data = load();
   const query = requireText(id, "id", "Pass a pattern id, such as dashboard or app-shell.");
-  const component = data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
+  // An exact id wins: "plan-review" (the screen) and "planreview" (the block) compact to the same text.
+  const component =
+    data.components.find((item) => item.id === query) ??
+    data.components.find((item) => compact(item.id) === compact(query) || compact(item.name) === compact(query));
   const pattern = data.patterns.find((item) => item.id === normalizeId(query) || compact(item.id) === compact(query));
   if (!pattern && component) {
     throw new CatalogError(`"${query}" is a component. Use get_component with name "${component.name}".`);

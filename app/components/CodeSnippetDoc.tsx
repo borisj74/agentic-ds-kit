@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { CodeSnippet } from "agentic-ds-kit";
 import type { CodeSnippetTab } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
@@ -35,27 +34,16 @@ const LONG_LINE =
 
 const MANY_LINES = Array.from({ length: 30 }, (_, index) => `  "item-${index + 1}": "value ${index + 1}",`).join("\n");
 
-function masterCode(withTabs: boolean, withTitle: boolean, lineNumbers: boolean, wrap: boolean) {
-  const attrs: string[] = [];
-  if (withTabs) {
-    attrs.push(
-      'tabs={[\n    { label: "Welcome.tsx", code: welcome, language: "tsx" },\n    { label: "tokens.css", code: tokens, language: "css" },\n  ]}',
-    );
-  } else {
-    attrs.push("code={welcome}", 'language="tsx"');
-  }
-  if (withTitle) attrs.push('title="Welcome.tsx"');
-  if (lineNumbers) attrs.push("showLineNumbers");
-  if (wrap) attrs.push("wrap");
-  return ["<CodeSnippet", ...attrs.map((attr) => `  ${attr}`), "/>"].join("\n");
-}
+const MASTER_CODE = `<CodeSnippet
+  tabs={[
+    { label: "Welcome.tsx", code: welcome, language: "tsx" },
+    { label: "tokens.css", code: tokens, language: "css" },
+  ]}
+  showLineNumbers
+/>`;
 
 export function CodeSnippetDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [withTabs, setWithTabs] = useState(true);
-  const [withTitle, setWithTitle] = useState(false);
-  const [lineNumbers, setLineNumbers] = useState(true);
-  const [wrap, setWrap] = useState(false);
 
   return (
     <div>
@@ -72,7 +60,7 @@ export function CodeSnippetDoc() {
           <h2 id="codesnippet-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Toggle tabs, title, line numbers, and wrapping.</p>
+          <p className={styles.masterSummary}>Two tabs with line numbers. Variants shows title, wrapping and more.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -80,34 +68,10 @@ export function CodeSnippetDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill}>
-                  {withTabs ? (
-                    <CodeSnippet
-                      tabs={PREVIEW_TABS}
-                      title={withTitle ? "Welcome.tsx" : undefined}
-                      showLineNumbers={lineNumbers}
-                      wrap={wrap}
-                    />
-                  ) : (
-                    <CodeSnippet
-                      code={SAMPLE}
-                      language="tsx"
-                      title={withTitle ? "Welcome.tsx" : undefined}
-                      showLineNumbers={lineNumbers}
-                      wrap={wrap}
-                    />
-                  )}
+                <div className={styles.frameMd}>
+                  <CodeSnippet tabs={PREVIEW_TABS} showLineNumbers />
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Options</span>
-                  <Switch label="Tabs" size="sm" checked={withTabs} onChange={setWithTabs} />
-                  <Switch label="Title" size="sm" checked={withTitle} onChange={setWithTitle} />
-                  <Switch label="Line numbers" size="sm" checked={lineNumbers} onChange={setLineNumbers} />
-                  <Switch label="Wrap" size="sm" checked={wrap} onChange={setWrap} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -118,7 +82,7 @@ export function CodeSnippetDoc() {
                   region takes keyboard focus only when it scrolls.
                 </p>
               </div>
-              <CodeBlock code={masterCode(withTabs, withTitle, lineNumbers, wrap)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -126,7 +90,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Bare</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet code="npm install agentic-ds-kit" />
                 </div>
               </div>
@@ -143,7 +107,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Title and language</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet title="app/layout.tsx" language="tsx" code={'import "agentic-ds-kit/tokens.css";'} />
                 </div>
               </div>
@@ -163,7 +127,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tabs</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet tabs={INSTALL_TABS} />
                 </div>
               </div>
@@ -205,7 +169,7 @@ export function CodeSnippetDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Max height and line numbers</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill}>
+                <div className={styles.frameMd}>
                   <CodeSnippet title="config.json" language="json" code={`{\n${MANY_LINES}\n}`} showLineNumbers maxHeight="16rem" />
                 </div>
               </div>

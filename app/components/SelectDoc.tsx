@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { Field } from "agentic-ds-kit";
 import { Select } from "agentic-ds-kit";
-import type { SelectSize, SelectValueDisplay } from "agentic-ds-kit";
+import type { SelectOption } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: SelectSize[] = ["sm", "md"];
-const DISPLAYS: SelectValueDisplay[] = ["text", "tags"];
 const FRUITS = [
   { value: "apple", label: "Apple" },
   { value: "banana", label: "Banana" },
@@ -50,27 +48,36 @@ const TEAMS = [
   { value: "sales", label: "Sales" },
   { value: "support", label: "Support" },
 ];
-const PREVIEW_FILL = { maxWidth: "20rem" } as const;
+const MEMBERS: SelectOption[] = [
+  { value: "ana", label: "Ana Ruiz", description: "ana@acme.com", avatar: {} },
+  { value: "dana", label: "Dana Whit", description: "dana@acme.com", avatar: {} },
+  { value: "lee", label: "Lee Park", description: "lee@acme.com", avatar: {} },
+  { value: "omar", label: "Omar Haddad", description: "omar@acme.com", avatar: {} },
+];
+const ASSIGNEES: SelectOption[] = [
+  { value: "none", label: "Unassigned", icon: "UserMinus" },
+  { value: "ana", label: "Ana Ruiz", description: "Design", avatar: { presence: "online" } },
+  { value: "dana", label: "Dana Whit", description: "Engineering", avatar: { presence: "away" } },
+  { value: "lee", label: "Lee Park", description: "Support", avatar: { presence: "offline" } },
+];
+const STATUSES: SelectOption[] = [
+  { value: "draft", label: "Draft", dot: "neutral" },
+  { value: "sent", label: "Sent", dot: "info" },
+  { value: "due", label: "Due soon", dot: "warning" },
+  { value: "paid", label: "Paid", dot: "success" },
+  { value: "overdue", label: "Overdue", dot: "danger" },
+];
 
-function masterCode(size: SelectSize, display: SelectValueDisplay) {
-  const tags = display === "tags";
-  const lines = [
-    `<Field label="${tags ? "Fruits" : "Fruit"}" htmlFor="${tags ? "fruits" : "fruit"}">`,
-    "  <Select",
-    `    id="${tags ? "fruits" : "fruit"}"`,
-  ];
-  if (tags) lines.push("    multiple", '    valueDisplay="tags"');
-  lines.push(`    placeholder="${tags ? "Select fruits" : "Select a fruit"}"`, "    options={fruits}");
-  if (size !== "md") lines.push(`    size="${size}"`);
-  lines.push("  />", "</Field>");
-  return lines.join("\n");
-}
+const MASTER_CODE = `<Field label="Fruit" htmlFor="fruit">
+  <Select
+    id="fruit"
+    placeholder="Select a fruit"
+    options={fruits}
+  />
+</Field>`;
 
 export function SelectDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<SelectSize>("md");
-  const [display, setDisplay] = useState<SelectValueDisplay>("text");
-  const [previewFruits, setPreviewFruits] = useState<string | string[]>(["apple", "banana"]);
   const [teams, setTeams] = useState<string | string[]>([
     "design",
     "engineering",
@@ -86,13 +93,18 @@ export function SelectDoc() {
     "grapes",
   ]);
   const [city, setCity] = useState<string | string[]>("");
+  const [member, setMember] = useState<string | string[]>("");
+  const [assignee, setAssignee] = useState<string | string[]>("ana");
+  const [status, setStatus] = useState<string | string[]>("paid");
+  const [reviewers, setReviewers] = useState<string | string[]>(["ana", "lee"]);
+  const [statusFilter, setStatusFilter] = useState<string | string[]>(["due", "overdue"]);
 
   return (
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>Select</h2>
         <p className={styles.lede}>
-          Choose from a list. Field trigger, kit DropdownMenu panel. One piece. multiple for several
+          Choose from a list. Field trigger, kit DropdownMenu panel. multiple for several
           values. searchable for a long fixed list. Not a native select.
         </p>
       </header>
@@ -103,8 +115,8 @@ export function SelectDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Placeholder until you pick a fruit. Size lives in the panel. Multiple, checkboxes, and
-            search are variants.
+            A medium Select with a placeholder until you pick a fruit. Multiple, tags, checkboxes,
+            and search are variants.
           </p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
@@ -113,68 +125,18 @@ export function SelectDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
-                  {display === "tags" ? (
-                    <Field label="Fruits" htmlFor="select-fruit-tags">
-                      <Select
-                        id="select-fruit-tags"
-                        size={size}
-                        multiple
-                        valueDisplay="tags"
-                        placeholder="Select fruits"
-                        options={FRUITS}
-                        value={previewFruits}
-                        onChange={setPreviewFruits}
-                      />
-                    </Field>
-                  ) : (
-                    <Field label="Fruit" htmlFor="select-fruit">
-                      <Select
-                        id="select-fruit"
-                        size={size}
-                        placeholder="Select a fruit"
-                        options={FRUITS}
-                        value={fruit}
-                        onChange={setFruit}
-                      />
-                    </Field>
-                  )}
+                <div className={styles.frameSm}>
+                  <Field label="Fruit" htmlFor="select-fruit">
+                    <Select
+                      id="select-fruit"
+                      placeholder="Select a fruit"
+                      options={FRUITS}
+                      value={fruit}
+                      onChange={setFruit}
+                    />
+                  </Field>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Value display</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Value display">
-                    {DISPLAYS.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${display === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={display === step}
-                        onClick={() => setDisplay(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -185,15 +147,44 @@ export function SelectDoc() {
                   are MultiSelect. Do not invent SelectTrigger or SelectContent.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, display)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
           <div className={styles.variants} role="tabpanel" aria-label="Variants">
             <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Sizes</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={`${styles.previewStack} ${styles.frameSm}`}>
+                  <Field label="Fruit, small" htmlFor="select-size-sm">
+                    <Select id="select-size-sm" size="sm" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                  <Field label="Fruit, medium" htmlFor="select-size-md">
+                    <Select id="select-size-md" size="md" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                  <Field label="Fruit, large" htmlFor="select-size-lg">
+                    <Select id="select-size-lg" size="lg" placeholder="Select a fruit" options={FRUITS} />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Match the size of the Inputs and Buttons in the same row. Pick sm for dense toolbars
+                  and filters, md for most forms, and lg for forms on small screens.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Select id="fruit-sm" size="sm" placeholder="Select a fruit" options={fruits} />
+<Select id="fruit-md" size="md" placeholder="Select a fruit" options={fruits} />
+<Select id="fruit-lg" size="lg" placeholder="Select a fruit" options={fruits} />`}
+              />
+            </section>
+
+            <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Multiple</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Fruits" htmlFor="select-fruits">
                     <Select
                       id="select-fruits"
@@ -219,7 +210,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Checkboxes</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Fruits" htmlFor="select-checkboxes">
                     <Select
                       id="select-checkboxes"
@@ -252,7 +243,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Tags</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="Teams" htmlFor="select-tags">
                     <Select
                       id="select-tags"
@@ -287,7 +278,7 @@ export function SelectDoc() {
             <section className={styles.example}>
               <h2 className={styles.exampleTitle}>Search</h2>
               <div className={styles.exampleCanvas}>
-                <div className={styles.previewFill} style={PREVIEW_FILL}>
+                <div className={styles.frameSm}>
                   <Field label="City" htmlFor="select-search">
                     <Select
                       id="select-search"
@@ -310,6 +301,136 @@ export function SelectDoc() {
               <CodeBlock
                 code={'<Select id="city" searchable placeholder="Select a city" options={cities} />'}
               />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Team member</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Team member" htmlFor="select-member">
+                    <Select
+                      id="select-member"
+                      placeholder="Select a team member"
+                      options={MEMBERS}
+                      value={member}
+                      onChange={setMember}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Option avatar puts a kit Avatar before the label, named by the label and hidden from
+                  screen readers. description is the email, muted after the name. Search and typeahead
+                  match the name only. The picked person&apos;s avatar leads the trigger.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="member" placeholder="Select a team member" options={[{ value: "ana", label: "Ana Ruiz", description: "ana@acme.com", avatar: {} }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Assignee</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Assignee" htmlFor="select-assignee">
+                    <Select
+                      id="select-assignee"
+                      options={ASSIGNEES}
+                      value={assignee}
+                      onChange={setAssignee}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Presence on the avatar is read as a word after the name, on the row and the trigger.
+                  An option without a person, like Unassigned, takes an icon instead. Avatar wins over
+                  dot and icon if more than one is set.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="assignee" options={[{ value: "none", label: "Unassigned", icon: "UserMinus" }, { value: "ana", label: "Ana Ruiz", description: "Design", avatar: { presence: "online" } }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Status</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Status" htmlFor="select-status">
+                    <Select
+                      id="select-status"
+                      options={STATUSES}
+                      value={status}
+                      onChange={setStatus}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Option dot puts an 8px status dot in the icon slot. It is decorative: the label says the
+                  status in words. The picked status&apos;s dot leads the trigger.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="status" options={[{ value: "paid", label: "Paid", dot: "success" }, { value: "overdue", label: "Overdue", dot: "danger" }]} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Tags with avatars</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Reviewers" htmlFor="select-reviewers">
+                    <Select
+                      id="select-reviewers"
+                      multiple
+                      valueDisplay="tags"
+                      placeholder="Select reviewers"
+                      options={MEMBERS}
+                      value={reviewers}
+                      onChange={setReviewers}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  With valueDisplay=&quot;tags&quot;, each Tag leads with the option&apos;s avatar, named by
+                  the label and hidden from screen readers. Presence, shape and custom initials stay on
+                  the menu rows.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="reviewers" multiple valueDisplay="tags" placeholder="Select reviewers" options={members} />'} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Tags with dots</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameSm}>
+                  <Field label="Statuses" htmlFor="select-status-tags">
+                    <Select
+                      id="select-status-tags"
+                      multiple
+                      valueDisplay="tags"
+                      placeholder="Select statuses"
+                      options={STATUSES}
+                      value={statusFilter}
+                      onChange={setStatusFilter}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  Each Tag leads with the option&apos;s status dot. The label says the status. Avatar wins
+                  over dot; an option icon is not shown on a Tag.
+                </p>
+              </div>
+              <CodeBlock code={'<Select id="statuses" multiple valueDisplay="tags" options={[{ value: "due", label: "Due soon", dot: "warning" }, { value: "overdue", label: "Overdue", dot: "danger" }]} />'} />
             </section>
           </div>
         )}

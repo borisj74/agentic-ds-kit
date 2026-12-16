@@ -75,20 +75,16 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
     "type.weight.label",
-    "type.weight.heading",
     "type.family.mono",
     "motion.fast",
     "icon.success",
@@ -98,7 +94,11 @@
     "status.warningText",
     "status.dangerSubtle",
     "status.dangerText",
-    "radius.pill"
+    "radius.pill",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",
@@ -107,7 +107,7 @@
       "status is text in its own column; icons are aria-hidden",
       "Approve and Retry name the node",
       "aria-busy while loading",
-      "fold and entry motion use opacity and transform, off under prefers-reduced-motion",
+      "entry motion animates height, opacity, transform and blur; off under prefers-reduced-motion",
       "with onSelect, node names are buttons named \"<name>, <status>\" with aria-pressed"
     ]
   },

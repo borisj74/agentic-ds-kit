@@ -25,8 +25,11 @@
   width: var(--space-3);
   height: var(--space-3);
   border: var(--border-width-thin) solid var(--border-strong);
-  border-radius: var(--radius-full);
-  background: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  /* Hollow dots fill with the surface so the line never shows through. Centre the dot on the
+     phase line (line height minus dot, halved). */
+  margin-block-start: calc((var(--type-line-body-xs) - var(--space-3)) / 2);
 }
 
 .line {
@@ -50,12 +53,12 @@
 
 .next .dot {
   border-color: var(--border-strong);
-  background: transparent;
+  background: var(--bg-surface);
 }
 
 .later .dot {
   border-color: var(--border-faint);
-  background: transparent;
+  background: var(--bg-surface);
 }
 
 .later .line {
@@ -76,6 +79,7 @@
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
   color: var(--text-muted);
 }
 
@@ -88,7 +92,8 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-heading);
-  line-height: var(--type-line-heading);
+  letter-spacing: var(--type-tracking-heading);
+  line-height: var(--type-line-ui-sm);
   color: var(--text-primary);
 }
 
@@ -96,6 +101,6 @@
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body);
+  line-height: var(--type-line-body-sm);
   color: var(--text-secondary);
 }

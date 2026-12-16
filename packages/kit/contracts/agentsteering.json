@@ -86,11 +86,17 @@
     },
     "suggestions": {
       "type": "string[]",
-      "required": false
+      "required": false,
+      "note": "Quick steers: soft neutral sm Buttons that fill the composer, so they read apart from Pause and Stop; they stay after a steer is applied."
     },
     "onPause": {
       "type": "function",
       "required": false
+    },
+    "pauseNote": {
+      "type": "string",
+      "required": false,
+      "note": "What Pause does, e.g. \"Pause finishes step 6 first\". Shown beside Pause in the footer while running, and linked with aria-describedby, so screen readers hear it on focus."
     },
     "onResume": {
       "type": "function",
@@ -125,14 +131,11 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
-    "line.default",
-    "line.strong",
+    "border.strong",
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -148,14 +151,17 @@
     "status.dangerSubtle",
     "status.dangerText",
     "radius.controlMd",
-    "radius.pill"
+    "radius.pill",
+    "surface.card",
+    "border.faint",
+    "shadow.xs"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the agent name",
       "the composer is a form; the Input is named \"Steer <name>\"; the icon-only send Button is named",
-      "aria-busy while sending; the applied line is role=status; the error is role=alert",
+      "aria-busy while sending; the applied line is role=status; the error is a kit LoadError (role=alert)",
       "Stop is outline danger, never the primary; a destructive stop confirms in a kit AlertDialog",
       "quick steers are buttons that fill the composer",
       "motion is opacity and transform, off under prefers-reduced-motion"
@@ -165,6 +171,7 @@
     "Do not invent a local SteerBox, AgentControls, or RunControls",
     "Stop is never the solid primary Button",
     "Do not stop without AlertDialog when work can't be undone",
+    "Do not stop without stopConfirm when the agent can send messages",
     "Do not use raw hex"
   ],
   "snippet": "<AgentSteering name=\"Billing refactor\" meta=\"step 6 · editing invoice.ts\" elapsed=\"02:14\" value={text} onValueChange={setText} onSteer={steer} suggestions={[\"Focus on refunds\", \"Skip the docs\"]} onPause={pause} onStop={stop} stopConfirm={{ title: \"Stop this run?\", description: \"2 files are half-edited.\" }} />"

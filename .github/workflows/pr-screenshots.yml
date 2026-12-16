@@ -1,0 +1,101 @@
+name: PR screenshots
+
+# Full-page screenshots of the blocks, screens and components a pull request changes, at
+# 1440×900 and 390×844, light and dark, uploaded as the pr-screenshots artifact.
+# Not a required check. Read-only and fork-safe: no PR comment, no secrets.
+# Detection runs first, so pull requests with no UI targets finish in seconds.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Comma list, e.g. block:agent-spend,component:linechart,screen:review-queue"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.66.0
+
+jobs:
+  screenshots:
+    name: screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Needs only git and Node built-ins, so it runs before npm ci.
+      - name: Detect targets
+        id: detect
+        env:
+          PR_SCREENSHOTS_TARGETS: ${{ inputs.targets }}
+          PR_SCREENSHOTS_BASE: ${{ github.base_ref || 'main' }}
+        run: node scripts/pr-screenshots.mjs detect
+
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.has_targets == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.detect.outputs.has_targets == 'true'
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        if: steps.detect.outputs.has_targets == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+
+      # Workflow only: not in package.json or the lockfile.
+      - name: Install Playwright
+        if: steps.detect.outputs.has_targets == 'true'
+        run: |
+          npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+          npx playwright install --with-deps chromium
+
+      - name: Build
+        if: steps.detect.outputs.has_targets == 'true'
+        run: npm run build
+
+      - name: Start the app
+        if: steps.detect.outputs.has_targets == 'true'
+        run: |
+          npm run start > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:43123; then exit 0; fi
+            sleep 1
+          done
+          echo "App did not start on http://127.0.0.1:43123"
+          cat app.log
+          exit 1
+
+      - name: Capture
+        if: steps.detect.outputs.has_targets == 'true'
+        run: node scripts/pr-screenshots.mjs capture
+
+      - name: Upload screenshots
+        if: always() && steps.detect.outputs.has_targets == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-screenshots
+          path: pr-screenshots/*.png
+          retention-days: 7
+          if-no-files-found: ignore

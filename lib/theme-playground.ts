@@ -32,10 +32,10 @@ export const RAMP_STEPS = [
 export type ThemeMode = "light" | "dark";
 export type Density = "compact" | "default" | "comfy";
 export type NeutralChoice = PlaygroundNeutralScale | "tint";
-export type SansFont = "ibm-plex" | "inter" | "dm-sans" | "source-sans" | "outfit";
-export type DisplayFont = "ibm-plex" | "newsreader" | "fraunces" | "instrument-serif" | "outfit";
+export type SansFont = "geist" | "inter" | "dm-sans" | "source-sans" | "outfit";
+export type DisplayFont = "geist" | "newsreader" | "fraunces" | "instrument-serif" | "outfit";
 export type PresetId = "nistha" | "ink" | "blue" | "violet" | "teal" | "rose" | "amber" | "indigo" | "forest" | "custom";
-export type HeadingWeight = "400" | "500" | "600" | "700";
+export type HeadingWeight = "400" | "500" | "550" | "600" | "700";
 export type ShadowPreset = "none" | "flat" | "subtle" | "default" | "raised" | "dramatic";
 export type ShadowTint = "neutral" | "primary";
 
@@ -83,11 +83,11 @@ interface Preset {
 const SHADOW_DEFAULTS = { shadowIntensity: 100, shadowScale: 100, shadowTint: "neutral" as const, pill: false, headingWeight: DEFAULT_HEADING_WEIGHT };
 
 export const PRESETS: readonly Preset[] = [
-  { id: "nistha", label: "Nistha", brand: "#2b2bf5", accent: "", neutral: "slate", step: "500", radius: 8, density: "default", shadowPreset: "subtle", font: "ibm-plex", display: "ibm-plex", ...SHADOW_DEFAULTS },
-  { id: "ink", label: "Ink", brand: "#000000", accent: "", neutral: "neutral", step: "500", radius: 8, density: "default", shadowPreset: "subtle", font: "ibm-plex", display: "ibm-plex", ...SHADOW_DEFAULTS },
-  { id: "blue", label: "Blue", brand: "#3b82f6", accent: "", neutral: "slate", step: "600", radius: 8, density: "default", shadowPreset: "default", font: "ibm-plex", display: "ibm-plex", ...SHADOW_DEFAULTS },
-  { id: "violet", label: "Violet", brand: "#8b5cf6", accent: "#0d9488", neutral: "zinc", step: "600", radius: 16, density: "comfy", shadowPreset: "raised", font: "ibm-plex", display: "newsreader", ...SHADOW_DEFAULTS },
-  { id: "teal", label: "Teal", brand: "#14b8a6", accent: "", neutral: "stone", step: "600", radius: 8, density: "default", shadowPreset: "subtle", font: "ibm-plex", display: "ibm-plex", ...SHADOW_DEFAULTS },
+  { id: "nistha", label: "Nistha", brand: "#2b2bf5", accent: "", neutral: "slate", step: "500", radius: 8, density: "default", shadowPreset: "subtle", font: "geist", display: "geist", ...SHADOW_DEFAULTS },
+  { id: "ink", label: "Ink", brand: "#000000", accent: "", neutral: "neutral", step: "500", radius: 8, density: "default", shadowPreset: "subtle", font: "geist", display: "geist", ...SHADOW_DEFAULTS },
+  { id: "blue", label: "Blue", brand: "#3b82f6", accent: "", neutral: "slate", step: "600", radius: 8, density: "default", shadowPreset: "default", font: "geist", display: "geist", ...SHADOW_DEFAULTS },
+  { id: "violet", label: "Violet", brand: "#8b5cf6", accent: "#0d9488", neutral: "zinc", step: "600", radius: 16, density: "comfy", shadowPreset: "raised", font: "geist", display: "newsreader", ...SHADOW_DEFAULTS },
+  { id: "teal", label: "Teal", brand: "#14b8a6", accent: "", neutral: "stone", step: "600", radius: 8, density: "default", shadowPreset: "subtle", font: "geist", display: "geist", ...SHADOW_DEFAULTS },
   { id: "rose", label: "Rose", brand: "#f43f5e", accent: "", neutral: "stone", step: "600", radius: 16, density: "comfy", shadowPreset: "raised", font: "dm-sans", display: "fraunces", ...SHADOW_DEFAULTS },
   { id: "amber", label: "Amber", brand: "#f59e0b", accent: "", neutral: "stone", step: "600", radius: 4, density: "default", shadowPreset: "default", font: "source-sans", display: "newsreader", ...SHADOW_DEFAULTS },
   { id: "indigo", label: "Indigo", brand: "#6366f1", accent: "", neutral: "slate", step: "600", radius: 8, density: "compact", shadowPreset: "subtle", font: "outfit", display: "outfit", ...SHADOW_DEFAULTS },
@@ -95,12 +95,10 @@ export const PRESETS: readonly Preset[] = [
 ];
 
 export const RADIUS_PRESETS = [
-  { id: "sharp", label: "Sharp", px: 0, pill: false },
   { id: "subtle", label: "Subtle", px: 4, pill: false },
   { id: "default", label: "Default", px: 8, pill: false },
   { id: "soft", label: "Soft", px: 16, pill: false },
   { id: "round", label: "Round", px: 24, pill: false },
-  { id: "extra", label: "Extra", px: 32, pill: false },
   { id: "pill", label: "Pill", px: 8, pill: true },
 ] as const;
 
@@ -157,7 +155,7 @@ const SHADOW_SPEC: Record<ThemeMode, Record<"xs" | "sm" | "md" | "lg", ShadowSpe
 };
 
 export const SANS_FONTS: { id: SansFont; label: string; preview: string; exported: string }[] = [
-  { id: "ibm-plex", label: "IBM Plex Sans", preview: 'var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, sans-serif', exported: '"IBM Plex Sans", system-ui, sans-serif' },
+  { id: "geist", label: "Geist", preview: 'var(--font-geist-sans, "Geist"), system-ui, sans-serif', exported: '"Geist", system-ui, sans-serif' },
   { id: "inter", label: "Inter", preview: 'var(--font-inter), "Inter", system-ui, sans-serif', exported: '"Inter", system-ui, sans-serif' },
   { id: "dm-sans", label: "DM Sans", preview: 'var(--font-theme-dm-sans), "DM Sans", system-ui, sans-serif', exported: '"DM Sans", system-ui, sans-serif' },
   { id: "source-sans", label: "Source Sans 3", preview: 'var(--font-theme-source-sans), "Source Sans 3", system-ui, sans-serif', exported: '"Source Sans 3", system-ui, sans-serif' },
@@ -165,7 +163,7 @@ export const SANS_FONTS: { id: SansFont; label: string; preview: string; exporte
 ];
 
 export const DISPLAY_FONTS: { id: DisplayFont; label: string; preview: string; exported: string }[] = [
-  { id: "ibm-plex", label: "IBM Plex Sans", preview: 'var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, sans-serif', exported: '"IBM Plex Sans", system-ui, sans-serif' },
+  { id: "geist", label: "Geist", preview: 'var(--font-geist-sans, "Geist"), system-ui, sans-serif', exported: '"Geist", system-ui, sans-serif' },
   { id: "newsreader", label: "Newsreader", preview: 'var(--font-theme-newsreader), "Newsreader", Georgia, serif', exported: '"Newsreader", Georgia, serif' },
   { id: "fraunces", label: "Fraunces", preview: 'var(--font-theme-fraunces), "Fraunces", Georgia, serif', exported: '"Fraunces", Georgia, serif' },
   { id: "instrument-serif", label: "Instrument Serif", preview: 'var(--font-theme-instrument-serif), "Instrument Serif", Georgia, serif', exported: '"Instrument Serif", Georgia, serif' },
@@ -506,52 +504,89 @@ const DENSITY_TOKEN: Record<Exclude<Density, "default">, Record<string, Record<s
   },
 };
 
-export function clampRadius(value: number): number {
+/** The kit's fixed radius scale. The studio picks one of these steps; it never scales them. */
+export const RADIUS_STEPS = [2, 4, 6, 8, 12, 16, 24] as const;
+export type RadiusStep = (typeof RADIUS_STEPS)[number];
+const RADIUS_NAMES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+const DEFAULT_STEP_INDEX = RADIUS_STEPS.indexOf(8);
+
+/** Snap any number to the nearest fixed step (ties go to the smaller step). */
+export function clampRadius(value: number): RadiusStep {
   if (!Number.isFinite(value)) return 8;
-  return Math.min(48, Math.max(0, Math.round(value / 2) * 2));
+  let best: RadiusStep = RADIUS_STEPS[0];
+  for (const step of RADIUS_STEPS) {
+    if (Math.abs(step - value) < Math.abs(best - value)) best = step;
+  }
+  return best;
 }
 
-export function radiusReadout(basePx: number, pill: boolean) {
-  const base = clampRadius(basePx);
-  const px = (part: number) => Math.round((base * part) / 8);
-  return { xs: px(3), sm: px(5), md: px(6), lg: base, xl: px(10), card: px(10), pill };
+/** Index of a step on the scale, for sliders that move one step at a time. */
+export function radiusStepIndex(value: number): number {
+  return RADIUS_STEPS.indexOf(clampRadius(value));
 }
 
-function radiusVars(basePx: number, pill: boolean): Record<string, string> {
-  const base = clampRadius(basePx);
-  const px = (part: number) => `${Math.round((base * part) / 8)}px`;
-  const lg = `${base}px`;
-  const control = pill ? "9999px" : null;
+/** Role steps for a chosen corner. The kit default (8) points each role at its usual step; another step moves every role along the fixed scale by the same number of steps. */
+function radiusRoles(value: number) {
+  const shift = radiusStepIndex(value) - DEFAULT_STEP_INDEX;
+  const at = (name: (typeof RADIUS_NAMES)[number]) => {
+    const index = Math.min(RADIUS_STEPS.length - 1, Math.max(0, RADIUS_NAMES.indexOf(name) + shift));
+    return RADIUS_STEPS[index];
+  };
   return {
-    "--radius-base": lg,
-    "--radius-xs": px(3),
-    "--radius-sm": px(5),
-    "--radius-md": px(6),
-    "--radius-lg": lg,
-    "--radius-xl": px(10),
-    "--radius-2xl": px(13),
-    "--radius-3xl": px(19),
-    "--radius-control-sm": control ?? px(3),
-    "--radius-control-md": control ?? px(6),
-    "--radius-control-lg": control ?? lg,
-    "--radius-pill": "9999px",
-    "--radius-surface-sm": lg,
-    "--radius-surface-md": px(10),
-    "--radius-surface-lg": px(13),
-    "--radius-media-sm": px(6),
-    "--radius-media-md": lg,
-    "--radius-media-lg": px(10),
-    "--radius-50": px(3),
-    "--radius-100": px(5),
-    "--radius-200": lg,
-    "--radius-300": px(10),
-    "--radius-400": px(13),
-    "--radius-500": px(19),
-    "--radius-600": px(19),
+    controlSm: at("xs"),
+    controlMd: at("md"),
+    controlLg: at("lg"),
+    surfaceSm: at("lg"),
+    surfaceMd: at("xl"),
+    surfaceLg: at("2xl"),
+    mediaSm: at("md"),
+    mediaMd: at("lg"),
+    mediaLg: at("xl"),
   };
 }
 
-/** Semantic radii and shadows are calc()/var() on :root, so a child --radius-base does not move them. Restate them on the scope. */
+export function radiusReadout(value: number, pill: boolean) {
+  const roles = radiusRoles(value);
+  return {
+    step: clampRadius(value),
+    control: [roles.controlSm, roles.controlMd, roles.controlLg],
+    surface: [roles.surfaceSm, roles.surfaceMd, roles.surfaceLg],
+    media: [roles.mediaSm, roles.mediaMd, roles.mediaLg],
+    pill,
+  };
+}
+
+function radiusVars(value: number, pill: boolean): Record<string, string> {
+  const roles = radiusRoles(value);
+  const px = (n: number) => `${n}px`;
+  const control = pill ? "9999px" : null;
+  const scale: Record<string, string> = { "--radius-base": "8px", "--radius-full": "9999px" };
+  RADIUS_NAMES.forEach((name, index) => {
+    scale[`--radius-${name}`] = px(RADIUS_STEPS[index]);
+  });
+  return {
+    ...scale,
+    "--radius-control-sm": control ?? px(roles.controlSm),
+    "--radius-control-md": control ?? px(roles.controlMd),
+    "--radius-control-lg": control ?? px(roles.controlLg),
+    "--radius-pill": "9999px",
+    "--radius-surface-sm": px(roles.surfaceSm),
+    "--radius-surface-md": px(roles.surfaceMd),
+    "--radius-surface-lg": px(roles.surfaceLg),
+    "--radius-media-sm": px(roles.mediaSm),
+    "--radius-media-md": px(roles.mediaMd),
+    "--radius-media-lg": px(roles.mediaLg),
+    "--radius-50": "var(--radius-xs)",
+    "--radius-100": "var(--radius-sm)",
+    "--radius-200": "var(--radius-lg)",
+    "--radius-300": "var(--radius-xl)",
+    "--radius-400": "var(--radius-2xl)",
+    "--radius-500": "var(--radius-3xl)",
+    "--radius-600": "var(--radius-3xl)",
+  };
+}
+
+/** Radius steps are fixed and semantic radii and shadows are var() on :root, so the scope restates them. */
 const SHADOW_ALIASES: Record<string, string> = {
   "--shadow-100": "var(--shadow-xs)",
   "--shadow-150": "var(--shadow-xs)",
@@ -867,7 +902,7 @@ export function exportTokens(state: ThemeState): string {
         ...(palette.accent ? { accent: palette.accent } : {}),
         neutral: palette.neutral,
       },
-      radius: { base: `${clampRadius(state.radius)}px`, pill: state.pill ? "9999px" : "scale" },
+      radius: { step: `${clampRadius(state.radius)}px`, pill: state.pill ? "9999px" : "scale" },
       shadow: shadowMap(state, "light"),
       shadowDark: shadowMap(state, "dark"),
     },
@@ -882,7 +917,7 @@ export function exportTokens(state: ThemeState): string {
         family: {
           sans: sans.exported,
           display: display.exported,
-          mono: '"IBM Plex Mono", ui-monospace, monospace',
+          mono: '"Geist Mono", ui-monospace, monospace',
           body: "var(--font-sans)",
           heading: "var(--font-display)",
         },
@@ -896,8 +931,8 @@ export function exportTokens(state: ThemeState): string {
 
 export function exportDesign(state: ThemeState): string {
   const palette = themePalette(state);
-  const sans = SANS_FONTS.find((item) => item.id === state.font)?.label ?? "IBM Plex Sans";
-  const display = DISPLAY_FONTS.find((item) => item.id === state.display)?.label ?? "IBM Plex Sans";
+  const sans = SANS_FONTS.find((item) => item.id === state.font)?.label ?? "Geist";
+  const display = DISPLAY_FONTS.find((item) => item.id === state.display)?.label ?? "Geist";
   const neutralLabel = state.neutral === "tint" ? "Neutral, tinted toward the brand" : state.neutral[0].toUpperCase() + state.neutral.slice(1);
   const densityCopy = {
     compact: "Compact. Inset, stack, gap, and section roles point at smaller primitive steps.",
@@ -928,12 +963,12 @@ Theme for Nistha. Reassign semantic roles to primitive ramps. Do not put hex in 
 - Default: ${sans}.
 - Display: ${display}.
 - Heading weight: ${state.headingWeight}.
-- Mono stays IBM Plex Mono.
+- Mono stays Geist Mono.
 - Load the Google font before the override if it is not already on the page.
 
 ## Radius
 
-\`--radius-base: ${readout.lg}px\`. Derived: xs ${readout.xs}, sm ${readout.sm}, md ${readout.md}, lg ${readout.lg}, xl ${readout.xl}, card ${readout.card}. ${state.pill ? "Buttons and inputs use pill radius (9999px). Surfaces stay on the scale." : "Buttons and inputs follow the control radii."}
+The scale stays fixed (xs 2, sm 4, md 6, lg 8, xl 12, 2xl 16, 3xl 24). Corner step ${readout.step}px moves the roles along it: control ${readout.control.join(" / ")}, surface ${readout.surface.join(" / ")}, media ${readout.media.join(" / ")}. Point the \`--radius-control-*\`, \`--radius-surface-*\` and \`--radius-media-*\` roles at those steps; \`--radius-base\` does not move anything. ${state.pill ? "Buttons and inputs use pill radius (9999px). Surfaces stay on the scale." : "Buttons and inputs follow the control radii."}
 
 ## Spacing
 
@@ -1060,7 +1095,7 @@ function isTint(value: string | null): value is ShadowTint {
 }
 
 function isWeight(value: string | null): value is HeadingWeight {
-  return value === "400" || value === "500" || value === "600" || value === "700";
+  return value === "400" || value === "500" || value === "550" || value === "600" || value === "700";
 }
 
 export function themeFromSearch(params: URLSearchParams, fallbackMode: ThemeMode): ThemeState | null {

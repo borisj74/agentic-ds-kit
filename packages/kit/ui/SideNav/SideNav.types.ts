@@ -10,7 +10,19 @@ import type {
 
 export type SideNavSide = "left" | "right";
 
-export type SideNavRadius = "md" | "none";
+export type SideNavRadius = "md" | "lg" | "none";
+
+/** What the brand mark sits on. brand: the filled brand tile (default). none: the rail surface, for a logo in brand colour. */
+export type SideNavMarkSurface = "brand" | "none";
+
+/**
+ * `single`: one column that can close to an icon rail. `rail-subnav`: a fixed icon rail plus a
+ * second column (`SideNav.SubNav`) with the picked parent's rows. Inside a kit Drawer it is always `single`.
+ */
+export type SideNavVariant = "single" | "rail-subnav";
+
+/** Presence word on the account avatar, as on kit Avatar. */
+export type SideNavPresence = "online" | "away" | "offline";
 
 /** One preset row (the data shape of `groups` / `items` / `footer`). The component is `SideNavItem`. */
 export interface SideNavItemData {
@@ -23,6 +35,7 @@ export interface SideNavItemData {
   icon?: KitIcon;
   active?: boolean;
   disabled?: boolean;
+  /** Digits render as a kit Count (e.g. "3"); other text renders as a kit Badge (soft, neutral, sm). */
   badge?: string;
   /** One nested submenu level. */
   items?: SideNavItemData[];
@@ -51,10 +64,14 @@ export interface SideNavProps extends Omit<ComponentPropsWithoutRef<"aside">, Si
   mark?: string;
   /** Icon mark instead of the letter: a Lucide name (e.g. "Receipt"), a Lucide component, or an element. */
   markIcon?: KitIcon;
+  /** What the brand mark sits on. Default brand (the filled tile; pass an onBrand logo). none: the bare logo on the rail surface (pass a logo in brand colour). Goes to SideNav.Brand. */
+  markSurface?: SideNavMarkSurface;
   /** Brand header and close. Default true. Set false when AppHeader already provides brand. */
   showHeader?: boolean;
-  /** Rail corners. Default md. Use none when SideNav is flush in an app shell. */
+  /** Rail corners. Default md. lg matches a radius-surface-lg panel beside it (layout-shell--inset). Use none when SideNav is flush in an app shell. */
   radius?: SideNavRadius;
+  /** Default single. rail-subnav: icon rail plus a sub-nav column; open, defaultOpen and the Toggle are ignored. */
+  variant?: SideNavVariant;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -91,9 +108,11 @@ export interface SideNavRootProps extends Omit<ComponentPropsWithoutRef<"aside">
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   side?: SideNavSide;
-  /** Rail corners. Default md. Use none when flush in an app shell. */
+  /** Rail corners. Default md. lg matches a radius-surface-lg panel beside it (layout-shell--inset). Use none when flush in an app shell. */
   radius?: SideNavRadius;
-  /** Header, Slot, Nav, Footer. */
+  /** Default single. rail-subnav: the rail stays icons only and parents fill `SideNav.SubNav`. */
+  variant?: SideNavVariant;
+  /** Header, Slot, Nav, Footer, SubNav. */
   children?: ReactNode;
   ref?: Ref<HTMLElement>;
 }
@@ -134,8 +153,9 @@ export interface SideNavItemProps extends Omit<HTMLAttributes<HTMLElement>, Side
   label: string;
   /** Lucide name (e.g. "House"), a Lucide component, or your own icon node. */
   icon?: KitIcon | ReactNode;
+  /** A number (or a string of digits) renders as a kit Count and joins the closed-rail tooltip; other text renders as a kit Badge (soft, neutral, sm); other nodes render as given. */
   badge?: ReactNode;
-  /** Current page: `aria-current="page"` and the active fill. */
+  /** Current page: `aria-current="page"` and the active fill. Parent rows (with nested items) take no fill. */
   active?: boolean;
   disabled?: boolean;
   /** Link row. Ignored when `onClick` is set or the row has nested items. */
@@ -146,6 +166,15 @@ export interface SideNavItemProps extends Omit<HTMLAttributes<HTMLElement>, Side
   children?: ReactNode;
   /** Disclosure starts open. Default true. */
   defaultExpanded?: boolean;
+  /** Controlled disclosure state of a parent row. Pair with `onExpandedChange`. */
+  expanded?: boolean;
+  /** (expanded: boolean) => void when the parent row opens or closes its nested rows (click, Right or Left). */
+  onExpandedChange?: (expanded: boolean) => void;
+  /**
+   * Wrap the row control (the link or button, with the closed-rail Tooltip when closed) inside the
+   * `li`, e.g. to anchor a kit Popover on it. Compose twin of the preset's `renderItem`. Keep `control` in the tree.
+   */
+  renderControl?: (control: ReactElement) => ReactNode;
   ref?: Ref<HTMLElement>;
 }
 
@@ -156,6 +185,15 @@ export interface SideNavSlotProps extends ComponentPropsWithoutRef<"div"> {
   /** Keep the slot visible and focusable on the closed rail (e.g. pinned `SideNav.Item` rows). Default false: faded and inert. */
   keepOnRail?: boolean;
   ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * `SideNav.SubNav`: the second column of a `rail-subnav` nav, a direct child of `SideNav.Root`.
+ * Shows the nested rows of the picked parent under a caption with its label (the column's name).
+ * Hidden while no parent is picked. Ignored (renders nothing) in a `single` nav or inside a Drawer.
+ */
+export interface SideNavSubNavProps extends Omit<ComponentPropsWithoutRef<"nav">, "children"> {
+  ref?: Ref<HTMLElement>;
 }
 
 /** `SideNav.Footer`: bottom bar. Put a `SideNav.Section` of rows or any node (account card) in it. */
@@ -186,6 +224,8 @@ export interface SideNavBrandProps extends Omit<ComponentPropsWithoutRef<"button
   mark?: ReactNode;
   /** Icon mark: a Lucide name (e.g. "Receipt"), a Lucide component, or an element, on the brand fill. Wins over `mark`. */
   markIcon?: KitIcon;
+  /** What the mark sits on. Default brand: the filled brand tile (pass an onBrand logo). none: the bare logo on the rail surface, no tile (pass a logo in brand colour). */
+  markSurface?: SideNavMarkSurface;
   /** Accessible name of the mark on the closed rail, where it reopens the nav. Default "Open". */
   openLabel?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -232,6 +272,8 @@ export interface SideNavAccountProps extends Omit<ComponentPropsWithoutRef<"div"
   src?: string;
   /** Avatar initials override (default from name). */
   initials?: string;
+  /** Avatar corner mark. The word (KitLabels online, away, offline) joins the name for screen readers and the rail tooltip. */
+  presence?: SideNavPresence;
   action?: SideNavAccountAction;
   ref?: Ref<HTMLDivElement>;
 }

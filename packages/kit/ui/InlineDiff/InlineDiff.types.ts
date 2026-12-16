@@ -44,9 +44,16 @@ export interface InlineDiffProps extends Omit<ComponentPropsWithoutRef<"section"
   onAccept?: () => void;
   /** Reject: Escape in the card. */
   onReject?: () => void;
+  /** Accept all (ghost). Pass it only when the proposal has 2 or more hunks. */
   onAcceptAll?: () => void;
   /** Resolved line detail, e.g. "calcTotal · +2 −1 · src/billing/invoice.ts". */
   resolvedSummary?: string;
   resolvedAt?: string;
+  /**
+   * Opt-in: below 40rem of the card's own width, long lines wrap under their own text (the line number
+   * and +/− keep their columns) instead of scrolling sideways. The card becomes an inline-size container,
+   * so give it a width from its parent (a grid or block column). Default false: lines scroll.
+   */
+  wrapLines?: boolean;
   ref?: Ref<HTMLElement>;
 }

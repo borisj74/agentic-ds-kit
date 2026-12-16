@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
-import type { PricingInterval, PricingPlan } from "../PricingPlans/PricingPlans.types";
+import type { PricingInterval, PricingLayout, PricingPlan } from "../PricingPlans/PricingPlans.types";
 
 /** A plan: same shape as PricingPlans plans. Mark one `recommended`: its CTA is the one solid primary. */
 export type PlansPlan = PricingPlan;
@@ -34,7 +34,7 @@ export interface PlansProps extends Omit<ComponentPropsWithoutRef<"section">, Pl
   title?: string;
   /** One line under the heading. */
   description?: string;
-  /** PricingPlans heading (h3). Default "Choose a plan". */
+  /** @deprecated Not rendered: Plans shows one block title, its own h2 (`title`). Kept so existing code still compiles. */
   plansTitle?: string;
   /** FAQ heading (h3). Default "Questions". */
   faqTitle?: string;
@@ -42,6 +42,10 @@ export interface PlansProps extends Omit<ComponentPropsWithoutRef<"section">, Pl
   savingsLabel?: string;
   /** Passed to PricingPlans, under the cards. */
   footnote?: string;
+  /** Passed to PricingPlans: stacked cards, or one plan per row with features in two columns. Default "stacked". */
+  layout?: PricingLayout;
+  /** Passed to PricingPlans: the Badge word on the recommended plan, e.g. "Most popular". Default "Recommended". */
+  recommendedLabel?: string;
   /** Passed to PricingPlans. Default "$". */
   currency?: string;
   /** Passed to PricingPlans. Default "/ seat / month". */

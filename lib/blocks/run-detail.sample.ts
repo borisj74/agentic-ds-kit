@@ -1,4 +1,4 @@
-import type { AgentTreeNode, RunDetailRun, RunDetailStep } from "agentic-ds-kit";
+import type { AgentTreeNode, ChatMessage, RunDetailRun, RunDetailStep } from "agentic-ds-kit";
 
 /** Sample run for the RunDetail docs: an orchestrator refactoring a billing service. */
 export const RUN_DETAIL_RUN: RunDetailRun = {
@@ -38,7 +38,7 @@ export const RUN_DETAIL_AGENTS: AgentTreeNode = {
       elapsed: "2m 30s",
       children: [
         { id: "tests", name: "test-runner", status: "done", elapsed: "52s", cost: 0.06 },
-        { id: "migrator", name: "migrator", status: "waiting", elapsed: "18s", cost: 0.02, note: "Needs your OK · staging migration" },
+        { id: "migrator", name: "migrator", status: "waiting", elapsed: "18s", cost: 0.02 },
       ],
       cost: 0.21,
     },
@@ -110,6 +110,7 @@ export const RUN_DETAIL_STEPS: RunDetailStep[] = [
     tool: "run_tests",
     label: "Run invoice tests again",
     status: "done",
+    retryOf: "s4",
     target: "invoice.test.ts · 24 passed",
     duration: "7.9s",
     tokens: "1.7k",
@@ -132,4 +133,14 @@ export const RUN_DETAIL_STEPS: RunDetailStep[] = [
   },
   { id: "s7", agentId: "editor", tool: "git", label: "Commit and push the branch", status: "pending" },
   { id: "s8", agentId: "reviewer", tool: "open_pr", label: "Open the pull request", status: "pending" },
+];
+
+/** The Ask panel's conversation so far. */
+export const RUN_DETAIL_MESSAGES: ChatMessage[] = [
+  { id: "m1", role: "user", content: "Why does the migration need approval?" },
+  {
+    id: "m2",
+    role: "assistant",
+    content: "It drops three columns on staging. The new totals no longer read them, but the drop can't be undone without a restore.",
+  },
 ];

@@ -8,7 +8,7 @@ export interface PickerModel {
   description?: string;
   /** e.g. "200K" */
   contextWindow?: string;
-  /** e.g. "$$" */
+  /** A word: "Low", "Standard" or "High". "$", "$$" and "$$$" also work and show as those words. */
   costTier?: string;
   /** Short word on the trigger, e.g. "balanced". */
   tagline?: string;
@@ -30,6 +30,12 @@ export interface ModelPickerProps extends Omit<ComponentPropsWithoutRef<"div">, 
   label?: string;
   hideLabel?: boolean;
   size?: "sm" | "md";
+  /**
+   * Trigger look. "outline" (default) is the bordered field with the name, cost and
+   * tagline. "ghost" is a borderless kit Button (ghost, neutral) with the model name and a ChevronDown,
+   * for a toolbar inside a host surface such as ChatComposer.
+   */
+  appearance?: "outline" | "ghost";
   loading?: boolean;
   /** Load error; the last choice stays selected. */
   error?: string;

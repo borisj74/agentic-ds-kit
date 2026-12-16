@@ -2,76 +2,77 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "agentic-ds-kit";
-import { ButtonGroup } from "agentic-ds-kit";
 import { Field } from "agentic-ds-kit";
 import { Input } from "agentic-ds-kit";
 import { Modal } from "agentic-ds-kit";
-import type { ModalSize } from "agentic-ds-kit";
-import { Switch } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
 
-const SIZES: ModalSize[] = ["sm", "md", "lg"];
 const STACK = { display: "grid", gap: "var(--space-4)" } as const;
+/* Not positioned: the contained Modal anchors to the whole preview, so its scrim fills it edge to edge. */
 const FRAME: CSSProperties = {
-  position: "relative",
   minHeight: "24rem",
   width: "100%",
-  overflow: "hidden",
-  borderRadius: "var(--radius-surface-md)",
 };
 
 type VariantKey = "footer" | "noclose" | "large" | "scrollable";
 
-function masterCode(size: ModalSize, showDescription: boolean, showClose: boolean) {
-  const lines = [
-    "<Modal",
-    "  open={open}",
-    '  title="Edit profile"',
-  ];
-  if (showDescription) {
-    lines.push('  description="Make changes to your profile here."');
+const MASTER_CODE = `<Modal
+  open={open}
+  eyebrow="Billing · Invoices"
+  title="Edit invoice INV-2042"
+  description="Change the due date or the amount."
+  size="md"
+  onClose={close}
+  footerStart={<Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle" onClick={ask}>Ask about this</Button>}
+  footer={
+    <>
+      <Button appearance="outline" mode="neutral" size="sm" onClick={close}>Cancel</Button>
+      <Button appearance="solid" mode="primary" size="sm" onClick={save}>Save changes</Button>
+    </>
   }
-  lines.push(`  size="${size}"`);
-  if (!showClose) lines.push("  showClose={false}");
-  lines.push(
-    "  onClose={close}",
-    "  footer={",
-    '    <ButtonGroup ariaLabel="Modal actions">',
-    '      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>',
-    '      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>',
-    "    </ButtonGroup>",
-    "  }",
-    ">",
-    '  <Field label="Name" htmlFor="name">',
-    '    <Input id="name" />',
-    "  </Field>",
-    '  <Field label="Email" htmlFor="email">',
-    '    <Input id="email" type="email" />',
-    "  </Field>",
-    "</Modal>",
-  );
-  return lines.join("\n");
-}
+>
+  <Field label="Due date" htmlFor="due">
+    <Input id="due" />
+  </Field>
+  <Field label="Amount" htmlFor="amount">
+    <Input id="amount" />
+  </Field>
+</Modal>`;
 
-function Actions({
-  onClose,
-  ariaLabel = "Modal actions",
-}: {
-  onClose: () => void;
-  ariaLabel?: string;
-}) {
+function Actions({ onClose }: { onClose: () => void }) {
   return (
-    <ButtonGroup ariaLabel={ariaLabel}>
-      <Button appearance="outline" mode="neutral" onClick={onClose}>
+    <>
+      <Button appearance="outline" mode="neutral" size="sm" onClick={onClose}>
         Cancel
       </Button>
-      <Button appearance="solid" mode="primary" onClick={onClose}>
-        Save
+      <Button appearance="solid" mode="primary" size="sm" onClick={onClose}>
+        Save changes
       </Button>
-    </ButtonGroup>
+    </>
+  );
+}
+
+function Ask() {
+  return (
+    <Button appearance="outline" mode="neutral" size="sm" iconStart="MessageCircle">
+      Ask about this
+    </Button>
+  );
+}
+
+function InvoiceFields({ dateId, amountId }: { dateId: string; amountId: string }) {
+  return (
+    <div style={STACK}>
+      <Field label="Due date" htmlFor={dateId}>
+        <Input id={dateId} defaultValue="Dec 4, 2026" />
+      </Field>
+      <Field label="Amount" htmlFor={amountId}>
+        <Input id={amountId} defaultValue="$4,200.00" />
+      </Field>
+    </div>
   );
 }
 
@@ -102,9 +103,6 @@ function ScrollCopy() {
 
 export function ModalDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
-  const [size, setSize] = useState<ModalSize>("md");
-  const [showDescription, setShowDescription] = useState(true);
-  const [showClose, setShowClose] = useState(true);
   const [open, setOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState<VariantKey | null>(null);
 
@@ -126,8 +124,9 @@ export function ModalDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Open the modal in the preview frame, then switch size, description, and close. Scrim click
-            and Escape dismiss.
+            Open the medium modal in the preview frame. The header has the eyebrow, description and
+            Close; the footer has Ask on the left. Focus starts on the first field.
+            Scrim click and Escape dismiss.
           </p>
           <DocTabList
             value={tab}
@@ -145,47 +144,25 @@ export function ModalDoc() {
               <div className={styles.canvas}>
                 <div style={FRAME}>
                   <div className={styles.previewRow} style={{ minHeight: "24rem" }}>
-                    <Button appearance="solid" mode="primary" size="md" onClick={() => setOpen(true)}>
+                    <Button appearance="outline" mode="neutral" size="md" onClick={() => setOpen(true)}>
                       Open modal
                     </Button>
                   </div>
                   <Modal
                     contained
                     open={open}
-                    title="Edit profile"
-                    description={showDescription ? "Make changes to your profile here." : undefined}
-                    size={size}
-                    showClose={showClose}
+                    eyebrow="Billing · Invoices"
+                    title="Edit invoice INV-2042"
+                    description="Change the due date or the amount."
+                    size="md"
                     onClose={close}
+                    footerStart={<Ask />}
                     footer={<Actions onClose={close} />}
                   >
-                    <ProfileFields nameId="modal-name" emailId="modal-email" />
+                    <InvoiceFields dateId="modal-due" amountId="modal-amount" />
                   </Modal>
                 </div>
               </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>Size</span>
-                  <div className={styles.sizeGroup} role="group" aria-label="Size">
-                    {SIZES.map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        className={`${styles.sizeTab} ${size === step ? styles.sizeTabActive : ""}`}
-                        aria-pressed={size === step}
-                        onClick={() => setSize(step)}
-                      >
-                        {step}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch size="sm" label="Description" checked={showDescription} onChange={setShowDescription} />
-                  <Switch size="sm" label="Close" checked={showClose} onChange={setShowClose} />
-                </div>
-              </aside>
             </div>
             <DocNotes>
               <div>
@@ -196,7 +173,7 @@ export function ModalDoc() {
                   without an overlay. Product screens omit contained so Modal portals to the page.
                 </p>
               </div>
-              <CodeBlock code={masterCode(size, showDescription, showClose)} />
+              <CodeBlock code={MASTER_CODE} />
             </DocNotes>
           </div>
         ) : (
@@ -204,7 +181,7 @@ export function ModalDoc() {
             <Variant
               title="With footer"
               usage="Title, description, and footer actions. Scrim click and Escape still close."
-              code={`<Modal\n  open={open}\n  title="Edit profile"\n  description="Make changes to your profile here."\n  onClose={close}\n  footer={\n    <ButtonGroup ariaLabel="Modal actions">\n      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>\n    </ButtonGroup>\n  }\n>\n  ...\n</Modal>`}
+              code={`<Modal\n  open={open}\n  title="Edit profile"\n  description="Make changes to your profile here."\n  onClose={close}\n  footer={\n    <>\n      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>\n    </>\n  }\n>\n  ...\n</Modal>`}
               onOpen={() => setVariantOpen("footer")}
             >
               <Modal
@@ -221,7 +198,7 @@ export function ModalDoc() {
             <Variant
               title="No close"
               usage="showClose is false. Footer still has Cancel. Scrim click and Escape still close."
-              code={`<Modal\n  open={open}\n  title="Edit profile"\n  showClose={false}\n  onClose={close}\n  footer={\n    <ButtonGroup ariaLabel="Modal actions">\n      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>\n    </ButtonGroup>\n  }\n>\n  ...\n</Modal>`}
+              code={`<Modal\n  open={open}\n  title="Edit profile"\n  showClose={false}\n  onClose={close}\n  footer={\n    <>\n      <Button appearance="outline" mode="neutral" onClick={close}>Cancel</Button>\n      <Button appearance="solid" mode="primary" onClick={save}>Save</Button>\n    </>\n  }\n>\n  ...\n</Modal>`}
               onOpen={() => setVariantOpen("noclose")}
             >
               <Modal
@@ -237,7 +214,7 @@ export function ModalDoc() {
 
             <Variant
               title="Large"
-              usage="size lg. Use when the body needs more room than md."
+              usage="size lg, to review a list before you act. Below 480px it fills the screen."
               code={`<Modal open={open} title="Edit profile" size="lg" onClose={close}>\n  ...\n</Modal>`}
               onOpen={() => setVariantOpen("large")}
             >
@@ -255,7 +232,7 @@ export function ModalDoc() {
 
             <Variant
               title="Scrollable"
-              usage="Long body. Title and footer stay put. Body scrolls inside the panel."
+              usage="Long body. Title and footer stay put, the body scrolls, and a divider shows above the footer while it does."
               code={`<Modal open={open} title="Edit profile" onClose={close} footer={footer}>\n  {longBody}\n</Modal>`}
               onOpen={() => setVariantOpen("scrollable")}
             >
@@ -294,7 +271,7 @@ function Variant({
       <h2 className={styles.exampleTitle}>{title}</h2>
       <div className={styles.exampleCanvas}>
         <div className={styles.previewRow}>
-          <Button appearance="solid" mode="primary" size="md" onClick={onOpen}>
+          <Button appearance="outline" mode="neutral" size="md" onClick={onOpen}>
             Open modal
           </Button>
         </div>

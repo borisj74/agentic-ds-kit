@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AgentFleet, Switch } from "agentic-ds-kit";
+import { AgentFleet } from "agentic-ds-kit";
 import type { AgentFleetAgent } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
+import { useDemoPlay } from "./useDemoPlay";
 
 const AGENTS: AgentFleetAgent[] = [
   {
@@ -16,7 +17,7 @@ const AGENTS: AgentFleetAgent[] = [
     status: "running",
     cost: "$1.28",
     elapsed: "6m 40s",
-    meta: "Orchestrator · Opus 5.5",
+    meta: "Orchestrator · Opus 5.5 · example data",
     subAgents: [
       { id: "scan", name: "scan-codebase", status: "done", elapsed: "58s", cost: "$0.14" },
       { id: "edit", name: "edit-invoice", status: "done", elapsed: "2m 02s", cost: "$0.61" },
@@ -61,15 +62,31 @@ const IDLE: AgentFleetAgent[] = AGENTS.map((agent) => ({
   subAgents: agent.subAgents.map((sub) => ({ ...sub, status: "queued" as const })),
 }));
 
+// Master preview first plays Billing refactor live, opened: its sub-agents finish one by one
+// (checks draw in) and write-tests fails (its cross draws in). Reset hands over to the waiting demo.
+type SubStatus = AgentFleetAgent["subAgents"][number]["status"];
+function billingAt(status: AgentFleetAgent["status"], subs: SubStatus[]): AgentFleetAgent[] {
+  return AGENTS.map((agent) =>
+    agent.id === "billing" ? { ...agent, status, subAgents: agent.subAgents.map((sub, i) => ({ ...sub, status: subs[i] })) } : agent,
+  );
+}
+const PLAY_FRAMES: AgentFleetAgent[][] = [
+  billingAt("running", ["running", "queued", "queued", "queued"]),
+  billingAt("running", ["done", "running", "queued", "queued"]),
+  billingAt("running", ["done", "done", "running", "queued"]),
+  billingAt("running", ["done", "done", "failed", "running"]),
+  billingAt("failed", ["done", "done", "failed", "done"]),
+];
+
 const noop = () => {};
 
 const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactNode }[] = [
   {
     title: "Overview — three agents",
     about:
-      "Each card sums up its sub-agents: count, one bar segment per sub-agent, a text legend, cost and time. The fleet line totals them.",
-    code: `<AgentFleet agents={agents} onExpandedChange={setOpenId} />`,
-    render: <AgentFleet className={agentDoc.full} agents={AGENTS} onExpandedChange={noop} />,
+      "Each card sums up its sub-agents: count, one bar segment per sub-agent, a text legend, cost and time. The fleet chip totals them by default; totals=\"\" hides it, as here.",
+    code: `<AgentFleet agents={agents} totals="" onExpandedChange={setOpenId} />`,
+    render: <AgentFleet className={styles.frameFull} agents={AGENTS} totals="" onExpandedChange={noop} />,
   },
   {
     title: "Focused — one agent opens, others compact",
@@ -77,32 +94,40 @@ const VARIANT_DOCS: { title: string; about: string; code: string; render: ReactN
       "expandedId opens one card into its sub-agent tree with cost, time, done and waiting. The others shrink to a compact column. Focus moves into the card and back on close.",
     code: `<AgentFleet agents={agents} expandedId="billing" onExpandedChange={setOpenId} onReview={review} />`,
     render: (
-      <AgentFleet className={agentDoc.full} agents={AGENTS} expandedId="billing" onExpandedChange={noop} onReview={noop} />
+      <AgentFleet className={styles.frameFull} agents={AGENTS} totals="" expandedId="billing" onExpandedChange={noop} onReview={noop} />
     ),
   },
   {
     title: "Waiting for you, one failed",
-    about: "A sub-agent that waits shows a Review callout on its card; the agent reads Needs you.",
-    code: `<AgentFleet agents={agents} onExpandedChange={setOpenId} onReview={review} />`,
-    render: <AgentFleet className={agentDoc.full} agents={WAITING} onExpandedChange={noop} onReview={noop} />,
+    about: "A sub-agent that waits shows a Review callout on its card; the agent reads Needs you. totals sets the fleet chip's line.",
+    code: `<AgentFleet agents={agents} totals="Fleet · 3 agents · 12 sub-agents · 1 needs you · 1 failed · $2.17 · 19m 57s" onExpandedChange={setOpenId} onReview={review} />`,
+    render: (
+      <AgentFleet
+        className={styles.frameFull}
+        agents={WAITING}
+        totals="Fleet · 3 agents · 12 sub-agents · 1 needs you · 1 failed · $2.17 · 19m 57s"
+        onExpandedChange={noop}
+        onReview={noop}
+      />
+    ),
   },
   {
     title: "All idle",
     about: "Idle agents keep empty bars and no time.",
     code: `<AgentFleet agents={idleAgents} />`,
-    render: <AgentFleet className={agentDoc.full} agents={IDLE} />,
+    render: <AgentFleet className={styles.frameFull} agents={IDLE} totals="Fleet · 3 agents · 12 sub-agents · all idle · $0.00 today" />,
   },
   {
     title: "Loading",
     about: "loading shows skeleton cards.",
     code: `<AgentFleet agents={[]} loading />`,
-    render: <AgentFleet className={agentDoc.full} agents={[]} loading />,
+    render: <AgentFleet className={styles.frameFull} agents={[]} loading />,
   },
   {
     title: "Empty",
     about: "No agents: the kit Empty with Start an agent.",
     code: `<AgentFleet agents={[]} onStart={start} />`,
-    render: <AgentFleet className={agentDoc.full} agents={[]} onStart={noop} />,
+    render: <AgentFleet className={styles.frameSm} agents={[]} onStart={noop} />,
   },
 ];
 
@@ -110,6 +135,7 @@ export function AgentFleetDoc() {
   const [tab, setTab] = useState<"preview" | "variants">("preview");
   const [openId, setOpenId] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(true);
+  const play = useDemoPlay(PLAY_FRAMES, 1300);
 
   const agents = waiting ? WAITING : AGENTS;
   const code = `<AgentFleet
@@ -123,7 +149,7 @@ export function AgentFleetDoc() {
     <div>
       <header className={styles.hero}>
         <h2 className={styles.heroTitle}>AgentFleet</h2>
-        <p className={styles.lede}>Several agents side by side. Not Scoreboard. Not DataTable.</p>
+        <p className={styles.lede}>Deprecated: use AgentOverview, whose rows carry status, now, cost and subAgents. Several agents side by side. Not Scoreboard. Not DataTable.</p>
       </header>
 
       <section className={styles.master} aria-labelledby="agentfleet-master">
@@ -131,7 +157,7 @@ export function AgentFleetDoc() {
           <h2 id="agentfleet-master" className={styles.masterTitle}>
             Master
           </h2>
-          <p className={styles.masterSummary}>Open a card to see its sub-agent tree. Collapse it to go back.</p>
+          <p className={styles.masterSummary}>Billing refactor waits for you. Open a card to see its sub-agent tree, Review to clear the wait.</p>
           <DocTabList value={tab} onChange={(id) => setTab(id as "preview" | "variants")} />
         </div>
 
@@ -139,20 +165,31 @@ export function AgentFleetDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <AgentFleet
-                  className={agentDoc.full}
-                  agents={agents}
-                  expandedId={openId}
-                  onExpandedChange={setOpenId}
-                  onReview={() => setWaiting(false)}
-                />
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <span className={styles.panelLabel}>State</span>
-                  <Switch size="sm" label="Waiting for you" checked={waiting} onChange={setWaiting} />
+                <div className={styles.canvasStack}>
+                  <AgentFleet
+                    key={play.run}
+                    className={styles.frameFull}
+                    agents={play.playing ? play.frame : agents}
+                    expandedId={play.playing ? "billing" : openId}
+                    onExpandedChange={(id) => {
+                      play.stop();
+                      setOpenId(id);
+                    }}
+                    onReview={() => {
+                      play.stop();
+                      setWaiting(false);
+                    }}
+                  />
+                  <DemoActions
+                    onReset={() => {
+                      play.stop();
+                      setWaiting(true);
+                      setOpenId(null);
+                    }}
+                    actions={[{ label: "Replay", icon: "Play", onClick: play.replay }]}
+                  />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>

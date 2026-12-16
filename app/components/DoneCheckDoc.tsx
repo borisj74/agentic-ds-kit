@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, DoneCheck } from "agentic-ds-kit";
+import { DoneCheck } from "agentic-ds-kit";
 import type { DoneCriterion } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
-import agentDoc from "./AgentDoc.module.css";
 import { DocTabList } from "./DocTabList";
 import { DocNotes } from "./DocNotes";
+import { DemoActions } from "./DemoActions";
 
 const TITLE = "Update the EU price list for spring";
 
@@ -119,34 +119,26 @@ export function DoneCheckDoc() {
           <div role="tabpanel" aria-label="Preview">
             <div className={styles.layout}>
               <div className={styles.canvas}>
-                <div className={agentDoc.trail}>
-                  <DoneCheck
-                    title={TITLE}
-                    checkedAt={outcome ?? "Checked 14:02"}
-                    criteria={criteria}
-                    onOverride={override}
-                    onRecheck={recheck}
-                    onAccept={() => setOutcome("Accepted just now")}
-                    onSendBack={() => setOutcome("Sent back to the agent just now")}
-                  />
-                </div>
-              </div>
-              <aside className={styles.panel} aria-label="Controls">
-                <div className={styles.panelGroup}>
-                  <Button
-                    size="sm"
-                    appearance="outline"
-                    mode="neutral"
-                    iconStart="RotateCcw"
-                    onClick={() => {
+                <div className={styles.canvasStack}>
+                  <div className={styles.frameMd}>
+                    <DoneCheck
+                      title={TITLE}
+                      checkedAt={outcome ?? "Checked 14:02"}
+                      criteria={criteria}
+                      onOverride={override}
+                      onRecheck={recheck}
+                      onAccept={() => setOutcome("Accepted just now")}
+                      onSendBack={() => setOutcome("Sent back to the agent just now")}
+                    />
+                  </div>
+                  <DemoActions
+                    onReset={() => {
                       setCriteria(MIXED);
                       setOutcome(null);
                     }}
-                  >
-                    Reset
-                  </Button>
+                  />
                 </div>
-              </aside>
+              </div>
             </div>
             <DocNotes>
               <div>
@@ -175,7 +167,7 @@ export function DoneCheckDoc() {
               <section key={doc.title} className={styles.example}>
                 <h2 className={styles.exampleTitle}>{doc.title}</h2>
                 <div className={styles.exampleCanvas}>
-                  <div className={agentDoc.trail}>{doc.render}</div>
+                  <div className={styles.frameMd}>{doc.render}</div>
                 </div>
                 <div>
                   <h3 className={styles.usageTitle}>Usage</h3>

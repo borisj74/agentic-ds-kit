@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
-import { Badge } from "../Badge";
+import { Count } from "../Count";
 import { Tag } from "../Tag";
 import { cx } from "../shared/cx";
 import { mergeRefs } from "../shared/mergeRefs";
@@ -12,7 +12,10 @@ import { useOverlayDismiss } from "../shared/useOverlayDismiss";
 import controlStyles from "../shared/controls.module.css";
 import type { MultiSelectProps } from "./MultiSelect.types";
 import styles from "./MultiSelect.module.css";
+import glideStyles from "../shared/glide.module.css";
+import { useGlide } from "../shared/glide";
 import { nisthaAttr } from "../shared/inspect";
+import { useKitLabels } from "../shared/labels";
 
 export type { MultiSelectOption, MultiSelectProps, MultiSelectSize } from "./MultiSelect.types";
 
@@ -34,6 +37,7 @@ export function MultiSelect({
   className,
   ref,
 }: MultiSelectProps) {
+  const labels = useKitLabels();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,6 +48,14 @@ export function MultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const listRef = useRef<HTMLUListElement>(null);
+  const glideRef = useRef<HTMLLIElement>(null);
+  // The active option's fill glides between options (hover and arrow keys both set the active one).
+  useGlide({
+    containerRef: listRef,
+    layerRef: glideRef,
+    target: () => listRef.current?.querySelector<HTMLElement>('[role="option"][data-active]') ?? null,
+  });
   const shown = filterOptions(options, query);
   const selected = options.filter((option) => values.includes(option.value));
   const overflow = maxVisible !== undefined && selected.length > maxVisible ? selected.length - maxVisible : 0;
@@ -107,20 +119,21 @@ export function MultiSelect({
     }
   }
 
-  const sizeClass = size === "sm" ? controlStyles.controlSm : controlStyles.controlMd;
+  const sizeClass = size === "sm" ? controlStyles.controlSm : size === "lg" ? controlStyles.controlLg : controlStyles.controlMd;
+  const shellSize = size === "sm" ? styles.shellSm : size === "lg" ? styles.shellLg : styles.shellMd;
 
   return (
     <div {...nisthaAttr("multiselect")} ref={rootRef} className={cx(styles.root, className)}>
       {name ? <input type="hidden" name={name} value={values.join(",")} /> : null}
       <div
-        className={cx(controlStyles.control, sizeClass, error && controlStyles.controlError, styles.shell, size === "sm" ? styles.shellSm : styles.shellMd)}
+        className={cx(controlStyles.control, sizeClass, error && controlStyles.controlError, styles.shell, shellSize)}
         data-disabled={disabled || undefined}
         data-error={error || undefined}
       >
         {visible.map((option) => (
           <Tag
             key={option.value}
-            size={size === "sm" ? "sm" : "md"}
+            size={size === "lg" ? "md" : "sm"}
             removable
             onRemove={(event) => {
               event.preventDefault();
@@ -131,7 +144,7 @@ export function MultiSelect({
             {option.label}
           </Tag>
         ))}
-        {overflow > 0 ? <Badge size="sm">{`+${overflow}`}</Badge> : null}
+        {overflow > 0 ? <Count count={overflow} prefix="+" intent="neutral" subtle size="md" label={labels.moreSelected} /> : null}
         <input
           ref={setInputRef}
           id={id}
@@ -158,6 +171,21 @@ export function MultiSelect({
           }}
           onKeyDown={onKeyDown}
         />
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-label={open ? "Hide options" : "Show options"}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          disabled={disabled}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setOpen((was) => !was);
+            inputRef.current?.focus();
+          }}
+        >
+          <ChevronDown size={size === "lg" ? 18 : 16} strokeWidth={ICON_STROKE} aria-hidden />
+        </button>
       </div>
       {open ? (
         <div className={styles.popup}>
@@ -166,7 +194,8 @@ export function MultiSelect({
               {emptyLabel}
             </p>
           ) : null}
-          <ul id={listId} role="listbox" aria-multiselectable="true" aria-label={ariaLabel ?? "Options"} className={styles.list}>
+          <ul ref={listRef} id={listId} role="listbox" aria-multiselectable="true" aria-label={ariaLabel ?? "Options"} className={styles.list}>
+            <li ref={glideRef} className={cx(glideStyles.layer, styles.glide)} aria-hidden="true" />
             {shown.map((option, index) => {
               const isSelected = values.includes(option.value);
               return (
@@ -186,10 +215,10 @@ export function MultiSelect({
                     if (!option.disabled) toggle(option.value);
                   }}
                 >
-                  <span className={styles.check} aria-hidden>
-                    {isSelected ? <Check size={14} strokeWidth={ICON_STROKE} /> : null}
-                  </span>
                   {option.label}
+                  <span className={styles.check} aria-hidden>
+                    {isSelected ? <Check size={16} strokeWidth={ICON_STROKE} /> : null}
+                  </span>
                 </li>
               );
             })}

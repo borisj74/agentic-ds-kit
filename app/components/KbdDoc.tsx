@@ -53,6 +53,16 @@ export function KbdDoc() {
         </div>
         <CodeBlock code={'<p>Open the command menu with <Kbd>⌘</Kbd> <Kbd>K</Kbd>.</p>'} />
       </section>
+
+      <section className={styles.example}>
+        <h2 className={styles.exampleTitle}>Small, for inline hints</h2>
+        <div className={styles.exampleCanvas}>
+          <p className={styles.usageBody}>
+            <Kbd size="sm">Enter</Kbd> save <Kbd size="sm">Esc</Kbd> discard
+          </p>
+        </div>
+        <CodeBlock code={'<Kbd size="sm">Enter</Kbd> save <Kbd size="sm">Esc</Kbd> discard'} />
+      </section>
     </div>
   );
 }

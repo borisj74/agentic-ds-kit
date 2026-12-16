@@ -8,16 +8,20 @@
   "add": "npx agentic-ds-kit add settings-form",
   "import": "import { SettingsFormPattern } from \"@/components/patterns/settings-form\";",
   "copyNote": "Not exported from agentic-ds-kit. add copies the source into your app (components/patterns/settings-form/) with this contract beside it. You own the copy: replace the demo data, rearrange or drop sections, and keep the `must` lines.",
-  "intent": "Settings page example: header, grouped fields, and save/cancel actions.",
+  "intent": "Settings form example: a PageHeader with a scope line over grouped fields (legend-top FieldSets in one column split by Dividers, no Card) beside a sticky On your next invoice preview that reprints what the form changes, a sticky SaveBar that names unsaved changes, an error summary Alert, and an AlertDialog before changes are lost. The demo is company billing details. header={false} drops the PageHeader so the form can be the body of a page with its own header; headerActions puts page actions such as Ask on the title row.",
   "contains": [
     "pageheader",
-    "section",
+    "card",
+    "badge",
+    "button",
+    "fieldset",
     "field",
     "input",
     "select",
-    "checkbox",
-    "button",
-    "toast"
+    "divider",
+    "alert",
+    "savebar",
+    "alertdialog"
   ],
   "must": [
     "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (tables, dialogs, rows, rules, charts)",
@@ -25,10 +29,20 @@
     "At most one appearance=\"solid\" mode=\"primary\" Button per view",
     "Do not restyle kit components; change them through their props, slots, and tokens",
     "Wrap every labeled input in Field (label, hint, and error wiring)",
+    "Group related fields in a FieldSet with its legend on top, with a Divider between groups",
+    "Save lives in a kit SaveBar after the form, sticky to the bottom of the scroller, with scroll-padding so a focused field is never under it",
+    "Save is the only solid primary on the page; the error summary Alert gives its action appearance \"outline\"",
+    "Mark each changed field with Field changed and put the old value in its hint (\"Was USD.\"); the SaveBar lists the same fields",
+    "On Save with errors, show a danger Alert summary with one Button per field that moves focus to it, and focus the Alert; field errors keep their hint",
+    "Discard, and leaving with unsaved changes, ask first in a kit AlertDialog that names the changes; Keep editing is the cancel. Closing the tab can only use the browser's own beforeunload prompt",
     "Render inside a main landmark (wrap the pattern, or your page content, in <main>); header and nav chrome, if any, use AppHeader / SideNav (or other header / nav landmarks) and nav stays reachable on small screens"
   ],
   "defaults": [
-    "Fields are grouped in Sections with save / cancel at the end; arrange them however suits your settings"
+    "Company, Billing address, and Currency and invoices groups in one column with no Card, split by Dividers; swap in your own groups",
+    "On your next invoice sits beside the form in a layout-split--primary, sticky while the form scrolls, and folds under it behind a Divider when the content column narrows: a Card with the invoice number, a Next Badge and the issuer block, changed values marked and named in a note under it, and after a failed Save what stops it printing (Legal name goes here, the bad VAT number underlined)",
+    "The PageHeader subtitle is a scope line with an icon (where it prints, from when, who can edit) when wide; a phone keeps the title only",
+    "Controls are md 36 wide and lg 40 below --grid-breakpoint-sm, where paired fields stack, VAT number moves under Legal name, changed fields drop the Was hint and the SaveBar drops last saved",
+    "The demo opens with two unsaved edits so the SaveBar has something to say; open with the saved values in your app"
   ],
   "snippet": "<SettingsFormPattern />"
 }

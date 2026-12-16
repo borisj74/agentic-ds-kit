@@ -1,0 +1,50 @@
+/* The screen is a whole page: the app SideNav on the canvas and the page on the inset panel when
+   wide; the page alone below --grid-breakpoint-md, with the nav in a kit Drawer. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The decision card, then the lanes, then the handoffs table. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-lg);
+  min-width: 0;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+
+/* An agent with no person: a bare 16 icon, no tile, in the xs Avatar's box so names line up. */
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--icon-muted);
+}
+
+.at {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,237 @@
+/* The screen is a whole page: the app nav on the canvas and the page on the inset panel when wide.
+   The page is the header over a layout-workspace of three framed panels: the chat list, the
+   thread, and the case file: the chat list --layout-auto-min wide, the case file --layout-rail. Below --grid-breakpoint-lg the
+   chat list opens in a Drawer; below --grid-breakpoint-md the nav and the context do too, and the
+   thread is alone. Each panel scrolls on its own; the page never does. */
+.shell {
+  min-width: 0;
+}
+
+.appNarrow:global(.layout-app) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Three framed panels with WorkflowBuilder's gutters: --grid-gutter-md between them and the
+   page inset around them. */
+.workspace:global(.layout-workspace) {
+  gap: var(--grid-gutter-md);
+  min-height: 0;
+  padding: 0 var(--layout-margin-md) var(--layout-margin-md);
+  background: var(--surface-card);
+}
+
+/* The panel frame, for the chat list, the thread and the context alike: WorkflowBuilder's border,
+   radius and header bar. Two classes so layout-workspace's first-child rule never wins. */
+.frame,
+.workspace > .frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  background-color: var(--surface-card);
+  overflow: hidden;
+}
+
+.frameBar {
+  display: flex;
+  min-height: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+}
+
+.frameTitle {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.frameName {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-sm);
+}
+
+.panelBody {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* The chat list: search and filter stay put, the rows scroll under them. */
+.listBody {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* In the rail the tools get the panel inset; in the Drawer its body already has one. */
+.listTools {
+  display: grid;
+  gap: var(--space-gap-sm);
+  min-width: 0;
+  padding-block-end: var(--space-4);
+}
+
+.frame .listTools {
+  padding: var(--space-4);
+}
+
+/* The screen's own scroll box around the kit ListView: the rows scroll, the tools stay. */
+.listScroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The thread: Chat embedded fills the frame and scrolls its own thread, the composer at the foot. */
+.threadFrame,
+.workspace > .threadFrame {
+  grid-template-rows: minmax(0, 1fr);
+  padding: var(--space-4);
+}
+
+/* With the dock: the thread keeps a short minimum (three --space-16 rows: the composer and a few
+   lines) and the dock takes the rest up to its content, so the card's Approve shows without
+   scrolling and the composer never leaves the frame. A dock taller than that scrolls on its own. */
+.threadFrame.withDock,
+.workspace > .threadFrame.withDock {
+  grid-template-rows: minmax(0, max-content) minmax(calc(var(--space-16) * 3), 1fr);
+  gap: var(--space-gap-md);
+}
+
+.threadFrame.withDock .threadBody {
+  min-block-size: calc(var(--space-16) * 3);
+}
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-md);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dock > * {
+  flex: 0 0 auto;
+}
+
+/* The screen's own box around the kit Chat: it takes the thread's row and its minimum, and Chat
+   embedded fills it and scrolls its own thread. */
+.threadBody {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The chat list at --layout-auto-min (16rem), the thread flexible, the case file at --layout-rail
+   (22rem) so its invoice rows and payment strip have room. --layout-sidebar would cut the context Tabs. */
+.workspace:global(.layout-workspace--start-rail) {
+  grid-template-columns: var(--layout-auto-min) minmax(0, 1fr) var(--layout-rail);
+}
+
+/* The case file: the lead figure, the story box, the oldest invoices and the facts, one column. */
+.caseFile {
+  display: grid;
+  gap: var(--space-gap-md);
+  min-width: 0;
+}
+
+.caseSection {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.caseHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.caseTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-body-xs);
+}
+
+/* The payment strip: 12 equal cells, a month each, with Jan and Dec under the ends. The status is
+   the cell's fill and its screen-reader name; the story box's title says it in words too. */
+.strip {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.stripCells {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripCell {
+  flex: 1 1 0;
+  min-width: 0;
+  block-size: var(--space-5);
+  border: var(--border-width-thin) dashed var(--border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.paid {
+  border-style: solid;
+  border-color: var(--status-success-border);
+  background-color: var(--status-success-border);
+}
+
+.late {
+  border-style: solid;
+  border-color: var(--status-warning-border);
+  background-color: var(--status-warning-border);
+}
+
+.stripEnds {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

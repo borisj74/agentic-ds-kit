@@ -1,16 +1,19 @@
 .panel {
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   width: 100%;
   min-block-size: 32rem;
   block-size: 100%;
   max-block-size: 100%;
   overflow: hidden;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-surface-lg);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
   background: var(--surface-card);
   color: var(--text-primary);
+  /* Answer text steps down from 16 to 14 in a narrow panel (see the @container rule below). */
+  container: chat / inline-size;
 }
 
 .radiusNone {
@@ -19,12 +22,47 @@
   border-inline-end-width: 0;
 }
 
+/* embedded: the host draws the title, the edge and the padding. No header, so the thread is the first row. */
+.embedded {
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  min-block-size: calc(var(--space-16) * 5);
+  border: 0;
+  border-radius: var(--radius-0);
+  box-shadow: none;
+  background: transparent;
+  /* The composer meets the panel's edge, so clip with a margin wider than a focus ring (Input draws
+     --border-focus-width at a --space-inset-2xs offset, 3px): the composer's ring shows in the host's
+     padding instead of being cut off. One length, since browsers reject calc() here. */
+  overflow: clip;
+  overflow-clip-margin: var(--space-1);
+}
+
+.embedded .thread,
+.embedded .context {
+  padding-inline: 0;
+}
+
+.embedded .composer {
+  padding-inline: 0;
+  padding-block-end: 0;
+}
+
+/* Suggestion Buttons start at the thread's text edge: pull them out by the sm Button's inline padding. */
+.embedded .suggestions {
+  padding-inline: 0;
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+/* Grey chrome: the card surface with a divider under it. 12 + the 32 icon buttons + 12 = 56 tall. */
 .header {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-block-size: calc(var(--space-12) + var(--space-2));
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4);
-  background: var(--fill-brand-subtle);
+  border-bottom: var(--border-width-thin) solid var(--border-faint);
+  background: var(--surface-card);
 }
 
 .identity {
@@ -39,6 +77,7 @@
   font-family: var(--font-sans);
   font-size: var(--type-size-label);
   font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
   color: var(--text-primary);
 }
 
@@ -54,7 +93,7 @@
 .statusDot {
   width: var(--space-1);
   height: var(--space-1);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--status-success);
 }
 
@@ -66,11 +105,13 @@
 }
 
 .thread {
+  /* Framed kit pieces in an answer (Card, charts, plans) drop their resting shadow, as in a Card. */
+  --kit-frame-shadow: none;
   display: grid;
   align-content: start;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-block-size: 0;
-  padding: var(--space-4);
+  padding: var(--space-6);
   overflow-y: auto;
 }
 
@@ -95,19 +136,48 @@
   justify-content: flex-start;
 }
 
-.mark {
-  flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
-  border-radius: var(--radius-full);
-  background: var(--fill-brand);
-}
-
 .body {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
   max-width: 85%;
+}
+
+/* Assistant answers take the full width so tables, figures and charts have room. The answer reads
+   like a short report: lead sentence, figures, the chart, the table, sources and follow-ups. */
+.bodyAssistant {
+  flex: 1;
+  gap: var(--space-4);
+  max-width: none;
+}
+
+/* The lead sentence at body size on a wide panel; 14 in a narrow one (below). */
+.bodyAssistant > .copy {
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+}
+
+/* @container can't read a custom property. 30rem sits between the md drawer (--layout-drawer-md,
+   24rem) and the lg drawer (--layout-drawer-lg, 36rem): an lg panel's content box is 36rem less
+   its borders, so the cut can't be 36rem itself. */
+@container chat (width < 30rem) {
+  .bodyAssistant > .copy {
+    font-size: var(--type-size-body-sm);
+  }
+}
+
+/* The answer's prose keeps a reading length; the parts under it use the full width. */
+.bodyAssistant > .copy {
+  max-width: var(--grid-width-sm);
+}
+
+/* The user's message sits in a soft bubble, no wider than the md drawer. */
+.bubble {
+  max-width: var(--layout-drawer-md);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-muted);
 }
 
 .copy {
@@ -118,8 +188,55 @@
   color: var(--text-primary);
 }
 
-.messageUser .copy {
-  text-align: right;
+.messageUser .body {
+  justify-items: end;
+}
+
+/* Typing caret on a streaming answer. */
+.caret {
+  display: inline-block;
+  inline-size: var(--space-2);
+  block-size: 1em;
+  margin-inline-start: var(--space-1);
+  vertical-align: text-bottom;
+  background: var(--text-primary);
+}
+
+/* The caret breathes (a soft opacity swell over the highlight timing) instead of blinking. Reduced: still. */
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: chatCaret var(--motion-highlight-duration) var(--motion-ease-in-out) infinite alternate;
+  }
+}
+
+@keyframes chatCaret {
+  from {
+    opacity: var(--opacity-full);
+  }
+  to {
+    opacity: var(--opacity-300);
+  }
+}
+
+/* Streamed words fade in out of a light blur on the enter timing as they arrive, 40ms apart within
+   one chunk of the stream. Reduced motion: words just appear. */
+.streamWord {
+  display: inline;
+  animation: chat-word-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--stream-word, 0) * var(--motion-duration-100) / 3);
+}
+
+@keyframes chat-word-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streamWord {
+    animation: none;
+  }
 }
 
 .timestamp {
@@ -136,7 +253,32 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-3);
+  padding: 0 var(--space-6) var(--space-3);
+}
+
+/* The context Tag opens the footer: the divider sits above it, so Tag and input read as one group. */
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6) 0;
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+.context + .composer {
+  padding-block-start: var(--space-2);
+  border-top: 0;
+}
+
+/* Read by screen readers only: the composer's context description and step status words. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .composer {
@@ -144,6 +286,532 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-4);
   border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* Guided empty state: greeting, context, suggested rows, then recents at the foot. */
+.guided {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-5);
+}
+
+.threadGuided {
+  display: flex;
+  flex-direction: column;
+}
+
+.greetingBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-ui-xl);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-primary);
+}
+
+.intro {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.contextGuided {
+  padding: 0;
+  border-top: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupLabel {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-overline-xs);
+  font-weight: var(--type-weight-overline);
+  letter-spacing: var(--type-tracking-overline);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Recents sit at the bottom of the empty panel. */
+.recent {
+  margin-block-start: auto;
+}
+
+/* Answer parts */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-16) * 2)), 1fr));
+  gap: var(--space-2);
+}
+
+.part,
+.table,
+.chart {
+  min-width: 0;
+}
+
+/* The chart part: Chat's own title and range row over a flush plot that shares the text edge. */
+.chartPart {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.chartTitle {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading);
+  color: var(--text-primary);
+}
+
+.chartRange {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  color: var(--text-muted);
+}
+
+.sourcesIcon {
+  flex: none;
+  color: var(--icon-muted);
+}
+
+.followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Steps: a live list while thinking, collapsed on the answer. */
+.stepCard {
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-muted);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  color: var(--text-secondary);
+}
+
+.stepActive {
+  color: var(--text-primary);
+  font-weight: var(--type-weight-label);
+}
+
+.stepPending {
+  color: var(--text-muted);
+}
+
+.stepIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  color: var(--icon-muted);
+}
+
+.stepDone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--fill-subtle);
+  color: var(--icon-secondary);
+}
+
+.stepSpinner {
+  display: inline-flex;
+  color: var(--icon-brand);
+}
+
+.stepLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTime {
+  flex: none;
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Pull the ghost Button to the text edge by its sm inline padding. */
+.stepSummary {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+
+.stepPanel {
+  padding-inline-start: var(--space-2);
+}
+
+/* Error part: icon and title carry the status, not colour alone. */
+.error {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-sm);
+  background: var(--surface-card);
+}
+
+.errorHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.errorIcon {
+  flex: none;
+  color: var(--icon-danger);
+}
+
+.errorTitle {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  color: var(--text-primary);
+}
+
+.errorText {
+  margin: 0;
+  padding-inline-start: var(--space-6);
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  color: var(--text-secondary);
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* loading: Skeleton rows hold the suggestions' place until the data is in. */
+.loadingRows {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* suggestionLayout="grid": md outline Buttons, two columns when each gets at least space-16 * 4,
+   one column below that. max() keeps it at two columns however wide the panel is. Labels start at
+   the icon and wrap to a second line instead of truncating. */
+.suggestionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--space-16) * 4), calc((100% - var(--space-2)) / 2))), 1fr));
+  gap: var(--space-2);
+}
+
+.suggestionGrid > button {
+  justify-content: flex-start;
+  height: auto;
+  min-height: var(--control-height-md);
+  white-space: normal;
+  text-align: start;
+}
+
+/* Grid suggestions take a plain caption label, like a field label, not the overline. */
+.groupLabelGrid {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+/* summary: the key figures under the intro, in mono. */
+.summary {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+}
+
+/* figures: the key figures as labelled values in a row, 16 under the intro, split by 1px rules.
+   Equal columns; label caption sans, value mono ui-lg (ui-md in a narrow panel), note mono caption. */
+.figures {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding-block-start: var(--space-2);
+}
+
+.figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-4);
+  border-inline-start: var(--border-width-thin) solid var(--line-default);
+}
+
+.figure:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.figure:last-child {
+  padding-inline-end: 0;
+}
+
+.figureLabel,
+.figureNote {
+  margin: 0;
+  font-size: var(--type-size-ui-xs);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-secondary);
+}
+
+.figureLabel {
+  font-family: var(--font-sans);
+}
+
+.figureValue,
+.figureNote {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureValue {
+  margin: 0;
+  font-size: var(--type-size-ui-lg);
+  font-weight: var(--type-weight-metric);
+  line-height: var(--type-line-ui-lg);
+  color: var(--text-primary);
+}
+
+/* 30rem: the narrow-panel cut used above (see the bodyAssistant rule). */
+@container chat (width < 30rem) {
+  .figure {
+    padding-inline: var(--space-3);
+  }
+
+  .figureValue {
+    font-size: var(--type-size-ui-md);
+    line-height: var(--type-line-ui-md);
+  }
+}
+
+/* composerLabel: a visible label over the input, as kit Field draws one. */
+.composerLabel {
+  grid-column: 1 / -1;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-label);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+/* A labelled composer leads the guided empty state: label, input and suggestions are one group
+   (8 inside, 16 to the suggestions), 32 under the greeting block. */
+.guided:has(> .composerGroup) {
+  gap: var(--space-8);
+}
+
+/* A notice between the greeting block and the composer: the three sit 24 apart. */
+.guided:has(> .notice) {
+  gap: var(--space-6);
+}
+
+.composerGroup {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Embedded with the composer on top: the host's own inset sets the edges, so the thread adds no
+   block padding above the greeting or under the suggestions. */
+.embedded .thread:has(.composerGroup) {
+  padding-block: 0;
+}
+
+/* …and it is as tall as its content, so a host can stack more under it. */
+.embedded:has(.composerGroup) {
+  min-block-size: 0;
+}
+
+.composer.composerTop {
+  padding: 0;
+  border-top: 0;
+}
+
+/* A plan part takes the message's full width, like the text and figures around it. */
+.plan {
+  /* The footer sticks to the thread's edge, not inside its padding. */
+  --plan-sticky-offset: calc(var(--space-6) * -1);
+}
+
+/* The chip above the composer while a waiting plan's footer is out of view. */
+.planJump {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+/* Live: a message that arrives after the first render opens (useArrivalGlide), then its content
+   fades, sharpens and lifts about 120ms later. Opacity, filter and transform only. Reduced motion: none. */
+.message[data-arrived] {
+  animation: chat-arrive var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100));
+}
+
+@keyframes chat-arrive {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-enter-blur));
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* Live only: the parts of an answer that arrives follow its text in order, one short step apart, so the
+   answer builds like a page. First load and reduced motion: still. */
+.message[data-arrived] .part {
+  animation: chat-arrive var(--motion-enter-duration) var(--motion-enter-easing) both;
+  animation-delay: calc(
+    var(--arrival-index, 0) * var(--motion-duration-200) + var(--motion-duration-100) * (var(--part-index, 0) + 2)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message[data-arrived],
+  .message[data-arrived] .part {
+    animation: none;
+  }
+}
+
+/* The active thinking step's ShimmerText keeps the step label's type. */
+.stepLabel .stepShimmer {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Upgraded composer: kit ChatComposer (its own sheet) at the panel's foot, with the plan chip over it. */
+.composer.composerRich {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* Icons in a meta (caption) line: one size, 12, matching the 12px text. */
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+/* readingColumn (opt-in): the panel stays full width, but the thread, suggestions, context and
+   composer rows centre their content in one 47.5rem reading column. Padding does the centring, so
+   the footer divider still runs edge to edge. 47.5rem is the reading column of a full-width ask
+   panel; there is no grid width this narrow. */
+.readingColumn {
+  --chat-column-inline: max(var(--space-6), calc((100% - 47.5rem) / 2));
+}
+
+.readingColumn .thread {
+  padding-block: var(--space-8);
+  padding-inline: var(--chat-column-inline);
+}
+
+.readingColumn .suggestions,
+.readingColumn .context,
+.readingColumn .composer {
+  padding-inline: var(--chat-column-inline);
+}
+
+/* The answer's lead sentence uses the column's full width. */
+.readingColumn .bodyAssistant > .copy {
+  max-width: none;
+}
+
+@container chat (width < 30rem) {
+  .readingColumn .thread {
+    padding-block: var(--space-6);
+  }
+}
+
+/* headerTone="brand": a brand-subtle strip, title and status on one row, no status dot, and the
+   menu button on the card surface. Same 56 height as the default header. */
+.headerBrand {
+  border-bottom: 0;
+  background: var(--surface-brand-subtle);
+}
+
+.headerBrand .identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: 0;
+}
+
+.headerBrand .headerActions button:not(:hover, [aria-expanded="true"]) {
+  background: var(--surface-card);
+}
+
+/* assistantMark (opt-in): a brand-fill circle beside each assistant message for the agent. */
+.assistantMark {
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--surface-brand);
 }

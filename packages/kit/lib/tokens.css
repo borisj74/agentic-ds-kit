@@ -191,6 +191,12 @@
   --fill-info: var(--info-base);
   --fill-info-subtle: var(--info-subtle);
   --fill-accent: var(--highlight-base);
+  --chart-1: #3b82f6;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #64748b;
+  --chart-6: #1e3a8a;
   --brand-primary: var(--primary-base);
   --brand-primary-hover: var(--primary-hover);
   --brand-primary-active: var(--primary-active);
@@ -203,6 +209,7 @@
   --bg-canvas: #f8fafc;
   --bg-subtle: #f8fafc;
   --bg-tray: #f1f5f9;
+  --bg-tray-floating: #f1f5f9;
   --bg-surface: #ffffff;
   --bg-raised: #ffffff;
   --bg-floating: #ffffff;
@@ -247,6 +254,7 @@
   --primary: var(--primary-base);
   --line: var(--line-default);
 
+  /* Deprecated: use --motion-interaction-* for hover, press and focus, --motion-overlay-* for overlays. Kept as aliases. */
   --motion-fast: 150ms;
   --motion-normal: 250ms;
 
@@ -292,15 +300,15 @@
   --space-section-md: var(--space-12);
   --space-section-lg: var(--space-16);
 
-  /* Radius from one base (Cards curve: xs 3, sm 5, md 6, lg 8, xl 10, 2xl 13, 3xl 19) */
+  /* Radius: fixed scale on a 4px grid with 2px steps. --radius-base is 8px and generates nothing. */
   --radius-base: 8px;
-  --radius-xs: calc(var(--radius-base) * 3 / 8);
-  --radius-sm: calc(var(--radius-base) * 5 / 8);
-  --radius-md: calc(var(--radius-base) * 6 / 8);
-  --radius-lg: var(--radius-base);
-  --radius-xl: calc(var(--radius-base) * 10 / 8);
-  --radius-2xl: calc(var(--radius-base) * 13 / 8);
-  --radius-3xl: calc(var(--radius-base) * 19 / 8);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
   --radius-full: 9999px;
   --radius-0: 0;
   --radius-50: var(--radius-xs);
@@ -315,6 +323,11 @@
   --radius-control-sm: var(--radius-xs);
   --radius-control-md: var(--radius-md);
   --radius-control-lg: var(--radius-lg);
+
+  /* Control height - Button, IconButton, Input, Select, FilterButton share one scale */
+  --control-height-sm: var(--space-8);
+  --control-height-md: 36px;
+  --control-height-lg: var(--space-10);
 
   /* Surface - cards, panels, dialogs */
   --radius-surface-sm: var(--radius-lg);
@@ -396,6 +409,17 @@
   --motion-modal-exit-easing: var(--motion-ease-out);
   --motion-page-duration: var(--motion-duration-500);
   --motion-page-easing: var(--motion-ease-emphasized);
+  --motion-enter-duration: var(--motion-duration-600);
+  --motion-enter-easing: var(--motion-ease-emphasized);
+  --motion-exit-duration: var(--motion-duration-500);
+  --motion-exit-easing: var(--motion-ease-out);
+  --motion-tick-duration: calc(var(--motion-duration-600) * 1.5);
+  --motion-tick-easing: var(--motion-ease-emphasized);
+  --motion-highlight-duration: calc(var(--motion-duration-600) * 2);
+  --motion-highlight-easing: var(--motion-ease-out);
+  --motion-enter-blur: 4px;
+  /* Press feedback: a pressed control scales to this at once, then settles back. */
+  --motion-press-scale: 0.97;
 
   --opacity-0: 0;
   --opacity-100: 0.08;
@@ -415,9 +439,9 @@
   --border-width-thin: 1px;
   --border-width-medium: 2px;
 
-  --font-sans: var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
-  --font-display: var(--font-ibm-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), ui-monospace, monospace;
+  --font-sans: var(--font-geist-sans, "Geist"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-geist-sans, "Geist"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-body: var(--font-sans);
   --font-heading: var(--font-display);
   --type-family-body: var(--font-body);
@@ -472,27 +496,34 @@
   --type-size-overline: var(--type-size-overline-xs);
   --type-size-code: var(--type-size-ui-sm);
 
+  --font-weight-heading: 550;
   --type-weight-body: 400;
   --type-weight-label: 500;
-  --type-weight-heading: 500;
-  --type-weight-title: 700;
+  --type-weight-heading: var(--font-weight-heading);
+  --type-weight-title: var(--font-weight-heading);
   --type-weight-metric: 500;
   --type-weight-caption: 500;
   --type-weight-overline: 500;
   --type-weight-code: 400;
-  --type-weight-display-hero: 400;
-  --type-weight-title-section: 400;
+  --type-weight-display-hero: var(--font-weight-heading);
+  --type-weight-title-section: var(--font-weight-heading);
+  --type-weight-strong: var(--font-weight-heading);
 
   --type-line-body: var(--type-line-body-md);
   --type-line-heading: var(--type-line-heading-5);
-  --type-tracking-title: -0.02em;
-  --type-tracking-heading: -0.01em;
+  --type-tracking-title: -0.04em;
+  --type-tracking-heading: -0.02em;
   --type-tracking-overline: 0.06em;
   --type-tracking-tight: -0.03em;
   --type-tracking-snug: -0.02em;
   --type-tracking-wide: 0.08em;
-  --type-tracking-display-hero: -0.03em;
-  --type-tracking-title-section: -0.03em;
+  --type-tracking-display-hero: -0.06em;
+  --type-tracking-title-section: -0.04em;
+  --type-tracking-heading-1: -0.06em;
+  --type-tracking-heading-2: -0.06em;
+  --type-tracking-heading-3: -0.06em;
+  --type-tracking-heading-4: -0.04em;
+  --type-tracking-heading-5: -0.04em;
 
   --z-overlay: 40;
   --z-modal: 50;
@@ -529,6 +560,7 @@
   --layout-sidebar: 14rem;
   --layout-sidebar-compact: calc((var(--border-100) * 2) + (var(--space-inset-sm) * 4) + var(--space-inset-lg));
   --layout-rail: 22rem;
+  --layout-rail-lg: 25rem;
   --layout-drawer-sm: 20rem;
   --layout-drawer-md: 24rem;
   --layout-drawer-lg: 36rem;
@@ -540,8 +572,10 @@
   --layout-split-third: 4;
 
   /* Lucide icons. Data strokes (charts, Progress, Meter) stay their own widths. */
-  --icon-stroke: 1.5;
+  --icon-stroke: 2;
   --icon-stroke-strong: 2;
+  --icon-size-sm: 1rem;
+  --icon-size-xs: 0.75rem;
 }
 
 @media (width < 64rem) {
@@ -557,6 +591,20 @@
     --type-line-display-hero: 48px;
     --type-size-title-section: 28px;
     --type-line-title-section: 36px;
+  }
+}
+
+/* Live, modal and expand motion settles at once for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter-duration: var(--motion-duration-0);
+    --motion-exit-duration: var(--motion-duration-0);
+    --motion-tick-duration: var(--motion-duration-0);
+    --motion-highlight-duration: var(--motion-duration-0);
+    --motion-modal-duration: var(--motion-duration-0);
+    --motion-modal-exit-duration: var(--motion-duration-0);
+    --motion-expand-duration: var(--motion-duration-0);
+    --motion-enter-blur: 0px;
   }
 }
 
@@ -655,6 +703,12 @@
   --fill-info: var(--info-base);
   --fill-info-subtle: var(--info-subtle);
   --fill-accent: var(--highlight-base);
+  --chart-1: #93c5fd;
+  --chart-2: #2dd4bf;
+  --chart-3: #fde68a;
+  --chart-4: #a78bfa;
+  --chart-5: #94a3b8;
+  --chart-6: #0d9488;
   --brand-primary: var(--primary-base);
   --brand-primary-hover: var(--primary-hover);
   --brand-primary-active: var(--primary-active);
@@ -667,6 +721,7 @@
   --bg-canvas: #020617;
   --bg-subtle: color-mix(in srgb, #1E293B 50%, #0F172A);
   --bg-tray: #1e293b;
+  --bg-tray-floating: #334155;
   --bg-surface: #0f172a;
   --bg-raised: #1e293b;
   --bg-floating: #1e293b;
@@ -723,6 +778,7 @@
   --bg-canvas: #F5F5F5;
   --bg-subtle: #FAFAFA;
   --bg-tray: #E5E5E5;
+  --bg-tray-floating: #E5E5E5;
   --bg-surface: #FFFFFF;
   --bg-raised: #FFFFFF;
   --bg-floating: #FFFFFF;
@@ -761,6 +817,7 @@
   --bg-canvas: #0A0A0A;
   --bg-subtle: #141414;
   --bg-tray: #1B1B1B;
+  --bg-tray-floating: #404040;
   --bg-surface: #171717;
   --bg-raised: #1B1B1B;
   --bg-floating: #1B1B1B;

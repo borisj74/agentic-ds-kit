@@ -177,7 +177,7 @@ describe("Modal, Drawer, AlertDialog keyboard", { skip }, () => {
     focusable.at(-1).focus();
     const event = await press("Tab");
     assert.ok(event.defaultPrevented, "Tab is trapped");
-    assert.equal(document.activeElement, focusable[0]);
+    assert.ok(document.activeElement === focusable[0]);
     await view.unmount();
   });
 });
@@ -191,7 +191,7 @@ describe("Select keyboard", { skip }, () => {
     const event = await press("Escape");
     assert.ok(event.defaultPrevented, "Select marks its Escape as handled");
     assert.ok(!menuOpen(), "panel closed");
-    assert.equal(document.activeElement, trigger);
+    assert.ok(document.activeElement === trigger);
     await view.unmount();
   });
 });
@@ -207,7 +207,7 @@ describe("DatePicker keyboard", { skip }, () => {
     assert.ok(event.defaultPrevented, "DatePicker marks its Escape as handled");
     assert.ok(!calendarOpen(), "calendar closed");
     assert.equal(trigger.getAttribute("aria-expanded"), "false");
-    assert.equal(document.activeElement, trigger);
+    assert.ok(document.activeElement === trigger);
     await view.unmount();
   });
 });
@@ -236,7 +236,7 @@ describe("B1: Escape in a panel inside a dialog closes only the panel", { skip }
         assert.ok(!panel.isOpen(), `${name} closed`);
         assert.equal(closes.count, 0, `${dialog} must stay open`);
         assert.ok(dialogOpen("Dialog"), `${dialog} still open`);
-        assert.equal(document.activeElement, document.getElementById("inner"), `focus back on the ${name} trigger`);
+        assert.ok(document.activeElement === document.getElementById("inner"), `focus back on the ${name} trigger`);
 
         await press("Escape");
         assert.equal(closes.count, 1, `second Escape closes the ${dialog}`);
@@ -262,7 +262,7 @@ describe("Tabs keyboard", { skip }, () => {
     tab("Alpha").focus();
     await press("ArrowRight");
     assert.equal(selected(), "Beta");
-    assert.equal(document.activeElement, tab("Beta"));
+    assert.ok(document.activeElement === tab("Beta"));
     assert.equal(tab("Beta").getAttribute("tabindex"), "0");
     assert.equal(tab("Alpha").getAttribute("tabindex"), "-1");
 
@@ -276,7 +276,80 @@ describe("Tabs keyboard", { skip }, () => {
     assert.equal(selected(), "Alpha");
     await press("End");
     assert.equal(selected(), "Delta");
-    assert.match(document.querySelector('[role="tabpanel"]').textContent, /Panel D/);
+    // Visited panels stay mounted (inert while hidden); the shown one is the panel without inert.
+    assert.match(document.querySelector('[role="tabpanel"]:not([inert])').textContent, /Panel D/);
+    await view.unmount();
+  });
+
+  test("horizontal Tabs still take Up and Down", async () => {
+    const items = [
+      { id: "a", label: "Alpha", content: "Panel A" },
+      { id: "b", label: "Beta", content: "Panel B" },
+    ];
+    const view = await render(h(kit.Tabs, { ariaLabel: "Sections", items }));
+    const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+    document.querySelector('[role="tab"]').focus();
+    await press("ArrowDown");
+    assert.equal(selected(), "Beta");
+    await press("ArrowUp");
+    assert.equal(selected(), "Alpha");
+    await view.unmount();
+  });
+
+  test("vertical: Up and Down move, Left and Right do nothing; Home and End jump", async () => {
+    // jsdom has no layout: give the Tabs a wide box so it stays a column (40rem and up).
+    const descriptor = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 1024 });
+    try {
+      const items = [
+        { id: "a", label: "Alpha", content: "Panel A" },
+        { id: "b", label: "Beta", count: 2, content: "Panel B" },
+        { id: "c", label: "Gamma", disabled: true },
+        { id: "d", label: "Delta", content: "Panel D" },
+      ];
+      const view = await render(h(kit.Tabs, { ariaLabel: "Settings", orientation: "vertical", items }));
+      const list = document.querySelector('[role="tablist"]');
+      const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+      assert.equal(list.getAttribute("aria-orientation"), "vertical");
+
+      document.querySelector('[role="tab"]').focus();
+      await press("ArrowRight");
+      assert.equal(selected(), "Alpha", "Right does nothing in a vertical list");
+      await press("ArrowDown");
+      assert.match(selected(), /^Beta/);
+      await press("ArrowLeft");
+      assert.match(selected(), /^Beta/, "Left does nothing in a vertical list");
+      await press("ArrowDown");
+      assert.equal(selected(), "Delta", "disabled Gamma is skipped");
+      await press("ArrowDown");
+      assert.equal(selected(), "Alpha", "wraps to the first tab");
+      await press("ArrowUp");
+      assert.equal(selected(), "Delta", "wraps to the last tab");
+      await press("Home");
+      assert.equal(selected(), "Alpha");
+      await press("End");
+      assert.equal(selected(), "Delta");
+      await view.unmount();
+    } finally {
+      if (descriptor) Object.defineProperty(window.HTMLElement.prototype, "clientWidth", descriptor);
+      else delete window.HTMLElement.prototype.clientWidth;
+    }
+  });
+
+  test("vertical in a narrow box falls back to a horizontal tablist with horizontal keys", async () => {
+    const items = [
+      { id: "a", label: "Alpha", content: "Panel A" },
+      { id: "b", label: "Beta", content: "Panel B" },
+    ];
+    // jsdom reports clientWidth 0, which is under 40rem.
+    const view = await render(h(kit.Tabs, { ariaLabel: "Settings", orientation: "vertical", items }));
+    const list = document.querySelector('[role="tablist"]');
+    const selected = () => document.querySelector('[role="tab"][aria-selected="true"]').textContent;
+    assert.equal(list.getAttribute("aria-orientation"), null);
+    assert.equal(list.getAttribute("data-axis"), "horizontal");
+    document.querySelector('[role="tab"]').focus();
+    await press("ArrowRight");
+    assert.equal(selected(), "Beta");
     await view.unmount();
   });
 });

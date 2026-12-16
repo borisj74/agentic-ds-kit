@@ -6,7 +6,9 @@
   "useWhen": [
     "an agent needs access that lasts beyond one action",
     "several scopes with read / write / admin levels",
-    "the grant can fail and needs Retry"
+    "the grant can fail and needs Retry",
+    "badge: the request waits on this person, like \"Needs you\" on a page that also lists what is already allowed",
+    "summary: the change fits in two to four short cells, like Changes, For, Still asks, so it reads before the scopes"
   ],
   "doNotUseWhen": [
     "one command or edit — ApprovalCard",
@@ -30,7 +32,7 @@
     "scopes": {
       "type": "array",
       "required": true,
-      "note": "{ id, resource, access: \"read\" | \"write\" | \"admin\", reason?, expiry?, icon? }[]"
+      "note": "{ id, resource, access: \"read\" | \"write\" | \"admin\", reason?, limit?, expiry?, icon? }[]. limit says how far the access goes, e.g. \"$500 per refund\". The access Badge reads Read, Write or Admin."
     },
     "status": {
       "type": "enum",
@@ -52,27 +54,43 @@
     },
     "errorMessage": {
       "type": "string",
-      "default": "Couldn't save the grant."
+      "default": "Couldn't save the grant.",
+      "note": "A small kit LoadError with Retry."
     },
     "requestedAt": {
       "type": "string",
       "required": false,
-      "note": "Footer note, e.g. \"requested 14:02\"."
+      "note": "e.g. \"requested 14:02\", in mono at the start of the footer. With badge it sits beside the badge instead."
+    },
+    "badge": {
+      "type": "string",
+      "required": false,
+      "note": "A warning kit Badge with a Hand icon on a row above the title, e.g. \"Needs you\". requestedAt moves onto that row and the scope count is left out."
+    },
+    "summary": {
+      "type": "array",
+      "required": false,
+      "note": "{ label, value }[], two to four cells, e.g. [{ label: \"For\", value: \"30 days, until 22 Dec\" }]. A dl strip under the description: columns, or label and value rows when the card is under 40rem."
     },
     "resolvedNote": {
       "type": "string",
       "required": false,
       "note": "Resolved row detail, e.g. \"until 17 Nov\"."
     },
+    "resolvedAction": {
+      "type": "slot",
+      "required": false,
+      "note": "One small control at the end of the resolved row, e.g. a kit Button (ghost, sm) \"Change level\" that opens the same edit flow as the page. Granted, denied and expired only."
+    },
     "onGrant": {
       "type": "function",
       "required": false,
-      "note": "Grant, the one solid primary. ⌘/Ctrl+Enter inside the card."
+      "note": "Grant (Check icon), the one solid primary. ⌘/Ctrl+Enter inside the card."
     },
     "onDeny": {
       "type": "function",
       "required": false,
-      "note": "Deny, outline. Escape inside the card."
+      "note": "Deny, outline. Escape while focus is in the card but not on another control."
     },
     "onRetry": {
       "type": "function",
@@ -87,7 +105,6 @@
     "rest": "section"
   },
   "tokens": [
-    "bg.surface",
     "bg.subtle",
     "bg.controlHover",
     "line.default",
@@ -95,7 +112,6 @@
     "text.fg",
     "text.fgMuted",
     "text.fgSubtle",
-    "radius.surfaceLg",
     "radius.surfaceMd",
     "type.size.bodySm",
     "type.size.caption",
@@ -107,16 +123,22 @@
     "status.dangerText",
     "status.successText",
     "opacity.muted",
-    "link.default"
+    "link.default",
+    "surface.card",
+    "border.faint",
+    "shadow.xs",
+    "type.weight.heading"
   ],
   "a11y": {
     "element": "section",
     "requirements": [
       "section aria-labelledby the h3 title",
       "scopes are a list; access is text in a Badge",
-      "Escape denies, ⌘/Ctrl+Enter grants while focus is in the card; buttons carry aria-keyshortcuts",
+      "Escape denies (not on another control) and ⌘/Ctrl+Enter grants while focus is in the card; buttons carry aria-keyshortcuts and show their keys as aria-hidden chips (Esc on Deny, ⌘⏎ on Grant)",
       "granting sets aria-busy and announces in a status region",
-      "the error is role=alert with a Retry button",
+      "the error is a kit LoadError (role=alert) with Retry",
+      "summary is a dl: each label is a dt and its value a dd",
+      "under 40rem of card width Grant and Deny stack full width at size lg, Grant first, and the key chips are left out",
       "resolved row is named \"Granted: <title>\"",
       "motion is opacity and transform only, off under prefers-reduced-motion"
     ]
@@ -125,7 +147,9 @@
     "Do not invent a local PermissionCard, AccessRequest, or ScopePicker",
     "Do not hide expiry or the standing-access warning for write or admin",
     "Grant is the one solid primary; Deny is outline",
+    "Do not put the reason or the warning in badge; badge is one or two words on who it waits for",
+    "Do not repeat every scope in summary or drop the scopes for it; summary says the change, the scopes say the access",
     "Do not use raw hex"
   ],
-  "snippet": "<PermissionRequest description=\"Research agent wants standing access.\" scopes={[{ id: \"docs\", resource: \"~/acme/ledger/docs\", access: \"read\", reason: \"Summarise weekly doc changes.\", expiry: \"Expires in 7 days\" }]} onGrant={grant} onDeny={deny} />"
+  "snippet": "<PermissionRequest title=\"Let Billing agent issue refunds on its own?\" description=\"Why: it found 6 duplicate card charges this month.\" scopes={[{ id: \"refunds\", resource: \"Stripe refunds\", access: \"write\", limit: \"$500 per refund\", expiry: \"Ends 22 Dec\" }]} warning=\"It won't ask again until 22 Dec. You can revoke it in Agent settings.\" onGrant={grant} onDeny={deny} />"
 }

@@ -4,7 +4,7 @@
   gap: var(--space-1);
   box-sizing: border-box;
   border: var(--border-width-thin) solid var(--border-faint);
-  border-radius: var(--radius-control-lg);
+  border-radius: var(--radius-sm);
   background-color: var(--surface-muted);
   color: var(--text-secondary);
   font-family: var(--font-sans);
@@ -88,33 +88,6 @@ label.text {
   margin-block: calc(var(--space-2) * -1);
 }
 
-.dot {
-  flex-shrink: 0;
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-}
-
-.dot-neutral {
-  background-color: var(--text-secondary);
-}
-
-.dot-success {
-  background-color: var(--status-success);
-}
-
-.dot-warning {
-  background-color: var(--status-warning);
-}
-
-.dot-danger {
-  background-color: var(--status-danger);
-}
-
-.dot-info {
-  background-color: var(--status-info);
-}
-
 .disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -137,7 +110,7 @@ label.text {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control-lg);
+  border-radius: var(--radius-control-sm);
   background: transparent;
   color: inherit;
   cursor: pointer;

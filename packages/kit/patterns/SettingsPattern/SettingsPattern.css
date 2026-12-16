@@ -1,41 +1,76 @@
 /* Plain CSS, not a CSS Module: a turbopack "*.css" rule (stock in create-next-app)
    turns modules into global CSS with no class map. The settings-pattern__ prefix keeps names unique. */
 
-/* The page is the inset card panel of layout-shell--inset (layout-app's last child). */
-.settings-pattern {
+/* The page: the inset card panel of the settings shell when wide, the whole screen when narrow.
+   Rows: header, body (grows so a SaveBar sits at the bottom of a short page), SaveBar if any.
+   The canvas scrolls, so it keeps a focused field clear of the 64px SaveBar plus a 16px breath. */
+.layout-canvas.settings-pattern {
+  grid-template-rows: max-content minmax(max-content, 1fr) max-content;
+  scroll-padding-block-end: calc(var(--space-16) + var(--space-4));
   min-width: 0;
   min-height: 0;
 }
 
-/* Breadcrumb and page-level actions (Help, bell) share the top row, as in Paper's Stage frames. */
-.settings-pattern > .layout-header > .settings-pattern__top {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-gap-sm);
-  min-width: 0;
-}
-
-/* Profile and Notifications: the form wraps the content and a save bar that sticks to the bottom of the page. */
-.settings-pattern__form {
+/* children: your page in place of the section page, one row that fills the panel or the screen. */
+.settings-pattern__slot {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The workspace in the settings nav's brand: its name, then the plan and seats. */
+.settings-pattern__brand {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.settings-pattern__savebar {
-  position: sticky;
-  bottom: 0;
+/* Our own node in SideNav.Brand's title, so it sets its own type. */
+.settings-pattern__brand-name,
+.settings-pattern__brand-plan {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: normal;
+}
+
+.settings-pattern__brand-name {
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.settings-pattern__brand-plan {
+  font-family: var(--font-sans);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* Narrow index page: the two lists, each under its own heading. */
+.settings-pattern__index {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-gap-sm);
-  padding-block: var(--space-inset-md);
-  padding-inline: var(--layout-margin-md);
-  background: var(--surface-card);
-  border-block-start: var(--border-width-thin) solid var(--line-default);
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.settings-pattern__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.settings-pattern__group-heading {
+  margin: 0;
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
 }
 
 .settings-pattern__stack,
@@ -164,4 +199,187 @@
 
 .settings-pattern__digest > .settings-pattern__inbox {
   justify-self: end;
+}
+
+/* Two short fields side by side (Default currency and Invoice prefix); a lone one takes the left half. */
+.settings-pattern__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.settings-pattern__title {
+  font-size: var(--type-size-ui-md);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-ui-md);
+  color: var(--text-fg);
+}
+
+.settings-pattern__muted {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+}
+
+/* A label/value row under a hairline, like Next charge or Receipts go to. */
+.settings-pattern__ruled {
+  padding-block-start: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* Padding for content in a flush Card body (the toolbar above a Table, the sign-in rules). */
+.settings-pattern__inset {
+  padding: var(--space-4) var(--space-6);
+}
+
+/* Team members: the DataTable sits inside the card with its own frame, lined up with the toolbar. */
+.settings-pattern__table {
+  padding-inline: var(--space-6);
+}
+
+/* Team seats: count, Meter, extra seat price and Add seats on one row. */
+.settings-pattern__seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-gap-md) var(--space-gap-lg);
+}
+
+.settings-pattern__meter {
+  flex: 1 1 var(--layout-sidebar);
+  min-width: 0;
+}
+
+.settings-pattern__filter {
+  flex: 0 0 var(--layout-sidebar);
+  min-width: 0;
+}
+
+.settings-pattern__count {
+  margin-inline-start: auto;
+}
+
+.settings-pattern__toolbar {
+  justify-content: flex-start;
+}
+
+/* Security sign-in rules: the rule's name on the left, its control on the right; stacks when narrow. */
+.settings-pattern__rule {
+  display: grid;
+  grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+  gap: var(--space-gap-sm) var(--space-gap-lg);
+  align-items: start;
+}
+
+.settings-pattern__rule-control {
+  min-width: 0;
+}
+
+/* Narrow sign-in rules: the name and hint on the left, the Switch at the end of the row. */
+.settings-pattern--narrow .settings-pattern__rule {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+}
+
+/* Narrow save row: Cancel keeps its size and Save takes the rest of the width. */
+.settings-pattern__actions--fill {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+
+.settings-pattern__actions--fill > :last-child {
+  flex: 1 1 auto;
+}
+
+/* Wide: the page title sits 24 below the panel's top edge, as on the board. */
+.settings-pattern:not(.settings-pattern--narrow) > .layout-header {
+  padding-block-start: var(--space-6);
+}
+
+/* Security's save row: a muted footer that fills the card's bottom, inside its rounded corners. */
+.settings-pattern__save-row {
+  background-color: var(--surface-muted);
+  border-end-start-radius: calc(var(--radius-surface-md) - var(--border-width-thin));
+  border-end-end-radius: calc(var(--radius-surface-md) - var(--border-width-thin));
+}
+
+/* Integrations: the two Sections stacked, a little more air between them than between cards. */
+.settings-pattern__integrations {
+  gap: var(--space-8);
+}
+
+/* Stripe's sync settings, open in place under its row: facts, fields, checks, then the save row.
+   ListView already starts the panel at the copy column; this sets the panel's own padding and rhythm. */
+.settings-pattern__detail {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+  padding-inline-end: var(--space-5);
+  min-width: 0;
+}
+
+.settings-pattern__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  margin: 0;
+}
+
+.settings-pattern__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-2xs);
+  min-width: 0;
+}
+
+.settings-pattern__fact > dd {
+  margin: 0;
+}
+
+.settings-pattern__value {
+  color: var(--text-fg);
+}
+
+/* Sync frequency and Payout account side by side when wide, stacked when narrow. */
+.settings-pattern__sync-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--layout-auto-min)));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.settings-pattern--narrow .settings-pattern__sync-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-pattern__checks {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.settings-pattern__check {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The hint under a Checkbox label lines up with the label, past the 16 box and its 8 gap. */
+.settings-pattern__check-hint {
+  padding-inline-start: calc(var(--space-4) + var(--space-2));
+}
+
+/* Narrow, the open row's panel starts at the copy column, so its save row stacks: Save on top, Cancel under it. */
+.settings-pattern__actions--stack {
+  flex: 1 1 100%;
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+
+/* Add an app, wide: three tiles in a row, as a plain list. */
+.settings-pattern__tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

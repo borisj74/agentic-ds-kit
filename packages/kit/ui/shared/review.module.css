@@ -1,0 +1,126 @@
+/* Shared by the review cards (ApprovalCard, PermissionRequest, DecisionCard, InlineDiff) and the
+   PlanReview / ChangeReview blocks: one focus ring, one key hint line, one resolved row. */
+
+/* Paper and some browsers drop outline on rounded cards; the kit ring is two box-shadows. */
+.focusRing:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--bg-canvas) 0 0 0 var(--border-width-thin),
+    var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
+}
+
+/* "⌘⏎ approve · Esc deny": the keys in words, beside the buttons instead of chips on them. */
+.hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* No key hints where there is likely no keyboard: touch screens and narrow screens.
+   40rem is --grid-breakpoint-sm. The keys still work when a keyboard is attached. */
+@media (hover: none) and (pointer: coarse), (width < 40rem) {
+  .hint {
+    display: none;
+  }
+}
+
+/* Resolved: one solid line for every outcome. */
+.resolved {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-surface-md);
+  box-shadow: var(--kit-frame-shadow, var(--shadow-xs));
+  font-family: var(--font-sans);
+  animation: resolved-in var(--motion-duration-200) var(--motion-ease-out);
+}
+
+.resolved:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--bg-canvas) 0 0 0 var(--border-width-thin),
+    var(--focus-ring) 0 0 0 calc(var(--border-width-thin) * 3);
+}
+
+.resolvedIcon {
+  flex-shrink: 0;
+  color: var(--text-fg-muted);
+}
+
+.yes .resolvedIcon {
+  color: var(--icon-success);
+}
+
+.no .resolvedIcon {
+  color: var(--icon-danger);
+}
+
+.resolvedLabel {
+  flex-shrink: 0;
+  font-size: var(--type-size-body-sm);
+  font-weight: var(--type-weight-label);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg);
+}
+
+.resolvedText {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-ui-sm);
+  color: var(--text-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resolvedMeta {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+  color: var(--text-fg-subtle);
+}
+
+/* A small control after the meta. The negative block margin trims a sm Button to the line height,
+   so the row is as tall with it as without it. */
+.resolvedAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-block: calc((var(--type-line-ui-sm) - var(--control-height-sm)) / 2);
+}
+
+.resolvedMeta + .resolvedAction {
+  margin-inline-start: var(--space-1);
+}
+
+.resolvedText + .resolvedAction,
+.resolvedLabel + .resolvedAction {
+  margin-inline-start: auto;
+}
+
+@keyframes resolved-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resolved {
+    animation: none;
+  }
+}

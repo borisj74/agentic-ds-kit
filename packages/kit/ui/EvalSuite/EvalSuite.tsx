@@ -1,15 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { ICON_STROKE } from "../../lib/icon";
 import { Alert } from "../Alert";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { CodeSnippet } from "../CodeSnippet";
+import { CardFooter } from "../Card/CardFooter";
 import { DataTable } from "../DataTable";
 import type { DataTableColumn, DataTableRow } from "../DataTable";
-import { Drawer } from "../Drawer";
 import { FilterBar } from "../FilterBar";
-import { InlineDiff } from "../InlineDiff";
 import { Progress } from "../Progress";
 import { RadioGroup } from "../RadioGroup";
 import { Scoreboard } from "../Scoreboard";
@@ -19,25 +19,33 @@ import { cx } from "../shared/cx";
 import { nisthaAttr } from "../shared/inspect";
 import {
   RESULT_LABEL,
+  changedPhrase,
+  costChange,
   distinct,
-  isImprovement,
-  isRegression,
-  lineDiff,
+  groupByReason,
+  groupChanges,
+  improvements,
+  isChange,
   money,
   ms,
   percent,
   regressions,
+  reviewState,
+  scoreChange,
   signed,
   unreviewedRegressions,
   viewCases,
 } from "./evalSuite.logic";
-import type { EvalCase, EvalResult, EvalSuiteProps, EvalView } from "./EvalSuite.types";
+import type { ReasonGroup } from "./evalSuite.logic";
+import type { EvalCase, EvalCaseRun, EvalResult, EvalSuiteProps, EvalView } from "./EvalSuite.types";
 import styles from "./EvalSuite.module.css";
+import { ShimmerText } from "../ShimmerText";
 
 export type {
   EvalSuiteProps,
   EvalCase,
   EvalCaseRun,
+  EvalReason,
   EvalMetrics,
   EvalVersion,
   EvalResult,
@@ -47,10 +55,12 @@ export type {
 
 const RESULT_TONE: Record<EvalResult, "success" | "danger" | "warning"> = { pass: "success", fail: "danger", error: "warning" };
 const VIEWS: { value: EvalView; label: string }[] = [
+  { value: "changed", label: "Changed" },
   { value: "regressions", label: "Regressions" },
   { value: "improvements", label: "Improvements" },
   { value: "all", label: "All" },
 ];
+const REVIEW_LABEL = { review: "To review", accepted: "Accepted", flagged: "Flagged" } as const;
 const ANY = "__any";
 
 type FilterKey = "tag" | "dataset";
@@ -61,8 +71,8 @@ function plural(count: number, one: string, many = `${one}s`) {
 
 /**
  * Block: a candidate agent version against the baseline on a fixed set of test cases, before it
- * ships. Pass rate, cost and latency side by side; regressions first; each case opens with both
- * outputs.
+ * ships. Pass rate, cost and latency side by side; regressions grouped by what the grader said, each
+ * group one decision; a case opens in place under its row with both replies.
  */
 export function EvalSuite({
   title = "Eval run",
@@ -79,6 +89,7 @@ export function EvalSuite({
   progress = 0,
   errorMessage = "The run stopped before every case finished.",
   currency = "USD",
+  showSummary = true,
   className,
   ref,
   ...rest
@@ -91,10 +102,18 @@ export function EvalSuite({
   const [openFilter, setOpenFilter] = useState<FilterKey | undefined>();
   const [openId, setOpenId] = useState<string | null>(null);
   const view = viewProp ?? innerView;
-  const open = cases.find((c) => c.id === openId) ?? null;
   const shown = viewCases(cases, view, filters);
   const regressed = regressions(cases);
   const unreviewed = unreviewedRegressions(cases);
+  const reviewedCount = regressed.length - unreviewed.length;
+  const grouped = view === "regressions" || view === "changed";
+  const openTableCase = !grouped ? (shown.find((x) => x.id === openId) ?? null) : null;
+  // Groups for the Regressions and Changed views follow the filters; the footer counts every reason still open.
+  const groups = view === "regressions" ? groupByReason(shown) : view === "changed" ? groupChanges(shown) : [];
+  // Changed ends on one quiet row for the cases that gave the same result with both versions.
+  const filtered = view === "changed" ? viewCases(cases, "all", filters).length : 0;
+  const same = filtered - shown.length;
+  const openReasons = groupByReason(cases).filter((g) => g.unreviewed.length > 0).length;
   const running = status === "running";
   const done = Math.round(progress * cases.length);
 
@@ -108,76 +127,72 @@ export function EvalSuite({
   const passDelta = (c.passRate - b.passRate) * 100;
   const costDelta = c.avgCost - b.avgCost;
   const latencyDelta = c.p50LatencyMs - b.p50LatencyMs;
+  const direction = (d: number) => (d > 0 ? "up" : d < 0 ? "down" : "flat") as ScorecardProps["trend"];
+  // goodWhen makes Scorecard say Better or Worse, so a cost rise never reads as good news by colour.
   const metrics: ScorecardProps[] = [
     {
       label: "Pass rate",
       value: percent(c.passRate),
       delta: `${signed(passDelta, 1)} pts`,
-      trend: passDelta > 0 ? "up" : passDelta < 0 ? "down" : "flat",
-      deltaTone: passDelta > 0 ? "success" : passDelta < 0 ? "danger" : "neutral",
-      hint: `${baseline.label} ${percent(b.passRate)}`,
+      trend: direction(passDelta),
+      goodWhen: "up",
+      hint: `vs ${baseline.label} ${percent(b.passRate)}`,
       size: "sm",
     },
     {
-      label: "Average cost",
+      label: "Average cost per case",
       value: money(c.avgCost, currency),
       delta: `${signed((costDelta / (b.avgCost || 1)) * 100, 0)}%`,
-      trend: costDelta > 0 ? "up" : costDelta < 0 ? "down" : "flat",
-      deltaTone: costDelta > 0 ? "danger" : costDelta < 0 ? "success" : "neutral",
-      hint: `${baseline.label} ${money(b.avgCost, currency)}`,
+      trend: direction(costDelta),
+      goodWhen: "down",
+      hint: `vs ${baseline.label} ${money(b.avgCost, currency)}`,
       size: "sm",
     },
     {
       label: "p50 latency",
       value: ms(c.p50LatencyMs),
       delta: `${signed((latencyDelta / (b.p50LatencyMs || 1)) * 100, 0)}%`,
-      trend: latencyDelta > 0 ? "up" : latencyDelta < 0 ? "down" : "flat",
-      deltaTone: latencyDelta > 0 ? "danger" : latencyDelta < 0 ? "success" : "neutral",
-      hint: `${baseline.label} ${ms(b.p50LatencyMs)}`,
-      size: "sm",
-    },
-    {
-      label: "Regressions",
-      value: String(regressed.length),
-      delta: unreviewed.length > 0 ? `${unreviewed.length} to review` : "all reviewed",
-      trend: "neutral",
-      deltaTone: unreviewed.length > 0 ? "danger" : regressed.length > 0 ? "neutral" : "success",
-      hint: `pass in ${baseline.label}, not in ${candidate.label}`,
+      trend: direction(latencyDelta),
+      goodWhen: "down",
+      hint: `vs ${baseline.label} ${ms(b.p50LatencyMs)}`,
       size: "sm",
     },
   ];
+  // The view tabs carry the counts, so there is no separate Regressions tile.
+  const viewCount: Record<EvalView, number> = { changed: cases.filter(isChange).length, regressions: regressed.length, improvements: improvements(cases).length, all: cases.length };
+  const viewItems = VIEWS.map((v) => ({ value: v.value, label: `${v.label} ${viewCount[v.value]}` }));
 
   const filterOptions: Record<FilterKey, { label: string; values: string[] }> = {
     tag: { label: "Tag", values: distinct(cases.flatMap((x) => x.tags ?? [])) },
     dataset: { label: "Dataset", values: distinct(cases.map((x) => x.dataset).filter((d): d is string => Boolean(d))) },
   };
 
+  // Tags stay a filter and show in the open case, so the row keeps to the decision.
   const columns: DataTableColumn[] = [
     { key: "name", header: "Case" },
-    { key: "tags", header: "Tags" },
     { key: "baseline", header: baseline.label },
     { key: "candidate", header: candidate.label },
-    { key: "score", header: "Score Δ", type: "number" },
-    { key: "cost", header: "Cost Δ", type: "number" },
+    // The change columns are candidate minus baseline; the score keeps its scale ("of 1").
+    { key: "score", header: "Score change", type: "number" },
+    { key: "cost", header: "Cost change", type: "number" },
+    { key: "review", header: "Review" },
     { key: "open", header: "Details" },
   ];
 
   const rows: DataTableRow[] = shown.map((x) => {
-    const scoreDelta = x.candidate.score !== undefined && x.baseline.score !== undefined ? signed(x.candidate.score - x.baseline.score) : "—";
-    const costDelta = x.candidate.cost !== undefined && x.baseline.cost !== undefined ? signed(x.candidate.cost - x.baseline.cost, 3) : "—";
-    const state = isRegression(x) ? (x.accepted ? " · accepted" : x.flagged ? " · flagged" : "") : "";
+    const review = reviewState(x);
     return {
       id: x.id,
-      name: `${x.name}${state}`,
-      tags: { type: "badges", badges: (x.tags ?? []).map((t) => ({ label: t, tone: "neutral" })) },
+      name: x.name,
       baseline: { type: "badge", label: RESULT_LABEL[x.baseline.result], tone: RESULT_TONE[x.baseline.result] },
       candidate: { type: "badge", label: RESULT_LABEL[x.candidate.result], tone: RESULT_TONE[x.candidate.result] },
-      score: scoreDelta,
-      cost: costDelta,
+      score: scoreChange(x),
+      cost: costChange(x, currency),
+      review: review ? REVIEW_LABEL[review] : "—",
       open: {
         type: "actions",
         label: `Details for ${x.name}`,
-        actions: [{ label: "Open", ariaLabel: `Open ${x.name}`, appearance: "outline", mode: "neutral", onClick: () => setOpenId(x.id) }],
+        actions: [{ label: openId === x.id ? "Close" : "Open", ariaLabel: `${openId === x.id ? "Close" : "Open"} ${x.name}`, appearance: "ghost", mode: "neutral", onClick: () => setOpenId(openId === x.id ? null : x.id) }],
       },
     };
   });
@@ -187,11 +202,13 @@ export function EvalSuite({
     : status === "error"
       ? "Re-run the suite first."
       : unreviewed.length > 0
-        ? `Review ${plural(unreviewed.length, "regression")} first: accept the new output or flag the case.`
+        ? `${plural(unreviewed.length, "regression")} left to review, in ${plural(openReasons, "reason")}`
         : "";
 
   const emptyMessage =
-    view === "regressions"
+    view === "changed"
+      ? `No cases changed: ${baseline.label} and ${candidate.label} gave the same result on every case.`
+      : view === "regressions"
       ? `No regressions: every case that passed in ${baseline.label} still passes.`
       : view === "improvements"
         ? "No improvements in this run."
@@ -215,20 +232,36 @@ export function EvalSuite({
             {`${baseline.label} baseline · ${candidate.label} candidate · ${plural(cases.length, "case")}`}
           </p>
         </div>
+        {showSummary && regressed.length > 0 && !running ? (
+          <div className={styles.reviewed}>
+            <p className={styles.reviewedText}>
+              <span className={styles.reviewedCount}>{`${reviewedCount} of ${regressed.length}`}</span>
+              {` ${regressed.length === 1 ? "regression" : "regressions"} reviewed`}
+            </p>
+            <Progress
+              className={styles.reviewedBar}
+              size="sm"
+              value={Math.round((reviewedCount / regressed.length) * 100)}
+              ariaLabel="Regressions reviewed"
+            />
+          </div>
+        ) : null}
       </header>
 
       {running ? (
         <div className={styles.progress}>
           <Progress size="sm" value={Math.round(progress * 100)} ariaLabel="Eval progress" />
-          <span className={styles.progressText} role="status">{`Running ${done} of ${cases.length} cases`}</span>
+          <span className={styles.progressText} role="status">
+            <ShimmerText className={styles.liveWord}>{`Running ${done} of ${cases.length} cases`}</ShimmerText>
+          </span>
         </div>
       ) : null}
       {status === "error" ? <Alert variant="danger" title="Run failed">{errorMessage}</Alert> : null}
 
-      <Scoreboard items={metrics} aria-label={`${candidate.label} against ${baseline.label}`} />
+      {showSummary ? <Scoreboard items={metrics} aria-label={`${candidate.label} against ${baseline.label}`} /> : null}
 
       <div className={styles.controls}>
-        <SegmentedControl size="sm" ariaLabel="Show cases" items={VIEWS} value={view} onChange={(v) => setView(v as EvalView)} />
+        <SegmentedControl size="sm" ariaLabel="Show cases" items={viewItems} value={view} onChange={(v) => setView(v as EvalView)} />
         <FilterBar
           size="sm"
           ariaLabel="Filter cases"
@@ -258,101 +291,266 @@ export function EvalSuite({
         />
       </div>
       
-      <DataTable
-        className={styles.table}
-        ariaLabel={`Cases, ${VIEWS.find((v) => v.value === view)?.label.toLowerCase()} first`}
-        toolbar={false}
-        cellSize="sm"
-        columns={columns}
-        rows={rows}
-        emptyMessage={emptyMessage}
-      />
-
-      <footer className={styles.footer}>
-        {blocker ? (
-          <span id={blockerId} className={styles.blocker}>
-            {blocker}
-          </span>
-        ) : (
-          <span className={styles.blocker}>{`${candidate.label} is ready to replace ${baseline.label}.`}</span>
-        )}
-        <span className={styles.actions}>
-          {onRerun ? (
-            <Button appearance="outline" mode="neutral" iconStart="RotateCcw" disabled={running} onClick={onRerun}>
-              Re-run
-            </Button>
-          ) : null}
-          {onPromote ? (
-            <Button
-              appearance="solid"
-              mode="primary"
-              disabled={Boolean(blocker)}
-              aria-describedby={blocker ? blockerId : undefined}
-              onClick={onPromote}
-            >
-              {`Promote ${candidate.label}`}
-            </Button>
-          ) : null}
-        </span>
-      </footer>
-
-      <Drawer
-        open={Boolean(open)}
-        title={open?.name ?? "Case"}
-        description={open ? caseLine(open, baseline.label, candidate.label) : undefined}
-        size="lg"
-        onClose={() => setOpenId(null)}
-        footer={
-          open && (onAcceptExpected || onFlag) ? (
-            <span className={styles.drawerActions}>
-              {onFlag ? (
-                <Button appearance="ghost" mode="neutral" iconStart="Flag" disabled={open.flagged} onClick={() => onFlag(open.id)}>
-                  {open.flagged ? "Flagged" : "Flag case"}
-                </Button>
-              ) : null}
-              {onAcceptExpected ? (
-                <Button appearance="outline" mode="neutral" iconStart="Check" disabled={open.accepted} onClick={() => onAcceptExpected(open.id)}>
-                  {open.accepted ? "Accepted as expected" : "Accept as new expected"}
-                </Button>
-              ) : null}
-            </span>
-          ) : undefined
-        }
-      >
-        {open ? (
-          <div className={styles.detail}>
-            <section className={styles.detailSection}>
-              <h3 className={styles.sectionTitle}>Input</h3>
-              <CodeSnippet code={open.input} title="Input" wrap />
-            </section>
-            <InlineDiff
-              title="Output"
-              mode="split"
-              file={`${baseline.label} → ${candidate.label}`}
-              lines={lineDiff(open.baseline.output, open.candidate.output)}
-              hunkLabel={`${baseline.label}: ${RESULT_LABEL[open.baseline.result]} · ${candidate.label}: ${RESULT_LABEL[open.candidate.result]}`}
+      {grouped && groups.length > 0 ? (
+        <ul className={styles.groups} aria-label={view === "changed" ? "Changed cases by reason" : "Regressions by reason"}>
+          {groups.map((group, index) => (
+            <ReasonGroupItem
+              key={`${group.change}-${group.key || "other"}`}
+              showChange={view === "changed"}
+              id={`${base}-group-${index}`}
+              group={group}
+              openId={openId}
+              onToggle={(id) => setOpenId(openId === id ? null : id)}
+              currency={currency}
+              baselineLabel={baseline.label}
+              candidateLabel={candidate.label}
+              onAcceptExpected={onAcceptExpected}
+              onFlag={onFlag}
             />
-            {open.graderNote ? (
-              <section className={styles.detailSection}>
-                <h3 className={styles.sectionTitle}>Grader note</h3>
-                <p className={styles.note}>{open.graderNote}</p>
-              </section>
-            ) : null}
-            <p className={styles.badges}>
-              {(open.tags ?? []).map((t) => (
-                <Badge key={t} tone="neutral" appearance="outline" size="sm">
-                  {t}
-                </Badge>
-              ))}
-            </p>
-          </div>
-        ) : null}
-      </Drawer>
+          ))}
+          {view === "changed" && same > 0 ? (
+            <li className={styles.same}>
+              <p className={styles.sameText}>{`${plural(same, "case")} gave the same result with ${baseline.label} and ${candidate.label}`}</p>
+              <Button size="sm" appearance="ghost" mode="neutral" iconEnd="ChevronDown" onClick={() => setView("all")}>
+                {`Show all ${filtered}`}
+              </Button>
+            </li>
+          ) : null}
+        </ul>
+      ) : (
+        <>
+          <DataTable
+            className={styles.table}
+            ariaLabel={`Cases, ${VIEWS.find((v) => v.value === view)?.label.toLowerCase()} first`}
+            toolbar={false}
+            cellSize="sm"
+            columns={columns}
+            rows={rows}
+            emptyMessage={emptyMessage}
+          />
+          {/* DataTable has no row detail, so in these views the open case sits right under the table. */}
+          {openTableCase ? (
+            <section className={styles.tableCase} aria-labelledby={`${base}-table-case`}>
+              <h3 id={`${base}-table-case`} className={styles.tableCaseTitle}>
+                {openTableCase.name}
+              </h3>
+              <CaseDetail
+                c={openTableCase}
+                baselineLabel={baseline.label}
+                candidateLabel={candidate.label}
+                onAcceptExpected={onAcceptExpected}
+                onFlag={onFlag}
+              />
+            </section>
+          ) : null}
+        </>
+      )}
+
+      {/* Without the summary the footer is only its buttons, and none at all when there are none. */}
+      {showSummary || onRerun || onPromote ? (
+        <CardFooter
+          className={styles.footer}
+          start={
+            showSummary || blocker ? (
+              blocker ? (
+                <span id={blockerId} className={styles.blocker}>
+                  {blocker}
+                </span>
+              ) : (
+                <span className={styles.blocker}>{`${candidate.label} is ready to replace ${baseline.label}.`}</span>
+              )
+            ) : undefined
+          }
+          end={
+            <>
+              {onRerun ? (
+                <Button appearance="outline" mode="neutral" iconStart="RotateCcw" disabled={running} onClick={onRerun}>
+                  Re-run
+                </Button>
+              ) : null}
+              {onPromote ? (
+                <Button
+                  appearance="solid"
+                  mode="primary"
+                  disabled={Boolean(blocker)}
+                  aria-describedby={blocker ? blockerId : undefined}
+                  onClick={onPromote}
+                >
+                  {`Promote ${candidate.label}`}
+                </Button>
+              ) : null}
+            </>
+          }
+        />
+      ) : null}
+
     </section>
   );
 }
 
-function caseLine(c: EvalCase, b: string, n: string): string {
-  const kind = isRegression(c) ? "Regression" : isImprovement(c) ? "Improvement" : "No change";
-  return `${kind} · ${b} ${RESULT_LABEL[c.baseline.result]} → ${n} ${RESULT_LABEL[c.candidate.result]}${c.dataset ? ` · ${c.dataset}` : ""}`;
+interface CaseShared {
+  baselineLabel: string;
+  candidateLabel: string;
+  onAcceptExpected?: (id: string) => void;
+  onFlag?: (id: string) => void;
+}
+
+/** One reason: its label, summary and the group decision, then its cases, each opening in place. In Changed, "Got worse" or "Got better" above the label. */
+function ReasonGroupItem({
+  id,
+  group,
+  openId,
+  onToggle,
+  currency,
+  showChange = false,
+  ...shared
+}: CaseShared & { id: string; group: ReasonGroup; openId: string | null; onToggle: (id: string) => void; currency: string; showChange?: boolean }) {
+  const { onAcceptExpected, onFlag } = shared;
+  const left = group.unreviewed.length;
+  const titleId = `${id}-title`;
+  return (
+    <li className={styles.group}>
+      <section aria-labelledby={titleId}>
+        <div className={styles.groupHead}>
+          <div className={styles.groupText}>
+            {showChange ? <p className={styles.groupChange}>{group.change === "worse" ? "Got worse" : "Got better"}</p> : null}
+            <h3 id={titleId} className={styles.groupTitle}>
+              {group.label}
+              <span className={styles.groupCount}>{` · ${plural(group.cases.length, "case")}`}</span>
+            </h3>
+            {group.summary ? <p className={styles.groupSummary}>{group.summary}</p> : null}
+          </div>
+          {left > 0 && (onFlag || onAcceptExpected) ? (
+            <span className={styles.groupActions}>
+              {onFlag ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Flag" onClick={() => group.unreviewed.forEach((c) => onFlag(c.id))}>
+                  {`Flag ${left}`}
+                </Button>
+              ) : null}
+              {onAcceptExpected ? (
+                <Button size="sm" appearance="outline" mode="neutral" iconStart="Check" onClick={() => group.unreviewed.forEach((c) => onAcceptExpected(c.id))}>
+                  {`Accept ${left} as expected`}
+                </Button>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
+        <ul className={styles.cases} aria-label={`${group.label}: cases`}>
+          {group.cases.map((c, index) => {
+            const open = c.id === openId;
+            const rowId = `${id}-row-${index}`;
+            const panelId = `${id}-panel-${index}`;
+            const review = reviewState(c);
+            return (
+              <li key={c.id} className={styles.case}>
+                <button
+                  type="button"
+                  id={rowId}
+                  className={styles.row}
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => onToggle(c.id)}
+                >
+                  <span className={styles.name}>{c.name}</span>
+                  <span className={styles.base}>
+                    <span className={styles.srOnly}>{`${shared.baselineLabel} `}</span>
+                    {RESULT_LABEL[c.baseline.result]}
+                  </span>
+                  <ArrowRight size={16} strokeWidth={ICON_STROKE} className={styles.arrow} aria-hidden="true" />
+                  <span className={styles.cand}>
+                    <span className={styles.srOnly}>{`${shared.candidateLabel} `}</span>
+                    <Badge tone={RESULT_TONE[c.candidate.result]} size="sm">
+                      {RESULT_LABEL[c.candidate.result]}
+                    </Badge>
+                  </span>
+                  <span className={styles.change}>
+                    <span className={styles.score}>{scoreChange(c)}</span>
+                    <span className={styles.sep} aria-hidden="true">
+                      {" · "}
+                    </span>
+                    <span className={styles.cost}>{costChange(c, currency)}</span>
+                  </span>
+                  <span className={styles.review}>
+                    {review ? (
+                      <Badge tone="neutral" size="sm">
+                        {REVIEW_LABEL[review]}
+                      </Badge>
+                    ) : null}
+                  </span>
+                  <span className={styles.toggle}>
+                    {open ? "Close" : "Open"}
+                    <ChevronDown size={16} strokeWidth={ICON_STROKE} className={styles.chevron} aria-hidden="true" />
+                  </span>
+                </button>
+                <div id={panelId} role="region" aria-labelledby={rowId} className={cx(styles.panel, open && styles.panelOpen)}>
+                  <div className={styles.panelInner}>{open ? <CaseDetail c={c} {...shared} /> : null}</div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </li>
+  );
+}
+
+/** The open case: the grader note, both replies with the changed phrase marked, where it comes from, and the review. */
+function CaseDetail({ c, baselineLabel, candidateLabel, onAcceptExpected, onFlag }: CaseShared & { c: EvalCase }) {
+  const phrase = changedPhrase(c.baseline.output, c.candidate.output);
+  const meta = [c.dataset ? `Dataset ${c.dataset}` : "", c.tags?.length ? `tag ${c.tags.join(", ")}` : "", `case ${c.id}`].filter(Boolean).join(" · ");
+  return (
+    <div className={styles.detail}>
+      {c.graderNote ? (
+        <div className={styles.detailSection}>
+          <h4 className={styles.sectionTitle}>Grader note</h4>
+          <p className={styles.note}>{c.graderNote}</p>
+        </div>
+      ) : null}
+      <div className={styles.compare}>
+        <Reply label={baselineLabel} run={c.baseline} parts={phrase.before} />
+        <Reply label={candidateLabel} run={c.candidate} parts={phrase.after} />
+      </div>
+      <div className={styles.caseFoot}>
+        <p className={styles.meta}>{meta}</p>
+        {onFlag || onAcceptExpected ? (
+          <span className={styles.caseActions}>
+            {onFlag ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Flag" disabled={c.flagged} onClick={() => onFlag(c.id)}>
+                {c.flagged ? "Flagged" : "Flag case"}
+              </Button>
+            ) : null}
+            {onAcceptExpected ? (
+              <Button size="sm" appearance="outline" mode="neutral" iconStart="Check" disabled={c.accepted} onClick={() => onAcceptExpected(c.id)}>
+                {c.accepted ? "Accepted as expected" : "Accept as new expected"}
+              </Button>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** One version's reply: "v13 · Fail · 0.29" over the reply, the changed phrase in strong type. */
+function Reply({ label, run, parts }: { label: string; run: EvalCaseRun; parts: { text: string; changed: boolean }[] }) {
+  return (
+    <div className={styles.reply}>
+      <p className={styles.replyHead}>
+        {`${label} · `}
+        <span className={cx(run.result !== "pass" && styles[`result_${run.result}`])}>{RESULT_LABEL[run.result]}</span>
+        {run.score !== undefined ? ` · ${run.score.toFixed(2)}` : ""}
+      </p>
+      <p className={cx(styles.replyText, run.result !== "pass" && styles.replyTextChanged)}>
+        {parts.map((part, i) =>
+          part.changed ? (
+            <strong key={i} className={styles.changed}>
+              {part.text}
+            </strong>
+          ) : (
+            <span key={i}>{part.text}</span>
+          ),
+        )}
+      </p>
+    </div>
+  );
 }

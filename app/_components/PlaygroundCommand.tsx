@@ -13,6 +13,7 @@ const SECTION_ICONS = {
   Foundations: "Layers",
   Components: "Package",
   Blocks: "PanelsTopLeft",
+  Screens: "Monitor",
   Patterns: "LayoutDashboard",
 } as const;
 
@@ -21,6 +22,8 @@ const GROUPS: CommandGroup[] = SECTIONS.map((section) => ({
   items: section.items.map((item) => ({
     id: item.id,
     label: item.label,
+    // Labels are spaced ("Tree View"); the slug keeps "treeview" findable.
+    keywords: [item.id.slice(item.id.indexOf(":") + 1)],
     icon: SECTION_ICONS[section.heading],
   })),
 }));

@@ -9,6 +9,8 @@ export interface SegmentedControlItem {
   /** Optional leading icon. Omit it for a text-only segment. */
   icon?: KitIcon;
   disabled?: boolean;
+  /** Optional short hint in a kit Tooltip, shown on hover and on keyboard focus. The label stays the name. */
+  tooltip?: string;
 }
 
 /** Native div attributes the kit sets itself (or replaces with its own prop). */
@@ -27,6 +29,8 @@ export interface SegmentedControlProps
   defaultValue?: string;
   onChange?: (value: string) => void;
   size?: SegmentedControlSize;
+  /** Stretch the track to its container and split it into equal segments, e.g. a filter above a list pane. Default false. */
+  fullWidth?: boolean;
   /** Locks every segment. */
   disabled?: boolean;
   /** Id(s) for aria-describedby on the radiogroup. Field passes its hint or error id. */

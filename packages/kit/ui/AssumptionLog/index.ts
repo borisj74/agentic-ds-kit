@@ -4,5 +4,6 @@ export type {
   Assumption,
   AssumptionStatus,
   AssumptionFilter,
+  AssumptionStep,
   ConfidenceLevel,
 } from "./AssumptionLog.types";
