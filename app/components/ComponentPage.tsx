@@ -1,17 +1,14 @@
 import type { ReactNode } from "react";
-import { Badge, Breadcrumb } from "agentic-ds-kit";
+import { Breadcrumb } from "agentic-ds-kit";
 import { componentLabel } from "@/lib/playground-nav";
 import {
   agentReads,
   componentGroupOf,
   contractIntent,
-  contractLevel,
-  contractStatus,
   contractUseWhen,
   importLine,
 } from "@/lib/component-contract";
 import { COMPONENT_LEADS, componentLead } from "@/lib/component-leads";
-import { levelLabel } from "@/lib/component-gallery";
 import { CanvasPixelSnap } from "./CanvasPixelSnap";
 import { ComponentStage } from "./ComponentStage";
 import styles from "./ComponentPage.module.css";
@@ -73,8 +70,6 @@ function AgentReadsBlock({ id }: { id: string }) {
 export function ComponentPage({ id, children, footer }: { id: string; children: ReactNode; footer?: ReactNode }) {
   const name = componentLabel(id);
   const group = componentGroupOf(id);
-  const status = contractStatus(id);
-  const level = contractLevel(id);
   const { use, avoid } = contractUseWhen(id);
   const crumbs = [
     { label: "Components", href: "/components" },
@@ -88,19 +83,6 @@ export function ComponentPage({ id, children, footer }: { id: string; children: 
       <header className={styles.header}>
         <h1 className={styles.title}>{name}</h1>
         <p className={styles.lede}>{componentLead(id)}</p>
-        <div className={styles.chips}>
-          <Badge tone={status === "stable" ? "success" : "warning"} appearance="soft" size="sm">
-            {status}
-          </Badge>
-          {level ? (
-            <Badge tone="neutral" appearance="soft" size="sm">
-              {levelLabel(level)}
-            </Badge>
-          ) : null}
-          <Badge tone="neutral" appearance="soft" size="sm">
-            {`contracts/${id}.json`}
-          </Badge>
-        </div>
       </header>
 
       {/* The doc's own hero and Master headings are hidden on this page, so this visually hidden h2
