@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
-import { Accordion } from "agentic-ds-kit";
+import { LinkList } from "agentic-ds-kit";
 import kitPackage from "agentic-ds-kit/package.json";
 import { canonical } from "@/lib/site";
-import { HOME_FAQ } from "@/lib/home.sample";
-import { HomeAgents } from "./_components/home/HomeAgents";
-import { HomeFooter } from "./_components/home/HomeFooter";
+import { HOME_COUNTS } from "@/lib/home-counts";
+import { ASK_AI, HOME_FAQ } from "@/lib/home.sample";
+import { HomeAudience } from "./_components/home/HomeAudience";
+import { HomeClosing, HomeFooter } from "./_components/home/HomeFooter";
+import { HomeFree } from "./_components/home/HomeFree";
 import { HomeHero } from "./_components/home/HomeHero";
-import { HomeLoop } from "./_components/home/HomeLoop";
 import { HomeMotion } from "./_components/home/HomeMotion";
 import { HomeNav } from "./_components/home/HomeNav";
+import { HomeProof } from "./_components/home/HomeProof";
+import { HomeSetup } from "./_components/home/HomeSetup";
+import { HomeShowcase } from "./_components/home/HomeShowcase";
 import { HomeTheme } from "./_components/home/HomeTheme";
 import styles from "./_components/home/Home.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Nistha — a code-only design system for coding agents and product UI." },
+  title: { absolute: "Nistha Agentic Design System — free React components your AI agents build with" },
   ...canonical("/"),
 };
 
@@ -25,11 +29,9 @@ export const metadata: Metadata = {
 const MOTION_SCRIPT = 'document.documentElement.setAttribute("data-home-motion","pending")';
 
 /**
- * The docs home: a quiet landing page with its own top nav (no docs sidebar), in Ink greys with the
- * Nistha brand colour on the logo and calls to action. The hero tells the whole story on one pinned
- * product screen (built from the kit, repainted by a brand, switched light or dark, checked by
- * review). How it works puts a contract beside its component; questions and how an agent uses the
- * kit end the page. Every preview is a real kit component with example data.
+ * The docs home: the Nistha landing page. Kit components carry every control and every picture;
+ * the page CSS sets the composition and the type. Its own top bar (no docs sidebar), light or dark
+ * from the visitor's system, counts from contracts/index.json, and every link opens a docs page.
  */
 export default function Home() {
   return (
@@ -39,48 +41,39 @@ export default function Home() {
       <NextLink className={styles.skip} href="#main">
         Skip to content
       </NextLink>
-      <HomeNav version={kitPackage.version} />
-      <main id="main" className={`layout-content ${styles.home}`} tabIndex={-1}>
-        <HomeHero />
+      <HomeNav />
+      <main id="main" className={styles.home} tabIndex={-1}>
+        <HomeHero counts={HOME_COUNTS} />
+        <HomeFree counts={HOME_COUNTS} />
+        <HomeAudience />
+        <HomeSetup />
+        <HomeProof />
+        <HomeShowcase />
 
-        {/* How it works: one line, then the contract beside the component it describes. */}
-        <section className={styles.section} data-section="how" aria-labelledby="home-how">
-          <header className={styles.headStack}>
-            <p className={styles.label}>How it works</p>
-            <h2 id="home-how" className={styles.sectionTitle}>
-              Your agent reads the contract, then renders the real component
+        <section className={styles.section} aria-labelledby="faq-title">
+          <div className={styles.head}>
+            <h2 id="faq-title" className={styles.title}>
+              Before you install
             </h2>
-          </header>
-          <div>
-            <HomeLoop />
+          </div>
+          <dl className={styles.faq}>
+            {HOME_FAQ.map((item) => (
+              <div key={item.id} className={styles.faqItem}>
+                <dt className={styles.faqQuestion}>{item.title}</dt>
+                <dd className={styles.faqAnswer}>{item.content}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.ask}>
+            <h3 className={styles.cellTitle}>Ask an AI about Nistha</h3>
+            <p className={styles.cellText}>Each link opens the assistant with a question that points it at llms.txt.</p>
+            <LinkList label="Ask an AI about Nistha" items={ASK_AI} />
           </div>
         </section>
 
-        <section className={styles.section} data-section="faq" aria-labelledby="home-faq">
-          <div className={`layout-split--secondary ${styles.faqSplit}`}>
-            <h2 id="home-faq" className={styles.sectionTitle}>
-              Questions
-            </h2>
-            <div className={styles.faq}>
-              <Accordion items={HOME_FAQ} defaultOpen="agent" />
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.section} data-section="agents" aria-labelledby="home-agents">
-          <header className={styles.agentsHead}>
-            <h2 id="home-agents" className={styles.sectionTitle}>
-              Your agent builds with the kit, not around it
-            </h2>
-            <p className={styles.sectionLead}>Connect once. It looks up the right part, adds it, then checks its own work.</p>
-          </header>
-          <div>
-            <HomeAgents />
-          </div>
-        </section>
-
-        <HomeFooter version={kitPackage.version} />
+        <HomeClosing />
       </main>
+      <HomeFooter version={kitPackage.version} />
     </HomeTheme>
   );
 }

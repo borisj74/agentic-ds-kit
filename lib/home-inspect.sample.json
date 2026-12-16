@@ -1,0 +1,121 @@
+{
+  "command": "npx agentic-ds-kit inspect http://localhost:3000/",
+  "kit": "0.32.0",
+  "total": 75,
+  "distinct": 18,
+  "levels": [
+    {
+      "level": "organism",
+      "count": 8,
+      "pieces": [
+        {
+          "id": "listview",
+          "name": "ListView",
+          "count": 3
+        },
+        {
+          "id": "toolcallcard",
+          "name": "ToolCallCard",
+          "count": 3
+        },
+        {
+          "id": "appheader",
+          "name": "AppHeader",
+          "count": 1
+        },
+        {
+          "id": "navigationmenu",
+          "name": "NavigationMenu",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "level": "molecule",
+      "count": 18,
+      "pieces": [
+        {
+          "id": "codesnippet",
+          "name": "CodeSnippet",
+          "count": 8
+        },
+        {
+          "id": "linklist",
+          "name": "LinkList",
+          "count": 4
+        },
+        {
+          "id": "tabs",
+          "name": "Tabs",
+          "count": 3
+        },
+        {
+          "id": "scorecard",
+          "name": "Scorecard",
+          "count": 2
+        },
+        {
+          "id": "dropdownmenu",
+          "name": "DropdownMenu",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "level": "atom",
+      "count": 49,
+      "pieces": [
+        {
+          "id": "badge",
+          "name": "Badge",
+          "count": 17
+        },
+        {
+          "id": "button",
+          "name": "Button",
+          "count": 13
+        },
+        {
+          "id": "link",
+          "name": "Link",
+          "count": 10
+        },
+        {
+          "id": "numbertransition",
+          "name": "NumberTransition",
+          "count": 4
+        },
+        {
+          "id": "blurcrossfade",
+          "name": "BlurCrossfade",
+          "count": 1
+        },
+        {
+          "id": "delta",
+          "name": "Delta",
+          "count": 1
+        },
+        {
+          "id": "shimmertext",
+          "name": "ShimmerText",
+          "count": 1
+        },
+        {
+          "id": "tag",
+          "name": "Tag",
+          "count": 1
+        },
+        {
+          "id": "textreveal",
+          "name": "TextReveal",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "landmarks": {
+    "main": 1,
+    "h1": 1
+  },
+  "errors": 0
+}

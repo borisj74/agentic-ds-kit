@@ -6,12 +6,15 @@ import { describe, test } from "node:test";
 const ROOT = resolve(import.meta.dirname, "..");
 const APP = join(ROOT, "app");
 
-/** Every docs route: app/**\/page.tsx, except the bare /frame/ screens shown inside iframes. */
+/**
+ * Every docs route: app/**\/page.tsx, except the bare /frame/ screens shown inside iframes and the
+ * landing page at /, which has its own top bar instead of the docs chrome (PlaygroundShell skips it).
+ */
 function docRoutes(dir = APP): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return name === "frame" && dir === APP ? [] : docRoutes(path);
-    return name === "page.tsx" ? [path] : [];
+    return name === "page.tsx" && dir !== APP ? [path] : [];
   });
 }
 

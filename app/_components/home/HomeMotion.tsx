@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect } from "react";
 /**
  * Landing page motion with GSAP (docs app only; never imported from packages/kit).
  *
- * - GSAP, ScrollTrigger and CustomEase load with a dynamic import, so they are a separate chunk
+ * - GSAP and CustomEase load with a dynamic import, so they are a separate chunk
  *   that only this page requests.
  * - Content is visible without JS. An inline script on the page sets
  *   html[data-home-motion="pending"] before first paint, and only then does CSS hide the
@@ -49,10 +49,10 @@ export function HomeMotion() {
     let cancelled = false;
     let revert: (() => void) | undefined;
 
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("gsap/CustomEase")])
-      .then(([{ gsap }, { ScrollTrigger }, { CustomEase }]) => {
+    Promise.all([import("gsap"), import("gsap/CustomEase")])
+      .then(([{ gsap }, { CustomEase }]) => {
         if (cancelled) return;
-        gsap.registerPlugin(ScrollTrigger, CustomEase);
+        gsap.registerPlugin(CustomEase);
 
         const curve = bezier("--motion-ease-out");
         const ease = curve ? CustomEase.create("home-ease-out", curve) : "power3.out";
@@ -64,23 +64,14 @@ export function HomeMotion() {
 
         mm.add("(prefers-reduced-motion: no-preference)", () => {
           const hero = gsap.utils.toArray<HTMLElement>('[data-motion="hero"]');
-          const stage = gsap.utils.toArray<HTMLElement>('[data-motion="stage"]');
-          const reveals = gsap.utils.toArray<HTMLElement>('[data-motion="reveal"]');
 
           // Opacity, not autoAlpha: hidden parts stay focusable, and focus scrolls them into view.
-          gsap.set([...hero, ...stage, ...reveals], { opacity: 0, y: lift });
+          gsap.set(hero, { opacity: 0, y: lift });
           root.setAttribute(ATTR, "ready");
 
           gsap
             .timeline({ defaults: { duration, ease } })
-            .to(hero, { opacity: 1, y: 0, stagger })
-            .to(stage, { opacity: 1, y: 0, stagger: stagger * 1.5 }, `-=${duration / 2}`);
-
-          ScrollTrigger.batch(reveals, {
-            start: "top 88%",
-            once: true,
-            onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration, ease, stagger }),
-          });
+            .to(hero, { opacity: 1, y: 0, stagger });
         });
 
         mm.add("(prefers-reduced-motion: reduce)", () => {

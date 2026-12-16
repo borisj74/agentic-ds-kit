@@ -3,24 +3,14 @@
 import { useState } from "react";
 import { AppHeader, Button, Drawer, LinkList, NavigationMenu } from "agentic-ds-kit";
 import { NisthaLogo } from "../NisthaLogo";
+import { GITHUB_URL, NAV_LINKS as LINKS } from "@/lib/home.sample";
 import styles from "./Home.module.css";
 
-const GITHUB_URL = "https://github.com/borisj74/agentic-ds-kit";
-
-/** The landing page's top links, as in Paper. Each opens a docs page with the sidebar. */
-const LINKS = [
-  { id: "components", label: "Components", href: "/components" },
-  { id: "blocks", label: "Blocks", href: "/blocks" },
-  { id: "patterns", label: "Patterns", href: "/patterns" },
-  { id: "tokens", label: "Tokens", href: "/foundations" },
-  { id: "mcp", label: "MCP", href: "/mcp" },
-];
-
 /**
- * The landing page's own top bar (Paper Home J): wordmark, site links, version and GitHub. It
+ * The landing page's own top bar (Paper Home J): wordmark, site links and GitHub. It
  * replaces the docs chrome on / only. On narrow screens the links move into a kit Drawer.
  */
-export function HomeNav({ version }: { version: string }) {
+export function HomeNav() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -32,12 +22,13 @@ export function HomeNav({ version }: { version: string }) {
         search={false}
         center={
           <span className={styles.navLinks}>
-            <NavigationMenu aria-label="Site" items={LINKS} />
+            <span className={styles.navBar}>
+              <NavigationMenu aria-label="Site" items={LINKS} />
+            </span>
           </span>
         }
         end={
           <span className={styles.navEnd}>
-            <span className={styles.navVersion}>{`v${version}`}</span>
             <span className={styles.navGithub}>
               <Button size="sm" appearance="outline" mode="neutral" shape="pill" onClick={() => window.open(GITHUB_URL, "_blank", "noopener")}>
                 GitHub
