@@ -1,3 +1,0 @@
-### Added
-
-- **New `notification-settings` pattern (`npx agentic-ds-kit add notification-settings`).** It renders the Notifications page inside the settings example. When Slack is paused, a warning Alert says so and offers Reconnect, and the Slack choices stay as they were but can't be changed. Needs you and Updates are Tables with an In app, Email and Slack Switch for each kind of notification. The channel columns stay side by side on a phone. Below them are the email digest and quiet hours (From and To times, days with the time zone, and a choice to let Needs you through). One SaveBar names what changed. The pattern also has a Slack connected view and a loading state. `add` also copies the settings example it renders into.
