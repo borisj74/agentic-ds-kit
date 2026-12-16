@@ -30,16 +30,6 @@
   line-height: var(--type-line-body-md);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chips > * {
-  font-family: var(--font-mono);
-}
-
 /* Stage */
 
 .stageWrap {

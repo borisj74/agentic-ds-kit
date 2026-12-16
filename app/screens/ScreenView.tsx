@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, Breadcrumb, Table } from "agentic-ds-kit";
+import { Breadcrumb, Table } from "agentic-ds-kit";
 import { BlockPreview } from "../_components/BlockPreview";
 import { RelatedCards } from "../_components/Related";
 import { usePreviewState } from "../_components/usePreviewState";
@@ -94,14 +94,6 @@ export function ScreenView({ slug }: { slug: string }) {
     <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Screens", href: "/screens" }, { label: title }]} />
-        <div className={`${styles.chips} ${playground.screenTag}`}>
-          <Badge size="sm" tone="neutral">
-            {contract.category}
-          </Badge>
-          <Badge size="sm" tone="neutral" appearance="soft">
-            Screen
-          </Badge>
-        </div>
         <h1 className={playground.pageTitle}>{title}</h1>
         <p className={playground.pageLead}>{lead}</p>
 

@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, Breadcrumb } from "agentic-ds-kit";
+import { Breadcrumb } from "agentic-ds-kit";
 import { BlockExamples } from "../_components/BlockExamples";
 import { BlockPreview } from "../_components/BlockPreview";
 import { RelatedCards } from "../_components/Related";
 import { CodeBlock } from "../components/CodeBlock";
 import { DocPageExtras } from "../components/DocPageExtras";
 import { blockPrompt } from "@/lib/pattern-prompt";
-import { blockDoc, blockDocById, isDeprecatedBlock } from "@/lib/blocks";
-import { levelLabel } from "@/lib/component-gallery";
+import { blockDoc, blockDocById } from "@/lib/blocks";
 import { componentLabel } from "@/lib/playground-nav";
 import { relatedFor } from "@/lib/related";
 import styles from "../patterns/patterns.module.css";
@@ -46,19 +45,6 @@ export function BlockView({ slug }: { slug: string }) {
     <DocPage>
       <article className={styles.article}>
         <Breadcrumb items={[{ label: "Blocks", href: "/blocks" }, { label: title }]} />
-        <div className={`${styles.chips} ${playground.screenTag}`}>
-          <Badge size="sm" tone="neutral">
-            {contract.category}
-          </Badge>
-          <Badge size="sm" tone="neutral" appearance="soft">
-            {levelLabel(contract.level)}
-          </Badge>
-          {isDeprecatedBlock(doc) ? (
-            <Badge size="sm" tone="warning" appearance="soft">
-              deprecated
-            </Badge>
-          ) : null}
-        </div>
         <h1 className={playground.pageTitle}>{title}</h1>
         <p className={playground.pageLead}>{lead}</p>
 
