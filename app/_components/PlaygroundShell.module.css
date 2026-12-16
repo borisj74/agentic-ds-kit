@@ -19,16 +19,22 @@
   background-color: var(--bg-surface);
 }
 
-/* The frame (sidebar, Theme column, panel) fills the stage at every width, with no max width. */
+/* The frame (sidebar, Theme column, panel) fills the stage up to 1728px and centres above that. */
 .frame {
   --stage-gap: var(--space-2);
   /* 248px in Paper: the 14rem sidebar token plus 24px. */
   --stage-sidebar: calc(var(--layout-sidebar) + var(--space-6));
   /* 300px in Paper. No layout token has this width. */
   --stage-theme: 18.75rem;
+  /*
+   * 108rem (1728px): docs-only frame cap, so a 16-inch laptop fills the window and larger
+   * monitors centre the frame. No layout token has this width; not a kit token.
+   */
+  --stage-max: 108rem;
   display: flex;
   align-items: flex-start;
   gap: var(--stage-gap);
+  max-width: var(--stage-max);
   min-height: 100vh;
   margin-inline: auto;
   padding: var(--stage-gap);
