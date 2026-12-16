@@ -131,12 +131,11 @@
   margin-top: var(--space-6);
 }
 
-/* Pattern page: one readable column; the preview spans it. */
+/* Pattern page: one column that fills the panel; the preview spans it. Text keeps its own width. */
 .article {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: var(--layout-container-xl);
   margin-inline: auto;
 }
 

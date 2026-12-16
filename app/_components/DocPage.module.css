@@ -1,6 +1,7 @@
 /*
- * The one wrapper every docs page renders in: the same inset everywhere and one content width,
- * centred in <main>. The sidebar sits outside it.
+ * The one wrapper every docs page renders in: the same inset everywhere, and content that fills
+ * the panel with no max width. Leads and body copy keep their own text width (--grid-width-sm).
+ * The sidebar sits outside it.
  *
  * Breakpoint: 40rem is --grid-breakpoint-sm (media queries cannot read var()).
  */
@@ -12,7 +13,6 @@
 
 .content {
   min-width: 0;
-  max-width: var(--layout-container-lg);
   margin-inline: auto;
 }
 
