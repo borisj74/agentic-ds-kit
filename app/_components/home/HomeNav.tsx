@@ -4,13 +4,15 @@ import { useState } from "react";
 import { AppHeader, Button, Drawer, LinkList, NavigationMenu } from "agentic-ds-kit";
 import { NisthaLogo } from "../NisthaLogo";
 import { GITHUB_URL, NAV_LINKS as LINKS } from "@/lib/home.sample";
+import { GitHubMark } from "../ToolLogos";
 import styles from "./Home.module.css";
 
 /**
  * The landing page's own top bar (Paper Home J): wordmark, site links and GitHub. It
  * replaces the docs chrome on / only. On narrow screens the links move into a kit Drawer.
+ * `stars` is the repo's star count, already formatted, or null below the threshold (lib/github-stars).
  */
-export function HomeNav() {
+export function HomeNav({ stars = null }: { stars?: string | null }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -22,16 +24,22 @@ export function HomeNav() {
         search={false}
         center={
           <span className={styles.navLinks}>
-            <span className={styles.navBar}>
-              <NavigationMenu aria-label="Site" items={LINKS} />
-            </span>
+            <NavigationMenu aria-label="Site" items={LINKS} />
           </span>
         }
         end={
           <span className={styles.navEnd}>
             <span className={styles.navGithub}>
-              <Button size="sm" appearance="outline" mode="neutral" shape="pill" onClick={() => window.open(GITHUB_URL, "_blank", "noopener")}>
-                GitHub
+              <Button
+                size="md"
+                appearance="outline"
+                mode="neutral"
+                shape="pill"
+                iconStart={<GitHubMark size={16} />}
+                ariaLabel={stars ? `GitHub, ${stars} stars` : undefined}
+                onClick={() => window.open(GITHUB_URL, "_blank", "noopener")}
+              >
+                {stars ? `GitHub ${stars}` : "GitHub"}
               </Button>
             </span>
             <span className={styles.navMenu}>

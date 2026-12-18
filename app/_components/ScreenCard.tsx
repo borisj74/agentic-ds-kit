@@ -6,7 +6,7 @@ import { Badge, Button } from "agentic-ds-kit";
 import styles from "../playground.module.css";
 
 /**
- * One screen in a screens list: a live thumbnail (inert), an optional category tag, its name and one line, and a copy
+ * One screen in a screens list: a live thumbnail (inert), its name with an optional tag beside it, one line, and a copy
  * button for the add command. The whole card opens the screen (href) or picks it (onSelect).
  */
 export function ScreenCard({
@@ -23,7 +23,7 @@ export function ScreenCard({
 }: {
   title: string;
   description?: string;
-  /** A short category label shown as a kit Badge over the thumbnail's caption, e.g. "Agents". */
+  /** A short category label shown as a kit Badge after the name, on its line, e.g. "Agents". */
   tag?: string;
   /** The tag's tone: neutral for a category, warning for a status such as Deprecated. */
   tagTone?: "neutral" | "warning";
@@ -55,12 +55,14 @@ export function ScreenCard({
       </div>
       <div className={styles.screenMeta}>
         <div className={styles.screenText}>
-          {tag ? (
-            <Badge size="sm" tone={tagTone} className={styles.screenTag}>
-              {tag}
-            </Badge>
-          ) : null}
-          <Heading className={styles.screenTitle}>{title}</Heading>
+          <div className={styles.screenTitleRow}>
+            <Heading className={styles.screenTitle}>{title}</Heading>
+            {tag ? (
+              <Badge size="sm" tone={tagTone} className={styles.screenTag}>
+                {tag}
+              </Badge>
+            ) : null}
+          </div>
           {description ? <p className={styles.screenDescription}>{description}</p> : null}
         </div>
         {copyText ? (

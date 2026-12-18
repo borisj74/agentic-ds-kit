@@ -496,7 +496,20 @@
   justify-self: start;
 }
 
+/* The name and its tag share one line, so a tagged card's text starts level with its neighbours. */
+.screenTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
+  min-width: 0;
+}
+
+.screenTitleRow .screenTag {
+  flex: none;
+}
+
 .screenTitle {
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   font-family: var(--font-sans);

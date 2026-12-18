@@ -3,10 +3,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, test } from "node:test";
 import index from "agentic-ds-kit/contracts/index.json";
+import { STAR_THRESHOLD, starCountLabel } from "./github-stars";
 import { HOME_COUNTS, countEntries } from "./home-counts";
-import inspect from "./home-inspect.sample.json";
+import { LIBRARY_BLOCKS, LIBRARY_SCREENS, newInLatestRelease } from "./home-library";
 import review from "./home-review.sample.json";
-import { ASK_AI, AUDIENCES, FOOTER_COLUMNS, HOME_FAQ, MCP_TOOLS, NAV_LINKS, SETUP_TABS } from "./home.sample";
+import { AUDIENCES, FOOTER_COLUMNS, HOME_FAQ, NAV_LINKS } from "./home.sample";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const HOME = join(ROOT, "app/_components/home");
@@ -65,42 +66,67 @@ describe("landing page links", () => {
     const broken = internal.filter((item) => !isDocsPage(item.href)).map((item) => `${item.id}: ${item.href}`);
     assert.deepEqual(broken, []);
   });
-
-  test("Ask an AI links point at llms.txt", () => {
-    for (const item of ASK_AI) assert.match(decodeURIComponent(item.href ?? ""), /\/llms\.txt/);
-  });
 });
 
 describe("landing page content", () => {
-  test("three audiences, three points each, the agreed designers headline", () => {
+  test("three audiences, one line each, the agreed designers headline", () => {
     assert.deepEqual(
       AUDIENCES.map((audience) => audience.label),
-      ["Designers", "Engineers", "Product managers"],
+      ["Designers", "Engineers", "Product"],
     );
-    for (const audience of AUDIENCES) assert.equal(audience.points.length, 3);
-    assert.equal(AUDIENCES[0].headline, "The design system sets the rules. Agents follow them.");
-  });
-
-  test("setup has a tab for Claude Code, Cursor and Codex", () => {
-    assert.deepEqual(
-      SETUP_TABS.map((tab) => tab.label),
-      ["Claude Code", "Cursor", "Codex"],
-    );
+    for (const audience of AUDIENCES) assert.ok(audience.line.length > 0 && !audience.line.includes("\n"));
+    assert.equal(AUDIENCES[0].headline, "The design system sets the rules. Agents follow them");
   });
 
   test("FAQ ids are unique", () => {
     assert.equal(new Set(HOME_FAQ.map((item) => item.id)).size, HOME_FAQ.length);
   });
 
-  test("MCP tools exist in the kit's MCP server", () => {
-    const server = readFileSync(join(ROOT, "packages/kit/bin/mcp.mjs"), "utf8");
-    for (const tool of MCP_TOOLS) assert.ok(server.includes(`"${tool.id}"`), tool.id);
-  });
-
-  test("CLI samples are real review and inspect output", () => {
+  test("the review sample is real review output", () => {
     assert.equal(typeof review.score.value, "number");
     assert.equal(review.errors, 0);
-    assert.ok(inspect.total > 0 && inspect.levels.length > 0);
-    assert.deepEqual(inspect.landmarks, { main: 1, h1: 1 });
+  });
+});
+
+describe("library New marks", () => {
+  const changelog = [
+    "## [Unreleased]",
+    "### Added",
+    "- **SoonScreen.** A new screen not yet shipped.",
+    "## [1.2.0] - 2026-12-16",
+    "### Added",
+    "- **FreshScreen.** A new screen for operators.",
+    "- **Ledger block.** What a ledger shows.",
+    "- **Button `size`.** An option, not a new part.",
+    "### Fixed",
+    "- **OldCard.** A new fix, not a part.",
+    "## [1.1.0] - 2026-11-01",
+    "### Added",
+    "- **OlderScreen.** A new screen from before.",
+  ].join("\n");
+
+  test("names only the parts the latest release added", () => {
+    assert.deepEqual([...newInLatestRelease(changelog)].sort(), ["freshscreen", "ledger"]);
+  });
+
+  test("marks a library card that shipped in the latest release", () => {
+    const latest = newInLatestRelease(readFileSync(join(ROOT, "CHANGELOG.md"), "utf8"));
+    const chat = LIBRARY_SCREENS.find((card) => card.id === "agent-chat-workspace");
+    assert.equal(chat?.tag, latest.has("agentchatworkspacescreen") ? "New" : undefined);
+    for (const card of [...LIBRARY_BLOCKS, ...LIBRARY_SCREENS]) assert.ok(card.tag === undefined || card.tag === "New");
+  });
+});
+
+describe("GitHub star count", () => {
+  test("hidden below the threshold, missing or failed", () => {
+    assert.equal(starCountLabel(null), null);
+    assert.equal(starCountLabel(0), null);
+    assert.equal(starCountLabel(STAR_THRESHOLD - 1), null);
+  });
+
+  test("shown from the threshold, with thousands separators", () => {
+    assert.equal(STAR_THRESHOLD, 25);
+    assert.equal(starCountLabel(25), "25");
+    assert.equal(starCountLabel(1204), "1,204");
   });
 });

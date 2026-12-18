@@ -25,30 +25,15 @@ export function useHomeMode(): "light" | "dark" {
 }
 
 /**
- * Ink greys with the Nistha brand colour, so the logo and the page's calls to action are the only
- * brand colour. Kit previews inside the page fall back to plain Ink.
+ * The Nistha preset, the same one the canvas screen opens in, so the page and the screen share one
+ * light and one dark ground. Kit previews inside the page use it too.
  */
 export function HomeTheme({ className, children }: { className?: string; children: ReactNode }) {
   const mode = useHomeMode();
-  const brand = presetState("nistha", mode);
-  const theme = { ...presetState("ink", mode), brand: brand.brand, step: brand.step };
+  const theme = presetState("nistha", mode);
   return (
     <ThemeScope theme={theme} className={className}>
-      <PreviewFallbackProvider value={presetState("ink", mode)}>{children}</PreviewFallbackProvider>
-    </ThemeScope>
-  );
-}
-
-/**
- * A band that is always dark (the setup steps and the closing call to action), in both page modes.
- * Kit parts inside it read the dark Ink theme, so they need no local colours.
- */
-export function HomeInverse({ className, children }: { className?: string; children: ReactNode }) {
-  const brand = presetState("nistha", "dark");
-  const theme = { ...presetState("ink", "dark"), brand: brand.brand, step: brand.step };
-  return (
-    <ThemeScope theme={theme} className={className}>
-      <PreviewFallbackProvider value={presetState("ink", "dark")}>{children}</PreviewFallbackProvider>
+      <PreviewFallbackProvider value={theme}>{children}</PreviewFallbackProvider>
     </ThemeScope>
   );
 }

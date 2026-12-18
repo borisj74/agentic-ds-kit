@@ -17,10 +17,15 @@
     },
     "explorations": {
       "fileId": "01M8R6T35KZ8G4MN8HEF6BS2NN",
-      "name": "Nistha Tests",
-      "role": "Earlier explorations (Run console). Kept as is; new explorations go on the design system file's Playground page.",
+      "name": "Nistha Playground",
+      "role": "Explorations and polish passes: Polished Components, Polished Blocks and Polished Screens (unslop audit + three directions per piece), Planned Components backlog, Playground, Archive.",
       "pages": {
         "playground": "p-1-0",
+        "plannedComponents": "p-3-0",
+        "polishedComponents": "p-4-0",
+        "polishedBlocks": "p-5-0",
+        "polishedScreens": "Pa6",
+        "polishedPatterns": "Pa7",
         "archive": "p-2-0"
       },
       "sections": {

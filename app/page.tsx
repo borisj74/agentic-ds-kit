@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
-import { LinkList } from "agentic-ds-kit";
+import { Accordion } from "agentic-ds-kit";
 import kitPackage from "agentic-ds-kit/package.json";
 import { canonical } from "@/lib/site";
+import { getGithubStars, starCountLabel } from "@/lib/github-stars";
 import { HOME_COUNTS } from "@/lib/home-counts";
-import { ASK_AI, HOME_FAQ } from "@/lib/home.sample";
+import { LIBRARY_BLOCKS, LIBRARY_PATTERNS, LIBRARY_SCREENS } from "@/lib/home-library";
+import { HOME_FAQ } from "@/lib/home.sample";
 import { HomeAudience } from "./_components/home/HomeAudience";
-import { HomeClosing, HomeFooter } from "./_components/home/HomeFooter";
-import { HomeFree } from "./_components/home/HomeFree";
-import { HomeHero } from "./_components/home/HomeHero";
+import { HomeClosing } from "./_components/home/HomeClosing";
+import { HomeFooter } from "./_components/home/HomeFooter";
+import { HomeHero, HomeWorksWith } from "./_components/home/HomeHero";
+import { HomeLibrary } from "./_components/home/HomeLibrary";
 import { HomeMotion } from "./_components/home/HomeMotion";
 import { HomeNav } from "./_components/home/HomeNav";
-import { HomeProof } from "./_components/home/HomeProof";
-import { HomeSetup } from "./_components/home/HomeSetup";
-import { HomeShowcase } from "./_components/home/HomeShowcase";
 import { HomeTheme } from "./_components/home/HomeTheme";
 import styles from "./_components/home/Home.module.css";
 
@@ -33,7 +33,9 @@ const MOTION_SCRIPT = 'document.documentElement.setAttribute("data-home-motion",
  * the page CSS sets the composition and the type. Its own top bar (no docs sidebar), light or dark
  * from the visitor's system, counts from contracts/index.json, and every link opens a docs page.
  */
-export default function Home() {
+export default async function Home() {
+  const stars = starCountLabel(await getGithubStars());
+
   return (
     <HomeTheme className={styles.landing}>
       <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
@@ -41,33 +43,21 @@ export default function Home() {
       <NextLink className={styles.skip} href="#main">
         Skip to content
       </NextLink>
-      <HomeNav />
+      <HomeNav stars={stars} />
       <main id="main" className={styles.home} tabIndex={-1}>
         <HomeHero counts={HOME_COUNTS} />
-        <HomeFree counts={HOME_COUNTS} />
         <HomeAudience />
-        <HomeSetup />
-        <HomeProof />
-        <HomeShowcase />
+        <HomeWorksWith />
+        <HomeLibrary counts={HOME_COUNTS} blocks={LIBRARY_BLOCKS} screens={LIBRARY_SCREENS} patterns={LIBRARY_PATTERNS} />
 
-        <section className={styles.section} aria-labelledby="faq-title">
-          <div className={styles.head}>
-            <h2 id="faq-title" className={styles.title}>
+        <section className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="faq-title">
+          <div className={`${styles.head} ${styles.headCentred}`}>
+            <h2 id="faq-title" className={`${styles.title} ${styles.titleH4}`}>
               Before you install
             </h2>
           </div>
-          <dl className={styles.faq}>
-            {HOME_FAQ.map((item) => (
-              <div key={item.id} className={styles.faqItem}>
-                <dt className={styles.faqQuestion}>{item.title}</dt>
-                <dd className={styles.faqAnswer}>{item.content}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className={styles.ask}>
-            <h3 className={styles.cellTitle}>Ask an AI about Nistha</h3>
-            <p className={styles.cellText}>Each link opens the assistant with a question that points it at llms.txt.</p>
-            <LinkList label="Ask an AI about Nistha" items={ASK_AI} />
+          <div className={styles.faq}>
+            <Accordion items={HOME_FAQ} />
           </div>
         </section>
 

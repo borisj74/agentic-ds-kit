@@ -1,47 +1,56 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { MousePointer2 } from "lucide-react";
-import { Badge, Input } from "agentic-ds-kit";
+import { useEffect, useRef, useState } from "react";
+import { MousePointer2, Pause, Play, RotateCcw } from "lucide-react";
+import { Badge, Button } from "agentic-ds-kit";
 import { ScaledFrame } from "../PatternPreview";
 import { useHomeMode } from "./HomeTheme";
 import styles from "./Home.module.css";
 
+/** The three team lenses the audience section plays the build for. */
+export type CanvasLens = "designers" | "engineers" | "pms";
+
 /**
- * The hero canvas: three agents (Claude Code, Cursor and Codex) share one canvas and build the
+ * The build canvas (the audience section): three agents (each a cursor labelled Agent, in its own colour) share one canvas and build the
  * kit's Agent chat workspace screen: the app's card first, then its areas (the rail, the header,
  * the chat list, the thread, the case panel) with all three agents working at once. It plays
- * once: the outlines fade, the agents step back and the finished app stays.
+ * once: the outlines fade, the agents step back to the edges and the finished app stays, still.
+ * A control under the canvas pauses and resumes the build, and replays it once it is done
+ * (WCAG 2.2.2: anything that moves for more than five seconds can be paused).
  *
- * - It opens like pen.dev: a kit Input in the middle of the canvas types the prompt and its joined
- *   Create button is pressed, then it glides up to the top and the agents start. Without motion
- *   the prompt shows whole at the top.
- * - Claude Code's cursor clicks Create; the prompt glides up and the app's empty card is drawn
- *   first, then its areas one by one.
+ * - The app's empty card is drawn first, then its areas one by one.
  * - The screen is the real kit screen in the docs' own frame (inert, same origin). Each area is
- *   hidden until its agent's cursor has gone round its edge like a marker, drawing a thin outline
- *   in a soft shade of the agent's colour. Then the area's own parts stack in one after another,
- *   top to bottom. No placeholders: an area not built yet is simply not there.
- * - When the thread is built, Codex types its reply out while the case panel is drawn.
+ *   hidden until its agent's cursor has gone round its edge like a marker, drawing a thin grey
+ *   outline right on the area's own border. Each pass starts from a different corner and goes
+ *   clockwise or the other way round, so the agents never all move the same way. Then the area's
+ *   own parts stack in one after another, top to bottom. No placeholders: an area not built yet is simply not there.
+ * - When the chat thread is built, the third agent types its reply out while the case panel is drawn.
  * - Landing page only. The kit has no cursor or presence component, so the cursor here is a Lucide
  *   pointer with a kit Badge for its name (Boris chose a landing-only cursor over a new kit piece).
  * - Without JS, or with prefers-reduced-motion: reduce, nothing is hidden: the finished screen
  *   shows with the three cursors parked on it.
  * - Only transform and opacity move (and the reply's text). It pauses while the canvas is off
  *   screen and is rebuilt when the canvas changes size or the frame loads.
+ * - Before an area is built the finished screen shows as a faint ghost (`GHOST`), so the stage is
+ *   never an empty box, and the build waits until enough of the canvas is on screen to be seen.
+ * - Each team lens plays the build again, slightly differently: engineers see each area's kit
+ *   component name pinned on it as it lands; product managers' build waits for their prompt to
+ *   type out (`delay`); designers get the plain build, and `onDone` lets the section repaint it.
  */
 
 type Agent = { id: string; name: string; tone: "warning" | "neutral" | "info"; park: { x: string; y: string } };
 
 const AGENTS: Agent[] = [
-  { id: "claude", name: "Claude Code", tone: "warning", park: { x: "80%", y: "34%" } },
-  { id: "cursor", name: "Cursor", tone: "neutral", park: { x: "14%", y: "48%" } },
-  { id: "codex", name: "Codex", tone: "info", park: { x: "48%", y: "62%" } },
+  { id: "claude", name: "Agent", tone: "warning", park: { x: "80%", y: "34%" } },
+  { id: "cursor", name: "Agent", tone: "neutral", park: { x: "14%", y: "48%" } },
+  { id: "codex", name: "Agent", tone: "info", park: { x: "48%", y: "62%" } },
 ];
 
 type Region = {
   agent: string;
   label: string;
+  /** The kit component that renders the area, pinned on it in the engineer lens. */
+  component: string;
   x: string;
   y: string;
   w: string;
@@ -50,6 +59,8 @@ type Region = {
   find: (doc: Document) => Element | null | undefined;
   /** Shown whole once drawn, with nothing stacking in (the app's empty card). */
   whole?: boolean;
+  /** Its longest paragraph types itself out (the chat thread's reply). */
+  types?: boolean;
 };
 
 /**
@@ -57,12 +68,12 @@ type Region = {
  * Measured from the Agent chat workspace screen's own frames at the desktop size (1440 x 900).
  */
 const REGIONS: Region[] = [
-  { agent: "claude", label: "App", x: "6.8%", y: "4%", w: "90.7%", h: "92%", find: (doc) => doc.querySelector("main"), whole: true },
-  { agent: "cursor", label: "Rail", x: "2.5%", y: "4%", w: "3.5%", h: "92%", find: (doc) => doc.querySelector("aside") },
-  { agent: "claude", label: "Header", x: "8.5%", y: "5.4%", w: "87.2%", h: "10.4%", find: (doc) => doc.querySelector("main header") },
-  { agent: "cursor", label: "Chats", x: "8.5%", y: "17.1%", w: "17.8%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[0] },
-  { agent: "codex", label: "Thread", x: "27.4%", y: "17.1%", w: "42.8%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[1] },
-  { agent: "claude", label: "Case", x: "71.3%", y: "17.1%", w: "24.4%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[2] },
+  { agent: "claude", label: "App", component: "AgentChatWorkspaceScreen", x: "6.8%", y: "4%", w: "90.7%", h: "92%", find: (doc) => doc.querySelector("main"), whole: true },
+  { agent: "cursor", label: "Rail", component: "SideNav", x: "2.5%", y: "4%", w: "3.5%", h: "92%", find: (doc) => doc.querySelector("aside") },
+  { agent: "claude", label: "Header", component: "PageHeader", x: "8.5%", y: "5.4%", w: "87.2%", h: "10.4%", find: (doc) => doc.querySelector("main header") },
+  { agent: "cursor", label: "Chats", component: "ListView", x: "8.5%", y: "17.1%", w: "17.8%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[0] },
+  { agent: "codex", label: "Thread", component: "Chat", x: "27.4%", y: "17.1%", w: "42.8%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[1], types: true },
+  { agent: "claude", label: "Case", component: "Card", x: "71.3%", y: "17.1%", w: "24.4%", h: "76.1%", find: (doc) => doc.querySelector("main .layout-workspace")?.children[2] },
 ];
 
 function visible(el: Element): el is HTMLElement {
@@ -91,16 +102,43 @@ function parts(area: HTMLElement): HTMLElement[] {
   return found.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 }
 
-/** The thread's reply: the longest plain-text paragraph in it, which Codex types out. */
+/** The thread's reply: the longest plain-text paragraph in it, which the third agent types out. */
 function reply(area: Element): HTMLElement | undefined {
   const plain = [...area.querySelectorAll<HTMLElement>("p")].filter((p) => p.children.length === 0 && (p.textContent ?? "").length > 60);
   return plain.sort((a, b) => (b.textContent ?? "").length - (a.textContent ?? "").length)[0];
 }
 
-/** What the prompt box types before the agents start drawing. */
-const PROMPT = "Build an overdue invoices screen for the collections agent";
+/**
+ * Where an area's marker pass starts (0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left) and
+ * which way it goes round (1 clockwise, -1 the other way), varied by area.
+ */
+function pass(area: number): { start: number; turn: 1 | -1 } {
+  const starts = [0, 2, 1, 3, 2, 0];
+  return { start: starts[area % starts.length], turn: area % 2 === 0 ? 1 : -1 };
+}
+
+/**
+ * An SVG rect's stroke starts at its top-left and runs clockwise. To draw from another corner the
+ * rect is turned or mirrored (mirroring also reverses its direction), and the dash offset's sign
+ * picks the direction.
+ */
+function strokeFrom(start: number, turn: 1 | -1): { transform: string; offset: number } {
+  const transform = ["none", "scaleX(-1)", "rotate(180deg)", "scaleY(-1)"][start];
+  const mirrored = start === 1 || start === 3;
+  const clockwise = mirrored ? turn === -1 : turn === 1;
+  return { transform, offset: clockwise ? 1 : -1 };
+}
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
+
+/**
+ * How faintly the finished screen shows before its areas are built, so the stage is never an empty
+ * box: the agents build over a ghost of what they are making.
+ */
+const GHOST = 0.16;
+
+/** The build starts once this much of the canvas is on screen, so it is not half done when seen. */
+const START_RATIO = 0.4;
 
 function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -114,9 +152,42 @@ function seconds(name: string, fallback: number): number {
   return value.endsWith("ms") ? number / 1000 : number;
 }
 
-export function HomeCanvas() {
+const CANVAS_LABEL = "Three agents building the Agent chat workspace screen from kit parts";
+/** The engineer lens names each area's kit component on screen, so its label names them too. */
+const ENGINEER_LABEL = `${CANVAS_LABEL}: ${REGIONS.map((region) => `${region.component} for the ${region.label.toLowerCase()}`).join(", ")}`;
+
+export function HomeCanvas({
+  lens = "designers",
+  delay = 0,
+  onDone,
+}: {
+  lens?: CanvasLens;
+  /** Seconds the build waits before it starts (the product manager prompt typing out). */
+  delay?: number;
+  /** Called once a build has played to the end. */
+  onDone?: () => void;
+}) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const mode = useHomeMode();
+  const lensRef = useRef(lens);
+  const delayRef = useRef(delay);
+  const doneRef = useRef(onDone);
+  const replayRef = useRef<(() => void) | undefined>(undefined);
+  const holdRef = useRef<((hold: boolean) => void) | undefined>(undefined);
+  // The build's state for its control; none until the motion has taken over (no JS, or reduced
+  // motion, shows the finished screen with nothing to control).
+  const [status, setStatus] = useState<"playing" | "paused" | "done" | undefined>(undefined);
+
+  useEffect(() => {
+    doneRef.current = onDone;
+  }, [onDone]);
+
+  // A new lens plays the build again from a blank screen.
+  useEffect(() => {
+    lensRef.current = lens;
+    delayRef.current = delay;
+    replayRef.current?.();
+  }, [lens, delay]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -137,10 +208,8 @@ export function HomeCanvas() {
           if (screen) gsap.set(screen, { opacity: 1 });
         };
         const fallback = window.setTimeout(showScreen, 4000);
-        const field = canvas.querySelector<HTMLInputElement>("[data-prompt] input");
-        const create = canvas.querySelector<HTMLElement>("[data-prompt] button");
-        const prompt = canvas.querySelector<HTMLElement>("[data-prompt]");
         const outlines = gsap.utils.toArray<SVGSVGElement>("[data-outline]", canvas);
+        const tags = gsap.utils.toArray<HTMLElement>("[data-tag]", canvas);
         const marks = outlines.map((outline) => outline.querySelector("rect")!);
         const cursors = new Map(AGENTS.map((agent) => [agent.id, canvas.querySelector<HTMLElement>(`[data-cursor="${agent.id}"]`)!]));
         const move = seconds("--motion-duration-500", 0.5) * 4;
@@ -155,8 +224,20 @@ export function HomeCanvas() {
         // Set once the frame has loaded and hydrated; until then its DOM is left alone.
         let frameReady = false;
         let played = false;
+        let inView = false;
 
+        // Set when the visitor paused the build; scrolling back into view does not resume it then.
+        let held = false;
+
+        // The screen's own page ground (the grey round its inset app), cleared so the app sits
+        // straight on the landing page.
+        let grounds: HTMLElement[] = [];
         const restore = () => {
+          for (const el of grounds) {
+            el.style.backgroundColor = "";
+            el.style.colorScheme = "";
+          }
+          grounds = [];
           if (touched.length) gsap.set(touched, { clearProps: "transform,opacity" });
           if (typedReply) typedReply.el.textContent = typedReply.text;
           touched = [];
@@ -168,25 +249,94 @@ export function HomeCanvas() {
           restore();
           gsap.set([...cursors.values()], { x: 0, y: 0 });
           gsap.set(marks, { opacity: 0, strokeDashoffset: 1 });
+          gsap.set(tags, { opacity: 0 });
+          const lens = lensRef.current;
 
           const doc = frameReady ? canvas.querySelector("iframe")?.contentDocument : undefined;
+          const shell = doc?.querySelector(".layout-shell");
+          // The page's own body and root too: a dark screen paints its body dark, and a root whose
+          // colour scheme differs from the iframe element's makes the browser draw an opaque backdrop
+          // behind the frame. The iframe's own scheme, not the landing root's: the home theme scope
+          // sets dark below the root. The screen keeps its own scheme inside its theme scope.
+          grounds = [shell, shell?.parentElement, doc?.body, doc?.documentElement].filter((el): el is HTMLElement => !!el && "style" in el);
+          const frameEl = canvas.querySelector("iframe");
+          const pageScheme = getComputedStyle(frameEl ?? document.documentElement).colorScheme || "normal";
+          for (const el of grounds) el.style.backgroundColor = "transparent";
+          for (const el of [doc?.body, doc?.documentElement]) if (el) el.style.colorScheme = pageScheme;
           const areas = REGIONS.map((region) => {
             const el = doc ? region.find(doc) : undefined;
             // Not instanceof: the frame's elements come from its own window.
             return el && "style" in el ? (el as HTMLElement) : undefined;
           });
-          const pieces = areas.map((area, index) => (area && !REGIONS[index].whole ? parts(area) : []));
-          const thread = areas[REGIONS.findIndex((region) => region.label === "Thread")];
+          // Lay each outline exactly on its area's real box and corner, so a line drawn round an area
+          // with its own border covers that border instead of doubling it, and neighbouring
+          // outlines keep the screen's own gaps between them. Areas with no border of their own
+          // (the header) get no outline: they just stack in.
+          const bare: boolean[] = [];
+          const frame = canvas.querySelector("iframe");
+          const screenBox = canvas.querySelector("[data-screen]")?.getBoundingClientRect();
+          // The app scrolls inside itself, so an area that runs below it is outlined only as far as
+          // the app shows it.
+          const clip = areas[0]?.getBoundingClientRect();
+          if (frame && screenBox) {
+            const frameBox = frame.getBoundingClientRect();
+            const scale = frameBox.width / (frame.offsetWidth || frameBox.width);
+            areas.forEach((area, index) => {
+              const outline = outlines[index];
+              if (!area || !outline) return;
+              const real = area.getBoundingClientRect();
+              const bottom = index > 0 && clip ? Math.min(real.bottom, clip.bottom) : real.bottom;
+              const box = { left: real.left, top: real.top, width: real.width, height: Math.max(0, bottom - real.top) };
+              const style = area.ownerDocument.defaultView?.getComputedStyle(area);
+              const corner = Number.parseFloat(style?.borderTopLeftRadius ?? "") || 0;
+              bare[index] = !((Number.parseFloat(style?.borderTopWidth ?? "") || 0) > 0);
+              outline.style.insetInlineStart = `${frameBox.left - screenBox.left + box.left * scale}px`;
+              outline.style.insetBlockStart = `${frameBox.top - screenBox.top + box.top * scale}px`;
+              outline.style.inlineSize = `${box.width * scale}px`;
+              outline.style.blockSize = `${box.height * scale}px`;
+              marks[index].style.setProperty("rx", corner > 0 ? `${corner * scale}px` : "");
+              // The component's name sits on the area's top edge, just inside its corner.
+              const tag = tags[index];
+              // The whole app's name goes on its top right corner, clear of the rail's and header's.
+              if (tag) {
+                const whole = REGIONS[index].whole;
+                const right = frameBox.left - screenBox.left + (box.left + box.width) * scale;
+                tag.style.insetInlineStart = whole ? "auto" : outline.style.insetInlineStart;
+                tag.style.insetInlineEnd = whole ? `${screenBox.width - right}px` : "auto";
+                tag.style.insetBlockStart = outline.style.insetBlockStart;
+                tag.dataset.end = whole ? "true" : "";
+              }
+            });
+          }
+          // Only the parts the app shows stack in; the rest, below its fold, just turn on.
+          const fold = clip?.bottom ?? Number.POSITIVE_INFINITY;
+          const pieces = areas.map((area, index) => (area && !REGIONS[index].whole ? parts(area).filter((part) => part.getBoundingClientRect().top < fold) : []));
+          const thread = areas[REGIONS.findIndex((region) => region.types)];
           const threadReply = thread ? reply(thread) : undefined;
           if (threadReply) typedReply = { el: threadReply, text: threadReply.textContent ?? "" };
           touched = [...areas.filter((area): area is HTMLElement => !!area), ...pieces.flat()];
+          // The ghost: the app's card and the rail show faintly, and the areas inside the card show
+          // through it at full strength (they take the card's faintness). Once the card is built the
+          // inner areas turn faint themselves until their own turn.
+          const app = areas[0];
+          const inner = areas.filter((area, index): area is HTMLElement => index > 0 && !!area && !!app?.contains(area));
+          const outer = areas.filter((area): area is HTMLElement => !!area && !inner.includes(area));
+          const ghost = (tl: gsap.core.Timeline | typeof gsap, at?: number) => {
+            const set = (targets: HTMLElement[], opacity: number) => {
+              if (!targets.length) return;
+              if (at === undefined) (tl as typeof gsap).set(targets, { opacity });
+              else (tl as gsap.core.Timeline).set(targets, { opacity }, at);
+            };
+            set(outer, GHOST);
+            set([...inner, ...pieces.flat()], 1);
+          };
           if (touched.length) {
-            gsap.set(touched, { opacity: 0 });
+            ghost(gsap);
             window.clearTimeout(fallback);
             showScreen();
           }
 
-          const box = canvas.getBoundingClientRect();
+          const box = (canvas.querySelector("[data-canvas]") ?? canvas).getBoundingClientRect();
           // Where each cursor's tip sits with no transform; every move is measured from there.
           const base = new Map([...cursors].map(([id, el]) => [id, el.getBoundingClientRect()]));
           const at_ = (id: string, x: number, y: number) => {
@@ -201,86 +351,71 @@ export function HomeCanvas() {
             defaults: { ease: "power2.inOut" },
             onComplete: () => {
               played = true;
+              setStatus("done");
+              doneRef.current?.();
             },
           });
-          // A blank screen to start: every area and every part hidden.
-          timeline.set(touched, { opacity: 0 }, 0);
+          // A ghost of the finished screen to start: nothing built yet, but nothing empty either.
+          ghost(timeline, 0);
           AGENTS.forEach((agent, index) => timeline!.set(cursors.get(agent.id)!, rest(agent.id, index), 0));
 
-          // The prompt sits in the middle of the canvas, types itself out and Create is pressed. Then
-          // it glides up to its place at the top and the agents start.
-          let at = 0.4;
-          let middle = 0;
-          if (prompt) {
-            gsap.set(prompt, { y: 0 });
-            const home = prompt.getBoundingClientRect();
-            middle = box.top + box.height / 2 - (home.top + home.height / 2);
-            timeline.set(prompt, { y: middle }, 0);
-          }
-          if (field) {
-            const typed = { count: 0 };
-            const typing = PROMPT.length * 0.045;
-            timeline.fromTo(
-              typed,
-              { count: 0 },
-              {
-                count: PROMPT.length,
-                duration: typing,
-                ease: "none",
-                onUpdate: () => {
-                  field.value = PROMPT.slice(0, Math.round(typed.count));
-                },
-              },
-              at,
-            );
-            at += typing + appear / 2;
-            if (create) {
-              // Claude Code's cursor comes over and clicks Create.
-              const button = create.getBoundingClientRect();
-              const clicker = cursors.get("claude")!;
-              const over = at_("claude", button.left + button.width * 0.5, button.top + middle + button.height * 0.55);
-              timeline.to(clicker, { ...over, duration: move }, at - move * 0.6);
-              at += move * 0.4;
-              timeline
-                .to(clicker, { scale: 0.9, duration: appear / 4, yoyo: true, repeat: 1, ease: "power1.inOut" }, at)
-                .to(create, { scale: 0.96, duration: appear / 4, yoyo: true, repeat: 1, ease: "power1.inOut" }, at);
-              at += appear;
-            }
-            if (prompt) {
-              timeline.to(prompt, { y: 0, duration: move, ease: "power3.inOut" }, at);
-              at += move * 0.6;
-            }
-          }
+          // The product manager build waits for the prompt; the timeline runs 2.2 times faster.
+          let at = 0.4 + (lens === "pms" ? delayRef.current * 2.2 : 0);
 
           // The app's card is drawn first; then every agent works at once, each on its own areas
           // in turn.
           const lanes = new Map<string, number>();
           let parallelFrom = at;
           REGIONS.forEach((region, index) => {
+            if (!outlines[index]) return;
             const begin = index === 0 ? at : Math.max(parallelFrom, lanes.get(region.agent) ?? parallelFrom);
             const mark = marks[index];
             const cursor = cursors.get(region.agent)!;
             const r = outlines[index].getBoundingClientRect();
             const id = region.agent;
-            // The marker pass: to the top-left corner, then round the area clockwise while its
-            // outline draws behind the cursor.
-            const corners = [at_(id, r.right, r.top), at_(id, r.right, r.bottom), at_(id, r.left, r.bottom), at_(id, r.left, r.top)];
-            const sides = [r.width, r.height, r.width, r.height];
-            const perimeter = sides.reduce((sum, side) => sum + side, 0);
-            timeline!.to(cursor, { ...at_(id, r.left, r.top), duration: move }, begin);
+            // The marker pass: to its starting corner, then round the area one way or the other
+            // while its outline draws behind the cursor.
+            const { start, turn } = pass(index);
+            const points: [number, number][] = [
+              [r.left, r.top],
+              [r.right, r.top],
+              [r.right, r.bottom],
+              [r.left, r.bottom],
+            ];
+            const route = [1, 2, 3, 4].map((step) => points[(start + turn * step + 8) % 4]);
+            const perimeter = 2 * (r.width + r.height);
+            timeline!.to(cursor, { ...at_(id, ...points[start]), duration: move }, begin);
             let t = begin + move;
-            timeline!.set(mark, { opacity: 1 }, t).to(mark, { strokeDashoffset: 0, duration: draw, ease: "none" }, t);
-            corners.forEach((corner, side) => {
-              const length = (sides[side] / perimeter) * draw;
-              timeline!.to(cursor, { ...corner, duration: length, ease: "none" }, t);
-              t += length;
-            });
-            timeline!.to(cursor, { x: `+=${lift * 3}`, y: `+=${lift * 2}`, duration: appear, ease: "power1.out" }, t);
+            if (!bare[index]) {
+              const { transform, offset } = strokeFrom(start, turn);
+              mark.style.transformBox = "fill-box";
+              mark.style.transformOrigin = "center";
+              mark.style.transform = transform;
+              timeline!.set(mark, { opacity: 1, strokeDashoffset: offset }, t).to(mark, { strokeDashoffset: 0, duration: draw, ease: "none" }, t);
+              let from = points[start];
+              route.forEach((corner) => {
+                const side = from[1] === corner[1] ? r.width : r.height;
+                const length = (side / perimeter) * draw;
+                timeline!.to(cursor, { ...at_(id, ...corner), duration: length, ease: "none" }, t);
+                from = corner;
+                t += length;
+              });
+            }
+            // Then it steps in off its corner, towards the area's middle.
+            const inX = start === 0 || start === 3 ? 1 : -1;
+            const inY = start < 2 ? 1 : -1;
+            timeline!.to(cursor, { x: `+=${inX * lift * 3}`, y: `+=${inY * lift * 2}`, duration: appear, ease: "power1.out" }, t);
 
             // Then the area's own parts stack in one after another.
             const area = areas[index];
             const stack = pieces[index];
             if (area) timeline!.set(area, { opacity: 1 }, t);
+            // The card is built: the areas inside it turn faint until their own turn.
+            if (index === 0 && inner.length) timeline!.set(inner, { opacity: GHOST }, t);
+            // Engineers: the area's kit component name lands with it and stays.
+            if (lens === "engineers" && tags[index]) {
+              timeline!.fromTo(tags[index], { opacity: 0, y: lift }, { opacity: 1, y: 0, duration: appear, ease: "power2.out" }, t);
+            }
             if (stack.length) {
               const step = Math.min(appear / 2, (move * 1.5) / stack.length);
               timeline!.fromTo(stack, { opacity: 0, y: -lift }, { opacity: 1, y: 0, duration: appear, ease: "power2.out", stagger: step }, t);
@@ -288,7 +423,7 @@ export function HomeCanvas() {
             }
 
             // The thread's reply types itself out while the next area is drawn.
-            if (region.label === "Thread" && typedReply) {
+            if (region.types && typedReply) {
               const { el, text } = typedReply;
               const typed = { count: 0 };
               timeline!
@@ -312,25 +447,33 @@ export function HomeCanvas() {
             at = Math.max(at, t);
           });
 
-            // The whole round runs a little quicker than its parts are timed.
-          timeline.timeScale(1.45);
+          // The whole round runs a little quicker than its parts are timed.
+          timeline.timeScale(2.2);
 
-          // Done: the marks fade, the agents step back to the edges and the finished app stays.
+          // Done: the marks fade, the agents step back to the edges and the finished app stays, still.
           // It plays once; a rebuild after that (resize, theme) shows the finished state at once.
           const end = at + appear;
           timeline
             .to(marks, { opacity: 0, duration: appear * 1.5, ease: "power1.inOut" }, end)
             .add(
-              AGENTS.map((agent, index) => gsap.to(cursors.get(agent.id)!, { ...rest(agent.id, index), duration: move })),
+              AGENTS.map((agent, i) => gsap.to(cursors.get(agent.id)!, { ...rest(agent.id, i), duration: move })),
               end,
             );
-          // The prompt's glow stops once the app is built.
-          timeline.call(() => canvas.setAttribute("data-built", ""), undefined, end);
-          if (played) timeline.progress(1);
-          else canvas.removeAttribute("data-built");
+          if (played) {
+            timeline.progress(1, true);
+            setStatus("done");
+          } else {
+            setStatus(held ? "paused" : "playing");
+            if (held || !inView) timeline.pause();
+          }
         };
 
         build();
+        replayRef.current = () => {
+          played = false;
+          held = false;
+          build();
+        };
 
         // The frame loads after the canvas, and loads again when the theme changes. Rebuild once it
         // has hydrated: touching its DOM earlier breaks React's hydration, which then replaces it.
@@ -342,7 +485,7 @@ export function HomeCanvas() {
           settle = window.setTimeout(() => {
             frameReady = true;
             build();
-          }, 1000);
+          }, 600);
         };
         // The frame may have loaded before this listener: settle it now in that case.
         const frame = canvas.querySelector("iframe");
@@ -353,26 +496,38 @@ export function HomeCanvas() {
 
         const resize = new ResizeObserver(() => build());
         resize.observe(canvas);
-        const visible = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting) timeline?.play();
-          else timeline?.pause();
-        });
+        const visible = new IntersectionObserver(
+          ([entry]) => {
+            // Plays once enough of it shows; pauses only once it has left the screen.
+            if (entry.intersectionRatio >= START_RATIO) inView = true;
+            else if (!entry.isIntersecting) inView = false;
+            else return;
+            if (inView && !held) timeline?.play();
+            else timeline?.pause();
+          },
+          { threshold: [0, START_RATIO] },
+        );
         visible.observe(canvas);
 
+        holdRef.current = (hold: boolean) => {
+          held = hold;
+          setStatus(hold ? "paused" : "playing");
+          if (hold) timeline?.pause();
+          else if (inView) timeline?.play();
+        };
+
         cleanup = () => {
+          replayRef.current = undefined;
+          holdRef.current = undefined;
           window.clearTimeout(settle);
           window.clearTimeout(fallback);
-          canvas.removeAttribute("data-built");
           if (screen) gsap.set(screen, { clearProps: "opacity" });
           canvas.removeEventListener("load", frameLoaded, true);
           resize.disconnect();
           visible.disconnect();
           timeline?.kill();
           restore();
-          gsap.set([...cursors.values(), ...marks], { clearProps: "transform,opacity,strokeDashoffset" });
-          if (create) gsap.set(create, { clearProps: "transform" });
-          if (prompt) gsap.set(prompt, { clearProps: "transform" });
-          if (field) field.value = PROMPT;
+          gsap.set([...cursors.values(), ...marks, ...tags], { clearProps: "transform,opacity,strokeDashoffset" });
         };
       })
       .catch(() => undefined);
@@ -384,55 +539,72 @@ export function HomeCanvas() {
   }, []);
 
   return (
-    <div ref={canvasRef} className={styles.canvas} role="img" aria-label="Claude Code, Cursor and Codex building the Agent chat workspace screen from kit parts">
-      <div className={styles.canvasPrompt} data-prompt inert>
-        <Input
-          id="home-canvas-prompt"
-          size="lg"
-          defaultValue={PROMPT}
-          ariaLabel="Prompt"
-          action={{ label: "Create", onClick: () => undefined }}
-        />
-        <span className={styles.canvasGlow} aria-hidden="true" />
-        <span className={styles.canvasBeam} aria-hidden="true" />
-      </div>
-      <div className={styles.canvasScreen} data-screen inert>
-        <ScaledFrame src={`/frame/screens/agent-chat-workspace?mode=${mode}`} title="Agent chat workspace screen" interactive={false} className={styles.canvasFrame} />
-        {REGIONS.map((region) => (
-          <svg
-            key={`${region.label}-mark`}
-            data-outline
-            data-tone={AGENTS.find((agent) => agent.id === region.agent)!.tone}
-            className={styles.canvasMark}
-            // A little outside the area, so the line never touches its content.
-            style={{
-              insetInlineStart: `calc(${region.x} - var(--space-1))`,
-              insetBlockStart: `calc(${region.y} - var(--space-1))`,
-              inlineSize: `calc(${region.w} + var(--space-2))`,
-              blockSize: `calc(${region.h} + var(--space-2))`,
-            }}
+    <div ref={canvasRef} className={styles.canvasStage} data-lens={lens}>
+      <div className={styles.canvas} data-canvas role="img" aria-label={lens === "engineers" ? ENGINEER_LABEL : CANVAS_LABEL}>
+        <div className={styles.canvasScreen} data-screen inert>
+          <ScaledFrame src={`/frame/screens/agent-chat-workspace?mode=${mode}`} title="Agent chat workspace screen" interactive={false} className={styles.canvasFrame} />
+          {REGIONS.map((region) => (
+            <svg
+              key={`${region.label}-mark`}
+              data-outline
+              className={styles.canvasMark}
+              // A first guess from the screen's layout; build() lays it on the area's real box.
+              style={{ insetInlineStart: region.x, insetBlockStart: region.y, inlineSize: region.w, blockSize: region.h }}
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="100%" height="100%" pathLength={1} />
+            </svg>
+          ))}
+          {REGIONS.map((region) => (
+            <span
+              key={`${region.label}-tag`}
+              data-tag
+              className={styles.canvasTag}
+              style={{ insetInlineStart: region.x, insetBlockStart: region.y }}
+              aria-hidden="true"
+            >
+              <Badge size="sm" tone="neutral">
+                {region.component}
+              </Badge>
+            </span>
+          ))}
+        </div>
+
+        {AGENTS.map((agent) => (
+          <div
+            key={agent.id}
+            className={styles.cursor}
+            data-cursor={agent.id}
+            data-tone={agent.tone}
+            style={{ insetInlineStart: agent.park.x, insetBlockStart: agent.park.y }}
             aria-hidden="true"
           >
-            <rect x="0" y="0" width="100%" height="100%" pathLength={1} />
-          </svg>
+            <MousePointer2 className={styles.cursorPointer} aria-hidden="true" />
+            <Badge size="sm" appearance="solid" tone={agent.tone}>
+              {agent.name}
+            </Badge>
+          </div>
         ))}
       </div>
-
-      {AGENTS.map((agent) => (
-        <div
-          key={agent.id}
-          className={styles.cursor}
-          data-cursor={agent.id}
-          data-tone={agent.tone}
-          style={{ insetInlineStart: agent.park.x, insetBlockStart: agent.park.y }}
-          aria-hidden="true"
-        >
-          <MousePointer2 className={styles.cursorPointer} aria-hidden="true" />
-          <Badge size="sm" appearance="solid" tone={agent.tone}>
-            {agent.name}
-          </Badge>
+      {status ? (
+        <div className={styles.canvasControl}>
+          {status === "done" ? (
+            <Button size="sm" appearance="ghost" mode="neutral" iconStart={RotateCcw} onClick={() => replayRef.current?.()}>
+              Replay
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              appearance="ghost"
+              mode="neutral"
+              iconStart={status === "paused" ? Play : Pause}
+              onClick={() => holdRef.current?.(status !== "paused")}
+            >
+              {status === "paused" ? "Play" : "Pause"}
+            </Button>
+          )}
         </div>
-      ))}
+      ) : null}
     </div>
   );
 }
