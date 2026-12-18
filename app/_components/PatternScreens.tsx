@@ -1,6 +1,6 @@
 "use client";
 
-import { PATTERN_VIEWS, type ScreenSlug } from "@/lib/pattern-screens";
+import { PATTERN_VIEWS, patternViewIds, type ScreenSlug } from "@/lib/pattern-screens";
 import { AgentActivityScreen } from "./AgentActivityScreen";
 import { AgentPermissionsScreen } from "./AgentPermissionsScreen";
 import { AppShellScreen } from "./AppShellDemo";
@@ -19,7 +19,7 @@ import { NotificationSettingsScreen } from "./NotificationSettingsScreen";
 /** One pattern screen, full size. The frame route renders it alone, so it fills the viewport. */
 export function PatternScreen({ slug, view }: { slug: ScreenSlug; view?: string }) {
   const views = PATTERN_VIEWS[slug];
-  const current = views.some((item) => item.id === view) ? view : views[0].id;
+  const current = view && patternViewIds(slug).includes(view) ? view : views[0].id;
   switch (slug) {
     case "dashboard":
       return <DashboardScreen view={current} />;
