@@ -185,6 +185,10 @@ describe("SettingsPattern", { skip }, () => {
     const links = [...side.querySelectorAll("a"), ...nav.querySelectorAll("button")].map((el) => el.textContent.trim());
     assert.deepEqual(links, ["Back to app", "General", "Billing", "Team", "Integrations", "Security", "Profile", "Notifications", "Sign-in"]);
     assert.match(nav.textContent, /Workspace[\s\S]*You/);
+    const mark = side.querySelector("svg.settings-pattern__mark");
+    assert.ok(mark, "the workspace mark is the Agentix logo, not a letter");
+    assert.equal(mark.getAttribute("fill"), "currentColor", "the logo takes the brand tile's on-brand colour");
+    assert.equal(mark.getAttribute("aria-hidden"), "true");
     assert.equal(nav.querySelector('[aria-current="page"]').textContent.trim(), "General");
     assert.equal(view.container.querySelector("main h1").textContent, "General");
     assert.match(view.container.querySelector("main").textContent, /Workspace setting · applies to all 12 members · owners and admins can edit/);

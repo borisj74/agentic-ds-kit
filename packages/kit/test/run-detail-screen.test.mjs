@@ -299,6 +299,23 @@ describe("run-detail pattern", () => {
     assert.doesNotMatch(source, /messages=/);
   });
 
+  test("topBar (default true) drops the AppHeader and Back bar inside an app shell; PageHeader keeps Runs and Ask", () => {
+    assert.match(source, /topBar = true,/);
+    assert.match(source, /\{!topBar \? null : narrow \?/);
+    assert.match(source, /const backBar = narrow && topBar;/);
+    assert.match(source, /breadcrumbs=\{backBar \? undefined :/);
+    assert.match(source, /actions=\{backBar \? undefined : ask\}/);
+    assert.match(source, /return topBar \? <div className=\{className\}>\{children\}<\/div> : <>\{children\}<\/>;/);
+    assert.equal(contract.props.topBar.type, "boolean");
+    assert.match(contract.must.join(" "), /topBar=\{false\}/);
+  });
+
+  test("the playground screen sits in the Northwind shell with topBar={false}", () => {
+    const screen = readFileSync(join(kitDir, "../../app/_components/RunDetailScreen.tsx"), "utf8");
+    assert.match(screen, /<AppShellPattern \{\.\.\.northwindShell\("home"\)\}>/);
+    assert.match(screen, /topBar=\{false\}/);
+  });
+
   test("copy-in contract is in the index", () => {
     assert.equal(contract.delivery, "copy-in");
     const entry = index.find((item) => item.id === "run-detail");

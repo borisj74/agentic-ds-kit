@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "../../ui/AppHeader";
 import { Avatar } from "../../ui/Avatar";
@@ -21,6 +21,12 @@ export interface RunDetailPatternProps {
   onStop?: () => void;
   /** Fill the viewport height (layout-shell--viewport). Default true; turn it off inside a framed preview. */
   viewport?: boolean;
+  /**
+   * Draw the page's own top bar: AppHeader when wide, the Back bar (Runs, Ask) below 640. Default true.
+   * Set false inside an app shell (e.g. AppShellPattern) that gives the header and nav: the page renders
+   * only its main, and below 640 the PageHeader keeps the Runs breadcrumb and Ask in place of the Back bar.
+   */
+  topBar?: boolean;
 }
 
 /*
@@ -44,6 +50,11 @@ function useNarrow(): boolean {
 
 const noop = () => {};
 
+/** With a top bar, the page brings its own layout-shell; without one, the app shell around it does. */
+function Frame({ topBar, className, children }: { topBar: boolean; className: string; children: ReactNode }) {
+  return topBar ? <div className={className}>{children}</div> : <>{children}</>;
+}
+
 /** The deprecation warning prints once per page load, not once per mount. */
 let warnedDeprecated = false;
 
@@ -62,6 +73,7 @@ export function RunDetailPattern({
   onPause = noop,
   onStop = noop,
   viewport = true,
+  topBar = true,
 }: RunDetailPatternProps) {
   useEffect(() => {
     if (!warnedDeprecated && process.env.NODE_ENV !== "production") {
@@ -75,6 +87,8 @@ export function RunDetailPattern({
   const narrow = useNarrow();
   const data = RUNS[state];
   const run = narrow ? { ...data.run, headline: data.headlineShort } : data.run;
+  // The Back bar holds Runs and Ask below 640. Without a top bar, the PageHeader keeps both.
+  const backBar = narrow && topBar;
 
   const ask = (
     <Button size="sm" appearance="outline" mode="neutral" iconStart="MessageCircle" onClick={onAsk}>
@@ -83,8 +97,8 @@ export function RunDetailPattern({
   );
 
   return (
-    <div className={["layout-shell run-detail-pattern", viewport ? "layout-shell--viewport" : ""].filter(Boolean).join(" ")}>
-      {narrow ? (
+    <Frame topBar={topBar} className={["layout-shell run-detail-pattern", viewport ? "layout-shell--viewport" : ""].filter(Boolean).join(" ")}>
+      {!topBar ? null : narrow ? (
         <nav className="layout-header run-detail-pattern__topbar" aria-label="Back">
           <Button size="lg" appearance="ghost" mode="neutral" iconStart={ArrowLeft}
             onClick={() => {
@@ -107,8 +121,8 @@ export function RunDetailPattern({
         <PageHeader
           title={RUN_PAGE.title}
           subtitle={narrow ? RUN_PAGE.metaShort : RUN_PAGE.meta}
-          breadcrumbs={narrow ? undefined : [{ label: RUN_PAGE.runs, href: runsHref }, { label: RUN_PAGE.id }]}
-          actions={narrow ? undefined : ask}
+          breadcrumbs={backBar ? undefined : [{ label: RUN_PAGE.runs, href: runsHref }, { label: RUN_PAGE.id }]}
+          actions={backBar ? undefined : ask}
         />
         <RunDetail
           key={state}
@@ -129,6 +143,6 @@ export function RunDetailPattern({
           </div>
         ) : null}
       </main>
-    </div>
+    </Frame>
   );
 }
