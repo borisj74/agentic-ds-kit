@@ -54,6 +54,9 @@ export const ONBOARDING_SCREENS: { id: string; label: string; step: OnboardingSt
   { id: "review-submitting", label: "Submitting", step: "review", confirm: "submitting" },
 ];
 
+/** The Settings states shown as toolbar tabs (in SETTINGS_SCREENS order); the other SETTINGS_SCREENS open by link or the nav. */
+export const SETTINGS_TABS = ["general", "billing-overdue", "billing-error", "team-invite", "sign-in-2fa-off"] as const;
+
 /** Pattern pages shown as a full screen in a frame. Layouts is a page of its own. */
 export type ScreenSlug = Exclude<PatternSlug, "layouts">;
 
@@ -115,7 +118,8 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
     { id: "needsReauth", label: "Reauth" },
     { id: "disconnected", label: "Not connected" },
   ],
-  settings: SETTINGS_SCREENS.filter(({ section }) => section !== null).map(({ id, label }) => ({ id, label })),
+  // Five states in the toolbar; every SETTINGS_SCREENS id still opens by link, and the nav switches sections.
+  settings: SETTINGS_SCREENS.filter(({ id }) => (SETTINGS_TABS as readonly string[]).includes(id)).map(({ id, label }) => ({ id, label })),
   "team-members": [
     { id: "default", label: "By role" }, // Tomás Reyes selected
     { id: "just-you", label: "Just you" },
@@ -168,6 +172,15 @@ export const PATTERN_VIEWS: Record<ScreenSlug, ScreenView[]> = {
 
 export function isScreenSlug(slug: string): slug is ScreenSlug {
   return Object.prototype.hasOwnProperty.call(PATTERN_VIEWS, slug);
+}
+
+/**
+ * Every state id a pattern's preview opens (?state= on the page, ?view= on the frame). Usually
+ * its tabs; Settings opens all its screens, though only SETTINGS_TABS show as tabs.
+ */
+export function patternViewIds(slug: ScreenSlug): string[] {
+  if (slug === "settings") return SETTINGS_SCREENS.map((item) => item.id);
+  return PATTERN_VIEWS[slug].map((item) => item.id);
 }
 
 /** One line per pattern page: the index card description and the page lead. */
