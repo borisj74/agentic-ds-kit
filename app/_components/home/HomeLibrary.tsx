@@ -168,7 +168,10 @@ export function HomeLibrary({
   );
 
   return (
-    <section className={`${styles.section} ${styles.sectionTight}`} aria-label="The library by kind">
+    <section className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="library-title">
+      <h2 id="library-title" className={styles.visuallyHidden}>
+        The library by kind
+      </h2>
 
       <Tabs
         className={styles.library}
@@ -190,7 +193,11 @@ export function HomeLibrary({
                     href={`/components/${item.id}`}
                     thumb={
                       <div className={styles.libraryStage}>
-                        <div className={styles.libraryPart}>{item.part}</div>
+                        {/* A moving picture of the part: out of the tab order and the reading order, so its
+                            ticking figures and headings stay out of the outline and are not announced. */}
+                        <div className={styles.libraryPart} inert aria-hidden="true">
+                          {item.part}
+                        </div>
                       </div>
                     }
                   />
