@@ -88,6 +88,12 @@
 }
 
 /* The light and dark switch shows its icons only; each label stays the radio's name. */
+/* With the label hidden a segment is only icon-tall; keep each one at least 24×24 to tap (WCAG 2.5.8). */
+.navMode [role="radio"] {
+  min-block-size: var(--space-6);
+  min-inline-size: var(--space-6);
+}
+
 .navMode [role="radio"] > span {
   position: absolute;
   inline-size: var(--space-px);
