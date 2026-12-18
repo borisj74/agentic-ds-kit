@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { Button, CodeSnippet, TextReveal } from "agentic-ds-kit";
-import type { HomeCounts } from "@/lib/home-counts";
 import { ChatGptMark, ClaudeMark, CursorMark } from "../ToolLogos";
 import { INSTALL_COMMAND } from "@/lib/home.sample";
 import styles from "./Home.module.css";
@@ -14,23 +13,12 @@ const AGENTS = [
   { name: "Codex", Mark: ChatGptMark },
 ];
 
-/** The four kinds the hero counts, in the order the library tabs show them. */
-const COUNT_KINDS = [
-  { key: "components", label: "components" },
-  { key: "blocks", label: "blocks" },
-  { key: "screens", label: "screens" },
-  { key: "patterns", label: "patterns" },
-] as const;
-
 /**
- * Hero: the promise (free first, its second line muted), one line naming what Nistha is, the counts from contracts/index.json set
- * large as the page's signature (each figure over its kind), two
- * ways in, the install command as one slim kit CodeSnippet to copy and the licence under it. It stays short so the audience section's
- * screen peeks into the first view; the agents it works with sit under that screen (HomeWorksWith).
- * The kit Button has no link form, so both actions navigate with the router. The actions and the
- * install line never wait on the entrance motion: they show from the first paint whatever happens.
+ * Hero: the promise (its second line muted), the agents it works with, the init command as one
+ * slim kit CodeSnippet to copy and one way in. The kit Button has no link form, so Get started
+ * navigates with the router. The command and the button never wait on the entrance motion.
  */
-export function HomeHero({ counts }: { counts: HomeCounts }) {
+export function HomeHero() {
   const router = useRouter();
 
   return (
@@ -44,38 +32,26 @@ export function HomeHero({ counts }: { counts: HomeCounts }) {
             <TextReveal as="span">then builds with</TextReveal>
           </span>
         </h1>
-        <p className={`${styles.sub} ${styles.heroLede}`} data-motion="hero">
-          Nistha is the Agentic Design System: React components and screens your coding agent imports instead of inventing
-        </p>
-        <dl className={styles.counts} aria-label="What the kit has" data-motion="hero">
-          {COUNT_KINDS.map(({ key, label }) => (
-            <div key={key} className={styles.count}>
-              <dt className={styles.countLabel}>{label}</dt>
-              <dd className={styles.countValue}>{counts[key]}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className={styles.actions}>
-          <Button size="lg" iconEnd="ArrowRight" onClick={() => router.push("/get-started")}>
-            Get started
-          </Button>
-          <Button size="lg" appearance="outline" mode="neutral" onClick={() => router.push("/components")}>
-            Browse components
-          </Button>
+        <div data-motion="hero">
+          <WorksWith />
         </div>
         <div className={styles.heroInstall}>
           <CodeSnippet code={INSTALL_COMMAND} ariaLabel="Install command" wrap />
         </div>
-        <p className={`${styles.license} ${styles.heroLicense}`}>MIT licensed, no account</p>
+        <div className={styles.actions}>
+          <Button size="lg" iconEnd="ArrowRight" onClick={() => router.push("/get-started")}>
+            Get started
+          </Button>
+        </div>
       </div>
     </section>
   );
 }
 
-/** Who builds with it: one quiet line under the audience section's screen. */
-export function HomeWorksWith() {
+/** Who builds with it: one quiet line, in the hero and again under the screen canvas. */
+function WorksWith() {
   return (
-    <div className={`${styles.heroCopy} ${styles.worksWithRow}`}>
+    <div>
       <div className={styles.meta}>
         <p className={styles.worksWith}>
           Works with{" "}

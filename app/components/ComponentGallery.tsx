@@ -19,7 +19,7 @@ const TOTAL = GROUPS[0].count;
 /** Smallest scale, as a share of the width fit, before a tall preview is cut at the bottom instead. */
 const MIN_FIT = 0.45;
 
-function FitPreview({ children }: { children: ReactNode }) {
+export function FitPreview({ children }: { children: ReactNode }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 1, height: SCENE_HEIGHT, top: false });

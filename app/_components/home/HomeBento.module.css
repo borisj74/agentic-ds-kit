@@ -1,0 +1,510 @@
+/* "Rules your agent can read": five boxes on the kit's grid. Three columns, the first box spans two.
+   Each box: a title, one line, then a preview card that runs off its foot under a fade. */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gutter-md);
+  min-width: 0;
+}
+
+/* Two columns under --grid-breakpoint-md, one under --grid-breakpoint-sm (media queries can't read tokens). */
+@media (width < 64rem) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 40rem) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  block-size: calc(var(--space-16) * 5 + var(--space-10));
+  overflow: clip;
+  background: var(--surface-muted);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-2xl);
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+@media (width < 40rem) {
+  .wide {
+    grid-column: auto;
+  }
+}
+
+.boxHead {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-6);
+}
+
+.boxTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+.boxLine {
+  margin: 0;
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+/* Where the preview sits: it fills the rest of the box and is cut at the foot. */
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow: clip;
+  padding-inline: var(--space-6);
+}
+
+/* The terminal runs off the right edge too. */
+.stageBleed {
+  padding-inline-end: 0;
+}
+
+.stageFlush {
+  padding-inline: 0;
+}
+
+.fade {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(var(--space-12) * 2);
+  background: linear-gradient(to bottom, transparent, var(--surface-muted));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The preview card: the page's own card face with a soft lift, open at the foot. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  inline-size: 100%;
+  align-self: stretch;
+  background: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-block-end: 0;
+  border-start-start-radius: var(--radius-xl);
+  border-start-end-radius: var(--radius-xl);
+  box-shadow: var(--shadow-raised-soft);
+  color: var(--text-primary);
+}
+
+.frame p {
+  margin: 0;
+}
+
+.stageBleed .frame {
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+}
+
+/* Shared text in the illustrations. */
+.label {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+.muted {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  color: var(--text-secondary);
+}
+
+.mono,
+.monoStrong {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.monoStrong {
+  color: var(--text-primary);
+}
+
+.rowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* 1. The agent window. Keeps its three columns and is cut on the right in narrow boxes. */
+.agentFrame {
+  flex-direction: row;
+  align-items: stretch;
+  min-inline-size: calc(var(--space-16) * 12);
+}
+
+.agentCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+}
+
+.agentFrame > .agentCol:first-child {
+  flex: 0 0 calc(var(--space-16) * 3 + var(--space-10));
+  border-inline-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.agentColGrow {
+  flex: 1 1 0;
+  border-inline-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.bubble {
+  align-self: flex-end;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tray);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.step:last-child {
+  border-block-end: 0;
+}
+
+.dot {
+  flex-shrink: 0;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--status-success);
+}
+
+.stepLabel {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-primary);
+}
+
+.agentResult {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reply {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+.link {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-brand);
+}
+
+/* 2. The MCP server and its tools. */
+.listHead {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.toolList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: grid;
+  gap: var(--space-px);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--border-faint);
+}
+
+.tool:last-child {
+  border-block-end: 0;
+}
+
+.toolName {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-brand);
+}
+
+.toolNote {
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-secondary);
+}
+
+/* 3 and 4. Command lines. */
+.terminal {
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.terminalLabel {
+  padding-block-end: var(--space-2);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-muted);
+}
+
+.cmd,
+.out {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  white-space: pre;
+}
+
+.cmd {
+  padding-block-end: var(--space-1);
+  color: var(--text-primary);
+}
+
+.out {
+  color: var(--text-secondary);
+}
+
+.npx {
+  color: var(--text-brand);
+}
+
+.tick {
+  color: var(--status-success);
+}
+
+.finding {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-primary);
+}
+
+.findingLevel {
+  font-weight: var(--type-weight-label);
+}
+
+.findingError {
+  background: var(--status-danger-subtle);
+}
+
+.findingError .findingLevel {
+  color: var(--status-danger-text);
+}
+
+.findingWarn {
+  background: var(--status-warning-subtle);
+}
+
+.findingWarn .findingLevel {
+  color: var(--status-warning-text);
+}
+
+/* 5. Light and dark. Two copies of one card stacked; the dark one is clipped to the right of --split. */
+.split {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.copy {
+  position: absolute;
+  inset-block: var(--space-2) 0;
+  inset-inline: 0;
+  padding-inline: var(--space-6);
+}
+
+.copyDark {
+  clip-path: inset(0 0 0 var(--split));
+}
+
+.scope {
+  display: block;
+  block-size: 100%;
+  color: var(--text-primary);
+}
+
+/* The card runs past the foot of the box, like the other previews. */
+.scope > * {
+  min-block-size: calc(100% + var(--space-4));
+}
+
+.scope p {
+  margin: 0;
+}
+
+.themeBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.agentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.agentText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.agentName {
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+.agentNote {
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-secondary);
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
+}
+
+/* The drag surface over both copies. Vertical swipes still scroll the page. */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/* The handle: a full-height line with a knob in the middle, centred on --split. */
+.handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--split);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-8);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.handleLine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: var(--border-width-medium);
+  transform: translateX(-50%);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-raised-soft);
+}
+
+.knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  border: var(--border-width-thin) solid var(--border-faint);
+  box-shadow: var(--shadow-raised-soft);
+  color: var(--text-primary);
+}
+
+.knob svg {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+}
+
+.handle:focus-visible .knob {
+  outline: var(--border-width-medium) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .knob {
+    transition: transform var(--motion-duration-150) var(--motion-enter-easing);
+  }
+
+  .handle:hover .knob,
+  .handle:active .knob {
+    transform: scale(1.08);
+  }
+}

@@ -1,28 +1,16 @@
 "use client";
 
-import NextLink from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { MousePointer2 } from "lucide-react";
-import { Badge, ChatComposer, CodeSnippet, Link, Scorecard, SegmentedControl, Tabs } from "agentic-ds-kit";
+import { Badge, ChatComposer, CodeSnippet, Scorecard, Tabs } from "agentic-ds-kit";
 import { AUDIENCES, LENS_CODE, LENS_PROMPT, type AudienceId } from "@/lib/home.sample";
 import review from "@/lib/home-review.sample.json";
-import { PRESETS, type PresetId, type ThemeMode } from "@/lib/theme-playground";
+import type { PresetId, ThemeMode } from "@/lib/theme-playground";
 import { HomeCanvas } from "./HomeCanvas";
 import { useHomeMode } from "./HomeTheme";
 import styles from "./Home.module.css";
 
 type Preset = Exclude<PresetId, "custom">;
-
-/** Kit theme presets the designer lens repaints the screen with, each shown as its brand colour. */
-const THEMES: { value: Preset; label: string; brand: string }[] = (["nistha", "ink", "teal"] as const).map((id) => {
-  const preset = PRESETS.find((item) => item.id === id);
-  return { value: id, label: preset?.label ?? id, brand: preset?.brand ?? "" };
-});
-
-const MODES: { value: ThemeMode; label: string; icon: "Sun" | "Moon" }[] = [
-  { value: "light", label: "Light", icon: "Sun" },
-  { value: "dark", label: "Dark", icon: "Moon" },
-];
 
 /** After the designer build: the screen tries each theme, then comes back to Nistha. */
 const TOUR: Preset[] = ["ink", "teal", "nistha"];
@@ -42,21 +30,17 @@ type Send = "typing" | "aiming" | "pressed" | "sent";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
 /**
- * Who it's for: one screen, three lenses. The agents' build of the Agent chat workspace screen
- * plays here, and each role tab plays it again a little differently. Designers: the build, then
- * the screen repaints through the kit themes (posted to the frame, no reload) and the swatches and
- * light or dark switch stay theirs. Engineers: each area's kit component name lands with it, then
- * the code and its review score. Product managers: the prompt types into a kit ChatComposer in the
- * middle, a cursor presses Send, the composer clears and the screen builds in answer.
- *
- * The swatches are a landing-only radio group (native radios, so arrow keys work): the kit has
- * preset swatches only inside ColorPicker.
+ * Start from a whole screen: the agents' build of the Agent chat workspace screen plays here, and
+ * each role tab plays it again a little differently. Designers: the build, then the screen repaints
+ * through the kit themes (posted to the frame, no reload) and comes back to Nistha. Engineers: each
+ * area's kit component name lands with it, then the code and its review score. Product managers:
+ * the prompt types into a kit ChatComposer in the middle, a cursor presses Send, the composer
+ * clears and the screen builds in answer. The agents it works with sit under the screen.
  */
 export function HomeAudience() {
   const pageMode = useHomeMode();
   const [role, setRole] = useState<AudienceId>("designers");
   const [preset, setPreset] = useState<Preset>("nistha");
-  const [mode, setMode] = useState<ThemeMode | null>(null);
   const [built, setBuilt] = useState(false);
   const [typed, setTyped] = useState(0);
   const [send, setSend] = useState<Send>("typing");
@@ -66,7 +50,7 @@ export function HomeAudience() {
   const tour = useRef<number[]>([]);
 
   const shownPreset: Preset = role === "designers" ? preset : "nistha";
-  const shownMode: ThemeMode = role === "designers" ? (mode ?? pageMode) : pageMode;
+  const shownMode: ThemeMode = pageMode;
 
   const stopTour = () => {
     tour.current.forEach((id) => window.clearTimeout(id));
@@ -149,12 +133,12 @@ export function HomeAudience() {
   }, [shownPreset, shownMode]);
 
   return (
-    <section className={`${styles.section} ${styles.audienceSection}`} aria-labelledby="audience-title">
-      {/* The heading stays for screen readers and the outline; on screen the tabs follow the hero straight on, so the screen peeks into the first view. */}
-      <div className={styles.visuallyHidden}>
+    <section id="how-it-works" className={`${styles.section} ${styles.audienceSection}`} aria-labelledby="audience-title">
+      <div className={`${styles.head} ${styles.headCentred}`}>
         <h2 id="audience-title" className={`${styles.title} ${styles.titleH3}`}>
-          One kit for the whole team
+          Start from a whole screen
         </h2>
+        <p className={styles.sub}>Pick a screen and your agent builds from there</p>
       </div>
 
       <Tabs
@@ -162,58 +146,7 @@ export function HomeAudience() {
         ariaLabel="Role"
         value={role}
         onChange={(value) => pickRole(value as AudienceId)}
-        items={AUDIENCES.map((audience) => ({
-          id: audience.id,
-          label: audience.label,
-          content: (
-            <div className={styles.lensText}>
-              <h3 className={styles.lensTitle}>{audience.headline}</h3>
-              <p className={styles.lensLine}>{audience.line}</p>
-              <div className={styles.lensActions}>
-                {audience.id === "designers" ? (
-                  <>
-                    <div className={styles.swatches} role="radiogroup" aria-label="Theme">
-                      {THEMES.map((theme) => (
-                        <label key={theme.value} className={styles.swatch} style={{ "--swatch": theme.brand } as CSSProperties}>
-                          <input
-                            type="radio"
-                            name="audience-theme"
-                            value={theme.value}
-                            checked={preset === theme.value}
-                            onChange={() => {
-                              stopTour();
-                              setPreset(theme.value);
-                            }}
-                            aria-label={theme.label}
-                          />
-                        </label>
-                      ))}
-                    </div>
-                    <span className={styles.modeSwitch}>
-                      <SegmentedControl
-                        ariaLabel="Light or dark"
-                        size="sm"
-                        items={MODES}
-                        value={mode ?? pageMode}
-                        onChange={(value) => {
-                          stopTour();
-                          setMode(value === "dark" ? "dark" : "light");
-                        }}
-                      />
-                    </span>
-                    <Link href={audience.cta.href} linkAs={NextLink} variant="standalone">
-                      {audience.cta.label}
-                    </Link>
-                  </>
-                ) : (
-                  <Link href={audience.cta.href} linkAs={NextLink} variant="standalone">
-                    {audience.cta.label}
-                  </Link>
-                )}
-              </div>
-            </div>
-          ),
-        }))}
+        items={AUDIENCES.map((audience) => ({ id: audience.id, label: audience.label, content: null }))}
       />
 
       <div className={styles.lens} data-role={role}>

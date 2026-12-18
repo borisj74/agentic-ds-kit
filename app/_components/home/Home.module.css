@@ -57,9 +57,44 @@
   --appheader-search-max-width: var(--grid-width-sm);
 }
 
+.nav {
+  background: transparent;
+}
+
+/* The site links in one pill: a light brand line, the current section on the selected fill. */
 .navLinks {
   display: flex;
   justify-content: center;
+}
+
+.navLinks [data-nistha="navigationmenu"],
+.navLinks > nav {
+  padding: var(--space-1);
+  border: var(--border-width-thin) solid var(--primary-subtle-stronger);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+}
+
+.navLinks a {
+  height: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+}
+
+.navLinks a[aria-current="page"] {
+  background-color: var(--action-selected);
+  color: var(--text-brand);
+}
+
+/* The light and dark switch shows its icons only; each label stays the radio's name. */
+.navMode [role="radio"] > span {
+  position: absolute;
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .navEnd {
@@ -95,7 +130,7 @@
     [content-start] minmax(0, calc(var(--grid-width-lg) - var(--grid-margin-md) * 2))
     [content-end] minmax(var(--grid-margin-md), 1fr) [full-end];
   /* The one gap between sections; the offsets below follow it, so a phone's smaller gap keeps them. */
-  --home-gap: calc(var(--space-section-lg) * 2);
+  --home-gap: calc(var(--space-16) + var(--space-12) + var(--space-2));
   row-gap: var(--home-gap);
   width: 100%;
   padding-block: var(--space-section-sm) var(--space-section-md);
@@ -111,7 +146,7 @@
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-stack-2xl);
+  gap: var(--space-section-sm);
   min-width: 0;
 }
 
@@ -146,7 +181,7 @@
 /* A section head set in the middle of the page, with its lead under it. */
 /* A head straight over its own tabs sits closer to them. */
 .sectionTight {
-  gap: var(--space-stack-xl);
+  gap: var(--space-section-sm);
 }
 
 /* The audience section: its tabs, the role's text and the screen sit closer, so the screen peeks into the first view. */
@@ -158,34 +193,23 @@
   margin-block-start: calc(var(--space-stack-md) - var(--space-stack-lg));
 }
 
-/* Kept for screen readers and the page outline, hidden from view. */
-.visuallyHidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .headCentred {
   justify-self: center;
   justify-items: center;
   text-align: center;
 }
 
-/* A section title at the kit's H4 size. */
-.titleH4 {
-  font-size: var(--type-size-heading-4);
-  line-height: var(--type-line-heading-4);
-  letter-spacing: var(--type-tracking-heading-4);
-}
-
 /* A section title at the kit's H3 size. */
 .titleH3 {
   font-size: var(--type-size-heading-3);
+  font-weight: var(--type-weight-body);
   line-height: var(--type-line-heading-3);
-  letter-spacing: var(--type-tracking-heading-3);
+  letter-spacing: var(--type-tracking-tight);
+}
+
+/* Under an H3 section title the lead reads looser, as in the design. */
+.titleH3 + .sub {
+  line-height: calc(var(--type-line-body-lg) + var(--space-1));
 }
 
 /* Hero: a centred promise, its actions and the agents it works with. */
@@ -211,7 +235,7 @@
   max-width: var(--grid-width-md);
   font-family: var(--home-font-display);
   font-size: var(--type-size-heading-2);
-  font-weight: var(--type-weight-heading);
+  font-weight: var(--type-weight-body);
   line-height: var(--type-line-heading-2);
   letter-spacing: var(--type-tracking-heading-2);
   text-align: center;
@@ -235,51 +259,6 @@
   color: inherit;
 }
 
-/* The line that names what Nistha is sits close under the headline, as one group with it. */
-.heroLede {
-  margin-block-start: calc(var(--space-stack-sm) - var(--space-stack-lg));
-}
-
-/* The licence sits close under the install command, as one group with it (after .license's margin reset). */
-.heroInstall + .heroLicense {
-  margin-block-start: calc(var(--space-stack-sm) - var(--space-stack-lg));
-}
-
-/*
- * The counts from contracts/index.json, the page's signature: four figures at the H3 size, each
- * over its kind in the muted ink, one step under the headline so the promise still leads.
- */
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-stack-sm) var(--space-section-sm);
-  margin: 0;
-}
-
-.count {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-}
-
-.countValue {
-  margin: 0;
-  font-family: var(--home-font-display);
-  font-size: var(--type-size-heading-3);
-  font-weight: var(--type-weight-metric);
-  line-height: var(--type-line-heading-3);
-  letter-spacing: var(--type-tracking-heading-3);
-  font-variant-numeric: tabular-nums;
-  color: var(--home-ink);
-}
-
-.countLabel {
-  font-size: var(--type-size-body-md);
-  line-height: var(--type-line-body-md);
-  color: var(--home-muted);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -297,9 +276,6 @@
 }
 
 /* The works-with line under the audience section's screen: close to it, not a section of its own. */
-.worksWithRow {
-  margin-block-start: calc(var(--space-stack-xl) - var(--home-gap));
-}
 
 .meta {
   display: grid;
@@ -322,13 +298,6 @@
   vertical-align: bottom;
   color: var(--home-ink);
   font-weight: var(--type-weight-strong);
-}
-
-.license {
-  margin: 0;
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
-  color: var(--home-muted);
 }
 
 /* Build canvas (audience section): an open area where three agent cursors build one kit screen. */
@@ -541,52 +510,6 @@
   margin-block-start: calc(var(--home-gap) * -3 / 4);
 }
 
-/* The one way into the whole library, under the cards. */
-.libraryMore {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-gap-sm);
-}
-
-/* Audience lens: the role's headline, line and controls, centred right under its tabs, over the shared screen. */
-.lensText {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-stack-md);
-  text-align: center;
-}
-
-.lensTitle {
-  margin: 0;
-  max-width: var(--grid-width-md);
-  color: var(--home-ink);
-  font-size: var(--type-size-body-lg);
-  font-weight: var(--type-weight-strong);
-  line-height: var(--type-line-body-lg);
-  text-wrap: balance;
-}
-
-/* The line sits close under its headline (8px), as one block; the controls keep the wider gap. */
-.lensLine {
-  margin: calc(var(--space-stack-sm) - var(--space-stack-md)) 0 0;
-  max-width: 60ch;
-  color: var(--home-muted);
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
-}
-
-/* One height for every role's row (the designer controls are the tallest), so switching tabs never
-   moves what comes under it. */
-.lensActions {
-  min-block-size: var(--control-height-sm);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-gap-md) var(--space-gap-lg);
-}
-
 /* Designer lens: the theme swatches, one circle per kit preset in its brand colour, with a soft
    shadow. Native radios (hidden) keep arrow keys and the group's name; the checked one gets a ring. */
 .swatches {
@@ -626,17 +549,6 @@
 .swatch:has(input:focus-visible) {
   outline: var(--border-width-medium) solid var(--border-focus);
   outline-offset: var(--space-1);
-}
-
-/* Light or dark: the kit SegmentedControl with Sun and Moon icons; the words stay as the radios'
-   names but are hidden from view. */
-.modeSwitch [role="radio"] > span {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .lens {
@@ -741,66 +653,85 @@
   inline-size: min(100%, var(--grid-width-sm));
 }
 
+/* Ask an assistant: three quiet links under the FAQ's line. */
+.faqAsk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
+}
+
 /* The questions at body size, so they read as the section's content, not its fine print. */
 .faq [data-nistha="accordion"] button {
   font-size: var(--type-size-body-md);
   line-height: var(--type-line-body-md);
 }
 
-/* Closing: a quiet centred last word on the page background, the footer's line under it. */
-.closing {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-stack-lg);
-  padding-block-end: var(--space-section-sm);
-  text-align: center;
-}
-
-/* Footer: wordmark beside three link columns. */
+/* Footer: the wordmark and version on the left, three columns of quiet links on the right. */
 .footer {
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--grid-width-sm) * 0.4)), 1fr));
-  gap: var(--space-stack-xl) var(--grid-gutter-lg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-stack-xl) var(--space-16);
   max-width: var(--grid-width-lg);
   margin-inline: auto;
-  padding: var(--space-section-sm) var(--grid-margin-md);
+  padding: var(--space-10) var(--grid-margin-md);
   border-top: var(--border-width-thin) solid var(--home-line);
 }
 
-.footerBrand,
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.footerColumns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-stack-lg) var(--space-10);
+}
+
 .footerColumn {
   display: grid;
   align-content: start;
-  gap: var(--space-stack-md);
+  gap: var(--space-2);
 }
 
 .footerTitle {
   margin: 0;
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
-  font-weight: var(--type-weight-strong);
+  padding-block-end: var(--space-2);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  font-weight: var(--type-weight-label);
   color: var(--home-muted);
 }
 
-/* The kit LinkList's links in the quiet text colour, so the brand blue stays on the main action;
-   the ink on hover. */
-.footerColumn [data-nistha="linklist"] a {
-  color: var(--home-muted);
+.footerLinks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footerColumn [data-nistha="linklist"] a:hover {
+/* The links in the quietest text colour at the small size, the ink on hover. */
+.footerLinks a {
+  padding-block: var(--space-1);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  font-weight: var(--type-weight-body);
+  color: var(--text-muted);
+}
+
+.footerLinks a:hover {
   color: var(--home-ink);
-}
-
-.footerColumn [data-nistha="linklist"] a svg {
-  color: inherit;
 }
 
 .fine {
   margin: 0;
-  font-size: var(--type-size-body-sm);
-  line-height: var(--type-line-body-sm);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
   color: var(--home-muted);
 }
 
@@ -816,7 +747,7 @@
 /* Below --grid-breakpoint-sm (40rem) the light and dark frames stack too. */
 @media (width < 40rem) {
   .home {
-    --home-gap: var(--space-section-lg);
+    --home-gap: var(--space-section-md);
   }
 
 
@@ -828,17 +759,6 @@
   .heroTitle {
     font-size: var(--type-size-heading-3);
     line-height: var(--type-line-heading-3);
-  }
-
-  /* The figures step down with the headline, so it still leads, and close up to keep one row. */
-  .counts {
-    column-gap: var(--space-inline-lg);
-  }
-
-  .countValue {
-    font-size: var(--type-size-heading-4);
-    line-height: var(--type-line-heading-4);
-    letter-spacing: var(--type-tracking-heading-4);
   }
 
   /* Section heads step down to the H4 size, one step under the hero's headline. */
@@ -874,14 +794,12 @@
   }
 
   /* Tab panels and lens cards fade in when they open: a crossfade with no layout shift. */
-  .lensText,
   .lensCard {
     animation: home-panel-in var(--motion-enter-duration) var(--motion-enter-easing) both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lensText,
   .lensCard {
     animation: none;
   }

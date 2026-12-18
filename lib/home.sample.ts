@@ -10,11 +10,10 @@ export const INSTALL_COMMAND = "npx agentic-ds-kit init my-app";
 
 /** The top bar's links. The Drawer shows the same list below lg. */
 export const NAV_LINKS = [
+  { id: "how", label: "How it works", href: "#how-it-works" },
   { id: "components", label: "Components", href: "/components" },
-  { id: "blocks", label: "Blocks", href: "/blocks" },
   { id: "patterns", label: "Patterns", href: "/patterns" },
-  { id: "screens", label: "Screens", href: "/screens" },
-  { id: "mcp", label: "MCP", href: "/mcp" },
+  { id: "install", label: "Install", href: "#install" },
 ];
 
 export type AudienceId = "designers" | "engineers" | "pms";
