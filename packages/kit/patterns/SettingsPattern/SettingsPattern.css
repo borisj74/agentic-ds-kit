@@ -21,7 +21,7 @@
 }
 
 /* The workspace in the settings nav's brand: its name, then the plan and seats. */
-/* The workspace logo on SideNav.Brand's tile: 16 tall, width from its own aspect. */
+/* The workspace logo, bare on SideNav.Brand's mark: 16 tall, width from its own aspect. */
 .settings-pattern__mark {
   display: block;
   height: var(--space-4);

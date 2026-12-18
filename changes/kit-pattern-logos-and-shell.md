@@ -4,4 +4,4 @@
 
 ### Changed
 
-- **Settings pattern shows the Agentix logo on the workspace tile.** The "N" letter mark is gone from the settings SideNav (settings, settings-form, team-members, notification-settings, account-security). The logo takes the tile's on-brand colour. `WORKSPACE.mark` is removed from the demo data.
+- **Settings pattern shows the Agentix logo as the workspace mark.** The "N" letter tile is gone from the settings SideNav (settings, settings-form, team-members, notification-settings, account-security). The blue Agentix mark sits bare on the rail (`markSurface="none"`). `WORKSPACE.mark` is removed from the demo data.

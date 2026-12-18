@@ -187,7 +187,8 @@ describe("SettingsPattern", { skip }, () => {
     assert.match(nav.textContent, /Workspace[\s\S]*You/);
     const mark = side.querySelector("svg.settings-pattern__mark");
     assert.ok(mark, "the workspace mark is the Agentix logo, not a letter");
-    assert.equal(mark.getAttribute("fill"), "currentColor", "the logo takes the brand tile's on-brand colour");
+    assert.equal(mark.getAttribute("fill"), "var(--primary-base)", "the logo is the blue Agentix mark");
+    assert.ok(mark.closest("button, span, div").className.includes("markSurfaceNone"), "bare on the rail, no brand tile");
     assert.equal(mark.getAttribute("aria-hidden"), "true");
     assert.equal(nav.querySelector('[aria-current="page"]').textContent.trim(), "General");
     assert.equal(view.container.querySelector("main h1").textContent, "General");
