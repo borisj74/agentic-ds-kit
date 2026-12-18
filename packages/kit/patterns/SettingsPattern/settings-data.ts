@@ -23,7 +23,6 @@ export interface SettingsSectionMeta {
 
 export const WORKSPACE = {
   name: "Northwind Studio",
-  mark: "N",
   plan: "Pro · 12 of 15 seats",
   members: 12,
 };
