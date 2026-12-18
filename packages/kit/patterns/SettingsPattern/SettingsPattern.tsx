@@ -29,6 +29,20 @@ import "./SettingsPattern.css";
 
 export type { BillingState, IntegrationLogos, TeamState, SettingsSection };
 
+/**
+ * The workspace's logo, bare on the rail (markSurface="none"): the Agentix mark, a made-up product, not
+ * a real brand. The primary token colours it, so it follows the theme. Decorative: the workspace name
+ * beside it names it.
+ */
+function WorkspaceMark() {
+  return (
+    <svg className="settings-pattern__mark" viewBox="0 0 63 59" fill="var(--primary-base)" aria-hidden="true" focusable="false">
+      <path d="M27.77 33.942L19.66 20.672L9.83 38.489L0 56.305H15.728L27.77 33.942Z" />
+      <path d="M29.481 1.442L22.333 16.787L46.338 56.247L62.666 56.247L29.481 1.442Z" />
+    </svg>
+  );
+}
+
 export interface SettingsPatternProps {
   /**
    * Section to show (controlled). Route it from your URL. `null` is the Settings index page below
@@ -285,7 +299,8 @@ export function SettingsPattern({
           </SideNavSlot>
           <SideNavHeader>
             <SideNavBrand
-              mark={WORKSPACE.mark}
+              mark={<WorkspaceMark />}
+              markSurface="none"
               title={
                 <span className="settings-pattern__brand">
                   <span className="settings-pattern__brand-name">{WORKSPACE.name}</span>

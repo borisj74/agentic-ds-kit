@@ -7,7 +7,7 @@ import { PatternPreview } from "../_components/PatternPreview";
 import { RelatedCards } from "../_components/Related";
 import { usePreviewState } from "../_components/usePreviewState";
 import { CodeBlock } from "../components/CodeBlock";
-import { PATTERN_BLURBS, PATTERN_VIEWS, isScreenSlug, type ScreenSlug } from "@/lib/pattern-screens";
+import { PATTERN_BLURBS, isScreenSlug, patternViewIds, type ScreenSlug } from "@/lib/pattern-screens";
 import { patternPrompt } from "@/lib/pattern-prompt";
 import { PATTERN_ITEMS, type PatternSlug } from "@/lib/playground-nav";
 import { PATTERN_CONTRACTS } from "@/lib/pattern-contracts";
@@ -66,12 +66,9 @@ function ScreenPatternView({
   crumbs: { label: string; href?: string }[];
   initialView?: string;
 }) {
-  const views = PATTERN_VIEWS[slug];
   // ?state=<id> keeps the link shareable; back and forward step through the states picked.
-  const [view, pick] = usePreviewState(
-    views.map((item) => item.id),
-    initialView,
-  );
+  // Settings opens more states by link than its toolbar tabs show.
+  const [view, pick] = usePreviewState(patternViewIds(slug), initialView);
 
   const contract = PATTERN_CONTRACTS[slug];
   const related = relatedFor("pattern", slug);

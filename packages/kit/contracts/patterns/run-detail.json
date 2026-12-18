@@ -16,12 +16,19 @@
     "button",
     "rundetail"
   ],
+  "props": {
+    "topBar": {
+      "type": "boolean",
+      "required": false,
+      "note": "Default true: the page draws its own AppHeader, and below 640 a nav named Back (Runs, Ask). Set false inside an app shell (e.g. AppShellPattern) that gives the header and nav; the page then renders only its main, and below 640 the PageHeader keeps the Runs breadcrumb and Ask."
+    }
+  },
   "must": [
     "Use kit components from agentic-ds-kit for anything the kit has; no local cousins (monitors, step lists, call cards, traces, dialogs)",
     "Semantic tokens only (agentic-ds-kit/tokens.css); no raw hex, no primitive --color-* ramps",
     "At most one appearance=\"solid\" mode=\"primary\" Button per view; a failed or running run has none",
     "Do not restyle kit components; change them through their props, slots, and tokens",
-    "Render the page content inside a main landmark; the top bar is AppHeader (a header landmark) when wide and a nav named Back when narrow",
+    "Render the page content inside a main landmark; the top bar is AppHeader (a header landmark) when wide and a nav named Back when narrow. With topBar={false} the surrounding app shell gives the header and nav, and the PageHeader keeps the Runs breadcrumb and Ask when narrow",
     "The run is one kit RunDetail with calls=\"all\": every started step's ToolCallCard, the failed one open; Retry only on that ToolCallCard",
     "Stop run asks once in the kit AlertDialog before it ends the run; Pause keeps it resumable",
     "Status is always an icon and a word (monitor Badge, trail, calls), never colour alone"
