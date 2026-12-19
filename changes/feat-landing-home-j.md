@@ -13,3 +13,4 @@
 - **Landing page motion.** The docs app (not the published package) uses GSAP 3.15.0 on `/` only, loaded with a dynamic import and timed with the kit motion tokens. Content is visible without JS. With prefers-reduced-motion everything shows without movement and the demos hold still.
 - **Docs cards put their tag beside the name.** On the Screens, Blocks and Patterns lists and the landing library, a card's tag (such as Agents or New) sits on the same line as its name.
 - **Removed** the old docs-home HomeScene and HomePatterns, which nothing imports any more.
+- **Docs sidebar drops its Home link.** The Docs group starts at Start here; the nistha logo at the top still links to the landing page.

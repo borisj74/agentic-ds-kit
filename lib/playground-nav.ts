@@ -642,9 +642,8 @@ function patternLeaves(pathname: string): DocsNavItem[] {
   );
 }
 
-/** Docs pages in reading order, for the Docs group. */
+/** Docs pages in reading order, for the Docs group. The landing page has no entry: the logo links to it. */
 const DOC_PAGES = [
-  { href: "/", label: "Home" },
   { href: "/start-here", label: "Start here" },
   { href: "/get-started", label: "Get started" },
   { href: "/mcp", label: "MCP server" },
