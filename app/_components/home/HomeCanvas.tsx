@@ -386,7 +386,7 @@ export function HomeCanvas({
             const perimeter = 2 * (r.width + r.height);
             timeline!.to(cursor, { ...at_(id, ...points[start]), duration: move }, begin);
             let t = begin + move;
-            if (!bare[index]) {
+            if (!bare[index] && perimeter > 0) {
               const { transform, offset } = strokeFrom(start, turn);
               mark.style.transformBox = "fill-box";
               mark.style.transformOrigin = "center";
