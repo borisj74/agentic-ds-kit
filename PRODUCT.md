@@ -50,7 +50,7 @@ The docs site in this repo (the playground) is the public face: it consumes the 
 
 ## Brand Commitments
 
-- Name: Nistha. Package: `agentic-ds-kit`. Docs: https://agentic-ds-kit.vercel.app.
+- Name: Nistha. Package: `agentic-ds-kit`. Docs: https://nistha.dev.
 - Wording and design are our own. Never copy Affect UI, onsystem or @shadcn/lint.
 - Short strings (headlines, subheads, labels, buttons) end without a period.
 

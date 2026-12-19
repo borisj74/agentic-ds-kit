@@ -175,7 +175,7 @@ npm install
 npm run dev
 ```
 
-Any pattern id works after `--template` (`npx agentic-ds-kit add --list` shows them). Leave `--template` out for a blank page. The folder must be new or empty; `--force` uses a folder that has files and only adds the missing ones. Product managers and designers: [Start here](https://agentic-ds-kit.vercel.app/start-here) walks through the same steps in plain words.
+Any pattern id works after `--template` (`npx agentic-ds-kit add --list` shows them). Leave `--template` out for a blank page. The folder must be new or empty; `--force` uses a folder that has files and only adds the missing ones. Product managers and designers: [Start here](https://nistha.dev/start-here) walks through the same steps in plain words.
 
 **Manual path:** create the Next app yourself, then add the kit.
 
@@ -443,7 +443,7 @@ scale = 100 / max(100, kitElements + otherElements)
 value = max(0, min(100, round(100 * share - (5 * errors + 2 * warnings) * scale)))
 ```
 
-`--json --score` adds `score: { value, kitElements, otherElements, errors, warnings, formula }`. `--min <n>` turns on the score and exits 1 when it is below `n`; errors still exit 1 as before. `review_ui` always includes `score`. See the [Contract fit](https://agentic-ds-kit.vercel.app/contract-fit) page for a worked example.
+`--json --score` adds `score: { value, kitElements, otherElements, errors, warnings, formula }`. `--min <n>` turns on the score and exits 1 when it is below `n`; errors still exit 1 as before. `review_ui` always includes `score`. See the [Contract fit](https://nistha.dev/contract-fit) page for a worked example.
 
 To post the score on pull requests, copy the workflow template into your app:
 
