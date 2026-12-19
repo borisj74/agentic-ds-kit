@@ -476,6 +476,11 @@ export const BLOCK_ITEMS = BLOCK_DOCS.map(({ slug, label, contract }) => ({ slug
 export type BlockSlug = string;
 
 /** Screens: whole pages exported from the kit (contracts/screens/, "group": "screen"). A–Z. */
+/** Shorter sidebar labels for screens whose full name wraps in the nav. The page title and search keep the full name. */
+const SCREEN_NAV_LABELS: Record<string, string> = {
+  "billing-ops-command-center": "Billing ops",
+};
+
 export const SCREEN_ITEMS = SCREEN_DOCS.map(({ slug, label, contract }) => ({ slug, label, id: contract.id, category: contract.category }));
 
 export function isScreenPageSlug(value: string): boolean {
@@ -642,9 +647,8 @@ function patternLeaves(pathname: string): DocsNavItem[] {
   );
 }
 
-/** Docs pages in reading order, for the Docs group. */
+/** Docs pages in reading order, for the Docs group. The landing page has no entry: the logo links to it. */
 const DOC_PAGES = [
-  { href: "/", label: "Home" },
   { href: "/start-here", label: "Start here" },
   { href: "/get-started", label: "Get started" },
   { href: "/mcp", label: "MCP server" },
@@ -718,7 +722,7 @@ export function buildSiteNavGroups(pathname: string, hash: string | null = null)
     ...byLabel(
       SCREEN_ITEMS.map((item) => ({
         href: `/screens/${item.slug}`,
-        label: item.label,
+        label: SCREEN_NAV_LABELS[item.slug] ?? item.label,
         active: pathname === `/screens/${item.slug}`,
       })),
     ),

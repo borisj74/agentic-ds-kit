@@ -1,0 +1,15 @@
+{
+  "command": "npx agentic-ds-kit review app/_components/home --score",
+  "kit": "0.32.0",
+  "files": 12,
+  "errors": 0,
+  "warnings": 0,
+  "findings": [],
+  "score": {
+    "value": 100,
+    "kitElements": 40,
+    "otherElements": 0,
+    "errors": 0,
+    "warnings": 0
+  }
+}

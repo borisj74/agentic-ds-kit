@@ -16,5 +16,6 @@
         "reason": "Existing kit spring token in tokens.css; the edit only widens the dark-theme selector."
       }
     ]
-  }
+  },
+  "buildPath": "code"
 }

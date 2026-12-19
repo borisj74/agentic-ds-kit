@@ -1,101 +1,63 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
-import { Card, Link, Section } from "agentic-ds-kit";
-import index from "agentic-ds-kit/contracts/index.json";
 import kitPackage from "agentic-ds-kit/package.json";
 import { canonical } from "@/lib/site";
-import { CodeBlock } from "./components/CodeBlock";
-import { HomePatterns } from "./_components/HomePatterns";
-import { HomeScene } from "./_components/HomeScene";
-import playground from "./playground.module.css";
-import { DocPage } from "./_components/DocPage";
+import { getGithubStars, starCountLabel } from "@/lib/github-stars";
+import { HOME_COUNTS } from "@/lib/home-counts";
+import { LIBRARY_BLOCKS, LIBRARY_PATTERNS, LIBRARY_SCREENS } from "@/lib/home-library";
+import { HomeAudience } from "./_components/home/HomeAudience";
+import { HomeBento } from "./_components/home/HomeBento";
+import { HomeFaq } from "./_components/home/HomeFaq";
+import { HomeFooter } from "./_components/home/HomeFooter";
+import { HomeHero } from "./_components/home/HomeHero";
+import { HomeInstall } from "./_components/home/HomeInstall";
+import { HomeLibrary } from "./_components/home/HomeLibrary";
+import { HomeMotion } from "./_components/home/HomeMotion";
+import { HomeNav } from "./_components/home/HomeNav";
+import { HomeStrip } from "./_components/home/HomeStrip";
+import { HomeTheme } from "./_components/home/HomeTheme";
+import { HomeThemes } from "./_components/home/HomeThemes";
+import styles from "./_components/home/Home.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Nistha — a code-only design system for coding agents and product UI." },
+  title: { absolute: "Nistha Agentic Design System — free React components your AI agents build with" },
   ...canonical("/"),
 };
 
-type Entry = { group: string; kind?: string };
-const entries = index as Entry[];
-const components = entries.filter((entry) => entry.group === "component");
-const blocks = components.filter((entry) => entry.kind === "block").length;
-const patterns = entries.filter((entry) => entry.group === "pattern").length;
+/**
+ * Runs before first paint on a full load, so CSS can hide the motion targets until GSAP takes
+ * them over. Without JS it never runs and everything stays visible (see HomeMotion).
+ */
+const MOTION_SCRIPT = 'document.documentElement.setAttribute("data-home-motion","pending")';
 
-const AREAS = [
-  {
-    title: "Components",
-    description: `${components.length} React components, ${blocks} of them blocks, each with a JSON contract agents read before they write UI.`,
-    href: "/components",
-  },
-  {
-    title: "Patterns",
-    description: `${patterns} example screens to copy into your app with npx agentic-ds-kit add, then make your own.`,
-    href: "/patterns",
-  },
-  {
-    title: "Blocks",
-    description: "Whole areas of a screen, such as an agent overview or a billing summary, imported like any component.",
-    href: "/blocks",
-  },
-];
+/**
+ * The docs home: the Nistha landing page. Kit components carry every control and every picture;
+ * the page CSS sets the composition and the type. Its own top bar (no docs sidebar), light or dark
+ * from the visitor's system until they switch it, counts from contracts/index.json, and every
+ * link opens a docs page.
+ */
+export default async function Home() {
+  const stars = starCountLabel(await getGithubStars());
 
-/** The docs home: what Nistha is, the kit at work, patterns to start from, then install and where to go next. */
-export default function Home() {
   return (
-    <DocPage>
-      <h1 className={playground.pageTitle}>Nistha</h1>
-      <p className={playground.homeLead}>
-        A code-only design system for coding agents and product UI: JSON contracts, tokens and React components,
-        published as agentic-ds-kit {kitPackage.version}.{" "}
-        <Link href="/start-here" linkAs={NextLink} variant="standalone">
-          New to Nistha? Start here
-        </Link>
-      </p>
-
-      <div className={playground.homeScene}>
-        <HomeScene />
-      </div>
-
-      <Section
-        title="Start from a pattern"
-        description="Whole screens built from kit components. Open one, copy it in with npx agentic-ds-kit add, then make it yours."
-      >
-        <HomePatterns />
-      </Section>
-
-      <Section title="Install" description="In a React 19 app (Next.js 15 or later, Vite, …). Tokens load with the first import.">
-        <div className={playground.stack}>
-          <CodeBlock code={'npm install agentic-ds-kit\n\nimport { Button } from "agentic-ds-kit";'} />
-          <Link href="/get-started" linkAs={NextLink} variant="standalone">
-            Read the getting started guide
-          </Link>
-        </div>
-      </Section>
-
-      <Section title="Explore">
-        {/* layout-metrics: as many columns as fit (12rem minimum), one column on a phone. */}
-        <div className="layout-metrics">
-          {AREAS.map((area) => (
-            <Card key={area.href} size="sm" title={area.title} description={area.description}>
-              <Link href={area.href} linkAs={NextLink} variant="standalone">
-                {`Browse ${area.title.toLowerCase()}`}
-              </Link>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="For coding agents" description="Cursor and Claude Code read the same rules and contracts from the installed package.">
-        <div className={playground.stack}>
-          <p className={playground.body}>
-            Copy AGENTS.md and CLAUDE.md from the package into your app, and connect the local MCP server so agents can
-            look up components, tokens and patterns from the version you installed.
-          </p>
-          <Link href="/mcp" linkAs={NextLink} variant="standalone">
-            Set up the MCP server
-          </Link>
-        </div>
-      </Section>
-    </DocPage>
+    <HomeTheme className={styles.landing}>
+      <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+      <HomeMotion />
+      <NextLink className={styles.skip} href="#main">
+        Skip to content
+      </NextLink>
+      <HomeNav stars={stars} />
+      <main id="main" className={styles.home} tabIndex={-1}>
+        <HomeHero />
+        <HomeLibrary blocks={LIBRARY_BLOCKS} screens={LIBRARY_SCREENS} patterns={LIBRARY_PATTERNS} />
+        <HomeAudience />
+        <HomeStrip counts={HOME_COUNTS} />
+        <HomeThemes />
+        <HomeInstall />
+        <HomeBento />
+        <HomeFaq />
+      </main>
+      <HomeFooter version={kitPackage.version} />
+    </HomeTheme>
   );
 }

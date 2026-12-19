@@ -1,0 +1,860 @@
+/* Hallmark · shape: promise, proof, catalogue: a centred promise, agents building one live screen for each role, then the kit level by level · genre: modern-minimal · theme: custom · redesign: full · job: try · idea: "The page is built from the kit it sells: every control and every picture is a live kit part" · vibe: "calm sans promise, live parts, quiet hairlines"
+ * paper: oklch(99% 0 0) (kit Nistha surface-page) · accent: oklch(48% 0.27 268) (the Nistha brand blue, kept) · display: Geist (the kit display face; Boris ruled out serif headlines) · body: Geist (the kit's own face, found in the project) · hero: text only, a centred two-line promise, the counts, Get started and Browse components, then the agents it works with; the agents' build canvas plays in the audience section, once per team · nav: kit AppHeader, links centred, Drawer below lg · footer: wordmark beside three link columns · imagery: the product, live kit parts and screen frames · signature: the counts set large as what you get for free
+ * axes: light/grotesk/chromatic-blue · posture: restrained, brand blue only on the primary action · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a library page can drift generic; the library cards show live kit parts and pages, not stand-ins */
+/* Hallmark · waive 26b · every button, tab and link is a kit component with its own hover, active, focus and disabled states · the one landing-only control, the theme swatches, styles its own hover, checked and focus-visible here */
+/* Hallmark · waive 3 · Arc and Nerdit both centre the hero and the closing block, and Boris named them as the model; Boris also asked for the audience, library and FAQ heads centred · every other section head sits left */
+/* Hallmark · redesign: full, section scope (the library only: sticky kind tabs over a card grid, after Affect UI's layout, which Boris named, in the kit's own parts and words) · signature: kit line tabs for the kinds that stay put while live cards scroll under them · cards are the docs' own cards, a live part or page on each */
+
+/*
+ * Landing page composition and type. Kit components keep their own styles; this file places them
+ * and sets the page's headings. Every colour and face goes through the tokens below, which point
+ * at kit semantic tokens, so light and dark follow the kit theme.
+ */
+
+.landing {
+  --home-ground: var(--surface-card);
+  --home-raised: var(--surface-muted);
+  --home-ink: var(--text-primary);
+  --home-muted: var(--text-secondary);
+  --home-brand: var(--text-brand);
+  --home-line: var(--border-subtle);
+  --home-rule: var(--border-faint);
+  --home-font-display: var(--font-display);
+  --home-font-body: var(--font-body);
+  --home-size-title: var(--type-size-heading-1);
+
+  min-height: 100vh;
+  background-color: var(--home-ground);
+  color: var(--home-ink);
+  font-family: var(--home-font-body);
+}
+
+:global(html):has(.landing),
+:global(body):has(.landing) {
+  overflow-x: clip;
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-toast);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: var(--border-focus-width) solid var(--border-focus);
+}
+
+/* Top bar: the centre column is sized for search; widen it so the links sit on one row. */
+.nav {
+  /* No bottom line: the bar sits on the same white as the page. */
+  --appheader-border-color: transparent;
+  --appheader-padding-inline: var(--grid-margin-md);
+  --appheader-padding-inline-start: var(--grid-margin-md);
+  --appheader-search-max-width: var(--grid-width-sm);
+}
+
+.nav {
+  background: transparent;
+}
+
+/* The site links in one pill: a light brand line, the current section on the selected fill. */
+.navLinks {
+  display: flex;
+  justify-content: center;
+}
+
+.navLinks [data-nistha="navigationmenu"],
+.navLinks > nav {
+  padding: var(--space-1);
+  border: var(--border-width-thin) solid var(--primary-subtle-stronger);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+}
+
+.navLinks a {
+  height: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+}
+
+.navLinks a[aria-current="page"] {
+  background-color: var(--action-selected);
+  color: var(--text-brand);
+}
+
+/* The light and dark switch shows its icons only; each label stays the radio's name. */
+/* With the label hidden a segment is only icon-tall; keep each one at least 24×24 to tap (WCAG 2.5.8). */
+.navMode [role="radio"] {
+  min-block-size: var(--space-6);
+  min-inline-size: var(--space-6);
+}
+
+.navMode [role="radio"] > span {
+  position: absolute;
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.navEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-md);
+}
+
+.navMenu {
+  display: none;
+}
+
+/* Below --grid-breakpoint-lg (80rem) the links move into the Drawer. Media queries cannot read
+   custom properties, so the token's value is written out. */
+@media (width < 80rem) {
+  .navLinks,
+  .navGithub {
+    display: none;
+  }
+
+  .navMenu {
+    display: inline-flex;
+  }
+}
+
+/* Page frame: one container, one gap between sections. */
+.home {
+  box-sizing: border-box;
+  display: grid;
+  /* The page's one container is the middle track; the outer tracks let a part run full width. */
+  grid-template-columns:
+    [full-start] minmax(var(--grid-margin-md), 1fr)
+    [content-start] minmax(0, calc(var(--grid-width-lg) - var(--grid-margin-md) * 2))
+    [content-end] minmax(var(--grid-margin-md), 1fr) [full-end];
+  /* The one gap between sections; the offsets below follow it, so a phone's smaller gap keeps them. */
+  --home-gap: calc(var(--space-16) + var(--space-12) + var(--space-2));
+  row-gap: var(--home-gap);
+  width: 100%;
+  padding-block: var(--space-section-sm) var(--space-section-md);
+  container-type: inline-size;
+}
+
+.home > * {
+  grid-column: content;
+}
+
+
+/* Shared section heads: the display title, a muted line under it. */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section-sm);
+  min-width: 0;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-stack-md);
+  max-width: var(--grid-width-md);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--home-font-display);
+  font-size: var(--home-size-title);
+  font-weight: var(--type-weight-heading);
+  line-height: var(--type-line-heading-1);
+  letter-spacing: var(--type-tracking-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.sub {
+  margin: 0;
+  max-width: 60ch;
+  text-wrap: balance;
+  font-size: var(--type-size-body-lg);
+  line-height: var(--type-line-body-lg);
+  color: var(--home-muted);
+}
+
+/* A section head set in the middle of the page, with its lead under it. */
+/* A head straight over its own tabs sits closer to them. */
+.sectionTight {
+  gap: var(--space-section-sm);
+}
+
+/* The audience section: its tabs, the role's text and the screen sit closer, so the screen peeks into the first view. */
+.audienceSection {
+  gap: var(--space-stack-lg);
+}
+
+.audienceSection [role="tabpanel"] {
+  margin-block-start: calc(var(--space-stack-md) - var(--space-stack-lg));
+}
+
+.headCentred {
+  justify-self: center;
+  justify-items: center;
+  text-align: center;
+}
+
+/* A section title at the kit's H3 size. */
+.titleH3 {
+  font-size: var(--type-size-heading-3);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-heading-3);
+  letter-spacing: var(--type-tracking-tight);
+}
+
+/* Under an H3 section title the lead reads looser, as in the design. */
+.titleH3 + .sub {
+  line-height: calc(var(--type-line-body-lg) + var(--space-1));
+}
+
+/* Hero: a centred promise, its actions and the agents it works with. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section-sm);
+  min-width: 0;
+}
+
+.heroCopy {
+  display: grid;
+  /* One track no wider than the hero, so the terminal's unbroken command line can't widen it. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-stack-lg);
+  text-align: center;
+}
+
+.heroTitle {
+  margin: 0;
+  /* The kit's H2, centred: a quiet promise in two lines, the second in the muted ink. */
+  max-width: var(--grid-width-md);
+  font-family: var(--home-font-display);
+  font-size: var(--type-size-heading-2);
+  font-weight: var(--type-weight-body);
+  line-height: var(--type-line-heading-2);
+  letter-spacing: var(--type-tracking-tight);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.heroLine {
+  display: block;
+}
+
+.heroLineMuted {
+  color: var(--home-muted);
+}
+
+/* The kit TextReveal brings its own heading type; inside the hero it takes the hero's. */
+.heroTitle .heroLine * {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-gap-md);
+}
+
+/* The install command under the actions: one slim pill as wide as its line, centred under the buttons. */
+.heroInstall {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: start;
+}
+
+/* The works-with line under the audience section's screen: close to it, not a section of its own. */
+
+.meta {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-gap-xs);
+}
+
+/* Works with: each agent's mark sits inline before its name, the way the sentence reads. */
+.worksWith {
+  margin: 0;
+  font-size: var(--type-size-body-lg);
+  line-height: var(--type-line-body-lg);
+  color: var(--home-muted);
+}
+
+.agent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap-xs);
+  vertical-align: bottom;
+  color: var(--home-ink);
+  font-weight: var(--type-weight-strong);
+}
+
+/* Build canvas (audience section): an open area where three agent cursors build one kit screen. */
+.canvasStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section-sm);
+  min-width: 0;
+}
+
+/* The build's pause, play and replay control: close under the canvas, on the screen's right edge. */
+.canvasControl {
+  justify-self: end;
+  margin-block-start: calc(var(--space-stack-xs) - var(--space-section-sm));
+  padding-inline: var(--space-8);
+}
+
+.canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--space-8);
+  /* No board of its own (Boris's trial): the canvas sits straight on the page. */
+}
+
+/* No frame of its own: the screen sits straight on the canvas's grey. */
+.canvasScreen {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-surface-lg);
+}
+
+/* The docs frame's own hairline and fill go too, so the canvas grey is the only background. */
+.canvasScreen .canvasFrame {
+  border: 0;
+  background-color: transparent;
+}
+
+.canvasScreen .canvasFrame iframe {
+  background-color: transparent;
+}
+
+/* The marker an agent draws round a region as it builds it: a thin line, one ink for every
+   agent, halfway between the subtle and strong borders. Hidden until the canvas motion draws it
+   (pathLength 1, so the dash offset runs from 1 to 0). */
+.canvasMark {
+  --mark-ink: color-mix(in oklab, var(--border-subtle), var(--border-strong));
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.canvasMark rect {
+  rx: var(--radius-xl);
+  fill: none;
+  stroke: var(--mark-ink);
+  stroke-width: var(--border-width-thin);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* Engineer lens: each area's kit component name on its top edge. Shown only in that lens; the
+   canvas motion fades each one in as its area lands. */
+.canvasTag {
+  position: absolute;
+  z-index: 1;
+  /* Margins, not translate: the canvas motion owns the tag's transform. */
+  margin-inline-start: var(--space-2);
+  margin-block-start: calc(var(--space-3) * -1);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.canvasTag[data-end="true"] {
+  margin-inline: 0 var(--space-2);
+}
+
+.canvasStage[data-lens="engineers"] .canvasTag {
+  opacity: 1;
+}
+
+/* A cursor: a Lucide pointer in the agent's colour, its name on a kit Badge just below. */
+.cursor {
+  position: absolute;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor[data-tone="warning"] {
+  --cursor-ink: var(--status-warning-text);
+}
+
+.cursor[data-tone="neutral"] {
+  --cursor-ink: var(--text-primary);
+}
+
+.cursor[data-tone="success"] {
+  --cursor-ink: var(--status-success-text);
+}
+
+.cursor[data-tone="info"] {
+  --cursor-ink: var(--status-info-text);
+}
+
+.cursorPointer {
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--cursor-ink);
+  fill: var(--cursor-ink);
+  stroke: var(--home-ground);
+}
+
+.cursor > :last-child {
+  margin-inline-start: var(--space-4);
+}
+
+/*
+ * Library: the kinds with their counts as kit line tabs, a row on the page ground that stays at
+ * the top of the screen while the docs' card grid scrolls under it.
+ */
+.library {
+  min-width: 0;
+}
+
+/* Both sections' tabs centre under their centred heads, the kit's line only as wide as the tabs. */
+.library [role="tablist"],
+.audience [role="tablist"] {
+  justify-self: center;
+  width: fit-content;
+}
+
+/* The page ground runs the full width behind the stuck row, so cards never show beside it. */
+.library [role="tablist"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--home-ground);
+  box-shadow: 0 0 0 100vmax var(--home-ground);
+  clip-path: inset(0 -100vmax);
+}
+
+/* A live component on its card: centred on a pool of light in the same 16:10 window as a frame. */
+/* Three smaller cards a row once the grid is as wide as the md breakpoint. */
+@container (min-width: 64rem) {
+  .libraryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  /* Smaller cards: the parts keep their own layout, drawn at three quarters. */
+  .libraryGrid .libraryPart {
+    zoom: 0.75;
+  }
+}
+
+/* A card's stage takes the row's spare height, so the names line up across a row. */
+/* A card's line wraps to two lines instead of stopping mid-sentence (the docs card cuts it to one). */
+.libraryGrid article > :nth-child(2) p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}
+
+.libraryGrid > * > :first-child:has(> .libraryStage) {
+  display: grid;
+  /* No wider than the card: a live part wider than a phone's card clips inside its stage. */
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 auto;
+}
+
+.libraryStage {
+  display: grid;
+  /* A track no wider than the stage, so a long line in a part (the approved command) truncates
+     instead of stretching the part past the card on a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: var(--space-inset-md);
+  overflow: clip;
+  border-radius: var(--radius-surface-md);
+  background-color: var(--surface-muted);
+  background-image: radial-gradient(60% 50% at 50% 50%, var(--surface-card), transparent);
+}
+
+.libraryPart {
+  inline-size: min(100%, calc(var(--grid-width-sm) * 0.7));
+}
+
+/*
+ * Audience: the same kit line tabs as the library, centred, straight over the shared
+ * screen. The Tabs box steps aside (display: contents) so its tab list, its panel and the stage
+ * share the section's grid, and the role's panel (headline, line, controls) moves under the screen
+ * as its caption: the screen starts high enough to peek into the first view.
+ */
+.audience {
+  display: contents;
+}
+
+.audience [role="tablist"] {
+  max-inline-size: 100%;
+}
+
+/* The section right after the hero sits closer to it, so its screen peeks above the fold. */
+.hero + .section {
+  margin-block-start: calc(var(--home-gap) * -3 / 4);
+}
+
+/* Designer lens: the theme swatches, one circle per kit preset in its brand colour, with a soft
+   shadow. Native radios (hidden) keep arrow keys and the group's name; the checked one gets a ring. */
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap-sm);
+}
+
+.swatch {
+  position: relative;
+  display: block;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border-radius: var(--radius-full);
+  background-color: var(--swatch);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform var(--motion-duration-150) var(--motion-enter-easing), box-shadow var(--motion-duration-150) var(--motion-enter-easing);
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch:has(input:checked) {
+  box-shadow: 0 0 0 var(--border-width-medium) var(--home-ground), 0 0 0 calc(var(--border-width-medium) * 2) var(--swatch), var(--shadow-sm);
+}
+
+.swatch:has(input:focus-visible) {
+  outline: var(--border-width-medium) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.lens {
+  position: relative;
+  display: grid;
+  gap: var(--space-stack-md);
+  min-width: 0;
+}
+
+.lensScreen {
+  min-width: 0;
+}
+
+/* Engineer and product manager lenses: a card over the screen's lower left. */
+.lensCard {
+  position: absolute;
+  inset-block-end: var(--space-section-sm);
+  inset-inline-start: var(--space-section-sm);
+  display: grid;
+  gap: var(--space-stack-sm);
+  inline-size: min(100%, calc(var(--grid-width-sm) * 0.7));
+}
+
+/* On wide screens the engineer card is drawn smaller, so it sits over the screen as a note. */
+@container (min-width: 64rem) {
+  .lensCard {
+    zoom: 0.8;
+  }
+}
+
+/* Product manager lens: a kit ChatComposer in the middle of the screen. The prompt types into it,
+   the "You" cursor slides to Send and presses it, and the composer clears (fades, lifts, blurs)
+   before the agents build. */
+.ask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: var(--space-section-sm);
+  pointer-events: none;
+}
+
+.askComposer {
+  position: relative;
+  inline-size: min(100%, var(--grid-width-sm));
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-surface-lg);
+}
+
+.ask .cursor {
+  inset-inline-start: 100%;
+  inset-block-start: 100%;
+  transform: translate(var(--space-8), var(--space-8));
+  transition: transform var(--motion-duration-600) var(--motion-enter-easing);
+}
+
+.ask[data-send="aiming"] .cursor,
+.ask[data-send="pressed"] .cursor,
+.ask[data-send="sent"] .cursor {
+  transform: translate(var(--aim-x, 0), var(--aim-y, 0));
+}
+
+.ask[data-send="pressed"] .cursor {
+  transform: translate(var(--aim-x, 0), var(--aim-y, 0)) scale(0.9);
+}
+
+.ask[data-send="pressed"] [type="submit"] {
+  transform: scale(0.92);
+}
+
+.ask[data-send="sent"] .askComposer {
+  animation: home-clear var(--motion-duration-500) var(--motion-exit-easing) forwards;
+}
+
+.ask[data-send="sent"] .cursor {
+  animation: home-fade var(--motion-duration-500) var(--motion-exit-easing) forwards;
+}
+
+@keyframes home-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes home-clear {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--space-6) * -1)) scale(0.96);
+    filter: blur(var(--space-2));
+  }
+}
+
+
+.lensCard > * {
+  box-shadow: var(--shadow-lg);
+}
+
+/* FAQ: the kit Accordion in one centred column. */
+.faq {
+  justify-self: center;
+  inline-size: min(100%, var(--grid-width-sm));
+}
+
+/* Ask an assistant: three quiet links under the FAQ's line. */
+.faqAsk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-sm);
+}
+
+/* The questions at body size, so they read as the section's content, not its fine print. */
+.faq [data-nistha="accordion"] button {
+  font-size: var(--type-size-body-md);
+  line-height: var(--type-line-body-md);
+}
+
+/* Footer: the wordmark and version on the left, three columns of quiet links on the right. */
+.footer {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-stack-xl) var(--space-16);
+  max-width: var(--grid-width-lg);
+  margin-inline: auto;
+  padding: var(--space-10) var(--grid-margin-md);
+  border-top: var(--border-width-thin) solid var(--home-line);
+}
+
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.footerColumns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-stack-lg) var(--space-10);
+}
+
+.footerColumn {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.footerTitle {
+  margin: 0;
+  padding-block-end: var(--space-2);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  font-weight: var(--type-weight-label);
+  color: var(--home-muted);
+}
+
+.footerLinks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The links in the quietest text colour at the small size, the ink on hover. */
+.footerLinks a {
+  padding-block: var(--space-1);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  font-weight: var(--type-weight-body);
+  color: var(--text-muted);
+}
+
+.footerLinks a:hover {
+  color: var(--home-ink);
+}
+
+.fine {
+  margin: 0;
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--home-muted);
+}
+
+/* Below --grid-breakpoint-md (64rem) every split stacks. */
+@media (width < 64rem) {
+  /* The lens card leaves the screen and sits under it. */
+  .lensCard {
+    position: static;
+    inline-size: 100%;
+  }
+}
+
+/* Below --grid-breakpoint-sm (40rem) the light and dark frames stack too. */
+@media (width < 40rem) {
+  .home {
+    --home-gap: var(--space-section-md);
+  }
+
+
+  .canvas {
+    padding: 0 var(--space-4);
+  }
+
+  /* On a phone the H1 steps down to the H3 size so the headline keeps to a few lines. */
+  .heroTitle {
+    font-size: var(--type-size-heading-3);
+    line-height: var(--type-line-heading-3);
+  }
+
+  /* Section heads step down to the H4 size, one step under the hero's headline. */
+  .title,
+  .titleH3 {
+    font-size: var(--type-size-heading-4);
+    line-height: var(--type-line-heading-4);
+    letter-spacing: var(--type-tracking-heading-4);
+  }
+}
+
+/* On touch screens each swatch's radio reaches past the circle, so the tap target is 40px. */
+@media (pointer: coarse) {
+  .swatches {
+    gap: var(--space-4);
+  }
+
+  .swatch input {
+    inset: calc(var(--space-2) * -1);
+  }
+}
+
+/*
+ * Motion. Targets ([data-motion]) are hidden only while html[data-home-motion="pending"] (set by
+ * the page's inline script before first paint) and only when motion is allowed. Without JS the
+ * script never runs, so everything shows. If GSAP never takes over, the fallback shows them after
+ * 3s. Only opacity and transform move.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-home-motion="pending"]) [data-motion] {
+    opacity: 0;
+    animation: home-motion-fallback 0s linear 3s forwards;
+  }
+
+  /* Tab panels and lens cards fade in when they open: a crossfade with no layout shift. */
+  .lensCard {
+    animation: home-panel-in var(--motion-enter-duration) var(--motion-enter-easing) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lensCard {
+    animation: none;
+  }
+}
+
+/*
+ * Scroll rise: library cards lift a little and fade in as they come into view, tied to scroll (no
+ * JS). Browsers without scroll timelines skip it and show everything. The audience screen keeps
+ * still, so its ghost shows in the strip that peeks above the fold.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .libraryGrid > * {
+      animation: home-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-10));
+  }
+}
+
+@keyframes home-motion-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes home-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+/* Read by screen readers, not drawn: a section heading the design shows no line for. */
+.visuallyHidden {
+  position: absolute;
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -84,15 +84,13 @@ describe("docs site nav", () => {
   }
 
   test("Docs and Design system keep their reading order", () => {
-    assert.deepEqual(labels("Docs").slice(0, 3), ["Home", "Start here", "Get started"]);
+    assert.deepEqual(labels("Docs").slice(0, 3), ["Start here", "Get started", "MCP server"]);
     assert.deepEqual(labels("Design system").slice(0, 3), ["Color", "Typography", "Spacing"]);
   });
 
-  test("Home is active only on /", () => {
-    const home = buildSiteNavGroups("/").find((item) => item.label === "Docs")!.items[0];
-    assert.equal(home.href, "/");
-    assert.equal(home.active, true);
-    assert.equal(group("Docs").items[0].active, false);
+  test("the Docs group has no Home link (the logo links to /)", () => {
+    const docs = buildSiteNavGroups("/").find((item) => item.label === "Docs")!.items;
+    assert.ok(!docs.some((item) => item.href === "/" || item.label === "Home"));
   });
 
   test("prev / next on component pages follow the nav: group order, then A–Z inside each group", () => {

@@ -1,0 +1,89 @@
+/* The strip runs the full width of the page, past the content column, so the rows bleed off both edges. */
+.section {
+  grid-column: full;
+}
+
+.strip {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc(var(--space-16) * 4 + var(--space-2));
+  min-width: 0;
+}
+
+/* A tile: the live preview on the muted ground, its name under it. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2);
+  border: var(--border-width-thin) solid var(--border-faint);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+  transition: border-color var(--motion-duration-150) var(--motion-enter-easing);
+}
+
+.item:hover .tile {
+  border-color: var(--border-strong);
+}
+
+.preview {
+  /* No group badge here, so the preview needs no room for one. */
+  height: calc(var(--space-16) * 2 + var(--space-5));
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.label {
+  margin: 0;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  font-weight: var(--type-weight-label);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-2xl);
+}
+
+.hit:focus-visible {
+  outline: var(--border-focus-width) solid var(--border-focus);
+  outline-offset: var(--space-px);
+}
+
+.arrows {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+}

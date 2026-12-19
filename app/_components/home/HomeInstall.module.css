@@ -1,0 +1,221 @@
+/* Install: kit line tabs over a pattern's add command, then the files it writes and the pattern live. */
+
+.tabs {
+  min-width: 0;
+}
+
+/* The tabs centre under the head, the kit's line only as wide as the tabs. */
+.tabs [role="tablist"] {
+  justify-self: center;
+  width: fit-content;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-section-sm);
+  min-width: 0;
+}
+
+/* The command and its caption, as wide as the small grid width and centred. */
+.command {
+  display: grid;
+  gap: var(--space-stack-md);
+  justify-self: center;
+  justify-items: center;
+  width: 100%;
+  max-width: var(--grid-width-sm);
+  min-width: 0;
+}
+
+.command > * {
+  width: 100%;
+}
+
+.caption {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+  text-align: center;
+}
+
+/* The writes panel: a bar naming the folder, then the tree, the code and the live pattern. */
+.writes {
+  container-type: inline-size;
+  justify-self: center;
+  width: 100%;
+  max-width: var(--grid-width-lg);
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-divider) solid var(--border-faint);
+  border-radius: var(--radius-surface-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-md);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-sm);
+  margin: 0;
+  padding: var(--space-inset-sm) var(--space-inset-md);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+  color: var(--text-secondary);
+  font-size: var(--type-size-body-sm);
+  line-height: var(--type-line-body-sm);
+}
+
+.path {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--bg-tray);
+  color: var(--text-primary);
+  font-family: var(--type-family-code);
+  font-size: var(--type-size-code);
+}
+
+/* Narrow: the live pattern alone. */
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.tree,
+.code {
+  display: none;
+  min-width: 0;
+}
+
+/* From the small breakpoint: the code beside the live pattern. */
+@container (min-width: 40rem) {
+  .panes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .code {
+    display: block;
+    border-inline-end: var(--border-divider) solid var(--border-faint);
+  }
+}
+
+/* From the medium breakpoint: the file tree first, on a 3 / 5 / 4 split of the grid's columns. */
+@container (min-width: 64rem) {
+  .panes {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
+
+  .tree {
+    display: block;
+    padding: var(--space-inset-sm);
+    border-inline-end: var(--border-divider) solid var(--border-faint);
+  }
+}
+
+/* The code pane is the snippet edge to edge; the pane draws the lines. */
+.code .snippet {
+  border: 0;
+  border-radius: 0;
+}
+
+.live {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  background: var(--surface-page);
+}
+
+.liveBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-inline-md);
+  padding: var(--space-inset-sm) var(--space-inset-md);
+  border-bottom: var(--border-divider) solid var(--border-faint);
+  color: var(--text-secondary);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-body);
+}
+
+.liveState {
+  color: var(--text-muted);
+}
+
+/* The live pane: the pattern's heart as a small card, centred on the muted ground. */
+.liveStage {
+  display: grid;
+  place-items: center;
+  padding: var(--space-10) var(--space-6);
+  background: var(--surface-muted);
+}
+
+.liveCard {
+  inline-size: 100%;
+  max-inline-size: calc(var(--space-16) * 5);
+}
+
+.liveBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.liveStack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.liveSteps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liveStep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+  color: var(--text-primary);
+}
+
+.liveStep svg {
+  flex-shrink: 0;
+  color: var(--status-success-text);
+}
+
+.liveStep[data-state="failed"] svg {
+  color: var(--status-danger-text);
+}
+
+.liveStep[data-state="next"],
+.liveStep[data-state="next"] svg {
+  color: var(--text-muted);
+}
+
+.liveTime {
+  margin-inline-start: auto;
+  font-family: var(--type-family-code);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.liveError {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--status-danger-subtle);
+  color: var(--status-danger-text);
+  font-family: var(--type-family-code);
+  font-size: var(--type-size-body-xs);
+  line-height: var(--type-line-body-xs);
+}
+
+.liveActions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
