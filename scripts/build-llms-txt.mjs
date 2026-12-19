@@ -22,7 +22,7 @@ const indexPath = join(repoRoot, "packages/kit/contracts/index.json");
 const blocksDir = join(repoRoot, "lib/blocks");
 const outPath = join(repoRoot, "public/llms.txt");
 
-export const SITE = "https://agentic-ds-kit.vercel.app";
+export const SITE = "https://nistha.dev";
 
 /** Block contract id -> docs slug, read from lib/blocks/<slug>.ts (the files BLOCK_DOCS is built from). */
 export function readBlockSlugs(dir = blocksDir) {
