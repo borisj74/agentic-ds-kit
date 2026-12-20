@@ -1,6 +1,6 @@
 # Nistha
 
-**Docs: [https://agentic-ds-kit.vercel.app](https://agentic-ds-kit.vercel.app)**
+**Docs: [https://nistha.dev](https://nistha.dev)**
 
 Nistha — a code-only design system for coding agents and product UI. Nistha means steadfast, steady practice. Install: npm i agentic-ds-kit
 
@@ -40,7 +40,7 @@ The package is ESM-only (`import`, not `require()`), needs React 19, and support
 
 Tokens load with that import. Copy `AGENTS.md` and `CLAUDE.md` from the package into the app root so Cursor and Claude Code follow the kit. Step-by-step (existing app, new folder, upgrade from 0.1.0, troubleshooting): [docs/getting-started.md](docs/getting-started.md#install-the-package-in-your-app).
 
-New app from a working screen: `npx agentic-ds-kit init my-app --template dashboard`. Not an engineer? Read [Start here](https://agentic-ds-kit.vercel.app/start-here).
+New app from a working screen: `npx agentic-ds-kit init my-app --template dashboard`. Not an engineer? Read [Start here](https://nistha.dev/start-here).
 
 Check what an agent built: `npx agentic-ds-kit review app` lists hardcoded values, wrong use of kit parts and imports from other UI libraries, each with a fix ([Review](docs/getting-started.md#review)). Add `--score` for a 0–100 contract fit score, and copy `templates/github/contract-fit.yml` to post it on pull requests ([Contract fit](docs/getting-started.md#contract-fit)).
 
