@@ -4,6 +4,7 @@ import { CURSOR_REF_GUARD_SCRIPT } from "./_components/cursor-ref-guard";
 import { DevFeedback } from "./_components/DevFeedback";
 import { PlaygroundShell } from "./_components/PlaygroundShell";
 import { ReleaseCursorRefGuard } from "./_components/ReleaseCursorRefGuard";
+import { SiteAnalytics } from "./_components/SiteAnalytics";
 import { PLAYGROUND_THEME_INIT_SCRIPT } from "@/lib/playground-theme";
 import { SITE_URL } from "@/lib/site";
 import { describe, SITE_NAME } from "@/lib/seo";
@@ -69,6 +70,7 @@ export default function RootLayout({
         {isDev ? <ReleaseCursorRefGuard /> : null}
         <PlaygroundShell>{children}</PlaygroundShell>
         {isDev ? <DevFeedback /> : null}
+        <SiteAnalytics />
       </body>
     </html>
   );
