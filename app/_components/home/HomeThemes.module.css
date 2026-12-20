@@ -1,6 +1,6 @@
 /*
- * Themes section: one kit block in the picked preset's light theme, then the swatch picker. The
- * section shell and head come from Home.module.css.
+ * Themes section: one kit block in the picked preset, in the page's light or dark mode, then the
+ * swatch picker. The section shell and head come from Home.module.css.
  */
 
 /* The stage is the preset's ThemeScope: the block centred, no frame or fill of its own. */

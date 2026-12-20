@@ -5,6 +5,7 @@ import { Button, PlanReview } from "agentic-ds-kit";
 import type { AgentPlanStep } from "agentic-ds-kit";
 import { PRESETS, presetState, type PresetId } from "@/lib/theme-playground";
 import { ThemeScope } from "../ThemeScope";
+import { useHomeMode } from "./HomeTheme";
 import home from "./Home.module.css";
 import styles from "./HomeThemes.module.css";
 
@@ -41,14 +42,16 @@ type Decision = "pending" | "approved" | "changes-requested" | "rejected";
 const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 /**
- * Themes: one kit block, PlanReview, in the picked preset's light theme. The swatches under it are a
- * landing-only radio group (native radios, the same swatches as the audience section); picking one
+ * Themes: one kit block, PlanReview, in the picked preset, in the page's light or dark mode (useHomeMode:
+ * the system setting or the nav's switch). The swatches under it are a landing-only radio group (native
+ * radios, the same swatches as the audience section); picking one
  * restyles the whole block, since it holds no colours of its own. The block is live: the reader can
  * move the autonomy dial, edit the steps and decide; Start over puts it back as it was. Until the reader
  * acts, it plays SCRIPT on a loop: paused while the pointer or focus is inside or the section is off screen, stopped for good at the
  * reader's first click or key in it, and off under reduced motion.
  */
 export function HomeThemes() {
+  const mode = useHomeMode();
   const [picked, setPicked] = useState<Preset>("nistha");
   const [steps, setSteps] = useState(STEPS);
   const [decision, setDecision] = useState<Decision>("pending");
@@ -120,7 +123,7 @@ export function HomeThemes() {
         </p>
       </div>
 
-      <ThemeScope theme={presetState(picked, "light")} className={styles.stage}>
+      <ThemeScope theme={presetState(picked, mode)} className={styles.stage}>
         <div
           className={styles.block}
           onPointerEnter={() => (held.current = true)}
