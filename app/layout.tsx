@@ -6,6 +6,7 @@ import { PlaygroundShell } from "./_components/PlaygroundShell";
 import { ReleaseCursorRefGuard } from "./_components/ReleaseCursorRefGuard";
 import { PLAYGROUND_THEME_INIT_SCRIPT } from "@/lib/playground-theme";
 import { SITE_URL } from "@/lib/site";
+import { describe, SITE_NAME } from "@/lib/seo";
 import { NAV_OPEN_INIT_SCRIPT } from "@/lib/playground-nav";
 import "./globals.css";
 
@@ -37,8 +38,6 @@ const tagline = "Nistha — a code-only design system for coding agents and prod
 
 const description = `${tagline} JSON contracts, tokens, and React components.`;
 
-const siteName = "Nistha";
-
 export const metadata: Metadata = {
   // Absolute base for canonical URLs and the OG/Twitter images (app/opengraph-image.tsx).
   metadataBase: new URL(SITE_URL),
@@ -46,17 +45,8 @@ export const metadata: Metadata = {
     default: tagline,
     template: "%s · Nistha",
   },
-  description,
-  applicationName: siteName,
-  openGraph: {
-    type: "website",
-    siteName,
-    description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    description,
-  },
+  applicationName: SITE_NAME,
+  ...describe(description),
 };
 
 export default function RootLayout({

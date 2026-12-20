@@ -21,6 +21,10 @@ const live = (row: Row) => row.status !== "deprecated";
 const entryFor = (url: string) => lines.find((line) => line.startsWith("- [") && line.includes(`](${url}):`));
 
 describe("llms.txt", () => {
+  test("first line names the site: # Nistha", () => {
+    assert.equal(lines[0], "# Nistha");
+  });
+
   test("sections in order: Foundations, Components, Blocks, Screens, Patterns", () => {
     const headings = lines.filter((line) => line.startsWith("## "));
     assert.deepEqual(headings, ["## Foundations", "## Components", "## Blocks", "## Screens", "## Patterns"]);
