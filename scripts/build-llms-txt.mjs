@@ -63,7 +63,7 @@ export function buildLlmsTxt(index = JSON.parse(readFileSync(indexPath, "utf8"))
   if (missing.length) throw new Error(`No docs slug in lib/blocks for block(s): ${missing.join(", ")}`);
 
   const out = [
-    "# agentic-ds-kit",
+    "# Nistha",
     "",
     "> React design system for SaaS and agent UIs. Every component, block, screen and pattern has a JSON contract; import components and whole-page screens from agentic-ds-kit, style with its semantic tokens, and start screens from patterns (npx agentic-ds-kit add <id>).",
     "",
