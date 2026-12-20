@@ -22,6 +22,7 @@
     "check:paper-tokens": "node scripts/paper/check-paper-tokens.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "2.0.1",
     "agentic-ds-kit": "*",
     "gsap": "3.15.0",
     "next": "16.4.6",
