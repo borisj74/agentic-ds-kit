@@ -6,9 +6,9 @@ import { canonical } from "@/lib/site";
 import { describe } from "@/lib/seo";
 import { DocPage } from "../_components/DocPage";
 
-const RUN = `npx agentic-ds-kit review app --score
-npx agentic-ds-kit review app --json --score
-npx agentic-ds-kit review app --min 80`;
+const RUN = `npx agentic-ds-kit review . --score
+npx agentic-ds-kit review . --json --score
+npx agentic-ds-kit review . --min 80`;
 
 const FORMULA = `share = kitElements / (kitElements + otherElements)
         (or 1 when there are no countable elements)

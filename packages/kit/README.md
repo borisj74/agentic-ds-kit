@@ -16,7 +16,7 @@ Peer: React 19. `DocsNav` (and its deprecated alias `AppNav`) uses `next/link`; 
 
 New app from a working screen (a Next app with a pattern, the agent rules and the MCP config; nothing is installed until you run `npm install`): `npx agentic-ds-kit init my-app --template dashboard`. For product managers and designers: [Start here](https://nistha.dev/start-here).
 
-Check a screen against the contracts: `npx agentic-ds-kit review app` says what to fix (hardcoded values, wrong use of kit parts, other UI libraries) and exits 1 on errors. Add `--score` for a 0–100 contract fit score (the share of UI elements from the kit, minus penalties for errors and warnings); `templates/github/contract-fit.yml` posts it on pull requests.
+Check a screen against the contracts: `npx agentic-ds-kit review .` says what to fix (hardcoded values, wrong use of kit parts, other UI libraries) and exits 1 on errors. Add `--score` for a 0–100 contract fit score (the share of UI elements from the kit, minus penalties for errors and warnings); `templates/github/contract-fit.yml` posts it on pull requests.
 
 Check the running page: start the app with `NEXT_PUBLIC_NISTHA_INSPECT=1` (kit components then write `data-nistha="<id>"`, never in production builds) and `npx agentic-ds-kit inspect http://localhost:3000` lists the kit pieces on the page by level and flags a missing `<main>` or `<h1>`.
 

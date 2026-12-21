@@ -383,6 +383,14 @@ describe("contract fit score", () => {
     assert.doesNotMatch(run(["review", join(fixtures, "rebuild/good.tsx")]).stdout, /Contract fit/);
   });
 
+  test("with 0 kit elements the score stays the same and adds a note", () => {
+    const res = run(["review", join(fixtures, "raw-value/good.module.css"), "--score"]);
+    assert.equal(res.status, 0);
+    assert.match(res.stdout, /Contract fit: 100\/100/);
+    assert.match(res.stdout, /0 kit elements were found in this path/);
+    assert.doesNotMatch(run(["review", join(fixtures, "rebuild/good.tsx"), "--score"]).stdout, /0 kit elements were found/);
+  });
+
   test("--min exit codes", () => {
     const clean = join(fixtures, "rebuild/good.tsx");
     const warned = join(fixtures, "rebuild/bad.tsx");

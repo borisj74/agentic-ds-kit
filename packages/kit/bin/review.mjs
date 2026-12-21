@@ -51,7 +51,7 @@ does not exist, or n is not a number from 0 to 100).
 Examples:
   npx agentic-ds-kit review app
   npx agentic-ds-kit review app/page.tsx --json
-  npx agentic-ds-kit review app --score --min 80`;
+  npx agentic-ds-kit review . --score --min 80`;
 
 export class ReviewError extends Error {
   constructor(message) {
@@ -202,6 +202,7 @@ function printScore(score) {
   console.log("  share = kitElements / (kitElements + otherElements), or 1 when there are no countable elements");
   console.log("  scale = 100 / max(100, kitElements + otherElements)");
   console.log("  value = max(0, min(100, round(100 * share - (5 * errors + 2 * warnings) * scale)))");
+  if (kitElements === 0) console.log("  Note: 0 kit elements were found in this path. Check that it is the folder with your UI.");
 }
 
 function printText(result) {

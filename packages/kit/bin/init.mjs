@@ -28,8 +28,13 @@ Options:
 Example:
   npx agentic-ds-kit init my-app --template dashboard`;
 
-/** Template files whose name gets a leading dot when written (npm drops a packed .gitignore). */
+/** Top-level template files whose name gets a leading dot when written (npm drops a packed .gitignore). */
 const DOTFILES = new Set(["gitignore", "mcp.json"]);
+/** Top-level template folders that get a leading dot: `cursor/mcp.json.tmpl` → `.cursor/mcp.json`. */
+const DOTDIRS = new Set(["cursor"]);
+
+/** The last line of the package's AGENTS.md, for readers in node_modules. An app made by init is already that copy. */
+const COPY_HINT = /\n+Copy this file to your app root[^\n]*\n?$/;
 
 /** Every file under templates/next-app/, as paths relative to it. */
 async function templateFiles(dir = templateRoot, prefix = "") {
@@ -42,11 +47,11 @@ async function templateFiles(dir = templateRoot, prefix = "") {
   return out.sort();
 }
 
-/** `layout.tsx.tmpl` → `layout.tsx`, `gitignore.tmpl` → `.gitignore`. */
+/** `layout.tsx.tmpl` → `layout.tsx`, `gitignore.tmpl` → `.gitignore`, `cursor/mcp.json.tmpl` → `.cursor/mcp.json`. */
 function outputName(rel) {
-  const path = rel.replace(/\.tmpl$/, "");
-  const name = basename(path);
-  return DOTFILES.has(name) ? join(dirname(path), `.${name}`) : path;
+  const parts = rel.replace(/\.tmpl$/, "").split("/");
+  if (parts.length === 1 ? DOTFILES.has(parts[0]) : DOTDIRS.has(parts[0])) parts[0] = `.${parts[0]}`;
+  return join(...parts);
 }
 
 const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (match, key) => (key in vars ? vars[key] : match));
@@ -205,7 +210,7 @@ export async function runInit(argv, { cwd = process.cwd(), log = console.log } =
     startingPoint: pattern ? `the ${pattern.id} pattern` : "a blank page",
   };
 
-  // Each file: [path in the app, text]. Rules files come from this package, unchanged.
+  // Each file: [path in the app, text]. Rules files come from this package (AGENTS.md without its copy hint).
   const files = [];
   for (const rel of await templateFiles()) {
     files.push([outputName(rel), fill(await readFile(join(templateRoot, rel), "utf8"), vars)]);
@@ -230,7 +235,12 @@ export async function runInit(argv, { cwd = process.cwd(), log = console.log } =
       skipped.push(rel);
       continue;
     }
-    await copyFile(join(pkgRoot, rel), join(root, rel));
+    if (rel === "AGENTS.md") {
+      const text = await readFile(join(pkgRoot, rel), "utf8");
+      await writeFile(join(root, rel), text.replace(COPY_HINT, "\n"));
+    } else {
+      await copyFile(join(pkgRoot, rel), join(root, rel));
+    }
     written.push(rel);
   }
 

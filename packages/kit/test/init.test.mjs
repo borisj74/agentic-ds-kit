@@ -31,6 +31,7 @@ const APP_FILES = [
   "next.config.ts",
   ".gitignore",
   ".mcp.json",
+  ".cursor/mcp.json",
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
@@ -49,8 +50,18 @@ function assertApp(dir) {
   assert.deepEqual(tsconfig.compilerOptions.paths["@/*"], ["./*"]);
   const mcp = readJson(new URL(`file://${join(dir, ".mcp.json")}`));
   assert.deepEqual(mcp.mcpServers["agentic-ds-kit"].args.slice(-2), ["agentic-ds-kit", "mcp"]);
+  // Cursor reads .cursor/mcp.json; the template folder is cursor/, so it must not land as cursor/.mcp.json.
+  const cursorMcp = readJson(new URL(`file://${join(dir, ".cursor/mcp.json")}`));
+  assert.deepEqual(cursorMcp, mcp);
+  assert.ok(!existsSync(join(dir, "cursor")), "cursor/ should be written as .cursor/");
   const kit = fileURLToPath(new URL("..", import.meta.url));
-  assert.equal(readFileSync(join(dir, "AGENTS.md"), "utf8"), readFileSync(join(kit, "AGENTS.md"), "utf8"));
+  // The app's AGENTS.md is the package's, minus the last line that says to copy it to the app root.
+  const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
+  const kitAgents = readFileSync(join(kit, "AGENTS.md"), "utf8");
+  assert.match(kitAgents, /Copy this file to your app root/);
+  assert.doesNotMatch(agents, /Copy this file to your app root/);
+  assert.ok(agents.endsWith("\n") && !agents.endsWith("\n\n"), "AGENTS.md ends with one newline");
+  assert.ok(kitAgents.startsWith(agents.trimEnd()), "AGENTS.md is otherwise the package's file");
   assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), readFileSync(join(kit, "CLAUDE.md"), "utf8"));
 }
 

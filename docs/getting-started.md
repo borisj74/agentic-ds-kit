@@ -409,7 +409,7 @@ The rule is short on purpose:
 After an agent builds a screen, check it against the kit:
 
 ```bash
-npx agentic-ds-kit review app
+npx agentic-ds-kit review .
 ```
 
 Pass a file or a folder. It reads `.tsx`, `.ts`, `.jsx`, `.js` and `.css` files (CSS modules too) and skips `node_modules`, `dist`, `.next` and token source files. Nothing is sent anywhere.
@@ -431,11 +431,11 @@ Agents can run the same check through the MCP tool `review_ui`, including on a d
 Add `--score` for a 0–100 contract fit score: the share of UI elements that come from the kit, minus 5 for each error and 2 for each warning per 100 elements (anything with up to 100 elements counts as 100, so on one screen an error costs a full 5 points).
 
 ```bash
-npx agentic-ds-kit review app --score
-npx agentic-ds-kit review app --min 80
+npx agentic-ds-kit review . --score
+npx agentic-ds-kit review . --min 80
 ```
 
-A UI element is an opening JSX tag. Kit components count as kit. The native tags `button`, `a`, `input`, `select`, `textarea`, `img`, `table` and `dialog` count as other. Layout and text tags, icons, Next.js tags and other components are not counted, and CSS files add findings but no elements. With no countable elements the share is 1, so a clean CSS file scores 100.
+A UI element is an opening JSX tag. Kit components count as kit. The native tags `button`, `a`, `input`, `select`, `textarea`, `img`, `table` and `dialog` count as other. Layout and text tags, icons, Next.js tags and other components are not counted, and CSS files add findings but no elements. With no countable elements the share is 1, so a clean CSS file scores 100. When a path has 0 kit elements, the score adds a note to check that it is the folder with your UI.
 
 ```text
 share = kitElements / (kitElements + otherElements), or 1 when there are no countable elements
