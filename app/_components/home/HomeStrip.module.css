@@ -9,6 +9,11 @@
   min-width: 0;
 }
 
+/* The shared preview scope around both rows: no box of its own, so the rows stay grid items. */
+.rows {
+  display: contents;
+}
+
 .row {
   display: flex;
   gap: var(--space-4);
