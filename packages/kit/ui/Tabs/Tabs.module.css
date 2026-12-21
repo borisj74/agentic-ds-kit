@@ -1,7 +1,11 @@
+/* One track that may shrink below the tab row: a nowrap scrolling list must not widen the grid
+   (and its parents) past the viewport. .more, .vertical and .listOnly set their own tracks. */
 .tabs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-stack-md);
   width: 100%;
+  min-width: 0;
 }
 
 /* fill: the panel row takes the rest of the height and its child stretches to it. */
