@@ -13,7 +13,6 @@ import { HomeFooter } from "./_components/home/HomeFooter";
 import { HomeHero } from "./_components/home/HomeHero";
 import { HomeInstall } from "./_components/home/HomeInstall";
 import { HomeLibrary } from "./_components/home/HomeLibrary";
-import { HomeMotion } from "./_components/home/HomeMotion";
 import { HomeNav } from "./_components/home/HomeNav";
 import { HomeStrip } from "./_components/home/HomeStrip";
 import { HomeTheme } from "./_components/home/HomeTheme";
@@ -57,12 +56,6 @@ const JSON_LD = {
 const JSON_LD_SCRIPT = JSON.stringify(JSON_LD).replace(/</g, "\\u003c");
 
 /**
- * Runs before first paint on a full load, so CSS can hide the motion targets until GSAP takes
- * them over. Without JS it never runs and everything stays visible (see HomeMotion).
- */
-const MOTION_SCRIPT = 'document.documentElement.setAttribute("data-home-motion","pending")';
-
-/**
  * The docs home: the Nistha landing page. Kit components carry every control and every picture;
  * the page CSS sets the composition and the type. Its own top bar (no docs sidebar), light or dark
  * from the visitor's system until they switch it, counts from contracts/index.json, and every
@@ -73,9 +66,7 @@ export default async function Home() {
 
   return (
     <HomeTheme className={styles.landing}>
-      <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD_SCRIPT }} />
-      <HomeMotion />
       <NextLink className={styles.skip} href="#main">
         Skip to content
       </NextLink>

@@ -791,15 +791,12 @@
 }
 
 /*
- * Motion. Targets ([data-motion]) are hidden only while html[data-home-motion="pending"] (set by
- * the page's inline script before first paint) and only when motion is allowed. Without JS the
- * script never runs, so everything shows. If GSAP never takes over, the fallback shows them after
- * 3s. Only opacity and transform move.
+ * Motion. All CSS, so nothing waits on JS: the hero headline rises in through TextReveal, and the
+ * agents line under it follows once the headline has landed. Only opacity and transform move.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-home-motion="pending"]) [data-motion] {
-    opacity: 0;
-    animation: home-motion-fallback 0s linear 3s forwards;
+  .heroEnter {
+    animation: home-panel-in var(--motion-duration-600) var(--motion-ease-out) var(--motion-duration-300) both;
   }
 
   /* Tab panels and lens cards fade in when they open: a crossfade with no layout shift. */
@@ -833,12 +830,6 @@
   from {
     opacity: 0;
     transform: translateY(var(--space-10));
-  }
-}
-
-@keyframes home-motion-fallback {
-  to {
-    opacity: 1;
   }
 }
 

@@ -7,8 +7,8 @@ import { Button } from "agentic-ds-kit";
 import { GALLERY_ITEMS } from "@/lib/component-gallery";
 import type { HomeCounts } from "@/lib/home-counts";
 import { GITHUB_URL } from "@/lib/home.sample";
-import { FitPreview } from "../../components/ComponentGallery";
-import { GalleryPreview } from "../../components/GalleryPreview";
+import { FitPreview } from "../../components/FitPreview";
+import { HomeStripPreview } from "../../components/HomeStripPreview";
 import { PreviewScope } from "../ThemeScope";
 import { GitHubMark } from "../ToolLogos";
 import gallery from "../../components/ComponentGallery.module.css";
@@ -113,39 +113,42 @@ export function HomeStrip({ counts }: { counts: HomeCounts }) {
       </div>
 
       <div className={strip.strip}>
-        {ROWS.map((ids, index) => (
-          <ul
-            key={ids[0]}
-            ref={(node) => {
-              rows.current[index] = node;
-            }}
-            className={strip.row}
-            aria-label={index === 0 ? "Kit parts" : "More kit parts"}
-          >
-            {[...ids, ...ids].map((id, place) => {
-              const item = ITEMS.get(id);
-              if (!item) return null;
-              // The second copy only fills the loop: hidden from assistive tech and the tab order.
-              const copy = place >= ids.length;
-              return (
-                <li key={`${id}-${place}`} className={strip.item} aria-hidden={copy || undefined} inert={copy || undefined}>
-                  <div className={strip.tile}>
-                    {/* Live preview, decorative here: inert keeps its controls out of the tab order. */}
-                    <div className={`${gallery.preview} ${strip.preview}`} inert>
-                      <PreviewScope className={gallery.previewScope}>
-                        <FitPreview>
-                          <GalleryPreview id={id} />
-                        </FitPreview>
-                      </PreviewScope>
+        {/* One preview theme for every tile: one scope, so the page carries its CSS once, not per tile. */}
+        <PreviewScope className={strip.rows}>
+          {ROWS.map((ids, index) => (
+            <ul
+              key={ids[0]}
+              ref={(node) => {
+                rows.current[index] = node;
+              }}
+              className={strip.row}
+              aria-label={index === 0 ? "Kit parts" : "More kit parts"}
+            >
+              {[...ids, ...ids].map((id, place) => {
+                const item = ITEMS.get(id);
+                if (!item) return null;
+                // The second copy only fills the loop: hidden from assistive tech and the tab order.
+                const copy = place >= ids.length;
+                return (
+                  <li key={`${id}-${place}`} className={strip.item} aria-hidden={copy || undefined} inert={copy || undefined}>
+                    <div className={strip.tile}>
+                      {/* Live preview, decorative here: inert keeps its controls out of the tab order. */}
+                      <div className={`${gallery.preview} ${strip.preview}`} inert>
+                        <div className={gallery.previewScope}>
+                          <FitPreview>
+                            <HomeStripPreview id={id} />
+                          </FitPreview>
+                        </div>
+                      </div>
+                      <p className={strip.label}>{sentence(item.label)}</p>
                     </div>
-                    <p className={strip.label}>{sentence(item.label)}</p>
-                  </div>
-                  <Link href={item.href} className={strip.hit} aria-label={item.label} />
-                </li>
-              );
-            })}
-          </ul>
-        ))}
+                    <Link href={item.href} className={strip.hit} aria-label={item.label} />
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </PreviewScope>
         <div className={strip.arrows}>
           <Button appearance="outline" mode="neutral" shape="pill" iconStart="ArrowLeft" ariaLabel="Previous parts" onClick={() => move(-1)} />
           <Button appearance="outline" mode="neutral" shape="pill" iconStart="ArrowRight" ariaLabel="Next parts" onClick={() => move(1)} />

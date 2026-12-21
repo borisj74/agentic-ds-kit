@@ -16,7 +16,8 @@ const AGENTS = [
 /**
  * Hero: the promise (its second line muted), the agents it works with, the init command as one
  * slim kit CodeSnippet to copy and one way in. The kit Button has no link form, so Get started
- * navigates with the router. The command and the button never wait on the entrance motion.
+ * navigates with the router. The headline paints at once (TextReveal is CSS only); the agents line
+ * fades in after it, CSS only too. Nothing waits on JS.
  */
 export function HomeHero() {
   const router = useRouter();
@@ -25,14 +26,14 @@ export function HomeHero() {
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.heroCopy}>
         <h1 id="home-title" className={styles.heroTitle}>
-          <span className={styles.heroLine} data-motion="hero">
+          <span className={styles.heroLine}>
             <TextReveal as="span">A free design system your agent reads,</TextReveal>
           </span>{" "}
-          <span className={`${styles.heroLine} ${styles.heroLineMuted}`} data-motion="hero">
+          <span className={`${styles.heroLine} ${styles.heroLineMuted}`}>
             <TextReveal as="span">then builds with</TextReveal>
           </span>
         </h1>
-        <div data-motion="hero">
+        <div className={styles.heroEnter}>
           <WorksWith />
         </div>
         <div className={styles.heroInstall}>

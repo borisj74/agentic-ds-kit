@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Accordion } from "agentic-ds-kit";
 import { UsageMeter } from "agentic-ds-kit";
 import { TaskBoard } from "agentic-ds-kit";
@@ -13,7 +12,7 @@ import { ExperimentCard } from "agentic-ds-kit";
 import { BillingSchedule } from "agentic-ds-kit";
 import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
-import { DocumentPreview, RunLanes, TraceWaterfall } from "agentic-ds-kit";
+import { DocumentPreview, RunLanes } from "agentic-ds-kit";
 import { SampleInvoicePage } from "../../packages/kit/ui/ReviewQueueScreen/SampleInvoicePage";
 import { INVOICE_BOX } from "../../packages/kit/ui/ReviewQueueScreen/sampleInvoice.layout";
 import {
@@ -23,32 +22,23 @@ import {
   sampleInvoice,
 } from "../../packages/kit/ui/ReviewQueueScreen/reviewQueue.sample";
 import { Code, FlaskConical } from "lucide-react";
-import { MemoryPanel } from "agentic-ds-kit";
-import { InlineDiff } from "agentic-ds-kit";
 import { MessageActions } from "agentic-ds-kit";
-import { CitedAnswer } from "agentic-ds-kit";
-import { ContextWindow } from "agentic-ds-kit";
-import { RunCost } from "agentic-ds-kit";
 import { ParallelAttempts } from "agentic-ds-kit";
 import { ModelPicker } from "agentic-ds-kit";
 import { ChatComposer } from "agentic-ds-kit";
 import { AgentSteering } from "agentic-ds-kit";
-import { AutonomyDial } from "agentic-ds-kit";
 import { DecisionCard } from "agentic-ds-kit";
 import { AgentInbox } from "agentic-ds-kit";
 import { AgentLanes } from "agentic-ds-kit";
 import { AgentTree } from "agentic-ds-kit";
 import { AgentFleet } from "agentic-ds-kit";
 import { AgentMonitor } from "agentic-ds-kit";
-import { AgentPlan } from "agentic-ds-kit";
 import { AgentTrail } from "agentic-ds-kit";
 import { AgentCheckpoints } from "agentic-ds-kit";
 import { Alert } from "agentic-ds-kit";
 import { AnchorNav } from "agentic-ds-kit";
 import { AppHeader } from "agentic-ds-kit";
 import { DocsNav } from "agentic-ds-kit";
-import { ApprovalCard } from "agentic-ds-kit";
-import { PermissionRequest } from "agentic-ds-kit";
 import { TaskBrief } from "agentic-ds-kit";
 import { DoneCheck } from "agentic-ds-kit";
 import { AssumptionLog } from "agentic-ds-kit";
@@ -56,12 +46,10 @@ import { RedactionPreview } from "agentic-ds-kit";
 import { GuardrailLog } from "agentic-ds-kit";
 import { RunningNow } from "agentic-ds-kit";
 import { ScheduledRuns } from "agentic-ds-kit";
-import { TerminalStream } from "agentic-ds-kit";
 import { KnowledgeSources } from "agentic-ds-kit";
 import { ToolConnections } from "agentic-ds-kit";
 import { FileExplorer } from "agentic-ds-kit";
 import { GitHubLogo, SlackLogo } from "./logos";
-import { ToolCallCard } from "agentic-ds-kit";
 import { Avatar } from "agentic-ds-kit";
 import { AvatarGroup } from "agentic-ds-kit";
 import { Badge } from "agentic-ds-kit";
@@ -153,20 +141,11 @@ import { TreeView } from "agentic-ds-kit";
 import { UsageList } from "agentic-ds-kit";
 import { PLAYGROUND_DOCSNAV_DEMO_GROUPS } from "@/lib/playground-nav";
 import { ToastGalleryTile } from "./ToastDoc";
+import { HomeStripPreview, Stage } from "./HomeStripPreview";
 import previewStyles from "./GalleryPreview.module.css";
 
 /** A fixed clock for the ScheduledRuns preview, so its times never drift. */
 const GALLERY_NOW = Date.UTC(2026, 11, 3, 8, 56);
-
-function Stage({
-  children,
-  variant = "auto",
-}: {
-  children: ReactNode;
-  variant?: "auto" | "wide" | "table" | "panel" | "sidebar";
-}) {
-  return <div className={previewStyles[variant]}>{children}</div>;
-}
 
 const CHART = [
   { label: "Mon", value: 12 },
@@ -178,6 +157,19 @@ const noop = () => undefined;
 
 export function GalleryPreview({ id }: { id: string }) {
   switch (id) {
+    case "approvalcard":
+    case "toolcallcard":
+    case "agentplan":
+    case "runcost":
+    case "contextwindow":
+    case "permissionrequest":
+    case "terminalstream":
+    case "inlinediff":
+    case "tracewaterfall":
+    case "memorypanel":
+    case "citedanswer":
+    case "autonomydial":
+      return <HomeStripPreview id={id} />;
     case "anchornav":
       return (
         <AnchorNav
@@ -213,17 +205,6 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "agentplan":
-      return (
-        <Stage variant="wide">
-          <AgentPlan
-            collapsed
-            title="Fix invoice rounding"
-            summary="5 steps"
-            steps={[{ id: "1", label: "Read invoice module" }]}
-          />
-        </Stage>
-      );
     case "agentcheckpoints":
       return (
         <Stage variant="wide">
@@ -255,19 +236,6 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "approvalcard":
-      return (
-        <div className={previewStyles.stack}>
-          <ApprovalCard
-            status="approved"
-            title="Run migration?"
-            action={{ kind: "command", command: "npm run db:migrate" }}
-            resolvedBy="you"
-            resolvedAt="2s ago"
-          />
-          <ApprovalCard status="denied" title="Delete exports?" action={{ kind: "command", command: "rm -rf ./tmp" }} resolvedBy="you" />
-        </div>
-      );
     case "agentmonitor":
       return (
         <Stage variant="wide">
@@ -281,16 +249,6 @@ export function GalleryPreview({ id }: { id: string }) {
               { id: "b", tool: "read_file", status: "done" },
               { id: "c", tool: "edit_file", status: "running" },
             ]}
-          />
-        </Stage>
-      );
-    case "permissionrequest":
-      return (
-        <Stage variant="wide">
-          <PermissionRequest
-            status="granted"
-            scopes={[{ id: "docs", resource: "~/acme/docs", access: "read" }]}
-            resolvedNote="until 17 Nov"
           />
         </Stage>
       );
@@ -357,24 +315,6 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "terminalstream":
-      return (
-        <Stage variant="wide">
-          <TerminalStream
-            commands={[
-              { id: "a", command: "npm ci", status: "done", duration: "4.1s" },
-              { id: "b", command: "npm test", status: "failed", exitCode: 1, duration: "1.9s", output: ["✗ src/billing/refund.test.ts (5 tests | 1 failed)", "  → expected 41.67 to be 41.66"] },
-            ]}
-          />
-        </Stage>
-      );
-    case "toolcallcard":
-      return (
-        <div className={previewStyles.stack}>
-          <ToolCallCard name="read_file" summary="invoice.ts" duration="0.4s" />
-          <ToolCallCard name="search_files" summary="3 matches" status="running" duration="1.2s" />
-        </div>
-      );
     case "agenttree":
       return (
         <Stage variant="wide">
@@ -421,12 +361,6 @@ export function GalleryPreview({ id }: { id: string }) {
           <DecisionCard title="Billing asks" question="Keep v1?" status="resolved" resolvedLabel="Keep v1 for 30 days" resolvedAt="14:03" />
         </Stage>
       );
-    case "autonomydial":
-      return (
-        <Stage variant="wide">
-          <AutonomyDial value="risk" size="sm" />
-        </Stage>
-      );
     case "agentsteering":
       return (
         <Stage variant="wide">
@@ -440,10 +374,6 @@ export function GalleryPreview({ id }: { id: string }) {
           models={[{ id: "sonnet", name: "Claude Sonnet 5.5", costTier: "$$", tagline: "balanced" }]}
         />
       );
-    case "contextwindow":
-      return <ContextWindow compact used={104000} limit={200000} />;
-    case "runcost":
-      return <RunCost spent={6.4} cap={10} currency="USD" />;
     case "parallelattempts":
       return (
         <Stage variant="wide">
@@ -457,33 +387,8 @@ export function GalleryPreview({ id }: { id: string }) {
           />
         </Stage>
       );
-    case "citedanswer":
-      return (
-        <Stage variant="wide">
-          <CitedAnswer content="Round half-even[1]." citations={[{ id: "1", title: "Rounding rules" }]} />
-        </Stage>
-      );
     case "messageactions":
       return <MessageActions onCopy={noop} onRetry={noop} onFeedback={noop} />;
-    case "inlinediff":
-      return (
-        <Stage variant="wide">
-          <InlineDiff
-            title="Proposed edit"
-            lines={[
-              { type: "remove", text: "return subtotal;", oldNo: 42 },
-              { type: "add", text: "return total;", newNo: 42 },
-            ]}
-            onAccept={noop}
-          />
-        </Stage>
-      );
-    case "memorypanel":
-      return (
-        <Stage variant="wide">
-          <MemoryPanel items={[{ id: "1", content: "Uses pnpm, not npm", source: "from repo scan", usedHere: true }]} />
-        </Stage>
-      );
     case "documentpreview":
       return (
         <Stage variant="wide">
@@ -511,20 +416,6 @@ export function GalleryPreview({ id }: { id: string }) {
             tasks={[
               { id: "fix", agentId: "coder", title: "Fix rounding", status: "done", next: ["test"] },
               { id: "test", agentId: "tester", title: "Run tests", status: "running" },
-            ]}
-          />
-        </Stage>
-      );
-    case "tracewaterfall":
-      return (
-        <Stage variant="wide">
-          <TraceWaterfall
-            compact
-            title="Run trace"
-            spans={[
-              { id: "a", label: "Plan", kind: "model", startMs: 0, endMs: 4000, cost: 0.03 },
-              { id: "b", label: "read_file", kind: "tool", startMs: 4000, endMs: 6000 },
-              { id: "c", label: "Approval", kind: "approval", startMs: 6000, endMs: 20000 },
             ]}
           />
         </Stage>
