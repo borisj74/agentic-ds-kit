@@ -3,6 +3,7 @@ import { Section, Table } from "agentic-ds-kit";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { canonical } from "@/lib/site";
+import { describe } from "@/lib/seo";
 import { DEFAULT_HEADING_WEIGHT } from "@/lib/playground-theme";
 import { DocPage } from "../_components/DocPage";
 
@@ -144,6 +145,9 @@ const RADIUS = `--radius-control-sm: var(--radius-50);
 export const metadata: Metadata = {
   ...canonical("/theming"),
   title: "Theming",
+  ...describe(
+    "Theme Nistha with semantic tokens, dark mode, brand colors, fonts, radius and shadows, without changing component code.",
+  ),
 };
 
 export default function ThemingPage() {

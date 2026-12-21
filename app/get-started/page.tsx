@@ -5,11 +5,15 @@ import { FileText, MessageSquare } from "lucide-react";
 import kitPackage from "agentic-ds-kit/package.json";
 import styles from "./get-started.module.css";
 import { canonical } from "@/lib/site";
+import { describe } from "@/lib/seo";
 import { DocPage } from "../_components/DocPage";
 
 export const metadata: Metadata = {
   ...canonical("/get-started"),
   title: "Get started",
+  ...describe(
+    "Install Nistha, import its React components, and give Claude Code or Cursor the kit rules so your coding agent can build screens from it.",
+  ),
 };
 
 // Every command here is in README.md / docs/getting-started.md.

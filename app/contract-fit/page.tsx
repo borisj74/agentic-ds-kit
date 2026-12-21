@@ -3,6 +3,7 @@ import { Section, Table } from "agentic-ds-kit";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { canonical } from "@/lib/site";
+import { describe } from "@/lib/seo";
 import { DocPage } from "../_components/DocPage";
 
 const RUN = `npx agentic-ds-kit review app --score
@@ -53,6 +54,9 @@ const COUNT_ROWS = [
 export const metadata: Metadata = {
   ...canonical("/contract-fit"),
   title: "Contract fit",
+  ...describe(
+    "Check how closely a screen follows the Nistha kit contracts with npx agentic-ds-kit review, and get a contract fit score.",
+  ),
 };
 
 export default function ContractFitPage() {
