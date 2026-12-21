@@ -4,6 +4,7 @@ import kitPackage from "agentic-ds-kit/package.json";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { canonical } from "@/lib/site";
+import { describe } from "@/lib/seo";
 import { DocPage } from "../_components/DocPage";
 
 const VERSION = kitPackage.version;
@@ -81,6 +82,9 @@ const TOOL_ROWS = [
 export const metadata: Metadata = {
   ...canonical("/mcp"),
   title: "MCP",
+  ...describe(
+    "Connect the read-only Nistha MCP server to Cursor or Claude Code so your coding agent can look up components, contracts and patterns.",
+  ),
 };
 
 export default function McpPage() {

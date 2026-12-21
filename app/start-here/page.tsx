@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { Breadcrumb, Card, CodeSnippet, Link, Section } from "agentic-ds-kit";
 import { canonical } from "@/lib/site";
+import { describe } from "@/lib/seo";
 import { CodeBlock } from "../components/CodeBlock";
 import playground from "../playground.module.css";
 import { DocPage } from "../_components/DocPage";
@@ -9,7 +10,9 @@ import { DocPage } from "../_components/DocPage";
 export const metadata: Metadata = {
   ...canonical("/start-here"),
   title: "Start here",
-  description: "For product managers and designers: start a new app from a working screen and change it by asking Claude or Cursor.",
+  ...describe(
+    "For product managers and designers: start a new app from a working screen and change it by asking Claude or Cursor.",
+  ),
 };
 
 /** Starting screens for `init --template`. Ids match patterns-src/index.json; links go to each pattern's docs page. */
