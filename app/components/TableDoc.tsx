@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Card, Cell, Table } from "agentic-ds-kit";
+import { Badge, Button, Card, Cell, Table } from "agentic-ds-kit";
 import type { TableColumn, TableRow, TableRowAction, TableState } from "agentic-ds-kit";
 import { CodeBlock } from "./CodeBlock";
 import styles from "./ComponentDoc.module.css";
@@ -69,6 +69,61 @@ const CELL_COLUMNS: TableColumn[] = [
 ];
 
 const STATES: TableState[] = ["loading", "empty", "error"];
+
+const APPROVAL_COLUMNS: TableColumn[] = [
+  { key: "invoice", header: "Invoice", emphasis: true, compact: true },
+  { key: "customer", header: "Customer", compact: true },
+  { key: "amount", header: "Amount", numeric: true },
+];
+
+const APPROVAL_ROWS: TableRow[] = [
+  { invoice: "INV-2041", customer: "Northwind Traders", amount: "$12,450.00" },
+  { invoice: "INV-2045", customer: "Hooli", amount: "$1,249.00" },
+];
+
+const APPROVAL_ACTIONS = (row: TableRow): TableRowAction[] =>
+  ["Approve", "Skip", "Review"].map((label) => ({ label, ariaLabel: `${label} ${String(row.invoice)}` }));
+
+const DETAILS: Record<string, string> = {
+  "INV-2041": "Sent Nov 2. Two reminders since. Last one opened Nov 14.",
+  "INV-2045": "Card declined Nov 18. Retry runs Nov 25.",
+};
+
+/** Several rows can stay open: the caller keeps the open ids and each row's own control toggles it. */
+function ExpandedRowsExample() {
+  const [openIds, setOpenIds] = useState<string[]>(["INV-2041", "INV-2045"]);
+  const toggle = (id: string) =>
+    setOpenIds((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]));
+  const rows = APPROVAL_ROWS.map((row) => {
+    const id = String(row.invoice);
+    const open = openIds.includes(id);
+    return {
+      ...row,
+      id,
+      details: (
+        <Button
+          size="sm"
+          appearance="ghost"
+          mode="neutral"
+          iconStart={open ? "ChevronUp" : "ChevronDown"}
+          aria-expanded={open}
+          aria-controls={open ? `table-detail-${id}` : undefined}
+          onClick={() => toggle(id)}
+        >
+          Details
+        </Button>
+      ),
+    };
+  });
+  return (
+    <Table
+      aria-label="Invoices with details"
+      columns={[...APPROVAL_COLUMNS, { key: "details", header: "Details", compact: true }]}
+      rows={rows}
+      expanded={openIds.map((id) => ({ id, content: <p id={`table-detail-${id}`}>{DETAILS[id]}</p> }))}
+    />
+  );
+}
 
 const COLUMN_RULES = [
   ["Text starts on the left.", "Customer, owner and status read from the start of the cell."],
@@ -193,6 +248,67 @@ export function TableDoc() {
   rows={[
     { customer: "Northwind Traders", invoice: "INV-2041", status: <Badge tone="danger" icon="CircleX">Overdue</Badge>, due: "Nov 12", amount: "$12,450.00" },
   ]}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Row buttons</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameFull}>
+                  <Table
+                    aria-label="Invoices to approve"
+                    columns={APPROVAL_COLUMNS}
+                    rows={APPROVAL_ROWS}
+                    rowActions={APPROVAL_ACTIONS}
+                    rowActionsAs="buttons"
+                    footer={{ label: "Total", value: "$13,699.00" }}
+                    stack
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  rowActionsAs buttons shows up to three small labelled Buttons, never solid or primary,
+                  for rows that need a decision in place. Keep labels short and pass an ariaLabel that
+                  names the row. Below 480px with stack the Buttons take their own line.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Table
+  stack
+  columns={columns}
+  rows={rows}
+  rowActionsAs="buttons"
+  rowActions={(row) => [
+    { label: "Approve", ariaLabel: \`Approve \${row.invoice}\`, onClick: () => approve(row) },
+    { label: "Skip", ariaLabel: \`Skip \${row.invoice}\`, onClick: () => skip(row) },
+    { label: "Review", ariaLabel: \`Review \${row.invoice}\`, onClick: () => review(row) },
+  ]}
+/>`}
+              />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Open rows</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.frameFull}>
+                  <ExpandedRowsExample />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  expanded takes one row or an array of rows. Keep the open ids in your state, and give
+                  each row its own control with aria-expanded and aria-controls.
+                </p>
+              </div>
+              <CodeBlock
+                code={`<Table
+  columns={columns}
+  rows={rows}
+  expanded={openIds.map((id) => ({ id, content: <p id={\`detail-\${id}\`}>{details[id]}</p> }))}
 />`}
               />
             </section>

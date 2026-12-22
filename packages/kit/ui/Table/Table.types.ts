@@ -64,8 +64,12 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
   stickyHeader?: boolean;
   /** One row menu in a last 56px column, named "Actions for <first cell>". */
   rowActions?: (row: TableRow, index: number) => TableRowAction[];
-  /** How rowActions render: menu (one ellipsis menu, default) or icons (icon-only ghost Buttons, each named by its ariaLabel; up to 3). */
-  rowActionsAs?: "menu" | "icons";
+  /**
+   * How rowActions render: menu (one ellipsis menu, default), icons (icon-only ghost Buttons, each named
+   * by its ariaLabel; up to 3) or buttons (small labelled Buttons in an auto-width column; up to 3, never
+   * solid or primary). In buttons, ariaLabel is the Button's accessible name and label stays visible.
+   */
+  rowActionsAs?: "menu" | "icons" | "buttons";
   /** loading: header plus skeleton rows. empty: Empty with emptyLabel. error: LoadError with errorMessage. */
   state?: TableState;
   /** state="error": what failed, e.g. "Couldn’t load invoices." */
@@ -91,10 +95,11 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
    */
   groupBy?: (row: TableRow, index: number) => TableGroup;
   /**
-   * One open row: content renders in a full-width row under the row whose `id` value equals id, and
-   * that row shares its tint. At most one row is open; the caller owns the state and the control that
-   * opens it (aria-expanded, aria-controls pointing at an id inside content).
+   * Open rows: each content renders in a full-width row under the row whose `id` value equals id, and
+   * that row shares its tint. Pass one object, or an array to hold several rows open; the caller owns
+   * the state and the control that opens each row (aria-expanded, aria-controls pointing at an id
+   * inside content).
    */
-  expanded?: { id: string; content: ReactNode };
+  expanded?: { id: string; content: ReactNode } | Array<{ id: string; content: ReactNode }>;
   ref?: Ref<HTMLDivElement>;
 }

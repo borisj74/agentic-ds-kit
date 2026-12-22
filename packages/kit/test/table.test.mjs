@@ -186,6 +186,41 @@ describe("Table markup", () => {
     assert.ok(!render(h(kit.Table, { columns: COLUMNS, rows, expanded: { id: "missing", content } })).includes("detail-r1"));
   });
 
+  test("expanded takes an array and opens each named row; one object renders the same as before", () => {
+    const rows = ROWS.map((row, index) => ({ ...row, id: `r${index}` }));
+    const open = (id) => ({ id, content: h("p", { id: `detail-${id}` }, "Detail") });
+    const html = render(h(kit.Table, { columns: COLUMNS, rows, expanded: [open("r2"), open("r0"), open("missing")] }));
+    assert.equal((html.match(/<td colSpan="3"[^>]*>/g) ?? []).length, 2);
+    assert.ok(html.indexOf('id="detail-r0"') < html.indexOf('id="detail-r2"'), "rows keep table order");
+    const one = render(h(kit.Table, { columns: COLUMNS, rows, expanded: open("r1") }));
+    assert.equal(one, render(h(kit.Table, { columns: COLUMNS, rows, expanded: [open("r1")] })));
+    assert.equal(render(h(kit.Table, { columns: COLUMNS, rows, expanded: [] })), render(h(kit.Table, { columns: COLUMNS, rows })));
+  });
+
+  test("rowActionsAs=buttons renders up to 3 labelled, non-primary Buttons in a named group", { skip: !JSDOM }, () => {
+    const rowActions = (row) => [
+      { label: "Approve", ariaLabel: `Approve ${row.customer}`, appearance: "solid", mode: "primary" },
+      { label: "Skip", appearance: "ghost" },
+      { label: "Review" },
+      { label: "Fourth" },
+    ];
+    const html = render(h(kit.Table, { columns: COLUMNS, rows: ROWS.slice(0, 1), rowActions, rowActionsAs: "buttons", footer: { label: "Total", value: "$1" } }));
+    const dom = new JSDOM(html);
+    const doc = dom.window.document;
+    const group = doc.querySelector('[role="group"]');
+    assert.equal(group.getAttribute("aria-label"), `Actions for ${ROWS[0].customer}`);
+    const buttons = [...group.querySelectorAll("button")];
+    assert.deepEqual(buttons.map((button) => button.textContent), ["Approve", "Skip", "Review"]);
+    for (const button of buttons) assert.ok(!/(^|\s|_)(solid|primary)(_|\s|$)/.test(button.className), button.className);
+    assert.equal(doc.getElementById(buttons[0].getAttribute("aria-labelledby")).textContent, `Approve ${ROWS[0].customer}`);
+    assert.equal(buttons[1].hasAttribute("aria-labelledby"), false);
+    for (const cell of [doc.querySelector("thead th:last-child"), doc.querySelector("tfoot td:last-child")]) {
+      assert.match(cell.className, /actionsAuto/);
+    }
+    const menu = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowActions }));
+    assert.ok(!menu.includes("actionsAuto"), "menu stays the default");
+  });
+
   test("rowDividers none adds one class on the region and keeps the table markup the same", () => {
     const base = render(h(kit.Table, { columns: COLUMNS, rows: ROWS }));
     const none = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowDividers: "none" }));
