@@ -288,11 +288,20 @@
   padding-inline: var(--space-4);
 }
 
-/* An invalid cell: a danger ring and icon on that cell only. */
+/* An invalid cell: a danger icon and danger text on that cell only. The ring shows while editing,
+   on the Input. */
 .invalid .cellButton {
   gap: var(--space-2);
-  border-radius: var(--radius-control-md);
-  box-shadow: inset 0 0 0 var(--border-width-thin) var(--status-danger-border);
+}
+
+.invalid .cellButton .value,
+.invalid .cellButton .placeholder {
+  color: var(--text-danger);
+}
+
+.invalid.editing .editor > div:focus-within {
+  border-color: var(--status-danger);
+  outline-color: var(--status-danger);
 }
 
 .errorIcon {

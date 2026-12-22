@@ -165,7 +165,7 @@
       "Empty state is one td with colSpan holding a small kit Empty with emptyLabel",
       "Number and money cells are end-aligned with tabular figures",
       "A computed cell is plain read-only text, not a button; on a row with an invalid cell it shows an em dash",
-      "An invalid cell gets a danger ring and an icon on that cell only, aria-invalid, and aria-describedby pointing at its message (\"Qty, row 3: enter 1 or more \u00b7 left out of the total\") in the row under it",
+      "An invalid cell gets a danger icon and danger text on that cell, with a danger ring while editing, aria-invalid, and aria-describedby pointing at its message (\"Qty, row 3: enter 1 or more \u00b7 left out of the total\") in the row under it",
       "Rows with an invalid cell are left out of totals; errorSummary is a role status line",
       "Totals sit in tfoot with th scope=row labels",
       "Below 30rem of grid width the grid stacks: each row is a button with aria-expanded that opens labelled fields; an invalid row starts open with its message under the field",

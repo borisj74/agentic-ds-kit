@@ -33,7 +33,8 @@ export interface DataGridColumn {
   readOnly?: boolean | ((row: DataGridRow) => boolean);
   /**
    * Check a cell. Return a short fix, e.g. "enter 1 or more", or undefined when the value is fine.
-   * The grid rings that cell, ties the message to it and leaves the row out of the totals.
+   * The grid marks that cell with a danger icon and text, ties the message to it and leaves the row
+   * out of the totals.
    */
   validate?: (value: string, row: DataGridRow) => string | undefined;
 }

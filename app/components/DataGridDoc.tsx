@@ -313,7 +313,7 @@ export function DataGridDoc() {
                 <p className={styles.usageBody}>
                   Qty is a number column and Unit price a money column: end-aligned, tabular
                   figures. Amount is computed and read-only. Qty −2 fails validate, so that cell
-                  alone gets a danger ring and icon, its message is tied to it, Amount shows an em
+                  alone gets a danger icon and red text (a ring while editing), its message is tied to it, Amount shows an em
                   dash and the row is left out of the totals. errorSummary counts the lines to fix.
                   Add row stays a ghost Button.
                 </p>
