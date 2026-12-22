@@ -66,11 +66,21 @@ export function displayValue(column: DataGridColumn, value: string): string {
   return value;
 }
 
-/** Each invalid cell's fix by column key. Computed columns are not checked. */
-export function cellErrors(columns: DataGridColumn[], row: DataGridRow): Record<string, string> {
+/** A cell the user can't change: its row is read-only, or its column is for this row. */
+export function isLocked(column: DataGridColumn, row: DataGridRow, rowReadOnly = false): boolean {
+  if (rowReadOnly) return true;
+  return typeof column.readOnly === "function" ? column.readOnly(row) : column.readOnly === true;
+}
+
+/** Each invalid cell's fix by column key. Computed and locked cells are not checked. */
+export function cellErrors(
+  columns: DataGridColumn[],
+  row: DataGridRow,
+  rowReadOnly = false,
+): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const column of columns) {
-    if (!column.validate || isComputed(column)) continue;
+    if (!column.validate || isComputed(column) || isLocked(column, row, rowReadOnly)) continue;
     const message = column.validate(row[column.key] ?? "", row);
     if (message) errors[column.key] = message;
   }

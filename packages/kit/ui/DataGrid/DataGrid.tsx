@@ -25,8 +25,10 @@ import {
   cellMessage,
   cellText,
   columnType,
+  EM_DASH,
   errorSummaryText,
   isComputed,
+  isLocked,
   isNumeric,
   isTextLike,
 } from "./dataGrid.logic";
@@ -72,23 +74,19 @@ function neighbor(
   rowId: string,
   key: string,
   direction: 1 | -1,
+  isRowReadOnly?: (row: DataGridRow) => boolean,
 ): Spot | null {
   const rowIndex = rows.findIndex((row) => row.id === rowId);
   const columnIndex = columns.findIndex((column) => column.key === key);
   if (rowIndex < 0 || columnIndex < 0 || columns.length === 0) return null;
-  let nextRow = rowIndex;
-  let nextColumn = columnIndex + direction;
-  if (nextColumn >= columns.length) {
-    nextRow += 1;
-    nextColumn = 0;
-  } else if (nextColumn < 0) {
-    nextRow -= 1;
-    nextColumn = columns.length - 1;
+  // Walk the cells in reading order until one can be edited.
+  const count = columns.length;
+  for (let at = rowIndex * count + columnIndex + direction; at >= 0 && at < rows.length * count; at += direction) {
+    const row = rows[Math.floor(at / count)]!;
+    const column = columns[at % count]!;
+    if (!isLocked(column, row, isRowReadOnly?.(row))) return { row: row.id, key: column.key };
   }
-  const row = rows[nextRow];
-  const column = columns[nextColumn];
-  if (!row || !column) return null;
-  return { row: row.id, key: column.key };
+  return null;
 }
 
 function cellSelector(spot: Spot): string {
@@ -109,6 +107,9 @@ export function DataGrid({
   stickyFirstColumn = false,
   totals,
   errorSummary = false,
+  isRowReadOnly,
+  expanded,
+  onExpandedChange,
   className,
   ref,
   ...rest
@@ -128,11 +129,14 @@ export function DataGrid({
   const rows = rowsProp ?? innerRows;
   const firstKey = columns[0]?.key;
   const editable = useMemo(() => columns.filter((column) => !isComputed(column)), [columns]);
-  const colSpan = columns.length + (rowNumbers ? 1 : 0) + (canRemoveRows ? 1 : 0);
+  const expandable = Boolean(onExpandedChange);
+  const openRows = expanded === undefined ? [] : Array.isArray(expanded) ? expanded : [expanded];
+  const leading = (expandable ? 1 : 0) + (rowNumbers ? 1 : 0);
+  const colSpan = columns.length + leading + (canRemoveRows ? 1 : 0);
   const empty = rows.length === 0;
   const errorsByRow = useMemo(
-    () => new Map(rows.map((row) => [row.id, cellErrors(columns, row)])),
-    [rows, columns],
+    () => new Map(rows.map((row) => [row.id, cellErrors(columns, row, isRowReadOnly?.(row))])),
+    [rows, columns, isRowReadOnly],
   );
   const valid = rows.filter((row) => Object.keys(errorsByRow.get(row.id) ?? {}).length === 0);
   const invalidCount = rows.length - valid.length;
@@ -153,8 +157,18 @@ export function DataGrid({
     commit(rows.map((row) => (row.id === rowId ? { ...row, [key]: value } : row)));
   }
 
-  function save(spot: Spot, value = draft) {
-    setCell(spot.row, spot.key, value);
+  /** Select and date save on change, so only a text editor has a draft to write. */
+  function withDraft(spot: Spot): DataGridRow[] {
+    const column = columns.find((item) => item.key === spot.key);
+    const row = rows.find((item) => item.id === spot.row);
+    if (!column || !row || !isTextLike(column) || isLocked(column, row, isRowReadOnly?.(row))) return rows;
+    if ((row[spot.key] ?? "") === draft) return rows;
+    return rows.map((item) => (item.id === spot.row ? { ...item, [spot.key]: draft } : item));
+  }
+
+  function save(spot: Spot) {
+    const next = withDraft(spot);
+    if (next !== rows) commit(next);
   }
 
   function open(spot: Spot) {
@@ -185,15 +199,15 @@ export function DataGrid({
   }
 
   function addRow() {
-    if (editing) save(editing);
+    const current = editing ? withDraft(editing) : rows;
     added.current += 1;
     const row = {
       id: `${uid}-new-${added.current}`,
       ...Object.fromEntries(editable.map((column) => [column.key, ""])),
     } as DataGridRow;
-    commit([...rows, row]);
+    commit([...current, row]);
     setLastAdded(row.id);
-    const first = editable[0];
+    const first = editable.find((column) => !isLocked(column, row, isRowReadOnly?.(row)));
     if (first && !narrow) {
       setDraft("");
       setEditing({ row: row.id, key: first.key });
@@ -270,7 +284,15 @@ export function DataGrid({
         return;
       }
       if (event.key !== "Tab" || !editing) return;
-      const next = neighbor(rows, editable, editing.row, editing.key, event.shiftKey ? -1 : 1);
+      // Locks can depend on the value being saved, so look for the next cell in the saved rows.
+      const next = neighbor(
+        withDraft(editing),
+        editable,
+        editing.row,
+        editing.key,
+        event.shiftKey ? -1 : 1,
+        isRowReadOnly,
+      );
       if (!next) {
         event.preventDefault();
         close(true, false);
@@ -334,6 +356,9 @@ export function DataGrid({
           withTotals={withTotals}
           emptyLabel={emptyLabel}
           canRemoveRows={canRemoveRows}
+          isRowReadOnly={isRowReadOnly}
+          openRows={openRows}
+          onExpandedChange={onExpandedChange}
           openRow={lastAdded}
           onCellChange={setCell}
           onRemoveRow={removeRow}
@@ -346,16 +371,30 @@ export function DataGrid({
 
   // Totals sit under the last number or money column (Amount), labels end-aligned before it.
   const lastNumeric = columns.reduce((found, column, index) => (isNumeric(column) ? index : found), -1);
-  const valueIndex = (lastNumeric >= 0 ? lastNumeric : columns.length - 1) + (rowNumbers ? 1 : 0);
+  const valueIndex = (lastNumeric >= 0 ? lastNumeric : columns.length - 1) + leading;
   const trailing = colSpan - valueIndex - 1;
 
   return (
     <div {...rest} {...nisthaAttr("datagrid", rest)} ref={rootRef} className={cx(styles.root, className)} data-size={size}>
       {summary}
       <div className={styles.scroller} tabIndex={0} role="region" aria-label={label}>
-        <table ref={tableRef} className={styles.table} aria-label={label} style={stickyStyle}>
+        <table
+          ref={tableRef}
+          className={styles.table}
+          aria-label={label}
+          style={stickyStyle}
+          data-expandable={expandable || undefined}
+        >
           <thead>
             <tr>
+              {expandable ? (
+                <th
+                  scope="col"
+                  className={classNames(styles.th, styles.toggle, stickyFirstColumn && styles.stickyToggle)}
+                >
+                  <span className={styles.srOnly}>Details</span>
+                </th>
+              ) : null}
               {rowNumbers ? (
                 <th
                   ref={indexRef}
@@ -398,9 +437,34 @@ export function DataGrid({
                 const errors = errorsByRow.get(row.id) ?? {};
                 const errorKeys = Object.keys(errors);
                 const rowValid = errorKeys.length === 0;
+                const rowReadOnly = isRowReadOnly?.(row) ?? false;
+                const openRow = openRows.find((item) => item.id === row.id);
+                const isOpen = Boolean(openRow);
+                const detailId = `${uid}-${row.id}-detail`;
                 const messageId = (key: string) => `${uid}-${row.id}-${key}-error`;
                 const line = (
-                  <tr key={row.id} className={classNames(styles.tr, !rowValid && styles.trInvalid)}>
+                  <tr key={row.id} className={classNames(styles.tr, !rowValid && styles.trInvalid, isOpen && styles.open)}>
+                    {onExpandedChange ? (
+                      <td
+                        className={classNames(styles.td, styles.toggle, stickyFirstColumn && styles.stickyToggle)}
+                      >
+                        <Tooltip
+                          className={styles.removeTrigger}
+                          content={`${isOpen ? "Hide" : "Show"} details, row ${n}`}
+                          placement="right"
+                        >
+                          <Button
+                            appearance="ghost" mode="neutral"
+                            size="sm"
+                            iconStart={isOpen ? "ChevronDown" : "ChevronRight"}
+                            ariaLabel={`Show details, row ${n}`}
+                            aria-expanded={isOpen}
+                            aria-controls={detailId}
+                            onClick={() => onExpandedChange(row.id, !isOpen)}
+                          />
+                        </Tooltip>
+                      </td>
+                    ) : null}
                     {rowNumbers ? (
                       <td
                         className={classNames(
@@ -425,6 +489,17 @@ export function DataGrid({
                             style={width}
                           >
                             <span className={styles.value}>{cellText(column, row, rowValid)}</span>
+                          </td>
+                        );
+                      }
+                      if (isLocked(column, row, rowReadOnly)) {
+                        return (
+                          <td
+                            key={column.key}
+                            className={classNames(styles.td, numeric && styles.end, styles.computed, sticky)}
+                            style={width}
+                          >
+                            <span className={styles.value}>{cellText(column, row, rowValid) || EM_DASH}</span>
                           </td>
                         );
                       }
@@ -523,6 +598,7 @@ export function DataGrid({
                     })}
                     {canRemoveRows ? (
                       <td className={classNames(styles.td, styles.remove)}>
+                        {rowReadOnly ? null : (
                         <Tooltip
                           className={styles.removeTrigger}
                           content={`Remove row ${n}`}
@@ -536,26 +612,40 @@ export function DataGrid({
                             onClick={() => removeRow(row.id)}
                           />
                         </Tooltip>
+                        )}
                       </td>
                     ) : null}
                   </tr>
                 );
-                if (rowValid) return [line];
-                return [
-                  line,
-                  <tr key={`${row.id}-errors`} className={styles.messageRow}>
-                    <td className={classNames(styles.td, styles.message)} colSpan={Math.max(colSpan, 1)}>
-                      {errorKeys.map((key) => {
-                        const column = columns.find((item) => item.key === key);
-                        return (
-                          <span key={key} id={messageId(key)} className={styles.messageLine}>
-                            {cellMessage(`${column?.header ?? key}, row ${n}`, errors[key] ?? "", withTotals)}
-                          </span>
-                        );
-                      })}
-                    </td>
-                  </tr>,
-                ];
+                const lines = [line];
+                if (!rowValid) {
+                  lines.push(
+                    <tr key={`${row.id}-errors`} className={classNames(styles.messageRow, isOpen && styles.open)}>
+                      <td className={classNames(styles.td, styles.message)} colSpan={Math.max(colSpan, 1)}>
+                        {errorKeys.map((key) => {
+                          const column = columns.find((item) => item.key === key);
+                          return (
+                            <span key={key} id={messageId(key)} className={styles.messageLine}>
+                              {cellMessage(`${column?.header ?? key}, row ${n}`, errors[key] ?? "", withTotals)}
+                            </span>
+                          );
+                        })}
+                      </td>
+                    </tr>,
+                  );
+                }
+                if (openRow) {
+                  lines.push(
+                    <tr key={`${row.id}-detail`} className={classNames(styles.detailRow, styles.open)}>
+                      <td className={classNames(styles.td, styles.detail)} colSpan={Math.max(colSpan, 1)}>
+                        <div id={detailId} className={styles.detailContent}>
+                          {openRow.content}
+                        </div>
+                      </td>
+                    </tr>,
+                  );
+                }
+                return lines;
               })
             )}
           </tbody>

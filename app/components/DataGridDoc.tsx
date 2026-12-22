@@ -88,6 +88,56 @@ const LINE_ROWS: DataGridRow[] = [
   { id: "l4", description: "Extra storage · 50 GB", qty: "50", unit: "0.50", tax: "vat20" },
 ];
 
+/** Description has a width so it stays readable; the grid scrolls sideways when narrow. */
+const BILLED_COLUMNS: DataGridColumn[] = LINE_COLUMNS.map((column) => {
+  if (column.key === "description") return { ...column, width: "14rem" };
+  return column.key === "tax" ? { ...column, readOnly: true } : column;
+});
+
+const BILLED_ROWS: DataGridRow[] = [
+  { id: "b1", description: "Business plan · Nov 2026", qty: "18", unit: "39.00", tax: "vat20" },
+  { id: "b2", description: "Business plan · Dec 2026", qty: "18", unit: "39.00", tax: "vat20" },
+  { id: "b3", description: "AI credits pack · 5,000", qty: "1", unit: "180.00", tax: "vat20" },
+];
+
+const isBilled = (row: DataGridRow) => row.id === "b1";
+
+const DETAIL: Record<string, string> = {
+  b1: "Billed on Dec 1 with INV-1842. Billed lines can't change.",
+  b2: "Usage from Dec 1 to Dec 31, billed on Jan 1.",
+  b3: "One pack, used within 12 months.",
+};
+
+const LOCKED_CODE = `<DataGrid
+  label="INV-1887 lines"
+  columns={[...columns, { key: "tax", header: "Tax", type: "select", options: taxRates, readOnly: true }]}
+  rows={lines}
+  onRowsChange={setLines}
+  isRowReadOnly={(row) => row.status === "billed"}
+  expanded={open.map((id) => ({ id, content: <p>{notes[id]}</p> }))}
+  onExpandedChange={(id, next) => setOpen(next ? [...open, id] : open.filter((item) => item !== id))}
+  canRemoveRows
+/>`;
+
+function BilledLines() {
+  const [lines, setLines] = useState(BILLED_ROWS);
+  const [open, setOpen] = useState(["b1", "b2"]);
+  return (
+    <DataGrid
+      label="Billed and open lines"
+      columns={BILLED_COLUMNS}
+      rows={lines}
+      onRowsChange={setLines}
+      isRowReadOnly={isBilled}
+      expanded={open.map((id) => ({ id, content: <p>{DETAIL[id]}</p> }))}
+      onExpandedChange={(id, next) =>
+        setOpen((ids) => (next ? [...ids, id] : ids.filter((item) => item !== id)))
+      }
+      canRemoveRows
+    />
+  );
+}
+
 const usd = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
@@ -213,8 +263,8 @@ export function DataGridDoc() {
         <h2 className={styles.heroTitle}>DataGrid</h2>
         <p className={styles.lede}>
           An editable table: people click a cell to add or change its content, like rule conditions,
-          line items, or mappings. It validates cells, totals the valid rows, and stacks below
-          30rem.
+          line items, or mappings. It validates cells, locks what can&apos;t change, opens rows for detail, totals
+          the valid rows, and stacks below 30rem.
         </p>
       </header>
 
@@ -263,12 +313,30 @@ export function DataGridDoc() {
                 <p className={styles.usageBody}>
                   Qty is a number column and Unit price a money column: end-aligned, tabular
                   figures. Amount is computed and read-only. Qty −2 fails validate, so that cell
-                  alone gets a danger ring and icon, its message is tied to it, Amount shows an em
+                  alone gets a danger icon and red text (a ring while editing), its message is tied to it, Amount shows an em
                   dash and the row is left out of the totals. errorSummary counts the lines to fix.
                   Add row stays a ghost Button.
                 </p>
               </div>
               <CodeBlock code={LINES_CODE} />
+            </section>
+
+            <section className={styles.example}>
+              <h2 className={styles.exampleTitle}>Locked cells and row detail</h2>
+              <div className={styles.exampleCanvas}>
+                <div className={styles.previewPage}>
+                  <BilledLines />
+                </div>
+              </div>
+              <div>
+                <h3 className={styles.usageTitle}>Usage</h3>
+                <p className={styles.usageBody}>
+                  isRowReadOnly locks the billed line: plain text, no Remove, skipped by Tab. The Tax
+                  column is readOnly on every line. expanded holds several rows open, and
+                  onExpandedChange adds the control that opens each one.
+                </p>
+              </div>
+              <CodeBlock code={LOCKED_CODE} />
             </section>
 
             <section className={styles.example}>
