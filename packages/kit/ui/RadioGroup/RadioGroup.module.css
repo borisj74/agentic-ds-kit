@@ -138,6 +138,10 @@
   border-color: var(--border-strong);
 }
 
+.groupError .radio:not([data-checked]):hover:not([data-disabled]) .control {
+  border-color: var(--status-danger);
+}
+
 .radio[data-checked]:hover:not([data-disabled]) .control {
   border-color: var(--action-primary-hover);
   background: var(--surface-page);
