@@ -44,8 +44,8 @@
   background-color: var(--surface-card);
 }
 
-.th:not(.hug),
-.td:not(.hug):not(.index):not(.remove):not(.empty) {
+.th:not(.hug):not(.toggle),
+.td:not(.hug):not(.index):not(.remove):not(.empty):not(.toggle):not(.detail) {
   width: auto;
   min-width: 0;
   overflow: hidden;
@@ -105,6 +105,14 @@
 
 .th.hug:last-child,
 .td.remove {
+  width: var(--space-10);
+  contain: inline-size;
+  padding: 0;
+  text-align: center;
+}
+
+.th.toggle,
+.td.toggle {
   width: var(--space-10);
   contain: inline-size;
   padding: 0;
@@ -198,6 +206,11 @@
   background-color: var(--surface-card);
 }
 
+.table[data-expandable] {
+  --datagrid-toggle-width: var(--space-10);
+}
+
+.stickyToggle,
 .stickyIndex,
 .stickyFirst {
   position: sticky;
@@ -205,15 +218,21 @@
   box-shadow: var(--shadow-sm);
 }
 
-.stickyIndex {
+.stickyToggle {
   left: 0;
   z-index: 2;
 }
 
-.stickyFirst {
-  left: var(--datagrid-index-width);
+.stickyIndex {
+  left: var(--datagrid-toggle-width, 0px);
+  z-index: 2;
 }
 
+.stickyFirst {
+  left: calc(var(--datagrid-toggle-width, 0px) + var(--datagrid-index-width));
+}
+
+.th.stickyToggle,
 .th.stickyIndex,
 .th.stickyFirst {
   z-index: 3;
@@ -322,6 +341,44 @@
 .summaryIcon {
   flex: none;
   color: var(--icon-danger);
+}
+
+/* Expanded: an open row, its message and its detail share one quiet tint with no line between
+   them. The line under the detail parts it from the next row, open or not. */
+.open .td,
+.open:hover .td {
+  background-color: color-mix(in srgb, var(--surface-muted) 50%, var(--surface-card));
+}
+
+.open:not(.detailRow) .td {
+  border-bottom-color: transparent;
+}
+
+.root[data-size] .td.detail {
+  height: auto;
+  padding: var(--space-1) var(--space-6) var(--space-4);
+}
+
+.root[data-size="sm"] .td.detail {
+  padding-inline: var(--space-4);
+}
+
+tbody .detailRow:last-child .td {
+  border-bottom: none;
+}
+
+/* The content takes the grid's width and wraps inside it; it never makes the grid wider. */
+.detailContent {
+  contain: inline-size;
+}
+
+/* The content's outer margins (a paragraph's) would push it away from its row. */
+.detailContent > :first-child {
+  margin-block-start: 0;
+}
+
+.detailContent > :last-child {
+  margin-block-end: 0;
 }
 
 /* Totals footer: labels end-aligned before the Amount column, the total ruled and bold. */
@@ -491,6 +548,19 @@
   display: flex;
   gap: var(--space-2);
   color: var(--text-secondary);
+}
+
+.stackValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stackDetailToggle {
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.stackDetail {
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 .stackEmpty {

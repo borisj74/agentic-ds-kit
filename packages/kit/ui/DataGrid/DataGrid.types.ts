@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, Ref } from "react";
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react";
 import type { SelectOption } from "../Select/Select.types";
 
 /**
@@ -26,6 +26,11 @@ export interface DataGridColumn {
    * out. Rows with an invalid cell show an em dash here. This is not a formula editor.
    */
   compute?: (row: DataGridRow) => string;
+  /**
+   * Lock this column's cells: `true` for every row, or a function for some rows. A locked cell is
+   * plain text, Tab editing skips it and `validate` is not run on it.
+   */
+  readOnly?: boolean | ((row: DataGridRow) => boolean);
   /**
    * Check a cell. Return a short fix, e.g. "enter 1 or more", or undefined when the value is fine.
    * The grid rings that cell, ties the message to it and leaves the row out of the totals.
@@ -67,5 +72,20 @@ export interface DataGridProps extends Omit<ComponentPropsWithoutRef<"div">, Dat
   totals?: (validRows: DataGridRow[]) => DataGridTotal[];
   /** A line above the grid that counts rows needing a fix: "1 line needs a fix". */
   errorSummary?: boolean;
+  /**
+   * Lock whole rows, e.g. lines already billed: every cell is plain text, `validate` is not run and
+   * the row has no Remove control.
+   */
+  isRowReadOnly?: (row: DataGridRow) => boolean;
+  /**
+   * Open rows: each content renders full width under the row whose `id` equals id. Pass one object,
+   * or an array to hold several rows open; the caller owns the state.
+   */
+  expanded?: { id: string; content: ReactNode } | Array<{ id: string; content: ReactNode }>;
+  /**
+   * Gives each row an expand/collapse control. Called with the row id and whether it should be open
+   * next; update `expanded` to match.
+   */
+  onExpandedChange?: (rowId: string, open: boolean) => void;
   ref?: Ref<HTMLDivElement>;
 }

@@ -256,7 +256,7 @@
   },
   {
     "id": "datagrid",
-    "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings. It validates cells, can total the valid rows, and stacks below 30rem.",
+    "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings. It validates cells, can lock cells and rows, can open rows to show detail, can total the valid rows, and stacks below 30rem.",
     "group": "component",
     "path": "contracts/datagrid.json",
     "status": "stable",

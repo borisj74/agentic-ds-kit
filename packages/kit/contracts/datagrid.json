@@ -2,10 +2,12 @@
   "id": "datagrid",
   "status": "stable",
   "level": "organism",
-  "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings. It validates cells, can total the valid rows, and stacks below 30rem.",
+  "intent": "An editable table: people click a cell to add or change its content, like rule conditions, line items, or mappings. It validates cells, can lock cells and rows, can open rows to show detail, can total the valid rows, and stacks below 30rem.",
   "useWhen": [
     "People build or change rows in place: rule conditions, price tiers, field mappings, line items",
-    "Short editable lists where a form per row would be slow"
+    "Short editable lists where a form per row would be slow",
+    "Editable lines where some can no longer change, like lines already billed (isRowReadOnly, column readOnly)",
+    "Lines that open in place to show their detail under them, one or several at once (expanded)"
   ],
   "doNotUseWhen": [
     "Short read-only text rows \u2014 use Table",
@@ -26,9 +28,10 @@
         "width": "string?",
         "currency": "string?",
         "compute": "(row) => string?",
+        "readOnly": "boolean | (row) => boolean?",
         "validate": "(value, row) => string | undefined?"
       },
-      "note": "type defaults to text. select needs options. date is kit DatePicker; value is YYYY-MM-DD. number and money are end-aligned with tabular figures and hold decimal strings (\"18\", \"39.00\"); money shows them in currency (default USD). compute makes a derived, read-only column such as Amount = Qty \u00d7 Unit price; it is not a formula editor. validate returns a short fix (\"enter 1 or more\") or undefined. Do not add type formula: there is no FormulaEditor; a computed column is the only derived value."
+      "note": "type defaults to text. select needs options. date is kit DatePicker; value is YYYY-MM-DD. number and money are end-aligned with tabular figures and hold decimal strings (\"18\", \"39.00\"); money shows them in currency (default USD). compute makes a derived, read-only column such as Amount = Qty \u00d7 Unit price; it is not a formula editor. validate returns a short fix (\"enter 1 or more\") or undefined; it does not run on a locked cell. readOnly locks the column's cells, on every row or on the rows the function picks: plain text, skipped by Tab editing. Do not add type formula: there is no FormulaEditor; a computed column is the only derived value."
     },
     "rows": {
       "type": "array",
@@ -95,6 +98,22 @@
       "type": "boolean",
       "default": false,
       "note": "A status line above the grid: \"1 line needs a fix\" / \"3 lines need a fix\". Empty when every row is valid."
+    },
+    "isRowReadOnly": {
+      "type": "function",
+      "required": false,
+      "note": "(row) => boolean. A read-only row, like a line already billed: every cell is plain text, validate does not run, the row stays in totals and has no Remove control. It stays read-only when the grid stacks."
+    },
+    "expanded": {
+      "type": "object | array",
+      "required": false,
+      "shape": "{ id: string, content: ReactNode } | Array<{ id: string, content: ReactNode }>",
+      "note": "Open rows, the same shape as Table: one object, or an array to hold several rows open. content renders full width right under the row whose id equals id (after its error message, if any), on the same quiet surface.muted tint, with a divider under it. It wraps to the grid's width and never makes the grid wider. When stacked it shows under the row's line. The caller owns the state."
+    },
+    "onExpandedChange": {
+      "type": "function",
+      "required": false,
+      "note": "(rowId, open) => void. Every row gets a ghost chevron Button, named like Show details, row 2 (when stacked, a Details button). Update expanded from it. Without it there is no control in the grid: open rows from outside."
     }
   },
   "passthrough": {
@@ -135,10 +154,12 @@
     "element": "table",
     "requirements": [
       "Native table named by label, with kit HeaderCell headers and th scope=col",
-      "Each idle text cell is a button named by its column and row with its value, like Value, row 2: 100",
-      "Select and date columns always show the kit Select or DatePicker in the cell so the grid does not shift when the value changes",
+      "Each idle editable text cell is a button named by its column and row with its value, like Value, row 2: 100",
+      "Editable select and date cells always show the kit Select or DatePicker in the cell so the grid does not shift when the value changes",
       "Enter or click on a text cell opens a kit Input named the same way, inset in the cell, and focus moves into it",
-      "Enter saves and Escape cancels; focus goes back to the cell. Tab moves to the next cell",
+      "Enter saves and Escape cancels; focus goes back to the cell. Tab moves to the next editable cell",
+      "A locked cell is plain text, not a button or control, and is skipped by Tab; a read-only row has no Remove button",
+      "The row expand control is a button with aria-expanded and aria-controls; the detail is a native row right after its row",
       "Remove row buttons are named Remove row 2 and show that in a Tooltip",
       "A date cell editor is a kit DatePicker named by its column and row, like Start date, row 2",
       "Empty state is one td with colSpan holding a small kit Empty with emptyLabel",
@@ -161,7 +182,7 @@
     "Do not use Cell for editable body cells \u2014 Cell is display content for DataTable",
     "Do not add type formula. A computed column (compute) is allowed; there is no FormulaEditor. Stop and ask for anything more.",
     "Do not use raw hex",
-    "Do not add Density or expandable row detail. Rows open only when the grid stacks below 30rem, to edit that row",
+    "Do not add Density",
     "Do not make Add row a primary Button",
     "Do not colour a whole row for one invalid cell; mark the cell"
   ],

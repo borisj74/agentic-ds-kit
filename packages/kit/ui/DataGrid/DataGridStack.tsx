@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown, CircleAlert } from "lucide-react";
 import { ICON_STROKE } from "../../lib/icon";
 import { Button } from "../Button";
@@ -13,7 +13,9 @@ import {
   cellText,
   columnType,
   displayValue,
+  EM_DASH,
   isComputed,
+  isLocked,
   isNumeric,
   stackedFigureColumn,
   stackedSummary,
@@ -30,6 +32,9 @@ interface DataGridStackProps {
   withTotals: boolean;
   emptyLabel: string;
   canRemoveRows: boolean;
+  isRowReadOnly?: (row: DataGridRow) => boolean;
+  openRows: Array<{ id: string; content: ReactNode }>;
+  onExpandedChange?: (rowId: string, open: boolean) => void;
   /** A row just added: it opens so its fields can be filled. */
   openRow?: string;
   onCellChange: (rowId: string, key: string, value: string) => void;
@@ -49,6 +54,9 @@ export function DataGridStack({
   withTotals,
   emptyLabel,
   canRemoveRows,
+  isRowReadOnly,
+  openRows,
+  onExpandedChange,
   openRow,
   onCellChange,
   onRemoveRow,
@@ -70,11 +78,16 @@ export function DataGridStack({
         const rowValid = Object.keys(errors).length === 0;
         const isOpen = toggled[row.id] ?? (!rowValid || row.id === openRow);
         const panelId = `${uid}-${row.id}-panel`;
+        const rowReadOnly = isRowReadOnly?.(row) ?? false;
+        const removable = canRemoveRows && !rowReadOnly;
+        const detail = openRows.find((item) => item.id === row.id);
+        const detailId = `${uid}-${row.id}-detail`;
+        const titleId = `${uid}-${row.id}-title`;
         const title = titleColumn ? displayValue(titleColumn, row[titleColumn.key] ?? "") : "";
         const meta = stackedSummary(columns, row);
         const figure = figureColumn ? cellText(figureColumn, row, rowValid) : "";
         return (
-          <li key={row.id} className={cx(styles.stackRow, isOpen && styles.stackRowOpen)}>
+          <li key={row.id} className={cx(styles.stackRow, (isOpen || detail) && styles.stackRowOpen)}>
             <button
               type="button"
               className={styles.stackToggle}
@@ -83,7 +96,7 @@ export function DataGridStack({
               onClick={() => setToggled((prev) => ({ ...prev, [row.id]: !isOpen }))}
             >
               <span className={styles.stackText}>
-                <span className={styles.stackTitle}>
+                <span id={titleId} className={styles.stackTitle}>
                   {title || `Row ${n}`}
                   {!rowValid ? <span className={styles.srOnly}>, needs a fix</span> : null}
                 </span>
@@ -102,6 +115,16 @@ export function DataGridStack({
                     const errorId = error ? `${fieldId}-error` : undefined;
                     const value = row[column.key] ?? "";
                     const wide = column === titleColumn;
+                    if (isLocked(column, row, rowReadOnly)) {
+                      return (
+                        <div key={column.key} className={cx(styles.stackField, wide && styles.stackFieldWide)}>
+                          <span className={styles.stackLabel}>{column.header}</span>
+                          <span className={cx(styles.stackValue, isNumeric(column) && styles.end)}>
+                            {displayValue(column, value) || EM_DASH}
+                          </span>
+                        </div>
+                      );
+                    }
                     return (
                       <div key={column.key} className={cx(styles.stackField, wide && styles.stackFieldWide)}>
                         <label className={styles.stackLabel} htmlFor={fieldId}>
@@ -160,7 +183,7 @@ export function DataGridStack({
                     </p>
                   );
                 })}
-                {figureColumn || canRemoveRows ? (
+                {figureColumn || removable ? (
                   <div className={styles.stackPanelFoot}>
                     {figureColumn ? (
                       <span className={styles.stackPanelFigure}>
@@ -169,7 +192,7 @@ export function DataGridStack({
                     ) : (
                       <span />
                     )}
-                    {canRemoveRows ? (
+                    {removable ? (
                       <Button
                         appearance="ghost"
                         mode="neutral"
@@ -183,6 +206,27 @@ export function DataGridStack({
                     ) : null}
                   </div>
                 ) : null}
+              </div>
+            ) : null}
+            {onExpandedChange ? (
+              <div className={styles.stackDetailToggle}>
+                <Button
+                  appearance="ghost"
+                  mode="neutral"
+                  size="sm"
+                  iconStart={detail ? "ChevronDown" : "ChevronRight"}
+                  aria-describedby={titleId}
+                  aria-expanded={Boolean(detail)}
+                  aria-controls={detailId}
+                  onClick={() => onExpandedChange(row.id, !detail)}
+                >
+                  Details
+                </Button>
+              </div>
+            ) : null}
+            {detail ? (
+              <div id={detailId} className={cx(styles.stackDetail, styles.detailContent)}>
+                {detail.content}
               </div>
             ) : null}
           </li>
