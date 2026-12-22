@@ -186,6 +186,17 @@ describe("Table markup", () => {
     assert.ok(!render(h(kit.Table, { columns: COLUMNS, rows, expanded: { id: "missing", content } })).includes("detail-r1"));
   });
 
+  test("expanded takes an array and opens each named row; one object renders the same as before", () => {
+    const rows = ROWS.map((row, index) => ({ ...row, id: `r${index}` }));
+    const open = (id) => ({ id, content: h("p", { id: `detail-${id}` }, "Detail") });
+    const html = render(h(kit.Table, { columns: COLUMNS, rows, expanded: [open("r2"), open("r0"), open("missing")] }));
+    assert.equal((html.match(/<td colSpan="3"[^>]*>/g) ?? []).length, 2);
+    assert.ok(html.indexOf('id="detail-r0"') < html.indexOf('id="detail-r2"'), "rows keep table order");
+    const one = render(h(kit.Table, { columns: COLUMNS, rows, expanded: open("r1") }));
+    assert.equal(one, render(h(kit.Table, { columns: COLUMNS, rows, expanded: [open("r1")] })));
+    assert.equal(render(h(kit.Table, { columns: COLUMNS, rows, expanded: [] })), render(h(kit.Table, { columns: COLUMNS, rows })));
+  });
+
   test("rowDividers none adds one class on the region and keeps the table markup the same", () => {
     const base = render(h(kit.Table, { columns: COLUMNS, rows: ROWS }));
     const none = render(h(kit.Table, { columns: COLUMNS, rows: ROWS, rowDividers: "none" }));

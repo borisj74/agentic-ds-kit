@@ -112,6 +112,7 @@ export function Table({
   const footerLabelSpan = columns.length > 1 ? columns.length - 1 : 1;
   const firstKey = columns[0]?.key;
   const valueKey = stack ? stackValueKey(columns) : undefined;
+  const openRows = expanded === undefined ? [] : Array.isArray(expanded) ? expanded : [expanded];
 
   const sortedRows = useMemo(() => {
     const indexed = rows.map((row, index) => ({ row, index }));
@@ -215,7 +216,8 @@ export function Table({
       const tone = rowTone?.(row, index);
       const highlight = tone === "highlight";
       const danger = tone === "danger";
-      const open = expanded !== undefined && row.id === expanded.id;
+      const openRow = openRows.find((item) => row.id === item.id);
+      const open = openRow !== undefined;
       return (
         <Fragment key={index}>
           {startsGroup ? (
@@ -273,10 +275,10 @@ export function Table({
               </td>
             ) : null}
           </tr>
-          {open ? (
+          {openRow ? (
             <tr className={classNames(styles.tr, styles.open, styles.expandedRow)}>
               <td colSpan={colCount} className={classNames(styles.td, styles.expandedCell)}>
-                <div className={styles.expandedContent}>{expanded.content}</div>
+                <div className={styles.expandedContent}>{openRow.content}</div>
               </td>
             </tr>
           ) : null}

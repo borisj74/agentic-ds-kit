@@ -91,10 +91,11 @@ export interface TableProps extends Omit<ComponentPropsWithoutRef<"div">, TableO
    */
   groupBy?: (row: TableRow, index: number) => TableGroup;
   /**
-   * One open row: content renders in a full-width row under the row whose `id` value equals id, and
-   * that row shares its tint. At most one row is open; the caller owns the state and the control that
-   * opens it (aria-expanded, aria-controls pointing at an id inside content).
+   * Open rows: each content renders in a full-width row under the row whose `id` value equals id, and
+   * that row shares its tint. Pass one object, or an array to hold several rows open; the caller owns
+   * the state and the control that opens each row (aria-expanded, aria-controls pointing at an id
+   * inside content).
    */
-  expanded?: { id: string; content: ReactNode };
+  expanded?: { id: string; content: ReactNode } | Array<{ id: string; content: ReactNode }>;
   ref?: Ref<HTMLDivElement>;
 }

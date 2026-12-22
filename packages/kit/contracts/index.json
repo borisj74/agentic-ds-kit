@@ -720,7 +720,7 @@
   },
   {
     "id": "table",
-    "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and one row that opens in place. Search and filters belong on DataTable. One piece.",
+    "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and rows that open in place. Search and filters belong on DataTable. One piece.",
     "group": "component",
     "path": "contracts/table.json",
     "status": "stable",

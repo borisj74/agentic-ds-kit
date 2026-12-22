@@ -9176,7 +9176,7 @@
     {
       "id": "table",
       "group": "component",
-      "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and one row that opens in place. Search and filters belong on DataTable. One piece.",
+      "intent": "Simple semantic table for invoices, lists, and text rows, with optional sort, row menu, sticky header, loading, empty and error states, row dividers on or off, one optional highlighted row, optional group header rows (like days), and rows that open in place. Search and filters belong on DataTable. One piece.",
       "useWhen": [
         "Listing invoices, products, or other short text rows",
         "Inside Section on dashboard or list-detail patterns",
@@ -9184,7 +9184,7 @@
         "Short, airy lists inside a Card where rows read by spacing, like a billing schedule (rowDividers none)",
         "Screens where the header should sit flat with the rows, like a run's handoffs under its lanes (headerDivider none)",
         "Rows that read in groups, like a log by day, with a header row before each group (groupBy)",
-        "One row opens in place to show its detail under it, like an audit event's changes, with the opening control in the row (expanded)",
+        "Rows open in place to show their detail under them, one or several at once, like an audit event's changes, with the opening control in the row (expanded)",
         "Marking each row with a problem its own words name, like a failed sign-in in a log (rowTone danger)"
       ],
       "doNotUseWhen": [
@@ -9214,7 +9214,7 @@
         "Do not use headerDivider to hide row dividers — use rowDividers for that",
         "Do not mark every column compact to squeeze a wide table into a small space — compact is for short values; long text keeps its minimum and the wrapper scrolls",
         "Do not build group header rows from a row with empty cells or a className — use groupBy",
-        "Do not open more than one row with expanded, or tie it to selection; the row's own control opens and closes it",
+        "Do not tie expanded to selection; the row's own control opens and closes it",
         "Do not use rowTone danger as the only sign of a problem, or for a row whose words don't name one"
       ],
       "props": {
@@ -9331,9 +9331,9 @@
           "note": "(row, index) => { id, label, meta? }. A full-width header row (th scope=colgroup spanning every column) goes in before a row whose group id differs from the row above it. label is the header's words, like Today · Thursday 20 November; meta is short text at the header's end, like 11 events, in mono and muted. Rows keep their order and their names; give rows already in group order."
         },
         "expanded": {
-          "type": "object",
+          "type": "object | array",
           "required": false,
-          "note": "One open row. content renders in a full-width row (one td spanning every column) right under the row whose id value (row.id) equals id; the open row and its content share a quiet surface.muted tint with no line between them. The content wraps to the table's width and never makes the table wider. At most one row is open. The caller owns the state and the control in the row that opens it: give that control aria-expanded and aria-controls pointing at an id inside content."
+          "note": "Open rows: one object, or an array to hold several rows open. content renders in a full-width row (one td spanning every column) right under the row whose id value (row.id) equals id; the open row and its content share a quiet surface.muted tint with no line between them. The content wraps to the table's width and never makes the table wider. The caller owns the state and the control in each row that opens it: give that control aria-expanded and aria-controls pointing at an id inside content."
         }
       }
     },
