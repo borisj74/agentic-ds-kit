@@ -2,8 +2,7 @@
 
 import { Fragment, isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode, type UIEvent } from "react";
 import type { TableColumn, TableProps, TableRow } from "./Table.types";
-import { Button } from "../Button";
-import { Cell, type CellAction } from "../Cell";
+import { Cell } from "../Cell";
 import { Empty } from "../Empty";
 import { LoadError } from "../LoadError";
 import { Skeleton } from "../Skeleton";
@@ -113,8 +112,6 @@ export function Table({
   const footerLabelSpan = columns.length > 1 ? columns.length - 1 : 1;
   const firstKey = columns[0]?.key;
   const valueKey = stack ? stackValueKey(columns) : undefined;
-  const asButtons = rowActionsAs === "buttons";
-  const actionsClass = classNames(styles.actions, asButtons && styles.actionsAuto);
   const openRows = expanded === undefined ? [] : Array.isArray(expanded) ? expanded : [expanded];
 
   const sortedRows = useMemo(() => {
@@ -176,39 +173,6 @@ export function Table({
     );
   }
 
-  /** rowActionsAs buttons: up to 3 small labelled Buttons, never solid or primary. */
-  function actionButtons(actions: CellAction[], row: TableRow, index: number) {
-    return (
-      <span className={styles.actionButtons} role="group" aria-label={`Actions for ${rowName(row, index)}`}>
-        {actions.slice(0, 3).map((action, position) => {
-          const text = action.label || action.ariaLabel || "Action";
-          // Button drops ariaLabel once it has visible text, so the longer name is wired by id.
-          const nameId =
-            action.ariaLabel && action.ariaLabel !== text ? `${uid}-action-${index}-${position}` : undefined;
-          return (
-            <Fragment key={`${text}-${position}`}>
-              <Button
-                size="sm"
-                appearance={action.appearance === "ghost" ? "ghost" : "outline"}
-                mode={action.mode === "danger" ? "danger" : "neutral"}
-                iconStart={action.icon}
-                aria-labelledby={nameId}
-                onClick={action.onClick}
-              >
-                {text}
-              </Button>
-              {nameId ? (
-                <span id={nameId} hidden>
-                  {action.ariaLabel}
-                </span>
-              ) : null}
-            </Fragment>
-          );
-        })}
-      </span>
-    );
-  }
-
   function body() {
     if (loading) {
       return Array.from({ length: LOADING_ROWS }, (_, rowIndex) => (
@@ -225,7 +189,7 @@ export function Table({
               />
             </td>
           ))}
-          {hasActions ? <td className={classNames(styles.td, actionsClass)} /> : null}
+          {hasActions ? <td className={classNames(styles.td, styles.actions)} /> : null}
         </tr>
       ));
     }
@@ -299,17 +263,15 @@ export function Table({
               );
             })}
             {hasActions ? (
-              <td className={classNames(styles.td, actionsClass)}>
-                {actions.length === 0 ? null : rowActionsAs === "buttons" ? (
-                  actionButtons(actions, row, index)
-                ) : (
+              <td className={classNames(styles.td, styles.actions)}>
+                {actions.length > 0 ? (
                   <Cell
                     type={rowActionsAs === "icons" ? "actionIcons" : "actionMenu"}
                     size="sm"
                     label={`Actions for ${rowName(row, index)}`}
                     actions={actions}
                   />
-                )}
+                ) : null}
               </td>
             ) : null}
           </tr>
@@ -374,7 +336,7 @@ export function Table({
               </th>
             ))}
             {hasActions ? (
-              <th scope="col" className={classNames(styles.th, actionsClass)}>
+              <th scope="col" className={classNames(styles.th, styles.actions)}>
                 <span className={styles.srOnly}>Actions</span>
               </th>
             ) : null}
@@ -396,7 +358,7 @@ export function Table({
                   {footer.label} {footer.value}
                 </td>
               )}
-              {hasActions ? <td className={classNames(styles.td, actionsClass)} /> : null}
+              {hasActions ? <td className={classNames(styles.td, styles.actions)} /> : null}
             </tr>
           </tfoot>
         ) : null}

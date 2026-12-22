@@ -382,24 +382,6 @@
   padding-block: 0;
 }
 
-/* rowActionsAs buttons: the column fits its Buttons instead of the fixed 56px menu slot. */
-.actions.actionsAuto {
-  width: 1%;
-  min-width: 0;
-}
-
-.td.actions.actionsAuto {
-  padding-block: var(--space-1);
-}
-
-.actionButtons {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  vertical-align: middle;
-}
-
 .rowLink {
   color: inherit;
   text-decoration: none;
@@ -531,22 +513,6 @@
     order: 1;
   }
 
-  /* Labelled Buttons take their own line under the stacked row, and wrap if they must. */
-  .stack .tbody .actions.actionsAuto {
-    order: 4;
-    flex-basis: 100%;
-    text-align: start;
-  }
-
-  .stack .tbody .actions.actionsAuto:empty {
-    display: none;
-  }
-
-  .stack .actionButtons {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-
   .stack .stackMeta {
     order: 3;
     font-size: var(--type-size-caption);
@@ -593,11 +559,6 @@
   /* The empty footer cell under the row menus keeps their 56px, so the total lines up with the values. */
   .stack .tfoot .actions {
     flex: 0 0 calc(var(--space-12) + var(--space-2));
-  }
-
-  /* Buttons sit on their own line, so the footer keeps no slot for them. */
-  .stack .tfoot .actions.actionsAuto {
-    display: none;
   }
 
   .stack .tbody:has(> .tr.highlight:last-child) + .tfoot .tr {

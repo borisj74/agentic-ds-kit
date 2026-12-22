@@ -9185,7 +9185,6 @@
         "Screens where the header should sit flat with the rows, like a run's handoffs under its lanes (headerDivider none)",
         "Rows that read in groups, like a log by day, with a header row before each group (groupBy)",
         "Rows open in place to show their detail under them, one or several at once, like an audit event's changes, with the opening control in the row (expanded)",
-        "Rows that need a decision in place, like Approve, Skip and Review (rowActionsAs buttons)",
         "Marking each row with a problem its own words name, like a failed sign-in in a log (rowTone danger)"
       ],
       "doNotUseWhen": [
@@ -9262,17 +9261,16 @@
         "rowActions": {
           "type": "function",
           "required": false,
-          "note": "(row, index) => CellAction[]. One row menu (Cell type actionMenu) in a last 56px column with no visible header text, named Actions for <first cell>. Return [] to leave a row without a menu. rowActionsAs changes how they render."
+          "note": "(row, index) => CellAction[]. One row menu (Cell type actionMenu) in a last 56px column with no visible header text, named Actions for <first cell>. Return [] to leave a row without a menu."
         },
         "rowActionsAs": {
           "type": "enum",
           "values": [
             "menu",
-            "icons",
-            "buttons"
+            "icons"
           ],
           "default": "menu",
-          "note": "menu: one row menu (Cell actionMenu). icons: each action as an icon-only ghost Button (Cell actionIcons, up to 3), named by its ariaLabel, like Edit Onboarding part 2 of 3, 15 Dec. Use icons for one or two row actions the person scans for; the column stays 56px with no visible header text, so footer totals stay under their column. buttons: up to 3 small labelled Buttons (outline, or ghost when the action says so; never solid or primary, mode danger kept) in an end column that fits them, like Approve, Skip, Review. label is the visible text and must be short; pass ariaLabel to tell rows apart, starting with the label, like Approve invoice INV-2041. The group is named Actions for <first cell>. With stack, the Buttons take their own line under the row."
+          "note": "menu: one row menu (Cell actionMenu). icons: each action as an icon-only ghost Button (Cell actionIcons, up to 3), named by its ariaLabel, like Edit Onboarding part 2 of 3, 15 Dec. Use icons for one or two row actions the person scans for; the column stays 56px with no visible header text, so footer totals stay under their column."
         },
         "state": {
           "type": "enum",
