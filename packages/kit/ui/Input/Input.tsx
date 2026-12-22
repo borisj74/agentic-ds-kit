@@ -119,6 +119,7 @@ export function Input({
         joined && styles.joinedShell,
         joined ? undefined : className,
       )}
+      data-error={error || undefined}
       data-disabled={disabled || undefined}
       data-demo={disabled ? undefined : demo}
       data-join-start={affixStart ? "" : undefined}

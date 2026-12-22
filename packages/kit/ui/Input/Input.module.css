@@ -17,8 +17,10 @@
   outline-offset: var(--space-inset-2xs);
 }
 
-.shell.controlError:focus-within,
-.shell.controlError[data-demo="focus"] {
+.shell[data-error]:hover:not([data-disabled]),
+.shell[data-error][data-demo="hover"]:not([data-disabled]),
+.shell[data-error]:focus-within,
+.shell[data-error][data-demo="focus"] {
   border-color: var(--status-danger);
   outline-color: var(--status-danger);
 }
