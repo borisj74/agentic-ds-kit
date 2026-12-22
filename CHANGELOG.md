@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-22
+
+### Added
+
+- **`init` also writes `.cursor/mcp.json`.** Cursor connects to the kit's MCP server in a new app without extra setup, the same way `.mcp.json` does for Claude Code.
+- **`DataGrid` can lock cells and whole rows.** `isRowReadOnly(row)` and a column's `readOnly` show plain text instead of a control. Tab skips locked cells, `validate` does not run on them, and a read-only row has no Remove button.
+- **`DataGrid` rows can open to show detail.** `expanded` takes the same `{ id, content }` or array as `Table`, and `onExpandedChange` adds an expand control to each row.
+- **nistha.dev pages describe themselves to search engines and AI tools.** Each component, block, screen and pattern page now has its own meta, og and twitter description, taken from its contract intent. The index pages and the homepage have their own descriptions too. The homepage adds WebSite and SoftwareSourceCode JSON-LD, and llms.txt now starts with `# Nistha`.
+- **nistha.dev reports page views and referrers to Vercel Web Analytics.** The docs site renders `<Analytics />` from `@vercel/analytics/next`. Views of `/frame` iframe previews are dropped, so embedded previews don't inflate counts. The published `agentic-ds-kit` package is unchanged.
+
+### Changed
+
+- **Docs moved to https://nistha.dev.** The package `homepage`, the README links and the docs site's canonical, Open Graph and `llms.txt` URLs now point to https://nistha.dev instead of https://agentic-ds-kit.vercel.app.
+- **The `AGENTS.md` that `init` writes leaves out the "Copy this file to your app root" line.** The app's copy is already in place, so the hint only confused agents.
+- **`review --score` examples use `review .`.** In an app made by `init`, that covers `components/patterns/` as well as `app/`. When a path has 0 kit elements, the score now prints a note to check the path; the number itself is unchanged.
+- **An invalid `DataGrid` cell no longer has a ring until you edit it.** It shows the danger icon with its value in danger text; the ring appears on the open input.
+- **The nistha.dev home page loads much faster on phones, and looks and behaves the same.** The hero headline now paints on first paint: its entrance is CSS only (TextReveal), with no script holding it hidden until GSAP loads. The strip of live parts now loads only the twelve parts it shows, not every gallery preview, and its tiles share one preview theme, so the page carries that theme's CSS once instead of once per tile. On `/`: HTML 783 KB → 310 KB, stylesheets 63 → 37, inline `<style>` blocks 28 → 5, JavaScript 3.07 MB → 1.64 MB.
+- **`Table.expanded` also takes an array, so several rows can be open at once.** One `{ id, content }` works as before.
+
+### Fixed
+
+- **`DataGrid` keeps a select or date picked just before pressing Tab.** Moving on could write the old value back.
+- **Tabs that scroll sideways no longer push the page wider than a phone screen.** On narrow screens in Safari, a long `overflow="scroll"` tab row could widen its grid track and every parent with it; the Tabs grid now keeps one track that can shrink, so the row scrolls inside the page. `overflow="more"`, vertical and list-only Tabs keep their own tracks.
+- **Invalid fields keep the danger border on hover.** `NumberInput`, `CurrencyInput`, `Combobox`, `MultiSelect`, `TagInput` and an unchecked radio in an invalid `RadioGroup` no longer turn grey under the pointer.
+- **An invalid `Input` keeps its red border on focus and hover.** Focusing showed the blue focus ring, and hovering turned the border grey.
+- **The landing page's "One token set, any brand" preview follows dark mode.** The PlanReview card now uses the page's light or dark mode instead of always rendering light; the Nistha, Ink and Teal swatches still switch the brand preset.
+- **nistha.dev guide pages describe themselves in search results and link previews.** Get started, MCP, Theming, Theme builder and Contract fit now have their own meta, og and twitter descriptions, and Start here uses its existing description for link previews too. The published `agentic-ds-kit` package is unchanged.
+
 ## [0.33.0] - 2026-12-19
 
 ### Added
