@@ -115,7 +115,7 @@ function ExpandedRowsExample() {
   return (
     <Table
       aria-label="Invoices with details"
-      columns={[...DETAIL_COLUMNS, { key: "details", header: "Details", compact: true }]}
+      columns={[...DETAIL_COLUMNS, { key: "details", header: "Details", align: "end", compact: true }]}
       rows={rows}
       expanded={openIds.map((id) => ({ id, content: <p id={`table-detail-${id}`}>{DETAILS[id]}</p> }))}
     />
