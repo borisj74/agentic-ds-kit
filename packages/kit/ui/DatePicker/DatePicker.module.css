@@ -6,7 +6,6 @@
 
 .trigger {
   appearance: none;
-  font: inherit;
   margin: 0;
   display: inline-flex;
   align-items: center;
@@ -25,13 +24,14 @@
   color: var(--icon-muted);
 }
 
-/* The picked value reads as data: Geist Mono, like a typed date. */
+/* The picked value uses the same font as the fields around it, with aligned digits. */
 .value {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 

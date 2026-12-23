@@ -262,7 +262,7 @@ export function DateRangePicker({
         }}
       >
         <LucideByName name="CalendarDays" size={iconPx} className={styles.icon} />
-        <span className={display ? cx(styles.value, !matched && styles.mono) : styles.placeholder}>{display || placeholder}</span>
+        <span className={display ? cx(styles.value, !matched && styles.dates) : styles.placeholder}>{display || placeholder}</span>
       </button>
       {name ? <input type="hidden" name={name} value={hidden} /> : null}
       {open && narrow ? (

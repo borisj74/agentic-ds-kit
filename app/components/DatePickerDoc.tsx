@@ -50,7 +50,7 @@ export function DatePickerDoc() {
             Master
           </h2>
           <p className={styles.masterSummary}>
-            Trigger shows the chosen day in Geist Mono. The overlay has the shared header (icon, the
+            Trigger shows the chosen day in the same font as other fields, with aligned digits. The overlay has the shared header (icon, the
             picked day, Choose date, Close) above the month grid. Today has a bar under the number.
             Escape, Close or a click outside closes it.
           </p>

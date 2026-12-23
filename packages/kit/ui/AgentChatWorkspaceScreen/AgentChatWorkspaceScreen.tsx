@@ -482,7 +482,7 @@ export function AgentChatWorkspaceScreen({
             <h3 id={`${uid}-overdue`} className={styles.caseTitle}>
               Overdue invoices
             </h3>
-            <Button size="sm" appearance="ghost" mode="primary" aria-label={`All ${overdue.length} overdue invoices`} onClick={() => go("invoices")}>
+            <Button size="sm" appearance="ghost" mode="primary" ariaLabel={`All ${overdue.length} overdue invoices`} onClick={() => go("invoices")}>
               {`All ${overdue.length}`}
             </Button>
           </div>

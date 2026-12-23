@@ -25,6 +25,9 @@ let render;
 let Button;
 let IconButton;
 let SplitButton;
+let AgentTree;
+let AgentFleet;
+let AgentChatWorkspaceScreen;
 
 before(async () => {
   const React = await import("react");
@@ -33,6 +36,9 @@ before(async () => {
   ({ Button } = await import("../dist/ui/Button/Button.js"));
   ({ IconButton } = await import("../dist/ui/IconButton/IconButton.js"));
   ({ SplitButton } = await import("../dist/ui/SplitButton/SplitButton.js"));
+  ({ AgentTree } = await import("../dist/ui/AgentTree/AgentTree.js"));
+  ({ AgentFleet } = await import("../dist/ui/AgentFleet/AgentFleet.js"));
+  ({ AgentChatWorkspaceScreen } = await import("../dist/ui/AgentChatWorkspaceScreen/AgentChatWorkspaceScreen.js"));
 });
 
 const groups = [{ items: [{ id: "send", label: "Save and send" }, { id: "draft", label: "Save as draft" }] }];
@@ -161,6 +167,52 @@ describe("Button loading", () => {
   test("not loading: no aria-busy, and one passed in still lands", () => {
     assert.doesNotMatch(render(h(Button, null, "Save")), /aria-busy/);
     assert.match(render(h(Button, { "aria-busy": true }, "Save")), /aria-busy="true"/);
+  });
+});
+
+describe("Button ariaLabel", () => {
+  /** [accessible name, visible text] of every labelled button that sets its own aria-label. */
+  const named = (html) =>
+    [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/gs)]
+      .map(([, attrs, inner]) => [attrs.match(/aria-label="([^"]*)"/)?.[1], inner.match(/<span>([^<]+)<\/span>/)?.[1]])
+      .filter(([name, text]) => name && text);
+
+  test("reaches the button next to visible text, also while loading", () => {
+    for (const loading of [false, true]) {
+      const html = render(h(Button, { loading, ariaLabel: "Approve 2027 USD renewal" }, "Approve"));
+      assert.deepEqual(named(html), [["Approve 2027 USD renewal", "Approve"]]);
+    }
+  });
+
+  test("without ariaLabel a labelled Button has no aria-label", () => {
+    assert.doesNotMatch(render(h(Button, null, "Approve")), /aria-label/);
+  });
+
+  test("kit buttons name their subject and include the visible text (WCAG 2.5.3)", () => {
+    const noop = () => {};
+    const tree = {
+      id: "root",
+      name: "Ship",
+      status: "running",
+      children: [
+        { id: "a", name: "write-api", status: "waiting" },
+        { id: "b", name: "write-ui", status: "failed" },
+      ],
+    };
+    const agents = [{ id: "x", name: "Build", status: "waiting", cost: "$1.28", subAgents: [{ id: "s", name: "migrate", status: "waiting" }] }];
+    const review = [["Review migrate", "Review"]];
+    const cases = [
+      [h(AgentTree, { root: tree, onApprove: noop, onRetry: noop }), [["Approve write-api", "Approve"], ["Retry write-ui", "Retry"]]],
+      [h(AgentFleet, { agents, onReview: noop, onExpandedChange: noop }), review],
+      [h(AgentFleet, { agents, expandedId: "x", onReview: noop, onExpandedChange: noop }), review],
+    ];
+    for (const [element, expected] of cases) {
+      const found = named(render(element));
+      for (const pair of expected) assert.ok(found.some((entry) => entry.join("|") === pair.join("|")), `${pair[0]} in ${JSON.stringify(found)}`);
+    }
+    const all = named(render(h(AgentChatWorkspaceScreen, {}))).find(([name]) => name.endsWith("overdue invoices"));
+    assert.ok(all, "the overdue invoices button is named");
+    assert.ok(all[0].startsWith(all[1]), `${all[0]} includes ${all[1]}`);
   });
 });
 

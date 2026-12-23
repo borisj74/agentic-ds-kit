@@ -74,7 +74,7 @@
     "ariaLabel": {
       "type": "string",
       "required": false,
-      "note": "required when children is omitted (icon-only)"
+      "note": "required when children is omitted (icon-only). With visible text it replaces that text as the accessible name, so include the visible text in it (WCAG 2.5.3), like Approve 2027 USD renewal on an Approve button"
     },
     "onClick": {
       "type": "function",
