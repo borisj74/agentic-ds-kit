@@ -1,12 +1,14 @@
 /**
  * CLI `init`: a new Next app in a temp folder for every pattern (and a blank one), the pattern copied
  * in with its contract and `requires`, the right import in app/page.tsx, this kit's version in
- * package.json and the repo's next / react majors. No network: nothing is installed.
+ * package.json and the repo's next / react majors. Every generated app also typechecks, as `next build`
+ * would do. No network: nothing is installed.
  * `init` reads patterns-src, which the kit build writes; `npm test` builds first.
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
@@ -101,7 +103,8 @@ describe("agentic-ds-kit init", () => {
       assert.match(page, new RegExp(`<${pattern.name}[\\s/>]`));
       // One main landmark: the page's, or the pattern's own.
       const source = readFileSync(join(dir, "components/patterns", pattern.id, `${pattern.name}.tsx`), "utf8");
-      const ownMain = /<main[\s>]/.test(source);
+      // app-shell only mentions <main> in a comment: it is chrome, so the page brings the <main>.
+      const ownMain = pattern.id !== "app-shell" && /<main[\s>]/.test(source);
       assert.equal(/<main[\s>]/.test(page), !ownMain, "page.tsx wraps the pattern in <main> unless the pattern has its own");
 
       const target = join(dir, "components/patterns", pattern.id);
@@ -122,6 +125,42 @@ describe("agentic-ds-kit init", () => {
     assert.match(page, /<SettingsPattern \/>/);
     assert.doesNotMatch(page, /AppShellPattern/);
     assert.ok(!existsSync(join(dir, "components/patterns/integration-settings")), "settings stands alone: integration-settings is not copied");
+  });
+
+  test("--template app-shell writes the shell with a nav around the page's <main>", () => {
+    const page = readFileSync(join(root, "app-app-shell/app/page.tsx"), "utf8");
+    assert.match(page, /<AppShellPattern\s+className="layout-shell--viewport"\s+nav=\{\{ title: "app-app-shell", items: \[/);
+    assert.match(page, /<main className="layout-canvas">[\s\S]*<\/main>\s*<\/AppShellPattern>/);
+  });
+
+  test("--template insight-stack passes the required title and the pattern's demo findings", () => {
+    const page = readFileSync(join(root, "app-insight-stack/app/page.tsx"), "utf8");
+    assert.match(page, /import \{ DEMO_INSIGHTS, InsightStackPattern \} from "@\/components\/patterns\/insight-stack";/);
+    assert.match(page, /<InsightStackPattern title="[^"]+" items=\{DEMO_INSIGHTS\} \/>/);
+  });
+
+  test("every template and the blank page typecheck with the app's own compiler options", () => {
+    const dir = join(root, "typecheck");
+    mkdirSync(dir);
+    run("init", "typecheck/blank");
+    const apps = ["blank"];
+    for (const pattern of patterns) {
+      run("init", `typecheck/${pattern.id}`, "--template", pattern.id);
+      apps.push(pattern.id);
+    }
+    symlinkSync(fileURLToPath(new URL("../../../node_modules", import.meta.url)), join(dir, "node_modules"), "junction");
+    // One program for all apps (much faster than one each): "@/*" tries every app, and each app's
+    // copy of a pattern is the same file.
+    const { compilerOptions } = readJson(new URL(`file://${join(dir, "blank/tsconfig.json")}`));
+    assert.equal(compilerOptions.strict, true);
+    const tsconfig = {
+      compilerOptions: { ...compilerOptions, incremental: false, paths: { "@/*": apps.map((app) => `./${app}/*`) } },
+      include: apps.flatMap((app) => [`${app}/**/*.ts`, `${app}/**/*.tsx`]),
+    };
+    writeFileSync(join(dir, "tsconfig.json"), JSON.stringify(tsconfig));
+    const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+    const result = spawnSync(process.execPath, [tsc, "--noEmit", "-p", dir], { encoding: "utf8", cwd: dir });
+    assert.equal(result.status, 0, `generated apps have type errors:\n${result.stdout}${result.stderr}`);
   });
 
   test("accepts the same name forms as add", () => {
