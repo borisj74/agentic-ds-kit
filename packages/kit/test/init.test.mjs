@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 const cli = fileURLToPath(new URL("../bin/agentic-ds-kit.mjs", import.meta.url));
 const readJson = (url) => JSON.parse(readFileSync(url, "utf8"));
@@ -45,7 +46,7 @@ function assertApp(dir) {
   const layout = readFileSync(join(dir, "app/layout.tsx"), "utf8");
   assert.match(layout, /import "agentic-ds-kit\/tokens\.css";/);
   assert.match(layout, /import "agentic-ds-kit\/layout\.css";/);
-  assert.match(layout, /<html lang="en">/);
+  assert.match(layout, /<html lang="en" suppressHydrationWarning>/);
   const tsconfig = readJson(new URL(`file://${join(dir, "tsconfig.json")}`));
   assert.deepEqual(tsconfig.compilerOptions.paths["@/*"], ["./*"]);
   const mcp = readJson(new URL(`file://${join(dir, ".mcp.json")}`));
@@ -63,6 +64,22 @@ function assertApp(dir) {
   assert.ok(agents.endsWith("\n") && !agents.endsWith("\n\n"), "AGENTS.md ends with one newline");
   assert.ok(kitAgents.startsWith(agents.trimEnd()), "AGENTS.md is otherwise the package's file");
   assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), readFileSync(join(kit, "CLAUDE.md"), "utf8"));
+}
+
+/** Runs the layout's theme script on a fake <html>; returns the data-theme it ends with (null: unset). */
+function themeAfterScript(layout, { theme = null, matchMedia }) {
+  const script = /const THEME_SCRIPT = `([^`]+)`;/.exec(layout)?.[1];
+  assert.ok(script, "app/layout.tsx has the theme script");
+  let current = theme;
+  const documentElement = {
+    hasAttribute: (name) => name === "data-theme" && current !== null,
+    setAttribute: (name, value) => {
+      assert.equal(name, "data-theme");
+      current = value;
+    },
+  };
+  runInNewContext(script, { document: { documentElement }, window: { matchMedia } });
+  return current;
 }
 
 describe("agentic-ds-kit init", () => {
@@ -114,6 +131,23 @@ describe("agentic-ds-kit init", () => {
     assert.match(page, /import \{ PageHeader \} from "agentic-ds-kit";/);
     assert.match(page, /<main className="layout-canvas">/);
     assert.ok(!existsSync(join(dir, "components")));
+  });
+
+  test("the layout follows the OS dark setting before paint, and an explicit data-theme wins", () => {
+    run("init", "themed");
+    const layout = readFileSync(join(root, "themed/app/layout.tsx"), "utf8");
+    assert.match(layout, /<head>[\s\S]*__html: THEME_SCRIPT[\s\S]*<\/head>\s*<body>/, "the script runs before the body");
+    assert.match(layout, /html\{color-scheme:light\}html\[data-theme="dark"\]\{color-scheme:dark\}/);
+
+    const os = (dark) => (query) => ({ matches: dark && query === "(prefers-color-scheme: dark)" });
+    assert.equal(themeAfterScript(layout, { matchMedia: os(true) }), "dark");
+    assert.equal(themeAfterScript(layout, { matchMedia: os(false) }), null);
+    for (const theme of ["light", "dark"]) {
+      for (const dark of [true, false]) {
+        assert.equal(themeAfterScript(layout, { theme, matchMedia: os(dark) }), theme, `data-theme="${theme}", OS dark: ${dark}`);
+      }
+    }
+    assert.equal(themeAfterScript(layout, {}), null, "no matchMedia: stays light, no error");
   });
 
   test("package.json uses this kit's version and the repo's next / react majors", () => {
