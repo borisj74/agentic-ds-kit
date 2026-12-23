@@ -60,7 +60,7 @@ export function Button({
       disabled={disabled}
       draggable={draggable}
       aria-disabled={disabled || busy || undefined}
-      aria-label={hasLabel ? undefined : ariaLabel}
+      aria-label={ariaLabel}
       onClick={busy ? (event) => event.preventDefault() : onClick}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}

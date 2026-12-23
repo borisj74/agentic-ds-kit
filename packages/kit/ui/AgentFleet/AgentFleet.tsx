@@ -182,7 +182,7 @@ function OverviewCard({
               mode="neutral"
               className={styles.raise}
               onClick={() => onReview(waitingSub.id)}
-              aria-label={`Review ${waitingSub.name}`}
+              ariaLabel={`Review ${waitingSub.name}`}
             >
               Review
             </Button>
@@ -304,7 +304,7 @@ function ExpandedCard({
                 />
                 <span className={styles.subName}>{sub.name}</span>
                 {sub.status === "waiting" && onReview ? (
-                  <Button size="sm" appearance="outline" mode="neutral" onClick={() => onReview(sub.id)} aria-label={`Review ${sub.name}`}>
+                  <Button size="sm" appearance="outline" mode="neutral" onClick={() => onReview(sub.id)} ariaLabel={`Review ${sub.name}`}>
                     Review
                   </Button>
                 ) : null}

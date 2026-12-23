@@ -502,12 +502,12 @@ function Row({ node, depth, ctx, root }: { node: AgentTreeNode; depth: number; c
           <div className={styles.noteRow}>
             <span className={styles.note}>{node.note}</span>
             {node.status === "waiting" && ctx.onApprove ? (
-              <Button size="sm" appearance="ghost" mode="neutral" iconStart="Check" onClick={() => ctx.onApprove?.(node.id)} aria-label={`Approve ${node.name}`}>
+              <Button size="sm" appearance="ghost" mode="neutral" iconStart="Check" onClick={() => ctx.onApprove?.(node.id)} ariaLabel={`Approve ${node.name}`}>
                 Approve
               </Button>
             ) : null}
             {node.status === "failed" && ctx.onRetry ? (
-              <Button size="sm" appearance="ghost" mode="neutral" iconStart="RotateCcw" onClick={() => ctx.onRetry?.(node.id)} aria-label={`Retry ${node.name}`}>
+              <Button size="sm" appearance="ghost" mode="neutral" iconStart="RotateCcw" onClick={() => ctx.onRetry?.(node.id)} ariaLabel={`Retry ${node.name}`}>
                 Retry
               </Button>
             ) : null}

@@ -273,3 +273,30 @@ describe("contracts", () => {
     assert.ok(contract.doNot.some((line) => /mode=range/.test(line) && /DateRangePicker/.test(line)));
   });
 });
+
+describe("trigger type", () => {
+  const css = (path) => readFileSync(new URL(`../ui/${path}.module.css`, import.meta.url), "utf8");
+  const rule = (source, selector) => source.match(new RegExp(`(?:^|\\n)${selector.replace(".", "\\.")} \\{([^}]*)\\}`))?.[1] ?? "";
+
+  test("the trigger keeps the shared control's font", () => {
+    for (const name of ["DatePicker", "DateRangePicker", "DateTimePicker"]) {
+      const trigger = rule(css(`${name}/${name}`), ".trigger");
+      assert.match(trigger, /appearance: none/, name);
+      assert.doesNotMatch(trigger, /font/, name);
+    }
+  });
+
+  test("dates use the sans font with tabular digits, never mono", () => {
+    const cases = [
+      ["DatePicker", ".value"],
+      ["DateTimePicker", ".value"],
+      ["DateRangePicker", ".dates"],
+      ["DateRangePicker", ".typed input"],
+    ];
+    for (const [name, selector] of cases) {
+      const source = css(`${name}/${name}`);
+      assert.match(rule(source, selector), /font-family: var\(--font-sans\);\s+font-variant-numeric: tabular-nums;/, `${name} ${selector}`);
+      assert.doesNotMatch(source, /--font-mono/, name);
+    }
+  });
+});
