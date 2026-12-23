@@ -75,9 +75,10 @@ function packageName(folder) {
  * - "main": anything else (a whole page body); wrap it in <main>.
  */
 async function placement(pattern) {
+  // Before the source check: AppShellPattern.tsx mentions `<main>` in a comment but renders none.
+  if (pattern.id === "app-shell") return "shell";
   const source = await readFile(join(srcRoot, pattern.id, `${pattern.name}.tsx`), "utf8");
   if (/<main[\s>]/.test(source)) return "own-main";
-  if (pattern.id === "app-shell") return "shell";
   const body = source.slice(source.indexOf(`export function ${pattern.name}`));
   if (/return \(\s*<Section[\s>]/.test(body)) return "section";
   return "main";
@@ -102,7 +103,12 @@ export default function Page() {
 
 function patternPage(pattern, how, title) {
   const spec = `@/components/patterns/${pattern.id}`;
-  const tag = `<${pattern.name} />`;
+  // insight-stack is deprecated and has a required title: remove this special case with the pattern.
+  const insightStack = pattern.id === "insight-stack";
+  const names = insightStack ? `DEMO_INSIGHTS, ${pattern.name}` : pattern.name;
+  const tag = insightStack
+    ? `<${pattern.name} title="Three things changed this month" items={DEMO_INSIGHTS} />`
+    : `<${pattern.name} />`;
   if (how === "shell") {
     // The shell is chrome only: a side nav (a Drawer on small screens) around the page's <main>.
     return `import { PageHeader } from "agentic-ds-kit";
@@ -136,7 +142,7 @@ export default function Page() {
         : `    <main>
       ${tag}
     </main>`;
-  return `import { ${pattern.name} } from "${spec}";
+  return `import { ${names} } from "${spec}";
 
 export default function Page() {
   return (
