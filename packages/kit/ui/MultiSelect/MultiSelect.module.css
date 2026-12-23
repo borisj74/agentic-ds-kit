@@ -4,8 +4,13 @@
   width: 100%;
 }
 
-.shell {
+/* Doubled class: wins over the shared .control display: block whatever order the two stylesheets
+   load in. */
+.shell.shell {
   display: flex;
+}
+
+.shell {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
@@ -14,25 +19,27 @@
 }
 
 /* Tags are taller than the text line, so the shell trims its vertical padding and holds the same
-   height as an Input of its size (line + control padding + border); wrapped rows still grow it. */
-.shellMd,
-.shellSm {
+   height as an Input of its size (line + control padding + border); wrapped rows still grow it.
+   Doubled classes: type and padding win over the shared .control and size classes in any
+   stylesheet order. */
+.shellMd.shellMd,
+.shellSm.shellSm {
   font-size: var(--type-size-ui-sm);
   line-height: var(--type-line-ui-sm);
 }
 
 /* Shared control scale with Button and Input: md 36, sm 32. Wrapped rows still grow it. */
-.shellMd {
+.shellMd.shellMd {
   padding-block: var(--space-1);
   min-height: calc(var(--space-8) + var(--space-1));
 }
 
-.shellSm {
+.shellSm.shellSm {
   padding-block: var(--space-px);
   min-height: var(--space-8);
 }
 
-.shellLg {
+.shellLg.shellLg {
   padding-block: var(--space-1);
   min-height: var(--space-10);
   font-size: var(--type-size-ui-md);
