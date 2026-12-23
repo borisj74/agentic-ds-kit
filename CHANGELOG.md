@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-23
+
+### Added
+
+- **New apps from `init` follow the OS dark setting.** `app/layout.tsx` sets `data-theme="dark"` before the first paint when the OS prefers dark, so there is no light flash, and scrollbars and native controls match. A `data-theme` you set on `<html>` always wins. Existing apps and `tokens.css` are unchanged; "Theme the kit" in `docs/getting-started.md` shows how to add it, and what a strict Content Security Policy needs.
+
+### Changed
+
+- **Date pickers show dates in the same font as other fields.** `DatePicker`, `DateRangePicker` and `DateTimePicker` now use `--font-sans` with tabular digits instead of Geist Mono, including the typed start and end fields in `DateRangePicker`.
+
+### Fixed
+
+- **Date picker triggers match the text size of `Input` and `Select`.** They inherited the page's font size (often 16px). They now use the shared control size for `sm`, `md` and `lg`.
+- **`Button` no longer drops `ariaLabel` when it has visible text.** A label such as `ariaLabel="Approve 2027 USD renewal"` on an "Approve" button now reaches screen readers. If you already pass both, check that the label includes the visible text (WCAG 2.5.3).
+- **Buttons in `AgentTree`, `AgentFleet` and `AgentChatWorkspaceScreen` say what they act on.** Approve, Retry, Review and All now have names such as "Review migrate" for screen readers.
+- **`init --template app-shell` and `--template insight-stack` pass `next build`.** The generated `app/page.tsx` left out required props, so type checking failed. The app-shell page now starts with a nav and a `<main>` for your content, and the insight-stack page with a title and the demo findings.
+- **`Input` keeps its icon, text and slots on one row whatever order the stylesheets load in.** In an app that loaded the shared field styles after `Input`'s own, the field fell back to `display: block` and its contents stacked.
+- **`DatePicker`, `DateRangePicker`, `DateTimePicker`, `TimePicker`, `Combobox`, `MultiSelect` and `TagInput` keep their contents on one row whatever order the stylesheets load in.** In an app that loaded the shared field styles last, they fell back to `display: block` and their contents stacked, as `Input` did.
+- **Size details hold in any stylesheet order too.** `MultiSelect` keeps the space above and below wrapped tags, `MultiSelect` and `Combobox` keep their line height, and the typed dates in `DateRangePicker` keep their width.
+- **New apps from `init` no longer overflow sideways.** `init` now writes `app/globals.css` with a small CSS reset (`box-sizing: border-box` on everything, no `body` margin) and imports it in `app/layout.tsx`. Before, screens such as `dashboard`, `settings` and `team-members` were cut off on the right. Existing apps and `layout.css` are unchanged: if yours has no reset, add those two rules to its global CSS.
+
 ## [0.34.0] - 2026-12-22
 
 ### Added
