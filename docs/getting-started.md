@@ -293,6 +293,31 @@ html[data-theme="dark"] {
 }
 ```
 
+### Follow the OS setting
+
+Apps made with `init` follow the OS light or dark setting. A small script in the `<head>` of `app/layout.tsx` sets `data-theme="dark"` before the first paint, so there is no light flash. It reads the OS setting when the page loads, not while it is open.
+
+- **Force one theme:** set `data-theme="light"` or `data-theme="dark"` on `<html>`. The script never changes a `data-theme` that is already there.
+- **Add your own switch:** save the choice, and set it as `data-theme` before this script runs (`"light"` too, not only `"dark"`). Otherwise the OS setting comes back on reload.
+- **Turn it off:** delete the script. The app is then light unless you set `data-theme`.
+
+`tokens.css` does not read the OS setting, so existing apps stay as they are. To add it to one, put this in the root layout and keep the `color-scheme` rules above:
+
+```tsx
+const THEME_SCRIPT = `(function(){try{var root=document.documentElement;if(!root.hasAttribute("data-theme")&&window.matchMedia("(prefers-color-scheme: dark)").matches)root.setAttribute("data-theme","dark")}catch(e){}})()`;
+
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+  </head>
+```
+
+`suppressHydrationWarning` is needed because the script changes `<html>` before React hydrates.
+
+**Strict Content Security Policy:** a policy without `'unsafe-inline'` blocks the inline script, and the app stays light. It also blocks the inline `color-scheme` style that `init` writes. Pass your request's nonce to both (`<script nonce={nonce} …>`, `<style nonce={nonce} …>`), or allow their hashes in `script-src` and `style-src`. You can also move the two `color-scheme` rules into a CSS file. See the Next.js [Content Security Policy guide](https://nextjs.org/docs/app/guides/content-security-policy).
+
+### Brand colors
+
 Brand overlays: omit `data-color` for the default Nistha look (Electric Blue on Slate), set `ink` for the black primary on neutral greys, or set `blue` / `violet` / `teal`.
 
 ```html

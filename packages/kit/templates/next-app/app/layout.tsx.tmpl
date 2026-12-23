@@ -7,9 +7,20 @@ export const metadata: Metadata = {
   title: "{{title}}",
 };
 
+// Before first paint: follow the OS dark setting, unless <html> already has a data-theme.
+// Set data-theme="light" or "dark" on <html> to force one.
+const THEME_SCRIPT = `(function(){try{var root=document.documentElement;if(!root.hasAttribute("data-theme")&&window.matchMedia("(prefers-color-scheme: dark)").matches)root.setAttribute("data-theme","dark")}catch(e){}})()`;
+
+// Scrollbars and native form controls match the theme.
+const COLOR_SCHEME = `html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: COLOR_SCHEME }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <IconsOnDemand />
         {children}
