@@ -1,0 +1,11 @@
+/* App-wide CSS. The reset the kit's layouts expect: padding counts inside an element's width, and no
+   browser margin around the page. Without it, full-width areas overflow sideways. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

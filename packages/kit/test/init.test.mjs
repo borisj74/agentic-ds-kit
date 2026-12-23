@@ -36,6 +36,7 @@ const APP_FILES = [
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
+  "app/globals.css",
   "app/layout.tsx",
   "app/icons-on-demand.tsx",
   "app/page.tsx",
@@ -47,6 +48,11 @@ function assertApp(dir) {
   assert.match(layout, /import "agentic-ds-kit\/tokens\.css";/);
   assert.match(layout, /import "agentic-ds-kit\/layout\.css";/);
   assert.match(layout, /<html lang="en" suppressHydrationWarning>/);
+  // The reset loads before the kit's CSS; without it, padded full-width layout areas overflow sideways.
+  assert.match(layout, /import "\.\/globals\.css";\nimport "agentic-ds-kit\/tokens\.css";/);
+  const globals = readFileSync(join(dir, "app/globals.css"), "utf8");
+  assert.match(globals, /\*,\s*\*::before,\s*\*::after\s*\{\s*box-sizing: border-box;\s*\}/);
+  assert.match(globals, /body\s*\{\s*margin: 0;\s*\}/);
   const tsconfig = readJson(new URL(`file://${join(dir, "tsconfig.json")}`));
   assert.deepEqual(tsconfig.compilerOptions.paths["@/*"], ["./*"]);
   const mcp = readJson(new URL(`file://${join(dir, ".mcp.json")}`));
