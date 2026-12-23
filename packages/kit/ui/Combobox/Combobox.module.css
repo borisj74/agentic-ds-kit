@@ -4,8 +4,13 @@
   width: 100%;
 }
 
-.shell {
+/* Doubled class: wins over the shared .control display: block whatever order the two stylesheets
+   load in. */
+.shell.shell {
   display: flex;
+}
+
+.shell {
   align-items: center;
   gap: var(--space-2);
   width: 100%;
@@ -39,9 +44,10 @@
 }
 
 /* Shared control scale with Button and Input: sm 32, md 36. Height is fixed, so the
-   padding is inline only and the text line sits in the middle. */
-.shellSm,
-.shellMd {
+   padding is inline only and the text line sits in the middle. Doubled classes: the type wins
+   over the shared .control and size classes in any stylesheet order. */
+.shellSm.shellSm,
+.shellMd.shellMd {
   padding-block: 0;
   font-size: var(--type-size-ui-sm);
   line-height: var(--type-line-ui-sm);
@@ -55,7 +61,7 @@
   height: calc(var(--space-8) + var(--space-1));
 }
 
-.shellLg {
+.shellLg.shellLg {
   height: var(--space-10);
   padding-block: 0;
   font-size: var(--type-size-ui-md);

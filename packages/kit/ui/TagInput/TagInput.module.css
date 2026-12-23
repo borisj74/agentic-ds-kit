@@ -4,8 +4,13 @@
   width: 100%;
 }
 
-.shell {
+/* Doubled class: wins over the shared .control display: block whatever order the two stylesheets
+   load in. */
+.shell.shell {
   display: flex;
+}
+
+.shell {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);

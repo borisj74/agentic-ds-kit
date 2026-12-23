@@ -4,10 +4,15 @@
   width: 100%;
 }
 
+/* Doubled class: wins over the shared .control display: block whatever order the two stylesheets
+   load in. */
+.trigger.trigger {
+  display: inline-flex;
+}
+
 .trigger {
   appearance: none;
   margin: 0;
-  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
@@ -83,7 +88,8 @@
   min-width: 0;
 }
 
-.typedInput {
+/* Doubled class: wins over the 100% width of Input and the shared .control in any stylesheet order. */
+.typedInput.typedInput {
   width: calc(var(--space-16) * 2);
 }
 
