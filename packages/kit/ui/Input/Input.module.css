@@ -1,5 +1,10 @@
-.shell {
+/* Doubled class: wins over the shared .control display: block whatever order the two stylesheets
+   load in. Only display is doubled, so a className can still set the width. */
+.shell.shell {
   display: inline-flex;
+}
+
+.shell {
   align-items: center;
   gap: var(--space-2);
   width: 100%;
