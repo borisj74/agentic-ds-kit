@@ -3,7 +3,7 @@
 }
 
 .scan {
-  --cycle: calc(var(--motion-duration-600) * 16);
+  --cycle: calc(var(--motion-duration-600) * 6);
   transform: translateX(calc(var(--travel) * var(--rest)));
   animation: micrographic-scan var(--cycle) var(--motion-ease-in-out) infinite alternate;
   animation-delay: calc(var(--cycle) * -0.6);
@@ -11,7 +11,7 @@
 
 /* Turns around 0,0, which the scene moves to the stamp's centre. */
 .ring {
-  animation: micrographic-stamp calc(var(--motion-duration-600) * 48) var(--motion-ease-linear) infinite;
+  animation: micrographic-stamp calc(var(--motion-duration-600) * 18) var(--motion-ease-linear) infinite;
 }
 
 .version {

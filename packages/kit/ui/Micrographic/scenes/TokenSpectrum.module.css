@@ -28,14 +28,14 @@
 
 /* Each band of bars stands on y = 0, so scaling keeps its foot on the track. */
 .bars {
-  --cycle: calc(var(--motion-duration-600) * 12);
+  --cycle: calc(var(--motion-duration-600) * 4);
   opacity: var(--opacity-500);
   animation: micrographic-bars var(--cycle) var(--motion-ease-in-out) infinite;
   animation-delay: calc(var(--cycle) * var(--turn) * -1);
 }
 
 .marker {
-  --cycle: calc(var(--motion-duration-600) * 16);
+  --cycle: calc(var(--motion-duration-600) * 7);
   animation: micrographic-marker var(--cycle) var(--motion-ease-in-out) infinite alternate;
   animation-delay: calc(var(--cycle) * -0.5);
 }
@@ -47,7 +47,7 @@
   }
 
   50% {
-    transform: scaleY(0.64);
+    transform: scaleY(0.45);
   }
 }
 

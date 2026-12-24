@@ -2,24 +2,25 @@
   --micrographic-accent: var(--chart-3);
 }
 
+/* Neighbouring traces move out of step, so a wave runs through the stack. */
 .trace {
-  --cycle: calc(var(--motion-duration-600) * 12);
+  --cycle: calc(var(--motion-duration-600) * 5);
   animation: micrographic-drift var(--cycle) var(--motion-ease-in-out) infinite alternate;
   animation-delay: calc(var(--cycle) * var(--turn) * -1);
 }
 
 .pulse {
   opacity: var(--opacity-0);
-  animation: micrographic-peak calc(var(--motion-duration-600) * 12) var(--motion-ease-out) infinite;
+  animation: micrographic-peak calc(var(--motion-duration-600) * 5) var(--motion-ease-out) infinite;
 }
 
 @keyframes micrographic-drift {
   from {
-    transform: translateY(var(--space-px));
+    transform: translateY(var(--space-1));
   }
 
   to {
-    transform: translateY(calc(var(--space-px) * -1));
+    transform: translateY(calc(var(--space-1) * -1));
   }
 }
 
@@ -29,7 +30,7 @@
     transform: scale(1);
   }
 
-  50%,
+  80%,
   100% {
     opacity: var(--opacity-0);
     transform: scale(4);

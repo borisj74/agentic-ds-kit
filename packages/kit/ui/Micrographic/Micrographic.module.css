@@ -106,9 +106,8 @@
   flex-shrink: 0;
 }
 
-/* Every scene's loop is held by paused and by hover. */
-.paused .drawing *,
-.root:hover .drawing * {
+/* paused holds every scene's loop. */
+.paused .drawing * {
   animation-play-state: paused;
 }
 

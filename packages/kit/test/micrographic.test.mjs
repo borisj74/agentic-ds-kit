@@ -116,13 +116,14 @@ describe("Micrographic source", () => {
     const text = css.map((entry) => entry.text).join("\n");
     assert.doesNotMatch(text, /\b\d*\.?\d+m?s\b/, "no raw durations");
     for (const [, steps] of text.matchAll(/var\(--motion-duration-600\) \* (\d+)/g)) {
-      assert.ok(steps >= 12 && steps <= 48, `${steps} steps is outside 6 to 24s`);
+      assert.ok(steps >= 4 && steps <= 18, `${steps} steps is outside 2 to 9s`);
     }
   });
 
   test("reduced motion and paused reach every scene from the frame", () => {
     const frame = css.find(({ file }) => file === "Micrographic.module.css").text;
     assert.match(frame, /@media \(prefers-reduced-motion: reduce\) \{\s*\.root \.drawing \* \{\s*animation: none;/);
-    assert.match(frame, /\.paused \.drawing \*,\s*\.root:hover \.drawing \* \{\s*animation-play-state: paused;/);
+    assert.match(frame, /\.paused \.drawing \* \{\s*animation-play-state: paused;/);
+    assert.doesNotMatch(css.map((entry) => entry.text).join("\n"), /:hover/, "pointing at a tile does not stop it");
   });
 });

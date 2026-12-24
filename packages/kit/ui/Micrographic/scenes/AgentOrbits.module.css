@@ -4,7 +4,7 @@
 
 /* Turns around 0,0, which the scene moves to the centre. */
 .tracked {
-  animation: micrographic-orbit calc(var(--motion-duration-600) * 48) var(--motion-ease-linear) infinite;
+  animation: micrographic-orbit calc(var(--motion-duration-600) * 14) var(--motion-ease-linear) infinite;
 }
 
 @keyframes micrographic-orbit {

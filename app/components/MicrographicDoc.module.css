@@ -4,3 +4,30 @@
   width: 100%;
   min-width: 0;
 }
+
+/* Tiles stay at about 280px or less, however wide the canvas is. */
+.tiles {
+  max-width: calc(var(--space-16) * 18);
+  margin-inline: auto;
+}
+
+.tile {
+  width: 100%;
+  max-width: calc(var(--space-10) * 7);
+  margin-inline: auto;
+}
+
+/* The kit's quarters go to two columns at 38rem. These drawings need more room, so they go sooner. */
+@container layout-content (max-width: 56rem) {
+  .gallery .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: calc(var(--space-16) * 9);
+  }
+}
+
+@container layout-content (max-width: 25rem) {
+  .gallery .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: calc(var(--space-10) * 7);
+  }
+}

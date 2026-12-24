@@ -100,7 +100,7 @@
       "opacity",
       "stroke-dashoffset"
     ],
-    "note": "CSS only. Loops of 6 to 24s, as multiples of motion.duration.600. Hover and paused hold them; under prefers-reduced-motion nothing moves and each scene shows its complete still frame."
+    "note": "CSS only. Loops of 2 to 9s, as multiples of motion.duration.600. paused holds them; under prefers-reduced-motion nothing moves and each scene shows its complete still frame."
   },
   "a11y": {
     "element": "figure",
