@@ -82,7 +82,7 @@ function Drawing() {
 export const releaseStamp: SceneDefinition = {
   code: "40.STM",
   title: "Release build",
-  metaStart: `Build ${VERSION} // Verified`,
+  metaStart: `Build ${VERSION}`,
   metaEnd: `${BITS} bits`,
   Drawing,
 };

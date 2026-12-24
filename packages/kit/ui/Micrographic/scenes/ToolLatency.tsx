@@ -66,7 +66,7 @@ function Drawing() {
 export const toolLatency: SceneDefinition = {
   code: "33.TOP",
   title: "Tool latency",
-  metaStart: `${TRACES} traces // Last 24 h`,
+  metaStart: `${TRACES} traces`,
   metaEnd: "Peak at P95",
   Drawing,
 };

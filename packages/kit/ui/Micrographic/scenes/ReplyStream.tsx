@@ -44,7 +44,7 @@ function Drawing() {
 export const replyStream: SceneDefinition = {
   code: "34.WAV",
   title: "Reply stream",
-  metaStart: `${tokens} tokens // ${TICKS} ticks`,
+  metaStart: `${tokens} tokens`,
   metaEnd: "Streaming",
   Drawing,
 };
