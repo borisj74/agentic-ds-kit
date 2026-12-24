@@ -5,33 +5,18 @@ import { Micrographic, type MicrographicProps, type MicrographicScene } from "ag
 import { AgentDocFrame } from "./AgentDocFrame";
 import styles from "./MicrographicDoc.module.css";
 
-const SCENES: MicrographicScene[] = [
-  "dot-matrix",
-  "token-spectrum",
-  "request-flow",
-  "agent-orbits",
-  "tool-latency",
-  "reply-stream",
-  "branch-merge",
-  "release-stamp",
+const SCENES: { scene: MicrographicScene; title: string; about: string }[] = [
+  { scene: "dot-matrix", title: "Dot matrix", about: "Lit dots dim in turn, so a wave crosses the grid." },
+  { scene: "token-spectrum", title: "Token spectrum", about: "The six chart colours and the brand colour, with moving bars and a sliding marker." },
+  { scene: "request-flow", title: "Request flow", about: "Pulses run along three streamlines through a field." },
+  { scene: "agent-orbits", title: "Agent orbits", about: "Ten agents around a hub. The tracked one circles with a trail." },
+  { scene: "tool-latency", title: "Tool latency", about: "Stacked traces move in a wave around a marked P95 peak." },
+  { scene: "reply-stream", title: "Reply stream", about: "A playhead moves across the bars of a reply." },
+  { scene: "branch-merge", title: "Branch merge", about: "A branch draws, merges into main, and the build bar fills." },
+  { scene: "release-stamp", title: "Release stamp", about: "A scan line crosses a barcode while the verified stamp turns." },
 ];
 
-/** Light and dark swap sides on each row of four. */
-const toneAt = (index: number) => ((Math.floor(index / 4) + index) % 2 ? "dark" : "auto");
-
-function Gallery() {
-  return (
-    <div className={styles.gallery}>
-      <div className={`layout-split--quarters ${styles.tiles}`}>
-        {SCENES.map((scene, index) => (
-          <Micrographic key={scene} scene={scene} tone={toneAt(index)} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** One tile at the same size as in the grid. */
+/** One compact tile, for the variants. */
 function Tile(props: MicrographicProps) {
   return (
     <div className={styles.tile}>
@@ -47,7 +32,7 @@ export function MicrographicDoc() {
       id="micrographic"
       name="Micrographic"
       lede="A square technical tile for landing and docs pages: a code and title, one looping line drawing, and two footer notes."
-      summary="One scene in the dark tone, with a live badge. All eight are under Variants."
+      summary="One scene in the dark tone, with a live badge. Every scene is under Variants."
       preview={
         <div className={styles.preview}>
           <Micrographic scene="token-spectrum" tone="dark" live="Live" paused={paused} />
@@ -58,12 +43,12 @@ export function MicrographicDoc() {
       code={`<Micrographic scene="token-spectrum" tone="dark" live="Live" />`}
       frame="full"
       variants={[
-        {
-          title: "All 8 scenes",
-          about: "Every scene with its own code and sample copy, alternating auto and dark. On a dark page both tones are dark.",
-          code: SCENES.map((scene, index) => `<Micrographic scene="${scene}"${toneAt(index) === "dark" ? ' tone="dark"' : ""} />`).join("\n"),
-          render: <Gallery />,
-        },
+        ...SCENES.map(({ scene, title, about }) => ({
+          title,
+          about,
+          code: `<Micrographic scene="${scene}" />`,
+          render: <Tile scene={scene} />,
+        })),
         {
           title: "Auto tone",
           about: "The default. It follows the page theme.",
@@ -81,7 +66,7 @@ export function MicrographicDoc() {
           about: "title, metaStart, metaEnd and live replace the sample copy. The code stays with the scene.",
           code: `<Micrographic
   scene="reply-stream"
-  title="Support replies"
+  title="Replies"
   live="Live"
   metaStart="Refund questions"
   metaEnd="Today"
@@ -89,7 +74,7 @@ export function MicrographicDoc() {
           render: (
             <Tile
               scene="reply-stream"
-              title="Support replies"
+              title="Replies"
               live="Live"
               metaStart="Refund questions"
               metaEnd="Today"

@@ -68,10 +68,10 @@ describe("Micrographic scenes", () => {
 
   test("footer counts match what is drawn", () => {
     const orbits = render({ scene: "agent-orbits" });
-    const [, agents, rings] = orbits.match(/(\d+) agents \/\/ (\d+) orbits/);
+    const [, agents] = orbits.match(/(\d+) agents/);
     const discs = (d) => (d.match(/M/g) ?? []).length;
     const paths = [...orbits.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
-    assert.equal(discs(paths[0]), Number(rings));
+    assert.equal(discs(paths[0]), 4, "four orbits");
     assert.equal(discs(paths[2]) + 1, Number(agents), "the others plus the tracked agent");
 
     const latency = render({ scene: "tool-latency" });

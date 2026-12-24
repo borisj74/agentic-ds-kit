@@ -6,10 +6,9 @@ import styles from "./RequestFlow.module.css";
 
 const SIDE = 16;
 const STREAMS = 3;
-const SEED = 49;
 const [CELL_W, CELL_H] = [SCENE_WIDTH / SIDE, SCENE_HEIGHT / SIDE];
 const STROKE = CELL_H * 0.72;
-const random = seeded(SEED);
+const random = seeded(49);
 const p = times(5, (i) => random(i + 3300));
 
 function angleAt(x: number, y: number): number {
@@ -76,7 +75,7 @@ function Drawing() {
 export const requestFlow: SceneDefinition = {
   code: "31.FLO",
   title: "Request flow",
-  metaStart: `Field ${SIDE}×${SIDE} // Seed ${SEED}`,
+  metaStart: `Field ${SIDE}×${SIDE}`,
   metaEnd: `${STREAMS} streamlines`,
   Drawing,
 };

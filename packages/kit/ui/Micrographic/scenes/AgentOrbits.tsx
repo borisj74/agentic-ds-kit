@@ -61,7 +61,7 @@ function Drawing() {
 export const agentOrbits: SceneDefinition = {
   code: "32.ORB",
   title: "Agent orbits",
-  metaStart: `${AGENTS} agents // ${ORBITS} orbits`,
+  metaStart: `${AGENTS} agents`,
   metaEnd: `Tracking ${String(TRACKED + 1).padStart(2, "0")}`,
   Drawing,
 };

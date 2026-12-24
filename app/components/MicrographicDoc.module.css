@@ -1,40 +1,13 @@
-/* Holds the kit's split classes, which stack by container width. */
-.gallery {
-  container: layout-content / inline-size;
-  width: 100%;
-  min-width: 0;
-}
-
-/* Tiles stay at about 280px or less, however wide the canvas is. */
-.tiles {
-  max-width: calc(var(--space-16) * 18);
-  margin-inline: auto;
-}
-
-/* The one tile in the Preview tab, a little larger: 352px. */
+/* The one tile in the Preview tab: 352px. */
 .preview {
   width: 100%;
   max-width: calc(var(--space-16) * 5.5);
   margin-inline: auto;
 }
 
+/* Each variant's tile: 280px. */
 .tile {
   width: 100%;
   max-width: calc(var(--space-10) * 7);
   margin-inline: auto;
-}
-
-/* The kit's quarters go to two columns at 38rem. These drawings need more room, so they go sooner. */
-@container layout-content (max-width: 56rem) {
-  .gallery .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: calc(var(--space-16) * 9);
-  }
-}
-
-@container layout-content (max-width: 25rem) {
-  .gallery .tiles {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: calc(var(--space-10) * 7);
-  }
 }
