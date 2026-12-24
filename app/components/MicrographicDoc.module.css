@@ -11,6 +11,13 @@
   margin-inline: auto;
 }
 
+/* The one tile in the Preview tab, a little larger: 352px. */
+.preview {
+  width: 100%;
+  max-width: calc(var(--space-16) * 5.5);
+  margin-inline: auto;
+}
+
 .tile {
   width: 100%;
   max-width: calc(var(--space-10) * 7);

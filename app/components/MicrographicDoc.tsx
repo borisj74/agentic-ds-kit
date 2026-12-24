@@ -19,19 +19,19 @@ const SCENES: MicrographicScene[] = [
 /** Light and dark swap sides on each row of four. */
 const toneAt = (index: number) => ((Math.floor(index / 4) + index) % 2 ? "dark" : "auto");
 
-function Gallery({ paused }: { paused: boolean }) {
+function Gallery() {
   return (
     <div className={styles.gallery}>
       <div className={`layout-split--quarters ${styles.tiles}`}>
         {SCENES.map((scene, index) => (
-          <Micrographic key={scene} scene={scene} tone={toneAt(index)} paused={paused} />
+          <Micrographic key={scene} scene={scene} tone={toneAt(index)} />
         ))}
       </div>
     </div>
   );
 }
 
-/** One tile at the same size as in the preview grid. */
+/** One tile at the same size as in the grid. */
 function Tile(props: MicrographicProps) {
   return (
     <div className={styles.tile}>
@@ -47,14 +47,23 @@ export function MicrographicDoc() {
       id="micrographic"
       name="Micrographic"
       lede="A square technical tile for landing and docs pages: a code and title, one looping line drawing, and two footer notes."
-      summary="All eight scenes, alternating light and dark. On a dark page both tones are dark."
-      preview={<Gallery paused={paused} />}
+      summary="One scene in the dark tone, with a live badge. All eight are under Variants."
+      preview={
+        <div className={styles.preview}>
+          <Micrographic scene="token-spectrum" tone="dark" live="Live" paused={paused} />
+        </div>
+      }
       actions={[{ label: paused ? "Play" : "Pause", onClick: () => setPaused((value) => !value) }]}
       usage="Pick a scene; it brings its own drawing, code and sample copy. Override the title and footer text to fit the page. The drawing is decorative and hidden from screen readers, so say what matters in the page text. The tile fills its container and stays square."
-      code={`<Micrographic scene="dot-matrix" />
-<Micrographic scene="token-spectrum" tone="dark" />`}
+      code={`<Micrographic scene="token-spectrum" tone="dark" live="Live" />`}
       frame="full"
       variants={[
+        {
+          title: "All 8 scenes",
+          about: "Every scene with its own code and sample copy, alternating auto and dark. On a dark page both tones are dark.",
+          code: SCENES.map((scene, index) => `<Micrographic scene="${scene}"${toneAt(index) === "dark" ? ' tone="dark"' : ""} />`).join("\n"),
+          render: <Gallery />,
+        },
         {
           title: "Auto tone",
           about: "The default. It follows the page theme.",
