@@ -1,0 +1,23 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+}
+
+/* A short bright dash runs along each streamline. Path length is set to 1. */
+.pulse {
+  --cycle: calc(var(--motion-duration-600) * 14);
+  stroke-dasharray: 0.12 1.12;
+  stroke-dashoffset: -0.5;
+  stroke-linecap: round;
+  animation: micrographic-flow var(--cycle) var(--motion-ease-linear) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) + 0.4) * -1);
+}
+
+@keyframes micrographic-flow {
+  from {
+    stroke-dashoffset: 0.12;
+  }
+
+  to {
+    stroke-dashoffset: -1.12;
+  }
+}

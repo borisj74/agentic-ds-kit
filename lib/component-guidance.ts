@@ -154,6 +154,7 @@ import contract_blurcrossfade from "../packages/kit/contracts/blurcrossfade.json
 import contract_textreveal from "../packages/kit/contracts/textreveal.json";
 import contract_tiltcard from "../packages/kit/contracts/tiltcard.json";
 import contract_gridbackground from "../packages/kit/contracts/gridbackground.json";
+import contract_micrographic from "../packages/kit/contracts/micrographic.json";
 import contract_guardraillog from "../packages/kit/contracts/guardraillog.json";
 import contract_gradienttext from "../packages/kit/contracts/gradienttext.json";
 
@@ -318,6 +319,7 @@ const contracts: Record<string, ContractNotes> = {
   "textreveal": contract_textreveal,
   "tiltcard": contract_tiltcard,
   "gridbackground": contract_gridbackground,
+  "micrographic": contract_micrographic,
   "guardraillog": contract_guardraillog,
   "gradienttext": contract_gradienttext,
   // Blocks bring their contracts from lib/blocks.

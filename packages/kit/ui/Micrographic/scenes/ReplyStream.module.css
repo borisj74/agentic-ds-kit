@@ -1,0 +1,25 @@
+.scene {
+  --micrographic-accent: var(--chart-1);
+}
+
+/* The playhead and the veil over the bars still to come move together. Rests at --rest. */
+.playhead {
+  --cycle: calc(var(--motion-duration-600) * 24);
+  transform: translateX(calc(var(--travel) * var(--rest)));
+  animation: micrographic-playhead var(--cycle) var(--motion-ease-linear) infinite;
+  animation-delay: calc(var(--cycle) * var(--rest) * -1);
+}
+
+.veil {
+  opacity: var(--opacity-600);
+}
+
+@keyframes micrographic-playhead {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--travel));
+  }
+}

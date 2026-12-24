@@ -1,0 +1,37 @@
+.scene {
+  --micrographic-accent: var(--chart-3);
+}
+
+.trace {
+  --cycle: calc(var(--motion-duration-600) * 12);
+  animation: micrographic-drift var(--cycle) var(--motion-ease-in-out) infinite alternate;
+  animation-delay: calc(var(--cycle) * var(--turn) * -1);
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-peak calc(var(--motion-duration-600) * 12) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-drift {
+  from {
+    transform: translateY(var(--space-px));
+  }
+
+  to {
+    transform: translateY(calc(var(--space-px) * -1));
+  }
+}
+
+@keyframes micrographic-peak {
+  0% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  50%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(4);
+  }
+}

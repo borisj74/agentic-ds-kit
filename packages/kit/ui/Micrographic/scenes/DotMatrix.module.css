@@ -1,0 +1,22 @@
+.scene {
+  --micrographic-accent: var(--chart-1);
+}
+
+/* Groups of dots dim in turn; the resting dot under each one stays. */
+.group {
+  --cycle: calc(var(--motion-duration-600) * 16);
+  animation: micrographic-dots var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * var(--turn) * -1);
+}
+
+@keyframes micrographic-dots {
+  0%,
+  60%,
+  100% {
+    opacity: var(--opacity-full);
+  }
+
+  80% {
+    opacity: var(--opacity-0);
+  }
+}

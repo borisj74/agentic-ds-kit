@@ -1,0 +1,6 @@
+/* Holds the kit's split classes, which stack by container width. */
+.gallery {
+  container: layout-content / inline-size;
+  width: 100%;
+  min-width: 0;
+}

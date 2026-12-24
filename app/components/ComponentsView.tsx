@@ -71,6 +71,7 @@ import { BlurCrossfadeDoc } from "./BlurCrossfadeDoc";
 import { TextRevealDoc } from "./TextRevealDoc";
 import { TiltCardDoc } from "./TiltCardDoc";
 import { GridBackgroundDoc } from "./GridBackgroundDoc";
+import { MicrographicDoc } from "./MicrographicDoc";
 import { GradientTextDoc } from "./GradientTextDoc";
 import { ChangeSummaryDoc } from "./ChangeSummaryDoc";
 import { RunLanesDoc } from "./RunLanesDoc";
@@ -184,6 +185,7 @@ const TITLES: Record<string, string> = {
   textreveal: "TextReveal",
   tiltcard: "TiltCard",
   gridbackground: "GridBackground",
+  micrographic: "Micrographic",
   guardraillog: "GuardrailLog",
   gradienttext: "GradientText",
   invoicedocument: "InvoiceDocument",
@@ -523,6 +525,7 @@ function ComponentView({ hash }: { hash: string }) {
   if (resolved === "textreveal") return <TextRevealDoc />;
   if (resolved === "tiltcard") return <TiltCardDoc />;
   if (resolved === "gridbackground") return <GridBackgroundDoc />;
+  if (resolved === "micrographic") return <MicrographicDoc />;
   if (resolved === "guardraillog") return <GuardrailLogDoc />;
   if (resolved === "gradienttext") return <GradientTextDoc />;
   if (resolved === "changesummary") return <ChangeSummaryDoc />;

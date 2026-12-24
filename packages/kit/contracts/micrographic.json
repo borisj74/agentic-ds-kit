@@ -1,0 +1,121 @@
+{
+  "id": "micrographic",
+  "status": "stable",
+  "level": "molecule",
+  "intent": "A square technical tile for landing and docs pages: a code and title, one looping line drawing, and two footer notes. Decorative; it does not chart real data.",
+  "useWhen": [
+    "a feature grid or bento section on a landing or docs page",
+    "a small moving illustration of an agent or platform idea beside a short text",
+    "several tiles side by side, alternating tone auto and dark"
+  ],
+  "doNotUseWhen": [
+    "showing real numbers — use a chart, Scorecard or Meter",
+    "showing that work is in progress — use ThinkingAnimation, LoadingAnimation or Progress",
+    "the state of a real run — use AgentMonitor or RunLanes",
+    "a texture behind content — use GridBackground"
+  ],
+  "props": {
+    "scene": {
+      "type": "enum",
+      "values": [
+        "dot-matrix",
+        "token-spectrum",
+        "request-flow",
+        "agent-orbits",
+        "tool-latency",
+        "reply-stream",
+        "branch-merge",
+        "release-stamp"
+      ],
+      "required": true,
+      "note": "Picks the drawing, the header code (05.DOT, 30.SPC, 31.FLO, 32.ORB, 33.TOP, 34.WAV, 35.MRG, 40.STM) and the default title and footer text."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "dark"
+      ],
+      "default": "auto",
+      "note": "auto follows the page theme, so it is dark on a dark page. dark is dark on any page, in the kit's default dark colours."
+    },
+    "title": {
+      "type": "string",
+      "required": false,
+      "note": "Header title, shown in capitals. Defaults to the scene's own."
+    },
+    "live": {
+      "type": "string",
+      "required": false,
+      "note": "Words for the outline Badge in the header, e.g. Live. Leave it out for no badge."
+    },
+    "metaStart": {
+      "type": "string",
+      "required": false,
+      "note": "Left footer text, shown in capitals. Defaults to the scene's own."
+    },
+    "metaEnd": {
+      "type": "string",
+      "required": false,
+      "note": "Right footer text, shown in capitals. Defaults to the scene's own."
+    },
+    "paused": {
+      "type": "boolean",
+      "default": false,
+      "note": "Holds the drawing still, e.g. from the app's own control. The tile has no button of its own."
+    }
+  },
+  "passthrough": {
+    "root": "figure",
+    "ref": "figure",
+    "className": "root",
+    "rest": "figure"
+  },
+  "tokens": [
+    "surface.page",
+    "surface.card",
+    "text.primary",
+    "text.secondary",
+    "text.brand",
+    "border.faint",
+    "border.strong",
+    "border.widthThin",
+    "chart.1",
+    "chart.2",
+    "chart.3",
+    "chart.4",
+    "chart.5",
+    "chart.6",
+    "type.size.uiSm",
+    "type.size.caption",
+    "type.size.heading4",
+    "space.1",
+    "space.3",
+    "space.4",
+    "space.6"
+  ],
+  "motion": {
+    "properties": [
+      "transform",
+      "opacity",
+      "stroke-dashoffset"
+    ],
+    "note": "CSS only. Loops of 6 to 24s, as multiples of motion.duration.600. Hover and paused hold them; under prefers-reduced-motion nothing moves and each scene shows its complete still frame."
+  },
+  "a11y": {
+    "element": "figure",
+    "requirements": [
+      "the figcaption (code, title and live badge) names the figure; the footer is plain text",
+      "the drawing is aria-hidden, so anything the reader needs goes in the page text",
+      "motion is off under prefers-reduced-motion",
+      "the loops run longer than five seconds: give people a control that sets paused where the tiles sit beside text to read"
+    ]
+  },
+  "doNot": [
+    "Do not use it to show real or live data",
+    "Do not put a control inside or over the drawing",
+    "Do not redraw a scene locally; ask for a new scene",
+    "Do not use raw hex"
+  ],
+  "snippet": "<Micrographic scene=\"agent-orbits\" live=\"Live\" />\n<Micrographic scene=\"request-flow\" tone=\"dark\" title=\"Request flow\" metaEnd=\"3 streamlines\" />"
+}

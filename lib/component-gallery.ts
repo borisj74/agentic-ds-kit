@@ -84,6 +84,7 @@ const MOTION_IDS = new Set([
   "gradienttext",
   "gridbackground",
   "loadinganimation",
+  "micrographic",
   "numbertransition",
   "shimmertext",
   "skeleton",

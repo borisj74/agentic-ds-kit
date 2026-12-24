@@ -110,6 +110,7 @@ export const COMPONENT_ITEMS = [
   "memorypanel",
   "messageactions",
   "meter",
+  "micrographic",
   "modal",
   "modalcard",
   "modelpicker",
@@ -321,7 +322,7 @@ export const COMPONENT_GROUPS = [
   },
   {
     label: "Motion",
-    ids: ["blurcrossfade", "gradienttext", "gridbackground", "textreveal", "tiltcard"],
+    ids: ["blurcrossfade", "gradienttext", "gridbackground", "micrographic", "textreveal", "tiltcard"],
   },
   {
     label: "Forms",

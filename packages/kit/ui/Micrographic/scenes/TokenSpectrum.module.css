@@ -1,0 +1,62 @@
+.chart1 {
+  fill: var(--chart-1);
+}
+
+.chart2 {
+  fill: var(--chart-2);
+}
+
+.chart3 {
+  fill: var(--chart-3);
+}
+
+.chart4 {
+  fill: var(--chart-4);
+}
+
+.chart5 {
+  fill: var(--chart-5);
+}
+
+.chart6 {
+  fill: var(--chart-6);
+}
+
+.brand {
+  fill: var(--text-brand);
+}
+
+/* Each band of bars stands on y = 0, so scaling keeps its foot on the track. */
+.bars {
+  --cycle: calc(var(--motion-duration-600) * 12);
+  opacity: var(--opacity-500);
+  animation: micrographic-bars var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * var(--turn) * -1);
+}
+
+.marker {
+  --cycle: calc(var(--motion-duration-600) * 16);
+  animation: micrographic-marker var(--cycle) var(--motion-ease-in-out) infinite alternate;
+  animation-delay: calc(var(--cycle) * -0.5);
+}
+
+@keyframes micrographic-bars {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.64);
+  }
+}
+
+@keyframes micrographic-marker {
+  from {
+    transform: translateX(calc(var(--reach) * -1));
+  }
+
+  to {
+    transform: translateX(var(--reach));
+  }
+}

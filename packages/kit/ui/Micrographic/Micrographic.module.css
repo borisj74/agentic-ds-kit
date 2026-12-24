@@ -1,0 +1,128 @@
+/* A square tile that fills its container. Colours come from semantic tokens; tone="dark" sets
+   data-theme="dark" on the root, so the same tokens resolve to their dark values. */
+.root {
+  --micrographic-ground: var(--surface-page);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: var(--space-6);
+  overflow: clip;
+  background: var(--micrographic-ground);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.dark {
+  --micrographic-ground: var(--surface-card);
+}
+
+/* The inner frame, and crop marks in the four corners outside it. */
+.root::before,
+.root::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.root::before {
+  inset: var(--space-3);
+  border: var(--border-width-thin) solid var(--border-faint);
+}
+
+.root::after {
+  --mark: linear-gradient(var(--border-strong), var(--border-strong));
+  --along: var(--space-4) var(--border-width-thin);
+  --down: var(--border-width-thin) var(--space-4);
+  inset: var(--space-1);
+  background-image: var(--mark), var(--mark), var(--mark), var(--mark), var(--mark), var(--mark), var(--mark), var(--mark);
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-size: var(--along), var(--down), var(--along), var(--down), var(--along), var(--down), var(--along), var(--down);
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-6);
+  font-size: var(--type-size-ui-sm);
+  line-height: var(--type-line-ui-sm);
+}
+
+.code {
+  flex-shrink: 0;
+  font-weight: var(--type-weight-heading);
+}
+
+.title,
+.meta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-weight: var(--type-weight-body);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.title {
+  flex: 1 1 0;
+}
+
+/* The drawing never sets the height, so the tile stays square. */
+.graphic {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-ui-xs);
+}
+
+.meta:last-child {
+  flex-shrink: 0;
+}
+
+/* Every scene's loop is held by paused and by hover. */
+.paused .drawing *,
+.root:hover .drawing * {
+  animation-play-state: paused;
+}
+
+/* Without animation each scene rests on its complete still frame. */
+@media (prefers-reduced-motion: reduce) {
+  .root .drawing * {
+    animation: none;
+  }
+}
+
+/* The drawing keeps its own colours, so it keeps its own ground under them. */
+@media (forced-colors: active) {
+  .graphic {
+    forced-color-adjust: none;
+    background: var(--micrographic-ground);
+  }
+}

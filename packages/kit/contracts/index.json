@@ -1247,6 +1247,14 @@
     "level": "atom"
   },
   {
+    "id": "micrographic",
+    "intent": "A square technical tile for landing and docs pages: a code and title, one looping line drawing, and two footer notes. Decorative; it does not chart real data.",
+    "group": "component",
+    "path": "contracts/micrographic.json",
+    "status": "stable",
+    "level": "molecule"
+  },
+  {
     "id": "gradienttext",
     "intent": "A restrained, token-based gradient fill for one rare heading (a docs hero, an empty-state title). Real text, never an image; no motion.",
     "group": "component",
