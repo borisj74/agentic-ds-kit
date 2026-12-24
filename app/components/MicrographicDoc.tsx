@@ -19,19 +19,19 @@ const SCENES: MicrographicScene[] = [
 /** Light and dark swap sides on each row of four. */
 const toneAt = (index: number) => ((Math.floor(index / 4) + index) % 2 ? "dark" : "auto");
 
-function Gallery({ paused, checkered }: { paused?: boolean; checkered?: boolean }) {
+function Gallery({ paused }: { paused: boolean }) {
   return (
     <div className={styles.gallery}>
       <div className={`layout-split--quarters ${styles.tiles}`}>
         {SCENES.map((scene, index) => (
-          <Micrographic key={scene} scene={scene} tone={checkered ? toneAt(index) : "auto"} paused={paused} />
+          <Micrographic key={scene} scene={scene} tone={toneAt(index)} paused={paused} />
         ))}
       </div>
     </div>
   );
 }
 
-/** One tile at the same size as in the grids. */
+/** One tile at the same size as in the preview grid. */
 function Tile(props: MicrographicProps) {
   return (
     <div className={styles.tile}>
@@ -48,19 +48,13 @@ export function MicrographicDoc() {
       name="Micrographic"
       lede="A square technical tile for landing and docs pages: a code and title, one looping line drawing, and two footer notes."
       summary="All eight scenes, alternating light and dark. On a dark page both tones are dark."
-      preview={<Gallery paused={paused} checkered />}
+      preview={<Gallery paused={paused} />}
       actions={[{ label: paused ? "Play" : "Pause", onClick: () => setPaused((value) => !value) }]}
       usage="Pick a scene; it brings its own drawing, code and sample copy. Override the title and footer text to fit the page. The drawing is decorative and hidden from screen readers, so say what matters in the page text. The tile fills its container and stays square."
       code={`<Micrographic scene="dot-matrix" />
 <Micrographic scene="token-spectrum" tone="dark" />`}
       frame="full"
       variants={[
-        {
-          title: "All 8 scenes",
-          about: "Every scene with its own code and sample copy, in the default tone.",
-          code: SCENES.map((scene) => `<Micrographic scene="${scene}" />`).join("\n"),
-          render: <Gallery />,
-        },
         {
           title: "Auto tone",
           about: "The default. It follows the page theme.",
