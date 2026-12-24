@@ -1,0 +1,55 @@
+/* Fills, strokes and type shared by the scenes. Each scene sets --micrographic-accent. */
+.inkFill {
+  fill: var(--text-primary);
+}
+
+.accentFill {
+  fill: var(--micrographic-accent);
+}
+
+.groundFill {
+  fill: var(--micrographic-ground);
+}
+
+.inkLine {
+  stroke: var(--text-primary);
+}
+
+.accentLine {
+  stroke: var(--micrographic-accent);
+}
+
+.groundLine {
+  stroke: var(--micrographic-ground);
+}
+
+.faintLine {
+  stroke: var(--border-faint);
+}
+
+.strongLine {
+  stroke: var(--border-strong);
+}
+
+.soft {
+  opacity: var(--opacity-200);
+}
+
+.medium {
+  opacity: var(--opacity-400);
+}
+
+.label,
+.note {
+  font-family: var(--font-mono);
+  font-size: var(--type-size-caption);
+  font-weight: var(--type-weight-body);
+}
+
+.label {
+  fill: var(--text-primary);
+}
+
+.note {
+  fill: var(--text-secondary);
+}

@@ -1,0 +1,13 @@
+/* The one tile in the Preview tab: 352px. */
+.preview {
+  width: 100%;
+  max-width: calc(var(--space-16) * 5.5);
+  margin-inline: auto;
+}
+
+/* Each variant's tile: 280px. */
+.tile {
+  width: 100%;
+  max-width: calc(var(--space-10) * 7);
+  margin-inline: auto;
+}

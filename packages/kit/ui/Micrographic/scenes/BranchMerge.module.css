@@ -1,0 +1,75 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+  --cycle: calc(var(--motion-duration-600) * 9);
+  /* Loops start in the part of the cycle where everything is drawn. */
+  --head-start: calc(var(--cycle) * -0.85);
+}
+
+.branch {
+  stroke-dasharray: 1;
+  animation: micrographic-branch var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-merge var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+.build {
+  animation: micrographic-build var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+@keyframes micrographic-branch {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  30%,
+  90% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-merge {
+  0%,
+  28% {
+    opacity: var(--opacity-0);
+    transform: scale(1);
+  }
+
+  30% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  65%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(3);
+  }
+}
+
+@keyframes micrographic-build {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+
+  80%,
+  90% {
+    opacity: var(--opacity-full);
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: scaleX(1);
+  }
+}

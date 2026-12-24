@@ -64,7 +64,7 @@ export const CATEGORIES = {
     "SetupGuide", "NotificationStack", "ChangeSummary", "ExperimentCard", "CommentThread", "CommentsPanel",
     "IntegrationPicker", "PricingPlans", "InvoiceDocument", "BillingSchedule", "TaskBoard",
   ],
-  Motion: ["BlurCrossfade", "TextReveal", "TiltCard", "GridBackground", "GradientText"],
+  Motion: ["BlurCrossfade", "TextReveal", "TiltCard", "GridBackground", "Micrographic", "GradientText"],
 };
 
 /** README groups for blocks (`"kind": "block"`), in README order. */

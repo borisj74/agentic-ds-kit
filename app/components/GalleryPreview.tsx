@@ -10,7 +10,7 @@ import { SetupGuide } from "agentic-ds-kit";
 import { NotificationStack } from "agentic-ds-kit";
 import { ExperimentCard } from "agentic-ds-kit";
 import { BillingSchedule } from "agentic-ds-kit";
-import { BlurCrossfade, GradientText, GridBackground, TextReveal, TiltCard } from "agentic-ds-kit";
+import { BlurCrossfade, GradientText, GridBackground, Micrographic, TextReveal, TiltCard } from "agentic-ds-kit";
 import { ChangeSummary } from "agentic-ds-kit";
 import { DocumentPreview, RunLanes } from "agentic-ds-kit";
 import { SampleInvoicePage } from "../../packages/kit/ui/ReviewQueueScreen/SampleInvoicePage";
@@ -493,6 +493,12 @@ export function GalleryPreview({ id }: { id: string }) {
         <GridBackground variant="dots">
           <Tag dot="info">Agent Lanes</Tag>
         </GridBackground>
+      );
+    case "micrographic":
+      return (
+        <Stage variant="wide">
+          <Micrographic scene="agent-orbits" live="Live" />
+        </Stage>
       );
     case "gradienttext":
       return (

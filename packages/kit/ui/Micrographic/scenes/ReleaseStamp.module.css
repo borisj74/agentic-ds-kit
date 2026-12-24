@@ -1,0 +1,39 @@
+.scene {
+  --micrographic-accent: var(--text-brand);
+}
+
+.scan {
+  --cycle: calc(var(--motion-duration-600) * 6);
+  transform: translateX(calc(var(--travel) * var(--rest)));
+  animation: micrographic-scan var(--cycle) var(--motion-ease-in-out) infinite alternate;
+  animation-delay: calc(var(--cycle) * -0.6);
+}
+
+/* Turns around 0,0, which the scene moves to the stamp's centre. */
+.ring {
+  animation: micrographic-stamp calc(var(--motion-duration-600) * 18) var(--motion-ease-linear) infinite;
+}
+
+.version {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-heading-4);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading-4);
+}
+
+@keyframes micrographic-scan {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--travel));
+  }
+}
+
+@keyframes micrographic-stamp {
+  to {
+    transform: rotate(360deg);
+  }
+}
