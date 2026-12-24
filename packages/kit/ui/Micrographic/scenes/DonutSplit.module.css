@@ -1,0 +1,22 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+}
+
+/* Slices lift out in turn, around the ring. */
+.slice {
+  --cycle: calc(var(--motion-duration-600) * 9);
+  animation: micrographic-slice var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) - 1));
+}
+
+@keyframes micrographic-slice {
+  0%,
+  36%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  16% {
+    transform: translate(var(--x), var(--y));
+  }
+}

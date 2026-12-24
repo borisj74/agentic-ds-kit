@@ -11,3 +11,8 @@
   max-width: calc(var(--space-10) * 7);
   margin-inline: auto;
 }
+
+/* Scene categories, above the variants. */
+.filter {
+  margin-bottom: var(--space-6);
+}

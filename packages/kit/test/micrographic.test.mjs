@@ -35,6 +35,15 @@ const CODES = {
   "reply-stream": "34.WAV",
   "branch-merge": "35.MRG",
   "release-stamp": "40.STM",
+  "context-ring": "01.CTX",
+  "token-heatmap": "02.HTM",
+  "run-scope": "03.RUN",
+  "agent-tree": "04.TRE",
+  "cost-gauge": "06.CST",
+  "bar-rank": "07.RNK",
+  "scatter-field": "08.SCT",
+  "donut-split": "09.SPL",
+  "run-lanes": "10.LNS",
 };
 
 let render;
@@ -50,8 +59,9 @@ before(async () => {
 const spoken = (html) => html.replace(/<svg[\s\S]*<\/svg>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 describe("Micrographic scenes", () => {
-  test("the contract lists exactly the eight scenes", () => {
+  test("the contract lists exactly these scenes, and the note gives each code", () => {
     assert.deepEqual(contract.props.scene.values, Object.keys(CODES));
+    for (const code of Object.values(CODES)) assert.ok(contract.props.scene.note.includes(code), code);
   });
 
   test("each scene has its code, a title, two notes and a drawing with no broken numbers", () => {
@@ -76,6 +86,33 @@ describe("Micrographic scenes", () => {
 
     const latency = render({ scene: "tool-latency" });
     assert.equal((latency.match(/H0z"/g) ?? []).length, Number(latency.match(/(\d+) traces/)[1]));
+
+    const lanes = render({ scene: "run-lanes" });
+    const grid = lanes.match(/<path d="([^"]+)"/)[1];
+    assert.equal(discs(grid) - 1, Number(lanes.match(/(\d+) steps/)[1]), "one grid line more than steps");
+
+    const tree = render({ scene: "agent-tree" });
+    assert.equal((tree.match(/>running</g) ?? []).length, Number(tree.match(/(\d+) running/)[1]));
+  });
+
+  test("the large numbers agree with the footers", () => {
+    const share = (html) => Number(html.match(/>(\d+)%</)[1]);
+    const ring = render({ scene: "context-ring" });
+    const [, used, size] = ring.match(/(\d+)k of (\d+)k/);
+    assert.equal(share(ring), Math.round((used / size) * 100));
+
+    const gauge = render({ scene: "cost-gauge" });
+    const [, spent] = gauge.match(/Spent \$([\d.]+)/);
+    const [, budget] = gauge.match(/Budget \$([\d.]+)/);
+    assert.equal(share(gauge), Math.round((spent / budget) * 100));
+  });
+
+  test("the footers fit a 280px tile", () => {
+    for (const scene of Object.keys(CODES)) {
+      const notes = [...render({ scene }).matchAll(/_meta_[^>]*>([^<]+)</g)].map((match) => match[1]);
+      // 232px inside the tile, less a 16px gap, at about 7.2px a letter.
+      assert.ok(notes.join("").length <= 30, `${scene}: ${notes.join(" / ")}`);
+    }
   });
 });
 
@@ -117,6 +154,16 @@ describe("Micrographic source", () => {
     assert.doesNotMatch(text, /\b\d*\.?\d+m?s\b/, "no raw durations");
     for (const [, steps] of text.matchAll(/var\(--motion-duration-600\) \* (\d+)/g)) {
       assert.ok(steps >= 4 && steps <= 18, `${steps} steps is outside 2 to 9s`);
+    }
+  });
+
+  test("the scenes numbered 01 to 10 loop in 2 to 6s", () => {
+    const names = ["ContextRing", "TokenHeatmap", "RunScope", "AgentTree", "DotMatrix", "CostGauge", "BarRank", "ScatterField", "DonutSplit", "RunLanes"];
+    for (const name of names) {
+      const { text } = css.find(({ file }) => file.endsWith(`${name}.module.css`));
+      const loops = [...text.matchAll(/var\(--motion-duration-600\) \* (\d+)/g)].map((match) => Number(match[1]));
+      assert.ok(loops.length > 0, `${name} moves`);
+      assert.ok(loops.every((steps) => steps >= 4 && steps <= 12), `${name}: ${loops}`);
     }
   });
 

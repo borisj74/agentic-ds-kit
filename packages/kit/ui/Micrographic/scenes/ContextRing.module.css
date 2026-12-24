@@ -1,0 +1,36 @@
+.scene {
+  --micrographic-accent: var(--text-brand);
+  --cycle: calc(var(--motion-duration-600) * 10);
+}
+
+/* Each segment dims as the marker passes it, then comes back. */
+.segment {
+  animation: micrographic-segment var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) - 1));
+}
+
+/* Turns around 0,0, which the scene moves to the centre. */
+.marker {
+  animation: micrographic-marker var(--cycle) var(--motion-ease-linear) infinite;
+}
+
+@keyframes micrographic-segment {
+  0% {
+    opacity: var(--opacity-200);
+  }
+
+  24%,
+  88% {
+    opacity: var(--opacity-full);
+  }
+
+  100% {
+    opacity: var(--opacity-200);
+  }
+}
+
+@keyframes micrographic-marker {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,58 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* Four sets of loose dots circle out of step. */
+.loose {
+  animation: micrographic-loose var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * var(--turn) * -1);
+}
+
+/* The cluster gathers and spreads around 0,0, which the scene moves to its centre. */
+.cluster {
+  animation: micrographic-cluster calc(var(--cycle) / 2) var(--motion-ease-in-out) infinite alternate;
+}
+
+.ring {
+  opacity: var(--opacity-0);
+  animation: micrographic-ring calc(var(--cycle) / 2) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-loose {
+  0%,
+  100% {
+    transform: translate(0, calc(var(--space-2) * -1));
+  }
+
+  25% {
+    transform: translate(var(--space-2), 0);
+  }
+
+  50% {
+    transform: translate(0, var(--space-2));
+  }
+
+  75% {
+    transform: translate(calc(var(--space-2) * -1), 0);
+  }
+}
+
+@keyframes micrographic-cluster {
+  to {
+    transform: scale(0.7);
+  }
+}
+
+@keyframes micrographic-ring {
+  0% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  90%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(1.5);
+  }
+}

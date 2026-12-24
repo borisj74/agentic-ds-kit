@@ -1,0 +1,25 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+}
+
+/* Bars grow from the left, the bottom one first and the top one last. */
+.bar {
+  --cycle: calc(var(--motion-duration-600) * 8);
+  animation: micrographic-bar var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (-0.42 - var(--turn) * 0.05));
+}
+
+@keyframes micrographic-bar {
+  0% {
+    transform: scaleX(0.16);
+  }
+
+  40%,
+  75% {
+    transform: scaleX(1);
+  }
+
+  100% {
+    transform: scaleX(0.16);
+  }
+}

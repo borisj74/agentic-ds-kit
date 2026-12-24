@@ -1,0 +1,40 @@
+.scene {
+  --micrographic-accent: var(--chart-3);
+  --cycle: calc(var(--motion-duration-600) * 8);
+  /* Loops start in the part of the cycle where everything is drawn. */
+  --head-start: calc(var(--cycle) * -0.65);
+}
+
+/* The path ends at the left, so a negative offset fills it from there. */
+.spent {
+  stroke-dasharray: 1;
+  animation: micrographic-spent var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.cap {
+  animation: micrographic-cap calc(var(--cycle) / 4) var(--motion-ease-in-out) infinite alternate;
+}
+
+@keyframes micrographic-spent {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: -1;
+  }
+
+  60%,
+  85% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-cap {
+  to {
+    opacity: var(--opacity-300);
+  }
+}

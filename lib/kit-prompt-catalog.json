@@ -15230,10 +15230,19 @@
             "tool-latency",
             "reply-stream",
             "branch-merge",
-            "release-stamp"
+            "release-stamp",
+            "context-ring",
+            "token-heatmap",
+            "run-scope",
+            "agent-tree",
+            "cost-gauge",
+            "bar-rank",
+            "scatter-field",
+            "donut-split",
+            "run-lanes"
           ],
           "required": true,
-          "note": "Picks the drawing, the header code (05.DOT, 30.SPC, 31.FLO, 32.ORB, 33.TOP, 34.WAV, 35.MRG, 40.STM) and the default title and footer text."
+          "note": "Picks the drawing, the header code (05.DOT, 30.SPC, 31.FLO, 32.ORB, 33.TOP, 34.WAV, 35.MRG, 40.STM, 01.CTX, 02.HTM, 03.RUN, 04.TRE, 06.CST, 07.RNK, 08.SCT, 09.SPL, 10.LNS) and the default title and footer text."
         },
         "tone": {
           "type": "enum",

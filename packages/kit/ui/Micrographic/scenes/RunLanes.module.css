@@ -1,0 +1,35 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+  --cycle: calc(var(--motion-duration-600) * 10);
+}
+
+.active {
+  animation: micrographic-active calc(var(--cycle) / 5) var(--motion-ease-in-out) infinite alternate;
+}
+
+/* The now line and the veil over the steps still to come move together. Rests at --rest. */
+.now {
+  transform: translateX(calc(var(--travel) * var(--rest)));
+  animation: micrographic-now var(--cycle) var(--motion-ease-linear) infinite;
+  animation-delay: calc(var(--cycle) * var(--rest) * -1);
+}
+
+.veil {
+  opacity: var(--opacity-600);
+}
+
+@keyframes micrographic-active {
+  to {
+    opacity: var(--opacity-500);
+  }
+}
+
+@keyframes micrographic-now {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--travel));
+  }
+}
