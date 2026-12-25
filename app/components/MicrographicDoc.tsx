@@ -45,6 +45,15 @@ const SCENES: { scene: MicrographicScene; category: Category; title: string; abo
   { scene: "daily-usage", category: "usage", title: "Daily usage", about: "Days rise in turn. The ones over the limit pulse." },
   { scene: "step-chain", category: "agents", title: "Step chain", about: "The current step pulses and its link to the next one fills." },
   { scene: "index-rings", category: "tools", title: "Index rings", about: "Nine sources by share indexed. The one in progress keeps filling." },
+  { scene: "runs-this-month", category: "usage", title: "Runs this month", about: "The last digit rolls up to the total while the trend line draws below." },
+  { scene: "invoice-sync", category: "tools", title: "Invoice sync", about: "The time now moves round the dial to the next of nine runs, which then pulses." },
+  { scene: "nightly-backup", category: "tools", title: "Nightly backup", about: "The nights so far fill in order up to today. Two failed runs are crossed out." },
+  { scene: "support-queue", category: "agents", title: "Support queue", about: "One card crosses from review to done on a four column board." },
+  { scene: "decision-tree", category: "agents", title: "Decision tree", about: "The choice runs to one of four options, then to its outcome." },
+  { scene: "cited-answer", category: "output", title: "Cited answer", about: "The cited words light up and a line runs down to their source." },
+  { scene: "agent-fleet", category: "agents", title: "Agent fleet", about: "Twelve agents. The five running ones light up in turn." },
+  { scene: "verify-otp", category: "tools", title: "Verify one-time code", about: "Three digits land, the next slot blinks, and the time left runs down." },
+  { scene: "risk-meter", category: "output", title: "Risk meter", about: "The needle swings up and settles in the medium band." },
 ];
 
 /** One compact tile, for the variants. */

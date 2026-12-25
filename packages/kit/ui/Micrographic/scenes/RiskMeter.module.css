@@ -1,0 +1,55 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+  --cycle: calc(var(--motion-duration-600) * 8);
+  /* Loops start with the needle on the score. */
+  --head-start: calc(var(--cycle) * -0.6);
+}
+
+/* The needle swings up, settles on the score, and its band lights up. */
+.needle {
+  transform: rotate(var(--score));
+  animation: micrographic-needle var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.band {
+  animation: micrographic-band var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+@keyframes micrographic-needle {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  35% {
+    transform: rotate(calc(var(--score) * 1.2));
+  }
+
+  50% {
+    transform: rotate(calc(var(--score) * 0.94));
+  }
+
+  62%,
+  80% {
+    transform: rotate(var(--score));
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes micrographic-band {
+  0%,
+  20% {
+    opacity: var(--opacity-300);
+  }
+
+  45%,
+  82% {
+    opacity: var(--opacity-full);
+  }
+
+  100% {
+    opacity: var(--opacity-300);
+  }
+}

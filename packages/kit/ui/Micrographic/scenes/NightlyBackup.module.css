@@ -1,0 +1,40 @@
+.scene {
+  --micrographic-accent: var(--chart-3);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* The nights so far shrink and fill again in order, up to today. */
+.night {
+  animation: micrographic-night var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.03 - 1));
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-today calc(var(--cycle) / 2) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-night {
+  0%,
+  36%,
+  100% {
+    transform: scale(1);
+  }
+
+  18% {
+    transform: scale(0.35);
+  }
+}
+
+@keyframes micrographic-today {
+  0% {
+    opacity: var(--opacity-full);
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(1.7);
+  }
+}

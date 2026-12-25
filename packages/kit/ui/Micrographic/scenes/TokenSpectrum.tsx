@@ -76,7 +76,7 @@ function Drawing() {
 
 export const tokenSpectrum: SceneDefinition = {
   code: "30.SPC",
-  title: "Token spectrum",
+  title: "Spectrum",
   metaStart: "Chart 1–6 + brand",
   metaEnd: `${SWATCHES.length} tokens`,
   Drawing,

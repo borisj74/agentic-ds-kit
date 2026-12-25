@@ -27,7 +27,16 @@ export type MicrographicScene =
   | "runs-and-cost"
   | "daily-usage"
   | "step-chain"
-  | "index-rings";
+  | "index-rings"
+  | "runs-this-month"
+  | "invoice-sync"
+  | "nightly-backup"
+  | "support-queue"
+  | "decision-tree"
+  | "cited-answer"
+  | "agent-fleet"
+  | "verify-otp"
+  | "risk-meter";
 
 export type MicrographicTone = "auto" | "dark";
 

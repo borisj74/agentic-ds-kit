@@ -1,0 +1,116 @@
+.scene {
+  --micrographic-accent: var(--chart-1);
+  --cycle: calc(var(--motion-duration-600) * 9);
+  /* Loops start in the part of the cycle where everything is drawn. */
+  --head-start: calc(var(--cycle) * -0.72);
+}
+
+.scene .last {
+  fill: var(--micrographic-accent);
+}
+
+/* The numbers above and below the count show through faintly. */
+.veil {
+  opacity: var(--opacity-600);
+}
+
+/* The last digit rolls up three counts and lands on the total. */
+.wheel {
+  animation: micrographic-roll var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.trend {
+  stroke-dasharray: 1;
+  animation: micrographic-trend var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.end {
+  animation: micrographic-trend-end var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-trend-pulse var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+@keyframes micrographic-roll {
+  0%,
+  6% {
+    transform: translateY(var(--roll));
+  }
+
+  20%,
+  26% {
+    transform: translateY(calc(var(--roll) * 2 / 3));
+  }
+
+  40%,
+  46% {
+    transform: translateY(calc(var(--roll) / 3));
+  }
+
+  60%,
+  90% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(var(--roll));
+  }
+}
+
+@keyframes micrographic-trend {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  90% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-trend-end {
+  0%,
+  56% {
+    opacity: var(--opacity-0);
+    transform: scale(0);
+  }
+
+  64%,
+  90% {
+    opacity: var(--opacity-full);
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(1);
+  }
+}
+
+@keyframes micrographic-trend-pulse {
+  0%,
+  60% {
+    opacity: var(--opacity-0);
+    transform: scale(1);
+  }
+
+  62% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(4);
+  }
+}

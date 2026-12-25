@@ -1,0 +1,101 @@
+.scene {
+  --micrographic-accent: var(--text-brand);
+  --cycle: calc(var(--motion-duration-600) * 8);
+  /* Loops start in the part of the cycle where everything is drawn. */
+  --head-start: calc(var(--cycle) * -0.75);
+}
+
+.scene .onFill {
+  fill: var(--micrographic-ground);
+}
+
+/* The choice runs to an option, then to its outcome, which lights up. */
+.first,
+.second {
+  stroke-dasharray: 1;
+  animation: micrographic-choice var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.second {
+  animation-name: micrographic-choice-end;
+}
+
+.option {
+  animation: micrographic-option var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+.outcome {
+  animation: micrographic-outcome var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+@keyframes micrographic-choice {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  30%,
+  88% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-choice-end {
+  0%,
+  34% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  58%,
+  88% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-option {
+  0%,
+  28% {
+    opacity: var(--opacity-0);
+  }
+
+  36%,
+  88% {
+    opacity: var(--opacity-full);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+  }
+}
+
+@keyframes micrographic-outcome {
+  0%,
+  56% {
+    opacity: var(--opacity-0);
+    transform: translateX(calc(var(--space-3) * -1));
+  }
+
+  68%,
+  88% {
+    opacity: var(--opacity-full);
+    transform: translateX(0);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: translateX(0);
+  }
+}

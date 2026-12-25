@@ -1,0 +1,41 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+  --cycle: calc(var(--motion-duration-600) * 7);
+}
+
+/* One card lifts out of review, crosses, and settles in done. Rests halfway. */
+.card {
+  transform: translate(calc(var(--across) / 2), calc(var(--down) / 2));
+  animation: micrographic-card var(--cycle) var(--motion-ease-in-out) infinite;
+}
+
+@keyframes micrographic-card {
+  0% {
+    opacity: var(--opacity-0);
+    transform: translate(0, 0);
+  }
+
+  10% {
+    opacity: var(--opacity-full);
+    transform: translate(0, 0);
+  }
+
+  22% {
+    transform: translate(0, calc(var(--space-2) * -1));
+  }
+
+  65% {
+    transform: translate(var(--across), calc(var(--down) - var(--space-2)));
+  }
+
+  75%,
+  88% {
+    opacity: var(--opacity-full);
+    transform: translate(var(--across), var(--down));
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: translate(var(--across), var(--down));
+  }
+}
