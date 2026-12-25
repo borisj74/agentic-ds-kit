@@ -63,7 +63,7 @@ function Drawing() {
 export const branchMerge: SceneDefinition = {
   code: "35.MRG",
   title: "Refund fix",
-  metaStart: `PR ${PULL_REQUEST} // Merged`,
+  metaStart: `PR ${PULL_REQUEST} merged`,
   metaEnd: `Build ${Math.round(BUILD * 100)}%`,
   Drawing,
 };
