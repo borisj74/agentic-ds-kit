@@ -4,6 +4,7 @@
  * stubbed so the block renders on the server with react-dom/server.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import { before, describe, test } from "node:test";
 
@@ -316,6 +317,36 @@ describe("ActivityFeed history order and numbered", () => {
   test("order and numbered do nothing outside history", () => {
     const html = render({ order: "oldest", numbered: true });
     assert.ok(!html.includes("Step 1.") && before(html, "Pricing page copy", "invoice INV-1042"));
+  });
+});
+
+describe("ActivityFeed focus ring", () => {
+  const css = readFileSync(new URL("../ui/ActivityFeed/ActivityFeed.module.css", import.meta.url), "utf8");
+  const rule = (selector) => {
+    const at = css.indexOf(`\n${selector} {`);
+    assert.ok(at >= 0, `missing ${selector}`);
+    return css.slice(at, css.indexOf("}", at));
+  };
+
+  test("history: rounded, outside the row, and only on :focus-visible", () => {
+    assert.match(rule(".historyEvent:focus-visible"), /outline: none/);
+    const ring = rule(".historyEvent:focus-visible::after");
+    assert.match(ring, /outline: var\(--border-focus-width\) solid var\(--focus-ring\)/);
+    assert.match(ring, /outline-offset: var\(--space-1\)/);
+    assert.match(ring, /border-radius: var\(--radius-control-md\)/);
+    assert.ok(!/\.historyEvent:focus(?!-visible)/.test(css));
+  });
+
+  test("history: the ring stops above the gap to the next row, which the last row does not have", () => {
+    assert.match(rule(".historyEvent:focus-visible::after"), /inset: 0 0 var\(--space-4\)/);
+    assert.match(rule(".historyBody"), /padding-block-end: var\(--space-4\)/);
+    assert.match(rule(".historyEvent:last-child:focus-visible::after"), /inset-block-end: 0/);
+  });
+
+  test("default: inset on :focus, so the clipped list never cuts it, and never on history rows", () => {
+    const ring = rule(".event:not(.historyEvent):focus");
+    assert.match(ring, /outline-offset: calc\(-1 \* var\(--border-focus-width\)\)/);
+    assert.ok(!/\.event:focus/.test(css));
   });
 });
 
