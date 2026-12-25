@@ -31,12 +31,24 @@
   stroke: var(--border-strong);
 }
 
+.faint {
+  opacity: var(--opacity-100);
+}
+
 .soft {
   opacity: var(--opacity-200);
 }
 
+.light {
+  opacity: var(--opacity-300);
+}
+
 .medium {
   opacity: var(--opacity-400);
+}
+
+.deep {
+  opacity: var(--opacity-500);
 }
 
 .label,
@@ -52,4 +64,18 @@
 
 .note {
   fill: var(--text-secondary);
+}
+
+/* Labels that stay readable when the tile is small. */
+.large {
+  font-size: var(--type-size-body-lg);
+}
+
+/* The one large number in the middle of a drawing. */
+.figure {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--type-size-heading-4);
+  font-weight: var(--type-weight-heading);
+  letter-spacing: var(--type-tracking-heading-4);
 }

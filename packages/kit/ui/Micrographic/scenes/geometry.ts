@@ -40,3 +40,13 @@ export const arc = (r: number, from: number, to: number): string => {
   const [x1, y1] = polar(r, to);
   return `M${fix(x0)} ${fix(y0)}A${r} ${r} 0 0 1 ${fix(x1)} ${fix(y1)}`;
 };
+
+/** Path data for a tick pointing away from 0,0. */
+export const ray = (from: number, to: number, angle: number): string => polyline([polar(from, angle), polar(to, angle)]);
+
+/** Uneven parts of a whole, adding up to 1. The last part is a little over half size. */
+export function shares(count: number, random: (index: number) => number): number[] {
+  const parts = times(count, (i) => (0.35 + random(i + 1)) * (i === count - 1 ? 0.57 : 1));
+  const sum = parts.reduce((total, part) => total + part, 0);
+  return parts.map((part) => part / sum);
+}

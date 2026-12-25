@@ -8,7 +8,16 @@ export type MicrographicScene =
   | "tool-latency"
   | "reply-stream"
   | "branch-merge"
-  | "release-stamp";
+  | "release-stamp"
+  | "context-ring"
+  | "token-heatmap"
+  | "run-scope"
+  | "agent-tree"
+  | "cost-gauge"
+  | "bar-rank"
+  | "scatter-field"
+  | "donut-split"
+  | "run-lanes";
 
 export type MicrographicTone = "auto" | "dark";
 
