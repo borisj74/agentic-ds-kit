@@ -44,6 +44,16 @@ const CODES = {
   "scatter-field": "08.SCT",
   "donut-split": "09.SPL",
   "run-lanes": "10.LNS",
+  "tool-trace": "11.TRC",
+  "run-log": "12.LOG",
+  "eval-grid": "13.EVL",
+  "diff-strip": "14.DIF",
+  "checkpoints": "15.CKP",
+  "variant-race": "16.RCE",
+  "runs-and-cost": "17.CMB",
+  "daily-usage": "18.USG",
+  "step-chain": "19.STP",
+  "index-rings": "20.IDX",
 };
 
 let render;
@@ -93,6 +103,32 @@ describe("Micrographic scenes", () => {
 
     const tree = render({ scene: "agent-tree" });
     assert.equal((tree.match(/>running</g) ?? []).length, Number(tree.match(/(\d+) running/)[1]));
+  });
+
+  test("footer counts match what is drawn, scenes 11 to 20", () => {
+    const count = (scene, unit) => Number(render({ scene }).match(new RegExp(`>(\\d+) ${unit}<`))[1]);
+    const found = (scene, pattern) => (render({ scene }).match(pattern) ?? []).length;
+    assert.equal(count("tool-trace", "spans"), found("tool-trace", />\d\.\d\ds</g));
+    assert.equal(count("run-log", "running"), found("run-log", />running</g));
+    assert.equal(count("checkpoints", "checkpoints"), found("checkpoints", />c\d</g));
+    assert.equal(count("runs-and-cost", "weeks"), found("runs-and-cost", />\d+<\/text>/g));
+    assert.equal(count("daily-usage", "days"), found("daily-usage", /_day_/g));
+    assert.ok(render({ scene: "daily-usage" }).includes(`>day ${count("daily-usage", "days")}<`));
+    assert.equal(count("step-chain", "steps"), found("step-chain", />\d<\/text>/g));
+    assert.equal(count("index-rings", "sources"), found("index-rings", />\d+%</g));
+  });
+
+  test("the eval percentages match the cells drawn for each version", () => {
+    const html = render({ scene: "eval-grid" });
+    const cases = Number(html.match(/>(\d+) cases</)[1]);
+    const drawn = (part) => [...part.matchAll(/<path d="([^"]*)"([^>]*)/g)];
+    const cells = (paths) => paths.reduce((sum, [, d]) => sum + (d.match(/z/g) ?? []).length, 0);
+    for (const part of html.split(">candidate<")) {
+      const paths = drawn(part);
+      assert.equal(cells(paths), cases, "every case is drawn once");
+      const passed = cells(paths.filter(([, , rest]) => rest.includes("_inkFill_")));
+      assert.equal(Number(part.match(/>(\d+)% pass</)[1]), Math.round((passed / cases) * 100));
+    }
   });
 
   test("the large numbers agree with the footers", () => {
@@ -149,6 +185,11 @@ describe("Micrographic source", () => {
     }
   });
 
+  test("the contract names the large label size the scenes use", () => {
+    assert.ok(css.some(({ text }) => text.includes("var(--type-size-body-lg)")));
+    assert.ok(contract.tokens.includes("type.size.bodyLg"));
+  });
+
   test("every loop is timed by the motion tokens", () => {
     const text = css.map((entry) => entry.text).join("\n");
     assert.doesNotMatch(text, /\b\d*\.?\d+m?s\b/, "no raw durations");
@@ -157,8 +198,8 @@ describe("Micrographic source", () => {
     }
   });
 
-  test("the scenes numbered 01 to 10 loop in 2 to 6s", () => {
-    const names = ["ContextRing", "TokenHeatmap", "RunScope", "AgentTree", "DotMatrix", "CostGauge", "BarRank", "ScatterField", "DonutSplit", "RunLanes"];
+  test("the scenes numbered 01 to 20 loop in 2 to 6s", () => {
+    const names = ["ContextRing", "TokenHeatmap", "RunScope", "AgentTree", "DotMatrix", "CostGauge", "BarRank", "ScatterField", "DonutSplit", "RunLanes", "ToolTrace", "RunLog", "EvalGrid", "DiffStrip", "Checkpoints", "VariantRace", "RunsAndCost", "DailyUsage", "StepChain", "IndexRings"];
     for (const name of names) {
       const { text } = css.find(({ file }) => file.endsWith(`${name}.module.css`));
       const loops = [...text.matchAll(/var\(--motion-duration-600\) \* (\d+)/g)].map((match) => Number(match[1]));

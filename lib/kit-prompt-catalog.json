@@ -15239,10 +15239,20 @@
             "bar-rank",
             "scatter-field",
             "donut-split",
-            "run-lanes"
+            "run-lanes",
+            "tool-trace",
+            "run-log",
+            "eval-grid",
+            "diff-strip",
+            "checkpoints",
+            "variant-race",
+            "runs-and-cost",
+            "daily-usage",
+            "step-chain",
+            "index-rings"
           ],
           "required": true,
-          "note": "Picks the drawing, the header code (05.DOT, 30.SPC, 31.FLO, 32.ORB, 33.TOP, 34.WAV, 35.MRG, 40.STM, 01.CTX, 02.HTM, 03.RUN, 04.TRE, 06.CST, 07.RNK, 08.SCT, 09.SPL, 10.LNS) and the default title and footer text."
+          "note": "Picks the drawing, the header code (05.DOT, 30.SPC, 31.FLO, 32.ORB, 33.TOP, 34.WAV, 35.MRG, 40.STM, 01.CTX, 02.HTM, 03.RUN, 04.TRE, 06.CST, 07.RNK, 08.SCT, 09.SPL, 10.LNS, 11.TRC, 12.LOG, 13.EVL, 14.DIF, 15.CKP, 16.RCE, 17.CMB, 18.USG, 19.STP, 20.IDX) and the default title and footer text."
         },
         "tone": {
           "type": "enum",

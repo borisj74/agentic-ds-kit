@@ -1,0 +1,44 @@
+.scene {
+  --micrographic-accent: var(--text-brand);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* The ring still being indexed fills from the top, twice as often as the others dim. */
+.indexing {
+  animation: micrographic-indexing calc(var(--cycle) / 2) var(--motion-ease-in-out) infinite;
+}
+
+.indexed {
+  animation: micrographic-indexed var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.1 - 1));
+}
+
+@keyframes micrographic-indexing {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: var(--level);
+  }
+
+  70%,
+  85% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-indexed {
+  0%,
+  40%,
+  100% {
+    opacity: var(--opacity-full);
+  }
+
+  20% {
+    opacity: var(--opacity-300);
+  }
+}

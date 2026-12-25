@@ -17,7 +17,17 @@ export type MicrographicScene =
   | "bar-rank"
   | "scatter-field"
   | "donut-split"
-  | "run-lanes";
+  | "run-lanes"
+  | "tool-trace"
+  | "run-log"
+  | "eval-grid"
+  | "diff-strip"
+  | "checkpoints"
+  | "variant-race"
+  | "runs-and-cost"
+  | "daily-usage"
+  | "step-chain"
+  | "index-rings";
 
 export type MicrographicTone = "auto" | "dark";
 

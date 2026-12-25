@@ -1,0 +1,68 @@
+.scene {
+  --micrographic-accent: var(--text-brand);
+  --cycle: calc(var(--motion-duration-600) * 6);
+}
+
+.onDone {
+  fill: var(--micrographic-ground);
+}
+
+/* The finished steps swell in turn, then the current one pulses and its link fills. */
+.done {
+  animation: micrographic-done var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.12 - 1));
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-current calc(var(--cycle) / 2) var(--motion-ease-out) infinite;
+}
+
+.link {
+  stroke-dasharray: 1 1;
+  animation: micrographic-link var(--cycle) var(--motion-ease-in-out) infinite;
+}
+
+@keyframes micrographic-done {
+  0%,
+  36%,
+  100% {
+    transform: scale(1);
+  }
+
+  18% {
+    transform: scale(0.7);
+  }
+}
+
+@keyframes micrographic-current {
+  0% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(1.8);
+  }
+}
+
+@keyframes micrographic-link {
+  0%,
+  30% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  75%,
+  88% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
