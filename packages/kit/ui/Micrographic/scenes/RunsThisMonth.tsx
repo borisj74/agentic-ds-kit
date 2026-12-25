@@ -64,7 +64,7 @@ function Drawing() {
 
 export const runsThisMonth: SceneDefinition = {
   code: "21.MET",
-  title: "Runs this month",
+  title: "Monthly runs",
   metaStart: "All agents",
   metaEnd: "Goal 8,000",
   Drawing,
