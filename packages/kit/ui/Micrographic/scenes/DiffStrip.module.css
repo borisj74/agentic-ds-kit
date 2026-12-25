@@ -1,0 +1,64 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* Added lines are written in from the left, top to bottom, on a band that fades in with them. */
+.added,
+.band,
+.removed {
+  animation: micrographic-added var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.06 - 1));
+}
+
+.band {
+  opacity: var(--opacity-100);
+  animation-name: micrographic-band;
+}
+
+.removed {
+  opacity: var(--opacity-500);
+  animation-name: micrographic-removed;
+}
+
+@keyframes micrographic-added {
+  0% {
+    transform: scaleX(0);
+  }
+
+  30%,
+  85% {
+    transform: scaleX(1);
+  }
+
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes micrographic-band {
+  0% {
+    opacity: var(--opacity-0);
+  }
+
+  20%,
+  85% {
+    opacity: var(--opacity-100);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+  }
+}
+
+@keyframes micrographic-removed {
+  0%,
+  100% {
+    opacity: var(--opacity-full);
+  }
+
+  30%,
+  85% {
+    opacity: var(--opacity-300);
+  }
+}

@@ -1,0 +1,35 @@
+.scene {
+  --micrographic-accent: var(--chart-3);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* Days rise from the axis in turn, first to last. */
+.day {
+  animation: micrographic-day var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.015 - 1));
+}
+
+.over {
+  animation: micrographic-over calc(var(--cycle) / 8) var(--motion-ease-in-out) infinite alternate;
+}
+
+@keyframes micrographic-day {
+  0% {
+    transform: scaleY(0.08);
+  }
+
+  30%,
+  75% {
+    transform: scaleY(1);
+  }
+
+  100% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes micrographic-over {
+  to {
+    opacity: var(--opacity-500);
+  }
+}

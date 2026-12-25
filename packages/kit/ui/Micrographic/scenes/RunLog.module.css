@@ -1,0 +1,56 @@
+.scene {
+  --micrographic-accent: var(--chart-1);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* A cover in the ground colour slides off the command, with the cursor on its left edge.
+   Rests with the whole command showing. */
+.typing {
+  transform: translateX(var(--typed));
+  animation: micrographic-typing var(--cycle) var(--motion-ease-linear) infinite;
+}
+
+.cursor {
+  animation: micrographic-cursor calc(var(--cycle) / 4) var(--motion-ease-linear) infinite;
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-running calc(var(--cycle) / 2) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-typing {
+  0% {
+    transform: translateX(0);
+  }
+
+  60%,
+  100% {
+    transform: translateX(var(--typed));
+  }
+}
+
+@keyframes micrographic-cursor {
+  0%,
+  60% {
+    opacity: var(--opacity-full);
+  }
+
+  61%,
+  100% {
+    opacity: var(--opacity-0);
+  }
+}
+
+@keyframes micrographic-running {
+  0% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  80%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(3);
+  }
+}

@@ -1,0 +1,69 @@
+.scene {
+  --micrographic-accent: var(--chart-4);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* A wave runs through the bars from left to right. */
+.bar {
+  animation: micrographic-runs calc(var(--cycle) / 2) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.04 - 1));
+}
+
+/* The cost line draws over its own faint trace, and the last dot answers. */
+.line {
+  stroke-dasharray: 1 1;
+  animation: micrographic-cost var(--cycle) var(--motion-ease-in-out) infinite;
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-latest var(--cycle) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-runs {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes micrographic-cost {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  85% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-latest {
+  0%,
+  50% {
+    opacity: var(--opacity-0);
+    transform: scale(1);
+  }
+
+  52% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  85%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(3);
+  }
+}
