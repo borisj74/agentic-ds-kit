@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-25
+
+### Added
+
+- **A short contract index for agents.** `agentic-ds-kit/contracts/index.compact.json` has one line per live piece (id, level, kind, path and purpose), about 42 KB instead of 112 KB, so an agent can read it in one go. `AGENTS.md` and the `prototype-from-kit` skill now start there. `contracts/index.json` keeps its shape.
+- **`init` writes `.cursor/rules/kit.mdc`.** New apps get a short always-on Cursor rule that points to the contracts and `AGENTS.md`.
+- **Micrographic, a square animated tile for landing and docs pages.** Pick one of eight scenes (`dot-matrix`, `token-spectrum`, `request-flow`, `agent-orbits`, `tool-latency`, `reply-stream`, `branch-merge`, `release-stamp`); each brings its own line drawing, header code and sample copy. `tone="dark"` keeps a tile dark on a light page, `live` adds a badge, `title`, `metaStart` and `metaEnd` replace the copy, and `paused` holds the motion. The motion is CSS only and off under reduced motion.
+- **Nine more Micrographic scenes.** `context-ring`, `token-heatmap`, `run-scope`, `agent-tree`, `cost-gauge`, `bar-rank`, `scatter-field`, `donut-split` and `run-lanes` join the first eight, each with its own drawing, header code and sample copy. They follow the same `tone`, `paused` and reduced motion rules.
+- **Ten more Micrographic scenes.** `tool-trace`, `run-log`, `eval-grid`, `diff-strip`, `checkpoints`, `variant-race`, `runs-and-cost`, `daily-usage`, `step-chain` and `index-rings` join the first seventeen, each with its own drawing, header code and sample copy. They follow the same `tone`, `paused` and reduced motion rules.
+- **Nine more Micrographic scenes.** `runs-this-month`, `invoice-sync`, `nightly-backup`, `support-queue`, `decision-tree`, `cited-answer`, `agent-fleet`, `verify-otp` and `risk-meter` bring the set to 36, each with its own drawing, header code and sample copy. They follow the same `tone`, `paused` and reduced motion rules.
+
+### Changed
+
+- **MCP setup snippets run the kit installed in your app.** The READMEs, getting-started guide and site now start the server with `node` from the app's `node_modules`, the same as `npx agentic-ds-kit init`, so agents never read a different version. If you set it up with `npx -y agentic-ds-kit mcp`, swap in the new snippet. Monorepos that hoist the kit have their own path.
+- **`init` apps run MCP from the installed kit.** `.mcp.json` and `.cursor/mcp.json` start the server from the app's `node_modules` instead of `npx`, so it always matches the app's kit version. Run `npm install` before starting MCP.
+- **Clearer choice between AgentOverview and ReviewQueueScreen.** Their contracts now say that a daily page of runs, failures and approvals is AgentOverview, and that ReviewQueueScreen is for checking fields read from a document.
+
+### Fixed
+
+- **ActivityFeed history rows have a clear focus ring.** The ring is rounded and sits outside the row instead of hugging its text, and clicking a row no longer shows it. This also fixes the Since rail in AgentOverview and the evidence rows in AnomalyDetail.
+- **A failed agent no longer reads Idle in the AgentOverview Timeline.** Its lane shows a Failed badge when its latest task failed, even after the failure leaves the time window. The deprecated AgentLanes shows the same badge.
+- **Paths in the `AGENTS.md` that `init` writes.** They now point to `node_modules/agentic-ds-kit/contracts/`.
+- **Out-of-date summaries in `contracts/index.json`.** They are now copied from each contract, like the intent and level.
+
 ## [0.35.0] - 2026-12-23
 
 ### Added
