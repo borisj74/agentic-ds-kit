@@ -125,8 +125,9 @@
   border-block-start: 0;
 }
 
-/* Focus lands on an event only from code (after Load more), so show it on :focus. */
-.event:focus {
+/* Focus moves to an event from code (after Load more), so show it on :focus. The ring sits inside the
+   row because .list clips; history rows draw their own ring below. */
+.event:not(.historyEvent):focus {
   outline: var(--border-focus-width) solid var(--focus-ring);
   outline-offset: calc(-1 * var(--border-focus-width));
 }
@@ -474,6 +475,29 @@
   display: block;
   padding: 0;
   border-block-start: 0;
+}
+
+/* The ring goes round the row's content, in the card's padding and the gap between rows. The row's own
+   box also holds the gap below (historyBody's padding), so a ring on it would cross the next row's
+   text. A pointer click shows no ring. */
+.historyEvent:focus-visible {
+  position: relative;
+  outline: none;
+}
+
+.historyEvent:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--space-4);
+  outline: var(--border-focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-control-md);
+  pointer-events: none;
+}
+
+/* The last row of a day has no gap below. */
+.historyEvent:last-child:focus-visible::after {
+  inset-block-end: 0;
 }
 
 .historyRow {
