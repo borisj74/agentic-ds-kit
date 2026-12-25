@@ -13,10 +13,10 @@
 - Use our own wording and design. Don't copy Affect UI, onsystem or @shadcn/lint.
 - In the PR, list what you skipped or are unsure about, then stop and report the link.
 
-Before writing UI, read `packages/kit/contracts/index.json`, then only the matching contract file(s).
+Before writing UI, read `packages/kit/contracts/index.compact.json` (one short line per piece), then only the matching contract file(s). `packages/kit/contracts/index.json` is the full index; it is too long to read in one go.
 If a contract exists, import it from `agentic-ds-kit`. Never invent a local cousin.
 Compose components freely; layout (top bar, side nav, both, neither) is the user's choice. Patterns in `packages/kit/contracts/patterns/` are examples to start from or ignore: `npx agentic-ds-kit add <id>` copies one into the app. In a pattern contract, follow `must` and treat `defaults` as suggestions; ask before breaking a `must`.
-Blocks (`"kind": "block"` in `packages/kit/contracts/index.json` and the contract, e.g. AgentOverview) are larger compositions of kit components for a whole area of a screen. Import them from `agentic-ds-kit` like any component; they are not copied in. Put a block inside the page's `<main>`; it brings no app chrome.
+Blocks (`"kind": "block"` in `packages/kit/contracts/index.compact.json` and the contract, e.g. AgentOverview) are larger compositions of kit components for a whole area of a screen. Import them from `agentic-ds-kit` like any component; they are not copied in. Put a block inside the page's `<main>`; it brings no app chrome.
 Layout accessibility: page content in `<main>`, chrome in `header` / `nav` landmarks (AppHeader, SideNav), and navigation reachable on small screens (e.g. kit Drawer).
 If a component is missing from the index, stop and ask — do not add a one-off.
 Never put hex in components; use semantic tokens from `agentic-ds-kit/tokens.css` (not primitive `--color-*` ramps).
@@ -30,7 +30,7 @@ To let a model pick which kit view to render, generate the option list with `npx
 
 Start from the biggest piece that fits, and only go smaller when nothing bigger fits: screen (`"kind": "screen"`, a whole page you import), then pattern (`template`, copied in), `block`, `organism`, `molecule`, `atom`.
 A screen renders its own nav and `<main>`: don't wrap it in another `<main>`. Its contract is in `packages/kit/contracts/screens/`; pass data and callbacks through its props, and if it doesn't fit, start from a pattern instead of copying its parts.
-Check `level` in `packages/kit/contracts/index.json` to see where a piece sits.
+Check `level` in `packages/kit/contracts/index.compact.json` to see where a piece sits.
 Never rebuild a block or organism by hand from atoms when the kit has it. If nothing fits, stop and ask.
 
 ## Page layout

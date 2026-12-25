@@ -200,6 +200,20 @@ describe("AgentOverview rendered", () => {
     assert.match(html, /aria-label="View"/);
   });
 
+  test("Timeline lanes: an agent whose latest task failed reads Failed, inside or outside the window", () => {
+    // The badge sits right after the agent's name in its lane.
+    const badge = (tasks) => {
+      const html = render({ agents: [{ id: "a", name: "Solo" }], events: tasks, defaultView: "timeline" });
+      return html.slice(html.indexOf("lucide-chart-gantt")).match(/>Solo(?:<span[^>]*>)+(Failed|Idle)</)?.[1] ?? null;
+    };
+    const task = (id, status, from, to) => ({ id, agentId: "a", title: id, status, start: NOW - from * MINUTE, end: to === undefined ? undefined : NOW - to * MINUTE });
+    assert.equal(badge([task("in", "failed", 20, 15)]), "Failed", "inside the window");
+    assert.equal(badge([task("out", "failed", 300, 290)]), "Failed", "hours ago");
+    assert.equal(badge([task("later", "done", 200, 190), task("out", "failed", 300, 290)]), "Idle", "a later success, in any order");
+    assert.equal(badge([task("out", "failed", 300, 290), task("again", "running", 5)]), null, "running again");
+    assert.equal(badge([]), "Idle", "no tasks");
+  });
+
   test("the filter narrows the list", () => {
     const failed = render({ filter: "failed", defaultView: "timeline" });
     assert.ok(failed.includes('aria-label="Tester, Failed'));

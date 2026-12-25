@@ -15354,10 +15354,12 @@
       "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard with a caution edge and the Needs you mark inside, the rest counted), a Triage card (failed agents first, each with its reason, Review and an optional labelled Retry, then one quiet line for the rest and every agent one click away under one filter) and a Since rail of the latest events after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
       "useWhen": [
         "the first screen of an agent workspace",
+        "a daily page of agent runs, failures and pending approvals",
         "come back after a while and see what changed and what needs you",
         "approve the open request, review or retry a failed agent or ask a running one from one place"
       ],
       "doNotUseWhen": [
+        "checking fields read from a document before posting — ReviewQueueScreen",
         "one run in detail — RunDetail",
         "people's tasks — WorkBoard",
         "starting a run — TaskBrief"
@@ -19366,13 +19368,14 @@
     {
       "id": "review-queue",
       "group": "screen",
-      "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+      "intent": "Screen: a full document review page (Review queue) you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
       "useWhen": [
         "a person reviews what an agent extracted from invoices, receipts or forms before it is posted",
         "a queue with deadlines, where some items need a fix before they can go",
         "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
       ],
       "doNotUseWhen": [
+        "a daily page of agent runs, failures and approvals — AgentOverview",
         "one agent's plan before it runs — PlanReview",
         "file-by-file code changes — ChangeReview",
         "one approval inside another page — ApprovalCard",

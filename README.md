@@ -24,7 +24,7 @@ Open `my-app` in Claude Code or Cursor and ask for a screen, for example:
 
 ### How agents use the kit
 
-The agent starts at `contracts/index.json`, the list of every kit piece with its level (pattern, block, organism, molecule, atom) and a one-line purpose. It picks the biggest piece that fits, opens only that piece's contract, and imports it from `agentic-ds-kit` with the props, tokens and rules the contract gives. If nothing fits, it stops and asks instead of building its own version. `AGENTS.md` in the app root holds these rules, and `npx agentic-ds-kit review` checks the result.
+The agent starts at `contracts/index.compact.json`, the list of every kit piece with its level (pattern, block, organism, molecule, atom) and a one-line purpose. It picks the biggest piece that fits, opens only that piece's contract, and imports it from `agentic-ds-kit` with the props, tokens and rules the contract gives. If nothing fits, it stops and asks instead of building its own version. `AGENTS.md` in the app root holds these rules, and `npx agentic-ds-kit review` checks the result.
 
 ## Install in an app
 
@@ -207,7 +207,7 @@ npm run build
 
 > Add another metric row to the dashboard.
 
-Expected: agent reads `packages/kit/contracts/index.json`, opens `scoreboard.json`, and composes with `<Scoreboard items={[...]} />` from `agentic-ds-kit`.
+Expected: agent reads `packages/kit/contracts/index.compact.json`, opens `scoreboard.json`, and composes with `<Scoreboard items={[...]} />` from `agentic-ds-kit`.
 
 **B — Should refuse shortcuts**
 

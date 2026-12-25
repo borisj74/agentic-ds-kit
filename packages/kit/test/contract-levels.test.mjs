@@ -20,7 +20,7 @@ function readJson(path) {
 }
 
 const components = readdirSync(contractsDir)
-  .filter((file) => file.endsWith(".json") && file !== "index.json")
+  .filter((file) => file.endsWith(".json") && file !== "index.json" && file !== "index.compact.json")
   .map((file) => ({ file, contract: readJson(join(contractsDir, file)) }));
 
 const patterns = readdirSync(patternsDir)

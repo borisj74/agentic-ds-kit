@@ -2,16 +2,18 @@
   "id": "agentoverview",
   "kind": "block",
   "category": "Agents",
-  "summary": "The agent home: what needs you, what failed and its next step, and what happened since you last looked.",
+  "summary": "The agent home and daily runs page: approvals waiting on you, failed runs and their next step, and what happened since you last looked.",
   "status": "stable",
   "level": "block",
   "intent": "Block: the home for a group of agents. Needs you (the oldest open request as one ApprovalCard with a caution edge and the Needs you mark inside, the rest counted), a Triage card (failed agents first, each with its reason, Review and an optional labelled Retry, then one quiet line for the rest and every agent one click away under one filter) and a Since rail of the latest events after the last visit. A Timeline view shows the same agents on one time axis on wide screens. Replaces AgentFleet, AgentLanes and the AgentInbox list.",
   "useWhen": [
     "the first screen of an agent workspace",
+    "a daily page of agent runs, failures and pending approvals",
     "come back after a while and see what changed and what needs you",
     "approve the open request, review or retry a failed agent or ask a running one from one place"
   ],
   "doNotUseWhen": [
+    "checking fields read from a document before posting — ReviewQueueScreen",
     "one run in detail — RunDetail",
     "people's tasks — WorkBoard",
     "starting a run — TaskBrief"
