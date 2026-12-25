@@ -258,7 +258,7 @@ There is no auto-update. Dependabot or Renovate can open a PR when a new version
 - [ ] Optional: load Geist and Geist Mono (`next/font`, variables `--font-geist-sans` / `--font-geist-mono`) or override `--font-sans`; the kit ships no font files
 - [ ] Optional: copy `AGENTS.md`, `CLAUDE.md`, and the prototype skill for agents
 - [ ] Optional: `npx agentic-ds-kit add <pattern>` for each pattern you want to start from (patterns are not package imports)
-- [ ] Optional: register `npx -y agentic-ds-kit mcp` so agents can query this install ([MCP](#mcp))
+- [ ] Optional: register the kit's MCP server so agents can query this install ([MCP](#mcp))
 
 ### If something looks wrong
 
@@ -535,13 +535,9 @@ Agents can run the same check through the MCP tool `inspect_ui`.
 
 The package includes a local MCP server so an agent can query the kit that is installed, instead of guessing from an older copy of the contracts. It is read-only and speaks stdio. Every answer is read from that install's `contracts/`, `tokens/tokens.json`, `tokens/usage.json`, pattern contracts, and `AGENTS.md`. The one tool that reads anything else is `inspect_ui`, which fetches the page URL you give it.
 
-Run it from the app root so `npx` uses the local install:
+Cursor and Claude Code start the kit installed in your app with `node`, because `npx` can fetch a different version when it finds no local install. Run `npm install` before you start the server.
 
-```bash
-npx agentic-ds-kit mcp
-```
-
-Cursor and Claude Code both start it with `npx -y agentic-ds-kit mcp`.
+Apps made with `npx agentic-ds-kit init` already have both files below.
 
 ### Cursor
 
@@ -551,8 +547,8 @@ Create `.cursor/mcp.json` in the app:
 {
   "mcpServers": {
     "agentic-ds-kit": {
-      "command": "npx",
-      "args": ["-y", "agentic-ds-kit", "mcp"]
+      "command": "node",
+      "args": ["${workspaceFolder}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs", "mcp"]
     }
   }
 }
@@ -563,10 +559,16 @@ Create `.cursor/mcp.json` in the app:
 From the app root:
 
 ```bash
-claude mcp add agentic-ds-kit -- npx -y agentic-ds-kit mcp
+claude mcp add --scope project agentic-ds-kit -- node '${CLAUDE_PROJECT_DIR:-.}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs' mcp
 ```
 
+This writes the same server to `.mcp.json` as `npx agentic-ds-kit init`. Keep the single quotes, so your shell leaves the variable for Claude Code to fill in. Start `claude` from the app root and approve the server when it asks.
+
 Clients with Skills over MCP (MCP 2026-07-28, such as Claude Code) also get the `prototype-from-kit` skill from the server, read from the installed `skills/prototype-from-kit/SKILL.md`. Other clients see the same tools as before.
+
+### Monorepos
+
+If your package manager hoists the kit to the repo root, the app has no `node_modules/agentic-ds-kit` of its own. Point the path at the root copy: for an app in `apps/web`, use `${workspaceFolder}/../../node_modules/…` in Cursor and `${CLAUDE_PROJECT_DIR:-.}/../../node_modules/…` in Claude Code. If you open the repo root instead, put the config there and keep the path as shown.
 
 ### Tools
 

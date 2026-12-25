@@ -12,13 +12,16 @@ const VERSION = kitPackage.version;
 const CURSOR = `{
   "mcpServers": {
     "agentic-ds-kit": {
-      "command": "npx",
-      "args": ["-y", "agentic-ds-kit", "mcp"]
+      "command": "node",
+      "args": ["\${workspaceFolder}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs", "mcp"]
     }
   }
 }`;
 
-const CLAUDE = `claude mcp add agentic-ds-kit -- npx -y agentic-ds-kit mcp`;
+const CLAUDE = `claude mcp add --scope project agentic-ds-kit -- node '\${CLAUDE_PROJECT_DIR:-.}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs' mcp`;
+
+const HOISTED = `\${workspaceFolder}/../../node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs
+\${CLAUDE_PROJECT_DIR:-.}/../../node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs`;
 
 const TOOL_COLUMNS = [
   { key: "tool", header: "Tool", emphasis: true },
@@ -99,23 +102,40 @@ export default function McpPage() {
 
       <Section
         title="Cursor"
-        description="Save this as .cursor/mcp.json in the app. Run it from the app root so npx uses the installed copy."
+        description="Run npm install first, then save this as .cursor/mcp.json in the app root."
       >
         <div className={playground.stack}>
           <CodeBlock code={CURSOR} />
           <p className={playground.body}>
-            The command is npx -y agentic-ds-kit mcp. The server is read-only. It does not edit
-            files, and only inspect_ui calls the network, to fetch the page URL you give it.
+            This starts the kit installed in your app, so the version always matches. The server is
+            read-only. It does not edit files, and only inspect_ui calls the network, to fetch the
+            page URL you give it.
           </p>
         </div>
       </Section>
 
-      <Section title="Claude Code" description="From the app root, register the same command.">
+      <Section title="Claude Code" description="Run npm install first, then register the same server from the app root.">
         <div className={playground.stack}>
           <CodeBlock code={CLAUDE} />
           <p className={playground.body}>
-            Claude Code starts npx -y agentic-ds-kit mcp on stdio. Upgrade the package and the
-            next session reads the new contracts.
+            This writes .mcp.json, the same server npx agentic-ds-kit init sets up. Keep the single
+            quotes, so your shell leaves the variable for Claude Code to fill in. Start claude from
+            the app root and approve the server when it asks. Upgrade the package and the next
+            session reads the new contracts.
+          </p>
+        </div>
+      </Section>
+
+      <Section
+        title="Monorepos"
+        description="If your package manager hoists the kit to the repo root, point the path at that copy."
+      >
+        <div className={playground.stack}>
+          <CodeBlock code={HOISTED} />
+          <p className={playground.body}>
+            These paths are for an app in apps/web: the first is for Cursor, the second for Claude
+            Code. If you open the repo root instead, put the config there and use the Cursor or
+            Claude Code setup unchanged.
           </p>
         </div>
       </Section>
