@@ -137,7 +137,7 @@ Persistent left sidebar via kit **DocsNav**. Top-level groups are Docs, Design s
 
 ## MCP
 
-`npx agentic-ds-kit mcp` starts a read-only stdio server (MCP protocol 2025-06-18, tools only; it adds no dependencies to your app). It answers from the installed package (contracts, tokens, patterns, `AGENTS.md`, and the `questions` output), so the answers match the version you installed. Run it from the app root. Cursor and Claude Code both start `npx -y agentic-ds-kit mcp`.
+`npx agentic-ds-kit mcp` starts a read-only stdio server (MCP protocol 2025-06-18, tools only; it adds no dependencies to your app). It answers from the installed package (contracts, tokens, patterns, `AGENTS.md`, and the `questions` output), so the answers match the version you installed. Cursor and Claude Code start the kit installed in your app with `node`, because `npx` can fetch a different version when it finds no local install. Run `npm install` before you start the server.
 
 ### Cursor
 
@@ -147,8 +147,8 @@ Persistent left sidebar via kit **DocsNav**. Top-level groups are Docs, Design s
 {
   "mcpServers": {
     "agentic-ds-kit": {
-      "command": "npx",
-      "args": ["-y", "agentic-ds-kit", "mcp"]
+      "command": "node",
+      "args": ["${workspaceFolder}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs", "mcp"]
     }
   }
 }
@@ -156,9 +156,15 @@ Persistent left sidebar via kit **DocsNav**. Top-level groups are Docs, Design s
 
 ### Claude Code
 
+From the app root:
+
 ```bash
-claude mcp add agentic-ds-kit -- npx -y agentic-ds-kit mcp
+claude mcp add --scope project agentic-ds-kit -- node '${CLAUDE_PROJECT_DIR:-.}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs' mcp
 ```
+
+This writes the same server to `.mcp.json` as `npx agentic-ds-kit init`. Keep the single quotes, so your shell leaves the variable for Claude Code to fill in. Start `claude` from the app root and approve the server when it asks.
+
+**Monorepos:** if your package manager hoists the kit to the repo root, the app has no `node_modules/agentic-ds-kit` of its own. Point the path at the root copy: for an app in `apps/web`, use `${workspaceFolder}/../../node_modules/…` in Cursor and `${CLAUDE_PROJECT_DIR:-.}/../../node_modules/…` in Claude Code. If you open the repo root instead, put the config there and keep the path as shown.
 
 | Tool | What it returns |
 | --- | --- |

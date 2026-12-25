@@ -21,15 +21,17 @@ const INSTALL = "npm install agentic-ds-kit@latest";
 const IMPORT = `import { Button, Scoreboard } from "agentic-ds-kit";`;
 const RULES = `cp node_modules/agentic-ds-kit/AGENTS.md ./AGENTS.md
 cp node_modules/agentic-ds-kit/CLAUDE.md ./CLAUDE.md`;
-const CLAUDE_MCP = "claude mcp add agentic-ds-kit -- npx -y agentic-ds-kit mcp";
-const MCP_JSON = `{
+const CLAUDE_MCP = `claude mcp add --scope project agentic-ds-kit -- node '\${CLAUDE_PROJECT_DIR:-.}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs' mcp`;
+const CURSOR_MCP = `{
   "mcpServers": {
     "agentic-ds-kit": {
-      "command": "npx",
-      "args": ["-y", "agentic-ds-kit", "mcp"]
+      "command": "node",
+      "args": ["\${workspaceFolder}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs", "mcp"]
     }
   }
 }`;
+// ${workspaceFolder} is Cursor's; other clients get an absolute path.
+const OTHER_MCP = CURSOR_MCP.replace("${workspaceFolder}", "/absolute/path/to/my-app");
 // Installation details (merged from the old /installation page).
 const VERSION = kitPackage.version;
 const SMOKE = `import { Button } from "agentic-ds-kit";
@@ -131,7 +133,8 @@ export default function GetStartedPage() {
 
         <Step index={2} {...STEPS[2]}>
           <p className={styles.text}>
-            A read-only server that answers from the version you installed: contracts, tokens and patterns.
+            A read-only server that answers from the version you installed: contracts, tokens and patterns. Run npm install
+            first, then set it up from your app root.
           </p>
           <p className={styles.text}>
             Clients with Skills over MCP, such as Claude Code, also get the prototype-from-kit skill from the server, so
@@ -141,12 +144,12 @@ export default function GetStartedPage() {
             title="MCP setup"
             tabs={[
               { label: "Claude Code", language: "bash", code: CLAUDE_MCP },
-              { label: "Cursor", language: ".cursor/mcp.json", code: MCP_JSON },
-              { label: "Other MCP clients", language: "json", code: MCP_JSON },
+              { label: "Cursor", language: ".cursor/mcp.json", code: CURSOR_MCP },
+              { label: "Other MCP clients", language: "json", code: OTHER_MCP },
             ]}
           />
           <p className={styles.more}>
-            Tools and what they return: <Link href="/mcp">MCP server</Link>.
+            Monorepo paths, tools and what they return: <Link href="/mcp">MCP server</Link>.
           </p>
         </Step>
 
