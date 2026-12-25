@@ -71,7 +71,7 @@ A few more defaults, all overridable with your own CSS:
 import { AppHeader, Button, Scoreboard, SideNav } from "agentic-ds-kit";
 ```
 
-Agents (and you) should read `node_modules/agentic-ds-kit/contracts/index.json`, then the matching contract JSON, then import that piece. Do not invent a local cousin. Compose components into any layout you like: top bar only, side nav only, both, or neither. Keep page content in `<main>` and the nav reachable on small screens (for example in a kit `Drawer`).
+Agents (and you) should read `node_modules/agentic-ds-kit/contracts/index.compact.json`, then the matching contract JSON, then import that piece. Do not invent a local cousin. Compose components into any layout you like: top bar only, side nav only, both, or neither. Keep page content in `<main>` and the nav reachable on small screens (for example in a kit `Drawer`).
 
 **Copy a pattern into your app**
 
@@ -414,11 +414,11 @@ Do not paste the rules into chat every session.
 
 **In this repo:** keep `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/kit.mdc`, and both skill copies.
 
-**In a product app:** copy those files from `node_modules/agentic-ds-kit/` as in step 6 above. Point contracts at `node_modules/agentic-ds-kit/contracts/index.json`.
+**In a product app:** copy those files from `node_modules/agentic-ds-kit/` as in step 6 above. Point contracts at `node_modules/agentic-ds-kit/contracts/index.compact.json`.
 
 The rule is short on purpose:
 
-1. Read `contracts/index.json`, then only the matching contract file(s).
+1. Read `contracts/index.compact.json`, then only the matching contract file(s).
 2. If a contract exists, import the kit component from `agentic-ds-kit`. Never invent a local cousin.
 3. Compose components freely; layout is the user's choice. Patterns in `contracts/patterns/` are examples to start from or ignore (`npx agentic-ds-kit add <id>` copies one). In a pattern contract, follow `must`; `defaults` are suggestions.
 4. Layout accessibility: content in `<main>`, chrome in `header` / `nav` landmarks, navigation reachable on small screens.

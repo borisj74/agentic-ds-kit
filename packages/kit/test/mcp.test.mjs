@@ -456,7 +456,7 @@ describe("mcp skills", () => {
   });
 
   test("the skill keeps the kit rules", () => {
-    assert.match(skillText, /contracts\/index\.json/);
+    assert.match(skillText, /contracts\/index\.compact\.json/);
     assert.match(skillText, /1–2 contract files/);
     assert.match(skillText, /Never define local cousins/);
     assert.match(skillText, /Never use raw hex[^\n]*semantic tokens only/);

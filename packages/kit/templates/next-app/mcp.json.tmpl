@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "agentic-ds-kit": {
-      "command": "npx",
-      "args": ["-y", "agentic-ds-kit", "mcp"]
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs", "mcp"]
     }
   }
 }

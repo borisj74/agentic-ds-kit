@@ -1,0 +1,13 @@
+---
+description: Always-on Nistha (agentic-ds-kit) rules for UI work in this app
+alwaysApply: true
+---
+
+`AGENTS.md` in the app root has the full rules. Follow it. The short version:
+
+1. Before writing UI, read `node_modules/agentic-ds-kit/contracts/index.compact.json`, then only the contract files that match. Each row's `path` starts at `node_modules/agentic-ds-kit/`.
+2. Start from the biggest piece that fits: screen, pattern, block, organism, molecule, atom.
+3. Import kit pieces from `agentic-ds-kit`; copy a pattern in with `npx agentic-ds-kit add <id>`. Never build a local copy of a kit component.
+4. If nothing fits, stop and ask.
+5. Use semantic tokens only, never raw hex, and one solid primary Button per view.
+6. Before you finish, run `npx agentic-ds-kit review <path>` on the files you changed and fix every error.

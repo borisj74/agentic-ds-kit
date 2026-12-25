@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,6 +35,7 @@ const APP_FILES = [
   ".gitignore",
   ".mcp.json",
   ".cursor/mcp.json",
+  ".cursor/rules/kit.mdc",
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
@@ -58,10 +59,19 @@ function assertApp(dir) {
   const tsconfig = readJson(new URL(`file://${join(dir, "tsconfig.json")}`));
   assert.deepEqual(tsconfig.compilerOptions.paths["@/*"], ["./*"]);
   const mcp = readJson(new URL(`file://${join(dir, ".mcp.json")}`));
-  assert.deepEqual(mcp.mcpServers["agentic-ds-kit"].args.slice(-2), ["agentic-ds-kit", "mcp"]);
+  // MCP runs the kit installed in the app, never an npx copy, so it matches the app's version.
+  const bin = "node_modules/agentic-ds-kit/bin/agentic-ds-kit.mjs";
+  assert.deepEqual(mcp.mcpServers["agentic-ds-kit"], { command: "node", args: [`\${CLAUDE_PROJECT_DIR:-.}/${bin}`, "mcp"] });
   // Cursor reads .cursor/mcp.json; the template folder is cursor/, so it must not land as cursor/.mcp.json.
   const cursorMcp = readJson(new URL(`file://${join(dir, ".cursor/mcp.json")}`));
-  assert.deepEqual(cursorMcp, mcp);
+  assert.deepEqual(cursorMcp.mcpServers["agentic-ds-kit"], { command: "node", args: [`\${workspaceFolder}/${bin}`, "mcp"] });
+  assert.match(readFileSync(join(dir, "README.md"), "utf8"), /Run `npm install` before starting MCP/);
+  // Only the kit rule: the repo's Jev token gate is not for apps.
+  assert.deepEqual(readdirSync(join(dir, ".cursor/rules")), ["kit.mdc"]);
+  const rule = readFileSync(join(dir, ".cursor/rules/kit.mdc"), "utf8");
+  assert.match(rule, /^---\n[\s\S]*alwaysApply: true\n---\n/);
+  assert.match(rule, /node_modules\/agentic-ds-kit\/contracts\/index\.compact\.json/);
+  assert.doesNotMatch(rule, /packages\/kit|jev/i);
   assert.ok(!existsSync(join(dir, "cursor")), "cursor/ should be written as .cursor/");
   const kit = fileURLToPath(new URL("..", import.meta.url));
   // The app's AGENTS.md is the package's, minus the last line that says to copy it to the app root.

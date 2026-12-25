@@ -2,10 +2,10 @@
   "id": "review-queue",
   "kind": "screen",
   "category": "Agents",
-  "summary": "Check what an agent read from a document before it posts: the queue, the page with every value highlighted, and the fields with their confidence, the issue and its fix, and Approve & post.",
+  "summary": "Document review: check the fields an agent read from an invoice, receipt or form before it posts, with the page, confidence, and issue and fix beside them.",
   "status": "stable",
   "level": "template",
-  "intent": "Screen: a full Review queue page you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
+  "intent": "Screen: a full document review page (Review queue) you import once. An app SideNav (Review active; in a Drawer below --grid-breakpoint-md), a PageHeader with the summary line, Shortcuts and Approve N high-confidence, then three columns on the page divided by rules, with no boxes around the queue and the item: the queue (All / Urgent / Mine SegmentedControl and a flush ListView listbox grouped by due, with priority, time left and reason), a DocumentPreview with the extracted values highlighted, and the open item (head, an issue Alert with its suggested fix, fields with editable values and confidence, fields to check first, context lines, a comment, and Reject, Reassign with a people picker, and Approve & post). Pass the items and callbacks; loading, empty and blocked come with it.",
   "import": "import { ReviewQueueScreen } from \"agentic-ds-kit\";",
   "useWhen": [
     "a person reviews what an agent extracted from invoices, receipts or forms before it is posted",
@@ -13,6 +13,7 @@
     "you want the whole page done, with loading and empty states, and only need to pass data and callbacks"
   ],
   "doNotUseWhen": [
+    "a daily page of agent runs, failures and approvals — AgentOverview",
     "one agent's plan before it runs — PlanReview",
     "file-by-file code changes — ChangeReview",
     "one approval inside another page — ApprovalCard",

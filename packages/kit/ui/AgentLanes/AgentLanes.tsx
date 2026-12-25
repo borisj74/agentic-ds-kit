@@ -91,6 +91,16 @@ export function AgentLanes({
   }
   const open = openTaskId ? byId.get(openTaskId) : undefined;
 
+  // Over all tasks, not only the visible ones: a failure stays on the lane after it leaves the window.
+  function lastFailed(agentId: string) {
+    let latest: AgentLanesTask | undefined;
+    for (const task of tasks) {
+      if (task.agentId !== agentId) continue;
+      if (!latest || (task.end ?? task.start) >= (latest.end ?? latest.start)) latest = task;
+    }
+    return latest?.status === "failed";
+  }
+
   function visible(task: AgentLanesTask) {
     return (task.end ?? now) >= from;
   }
@@ -203,11 +213,15 @@ export function AgentLanes({
                   <span className={styles.agentText}>
                     <span className={styles.agentName}>
                       {agent.name}
-                      {!busy ? (
+                      {busy ? null : lastFailed(agent.id) ? (
+                        <Badge tone="danger" size="sm">
+                          {STATUS_TEXT.failed}
+                        </Badge>
+                      ) : (
                         <Badge tone="neutral" size="sm">
                           Idle
                         </Badge>
-                      ) : null}
+                      )}
                     </span>
                     {agent.model ? <span className={styles.model}>{agent.model}</span> : null}
                   </span>
