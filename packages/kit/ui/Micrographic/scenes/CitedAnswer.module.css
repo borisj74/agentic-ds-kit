@@ -1,0 +1,73 @@
+.scene {
+  --micrographic-accent: var(--chart-1);
+  --cycle: calc(var(--motion-duration-600) * 8);
+  /* Loops start in the part of the cycle where everything is drawn. */
+  --head-start: calc(var(--cycle) * -0.75);
+}
+
+/* The cited words light up, then a line runs down to their source. */
+.cited {
+  animation: micrographic-cited var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.link {
+  stroke-dasharray: 1;
+  animation: micrographic-source-link var(--cycle) var(--motion-ease-in-out) var(--head-start) infinite;
+}
+
+.source {
+  animation: micrographic-source var(--cycle) var(--motion-ease-out) var(--head-start) infinite;
+}
+
+@keyframes micrographic-cited {
+  0% {
+    opacity: var(--opacity-full);
+    transform: scaleX(0);
+  }
+
+  32%,
+  88% {
+    opacity: var(--opacity-full);
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: scaleX(1);
+  }
+}
+
+@keyframes micrographic-source-link {
+  0%,
+  28% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  58%,
+  88% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-source {
+  0%,
+  54% {
+    opacity: var(--opacity-0);
+  }
+
+  66%,
+  88% {
+    opacity: var(--opacity-full);
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+  }
+}

@@ -1,0 +1,42 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+  --cycle: calc(var(--motion-duration-600) * 6);
+}
+
+/* The running agents light up one after the other. */
+.glow {
+  opacity: var(--opacity-100);
+  animation: micrographic-glow var(--cycle) var(--motion-ease-in-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.2 - 1));
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-fleet var(--cycle) var(--motion-ease-out) infinite;
+  animation-delay: calc(var(--cycle) * (var(--turn) * 0.2 - 1));
+}
+
+@keyframes micrographic-glow {
+  0%,
+  50%,
+  100% {
+    opacity: var(--opacity-0);
+  }
+
+  18% {
+    opacity: var(--opacity-300);
+  }
+}
+
+@keyframes micrographic-fleet {
+  0% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  45%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(3.2);
+  }
+}

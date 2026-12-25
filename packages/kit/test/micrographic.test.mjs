@@ -54,6 +54,15 @@ const CODES = {
   "daily-usage": "18.USG",
   "step-chain": "19.STP",
   "index-rings": "20.IDX",
+  "runs-this-month": "21.MET",
+  "invoice-sync": "22.SCH",
+  "nightly-backup": "23.CAL",
+  "support-queue": "24.KBN",
+  "decision-tree": "25.DEC",
+  "cited-answer": "26.CIT",
+  "agent-fleet": "27.FLT",
+  "verify-otp": "28.OTP",
+  "risk-meter": "29.RSK",
 };
 
 let render;
@@ -116,6 +125,39 @@ describe("Micrographic scenes", () => {
     assert.ok(render({ scene: "daily-usage" }).includes(`>day ${count("daily-usage", "days")}<`));
     assert.equal(count("step-chain", "steps"), found("step-chain", />\d<\/text>/g));
     assert.equal(count("index-rings", "sources"), found("index-rings", />\d+%</g));
+  });
+
+  test("footer counts match what is drawn, scenes 21 to 29", () => {
+    const html = (scene) => render({ scene });
+    const found = (scene, pattern) => (html(scene).match(pattern) ?? []).length;
+    const footer = (scene, pattern) => Number(html(scene).match(pattern)[1]);
+
+    const [, next] = html("invoice-sync").match(/>Next run (\d\d:\d\d)</);
+    assert.ok(html("invoice-sync").includes(`>${next}</text>`), "the dial shows the time in the footer");
+    const marks = html("invoice-sync").match(/<path d="([^"]+)"[^>]*stroke-width="4"/)[1];
+    assert.equal(marks.match(/M/g).length + 1, footer("invoice-sync", />(\d+) a day</), "the other runs plus the next one");
+
+    const [, today, nights] = html("nightly-backup").match(/>Day (\d+) of (\d+)</).map(Number);
+    assert.equal(found("nightly-backup", /_night_/g), today, "every night so far");
+    const rings = html("nightly-backup").match(/<path d="(M[^"]+)" class="[^"]*_strongLine_[^"]*"><\/path><g/)[1];
+    assert.equal(rings.match(/M/g).length, nights - today, "every night to come");
+    assert.equal(found("nightly-backup", /_inkLine_[^"]*_night_/g), footer("nightly-backup", />(\d+) failed</));
+
+    const tasks = [...html("support-queue").matchAll(/>(\d+)<\/text>/g)].reduce((sum, [, count]) => sum + Number(count), 0);
+    assert.equal(tasks, footer("support-queue", />(\d+) tasks</));
+    assert.equal(found("support-queue", /_card_/g), footer("support-queue", />(\d+) moving</));
+
+    assert.equal(found("decision-tree", />(refund|replace|escalate|wait)<\/text>/g), footer("decision-tree", />(\d+) options</));
+    assert.equal(new Set(html("cited-answer").match(/\[\d\]/g)).size, footer("cited-answer", />(\d+) sources</));
+
+    assert.equal(found("agent-fleet", /_glow_/g), footer("agent-fleet", />(\d+) of \d+ running</));
+    assert.equal(found("agent-fleet", />agent-\d\d</g), footer("agent-fleet", />\d+ of (\d+) running</));
+    assert.equal(found("agent-fleet", /M-7 7L7 -7/g), footer("agent-fleet", />(\d+) failed</));
+
+    const [, entered, digits] = html("verify-otp").match(/>(\d) of (\d)</).map(Number);
+    assert.equal(found("verify-otp", /_digit_/g), entered);
+    assert.equal(digits - entered, footer("verify-otp", />(\d+) left</));
+    assert.equal(footer("risk-meter", />Score (\d+)</), footer("risk-meter", /_figure_[^>]*>(\d+)</));
   });
 
   test("the eval percentages match the cells drawn for each version", () => {
@@ -198,8 +240,8 @@ describe("Micrographic source", () => {
     }
   });
 
-  test("the scenes numbered 01 to 20 loop in 2 to 6s", () => {
-    const names = ["ContextRing", "TokenHeatmap", "RunScope", "AgentTree", "DotMatrix", "CostGauge", "BarRank", "ScatterField", "DonutSplit", "RunLanes", "ToolTrace", "RunLog", "EvalGrid", "DiffStrip", "Checkpoints", "VariantRace", "RunsAndCost", "DailyUsage", "StepChain", "IndexRings"];
+  test("the scenes numbered 01 to 29 loop in 2 to 6s", () => {
+    const names = ["ContextRing", "TokenHeatmap", "RunScope", "AgentTree", "DotMatrix", "CostGauge", "BarRank", "ScatterField", "DonutSplit", "RunLanes", "ToolTrace", "RunLog", "EvalGrid", "DiffStrip", "Checkpoints", "VariantRace", "RunsAndCost", "DailyUsage", "StepChain", "IndexRings", "RunsThisMonth", "InvoiceSync", "NightlyBackup", "SupportQueue", "DecisionTree", "CitedAnswer", "AgentFleet", "VerifyOtp", "RiskMeter"];
     for (const name of names) {
       const { text } = css.find(({ file }) => file.endsWith(`${name}.module.css`));
       const loops = [...text.matchAll(/var\(--motion-duration-600\) \* (\d+)/g)].map((match) => Number(match[1]));

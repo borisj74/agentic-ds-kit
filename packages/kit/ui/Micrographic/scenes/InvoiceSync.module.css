@@ -1,0 +1,92 @@
+.scene {
+  --micrographic-accent: var(--chart-2);
+  --cycle: calc(var(--motion-duration-600) * 8);
+}
+
+/* The time now moves round to the next run, which then pulses. Both rest part of the way there. */
+.now {
+  transform: rotate(var(--now));
+  animation: micrographic-now var(--cycle) var(--motion-ease-in-out) infinite;
+}
+
+.elapsed {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--left);
+  animation: micrographic-elapsed var(--cycle) var(--motion-ease-in-out) infinite;
+}
+
+.next {
+  animation: micrographic-next var(--cycle) var(--motion-ease-out) infinite;
+}
+
+.pulse {
+  opacity: var(--opacity-0);
+  animation: micrographic-next-pulse var(--cycle) var(--motion-ease-out) infinite;
+}
+
+@keyframes micrographic-now {
+  0% {
+    opacity: var(--opacity-full);
+    transform: rotate(0deg);
+  }
+
+  60%,
+  85% {
+    opacity: var(--opacity-full);
+    transform: rotate(var(--next));
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    transform: rotate(var(--next));
+  }
+}
+
+@keyframes micrographic-elapsed {
+  0% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  85% {
+    opacity: var(--opacity-full);
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: var(--opacity-0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes micrographic-next {
+  0%,
+  50%,
+  100% {
+    transform: scale(1);
+  }
+
+  62% {
+    transform: scale(1.6);
+  }
+}
+
+@keyframes micrographic-next-pulse {
+  0%,
+  50% {
+    opacity: var(--opacity-0);
+    transform: scale(1);
+  }
+
+  54% {
+    opacity: var(--opacity-500);
+    transform: scale(1);
+  }
+
+  90%,
+  100% {
+    opacity: var(--opacity-0);
+    transform: scale(3);
+  }
+}
