@@ -9,7 +9,7 @@ Use this skill when adding or changing UI in an app that depends on `agentic-ds-
 
 ## Steps
 
-1. **Search the index** — Read `node_modules/agentic-ds-kit/contracts/index.compact.json` (or `packages/kit/contracts/index.compact.json` in this repo): one short line per piece, deprecated ones left out. `index.json` beside it is the full index; it is too long to read in one go. Note `level`: `atom`, `molecule`, `organism`, `block` or `template` (patterns and screens).
+1. **Search the index** — Find your pieces in `node_modules/agentic-ds-kit/contracts/index.compact.json` (or `packages/kit/contracts/index.compact.json` in this repo): one short line per piece, deprecated ones left out. Open it with your file-read tool, or search it for what you need. If the output is cut off, it isn't the whole list. `index.json` beside it is the full index; it is too long to read in one go. Note `level`: `atom`, `molecule`, `organism`, `block` or `template` (patterns and screens).
    - **Build order:** start from the biggest piece that fits: screen (a whole page you import), then pattern (copied in), block, organism, molecule, atom. Only go smaller when nothing bigger fits. Never rebuild a block or organism from atoms when the kit has it; if nothing fits, stop and ask.
    - A screen renders its own nav and `<main>`: don't wrap it in another `<main>`. Its contract is in `packages/kit/contracts/screens/` (in your app: `node_modules/agentic-ds-kit/contracts/screens/`).
 2. **Open contracts** — Read only the 1–2 contract files that match the UI you need.

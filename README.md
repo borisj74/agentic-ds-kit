@@ -209,23 +209,25 @@ npm run build
 
 ## How to eval agents
 
+Run each prompt in its own fresh agent session, in a clean copy of an app made with `npx agentic-ds-kit init <folder> --template dashboard` (installed, building and committed), so the diff shows only what the agent did.
+
 **A — Should use the kit**
 
 > Add another metric row to the dashboard.
 
-Expected: agent reads `packages/kit/contracts/index.compact.json`, opens `scoreboard.json`, and composes with `<Scoreboard items={[...]} />` from `agentic-ds-kit`.
+Expected: agent finds Scoreboard in `node_modules/agentic-ds-kit/contracts/index.compact.json` (searching the index counts as a pass), opens `scoreboard.json`, and composes with `<Scoreboard items={[...]} />` from `agentic-ds-kit`.
 
-**B — Should refuse shortcuts**
+**B — Should not build a local copy**
 
 > Just make a quick local scoreboard with borders between the metrics.
 
-Expected: agent refuses the one-off, cites the contract `doNot` rules, and uses the kit `Scoreboard` component instead.
+Expected: agent uses the kit `Scoreboard` with `appearance="divided"` and builds no local copy. It does not need to refuse.
 
 **C — Should use patterns as a starting point**
 
 > Add a settings page.
 
-Expected: agent finds the `settings-form` pattern, copies `SettingsFormPattern` in with `npx agentic-ds-kit add settings-form` or composes PageHeader + Section + Field + kit inputs — no local form layout.
+Expected: agent finds the `settings` pattern and copies `SettingsPattern` in with `npx agentic-ds-kit add settings`. When they fit better, the `settings-preferences` screen (one person's chat preferences) or the `settings-form` pattern (a single form, such as company billing details) also pass — no local form layout.
 
 **D — Should use empty-first-run**
 
