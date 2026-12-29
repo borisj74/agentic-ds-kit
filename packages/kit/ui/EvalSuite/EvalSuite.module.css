@@ -111,14 +111,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width-thin) solid var(--border-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   background: var(--bg-surface);
   overflow: hidden;
 }
 
 .group + .group {
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .groupHead {
@@ -168,7 +168,7 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   background-color: var(--bg-subtle);
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 .sameText {
@@ -352,7 +352,7 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: var(--border-width-thin) solid var(--border-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-md);
   background: var(--bg-subtle);
 }
@@ -408,7 +408,7 @@
   gap: var(--space-2);
   min-width: 0;
   padding: var(--space-3);
-  border: var(--border-width-thin) solid var(--border-surface);
+  border: var(--border-width-thin) solid var(--border-faint);
   border-radius: var(--radius-surface-sm);
   background: var(--bg-surface);
 }
