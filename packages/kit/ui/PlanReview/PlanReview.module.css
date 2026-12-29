@@ -78,7 +78,7 @@
   margin-inline: calc(var(--layout-margin-md) * -1);
   padding-block: var(--space-4);
   padding-inline: var(--layout-margin-md);
-  border-block-start: var(--border-width-thin) solid var(--border-divider);
+  border-block-start: var(--border-width-thin) solid var(--border-faint);
   background-color: var(--surface-card);
   min-width: 0;
 }

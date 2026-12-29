@@ -172,7 +172,7 @@
 }
 
 .row + .row {
-  border-top: var(--border-width-thin) solid var(--border-divider);
+  border-top: var(--border-width-thin) solid var(--border-faint);
 }
 
 /* Lanes: kind icon, text, reference, amount, chevron. Fixed slots keep them lined up across rows. */
