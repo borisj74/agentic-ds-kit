@@ -71,7 +71,7 @@ A few more defaults, all overridable with your own CSS:
 import { AppHeader, Button, Scoreboard, SideNav } from "agentic-ds-kit";
 ```
 
-Agents (and you) should read `node_modules/agentic-ds-kit/contracts/index.compact.json`, then the matching contract JSON, then import that piece. Do not invent a local cousin. Compose components into any layout you like: top bar only, side nav only, both, or neither. Keep page content in `<main>` and the nav reachable on small screens (for example in a kit `Drawer`).
+Agents (and you) should find the piece in `node_modules/agentic-ds-kit/contracts/index.compact.json`, read its contract JSON, then import it. Open the index with a file-read tool, or search it for what you need. If the output is cut off, it isn't the whole list. Do not invent a local cousin. Compose components into any layout you like: top bar only, side nav only, both, or neither. Keep page content in `<main>` and the nav reachable on small screens (for example in a kit `Drawer`).
 
 **Copy a pattern into your app**
 
@@ -418,7 +418,7 @@ Do not paste the rules into chat every session.
 
 The rule is short on purpose:
 
-1. Read `contracts/index.compact.json`, then only the matching contract file(s).
+1. Find your pieces in `contracts/index.compact.json`. Open it with your file-read tool, or search it for what you need. If the output is cut off, it isn't the whole list. Then read only the matching contract file(s).
 2. If a contract exists, import the kit component from `agentic-ds-kit`. Never invent a local cousin.
 3. Compose components freely; layout is the user's choice. Patterns in `contracts/patterns/` are examples to start from or ignore (`npx agentic-ds-kit add <id>` copies one). In a pattern contract, follow `must`; `defaults` are suggestions.
 4. Layout accessibility: content in `<main>`, chrome in `header` / `nav` landmarks, navigation reachable on small screens.

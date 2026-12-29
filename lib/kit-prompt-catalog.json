@@ -3,7 +3,7 @@
   "version": "0.36.0",
   "rules": [
     "Import from agentic-ds-kit only. Never invent a local cousin.",
-    "Read contracts/index.json, then only the matching contract file(s).",
+    "Find your pieces in contracts/index.compact.json: open it with your file-read tool, or search it for what you need. If the output is cut off, it isn't the whole list. Then read only the matching contract file(s).",
     "Semantic tokens only (no hex, no primitive --color-* ramps in components).",
     "One appearance=\"solid\" mode=\"primary\" Button per view.",
     "Page content in <main>; chrome in header/nav; nav reachable on small screens.",

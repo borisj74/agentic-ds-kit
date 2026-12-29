@@ -1,6 +1,6 @@
 # Kit rules
 
-Before writing UI, read `node_modules/agentic-ds-kit/contracts/index.compact.json` (one short line per piece), then only the matching contract file(s). `contracts/` below means that folder, and each row's `path` starts at `node_modules/agentic-ds-kit/`. `index.json` beside it is the full index; it is too long to read in one go.
+Before writing UI, find your pieces in `node_modules/agentic-ds-kit/contracts/index.compact.json` (one short line per piece). Open it with your file-read tool, or search it for what you need. If the output is cut off, it isn't the whole list. Then read only the matching contract file(s). `contracts/` below means that folder, and each row's `path` starts at `node_modules/agentic-ds-kit/`. `index.json` beside it is the full index; it is too long to read in one go.
 If a contract exists, import it from `agentic-ds-kit`. Never invent a local cousin.
 Compose components freely; layout (top bar, side nav, both, neither) is the user's choice. Patterns in `contracts/patterns/` are examples to start from or ignore: `npx agentic-ds-kit add <id>` copies one into the app. In a pattern contract, follow `must` and treat `defaults` as suggestions; ask before breaking a `must`.
 Blocks (`"kind": "block"` in `contracts/index.compact.json` and the contract, e.g. AgentOverview) are larger compositions of kit components for a whole area of a screen. Import them from `agentic-ds-kit` like any component; they are not copied in. Put a block inside the page's `<main>`; it brings no app chrome.

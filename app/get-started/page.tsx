@@ -184,9 +184,10 @@ export default function GetStartedPage() {
           </p>
           <CodeSnippet title="app/page.tsx" language="tsx" code={SMOKE} />
           <p className={styles.text}>
-            The package exports components only. Read contracts/index.json in the package, then import the matching
-            component. Compose them into any layout: top bar only, side nav only, both, or neither. Keep page content in
-            a main landmark and the nav reachable on small screens.
+            The package exports components only. Find the piece in contracts/index.compact.json in the package (open it
+            in full or search it), read its contract, then import it. Compose the pieces into any layout: top bar only,
+            side nav only, both, or neither. Keep page content in a main landmark and the nav reachable on small
+            screens.
           </p>
         </div>
 
